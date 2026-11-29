@@ -4,12 +4,6 @@
   "base": "1a2433bd5605e0beb36bc88eb0738d73ee0b2c5c",
   "workflows": [
     {
-      "id": 46316235776,
-      "name": "VEDIC anatomy checks",
-      "status": "in_progress",
-      "conclusion": null
-    },
-    {
       "id": 46316235766,
       "name": "VEDIC Kuiper bounded replay",
       "status": "completed",
@@ -20,14 +14,26 @@
       "name": "VEDIC release rehearsal",
       "status": "completed",
       "conclusion": "success"
+    },
+    {
+      "id": 46316235776,
+      "name": "VEDIC anatomy checks",
+      "status": "completed",
+      "conclusion": "success"
     }
   ],
   "anatomy_jobs": [
     {
       "id": 141513644659,
       "name": "validate",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 141515010182,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "skipped"
     }
   ],
   "inspected_completed_jobs": [
@@ -35,9 +41,46 @@
     141513644691,
     141513644858,
     141513645125,
-    141513645912
+    141513645912,
+    141513644659
   ],
-  "anatomy_log_excerpt": [],
+  "anatomy_log_excerpt": [
+    "2026-11-29T22:10:27.3727766Z test_missing_element (test_exact_federation.ExactFederationTests.test_missing_element) ... ok",
+    "2026-11-29T22:10:27.3729689Z test_physical_lines (test_exact_federation.ExactFederationTests.test_physical_lines) ... ok",
+    "2026-11-29T22:10:27.3731591Z test_same_blob_not_occurrence (test_exact_federation.ExactFederationTests.test_same_blob_not_occurrence) ... ok",
+    "2026-11-29T22:10:27.3733954Z test_wrong_blob (test_exact_federation.ExactFederationTests.test_wrong_blob) ... ok",
+    "2026-11-29T22:10:27.3736060Z test_wrong_bytes (test_exact_federation.ExactFederationTests.test_wrong_bytes) ... ok",
+    "2026-11-29T22:10:27.3738966Z test_wrong_hash (test_exact_federation.ExactFederationTests.test_wrong_hash) ... ok",
+    "2026-11-29T22:10:29.7738612Z Ran 130 tests in 3.115s",
+    "2026-11-29T22:12:01.0527720Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:12:05.3841055Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:12:09.7234094Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:12:25.5169919Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:12:31.2595045Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:12:37.2078203Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:12:39.0361903Z 6/6 browser/viewport cases passed; no live handset claim",
+    "2026-11-29T22:12:41.2287530Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:12:46.2726732Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:12:51.0983843Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:12:54.7765378Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:12:58.4191443Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:13:03.3063326Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:13:07.2829963Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:13:11.4198545Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:13:12.6419530Z 6/6 browser/viewport cases passed; no live handset claim",
+    "2026-11-29T22:13:18.0627054Z 6/6 browser/viewport cases passed; no live handset claim",
+    "2026-11-29T22:13:23.6285991Z 6/6 browser/viewport cases passed; no live handset claim",
+    "2026-11-29T22:13:30.9285538Z 6/6 browser/viewport cases passed; no live handset claim",
+    "2026-11-29T22:13:46.7800351Z 6/6 browser/viewport cases passed; no live handset claim",
+    "2026-11-29T22:14:00.1666356Z 6/6 browser/viewport cases passed; no live handset claim",
+    "2026-11-29T22:14:04.2965373Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:14:07.8656291Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:14:11.3996870Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:14:16.0503490Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:14:19.8254400Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:14:23.7488821Z PASS all 102 command code controls and source targets",
+    "2026-11-29T22:14:24.1098427Z 6/6 browser/viewport cases passed; no live handset claim"
+  ],
   "artifacts": [
     {
       "id": 15332280589,
@@ -538,5 +581,5 @@
     "state": "EVIDENCE_ONLY_NOT_ADMITTED"
   },
   "rolling_report_commit": "ec8cb0556ff4029adcd8cfe7ce6f332d0f38ee0a",
-  "limitations": "Actual hosted logs inspected, ZIPs not independently extracted. Original Stars occurrences absent. Static producer graph and bounded historical execution only, no live caller or TACIT admission. Any running CI remains a mandatory next-agent verification gate. No publication or merge."
+  "limitations": "All three exact-head workflows passed. Actual completed logs inspected; ZIPs not independently extracted. Original Stars occurrences absent. Static producer graph and bounded historical execution only, no live caller or TACIT admission. No publication or merge."
 }
