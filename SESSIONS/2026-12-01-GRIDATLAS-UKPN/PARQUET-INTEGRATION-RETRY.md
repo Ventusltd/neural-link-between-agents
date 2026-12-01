@@ -1,0 +1,18 @@
+# GridAtlas V9.198 publication retry — 1 December 2026
+
+## Independently verified inherited evidence
+PR #131 head cf8ca53fd2550965f7bd742d4d62302a8b984c8e passed exact-head hosted run 46634264820: cartridge, size, twin, Chromium and WebKit. Browser logs show real clicks, transformer card, repeated zoom and one archive fetch per viewport. Chromium portrait/landscape startup 685/528 ms, hydration 5050/4930 ms. WebKit startup 1903/857 ms, hydration 4807/4670 ms. These are hosted, not physical-device measurements.
+
+Data Grid GB publication run 46634451612 and Pages deployment 46634708959 both succeeded. Actual publication logs verified all three hashes and the immutable data commit 1fd3185a258f528768ca9137b721e6ec65ea3551. Manifest is ukpn-secondary/202612010912/manifest.json at that revision. Map Parquet 870439 bytes SHA 32cb071845049e6955421baa31d59799f5e4c8a24d07271cca01f3833f644991; transformer Parquet 3930813 bytes SHA 3c55aeebd0a92cee6fc53d4a13a99de3faf431565832c4dce1e513599fcf0c7e; site Parquet 770997 bytes SHA 725fb0c1ab078360b1b09326ab0d91bc00d7f03e4bec8c2a467debc537f7978e. 54,558 mapped sites out of 56,309, 74,719 source rows.
+
+## New candidate
+Atomic six-file commit 12a8e59478bf8e6e4aaf16c84730fc081d4d048e, PR #131. Source and compiled module identical, content SHA256 6a10f13e811b9f763f2babb3ec20091a2ee6c063a06ef7f6b6fbcb89904d249b (17134 bytes); three manifest pins and hosted browser proof updated. No immutable shell change. Main remains v9.197 (745196e9ba29fd7e81161e6fa8e95ee16cd070ee). No merge or public promotion.
+
+Map now uses the published 870439-byte Parquet, checked for size and SHA-256 before shared DuckDB registerFileBuffer and native source hydration. Retains zoom14 acquisition gate and OSM quarantine. No runtime source ZIP request. Source ZIP normalizer remains an independent oracle. Map file registration dropped after query; MapLibre retains map data. Transformer register fetched only when a zoom16+ card is selected, pinned before registration and queried by exact site FLOC. Retain conflicting source detail values, compare distinct transformer count against map feature, guard late card responses, preserve attribution. Full 3.93 MB transformer partition is currently retained by shared runtime after first selection; this is not geographically partitioned or a network range query.
+
+New test asserts zero detail and ZIP requests before acquisition, one map request, shared runtime, one detail request after real click, zero ZIP throughout and repeated zoom transitions. Chromium CDP Runtime.getHeapUsage snapshots at startup, hydration, detailed card, after zoom cycles. These are partial V8 process/page heap metrics, not complete device/GPU/worker memory. WebKit memory unavailable. Compare timings to inherited baseline cautiously because not a paired same-run comparison.
+
+## Gates and next action
+New hosted validation run 46636042363 in progress at last inspection. Inspect actual exact-head logs; fix any registration, DuckDB WASM, timing, native card or stale-selection failures. Verify new bytes and data-plane assertions. Check measured memory/timing before promotion; add paired benchmark and actual iPhone tests where possible. Local git ls-remote failed DNS, so no local repository lint/test or physical test performed. Source digest calculation checked against previous manifest before updating pins. Do not claim new code passes until hosted execution succeeds. Ensure release sequencing and served-file verification; preserve V9.197 for rollback. No production promotion yet.
+
+Store once. Load selectively. Render selectively. Reuse universally.
