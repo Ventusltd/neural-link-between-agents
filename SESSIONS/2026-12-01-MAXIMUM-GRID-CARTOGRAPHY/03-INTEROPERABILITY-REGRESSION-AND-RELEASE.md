@@ -1,0 +1,68 @@
+# Maximum Grid Cartography — Agent 3 of 3: interoperability, comparative CI/CD and production release
+
+Date: 1 December 2026. Coordination: https://github.com/Ventusltd/neural-link-between-agents/issues/111 . Begin only when Agent 2 has delivered executable, tested evidence and a stable selected-asset contract.
+
+## 1. Independent verification and ownership
+
+The third agent is the integrator and release evidence owner. Read both preceding assignments, their actual source changes, exact immutable inputs, browser receipts and outstanding issues. A handover is evidence to inspect, not a substitute for inspection. Confirm the latest production generation, proposed version, branch heads and all overlapping work, including SatNav previews. Establish whether V9.198 has meanwhile become operative or another release has intervened. Reconcile against the actual live generation without overwriting any published bytes. Preserve V9.197 generation 202611222343 and V9.198 generation 202612010912 and any intervening accepted generations. The proposed V9.199 label is conditional on availability and release sequencing.
+
+Re-read repository operating instructions, the release contract and coordination protocol. Keep exclusive ownership of release preparation; no force pushes, concealed pointer writes, branch protection weakening or invented acceptance. Use local Git where available or compatible scoped GitHub operations and hosted execution, recording which tests actually ran. A successful Git write, a scheduled Action and a successfully built preview are three different states. Read actual execution logs before promotion. Preserve the original engine, menu and native map; integration is not authority for a redesign.
+
+https://github.com/Ventusltd/gridatlas/blob/main/AGENTS.md
+https://github.com/Ventusltd/gridatlas/blob/main/docs/RELEASE.md
+https://github.com/Ventusltd/gridatlas/blob/main/docs/CI.md
+https://github.com/Ventusltd/neural-link-between-agents/blob/main/PROTOCOL.md
+
+## 2. SatNav interoperability
+
+The user journey begins with a real secondary substation, then a higher-voltage geographic result, and finally a deliberately chosen navigation destination. Preserve the exact target ID, source namespace, coordinates and display label through every handoff. Do not equate the secondary origin or the current highlighted point with a confirmed destination. Provide an explicit choose-destination action followed by confirmation using the existing SatNav interface. Cancelling must preserve the existing destination and not silently substitute another selected point. No device geolocation is requested by the sender; only the existing user-controlled SatNav start action may request location permission. Do not place a live GPS fix, track, personal location or device information in a public receipt or a destination link.
+
+Source inspection found the existing GridAtlas tools/satnav/place.mjs codec supports WGS84 coordinates in [longitude, latitude] order, source and ID as a paired asset identity, a display name and mode. It rejects duplicate fields, conflicting legacy and explicit coordinates, invalid coordinate values, and incomplete asset identity. It returns accessStatus unverified. The existing tools/satnav/handoff.js stages a destination before confirmation, validates selected project and Vicinity records and rejects stale highlighted items. Its prototype is not automatically a capability of the currently operative GridAtlas composition. Reuse the codec and verify the actual receiver and published version before adding a link. Do not create a competing URL dialect or assume a branch feature is already live.
+
+https://github.com/Ventusltd/gridatlas/blob/154deef2f8feb9666b4ada1ae83c43c0d7d1b8dd/tools/satnav/place.mjs
+https://github.com/Ventusltd/gridatlas/blob/154deef2f8feb9666b4ada1ae83c43c0d7d1b8dd/tools/satnav/handoff.js
+https://github.com/Ventusltd/satnav
+https://ventusltd.github.io/satnav/scope/
+
+Test the round trip from the result card to the actual receiving application. Assert exact source ID and coordinates, not just an HTTP response or a map pin near the expected place. Include negative tests for a stale selection, a source ID mismatch, missing or duplicate parameters, invalid coordinate range, changing the selected target during confirmation and cancelling. Distances and bearings shown by the screening engine remain origin-to-target geographic measurements. Once a user starts SatNav, the receiver owns GPS fixes, current distance, bearing and guidance. Keep those dynamic measurements separate from the original screening result. Neither workflow grants access to infrastructure or permission to enter property. Maintain the existing straight-line guidance and destination confirmation boundaries. A new navigation algorithm, road collector or infrastructure data pipeline is outside this assignment.
+
+## 3. VEDIC and code ownership
+
+VEDIC is the reusable command catalogue and control vocabulary, not another copy of the Grid Engine, data store or user interface. Read the existing VEDIC definitions and source contracts before proposing any new command. At scoping the VEDIC main head was 1a2433bd5605e0beb36bc88eb0738d73ee0b2c5c. Its existing SatNav command associations include CHECK LOCATION FIX, GET COMPASS GUIDANCE, READ DESTINATION LINK and BUILD DESTINATION LINK, IDs 62–65, plus established mathematics commands. Existing source evidence explicitly distinguishes static source review from related application runtime verification. Reuse permanent IDs and avoid duplicate semantic commands. Inspect current admissions, including newer candidate rows, instead of reserving new numeric IDs from memory.
+
+https://github.com/Ventusltd/vedic-/blob/1a2433bd5605e0beb36bc88eb0738d73ee0b2c5c/docs/VEDIC-LANGUAGE.md
+https://github.com/Ventusltd/vedic-/blob/1a2433bd5605e0beb36bc88eb0738d73ee0b2c5c/docs/SATNAV-FIELD-APPLICATION-20261129.md
+https://github.com/Ventusltd/vedic-/blob/1a2433bd5605e0beb36bc88eb0738d73ee0b2c5c/data/satnav-source-contracts.json
+https://github.com/Ventusltd/neural-link-between-agents/issues/87
+
+Record the actual bounded capability chain: select mapped asset, resolve source identity, measure geographic distance, rank substations by voltage class, open Vicinity context, choose a destination and encode the existing destination link. These are descriptive English capabilities, not automatically new executable commands. For every reusable function provide the immutable repository revision, file, symbol, line span, source digest, input and output types, units, negative cases, dependency contract and execution receipt. Use existing Kuiper or Modular Star identities where independently resolved; unresolved references stay unknown. Do not inflate command coverage or code counts. Submit only necessary catalogue changes through VEDIC's existing admission and review process, separately from the GridAtlas release. If a command binding is not proven, state its limitation and leave it unpromoted. Do not make an unrelated VEDIC deployment a blocker to an otherwise complete GridAtlas interface.
+
+## 4. Mandatory comparative CI/CD, especially the menu
+
+The owner reported the original menu has been ruined. Passing UKPN-specific tests alone is unacceptable. Run the same browser harness and actual user gestures against the older working V9.195, V9.196 and V9.197 routes, the V9.198 preview and the new candidate. V9.195 and V9.196 are generation 202611222130 and 202611222325. V9.197 is the operative baseline at scoping; do not assume the oldest interface is necessarily superior. Identify a source-backed working behavior for each control and preserve later legitimate repairs, especially the fullscreen curtain. Do not adjust old immutable files to make tests pass.
+
+https://ventusltd.github.io/gridatlas/atlas/v/202611222130/
+https://ventusltd.github.io/gridatlas/atlas/v/202611222325/
+https://ventusltd.github.io/gridatlas/atlas/v/202611222343/
+https://ventusltd.github.io/gridatlas/atlas/v/202612010912/
+
+Test matched portrait 393 x 852 and landscape 852 x 393 viewports in Chromium and WebKit; also include a narrow handset and a desktop. Use consistent fonts, browser version, device pixel ratio, map centre and zoom, layer choices and test inputs. Capture the initial menu, expanded Grid menu, Layers panel, Hide Layers state, fullscreen panel, high-zoom selected asset and closed card. Check actual clickable rectangles, hit testing, scrolling, clipping, overlapping labels, touch targets, focus order and control responsiveness. Menu opening and closing must work after panning, zooming, selecting a secondary asset, invoking Grid Engine, invoking Vicinity, switching basemaps, rotating and returning from fullscreen. Assert that existing controls remain present, enabled when appropriate, correctly ordered, visually reachable and functional. The only intentional new action is the requested Grid Engine/Vicinity pair in the authorised host; the existing controls are not permitted to disappear or be reparented by data ingestion. An expected screenshot difference for the new layer row or action must be explicitly recorded; no blanket pixel-difference waiver.
+
+Use the existing repository gate and browser harnesses rather than building a rival CI system. Re-run relevant previously skipped branch-specific tests explicitly or provide equivalent execution against the final generation. Test transmission layers, primary substations, existing 11 kV and UKPN regional layers, REPD, postcode/place search, satellite, measurement, original project Grid Engine, Vicinity, fullscreen, and SatNav handoff. Assert the two distribution layers remain individually enabled from zoom 7, off by default and have correct deferred acquisition. Test both active together and no data load below threshold. Keep transformer details deferred until selection at zoom 16. Confirm utility-scale project rankings retain their previous voltage policy and results.
+
+Correct the paired benchmark identity assertion: compare the actual selected source ID with a verified old-version identity accessor rather than treating null and a FLOC as equivalent. Verify same-site selection in both engines and every viewport before accepting comparable detail timings. Record cold acquisition, subsequent reuse, runtime readiness, query and serialization time, native map hydration, interaction latency, request counts, and measured memory scope. Regional point density merits fresh testing. Do not infer total device memory from JavaScript heap or declare physical Safari acceptance from hosted WebKit. Distinguish genuine functional failure from dependency/network failure; fix the smallest issue, preserve logs, rerun affected checks without weakening assertions. Set reasonable performance targets against measured baselines; no arbitrary perfection barrier for the preview, but material freezes or loss of controls are release defects.
+
+## 5. Release, publication and rollback
+
+Prepare a new immutable versioned composition, deterministic cartridge builds and SHA-256 pins. Keep the preview PR additive: no edits to the operative pointer, STATE, live loader or immutable releases. Run lint, state parity, composition, proof, preservation, twin and relevant browser gates. Check current base immediately before merging. Publish the version-specific preview first via the established process and verify Pages deployment and actual public bytes. The owner must personally record acceptance of the preview generation on GitHub; agents must not impersonate that approval. Prepare the separate pointer and regenerated STATE release with the existing release tools and required gates. Under repository rules the owner merges the release. Do not bypass these safeguards. A merged preview is not a production switch.
+
+Verify production manifest, shell and cartridge hashes, relevant immutable data requests, the public map and the existing homepage link. Follow the existing homepage owner-bundle and canonical domain pinning process; do not modify unrelated homepage controls. Reconcile the label with the actual live version. Preserve working historical routes. The release report must include the exact pointer-only release commit and rollback command using tools/release/rollback-generation.mjs, with predecessor pointer and STATE byte restoration and subsequent live-byte checks. If deployment fails, record the failure and restore the verified predecessor when the prescribed process calls for it.
+
+https://globalgrid2050.com
+https://ventusltd.github.io/gridatlas/atlas/
+https://github.com/Ventusltd/globalgrid2050-homepage
+https://github.com/Ventusltd/globalgrid2050
+
+Provide the owner with the final public version-specific link and preserved predecessor links. Physical acceptance: select either distribution layer at zoom 7, see both together, inspect a secondary asset, use the new engine, verify distance and voltage results, open Vicinity, deliberately choose a higher-voltage target, and confirm the existing SatNav destination. Rotate and exercise every menu and Layers control. Do not call it physically accepted until the owner actually reports the result.
+
+Close issue 111 only after the required independent evidence and approval. Record all commits, tests and deployment URLs, exact source revisions, remaining limitations, and the next executable action for any incomplete stage. The product objective is a stable application with richer data and a narrowly authorised new capability, not continual changes to its controls.
