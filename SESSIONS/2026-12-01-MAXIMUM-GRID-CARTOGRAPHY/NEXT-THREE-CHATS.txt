@@ -1,0 +1,80 @@
+MAXIMUM GRID CARTOGRAPHY — THREE SUCCESSIVE AGENT CHATS
+
+Date: 1 December 2026.
+Coordination and ownership:
+https://github.com/Ventusltd/neural-link-between-agents/issues/111
+
+Full implementation mandate:
+https://github.com/Ventusltd/neural-link-between-agents/blob/main/SESSIONS/2026-12-01-MAXIMUM-GRID-CARTOGRAPHY/FULL-IMPLEMENTATION-MANDATE.md
+
+The objective is a stable GridAtlas application with maximum geographical coverage, not an application redesign. Restore the original historical 11 kV substations and retain the authoritative UKPN secondary substations. Both shall appear at regional zoom 7 when explicitly selected, and remain off by default. A selected secondary substation must offer a VENTUS GRID ENGINE button beside VICINITY. The engine shall identify nearby higher-voltage substations using existing Ventus mathematics, showing straight-line geographic distances. Vicinity provides optional additional context. The existing SatNav destination workflow must retain the exact chosen asset. No geographical measurement establishes electrical connectivity, available capacity, a navigable route or access permission.
+
+Repository:
+https://github.com/Ventusltd/gridatlas
+
+Read before modifying anything:
+https://github.com/Ventusltd/gridatlas/blob/main/AGENTS.md
+https://github.com/Ventusltd/gridatlas/blob/main/STATE.md
+https://github.com/Ventusltd/gridatlas/blob/main/docs/RELEASE.md
+
+The existing controls are protected. Data-ingestion cartridges may acquire, validate, normalize, query and supply data through agreed interfaces. They may not disable, relocate, restyle, reorder or intercept existing menu controls. New native layer rows may be registered through configuration. The only separately authorised new interface action is the Grid Engine button and associated selected-asset actions. Repair existing menu regressions without redesigning the interface. Enforce this boundary in CI, using source review and actual browser behavior.
+
+AGENT 1 — RESTORE DISTRIBUTION AND PROTECT CONTROLS
+
+https://github.com/Ventusltd/neural-link-between-agents/blob/main/SESSIONS/2026-12-01-MAXIMUM-GRID-CARTOGRAPHY/01-PROTECTED-INTERFACE-AND-DATA.md
+
+Begin at the current verified revision; the previously merged V9.198 source explicitly disables and unchecks the historical 11 kV checkbox, intercepts its change event and appends styled hints to existing labels. Remove these regressions. Do not delete historical OpenStreetMap data simply because it is not authoritative UKPN data. Preserve distinct provenance and symbols.
+
+https://github.com/Ventusltd/gridatlas/blob/154deef2f8feb9666b4ada1ae83c43c0d7d1b8dd/tools/secondary/src/202612010912-native-layer.js
+
+Both layers remain independently selectable at every zoom. Below zoom 7 retain selection without acquiring data. At zoom 7 load and render selected layers. Zoom out to hide, return to reuse cached data. Use small native points at regional zoom, progressively larger symbols at street level. Keep detailed transformer acquisition deferred until actual selection at zoom 16 or higher. Retain all source identities, attribution, checksums, conflicting source values and missing coordinates. Use the same native MapLibre map and shared DuckDB runtime.
+
+https://github.com/Ventusltd/data-grid-gb/blob/1fd3185a258f528768ca9137b721e6ec65ea3551/ukpn-secondary/202612010912/manifest.json
+
+Establish a stable selected-asset contract with source namespace, exact source ID, coordinates, voltage evidence and source revision. Reject stale selections. Run actual normal/fullscreen, portrait/landscape browser tests and comparative screenshots against earlier versions. Preserve Grid menu, Layers, Hide Layers, search, satellite and measurement controls. Hand over committed and tested evidence before Agent 2 starts.
+
+AGENT 2 — VENTUS GRID ENGINE AND VICINITY
+
+https://github.com/Ventusltd/neural-link-between-agents/blob/main/SESSIONS/2026-12-01-MAXIMUM-GRID-CARTOGRAPHY/02-GRID-ENGINE-AND-VICINITY.md
+
+Reuse the existing owner mathematics:
+https://github.com/Ventusltd/ventus-grid-engine
+
+The incumbent substation selection seeks nearby projects; its project direction seeks nearby substations. Neither is the correct typed operation for secondary-to-higher-voltage geographic screening. Introduce a dedicated operation without pretending the origin is a renewable project. Use the canonical distance function and existing verified substation register. Default to nearby sites at 33 kV and above, with separate voltage-class results for 33, 66, 132, 275 and 400 kV and other classes only when actually supported. Preserve the existing utility-scale minimum voltage policy. Display bounded ranked results, measured distance, source identity and optional canonical true bearing. Do not claim electrical relationships.
+
+Add the authorised VENTUS GRID ENGINE button beside VICINITY, using the existing native action host. Both act independently on the same exact selected asset. Keep the origin stable until the user deliberately changes it. Draw clearly labelled straight-line screening geometry. Reuse the existing Vicinity model and typed generic origin interfaces where actually admitted; never invent a REPD reference for a substation.
+
+https://github.com/Ventusltd/gridatlas/blob/main/tools/vicinity/README.md
+
+Test exact ranking against an exhaustive reference, multiple voltage classes, missing attributes, overlapping selections, stale asynchronous responses, existing project workflows and menu parity. Deliver committed code and actual browser evidence before Agent 3 begins.
+
+AGENT 3 — INTEROPERABILITY, HISTORICAL REGRESSION AND PUBLICATION
+
+https://github.com/Ventusltd/neural-link-between-agents/blob/main/SESSIONS/2026-12-01-MAXIMUM-GRID-CARTOGRAPHY/03-INTEROPERABILITY-REGRESSION-AND-RELEASE.md
+
+Independently verify both preceding agents. Use the existing SatNav destination codec, require deliberate destination confirmation and retain the exact selected target identity. No GPS request from the sender and no live position in URLs.
+
+https://github.com/Ventusltd/satnav
+https://github.com/Ventusltd/gridatlas/blob/main/tools/satnav/place.mjs
+
+Document actual reusable functions through VEDIC, preserving permanent identifiers and distinguishing static source evidence from executed commands.
+
+https://github.com/Ventusltd/vedic-
+
+CI/CD must compare real browser interactions and screenshots against these historical versions:
+
+https://ventusltd.github.io/gridatlas/atlas/v/202611222130/
+https://ventusltd.github.io/gridatlas/atlas/v/202611222325/
+https://ventusltd.github.io/gridatlas/atlas/v/202611222343/
+https://ventusltd.github.io/gridatlas/atlas/v/202612010912/
+
+Use Chromium and WebKit, matched viewports, actual taps, fullscreen, landscape, high zoom and repeated selections. Test every original menu item and prove controls remain reachable. Correct the previous paired benchmark's false selectedSiteMatches result rather than relying on its green job status. Run representative existing project, transmission, measurement, search and Vicinity regressions. Record measured performance and memory limitations. Hosted WebKit is not a physical iPhone test.
+
+Reserve a new numerical version, publish an additive version-specific preview, preserve every earlier immutable version, and verify public bytes. Obtain the required owner acceptance and prepare the separate production pointer and STATE release. Follow existing homepage publication and rollback rules.
+
+https://globalgrid2050.com
+https://ventusltd.github.io/gridatlas/atlas/
+
+Each chat must claim ownership, verify actual Git revisions, develop, execute, test and commit, then issue a final handover on the next user-activated turn. Do not start a new architectural programme, duplicate data, or alter unrelated controls. Report incomplete work honestly. Deliver the new version and working public link with historical rollback intact.
+
+STORE ONCE. LOAD SELECTIVELY. RENDER SELECTIVELY. PROTECT THE INTERFACE. REUSE UNIVERSALLY.
