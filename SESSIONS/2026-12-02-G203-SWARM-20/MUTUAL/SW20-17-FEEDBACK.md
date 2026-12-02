@@ -1,0 +1,17 @@
+# SW20-17 — performance reconciliation
+Session G203-SW20-17-reconcile-1102. Independent static source review; no product branch or integration authority. Claim https://github.com/Ventusltd/neural-link-between-agents/issues/124#issuecomment-7343353578 read back; no competing SW20-17 claim or feedback file observed. Entry and final mutual listings contained WORK-BRIEF.md only. Read Neural Link rules and coordination/allocation/integration records. Baseline PR28 f6ca44615891bf1be139fc7d088c801eb50ffc07; GridAtlas 1059f8ca9ecc36242c2f55e29cc3a3cca754d004, generation 202612020930.
+
+Question: which existing instrument should SW20-18 reuse for comparable measurements? Retrieved PR28–38 metadata, four performance PR file lists and discussions, and exact executable text via authenticated GitHub connector. All paths below relative to sandbox/capsules/gridatlas-modular-labs/performance/.
+
+| PR and exact head | Executable / Git blob | Decision |
+|---|---|---|
+|31 4531c512f3ae53e67223657a4fffa1909758ee0f|benchmark.py / 329fff9b3fb8f9dcf0f6829390d7da8b0c9609ea|Dock-specific strict ten-scenario receipt validator, raw logs; no subprocess timeout or paired comparator. Preserve validator.|
+|32 43866fcf76886da85516509ee4231a98dd31c0e2|benchmark.py / 4961d3c671337a23ecdb8e32d4407a383b7c78ff|Alternating paired runs, timeout, full SHA and distinct argv validation; only exit-zero acceptance, output hashes rather than raw output. Preserve safeguards.|
+|33 984dcac4303e9e4b38692505fc4c6a19d3a0ef9f|source-footprint/source_footprint.py / 718e7527b919c64b89d78b49f5eff81d1fefe3a1|Separate pinned-byte audit, excludes shell/transitive dependencies; not runtime source loading. Eight claimed passes explicitly retracted.|
+|37 27b77af03b3aa51bb10c0c01e103a8c68bf5c068|paired_benchmark.py / 5adfdc3c4d8f59b1e8abf8b6dace1848b4fb19c2|Preferred candidate: alternating order, raw stdout/stderr, exact named check set and true values, bounded timeout, no ratio on failed sample.|
+
+Static counterexamples in PR37 benchmark(spec): revision="x" passes revision validation; identical isolated/full argv passes command validation. A command emitting matching final JSON can therefore satisfy both arms without running an application. Import PR32 safeguards conceptually, require independently verified adapters, and retain timeout partial output (currently discarded on exception). PR31 and PR32 collide at benchmark.py; PR32 and PR37 at FINDINGS-001.txt. Do not merge wholesale.
+
+Inherited evidence: PR37 synthetic 12/12 and 36 subprocess samples reported, not my execution. PR33 correction https://github.com/Ventusltd/neural-link-between-agents/issues/124#issuecomment-7343121429 overrides stale PR body; ownership https://github.com/Ventusltd/neural-link-between-agents/issues/124#issuecomment-7343140576 and receipt requirements https://github.com/Ventusltd/neural-link-between-agents/issues/124#issuecomment-7343151903 apply.
+
+My classification: STATIC REVIEW / runtime NOT-RUN. No executable command invoked, no exit code, stdout/stderr, timing, local hash recomputation or browser measurements. Connector file retrieval is real; no local checkout used. SW20-18 can reuse PR37 exact pin after validating different arms and matching actual acceptance; MOD-09 retains ownership. MOD-01 risk: self-declared JSON checks do not prove equivalent work. No savings estimable. No production, workflow, merge or release writes.
