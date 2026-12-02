@@ -1,0 +1,62 @@
+SATNAV-ORIENT-20
+Sequential orientation and pedestrian guidance study
+2 December 2026
+Neural Link coordination issue 126
+
+PURPOSE
+
+Convert the first physical field survey into a dependable pedestrian orientation instrument. Two of three intended assets were found; the third journey was abandoned because the operator could not establish which direction to walk. Screenshots reported GPS accuracy of two to three metres, but those estimates do not establish positional truth. The evidence demonstrates a usability problem, not a proven magnetometer failure. Study orientation before expanding infrastructure coverage.
+
+BASELINE AND EXECUTION CONTRACT
+
+Begin with GridAtlas V9.204, generation 202612021205, published source a5a3bf549e752a751d44066c2a1a11852b0a14fb, PR 142 and CI 46878379055. Recheck their availability and distinguish the numbered owner-test route from the production pointer. Read Neural Link AGENTS.md, PROTOCOL.md, issue 112 and every comment on issue 126. Read GridAtlas AGENTS.md, STATE.md, atlas/current.json and docs/RELEASE.md before implementation.
+
+Execute exactly twenty successive user-activated turns, with only one active agent at any time. A turn is a bounded study, implementation where appropriate, experiment and handover, not twenty simultaneous tasks. Each incoming agent must read all previous findings, acknowledge its immediate predecessor, claim the next turn through a compare-and-swap commit to STATE.json, and report the exact inherited revision. Do not claim a subsequent turn until the preceding findings and checkpoint are committed. A failed experiment is a legitimate result; a missing report is not.
+
+TURN 01. Establish the reproducible baseline. Trace the actual composition manifest, cartridge order, runtime pins, GPS watch, walking controller, compass and map ownership. Reproduce the orientation difficulty using synthetic positions on a neutral test map. Record observable symptoms, screenshot evidence without personal geography, and competing explanations. Do not assume the compass is faulty.
+
+TURN 02. Audit the coordinate mathematics. Establish WGS84 longitude/latitude ordering, true bearings, angular conventions, metres, geodesic distance and antimeridian behaviour. Independently calculate cardinal, diagonal, coincident and near-pole fixtures. Verify the canonical maths module rather than introducing another implementation. Document tolerances and undefined bearings.
+
+TURN 03. Inspect heading.mjs, the field-compass cartridge and browser orientation events. Separate magnetic heading, true heading, GPS course and map bearing. Record platform-specific event fields, screen rotation, tilt, accuracy, reference frame and timestamp. Reject unknown reference frames rather than relabelling magnetic data as true north.
+
+TURN 04. Construct deterministic sensor replay fixtures. Include stationary rotation, straight walking, reversal, screen rotation, missing events, out-of-order timestamps, stale fixes and permission denial. Use a fake clock and independent expected results. Record fixture provenance and ensure identical input produces identical output.
+
+TURN 05. Design the heading estimator. Compare circular averaging, exponential smoothing and hysteresis against raw observations. Treat 359 to 1 degrees as a two-degree transition. Measure angular error, settling time and instability. Preserve uncertainty and avoid smoothing a sudden legitimate reversal into an incorrect instruction.
+
+TURN 06. Establish reference conversion policy. Study whether reliable magnetic declination and device accuracy information are available. Never mix incompatible references silently. Distinguish calibrated relative guidance from absolute true bearing. Where reference conversion cannot be justified, display uncertainty and retain north-up orientation.
+
+TURN 07. Define heading availability and lifecycle. Implement or specify fresh, degraded, unavailable and denied states. Verify permission gestures, page visibility, suspension, resume, stop and orientation listeners. Ensure a rejected permission request cannot start background acquisition. Prevent duplicated GPS watches or persistent listeners.
+
+TURN 08. Calculate relative destination direction using normalized angular subtraction. Derive ahead, left, right and behind classifications with hysteresis at boundaries. Distinguish heading from course when stationary. Reproduce the full circle with deterministic fixtures and explicitly handle zero distance and missing headings.
+
+TURN 09. Prototype a compact directional display. Keep a large arrow, distance and plain-language direction visible independently of the expanded SatNav panel. Measure contrast over satellite imagery, 44-pixel targets, safe-area clearance and accessibility. Keep guidance visibly unavailable when sensor evidence is inadequate.
+
+TURN 10. Implement a controlled map orientation experiment. Compare north-up and heading-up without disturbing selected zoom, destination, pins or infrastructure layers. Preserve manual pan interruption and explicit resume. Verify that only one camera controller writes bearing and centre, preventing competing animation loops.
+
+TURN 11. Test GPS accuracy and arrival logic. Preserve freshness and conservative arrival checks. Differentiate distance to the mapped point from arrival at a legitimate observation location. Reject false arrival caused by stale fixes, repeated samples or uncertain positions. Avoid instructions encouraging entry into restricted premises.
+
+TURN 12. Examine pedestrian routing semantics. Distinguish a geodesic bearing from an actual traversable route. Study existing pedestrian routing modules, available licensed path data and graph connectivity. Report unsupported coverage honestly. Do not represent a straight line through buildings, barriers or private land as a walking route.
+
+TURN 13. Study the transition from mapped walking guidance to lawful public observation. Use generic synthetic destinations and public-path fixtures. Where no legitimate route is established, stop route guidance and explain uncertainty. Do not locate access weaknesses, inspect security arrangements or infer permission from imagery.
+
+TURN 14. Integrate the selected orientation module with the existing destination and walking controllers. Preserve unrestricted direct-pin distances introduced by V9.204. Reuse validated interfaces; do not modify immutable predecessors. Establish explicit ownership of sensor state, target identity, guidance output and map presentation.
+
+TURN 15. Test pedestrian deviation, recovery and interruption. Simulate a wrong turn, stationary rotation, GPS drift, route interruption, destination replacement and loss of signal. Ensure a changed target invalidates previous guidance immediately. Reconcile every observed failure against the inherited fixture ledger.
+
+TURN 16. Exercise the complete interface in Chromium and WebKit across narrow portrait, landscape and desktop viewports. Verify actual pointer interactions, not merely synthetic DOM calls. Test collapsed panels, active Layers, GPS stop, follow resume and accessibility. Record screenshots from non-sensitive fixtures.
+
+TURN 17. Measure computational cost. Compare orientation disabled and enabled using identical replay inputs. Record event frequency, update frequency, frame timing, main-thread work, available memory measurements and listener counts. Separate browser limitations from measured values. Run prolonged stability tests without inventing handset evidence.
+
+TURN 18. Prepare a physical iPhone acceptance protocol for the owner. Use ordinary public pedestrian destinations unrelated to protected infrastructure. Define repeatable stationary-turn and short-walk trials, heading availability, target alignment and safe stopping criteria. Never claim physical acceptance from desktop WebKit simulation.
+
+TURN 19. Independently challenge accumulated findings. Re-run material tests from the exact candidate revision; audit all prior limitations, regression coverage, dependency hashes and release rules. Classify each claim PASS, FAIL or UNVERIFIED. Produce a defect register, not a favourable summary.
+
+TURN 20. Consolidate the inherited intelligence into one coherent engineering recommendation. Reconcile the baseline with final evidence, identify remaining blockers, provide reproducible commands and an exact candidate revision. Prepare a draft preview PR where appropriate. Do not merge, publish or move the homepage without subsequent explicit owner acceptance.
+
+MANDATORY HANDOVER
+
+Every turn must commit at least 1,000 words of independently useful technical analysis to FINDINGS/NN.txt in this directory. Exclude boilerplate, repeated predecessor prose and hidden reasoning. Include objective, acknowledged predecessor, source revisions, hypotheses, methods, fixtures, commands, actual results, numerical comparisons, defects, rejected alternatives, limitations and the single next action. Identify changed files and tests not executed. Preserve previous reports byte-for-byte.
+
+Append a concise issue 126 handover referencing the report commit and update STATE.json atomically with the report; mark the turn complete, clear the active claim and advance exactly one ordinal. After turn 20 mark the study complete, not the application accepted. If blocked, commit evidence and mark the blocker explicitly; the owner must authorise recovery before another turn claims work. No automatic agent activation follows any commit.
+
+The cumulative output shall contain at least twenty thousand words of technical findings, with successive agents inheriting verified intelligence rather than restarting discovery. Publish no personal coordinates, private traces, site photographs or sensitive infrastructure details. Keep all study branches, fixtures and evidence reproducible. The owner determines when the next turn begins.
