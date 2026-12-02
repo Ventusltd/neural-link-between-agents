@@ -1,0 +1,401 @@
+{
+  "assertions": 84,
+  "scenarios": 8,
+  "samples": 960,
+  "evaluations": 3840,
+  "dt": 100,
+  "results": [
+    {
+      "name": "stationary-wrap",
+      "methods": {
+        "raw": {
+          "mae": 4.8,
+          "rmse": 5.422176684690384,
+          "max": 9,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 120,
+          "settle": null
+        },
+        "mean5": {
+          "mae": 1.0197788130922505,
+          "rmse": 1.6095910681717325,
+          "max": 8,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 96,
+          "settle": null
+        },
+        "ema": {
+          "mae": 1.1057510014577712,
+          "rmse": 1.5195872767461398,
+          "max": 8,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 94,
+          "settle": null
+        },
+        "adaptive": {
+          "mae": 1.1057510014577712,
+          "rmse": 1.5195872767461398,
+          "max": 8,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 94,
+          "settle": null
+        }
+      }
+    },
+    {
+      "name": "boundary",
+      "methods": {
+        "raw": {
+          "mae": 4.8,
+          "rmse": 5.422176684690384,
+          "max": 9,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 96,
+          "hchanges": 24,
+          "updates": 120,
+          "settle": null
+        },
+        "mean5": {
+          "mae": 1.0197788130922505,
+          "rmse": 1.6095910681717325,
+          "max": 8,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 24,
+          "hchanges": 0,
+          "updates": 96,
+          "settle": null
+        },
+        "ema": {
+          "mae": 1.1057510014577645,
+          "rmse": 1.5195872767461283,
+          "max": 8,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 48,
+          "hchanges": 0,
+          "updates": 94,
+          "settle": null
+        },
+        "adaptive": {
+          "mae": 1.1057510014577645,
+          "rmse": 1.5195872767461283,
+          "max": 8,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 48,
+          "hchanges": 0,
+          "updates": 94,
+          "settle": null
+        }
+      }
+    },
+    {
+      "name": "steady-turn",
+      "methods": {
+        "raw": {
+          "mae": 4.8,
+          "rmse": 5.422176684690384,
+          "max": 9,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 3,
+          "hchanges": 1,
+          "updates": 108,
+          "settle": null
+        },
+        "mean5": {
+          "mae": 3.9637317529450344,
+          "rmse": 4.232365738176777,
+          "max": 8,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 1,
+          "hchanges": 1,
+          "updates": 72,
+          "settle": null
+        },
+        "ema": {
+          "mae": 5.065879194521651,
+          "rmse": 5.222704454473141,
+          "max": 8,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 1,
+          "hchanges": 1,
+          "updates": 61,
+          "settle": null
+        },
+        "adaptive": {
+          "mae": 5.065879194521651,
+          "rmse": 5.222704454473141,
+          "max": 8,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 1,
+          "hchanges": 1,
+          "updates": 61,
+          "settle": null
+        }
+      }
+    },
+    {
+      "name": "reversal-180",
+      "methods": {
+        "raw": {
+          "mae": 4.8,
+          "rmse": 5.422176684690384,
+          "max": 9,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 1,
+          "hchanges": 1,
+          "updates": 120,
+          "settle": 0
+        },
+        "mean5": {
+          "mae": 4.001778556558475,
+          "rmse": 23.063386489560898,
+          "max": 179.3360997386348,
+          "unavailable": 0,
+          "wrong": 2,
+          "changes": 1,
+          "hchanges": 1,
+          "updates": 96,
+          "settle": 200
+        },
+        "ema": {
+          "mae": 4.745480575391252,
+          "rmse": 17.09415166341236,
+          "max": 131.56552992937407,
+          "unavailable": 0,
+          "wrong": 4,
+          "changes": 1,
+          "hchanges": 1,
+          "updates": 93,
+          "settle": 800
+        },
+        "adaptive": {
+          "mae": 1.2223008293798034,
+          "rmse": 1.721568955100634,
+          "max": 8,
+          "unavailable": 1,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 91,
+          "settle": 100
+        }
+      }
+    },
+    {
+      "name": "reversal-90",
+      "methods": {
+        "raw": {
+          "mae": 4.8,
+          "rmse": 5.422176684690384,
+          "max": 9,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 120,
+          "settle": 0
+        },
+        "mean5": {
+          "mae": 2.5109036756707948,
+          "rmse": 9.579239654650182,
+          "max": 77.8906133494533,
+          "unavailable": 0,
+          "wrong": 2,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 97,
+          "settle": 400
+        },
+        "ema": {
+          "mae": 2.8774988781924136,
+          "rmse": 8.71992375852793,
+          "max": 67.07771197773303,
+          "unavailable": 0,
+          "wrong": 2,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 90,
+          "settle": 600
+        },
+        "adaptive": {
+          "mae": 1.2223008293797994,
+          "rmse": 1.7215689551006284,
+          "max": 8,
+          "unavailable": 1,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 91,
+          "settle": 100
+        }
+      }
+    },
+    {
+      "name": "isolated-spike",
+      "methods": {
+        "raw": {
+          "mae": 6.108333333333333,
+          "rmse": 15.991925045680606,
+          "max": 165,
+          "unavailable": 0,
+          "wrong": 1,
+          "changes": 2,
+          "hchanges": 2,
+          "updates": 120,
+          "settle": null
+        },
+        "mean5": {
+          "mae": 1.2326853179579094,
+          "rmse": 2.046124151746637,
+          "max": 8,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 96,
+          "settle": null
+        },
+        "ema": {
+          "mae": 2.4078940114218454,
+          "rmse": 6.449130765613511,
+          "max": 46.4501892446425,
+          "unavailable": 0,
+          "wrong": 1,
+          "changes": 2,
+          "hchanges": 2,
+          "updates": 96,
+          "settle": null
+        },
+        "adaptive": {
+          "mae": 1.1077971491395309,
+          "rmse": 1.523848037396177,
+          "max": 8,
+          "unavailable": 1,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 94,
+          "settle": null
+        }
+      }
+    },
+    {
+      "name": "constant-bias",
+      "methods": {
+        "raw": {
+          "mae": 20,
+          "rmse": 20.721969018411354,
+          "max": 29,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 48,
+          "hchanges": 0,
+          "updates": 120,
+          "settle": null
+        },
+        "mean5": {
+          "mae": 19.952738750155998,
+          "rmse": 20.01750067848076,
+          "max": 22.80145914068271,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 96,
+          "settle": null
+        },
+        "ema": {
+          "mae": 19.840954958521646,
+          "rmse": 19.89842566216018,
+          "max": 21.862988023748244,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 94,
+          "settle": null
+        },
+        "adaptive": {
+          "mae": 19.840954958521646,
+          "rmse": 19.89842566216018,
+          "max": 21.862988023748244,
+          "unavailable": 0,
+          "wrong": 0,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 94,
+          "settle": null
+        }
+      }
+    },
+    {
+      "name": "persistent-disturbance",
+      "methods": {
+        "raw": {
+          "mae": 101.6,
+          "rmse": 122.59445338187206,
+          "max": 159,
+          "unavailable": 0,
+          "wrong": 80,
+          "changes": 1,
+          "hchanges": 1,
+          "updates": 120,
+          "settle": null
+        },
+        "mean5": {
+          "mae": 97.91266907234386,
+          "rmse": 120.6048306254905,
+          "max": 152.80145914068282,
+          "unavailable": 0,
+          "wrong": 78,
+          "changes": 1,
+          "hchanges": 1,
+          "updates": 97,
+          "settle": null
+        },
+        "ema": {
+          "mae": 97.2676050405698,
+          "rmse": 119.4002832536036,
+          "max": 151.86298802225565,
+          "unavailable": 0,
+          "wrong": 79,
+          "changes": 1,
+          "hchanges": 1,
+          "updates": 92,
+          "settle": null
+        },
+        "adaptive": {
+          "mae": 100.214910692423,
+          "rmse": 122.4794107840311,
+          "max": 156,
+          "unavailable": 1,
+          "wrong": 79,
+          "changes": 0,
+          "hchanges": 0,
+          "updates": 91,
+          "settle": null
+        }
+      }
+    }
+  ]
+}
