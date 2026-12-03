@@ -1,0 +1,112 @@
+name: VEDIC E03 preserve bounded OSM evidence
+
+# One-shot preservation of GridAtlas artifact 15766571142 (run 47186952678,
+# commit 1eddb83f59b56aff62669e6b0e8aeb6e1bff5098) before its 14-day expiry.
+# Downloads inside Actions, rehashes independently of the acquisition runner,
+# and commits the original bytes plus a receipt. No product repository is changed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/vedic-e03-preserve-osm.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: vedic-e03-preserve-osm
+  cancel-in-progress: false
+
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SRC_REPO: Ventusltd/gridatlas
+      SRC_RUN: '47186952678'
+      SRC_ARTIFACT: '15766571142'
+      SRC_COMMIT: 1eddb83f59b56aff62669e6b0e8aeb6e1bff5098
+      EXPECTED_SOURCE_SHA256: 5eecad95c1fa2b5df5f776eafee23f0cd297f92c437bec393b883a7b397a9bfd
+      EXPECTED_TOPOLOGY_SHA256: 50372236298639e6f1d35c9059c755716614b5ddcfa4bd177837514e689ed7d6
+      DEST: SESSIONS/2026-12-02-SATNAV-ORIENT-20/FIXTURES/vedic-e02-osm-oxford
+    steps:
+      - name: Expiry guard
+        run: |
+          python3 -c "
+          from datetime import datetime,timezone
+          now=datetime.now(timezone.utc); stop=datetime(2026,12,17,19,0,tzinfo=timezone.utc)
+          print('UTC',now.isoformat()); assert now<stop,'artifact retention window has passed'"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Download artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/a"
+          gh api "repos/$SRC_REPO/actions/artifacts/$SRC_ARTIFACT" > "$RUNNER_TEMP/a/meta.json"
+          cat "$RUNNER_TEMP/a/meta.json"
+          gh api "repos/$SRC_REPO/actions/artifacts/$SRC_ARTIFACT/zip" > "$RUNNER_TEMP/a/artifact.zip"
+          ls -l "$RUNNER_TEMP/a/artifact.zip"
+      - name: Extract safely, hash and write receipt
+        id: verify
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,zipfile,pathlib
+          from datetime import datetime,timezone
+          tmp=pathlib.Path(os.environ['RUNNER_TEMP'])/'a'
+          dest=pathlib.Path(os.environ['DEST']); dest.mkdir(parents=True,exist_ok=True)
+          zbytes=(tmp/'artifact.zip').read_bytes()
+          (dest/'artifact.zip').write_bytes(zbytes)
+          files=[]
+          with zipfile.ZipFile(tmp/'artifact.zip') as z:
+              for info in z.infolist():
+                  n=info.filename
+                  if info.is_dir(): continue
+                  p=pathlib.PurePosixPath(n)
+                  assert not p.is_absolute() and '..' not in p.parts, n
+                  assert info.file_size<=8*1024*1024, n
+                  data=z.read(info)
+                  out=dest/'contents'/p; out.parent.mkdir(parents=True,exist_ok=True); out.write_bytes(data)
+                  files.append({'path':str(p),'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
+          digests={f['sha256'] for f in files}
+          src_ok=os.environ['EXPECTED_SOURCE_SHA256'] in digests
+          topo_ok=os.environ['EXPECTED_TOPOLOGY_SHA256'] in digests
+          meta=json.loads((tmp/'meta.json').read_text())
+          receipt={
+            'purpose':'Independent preservation and rehash of VEDIC-E02 bounded OSM evidence',
+            'preserved_utc':datetime.now(timezone.utc).isoformat(),
+            'preserving_run':f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+            'source_repository':os.environ['SRC_REPO'],'source_run':int(os.environ['SRC_RUN']),
+            'source_artifact':int(os.environ['SRC_ARTIFACT']),'source_commit':os.environ['SRC_COMMIT'],
+            'artifact_name':meta.get('name'),'artifact_size_reported':meta.get('size_in_bytes'),
+            'artifact_digest_reported':meta.get('digest'),'artifact_expires_at':meta.get('expires_at'),
+            'artifact_zip_bytes':len(zbytes),'artifact_zip_sha256':hashlib.sha256(zbytes).hexdigest(),
+            'files':sorted(files,key=lambda f:f['path']),
+            'expected_source_sha256':os.environ['EXPECTED_SOURCE_SHA256'],'source_sha256_found':src_ok,
+            'expected_topology_sha256':os.environ['EXPECTED_TOPOLOGY_SHA256'],'topology_sha256_found':topo_ok,
+            'licence':'OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright',
+            'limitations':'Rehash is independent of the acquisition runner but uses GitHub-hosted storage of the same artifact; it does not prove the bytes match a future live OSM download.'}
+          (dest/'RECEIPT.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          (dest/'SHA256SUMS').write_text(''.join(f"{f['sha256']}  contents/{f['path']}\n" for f in receipt['files'])+f"{receipt['artifact_zip_sha256']}  artifact.zip\n")
+          print(json.dumps(receipt,indent=2))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as o: o.write(f"ok={'true' if src_ok and topo_ok else 'false'}\n")
+          PY
+      - name: Commit preserved bytes
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898+github-actions[bot]@users.noreply.github.com'
+          git add "$DEST"
+          git commit -m "VEDIC E03: preserve and rehash bounded OSM evidence artifact $SRC_ARTIFACT (verified=${{ steps.verify.outputs.ok }})"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1
+      - name: Fail if expected digests were not found
+        if: steps.verify.outputs.ok != 'true'
+        run: |
+          echo 'Expected source or topology SHA-256 not found among preserved files; bytes committed for inspection.'
+          exit 1
