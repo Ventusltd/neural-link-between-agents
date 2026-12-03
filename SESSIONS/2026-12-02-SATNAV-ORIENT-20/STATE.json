@@ -26,12 +26,16 @@
     15
   ],
   "next_turn": 16,
-  "active_claim": {
-    "turn": 16,
-    "agent": "ORIENT-16 recovery",
-    "baseline": "3753b6e750992de23e18a89fb1d7bb55a4309a5b"
-  },
-  "status": "IN-PROGRESS",
+  "active_claim": null,
+  "status": "BLOCKED",
   "findings_pattern": "FINDINGS/NN.txt",
-  "production_promotion_authorised": false
+  "production_promotion_authorised": false,
+  "blocker": {
+    "turn": 16,
+    "reason": "New exact-head interaction CI pending; responsive animation and other remaining checks not yet accepted",
+    "evidence": "FINDINGS/16-recovery-02.txt",
+    "owner_recovery_required": false,
+    "gridatlas_head": "4aef9669792b510077bfc12a2de52759b732f85a",
+    "actions_run": 47114059663
+  }
 }
