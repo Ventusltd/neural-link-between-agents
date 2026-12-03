@@ -72,7 +72,7 @@
     "oracle_comparisons": 6963
   },
   "orient17_stages": {
-    "17A": "PARTIAL_PENDING_WMM_AND_CI",
+    "17A": "PARTIAL_BROWSER_CHECKPOINT_PASSED_WMM_PENDING",
     "17B": "NOT_STARTED",
     "17C": "NOT_STARTED"
   },
@@ -85,18 +85,30 @@
     "observed_jobs": [
       {
         "name": "size-guard",
+        "id": 144624730442,
         "conclusion": "success"
       },
       {
         "name": "orient17a-browser (chromium)",
-        "status": "in_progress"
+        "id": 144624729920,
+        "conclusion": "success",
+        "viewports": 4
       },
       {
         "name": "orient17a-browser (webkit)",
-        "status": "in_progress"
+        "id": 144624730406,
+        "conclusion": "success",
+        "viewports": 4
       },
       {
         "name": "cartridge-gate",
+        "id": 144624730443,
+        "conclusion": "success",
+        "checks": "25/25"
+      },
+      {
+        "name": "twin",
+        "id": 144626022990,
         "status": "in_progress"
       }
     ],
@@ -104,6 +116,7 @@
     "claude_ack_comment": 7393153113,
     "physical_acceptance": "PENDING",
     "production_promotion_authorised": false,
-    "completion": "PARTIAL"
+    "completion": "PARTIAL",
+    "ci_scope": "Partial composed browser checks only; WMM missing; no actual arrow correctness acceptance"
   }
 }
