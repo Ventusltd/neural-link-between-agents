@@ -26,12 +26,14 @@
     15
   ],
   "next_turn": 16,
-  "active_claim": {
-    "turn": 16,
-    "agent": "ORIENT-16",
-    "inherited": "f83697a4269e5041b8050d4cb5d0c6dbad024ada"
-  },
-  "status": "IN_PROGRESS",
+  "active_claim": null,
+  "status": "BLOCKED",
   "findings_pattern": "FINDINGS/NN.txt",
-  "production_promotion_authorised": false
+  "production_promotion_authorised": false,
+  "blocker": {
+    "turn": 16,
+    "reason": "Candidate committed; exact-head browser acceptance and remaining interaction checks not fully verified.",
+    "evidence": "FINDINGS/16.txt",
+    "owner_recovery_required": true
+  }
 }
