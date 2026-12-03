@@ -27,7 +27,13 @@
     16
   ],
   "next_turn": 17,
-  "active_claim": null,
+  "active_claim": {
+    "turn": 17,
+    "substage": "17A",
+    "agent": "ORIENT-17A Functional Navigation",
+    "inherited_gridatlas_sha": "16d1ac7398f651f78ddc5111fe5cab028ebc5f72",
+    "date": "2026-12-03"
+  },
   "status": "IN_PROGRESS",
   "findings_pattern": "FINDINGS/NN.txt",
   "production_promotion_authorised": false,
@@ -39,15 +45,15 @@
   },
   "orient17_checkpoint": {
     "completed_phase": "17.2 and VEDIC research 3/3 and engineering 3/3 recorded; acceptance incomplete",
-    "next_phase": "ORIENT-17 recovery and product convergence",
+    "next_phase": "17A application convergence",
     "gridatlas_head": "16d1ac7398f651f78ddc5111fe5cab028ebc5f72",
     "pr": 148,
     "actions_run": 47189682513,
     "observed_jobs": [
       {
         "name": "cartridge-gate",
-        "status": "in_progress",
-        "conclusion": null
+        "status": "completed",
+        "conclusion": "success"
       },
       {
         "name": "size-guard",
@@ -58,6 +64,11 @@
         "name": "vedic-regional-core",
         "status": "completed",
         "conclusion": "success"
+      },
+      {
+        "name": "twin",
+        "status": "completed",
+        "conclusion": "success"
       }
     ],
     "findings": "FINDINGS/17-vedic-engineering-03.md",
@@ -65,5 +76,10 @@
     "production_promotion_authorised": false,
     "fixture_commit": "ad9ac1bc7324373ecea98fb798bafdacb1685a65",
     "oracle_comparisons": 6963
+  },
+  "orient17_stages": {
+    "17A": "IN_PROGRESS",
+    "17B": "NOT_STARTED",
+    "17C": "NOT_STARTED"
   }
 }
