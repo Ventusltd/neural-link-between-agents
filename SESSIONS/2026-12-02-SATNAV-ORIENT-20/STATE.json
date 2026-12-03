@@ -27,13 +27,7 @@
     16
   ],
   "next_turn": 17,
-  "active_claim": {
-    "turn": 17,
-    "substage": "17A",
-    "agent": "ORIENT-17A Functional Navigation",
-    "inherited_gridatlas_sha": "16d1ac7398f651f78ddc5111fe5cab028ebc5f72",
-    "date": "2026-12-03"
-  },
+  "active_claim": null,
   "status": "IN_PROGRESS",
   "findings_pattern": "FINDINGS/NN.txt",
   "production_promotion_authorised": false,
@@ -45,7 +39,7 @@
   },
   "orient17_checkpoint": {
     "completed_phase": "17.2 and VEDIC research 3/3 and engineering 3/3 recorded; acceptance incomplete",
-    "next_phase": "17A application convergence",
+    "next_phase": "17A convergence recovery after independent WMM handover",
     "gridatlas_head": "16d1ac7398f651f78ddc5111fe5cab028ebc5f72",
     "pr": 148,
     "actions_run": 47189682513,
@@ -78,8 +72,38 @@
     "oracle_comparisons": 6963
   },
   "orient17_stages": {
-    "17A": "IN_PROGRESS",
+    "17A": "PARTIAL_PENDING_WMM_AND_CI",
     "17B": "NOT_STARTED",
     "17C": "NOT_STARTED"
+  },
+  "orient17a_checkpoint": {
+    "candidate_generation": "202612032137",
+    "candidate_version": "v9.210",
+    "gridatlas_head": "761b83fad79308d7d489de4927bd07a273452ddb",
+    "pr": 149,
+    "actions_run": 47210057830,
+    "observed_jobs": [
+      {
+        "name": "size-guard",
+        "conclusion": "success"
+      },
+      {
+        "name": "orient17a-browser (chromium)",
+        "status": "in_progress"
+      },
+      {
+        "name": "orient17a-browser (webkit)",
+        "status": "in_progress"
+      },
+      {
+        "name": "cartridge-gate",
+        "status": "in_progress"
+      }
+    ],
+    "report": "FINDINGS/17A-build.md",
+    "claude_ack_comment": 7393153113,
+    "physical_acceptance": "PENDING",
+    "production_promotion_authorised": false,
+    "completion": "PARTIAL"
   }
 }
