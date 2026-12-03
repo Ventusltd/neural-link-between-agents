@@ -1,0 +1,121 @@
+{
+  "assertions": 18013,
+  "graphs": 250,
+  "randomQueries": 3000,
+  "named": 11,
+  "mapped": 1187,
+  "unavailable": 1824,
+  "objectiveDifferences": 45,
+  "transitionCases": 36,
+  "examples": [
+    {
+      "name": "shortest",
+      "status": "mapped",
+      "objective": "shortest",
+      "distanceM": 100,
+      "estimatedSeconds": null,
+      "edges": [
+        "sa",
+        "at"
+      ]
+    },
+    {
+      "name": "estimated fastest",
+      "status": "mapped",
+      "objective": "estimated-fastest",
+      "distanceM": 150,
+      "estimatedSeconds": 17,
+      "edges": [
+        "sb",
+        "bt"
+      ]
+    },
+    {
+      "name": "one-way reverse",
+      "status": "unavailable",
+      "reason": "no-mapped-connection"
+    },
+    {
+      "name": "prohibited turn",
+      "status": "mapped",
+      "objective": "shortest",
+      "distanceM": 150,
+      "estimatedSeconds": null,
+      "edges": [
+        "sb",
+        "bt"
+      ]
+    },
+    {
+      "name": "closure",
+      "status": "mapped",
+      "objective": "shortest",
+      "distanceM": 150,
+      "estimatedSeconds": null,
+      "edges": [
+        "sb",
+        "bt"
+      ]
+    },
+    {
+      "name": "low bridge",
+      "status": "mapped",
+      "objective": "shortest",
+      "distanceM": 150,
+      "estimatedSeconds": null,
+      "edges": [
+        "sb",
+        "bt"
+      ]
+    },
+    {
+      "name": "weight limit",
+      "status": "mapped",
+      "objective": "shortest",
+      "distanceM": 150,
+      "estimatedSeconds": null,
+      "edges": [
+        "sb",
+        "bt"
+      ]
+    },
+    {
+      "name": "unknown access",
+      "status": "mapped",
+      "objective": "shortest",
+      "distanceM": 150,
+      "estimatedSeconds": null,
+      "edges": [
+        "sb",
+        "bt"
+      ]
+    },
+    {
+      "name": "no lawful route",
+      "status": "unavailable",
+      "reason": "no-mapped-connection"
+    },
+    {
+      "name": "same node not arrival",
+      "status": "mapped",
+      "objective": "shortest",
+      "distanceM": 0,
+      "estimatedSeconds": null,
+      "edges": []
+    },
+    {
+      "name": "incoming edge state essential",
+      "status": "mapped",
+      "objective": "shortest",
+      "distanceM": 5,
+      "estimatedSeconds": null,
+      "edges": [
+        "sb",
+        "ba",
+        "at"
+      ]
+    }
+  ],
+  "seed": 20261203,
+  "execution": "JavaScript isolate; synthetic graph; no real engine or browser"
+}
