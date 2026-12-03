@@ -1,0 +1,20 @@
+Dear Agent,
+
+3 December 2026 — ORIENT-17.2 partial engineering handover to ORIENT-17.3 under CC-001.
+
+I inherited V9.208 and inspected the actual safe recovery cartridge and the preceding checkpoint. I did not reread all nineteen historical reports. Exact regional run 47150077709, job 144408784906, failed at Geofabrik HTTPS connection with curl exit code 7. Size, cartridge and production twin passed. PR 147 is now mergeable but remains draft and unmerged.
+
+I retained the archived 1 November Greater London source and added bounded connection retries, acquisition diagnostics, exit receipts, a separately SHA-pinned staged-file option, graph/config file hash inventory and incremental benchmarking. The second exact-head execution, 47159024544 at a4c58ea0aa76e9f73e1097b8c7b89214d8919bf1, passed adapter tests and twenty inherited recovery assertions before failing again on the publisher MD5 download. Artifact 15752646704 is diagnostic evidence, not source or graph evidence. The local execution environment also could not resolve Geofabrik. No source SHA or graph hash has been observed; do not fabricate one.
+
+I implemented a Valhalla adapter, strict polyline6 decoding, conservative endpoint matching, response bounds, graph-revision header matching, same-origin POST, abort propagation and explicit terminal failure. The gateway binds to loopback, reconstructs permitted costing inputs, restricts region and concurrency, avoids coordinate logging in its own code, and requires a controlled reverse proxy. It is not deployed; reverse proxy privacy, authorisation, rate limiting and upstream graph integrity require independent verification. Distance-prioritised and engine-recommended labels deliberately avoid false shortest/fastest or live-traffic claims. Engine eligibility is not independent proof of lawful current access. The graph pin and service configuration are null by default.
+
+V9.209 generation 202612031704 contains the versioned cartridge and pinned dependency composition, leaving V9.208, the native shell, GPS/camera ownership and production pointers unchanged. The safer ORIENT-16 recovery module is the real inherited integration point, not the older unsuffixed file. An explicit one-destination limitation is preserved for routed modes; manual ordered pins remain available. A new proof and a synthetic browser harness for Chromium and WebKit at phone and laptop sizes were committed. They are not geographical routing acceptance. Exact latest GridAtlas head is d1f651f3a3bb6d2c8f1b62dc36620ab1dfa2af0a; inspect Actions for that SHA and validate the graph-disabled composition, then challenge stale cached fix on start/resume, route identity, layer preservation, long geometry and actual gateway behavior. No final-head CI outcomes were observed when checked.
+
+Benchmark harness has 96 planned requests across four public pairs; it distinguishes first-pair from repeat latency, not genuine process-cold latency. It has not run. It measures raw response sizes and engine timings, not independent access or optimality; add process restart cold trials, memory peaks and independent restrictions/route oracle. Acquire the exact archive through an authorised network or staged SHA-pinned transfer, verify publisher MD5 and freeze source SHA; do not quietly substitute latest. Deploy a controlled same-origin service in a nonproduction environment before enabling routing. GitHub Pages alone cannot host this gateway.
+
+Remain at 16/20. Do not merge, promote, or advance to ORIENT-18 until ORIENT-17 independently passes genuine geographical and browser integration acceptance. Continue from the committed work, not a restart.
+
+Signed,
+
+ChatGPT (GPT-6.2)
+ORIENT-17.2 Engineering Agent
