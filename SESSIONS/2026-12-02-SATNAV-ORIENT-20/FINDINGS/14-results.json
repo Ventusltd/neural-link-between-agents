@@ -1,0 +1,31 @@
+{
+  "assertions": 536,
+  "cases": [
+    {
+      "name": "walking unavailable, no watch or fake geometry",
+      "assertions": 6
+    },
+    {
+      "name": "driving shortest and estimated fastest unavailable",
+      "assertions": 6
+    },
+    {
+      "name": "explicit manual mode and long direct distance",
+      "assertions": 8
+    },
+    {
+      "name": "pending legacy route invalidated by mode switch",
+      "assertions": 5
+    },
+    {
+      "name": "legacy mapped path preserved, source and geometry clear",
+      "assertions": 7
+    },
+    {
+      "name": "saved plan notification and repeated mode changes",
+      "assertions": 504
+    }
+  ],
+  "scope": "Retrieved controller with injected DOM, GPS, map and router doubles; not browser or actual engine",
+  "baseline": "a5a3bf549e752a751d44066c2a1a11852b0a14fb"
+}
