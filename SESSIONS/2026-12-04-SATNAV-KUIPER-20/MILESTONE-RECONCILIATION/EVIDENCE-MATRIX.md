@@ -191,19 +191,106 @@ Equipment and setup:
 
 Report format: issue #126 comment with device/OS/browser, served generation and commit, a per-step PASS/FAIL table, numerical measurements and limitations. No traces or images of precise locations.
 
-## 8. V9.221 delta (to be filled by runtime agent)
+## 8. V9.221 delta
 
-> Runtime agent: append below. Do not edit sections 1–7. If a V9.221 change invalidates a row above, add a superseding row here rather than rewriting history.
+> Filled by the evidence agent (Claude, SATNAV-KUIPER-20), 4 December 2026, from GitHub REST job logs only (`gh api repos/Ventusltd/gridatlas/actions/jobs/<id>/logs`; every "l.N" is a line number in that download). Sections 1–7 are not edited. Rows below that change a §4/§5 classification are superseding rows; the V9.220 rows above remain the historical record. **Nothing here accepts anything.** All browser evidence is Playwright Chromium/WebKit on Linux runners with stub geolocation and synthetic `deviceorientation`. It is not physical-iPhone evidence.
+
+### 8.1 Subject
 
 | Field | Value |
 |---|---|
-| V9.221 commit | _(to be filled)_ |
-| Generation | _(to be filled)_ |
-| PR | _(to be filled)_ |
-| CI run id / conclusion | _(to be filled)_ |
-| Browser jobs (chromium / webkit) with job ids and log checkpoint lines | _(to be filled)_ |
-| Soak jobs with job ids and final cycle | _(to be filled)_ |
-| R01 integration: files and pins changed | _(to be filled)_ |
-| Time contract: disposition of TD-1, TD-2, TD-3, TD-4 (file:line of fix or reasoned rejection) | _(to be filled)_ |
-| Rows of §5 superseded (turn·item → new class + evidence) | _(to be filled)_ |
-| Production pointer blob after change (must remain `7b4174dfeafaa7cd80df215e070a77deee7a1e1a`) | _(to be filled)_ |
+| V9.221 commit | `9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0`, branch `engineering/claude-kuiper-v9221-r01` |
+| Generation | `202612041230` (previous `202612041046`); manifest `atlas/v/202612041230/current.json`, `composition_version: v9.221`, `composition_note` "Development-only … Not accepted or promoted." |
+| PR | Ventusltd/gridatlas **#157**, draft, open, head = 9fc6e01, base `integration/kuiper-cia-001-v9218` (V9.220 53f2904) |
+| CI run id / conclusion | **47336268311**, event `pull_request`, head_sha 9fc6e01: **completed / success** (updated 2026-12-04T13:11:04Z). Non-skipped jobs: orient17a-browser ×2, kuiper-r05-stability ×4, cartridge-gate, size-guard, twin. All success |
+| Arrival run | **47336758214**, PR **#159** (`engineering/claude-kuiper-v9221-arrival`, head `4ffb5b4` = "Merge engineering/claude-kuiper-v9221-r01 (9fc6e01) into the arrival verification branch", base = the r01 branch). Browser jobs success. When this was written the run was still `in_progress`: its chromium soaks had succeeded and its WebKit soaks were still running. Only the arrival browser jobs are cited from this run |
+| R01 integration: files and pins changed | Three successor cartridges by exact substitution (`202612041230-orient17a-compass.js`, `202612041230-kuiper-r02-camera.js`, `202612041230-kuiper-r03-walk.js`). Seven appended pins (54 → 61): `orient17a-v9221-event-clock.mjs`, `orient17a-v9221-navigation.mjs`, `orient17a-v9221-heading.mjs`, `gps/kuiper-v9221-fix-order.mjs`, `gps/kuiper-v9221-wall-domain.mjs`, `guidance/kuiper-v9221-ordered.mjs`, `walk/kuiper-v9221-direct.mjs` (from `tools/proofs/202612041230-v9221.proof.mjs:35`). Log: "V9.221 composition: 19 cartridges, three successor cartridges by exact substitution, seven appended dependency pins (61); V9.197 production unchanged." |
+| Production pointer blob after change | `7b4174dfeafaa7cd80df215e070a77deee7a1e1a` on gridatlas `main` (`gh api repos/Ventusltd/gridatlas/contents/atlas/current.json?ref=main` → `sha`), `composition_version v9.197`, generation `202611222343`. **Unchanged.** The proof also asserts `atlas/current.json` = v9.197 (`proof.mjs:40`). cartridge-gate (145052464973): "generations under test: 202611222343, 202612041230 (touched: 202612041230; live: 202611222343)", "PASS composition 202612041230", "PASS proof 202612041230-v9221.proof.mjs", notice "25/25 passed". twin (145053433728): "twin 202611222343: 1 passed, 0 failed" |
+
+### 8.2 Browser jobs, run 47336268311 (`ORIENT_GENERATION: 202612041230`)
+
+| Item | chromium (145052465201) | webkit (145052465097) |
+|---|---|---|
+| Defect reproduced on inherited V9.220 (`KUIPER_EXPECT_DEFECT=1 ORIENT_GENERATION=202612041046`) | log l.587–590: four viewports, each `"checks": ["inherited build freezes after a backward wall-clock step"], "defect_reproduced": true`; l.591 **`KUIPER arrow acceptance defect reproduced chromium 202612041046 viewports 4`** | l.1545–1548 same; l.1549 **`KUIPER arrow acceptance defect reproduced webkit 202612041046 viewports 4`** |
+| V9.221 arrow acceptance | l.592–595: viewports 390x844, 844x390, 1366x768, 1920x1080, each `"ok": true` with 41 checks; l.596 **`KUIPER arrow acceptance PASS chromium 202612041230 viewports 4`** | l.1550–1553 same; l.1554 **`KUIPER arrow acceptance PASS webkit 202612041230 viewports 4`** |
+| Per-viewport check list (identical in all 8 engine×viewport lines) | 25 × `rotation <0…345 step 15, then 0>: relative ~= bearing - heading`; `north crossing continuous`; `reversal recovers within 1.5 s`; `reversal points behind`; `confidence returns after reversing back to north`; `older sample ignored`; `map bearing does not change the arrow`; `heading expiry keeps distance`; `recovers after backward wall step`; `recovers after forward wall step`; `recovers after wall restored`; `one authoritative GPS watch`; `one deviceorientation listener`; `one deviceorientationabsolute listener`; `no arrow from pre-suspension state`; `recovers after restore with fresh GPS and compass`; `no page errors` | same 41 |
+| Listener counts (every viewport) | `{"document:visibilitychange": 7, "window:orientationchange": 3, "window:deviceorientation": 1, "window:deviceorientationabsolute": 1}` | identical |
+| `map_rotation` diagnostic | `tracking: true` at before/sync/later/idle; the fix timestamp is the same in all four phases (the camera did not re-request a fix); settle 565.2 / 527.4 / 916.2 / 902 ms | `tracking: true` in all phases, one fix timestamp; settle 333 / 332 / 652 / 775 ms |
+| Event-clock browser measurement | l.560 `{"browser": "chromium", "samples": 2000, "legacy_v9214_dropped": 87, "v9219_dropped": 0}` | l.1518 `{"browser": "webkit", "samples": 2000, "legacy_v9214_dropped": 0, "v9219_dropped": 0}` |
+| Inherited `orient17a-v9216-browser.py` checkpoints on 202612041230 | 8 × `KUIPER-R09 camera checkpoint PASS` (180 and 270 per viewport), 4 × `KUIPER-R09 GPS expiry and recovery checkpoint PASS`, 4 × first-acquisition diagnostic, l.568/574/580/586 `Composed acquisition checkpoint PASS 202612041230 chromium 390 844 / 844 390 / 1366 768 / 1920 1080` | 8 + 4 same; l.1526/1532/1538/1544 `Composed acquisition checkpoint PASS 202612041230 webkit …` (four viewports) |
+| Other steps | `chromium normal PASS`, `chromium deferred PASS` (R07 dock); `VEDIC snapshot provider PASS; no claim of live access or full regional coverage` | `webkit normal PASS`, `webkit deferred PASS` |
+
+### 8.3 Arrival scenarios, run 47336758214 (generation 202612041230)
+
+| Engine (job) | Scenarios per viewport (ok, checks) | Summary line |
+|---|---|---|
+| chromium (145054135471) | 1 single destination (true, 12); 2 poor GPS (true, 10); 3 ordered waypoints (true, 9); 4 return journey (true, 6); 5 edit mid-journey (true, 11); 6 suspend/resume (true, 6); `failures: []`. All four viewports | l.602 **`KUIPER arrival verification PASS chromium 202612041230 viewports 4`** |
+| webkit (145054136070) | identical, all four viewports | l.1560 **`KUIPER arrival verification PASS webkit 202612041230 viewports 4`** |
+
+Every arrival line also reports `"setClosedLoop_api_reflected_in_walk": false`. This is a diagnostic, not an assertion; see ROLLBACK-AND-CANDIDATE-ROUTE.md §6 for the loop-state review. The same jobs also re-ran the arrow acceptance on the merged head: l.592/597 (chromium) and l.1550/1555 (webkit), defect reproduced on 202612041046, then PASS on 202612041230.
+
+### 8.4 Soak jobs, run 47336268311 (`tools/satnav/kuiper-r05-v9217-soak.py`, `R05_GENERATION=202612041230`, `R05_DURATION_SECONDS=1800`)
+
+All four completed with **success** between 13:10:27Z and 13:11:03Z. The final summary line is quoted from each log:
+
+| Job (id) | elapsed s / cycles | crashes / pageerrors | GPS watch (every sample) | WebGL losses | heap first → max | other |
+|---|---|---|---|---|---|---|
+| chromium, on (145052464448) | 1800.017 / 60 (cycle 59 at 1773 s) | [] / [] | starts [1], stops [] | 0 | 68.0 MB → 76.6 MB | `ukpn: true`, max sources 61, layers 194, map canvases 1; mapSame/planSame/tracking true in 60/60 |
+| chromium, off (145052464991) | 1800.021 / 60 (1773 s) | [] / [] | starts [1], stops [] | 0 | 60.3 MB flat | `ukpn: false`, 61/194/1, same invariants |
+| webkit, on (145052465136) | 1800.007 / 60 (1772 s) | [] / [] | starts [1], stops [] | 0 | `null` (not exposed by WebKit) | `ukpn: true`, 61/194/1, same invariants |
+| webkit, off (145052464928) | 1800.007 / 60 (1771 s) | [] / [] | starts [1], stops [] | 0 | `null` | `ukpn: false`, 61/194/1, same invariants |
+
+No soak failed. The `{"cycles":1000,…,"failures":333,…}` line in the soak jobs' pre-step is `tools/secondary/kuiper-r05-viewport-churn.test.mjs`, whose failures are injected on purpose (`p.reject(Error('injected failure'))`). It is not a soak failure. The soak's coverage gaps (no responsiveness, listener or pending-operation counts; no hidden page; coarse Chromium heap) are recorded by the stability agent in `V9221-STABILITY-AND-TD1.md` §1.1.
+
+### 8.5 Node test files in the candidate (workflow step "Run node tools/proofs/202612040409-cia001.proof.mjs", chromium log l.462–525)
+
+| File | What it asserts (log line) |
+|---|---|
+| `tools/proofs/202612041230-v9221.proof.mjs` | Manifest = v9.221 / 202612041230 / previous 202612041046 and acceptance `UNVERIFIED`. Shell, cartridge order and `index.html` identical to V9.220. 19 cartridges with matching SHA-256 and byte counts. Each of the three successor cartridges equals its V9.220 predecessor after exactly the listed substitutions. The 54 old pins are kept and 7 are appended, each hash-verified. Production `atlas/current.json` stays v9.197. ("V9.221 composition: … (61); V9.197 production unchanged.") |
+| `tools/satnav/orientation/orient17a-v9221-time-contract.test.mjs` | §A monotonic compass clock; §A2 V9.219 freezes after a backward wall step (reproduction); §B GPS order watermark (duplicate, older, stale, forward and backward steps, sleep, 500 ms drift not a discontinuity); §C R01 guards inside the canonical `relativeGuidance` / `createReference`; §D relative = bearing − heading in [−180, 180) over a 48×360 grid, continuous 359→0→1, filter lag < 25° at 75°/s, settles < 1°, reversal confirmed ≥ 250 ms with 180° inflation, confidence back ≤ 1 s; §E GPS 10 s and arrival gates unchanged; §F the R02 successor body uses `fixOrder.admit/commit`. ("17428 V9.221 time-contract / R01 / direction assertions PASS") |
+| `tools/satnav/walk/kuiper-v9221-wallstep.test.mjs` | Wall-domain unit. Single target, suspension evidence and ordered multi-waypoint progress survive a backward wall step. Pre-suspension fixes still cannot establish arrival. ("15 V9.221 wall-step walk assertions PASS") |
+| `tools/satnav/walk/kuiper-v9221-direct.test.mjs` | The R03 direct-walk suite run against `kuiper-v9221-direct.mjs` (`createDirectWalk`, `walkTargets`). ("KUIPER-R03 checks 27") |
+| `tools/satnav/kuiper-v9221-r02-callback.test.mjs` | The 14 R02 GPS-callback cases re-run against the wall-step-aware successor body, from "older stale sample preserves newer fix" to "new invalid coordinates fail closed". ("V9.221 successor: all 14 R02 callback cases pass") |
+| `node --check` on the three 202612041230 cartridges | Syntax only |
+| Inherited, re-run in the same step | `orient17a-v9219-event-clock.test.mjs` ("135 V9.219 event-clock assertions PASS"); `kuiper-r02-gps-callback.test.mjs` ("Baseline defects reproduced: 2; candidate cases passed: 14"); `kuiper-r03-direct.test.mjs` ("KUIPER-R03 checks 27"); the CIA-001 V9.218/V9.219 and V9.220 proofs |
+
+### 8.6 Time contract: disposition of TD-1…TD-4 (SENSOR-TO-ARROW.md §3)
+
+| Finding | V9.221 disposition | Evidence |
+|---|---|---|
+| TD-1 GPS timestamp vs `Date.now()`, zero future tolerance | **Open, unchanged by design.** `KUIPER-V9221-TIME-CONTRACT.md` §4: "A fix delivered with a timestamp ahead of `Date.now()` is rejected, as before." The stability agent reproduced the erase-on-stale effect at `202612041230-kuiper-r02-camera.js:502` and proposed a no-tolerance correction (`V9221-STABILITY-AND-TD1.md` §3.4). Not integrated | unit reproduction by the stability agent; no device evidence |
+| TD-2 compass freshness/order on the wall clock | **Closed in emulation.** `orient17a-v9221-event-clock.mjs` never reads `Date.now()` for ordering (output is monotonic). Compass age = `performance.now() − sample`. Defect T2 | time-contract §A/A2; browser "recovers after backward/forward wall step / wall restored" ×8; defect reproduced on 202612041046 ×8 |
+| TD-3 lifecycle gates (EPOCH-GEO vs LIFECYCLE) | **Partly addressed.** After a backward step > 1 s, the GPS watermark, direct-walk `notBefore`/`lastTimestamp`, ordered `notBefore`/`lastSample` and walk `resumeAfter` are rebased (T3–T5). The δ lead/lag between the location clock and the JS clock is unchanged. `resumedAt` and `locationRequestedAt` are not rebased (contract §4: delay only) | wallstep test; R02 successor; browser scenario 9→6 |
+| TD-4 legacy `timeStamp > 1e12` taken as epoch | **Retained assumption, safer form.** The age is measured in the wall domain at once and re-expressed as monotonic (`orient17a-v9221-event-clock.mjs`, `if(raw>1e12){…t=m-(w-raw);}`). It is still an inference from magnitude | time-contract §A |
+
+### 8.7 Rows of §4/§5 superseded at V9.221 (new class and evidence)
+
+| Turn · item | V9.220 class | V9.221 class | Evidence |
+|---|---|---|---|
+| 03a one watch | V | V (re-verified) | "one authoritative GPS watch" ×8; soak starts [1] stops [] ×4 over 1800 s |
+| 03b freshness | V in emulation; see TD-1 | V in emulation, now including backward and forward wall steps; TD-1 still open | §8.2, §8.6 |
+| 04a/04d compass acquisition, absent vs invalid | V (emulated) | V (emulated), plus one listener of each orientation type after toggles | §8.2 listener counts |
+| 05a clock normalisation | V for MONO path; TD-1…TD-4 open | V for MONO path and wall steps (TD-2 closed in emulation); TD-1 open, TD-3 partial, TD-4 retained | §8.6 |
+| 05b deterministic replay | I | **I (unchanged).** The time-contract test drives simulated clocks; it is not a sensor-stream replay harness | — |
+| 07a/07c composed arrow, headings | V (emulated) | V (emulated), now 25 rotations every 15° plus north crossing, reversal and map-bearing independence, ×4 viewports ×2 engines | §8.2 |
+| 09 conservative arrival / journey state | V (browser: three fixes); saved plans not shown | V (emulated) for 6 arrival scenarios × 4 viewports × 2 engines; saved-plan persistence still not shown; loop-state wiring finding (ROLLBACK-AND-CANDIDATE-ROUTE.md §6) | §8.3 |
+| 19 prolonged tests | 30-min soak ×4 V at 202612041046 | 30-min soak ×4 V at 202612041230; independent challenge and dependency closure still incomplete | §8.4 |
+
+### 8.8 Milestone verdict re-evaluated at V9.221
+
+Definitions as in §2 (issue #126 comment 7398337444); conditions G1/G2/G4 as in §2.2. Programme state re-read on neural-link `main` (076c41d): `accepted_turns: []`, `next_turn: 1`, `agent_a.status: INVENTORY_PARTIAL_COMMITTED`.
+
+| Turn | V9.221 class | Why |
+|---|---|---|
+| 01 | **INCOMPLETE** | Inventory still partial by its own record. V9.221 code cannot change this |
+| 02 | INCOMPLETE | Fragment IDs and dependency chart not integrated; no G1 ledger |
+| 03, 04, 06, 07 | INCOMPLETE + **AWAITING PHYSICAL FIELD VERIFICATION** | Browser sub-items verified (above), but there is no G1 ledger, G2 blocks them behind 01, and G4 physical evidence is absent |
+| 05 | INCOMPLETE | TD-2 closed in emulation; replay harness missing; TD-1 open; no G1 |
+| 08 | INCOMPLETE | Address search, Layers, Subs, Grid Engine and Vicinity preservation still not shown in a completed job; no G1 |
+| 09 | INCOMPLETE + AWAITING PHYSICAL FIELD VERIFICATION | Arrival scenarios verified in emulation; saved plans not shown; no G1; field F-4 outstanding |
+| 10–17 | INCOMPLETE | Not implemented or not integrated in V9.221 |
+| 18 | INCOMPLETE | No whole-application coherence evidence; no G1 |
+| 19 | INCOMPLETE | Soak verified; independent challenge and runtime dependency closure incomplete; no G1 |
+| 20 | INCOMPLETE | Candidate route `atlas/v/202612041230/` is not on `main` and not served by GitHub Pages (see ROLLBACK-AND-CANDIDATE-ROUTE.md §3); no URL verification; no ledger index |
+
+**No turn is FAILED.** Every completed job on 9fc6e01 and on the arrival head succeeded. **No turn's complete requirements are satisfied at V9.221.** The blocking items are unchanged from §6: Turn 01 is open (G2), no turn 02–20 has its 1,000-line ledger (G1), and the physical turns lack device evidence (G4). V9.221 strengthens the engineering evidence for Turns 03, 04, 05, 07, 09 and 19. It does not complete any milestone. Acceptance remains the owner's decision.
