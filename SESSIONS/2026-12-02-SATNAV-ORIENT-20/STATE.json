@@ -27,14 +27,7 @@
     16
   ],
   "next_turn": 17,
-  "active_claim": {
-    "turn": 17,
-    "stage": "17A",
-    "agent": "ChatGPT — GPT-6.2",
-    "branch": "engineering/orient-17a-navigation",
-    "claimed_at": "2026-12-04",
-    "scope": "Engineering acceptance and owner-test waiver; progress without owner walk"
-  },
+  "active_claim": null,
   "status": "IN_PROGRESS",
   "findings_pattern": "FINDINGS/NN.txt",
   "production_promotion_authorised": false,
@@ -153,12 +146,18 @@
           "id": 47238900818,
           "status": "in_progress",
           "conclusion": null
+        },
+        {
+          "id": 47239010022,
+          "status": "pending",
+          "conclusion": null
         }
       ],
       "acceptance": "UNVERIFIED",
       "physical_acceptance": "OWNER_TEST_WAIVED; DEVICE_BEHAVIOUR_UNVERIFIED",
       "production_promotion_authorised": false,
-      "report": "FINDINGS/17A-v9211-chatgpt-integration-20261204.md"
+      "report": "FINDINGS/17A-v9211-chatgpt-integration-20261204.md",
+      "ci_observation_note": "Job-detail retrieval timed out; no exact-head pass established."
     }
   },
   "owner_acceptance_policy": {
@@ -166,6 +165,7 @@
     "owner_physical_test_required": false,
     "engineering_acceptance_required": true,
     "physical_sensor_verification": "NOT_PERFORMED unless actual independent device evidence exists",
-    "production_promotion_authorised": false
+    "production_promotion_authorised": false,
+    "owner_test_timing": "After delivery of all 20 engineering milestones; not a prerequisite for engineering advancement"
   }
 }
