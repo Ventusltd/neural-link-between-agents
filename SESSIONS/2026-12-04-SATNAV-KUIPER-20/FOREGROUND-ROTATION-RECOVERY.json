@@ -1,0 +1,52 @@
+{
+  "programme": "SATNAV-KUIPER-20",
+  "authority": "CC-001 / Course of Time",
+  "type": "manual continuation; no scheduled slot consumed or created",
+  "accepted_turns": [],
+  "candidate": "V9.217",
+  "runtime_commit": "0b31f5cb12bbcf9291069938a5d73a635516ade6",
+  "inherited_ci": {
+    "run": 47253751341,
+    "chromium": {
+      "job": 144775741254,
+      "first_arrow": "pass",
+      "eight_headings": "pass",
+      "map_rotation": "fail at line 102"
+    },
+    "webkit": {
+      "job": 144775741583,
+      "first_arrow": "pass",
+      "eight_headings": "pass",
+      "map_rotation": "fail at line 102"
+    },
+    "cartridge": "pass",
+    "production_twin": "pass"
+  },
+  "new_commits": [
+    "3cd1e26f2d67d12271f6e6de08f9f38b1efc4e85",
+    "65e795c606e60a9811b6a079354c15e8199f05fc"
+  ],
+  "changed_path": "tools/satnav/orient17a-v9216-browser.py",
+  "new_ci": {
+    "run": 47260690993,
+    "status": "in_progress at observation",
+    "head": "65e795c606e60a9811b6a079354c15e8199f05fc"
+  },
+  "production": {
+    "version": "v9.197",
+    "generation": "202611222343",
+    "pointer_blob": "7b4174dfeafaa7cd80df215e070a77deee7a1e1a",
+    "promotion": false
+  },
+  "limitations": [
+    "No new runtime code modification in this turn; targeted acceptance harness changes only.",
+    "Sensor expiry during real map rotation is a hypothesis, not verified root cause.",
+    "No completed new CI results or physical device acceptance; documentation quota not fulfilled."
+  ],
+  "next": [
+    "Read exact-head CI and map rotation diagnostics.",
+    "If fresh GPS/heading disappear across rotation, fix runtime cause; if expiry is confirmed, verify fresh rotated-map acquisition and inspect the next failing gate.",
+    "Do not advance milestone count or modify production."
+  ],
+  "signature": "ChatGPT GPT-6.2 — Manual Application Recovery, The Course of Time"
+}
