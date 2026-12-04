@@ -1,0 +1,700 @@
+{
+  "schema": "satnav-kuiper.integration-register.v1",
+  "authority": "CC-001 / Course of Time",
+  "agent": "CIA-001",
+  "original_scope": "https://github.com/Ventusltd/neural-link-between-agents/issues/126#issuecomment-7398337444",
+  "parent": "65e795c606e60a9811b6a079354c15e8199f05fc",
+  "branch": "integration/kuiper-cia-001-v9218",
+  "head": "2ae2b3822029b946afdbdf3ff2c964da02fb3a4d",
+  "pr": 155,
+  "generation": "202612040409",
+  "candidate": "V9.218",
+  "composition": "atlas/manifests/202612040409-composition.json",
+  "production": {
+    "version": "V9.197",
+    "generation": "202611222343",
+    "pointer_blob": "7b4174dfeafaa7cd80df215e070a77deee7a1e1a",
+    "promotion_authorised": false
+  },
+  "inherited_ci": {
+    "run": 47260690993,
+    "passed": 5,
+    "skipped": 25,
+    "full_acceptance": false
+  },
+  "candidate_ci": [
+    {
+      "id": 47265051988,
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ],
+  "assignments": [
+    {
+      "id": "KUIPER-R01",
+      "agent": "GPT-6.2 reinforcement KUIPER-R01",
+      "scope": "Compass and orientation",
+      "source": "65e795c606e60a9811b6a079354c15e8199f05fc",
+      "branch": "engineering/kuiper-r01-heading-edge-audit-0401",
+      "head": "963b4b84b1b5778fb11cb34f652ffacfab26f07d",
+      "pull_requests": [],
+      "files": [
+        {
+          "filename": "tools/satnav/orientation/KUIPER-R01-HANDOVER.md",
+          "status": "added",
+          "additions": 71,
+          "deletions": 0,
+          "changes": 71,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/satnav/orientation/kuiper-r01-checked-guidance.mjs",
+          "status": "added",
+          "additions": 8,
+          "deletions": 0,
+          "changes": 8,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/satnav/orientation/kuiper-r01-checked-guidance.test.mjs",
+          "status": "added",
+          "additions": 42,
+          "deletions": 0,
+          "changes": 42,
+          "previous_filename": null
+        }
+      ],
+      "reported_tests": "20 native Node checks; 12/20 baseline",
+      "integration_status": "Not wired",
+      "next_action": "Port fail-closed boundary after clock contract review",
+      "dependencies": [
+        "R02"
+      ],
+      "potential_conflicts": "Clock and guidance contract",
+      "documentation_status": "Partial; mandatory quota not established",
+      "acceptance_status": "NOT_ACCEPTED",
+      "evidence_origin": "Neural Link issue 126 signed reinforcement handover and exact branch comparison",
+      "exact_head_ci": null
+    },
+    {
+      "id": "KUIPER-R02",
+      "agent": "GPT-6.2 reinforcement KUIPER-R02",
+      "scope": "GPS lifecycle",
+      "source": "65e795c606e60a9811b6a079354c15e8199f05fc",
+      "branch": "engineering/kuiper-r02-gps-0401",
+      "head": "244e9a9a00cf50a9f624ab9bd80674c4c189ae56",
+      "pull_requests": [],
+      "files": [
+        {
+          "filename": "atlas/modules/20261204-kuiper-r02-camera.js",
+          "status": "added",
+          "additions": 732,
+          "deletions": 0,
+          "changes": 732,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/satnav/kuiper-r02-gps-callback.test.mjs",
+          "status": "added",
+          "additions": 50,
+          "deletions": 0,
+          "changes": 50,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/satnav/kuiper-r02-gps-handover.md",
+          "status": "added",
+          "additions": 37,
+          "deletions": 0,
+          "changes": 37,
+          "previous_filename": null
+        }
+      ],
+      "reported_tests": "12/14 baseline, 14/14 isolated JS",
+      "integration_status": "Runtime composed; CI pending",
+      "next_action": "Read exact-head callback/browser logs; exercise delayed callback in composed app",
+      "dependencies": [
+        "R01",
+        "R03"
+      ],
+      "potential_conflicts": "GPS watermark and continuity",
+      "documentation_status": "Partial; mandatory quota not established",
+      "acceptance_status": "NOT_ACCEPTED",
+      "evidence_origin": "Neural Link issue 126 signed reinforcement handover and exact branch comparison",
+      "exact_head_ci": null
+    },
+    {
+      "id": "KUIPER-R03",
+      "agent": "GPT-6.2 reinforcement KUIPER-R03",
+      "scope": "Walking and arrival",
+      "source": "65e795c606e60a9811b6a079354c15e8199f05fc",
+      "branch": "engineering/kuiper-r03-walking-arrival",
+      "head": "6312bd3eba500ec24c09c6f9264f1fc459af17e4",
+      "pull_requests": [
+        153
+      ],
+      "files": [
+        {
+          "filename": "tools/satnav/walk/kuiper-r03-direct.mjs",
+          "status": "added",
+          "additions": 74,
+          "deletions": 0,
+          "changes": 74,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/satnav/walk/kuiper-r03-direct.test.mjs",
+          "status": "added",
+          "additions": 50,
+          "deletions": 0,
+          "changes": 50,
+          "previous_filename": null
+        }
+      ],
+      "reported_tests": "27 isolated JS checks; 111.31949 m alias defect",
+      "integration_status": "Not wired",
+      "next_action": "Native Node test; port direct module into successor walk cartridge with new pins",
+      "dependencies": [
+        "R02",
+        "R01"
+      ],
+      "potential_conflicts": "Waypoint identity and route clock",
+      "documentation_status": "Partial; mandatory quota not established",
+      "acceptance_status": "NOT_ACCEPTED",
+      "evidence_origin": "Neural Link issue 126 signed reinforcement handover and exact branch comparison",
+      "exact_head_ci": null
+    },
+    {
+      "id": "KUIPER-R04",
+      "agent": "GPT-6.2 reinforcement KUIPER-R04",
+      "scope": "Driving and routing",
+      "source": "65e795c606e60a9811b6a079354c15e8199f05fc",
+      "branch": "engineering/kuiper-r04-routing-20261204",
+      "head": "9ab8a97d2bc1ce30312577109dd561b476b8fb3a",
+      "pull_requests": [],
+      "files": [
+        {
+          "filename": "tools/satnav/regional/vedic-snapshot-provider-r04.mjs",
+          "status": "added",
+          "additions": 51,
+          "deletions": 0,
+          "changes": 51,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/satnav/regional/vedic-snapshot-provider-r04.test.mjs",
+          "status": "added",
+          "additions": 21,
+          "deletions": 0,
+          "changes": 21,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/vedic/KUIPER-R04-ENGINEERING.md",
+          "status": "added",
+          "additions": 235,
+          "deletions": 0,
+          "changes": 235,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/vedic/snapshot-routing-r04-fixture.test.mjs",
+          "status": "added",
+          "additions": 30,
+          "deletions": 0,
+          "changes": 30,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/vedic/snapshot-routing-r04.mjs",
+          "status": "added",
+          "additions": 50,
+          "deletions": 0,
+          "changes": 50,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/vedic/snapshot-routing-r04.test.mjs",
+          "status": "added",
+          "additions": 47,
+          "deletions": 0,
+          "changes": 47,
+          "previous_filename": null
+        }
+      ],
+      "reported_tests": "25,639 V8 checks; 327 fixture journeys",
+      "integration_status": "Not wired",
+      "next_action": "Native provider tests, reconcile R06 transport, compose successor",
+      "dependencies": [
+        "R06",
+        "R03"
+      ],
+      "potential_conflicts": "Provider transport and cancellation",
+      "documentation_status": "Partial; mandatory quota not established",
+      "acceptance_status": "NOT_ACCEPTED",
+      "evidence_origin": "Neural Link issue 126 signed reinforcement handover and exact branch comparison",
+      "exact_head_ci": null
+    },
+    {
+      "id": "KUIPER-R05",
+      "agent": "GPT-6.2 reinforcement KUIPER-R05",
+      "scope": "Memory and stability",
+      "source": "65e795c606e60a9811b6a079354c15e8199f05fc",
+      "branch": "engineering/kuiper-r05-stability-0401",
+      "head": "f9f6b3fbfc2724ebb092aab2ae41d9ff74d55e4f",
+      "pull_requests": [
+        154
+      ],
+      "files": [
+        {
+          "filename": ".github/workflows/pr-file-size-guard.yml",
+          "status": "modified",
+          "additions": 40,
+          "deletions": 0,
+          "changes": 40,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/satnav/kuiper-r05-v9217-soak.py",
+          "status": "added",
+          "additions": 70,
+          "deletions": 0,
+          "changes": 70,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/secondary/kuiper-r05-viewport-churn.test.mjs",
+          "status": "added",
+          "additions": 45,
+          "deletions": 0,
+          "changes": 45,
+          "previous_filename": null
+        }
+      ],
+      "reported_tests": "21,674 adapted assertions; original soak pending",
+      "integration_status": "Verification tooling composed; soak pending",
+      "next_action": "Collect four 30-minute jobs for exact candidate",
+      "dependencies": [
+        "R06",
+        "R07"
+      ],
+      "potential_conflicts": "Shared CI and cache accounting",
+      "documentation_status": "Partial; mandatory quota not established",
+      "acceptance_status": "NOT_ACCEPTED",
+      "evidence_origin": "Neural Link issue 126 signed reinforcement handover and exact branch comparison",
+      "exact_head_ci": 47264016323
+    },
+    {
+      "id": "KUIPER-R06",
+      "agent": "GPT-6.2 reinforcement KUIPER-R06",
+      "scope": "Regional streaming/cache",
+      "source": "65e795c606e60a9811b6a079354c15e8199f05fc",
+      "branch": "engineering/kuiper-r06-vedic-cache-0401",
+      "head": "99fd2c0396db2890513c9cf83c348e4f4f7f6571",
+      "pull_requests": [],
+      "files": [
+        {
+          "filename": "tools/vedic/KUIPER-R06-HANDOVER.md",
+          "status": "added",
+          "additions": 40,
+          "deletions": 0,
+          "changes": 40,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/vedic/regional-core-r06.mjs",
+          "status": "added",
+          "additions": 106,
+          "deletions": 0,
+          "changes": 106,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/vedic/regional-io-r06.mjs",
+          "status": "added",
+          "additions": 95,
+          "deletions": 0,
+          "changes": 95,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/vedic/regional-r06-lifecycle.test.mjs",
+          "status": "added",
+          "additions": 43,
+          "deletions": 0,
+          "changes": 43,
+          "previous_filename": null
+        }
+      ],
+      "reported_tests": "423 synthetic lifecycle checks; baseline residual accounting",
+      "integration_status": "Not wired",
+      "next_action": "Native Node tests then trace actual session callers; avoid unused cache integration claim",
+      "dependencies": [
+        "R04",
+        "R05"
+      ],
+      "potential_conflicts": "Provider transport and cancellation",
+      "documentation_status": "Partial; mandatory quota not established",
+      "acceptance_status": "NOT_ACCEPTED",
+      "evidence_origin": "Neural Link issue 126 signed reinforcement handover and exact branch comparison",
+      "exact_head_ci": null
+    },
+    {
+      "id": "KUIPER-R07",
+      "agent": "GPT-6.2 reinforcement KUIPER-R07",
+      "scope": "Native controls",
+      "source": "65e795c606e60a9811b6a079354c15e8199f05fc",
+      "branch": "engineering/kuiper-r07-controls-0401",
+      "head": "071013c82af506ea9d0c8874607fdbc6c9136682",
+      "pull_requests": [],
+      "files": [
+        {
+          "filename": "atlas/modules/20261204-kuiper-r07-dock-lifecycle.js",
+          "status": "added",
+          "additions": 55,
+          "deletions": 0,
+          "changes": 55,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/satnav/kuiper-r07-dock-lifecycle-browser.py",
+          "status": "added",
+          "additions": 87,
+          "deletions": 0,
+          "changes": 87,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/satnav/kuiper-r07-dock-lifecycle.md",
+          "status": "added",
+          "additions": 39,
+          "deletions": 0,
+          "changes": 39,
+          "previous_filename": null
+        }
+      ],
+      "reported_tests": "Chromium DOM fixture baseline deferred fail; correction pass",
+      "integration_status": "Runtime composed; WebKit and composed CI pending",
+      "next_action": "Review exact-head dock fixture and native UI tests",
+      "dependencies": [
+        "R02",
+        "R05"
+      ],
+      "potential_conflicts": "Fullscreen controls and observers",
+      "documentation_status": "Partial; mandatory quota not established",
+      "acceptance_status": "NOT_ACCEPTED",
+      "evidence_origin": "Neural Link issue 126 signed reinforcement handover and exact branch comparison",
+      "exact_head_ci": null
+    },
+    {
+      "id": "KUIPER-R08",
+      "agent": "GPT-6.2 reinforcement KUIPER-R08",
+      "scope": "Source catalogue",
+      "source": "65e795c606e60a9811b6a079354c15e8199f05fc",
+      "branch": "engineering/kuiper-r08-source-catalogue-0401",
+      "head": "4e64179ec4ebc9f76898f3d59f41a77edd6854fa",
+      "pull_requests": [],
+      "files": [
+        {
+          "filename": "tools/kuiper/README-R08.md",
+          "status": "added",
+          "additions": 45,
+          "deletions": 0,
+          "changes": 45,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/kuiper/evidence/202612040240-source-catalogue.json",
+          "status": "added",
+          "additions": 4422,
+          "deletions": 0,
+          "changes": 4422,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/kuiper/source-catalogue.mjs",
+          "status": "added",
+          "additions": 55,
+          "deletions": 0,
+          "changes": 55,
+          "previous_filename": null
+        }
+      ],
+      "reported_tests": "21 fixture checks; 484 entries, 19 cartridges, 53 pins",
+      "integration_status": "Supporting evidence; not runtime feature",
+      "next_action": "Extend catalogue for new generation and parsed import graph",
+      "dependencies": [],
+      "potential_conflicts": "Declared graph not execution graph",
+      "documentation_status": "Partial; mandatory quota not established",
+      "acceptance_status": "NOT_ACCEPTED",
+      "evidence_origin": "Neural Link issue 126 signed reinforcement handover and exact branch comparison",
+      "exact_head_ci": null
+    },
+    {
+      "id": "KUIPER-R09",
+      "agent": "GPT-6.2 reinforcement KUIPER-R09",
+      "scope": "Browser verification",
+      "source": "65e795c606e60a9811b6a079354c15e8199f05fc",
+      "branch": "engineering/kuiper-r09-crossbrowser-0401",
+      "head": "b4545fc386ec2505320c66aaae7aa3541b835bda",
+      "pull_requests": [
+        152
+      ],
+      "files": [
+        {
+          "filename": ".github/workflows/pr-file-size-guard.yml",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "changes": 2,
+          "previous_filename": null
+        },
+        {
+          "filename": "tools/satnav/orient17a-v9216-browser.py",
+          "status": "modified",
+          "additions": 73,
+          "deletions": 0,
+          "changes": 73,
+          "previous_filename": null
+        }
+      ],
+      "reported_tests": "Run 47263722204 both failed at transient target assertion; 180/270 passed",
+      "integration_status": "Harness integrated and corrected; exact-head CI pending",
+      "next_action": "Verify persisted endpoints and pins through expiry and recovery",
+      "dependencies": [
+        "R02",
+        "R03",
+        "R07"
+      ],
+      "potential_conflicts": "Shared CI; transient vs persistent target",
+      "documentation_status": "Partial; mandatory quota not established",
+      "acceptance_status": "NOT_ACCEPTED",
+      "evidence_origin": "Neural Link issue 126 signed reinforcement handover and exact branch comparison",
+      "exact_head_ci": 47263722204
+    },
+    {
+      "id": "KUIPER-R10",
+      "agent": "GPT-6.2 reinforcement KUIPER-R10",
+      "scope": "Publication and rollback",
+      "source": "65e795c606e60a9811b6a079354c15e8199f05fc",
+      "branch": "engineering/kuiper-r10-release-audit-0401",
+      "head": "4ae26fa889890394965cdd5dc8c29212d068d565",
+      "pull_requests": [],
+      "files": [
+        {
+          "filename": "tools/kuiper/release-audit.mjs",
+          "status": "added",
+          "additions": 132,
+          "deletions": 0,
+          "changes": 132,
+          "previous_filename": null
+        }
+      ],
+      "reported_tests": "16 synthetic cases; V9.197 pointer verified",
+      "integration_status": "Audit not run on integration head",
+      "next_action": "Run native verifier and deployment checks; no promotion",
+      "dependencies": [
+        "R08",
+        "R09",
+        "R05"
+      ],
+      "potential_conflicts": "Protected production pointer",
+      "documentation_status": "Partial; mandatory quota not established",
+      "acceptance_status": "NOT_ACCEPTED",
+      "evidence_origin": "Neural Link issue 126 signed reinforcement handover and exact branch comparison",
+      "exact_head_ci": null
+    }
+  ],
+  "milestones": [
+    {
+      "turn": 1,
+      "requirement": "Inventory all code and exact ancestry",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 0,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Cross-repository and semantic inventory incomplete"
+    },
+    {
+      "turn": 2,
+      "requirement": "Kuiper stable fragment IDs and dependency chart; SVG defect",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 3,
+      "requirement": "Canonical GPS lifecycle and permissions",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 4,
+      "requirement": "Compass acquisition, rotation and uncertainty",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 5,
+      "requirement": "Clock normalisation and deterministic replay",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 6,
+      "requirement": "WMM2025 and true heading",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 7,
+      "requirement": "Composed directional arrow and eight headings",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [
+        47260690993
+      ],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 8,
+      "requirement": "One map authority and native controls",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 9,
+      "requirement": "Destination, saved plans and conservative arrival",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 10,
+      "requirement": "VEDIC topology and provenance",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 11,
+      "requirement": "Mapped walking routes and access",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 12,
+      "requirement": "Driving routing and turn restrictions",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 13,
+      "requirement": "Moving 10×10 km geographical window",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 14,
+      "requirement": "Bounded streaming, caching and memory",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 15,
+      "requirement": "Deviation and recovery",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 16,
+      "requirement": "UKPN and higher voltage integration, public access and LiDAR",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 17,
+      "requirement": "Manoeuvres and audio",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 18,
+      "requirement": "Coherent responsive application",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 19,
+      "requirement": "Independent challenge, prolonged tests and dependency closure",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    },
+    {
+      "turn": 20,
+      "requirement": "Immutable candidate, URL verification and complete ledger",
+      "acceptance": "NOT_ACCEPTED",
+      "documentation_required": 1000,
+      "documentation_complete": false,
+      "evidence": [],
+      "outstanding": "Integrated verification and applicable documentation not established"
+    }
+  ],
+  "accepted_turns": [],
+  "field_requirements": [
+    "Physical iPhone compass accuracy and navigation",
+    "Real-world lawful access and walking/driving route verification",
+    "Mobile stability"
+  ],
+  "next_action": "Inspect exact-head CI logs; if GPS expiry regression fails inspect persisted endpoints and pin identity. Do not merge or promote. R03 next runtime fragment after verification.",
+  "signed": "ChatGPT — GPT-6.2, CIA-001"
+}
