@@ -1,0 +1,134 @@
+{
+ "schema": "orient17a.claude-harness.v1",
+ "agent": "ORIENT-17A Independent Compass Verification and Functional Acceptance Agent (Claude Opus 5.5)",
+ "candidateCommit": "5c3f27be39d6641c8508fd14e4b944f2a70f378c",
+ "candidateDirty": true,
+ "branch": "engineering/claude-orient17a-wmm",
+ "node": "v22.23.5",
+ "ranAt": "2026-12-04T01:10:16.387Z",
+ "versions": {
+  "productionGeneration": "202611222343",
+  "productionLabel": "V9.197 (per README; production pointer untouched)",
+  "baseCandidate": "V9.210 generation 202612032137 (ChatGPT, pinned)",
+  "target": "V9.211 (number owned by ChatGPT; no claim here)"
+ },
+ "evidenceClass": "numerical and unit only; no browser, no physical device",
+ "gates": [
+  {
+   "id": "G1",
+   "name": "orientation unit tests",
+   "status": "PASS",
+   "summary": "52 tests in 8 files",
+   "per": [
+    {
+     "file": "heading.test.mjs",
+     "pass": 4,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-acceptance-fixtures.test.mjs",
+     "pass": 5,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-alignment-fixtures.test.mjs",
+     "pass": 12,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-arrival.test.mjs",
+     "pass": 6,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-compass-fixes.test.mjs",
+     "pass": 5,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-navigation.test.mjs",
+     "pass": 1,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-reference-wmm.test.mjs",
+     "pass": 10,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "wmm2025.test.mjs",
+     "pass": 9,
+     "fail": 0,
+     "code": 0
+    }
+   ]
+  },
+  {
+   "id": "G2",
+   "name": "V9.210 pinned composition proof",
+   "status": "PASS",
+   "summary": "ORIENT17A V9.210 composition and pinned dependencies PASS (not functional acceptance)"
+  },
+  {
+   "id": "G3",
+   "name": "scope lint and STATE.md parity",
+   "status": "PASS",
+   "summary": "lint ok, parity exact"
+  },
+  {
+   "id": "G4",
+   "name": "differential regression vs previous version",
+   "status": "PASS",
+   "baselineCommit": "e8100432256c5b0c3818f0207777d796aefdd0b2",
+   "summary": "evaluator max diff 0, boundary max diff 0.00e+0 deg over 1819, refused-now 148, accepted-now 0",
+   "fieldMax": 0,
+   "mttMax": 0,
+   "accMax": 0,
+   "bMax": 0,
+   "compared": 1819,
+   "bothNull": 33,
+   "changes": {
+    "refused-now": 148
+   },
+   "intended": {
+    "altitude900kmOld": "unlabelled (clamped to 850 km)",
+    "altitude900kmNew": "assumed-0km",
+    "selfLabelledTrueOld": "passed through",
+    "selfLabelledTrueNew": "refused",
+    "staleHeading4sOld": "accepted",
+    "staleHeading4sNew": "refused",
+    "zeroAccuracyOld": "accepted",
+    "zeroAccuracyNew": "refused"
+   }
+  },
+  {
+   "id": "G5",
+   "name": "CVAA vaccines: no new findings vs baseline",
+   "status": "FAIL",
+   "cvaaCommit": "5241e6f9701a64e84be6ba2edbecedc3403303e8",
+   "summary": "baseline 49, candidate 49, new 1, cleared 1 (pre-existing estate debt is reported, not fixed here)",
+   "added": [
+    "trillion-loop: D8 and 5 further site(s) of the same kind"
+   ],
+   "removed": [
+    "trillion-loop: D8 and 3 further site(s) of the same kind"
+   ]
+  },
+  {
+   "id": "G6",
+   "name": "ChatGPT continuity at exact head + Claude acceptance fixtures",
+   "status": "FAIL",
+   "chatgptCommit": "ec13b3fd51256aa1c19e9bbece8f636535da4796",
+   "summary": "ChatGPT's own: ORIENT17A continuity checks 20; independent: FAIL ./orient17a-arrival-acceptance.mjs 25/26 | modules {\"generation\":\"v9212\",\"navigation\":\"tools/satnav/orientation/orient17a-v9212-navigation.mjs\",\"heading\":\"tools/satnav/orientation/orient17a-v9212-heading.mjs\",\"direct\":\"tools/satnav/walk/orient17a-v9212-direct.mjs\"} | acceptance target=/home/claude/cg suites=3/3 pass=160 fail=1",
+   "independentOutput": "PASS ./orient17a-pose-acceptance.mjs 107/107\nPASS ./orient17a-guidance-acceptance.mjs 28/28\nMISMATCH ./orient17a-arrival-acceptance.mjs A11 change of destination (same id, moved 1 cm) resets: expected \"0 0 T 0 0 C\" actual \"walk=0 0 T 0 0 C | createArrival=0 0 T C C C\" — createArrival mismatch; createArrival resets only when key (pin id) changes; an edited coordinate with the same id keeps evidence\nMISMATCH ./orient17a-arrival-acceptance.mjs W1 INFO replay with past base (wall-clock dependency probe): expected \"0 0 C\" actual \"walk=0 0 0\" — setTargets()/restart() stamp notBefore=Date.now(); fixes older than the call are rejected regardless of the now argument\nFAIL ./orient17a-arrival-acceptance.mjs 25/26\nmodules {\"generation\":\"v9212\",\"navigation\":\"tools/satnav/orientation/orient17a-v9212-navigation.mjs\",\"heading\":\"tools/satnav/orientation/orient17a-v9212-heading.mjs\",\"direct\":\"tools/satnav/walk/orient17a-v9212-direct.mjs\"}\nacceptance target=/home/claude/cg suites=3/3 pass=160 fail=1\n"
+  }
+ ],
+ "verdict": "FAIL"
+}
