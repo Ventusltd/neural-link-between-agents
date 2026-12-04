@@ -27,13 +27,7 @@
     16
   ],
   "next_turn": 17,
-  "active_claim": {
-    "turn": 17,
-    "substage": "17A",
-    "agent": "ORIENT-17A Parallel Integration Recovery",
-    "inherited_gridatlas_sha": "761b83fad79308d7d489de4927bd07a273452ddb",
-    "date": "2026-12-04"
-  },
+  "active_claim": null,
   "status": "IN_PROGRESS",
   "findings_pattern": "FINDINGS/NN.txt",
   "production_promotion_authorised": false,
@@ -124,6 +118,19 @@
     "physical_acceptance": "PENDING",
     "production_promotion_authorised": false,
     "completion": "PARTIAL",
-    "ci_scope": "Partial composed browser checks only; WMM missing; no actual arrow correctness acceptance"
+    "ci_scope": "Partial composed browser checks only; WMM missing; no actual arrow correctness acceptance",
+    "parallel_recovery": {
+      "staged_head": "b1316e6acdd64a3a758fc67672b2e3a25a36fc99",
+      "pr": 149,
+      "actions_run": 47233432564,
+      "ci_status": "pending at observation",
+      "authored_regression_checks": 20,
+      "runtime_integration": "NOT_DONE",
+      "claude_ack_comment": 7393153113,
+      "renewed_handshake_comment": 7396355744,
+      "report": "FINDINGS/17A-parallel-recovery-20261204.md",
+      "report_commit": "1276318466a9ed77227e8b115a8e11e75a1561a5",
+      "physical_acceptance": "PENDING"
+    }
   }
 }
