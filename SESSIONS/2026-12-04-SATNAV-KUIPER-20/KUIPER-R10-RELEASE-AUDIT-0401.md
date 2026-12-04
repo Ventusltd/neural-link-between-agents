@@ -18,7 +18,7 @@ The following 46 substantive rows are a partial ledger, not fulfilment of the 1,
 
 | Exact source fragment | Engineering commentary |
 |---|---|
-| L0: `NOT FOUND` | R10-01: Entry point receives three immutable references and a read adapter; no write API exists. The caller supplies the expected identity independently of the manifest. |
+| L4: `export function auditRelease({baseline,candidate,publication,read,expectedVersion,expectedGeneration}) {` | R10-01: Entry point receives three immutable references and a read adapter; no write API exists. The caller supplies the expected identity independently of the manifest. |
 | L5: `const checks=[], failures=[];` | R10-02: Ordered receipt captures each condition, including failures; a passing item cannot erase another failure. |
 | L7: `function get(ref,path){try{return read(ref,path)}catch{return null}}` | R10-03: Missing/inaccessible Git objects become null; a missing path is not treated as equal to a missing path. |
 | L8: `function json(blob){try{return JSON.parse(blob.text)}catch{return null}}` | R10-04: Malformed JSON returns null and identity checks fail; no unsafe manifest is automatically repaired. |
@@ -57,7 +57,7 @@ The following 46 substantive rows are a partial ledger, not fulfilment of the 1,
 | L79: `const paths=[pathAt(base,j.shell.index),...j.cartridges.map(x=&gt;pathAt(base,x.path)),...(Array.isArray(pins)?pins.map(x=&gt;pathAt("",x.path)):[])];` | R10-37: Publication dependency audit collects shell, cartridge and declared runtime pin locations; deduplicates reads without relaxing individual source checks. |
 | L80: `for(const p of new Set(paths))check("Publication byte parity "+p,same(get(candidate,p),get(publication,p)));` | R10-38: Byte parity is checked against the exact candidate ref at each path. This does not establish HTTP serving, CORS or cache behaviour. |
 | L83: `return {checks,failures,staticPass,publicationBytesVerified:failures.length===0,publicationReady:false,promotionAuthorised:false,limitations:["Read-only Git object audit; no deployed HTTP, browser, soak, physical-device or complete dynamic dependency proof.","Static integrity is not authorisation or functional acceptance."]};` | R10-39: No code path authorises promotion or returns publication-ready true; the receipt is a static preflight only. |
-| L0: `NOT FOUND` | R10-40: Synthetic fixtures exercise success and adversarial conditions without requiring Git checkout or modifying a real repository. |
+| L85: `export function selfTest(audit){` | R10-40: Synthetic fixtures exercise success and adversarial conditions without requiring Git checkout or modifying a real repository. |
 | L94: `const cases=[` | R10-41: Sixteen independent regression cases; fixture digests stand in for crypto inputs. They verify decision logic, not actual cryptography. |
 | L112: `for(const [name,test] of cases)assert(test(),name);` | R10-42: Each case is executed, with any false result throwing rather than logging success. |
 | L119: `for(const ref of [baseline,candidate,publication])if(!/^[a-f0-9]{40}$/.test(ref??''))throw Error('Use exact 40-character commit IDs');` | R10-43: CLI only accepts full hexadecimal commit IDs, avoiding mutable branch names and shell interpolation. |
