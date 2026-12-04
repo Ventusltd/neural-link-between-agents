@@ -5,7 +5,8 @@
     "version": "V9.197",
     "promotion_authorised": false,
     "generation": "202611222343",
-    "pointer_blob": "7b4174dfeafaa7cd80df215e070a77deee7a1e1a"
+    "pointer_blob": "7b4174dfeafaa7cd80df215e070a77deee7a1e1a",
+    "observed_commit": "f944f8dcbc09cd09c0895f0126682ec241cd576f"
   },
   "historical_programme": {
     "name": "SATNAV-ORIENT-20",
@@ -13,192 +14,113 @@
     "state": "https://github.com/Ventusltd/neural-link-between-agents/blob/main/SESSIONS/2026-12-02-SATNAV-ORIENT-20/STATE.json"
   },
   "candidate": {
-    "version": "V9.218",
-    "generation": "202612040409",
-    "commit": "2ae2b3822029b946afdbdf3ff2c964da02fb3a4d",
-    "pr": 155,
-    "branch": "integration/kuiper-cia-001-v9218",
-    "run": 47265051988,
-    "acceptance": "UNVERIFIED_DEVELOPMENT_ONLY",
+    "version": "V9.221",
+    "generation": "202612041230",
+    "commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "pr": 157,
+    "branch": "engineering/claude-kuiper-v9221-r01",
+    "run": 47336268311,
+    "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+    "passed_jobs": 8,
+    "skipped_jobs": 22,
     "observed_jobs": [
       {
         "name": "orient17a-browser (chromium)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "kuiper-r05-stability (webkit, on)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "kuiper-r05-stability (webkit, off)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "orient17a-browser (webkit)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "kuiper-r05-stability (chromium, on)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "cartridge-gate",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "kuiper-r05-stability (chromium, off)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "size-guard",
-        "status": "completed",
+        "id": 145052465201,
         "conclusion": "success"
       },
       {
-        "name": "vicinity-v9195-browser",
-        "status": "completed",
-        "conclusion": "skipped"
+        "name": "orient17a-browser (webkit)",
+        "id": 145052465097,
+        "conclusion": "success"
       },
       {
-        "name": "satnav-native-browser",
-        "status": "completed",
-        "conclusion": "skipped"
+        "name": "cartridge-gate",
+        "id": 145052464973,
+        "conclusion": "success"
       },
       {
-        "name": "satnav-practice-line-browser",
-        "status": "completed",
-        "conclusion": "skipped"
+        "name": "size-guard",
+        "id": 145052465134,
+        "conclusion": "success"
       },
       {
-        "name": "g203-dock-browser",
-        "status": "completed",
-        "conclusion": "skipped"
+        "name": "kuiper-r05-stability (chromium, on)",
+        "id": 145052464448,
+        "conclusion": "success"
       },
       {
-        "name": "orient16-browser",
-        "status": "completed",
-        "conclusion": "skipped"
+        "name": "kuiper-r05-stability (chromium, off)",
+        "id": 145052464991,
+        "conclusion": "success"
       },
       {
-        "name": "orient15-recovery",
-        "status": "completed",
-        "conclusion": "skipped"
+        "name": "kuiper-r05-stability (webkit, on)",
+        "id": 145052465136,
+        "conclusion": "success"
       },
       {
-        "name": "unified-shell-agent1",
-        "status": "completed",
-        "conclusion": "skipped"
+        "name": "kuiper-r05-stability (webkit, off)",
+        "id": 145052464928,
+        "conclusion": "success"
+      }
+    ],
+    "separate_test_contributions": [
+      {
+        "pr": 158,
+        "head": "0c421c1a0e55fe74b687c8ffb1f1ae4a676b56b8",
+        "run": 47338170307,
+        "passed_jobs": 4,
+        "skipped_jobs": 26,
+        "scope": "layer failure and recovery",
+        "integrated": false
       },
       {
-        "name": "vicinity-v9195-promotion-source",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "vicinity-v9194-browser",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "vedic-regional-core",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "ukpn-secondary-browser",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "regional-interface-browser",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "map-receiver-browser",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "orient17-regional-pilot",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "vicinity-v9196-real-receiver",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "grid-explorer-browser",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "orient14-browser",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "satnav-field-browser",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "satnav-regional-convergence-browser",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "satnav-compact-browser",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "vicinity-v9197-real-layers",
-        "status": "completed",
-        "conclusion": "skipped"
-      },
-      {
-        "name": "ukpn-secondary-comparison",
-        "status": "completed",
-        "conclusion": "skipped"
+        "pr": 159,
+        "head": "4ffb5b49ea22103c7d5bd4866d73c4b777f3b2b6",
+        "run": 47336758214,
+        "passed_jobs": 8,
+        "skipped_jobs": 22,
+        "scope": "walking arrival",
+        "integrated": false
       }
     ]
   },
   "accepted_turns": [],
   "next_turn": 1,
   "agent_a": {
-    "status": "INVENTORY_PARTIAL_COMMITTED",
-    "inventory_commit": "f78e70ed3e0c600626b8659c609e39d957f546e6",
+    "status": "INVENTORY_PARTIAL_GAP_ASSESSED",
+    "inventory_commit": "31e848d484dc87d6ad6d4397f495b1189553302b",
     "inventory_path": "SESSIONS/2026-12-04-SATNAV-KUIPER-20/AGENT-A-INVENTORY.json",
     "entries": 228,
     "historical_findings": 65,
     "cartridges": 19,
     "handshake": 7398677576,
     "remaining": [
-      "Read all relevant sources and classify code semantics",
-      "Cross-repository inventory and Kuiper storage conventions",
-      "Source function/line boundaries and dependency edges",
-      "Browser failure evidence and inherited acceptance limits"
-    ]
+      "Semantic classification, dependency/consumer edges and exact function boundaries for remaining entries",
+      "Cross-repository inventory and historical failures",
+      "G1 substantive documentation and G4 physical-device evidence as applicable"
+    ],
+    "verified_original_blob_identities": 228,
+    "additional_current_manifest_entries": 17,
+    "operational_sources_reviewed": 13
   },
   "agent_b": {
     "scope": [
-      5,
-      6,
-      8,
-      7
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5"
     ],
-    "status": "not verified in this state",
-    "write_policy": "separate lane-specific files and branches"
+    "status": "NETWORK_CONTRIBUTION_COMMITTED_INDEPENDENT_VERIFICATION_PENDING",
+    "network_pr": 160,
+    "network_head": "dccf93ce7ad24d2ef1c98ab1fd5af98983749e5d",
+    "deterministic_assertions": 80,
+    "model_baseline_requests_30s": 60,
+    "model_successor_requests_30s": 5,
+    "integrated_browser_evidence": false
   },
   "schedule_policy": {
     "planned_activations": 10,
@@ -207,7 +129,7 @@
     "timer_override_authorised_when_needed": true,
     "avoid_duplicate_runs": true
   },
-  "acceptance": "No new milestone accepted; V9.218 composition committed and CI initiated, exact-head acceptance pending. Original milestone gates preserved.",
+  "acceptance": "0/20; Turn 01 gap assessed only. V9.221 separate browser runs verified at their exact heads; V9.222 integration, physical testing and formal ordered gates remain outstanding.",
   "candidate_history": [
     {
       "version": "V9.216",
@@ -225,19 +147,49 @@
       "passed_jobs": 5,
       "skipped_jobs": 25,
       "acceptance": "LIMITED_BROWSER_VERIFICATION"
+    },
+    {
+      "version": "V9.218",
+      "generation": "202612040409",
+      "commit": "2ae2b3822029b946afdbdf3ff2c964da02fb3a4d",
+      "pr": 155,
+      "run": 47265051988,
+      "acceptance": "UNVERIFIED_DEVELOPMENT_ONLY"
+    },
+    {
+      "version": "V9.219",
+      "generation": "202612041045",
+      "commit": "3312be7c3ba8afcebe54cc90a4aca76f47d31af2",
+      "pr": 155,
+      "run": 47317726031,
+      "passed_jobs": 8,
+      "skipped_jobs": 22,
+      "acceptance": "DEVELOPMENT_ONLY"
+    },
+    {
+      "version": "V9.220",
+      "generation": "202612041046",
+      "commit": "53f2904a89c8e6a9db1c11a784cf6a935baee600",
+      "pr": 156,
+      "run": 47318586271,
+      "passed_jobs": 8,
+      "skipped_jobs": 22,
+      "acceptance": "DEVELOPMENT_ONLY"
     }
   ],
   "central_integration": {
     "agent": "CIA-001",
     "register": "https://github.com/Ventusltd/neural-link-between-agents/blob/c919703f8b71552ea4f1b89c56bdcf60c32b068e/SESSIONS/2026-12-04-SATNAV-KUIPER-20/CIA-001-INTEGRATION-REGISTER.json",
     "runtime_integrated": [
+      "KUIPER-R01",
       "KUIPER-R02",
+      "KUIPER-R03",
       "KUIPER-R07"
     ],
     "verification_integrated": [
       "KUIPER-R05",
       "KUIPER-R09"
     ],
-    "next_action": "Inspect exact-head browser and soak logs; integrate R03 in numbered successor after acceptance check."
+    "next_action": "Claude exclusively composes V9.222 from verified contributions; independent audit and exact-head CI required; no production promotion."
   }
 }
