@@ -27,7 +27,14 @@
     16
   ],
   "next_turn": 17,
-  "active_claim": null,
+  "active_claim": {
+    "turn": 17,
+    "stage": "17A",
+    "agent": "ChatGPT — GPT-6.2",
+    "branch": "engineering/orient-17a-navigation",
+    "claimed_at": "2026-12-04",
+    "scope": "Engineering acceptance and owner-test waiver; progress without owner walk"
+  },
   "status": "IN_PROGRESS",
   "findings_pattern": "FINDINGS/NN.txt",
   "production_promotion_authorised": false,
@@ -141,11 +148,24 @@
       "wmm_support_commit": "e8100432256c5b0c3818f0207777d796aefdd0b2",
       "handshake_comment": 7396908253,
       "claude_ack_comment": 7396958405,
-      "workflow_runs_observed": [],
+      "workflow_runs_observed": [
+        {
+          "id": 47238900818,
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
       "acceptance": "UNVERIFIED",
-      "physical_acceptance": "PENDING",
+      "physical_acceptance": "OWNER_TEST_WAIVED; DEVICE_BEHAVIOUR_UNVERIFIED",
       "production_promotion_authorised": false,
       "report": "FINDINGS/17A-v9211-chatgpt-integration-20261204.md"
     }
+  },
+  "owner_acceptance_policy": {
+    "date": "2026-12-04",
+    "owner_physical_test_required": false,
+    "engineering_acceptance_required": true,
+    "physical_sensor_verification": "NOT_PERFORMED unless actual independent device evidence exists",
+    "production_promotion_authorised": false
   }
 }
