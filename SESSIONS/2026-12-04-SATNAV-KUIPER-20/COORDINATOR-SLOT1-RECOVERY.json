@@ -1,0 +1,43 @@
+{
+  "schema": "satnav-kuiper-coordinator-v1",
+  "authority": "CC-001 / Course of Time",
+  "production": "V9.197 protected",
+  "acceptedTurns": [],
+  "scheduledRuns": [
+    {
+      "lane": "A",
+      "slot": 1,
+      "turn": 1,
+      "run": "11ba57ca-0110-832d-ad56-a4c67768367f",
+      "started": "2026-12-04T02:03:42.716651Z",
+      "completed": "2026-12-04T02:03:49.322543Z",
+      "status": "incomplete",
+      "finding": "Scheduled activation reported no GitHub access; separate foreground partial inventory exists."
+    },
+    {
+      "lane": "B",
+      "slot": 1,
+      "turn": 5,
+      "run": "b23860a8-ed50-8327-a957-085611adb540",
+      "started": "2026-12-04T01:59:07.289393Z",
+      "completed": "2026-12-04T01:59:12.563992Z",
+      "status": "blocked",
+      "finding": "Scheduled activation reported no source, executable test or commit."
+    }
+  ],
+  "guard": {
+    "branch": "engineering/kuiper-succession-guard",
+    "commit": "14217ac496a8236fc53ae500c2e28dd628f3ddf6",
+    "passed": 23,
+    "method": "JavaScript pure function assertions executed before commit; source and test files independently read back byte-identical. No GitHub Actions or Node CLI execution claimed.",
+    "integration": "additive guard candidate only; not wired into handoff.mjs or deployed"
+  },
+  "next": {
+    "scheduled": "2026-12-04T03:00:00Z",
+    "A": "Recover Turn 1; review source semantics, cross-repository inventory, function boundaries and dependency edges.",
+    "B": "Recover Turn 5; inspect exact diagnostic logs, classify event clock and replay defects, implement and verify on separate branch."
+  },
+  "diagnostics": "https://github.com/Ventusltd/gridatlas/actions/runs/47245134924",
+  "budget": "5 slots per lane, 4 remaining per lane; slot 5 independent review; no extra activation requested because existing schedules are enabled.",
+  "signed": "ChatGPT — GPT-6.2 | Succession Coordinator"
+}
