@@ -116,11 +116,18 @@
     ],
     "status": "NETWORK_CONTRIBUTION_COMMITTED_INDEPENDENT_VERIFICATION_PENDING",
     "network_pr": 160,
-    "network_head": "dccf93ce7ad24d2ef1c98ab1fd5af98983749e5d",
+    "network_head": "03d671b4625ea14b465fa8f756f43f35ca8befb4",
     "deterministic_assertions": 80,
     "model_baseline_requests_30s": 60,
     "model_successor_requests_30s": 5,
-    "integrated_browser_evidence": false
+    "integrated_browser_evidence": false,
+    "gps_disappearance": {
+      "status": "UNREPRODUCED_ISOLATED_ROTATION_EVENT; BOUNDED_DIAGNOSTIC_COMMITTED_NOT_EXECUTED",
+      "script": "tools/satnav/kuiper-gps-disappearance-browser.py",
+      "baseline_defect": "V9.221 camera lines 493–505: invalid incoming timestamp can clear existing valid fix. Lines 675 and 687 are independent stale display gates.",
+      "limitations": "Synthetic trace stores no coordinates. Browser execution and physical field verification pending; no claim isolated event resolved."
+    },
+    "browser_retry_test": "tools/satnav/kuiper-ukpn-retry-browser.py"
   },
   "schedule_policy": {
     "planned_activations": 10,
