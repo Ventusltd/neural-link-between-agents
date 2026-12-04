@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {handoff} from './handoff.mjs';
 const fixtures={"lane":"A","slot":1,"turn":1,"status":"incomplete","checkpoint":{"repo":"Ventusltd/neural-link-between-agents","commit":"f78e70ed3e0c600626b8659c609e39d957f546e6","path":"SESSIONS/2026-12-04-SATNAV-KUIPER-20/AGENT-A-INVENTORY.json"},"evidence":[]};
-const cases=[()=>handoff(fixtures).next.turn===1,
+const cases=[
+()=>handoff({...fixtures,slot:2,status:'accepted',evidence:['recovered turn 1']}).next.turn===2,
+()=>handoff({...fixtures,lane:'B',slot:3,turn:5,status:'accepted',evidence:['recovered turn 5']}).next.turn===6,()=>handoff(fixtures).next.turn===1,
 ()=>handoff({...fixtures,status:"accepted",evidence:["test receipt"]}).next.turn===2,
 ()=>handoff({...fixtures,lane:"B",turn:5,status:"accepted",evidence:["test receipt"]}).next.turn===6,
 ()=>handoff({...fixtures,slot:4,turn:1}).next.kind==="review",
