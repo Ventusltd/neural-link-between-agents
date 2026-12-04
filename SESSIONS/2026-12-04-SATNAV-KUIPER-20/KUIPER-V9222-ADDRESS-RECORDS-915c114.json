@@ -1,0 +1,2732 @@
+{
+ "schema": "satnav-kuiper-inventory-v1",
+ "record_set": "V9.222 address records for fold-in (proposal; inventory owner is ChatGPT agent B)",
+ "author": "[CLAUDE OPUS-1] SATNAV-KUIPER-20",
+ "inventory_owner": {
+  "agent": "ChatGPT (agent B)",
+  "branch": "docs/gpt-kuiper-v9222-inventory",
+  "head": "7a1050f4769e4fa0e8a2b90c2ff72b06f6845877",
+  "file": "SESSIONS/2026-12-04-SATNAV-KUIPER-20/AGENT-A-INVENTORY.json",
+  "pr": 131,
+  "edited_by_this_record_set": false
+ },
+ "baseline": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+ "head": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+ "comparison": {
+  "ahead": 13,
+  "behind": 0,
+  "files_returned": 19,
+  "command": "git diff --stat 9fc6e01 915c114"
+ },
+ "scope": "Every file V9.222 (gridatlas PR #161 head 915c114, generation 202612041435) added or changed relative to V9.221 9fc6e01. Includes files that arrived via PR #158/#159 (578fafd) and PR #160 (03d671b). Not a full inventory.",
+ "schema_note": "entries[] keep the inventory-v1 field names; the per-entry extension is named kuiper_v9222 with the kuiper_v9221 field names plus original_commit, original_blob, sha256, introduced_by, predecessor, operational_chain. source_reviews[] use the kuiper_v9221.source_reviews field names; verification is an object with summary, log citations and not_exercised instead of a string.",
+ "entries": [
+  {
+   "id": "GA:.github/workflows/pr-file-size-guard.yml",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": ".github/workflows/pr-file-size-guard.yml",
+   "blob": "4affff8a44e03e4e8c7acac497a82c6565376c8a",
+   "bytes": 74282,
+   "ancestry": "modified",
+   "class": "source-or-support",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": true,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": "e9cb7ac8894f7558a479efcd9301dfcb7bdb219c",
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "4affff8a44e03e4e8c7acac497a82c6565376c8a",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "a01ce04a3178bc1683cd0a8757f0d3f7f61185a9e12999eb46e5b4293a4a8be5",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     },
+     {
+      "commit": "578fafdc33d460a0101b0132a6d6d8e66d0a13dd",
+      "via": "merge 0c421c1 into V9.221 r01 (R01 base of V9.222)"
+     },
+     {
+      "commit": "43a23d7fe3c232a59f4a9439473060305e06016b",
+      "via": "PR #158 (Claude, layer failure; workflow ordering)"
+     },
+     {
+      "commit": "a996a4222bf3897ca039e5cc41a50c4fe0642e0d",
+      "via": "PR #158 (Claude, layer failure)"
+     },
+     {
+      "commit": "12c7a5b1068e05483a6e774280c5293216a72443",
+      "via": "PR #159 (Claude, arrival verification)"
+     }
+    ],
+    "predecessor": {
+     "path": ".github/workflows/pr-file-size-guard.yml",
+     "blob": "e9cb7ac8894f7558a479efcd9301dfcb7bdb219c",
+     "relation": "modified via 578fafd (PR #158/#159) then 915c114",
+     "inventory_ref": "entries: GA:.github/workflows/pr-file-size-guard.yml (current_blob e9cb7ac8...)"
+    },
+    "operational_chain": {
+     "stages": [],
+     "position": "Outside the runtime chain: orchestrates verification of every stage for generation 202612041435.",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  },
+  {
+   "id": "GA:atlas/manifests/202612041435-composition.json",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "atlas/manifests/202612041435-composition.json",
+   "blob": "90582dfe8735e0db7e00449f16ff2fc4ee7c4fc0",
+   "bytes": 82716,
+   "ancestry": "added",
+   "class": "data-or-config",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "90582dfe8735e0db7e00449f16ff2fc4ee7c4fc0",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "c30fddba616ff727d0f06a66f73ea2b65fe781e2fce89e51ab7cdcdb0edf23f3",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": {
+     "path": "atlas/manifests/202612041230-composition.json",
+     "blob": "291a9e54d38689a1083fb265d5c45366b5392334",
+     "relation": "4 cartridge successors (substation-intelligence, satnav-waypoint-map, satnav-field-survey, satnav-start-walk); one pin appended (tools/satnav/gps/kuiper-v9222-admission.mjs)",
+     "inventory_ref": "kuiper_v9221.candidate.manifest_blob"
+    },
+    "operational_chain": {
+     "stages": [],
+     "position": "Outside the runtime chain: selects which cartridge implements each stage for generation 202612041435.",
+     "upstream": [],
+     "downstream": [
+      "atlas/v/202612041435/current.json (composition_manifest)",
+      "tools/proofs/202612041435-v9222.proof.mjs",
+      "cartridge-gate"
+     ]
+    }
+   }
+  },
+  {
+   "id": "GA:atlas/modules/20261204-kuiper-ukpn-retry-native-viewport.js",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "atlas/modules/20261204-kuiper-ukpn-retry-native-viewport.js",
+   "blob": "c1f386558362820ed68c404c9c3280ff0f0e16cd",
+   "bytes": 458341,
+   "ancestry": "added",
+   "class": "runtime-cartridge",
+   "runtime_cartridge": "substation-intelligence",
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "c1f386558362820ed68c404c9c3280ff0f0e16cd",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": {
+     "class": "composition-cartridge",
+     "id": "substation-intelligence",
+     "pin": "a852e224a0c7ccbb009406cbaab348b73f39072b2b7a051404c834a839ab68a4"
+    },
+    "production_role": null,
+    "disposition": "active-development-composition",
+    "review": "see source_reviews by path",
+    "sha256": "a852e224a0c7ccbb009406cbaab348b73f39072b2b7a051404c834a839ab68a4",
+    "introduced_by": [
+     {
+      "commit": "a5fe23d048923770d84a642dd80543538c7b8b65",
+      "via": "PR #160 (ChatGPT B2)"
+     }
+    ],
+    "predecessor": {
+     "path": "atlas/modules/g203-regional-native-viewport.js",
+     "blob": "013cf98a02bb6c09199c357ac96a2b588892c0f4",
+     "relation": "identical outside the block from \"    // G203 viewport path:\" to \"    async function hydrateLayer(layerId)\" (proof lines 24-27; retry test line 41); diff +53/-13",
+     "inventory_ref": "entries: GA:atlas/modules/g203-regional-native-viewport.js; source_reviews[atlas/modules/g203-regional-native-viewport.js]"
+    },
+    "operational_chain": {
+     "stages": [
+      "layers"
+     ],
+     "position": "Layer data plane only: UKPN secondary viewport query/retry on map moveend. Not on the GPS -> arrow path; layer-failure tests assert tracking, single watch and visible arrow survive UKPN and 11 kV aborts.",
+     "upstream": [
+      "MapLibre map moveend/remove",
+      "window.__GRIDATLAS_MODULES__.ukpnSecondary.viewportFeatures (atlas/modules/g203-regional-data-viewport.js line 195/218)"
+     ],
+     "downstream": [
+      "map source src-ukpn_secondary",
+      "updateUIState(ukpn_secondary)"
+     ]
+    }
+   }
+  },
+  {
+   "id": "GA:atlas/modules/202612041435-kuiper-r02-camera.js",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "atlas/modules/202612041435-kuiper-r02-camera.js",
+   "blob": "b83a032a2dba6681301d107a4c31024e3f49cdfd",
+   "bytes": 41334,
+   "ancestry": "added",
+   "class": "runtime-cartridge",
+   "runtime_cartridge": "satnav-waypoint-map",
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "b83a032a2dba6681301d107a4c31024e3f49cdfd",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": {
+     "class": "composition-cartridge",
+     "id": "satnav-waypoint-map",
+     "pin": "0e1dcb48ce4ca85d49f656f84ca4a010ed9a1a79742383766cbebb2d9df5e0b3"
+    },
+    "production_role": null,
+    "disposition": "active-development-composition",
+    "review": "see source_reviews by path",
+    "sha256": "0e1dcb48ce4ca85d49f656f84ca4a010ed9a1a79742383766cbebb2d9df5e0b3",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": {
+     "path": "atlas/modules/202612041230-kuiper-r02-camera.js",
+     "blob": "3c244913218142364aa5d9bec4c99f6154e19b53",
+     "relation": "exact substitution of 6 listed spans (tools/proofs/202612041435-v9222.proof.mjs line 20); diff +11/-3",
+     "inventory_ref": "kuiper_v9221.additional_current_manifest_entries + source_reviews[atlas/modules/202612041230-kuiper-r02-camera.js]"
+    },
+    "operational_chain": {
+     "stages": [
+      "sensor acquisition",
+      "timestamp normalisation",
+      "GPS admission",
+      "guidance",
+      "camera",
+      "layers"
+     ],
+     "position": "Owns navigator.geolocation.watchPosition (490-518): sensor acquisition. Calls fixOrder.admit/commit (497, 502) from kuiper-v9221-fix-order.mjs: timestamp normalisation/ordering. Admission via assessFieldState (296-299) then holdsFix (506): GPS admission (TD-1). Publishes satnav:fix via setFix (284-295) to compass/walk/survey. refreshGuidance/changePlan/setClosedLoop (150-185, 726-732): guidance route incl. return leg. centreOnFix (457-473): camera. syncInfrastructureControls/nativeLayer (331-352): layers. Does not compute compass heading, arrow or arrival itself.",
+     "upstream": [
+      "navigator.geolocation (browser)"
+     ],
+     "downstream": [
+      "satnav-field-compass (orient17a compass: getFix, isTracking, satnav:fix)",
+      "satnav-start-walk (walk/arrival)",
+      "satnav-field-survey"
+     ]
+    }
+   }
+  },
+  {
+   "id": "GA:atlas/modules/202612041435-kuiper-r03-walk.js",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "atlas/modules/202612041435-kuiper-r03-walk.js",
+   "blob": "fc17a1f21c2c672bc4e191d205cd4db64e0631ea",
+   "bytes": 22579,
+   "ancestry": "added",
+   "class": "runtime-cartridge",
+   "runtime_cartridge": "satnav-start-walk",
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "fc17a1f21c2c672bc4e191d205cd4db64e0631ea",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": {
+     "class": "composition-cartridge",
+     "id": "satnav-start-walk",
+     "pin": "edea77a2e5a3d18087082d0239b1c8463d0d0a14d7509f2b508f4d1e23c667c7"
+    },
+    "production_role": null,
+    "disposition": "active-development-composition",
+    "review": "see source_reviews by path",
+    "sha256": "edea77a2e5a3d18087082d0239b1c8463d0d0a14d7509f2b508f4d1e23c667c7",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": {
+     "path": "atlas/modules/202612041230-kuiper-r03-walk.js",
+     "blob": "8c90e4bee8b5516d60435a8ca99addd3e49e8b57",
+     "relation": "exact substitution of 5 listed spans (proof line 21); diff +4/-4",
+     "inventory_ref": "kuiper_v9221.additional_current_manifest_entries + source_reviews[atlas/modules/202612041230-kuiper-r03-walk.js]"
+    },
+    "operational_chain": {
+     "stages": [
+      "guidance",
+      "arrival"
+     ],
+     "position": "Consumes camera fix and pins; builds targets with walkTargets(pins, from, choose()) at 201 where choose() = api.isClosedLoop() (65); direct.setTargets drives waypoint progression and arrival in tools/satnav/walk/kuiper-v9221-direct.mjs. Re-plans on satnav:loop (341). No longer reads [data-loop] aria-pressed.",
+     "upstream": [
+      "satnav-waypoint-map (camera API + satnav:* events)"
+     ],
+     "downstream": [
+      "#satnav-walk-guidance rendered status",
+      "panel.satnavOrientationTarget (read by compass/arrow; set in render from 258)"
+     ]
+    }
+   }
+  },
+  {
+   "id": "GA:atlas/modules/202612041435-satnav-field-survey.js",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "atlas/modules/202612041435-satnav-field-survey.js",
+   "blob": "d1e3ad33244ee1fb5508a4c6e00c8b380acf76f6",
+   "bytes": 10412,
+   "ancestry": "added",
+   "class": "runtime-cartridge",
+   "runtime_cartridge": "satnav-field-survey",
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "d1e3ad33244ee1fb5508a4c6e00c8b380acf76f6",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": {
+     "class": "composition-cartridge",
+     "id": "satnav-field-survey",
+     "pin": "85086f514b53f0d9ac46bb35564149c817a0948abad5daf6c84ecd1e76b447e1"
+    },
+    "production_role": null,
+    "disposition": "active-development-composition",
+    "review": "see source_reviews by path",
+    "sha256": "85086f514b53f0d9ac46bb35564149c817a0948abad5daf6c84ecd1e76b447e1",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": {
+     "path": "atlas/modules/202611281725-satnav-field-survey.js",
+     "blob": "d11ea64ba95899381657f7a16eddb5473a823605",
+     "relation": "exact substitution of 2 listed spans (proof line 22); diff +11/-1",
+     "inventory_ref": "entries: GA:atlas/modules/202611281725-satnav-field-survey.js"
+    },
+    "operational_chain": {
+     "stages": [
+      "guidance",
+      "layers"
+     ],
+     "position": "User control for return-to-start: loop.onclick (112-116) / applyLoop (101-111) call camera setClosedLoop; satnav:loop listener (155-164) closes or reopens the drawn perimeter to match isClosedLoop(), and turns the loop off if pins cannot form a perimeter. Perimeter is a drawn map overlay (draw 50-61).",
+     "upstream": [
+      "satnav-waypoint-map (getPins, setClosedLoop, isClosedLoop, satnav:loop/pins/fix)"
+     ],
+     "downstream": [
+      "[data-loop] aria-pressed (render 76-100)",
+      "camera closed flag via setClosedLoop"
+     ]
+    }
+   }
+  },
+  {
+   "id": "GA:atlas/v/202612041435/current.json",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "atlas/v/202612041435/current.json",
+   "blob": "15923c2e2d614da51fa241aa90d8ba5b9e6850cd",
+   "bytes": 81999,
+   "ancestry": "added",
+   "class": "data-or-config",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "15923c2e2d614da51fa241aa90d8ba5b9e6850cd",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "6e72f27d3d089888907b19d8d62cf365af68028f00af70f3989510a6a5b26173",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": {
+     "path": "atlas/v/202612041230/current.json",
+     "blob": "21ec031beca64a81ef382b86e8ece6a05f524f47",
+     "relation": "successor generation pointer",
+     "inventory_ref": "UNVERIFIED (not located in inventory 7a1050f)"
+    },
+    "operational_chain": {
+     "stages": [],
+     "position": "Outside the runtime chain: loader input for /atlas/v/202612041435/. Production pointer atlas/current.json is a different file (blob 7b4174df..., V9.197), unchanged.",
+     "upstream": [],
+     "downstream": [
+      "atlas/v/202612041435/index.html loader"
+     ]
+    }
+   }
+  },
+  {
+   "id": "GA:atlas/v/202612041435/index.html",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "atlas/v/202612041435/index.html",
+   "blob": "aeb2936aae54c82d1a7f216924d58eaa771bae4d",
+   "bytes": 6469,
+   "ancestry": "added",
+   "class": "source-or-support",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "aeb2936aae54c82d1a7f216924d58eaa771bae4d",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "d162f66ae44da79afe92edffdc9f31ea15a85ecf1f7632ce4cb7d1c6ca207b50",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": {
+     "path": "atlas/v/202612041230/index.html",
+     "blob": "aeb2936aae54c82d1a7f216924d58eaa771bae4d",
+     "relation": "identical bytes (proof line 12)",
+     "inventory_ref": "UNVERIFIED (not located in inventory 7a1050f)"
+    },
+    "operational_chain": {
+     "stages": [],
+     "position": "Outside the runtime chain: validates current.json schema gridatlas.current.v2 (line 42) and loads the shell/cartridges.",
+     "upstream": [],
+     "downstream": [
+      "all composed cartridges"
+     ]
+    }
+   }
+  },
+  {
+   "id": "GA:tools/proofs/202612041435-v9222.proof.mjs",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/proofs/202612041435-v9222.proof.mjs",
+   "blob": "1574a4754f75b5d36ad67667c5258f4e396e96e8",
+   "bytes": 7064,
+   "ancestry": "added",
+   "class": "test",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "1574a4754f75b5d36ad67667c5258f4e396e96e8",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "8973432e02893d4ffa218f21cebd18fa0b8d209bfd2d1eb7ef9749872ef091de",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": null,
+    "operational_chain": {
+     "stages": [],
+     "position": "Verification of composition identity; no runtime role.",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  },
+  {
+   "id": "GA:tools/satnav/KUIPER-V9222-INTEGRATION.md",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/satnav/KUIPER-V9222-INTEGRATION.md",
+   "blob": "8aa7d32b5abd9fd18f1aa15b9e7c25d277721547",
+   "bytes": 5798,
+   "ancestry": "added",
+   "class": "source-or-support",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "8aa7d32b5abd9fd18f1aa15b9e7c25d277721547",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "e99cfbcc10e33dc492aa7014d3a8719b6f25535248f9e25160640855e4236ffa",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": null,
+    "operational_chain": {
+     "stages": [],
+     "position": "Documentation; no runtime role.",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  },
+  {
+   "id": "GA:tools/satnav/gps/kuiper-v9222-admission.mjs",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/satnav/gps/kuiper-v9222-admission.mjs",
+   "blob": "e23853273def6f7b697bb317c235dff3a630d88b",
+   "bytes": 1940,
+   "ancestry": "added",
+   "class": "source-or-support",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "e23853273def6f7b697bb317c235dff3a630d88b",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": {
+     "class": "pinned-dependency",
+     "pin": "00f2540f7f9dd135d43157fdfca757c61028bb3bd43e3c5718a7edcbcdc8d4ef"
+    },
+    "production_role": null,
+    "disposition": "active-development-composition",
+    "review": "see source_reviews by path",
+    "sha256": "00f2540f7f9dd135d43157fdfca757c61028bb3bd43e3c5718a7edcbcdc8d4ef",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": null,
+    "operational_chain": {
+     "stages": [
+      "GPS admission"
+     ],
+     "position": "Called once from camera watch callback line 506 after fixOrder.admit (timestamp normalisation) and canonical assessFieldState rejected the reading. Returns true only if readingState is stale|invalid, position valid, and current displayed fix usable|poor. Never mutates fix, timestamp or watermark.",
+     "upstream": [
+      "camera watch callback"
+     ],
+     "downstream": [
+      "camera: keep fix (507-508) vs setFix(null) (510)"
+     ]
+    }
+   }
+  },
+  {
+   "id": "GA:tools/satnav/gps/kuiper-v9222-admission.test.mjs",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/satnav/gps/kuiper-v9222-admission.test.mjs",
+   "blob": "2f68cf036d56ac5c75d58ed69550b968cc8fcf97",
+   "bytes": 7094,
+   "ancestry": "added",
+   "class": "test",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "2f68cf036d56ac5c75d58ed69550b968cc8fcf97",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "c623f89749b1bf4bc0ab892da338024439f50071a4dbd13633e266f43ba0c43c",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": null,
+    "operational_chain": {
+     "stages": [
+      "timestamp normalisation",
+      "GPS admission"
+     ],
+     "position": "Verification of the camera callback (ordering via createFixOrder with injected wall/monotonic clocks; admission; freshness via fixQuality).",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  },
+  {
+   "id": "GA:tools/satnav/kuiper-gps-disappearance-browser.py",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/satnav/kuiper-gps-disappearance-browser.py",
+   "blob": "e5ad92b2a7adbb9c129abac6de08d8a00617a1f7",
+   "bytes": 7232,
+   "ancestry": "added",
+   "class": "test",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "e5ad92b2a7adbb9c129abac6de08d8a00617a1f7",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "f083613b4b3c6a84ed773e521cb5c4a083859fb5b3401e42d9926edd475e8fba",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     },
+     {
+      "commit": "03d671b4625ea14b465fa8f756f43f35ca8befb4",
+      "via": "PR #160 head (ChatGPT B3)"
+     }
+    ],
+    "predecessor": null,
+    "operational_chain": {
+     "stages": [
+      "sensor acquisition",
+      "timestamp normalisation",
+      "GPS admission",
+      "compass orientation",
+      "arrow",
+      "camera"
+     ],
+     "position": "Replaces navigator.geolocation and DeviceOrientationEvent; asserts fix retention across map rotation, delayed/duplicate callbacks, compass expiry (arrow hidden, GPS kept), future timestamp (TD-1), background clear and pre-resume rejection.",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  },
+  {
+   "id": "GA:tools/satnav/kuiper-ukpn-retry-browser.py",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/satnav/kuiper-ukpn-retry-browser.py",
+   "blob": "0194bcc688d60a5a3b6799c2e9e0cad7cb2cb9d0",
+   "bytes": 1545,
+   "ancestry": "added",
+   "class": "test",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "0194bcc688d60a5a3b6799c2e9e0cad7cb2cb9d0",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "748d25ce0c594ddfe610cf0e54fa055c3102090ff0d51b6aa1b24747cda92a0c",
+    "introduced_by": [
+     {
+      "commit": "dccf93ce7ad24d2ef1c98ab1fd5af98983749e5d",
+      "via": "PR #160 (ChatGPT B2)"
+     }
+    ],
+    "predecessor": null,
+    "operational_chain": {
+     "stages": [
+      "layers"
+     ],
+     "position": "Retry budget verification of the UKPN cartridge in the composed app.",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  },
+  {
+   "id": "GA:tools/satnav/kuiper-ukpn-retry.test.mjs",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/satnav/kuiper-ukpn-retry.test.mjs",
+   "blob": "0849ead393f7748f7ac832a07a4034ec6e8e491b",
+   "bytes": 5323,
+   "ancestry": "added",
+   "class": "test",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "0849ead393f7748f7ac832a07a4034ec6e8e491b",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "3da704e7cbfff17735a90280b5316e94185f066bee270bc991092fa23793983c",
+    "introduced_by": [
+     {
+      "commit": "10724f2ee4147fc016d16d797128bf456534a635",
+      "via": "PR #160 (ChatGPT B2)"
+     }
+    ],
+    "predecessor": null,
+    "operational_chain": {
+     "stages": [
+      "layers"
+     ],
+     "position": "Unit-level verification of the retry block.",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  },
+  {
+   "id": "GA:tools/satnav/kuiper-v9221-arrival-browser.py",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/satnav/kuiper-v9221-arrival-browser.py",
+   "blob": "e0ef55f85b4b8a2ee96a322593d5203cde45e3f9",
+   "bytes": 19141,
+   "ancestry": "added",
+   "class": "test",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "e0ef55f85b4b8a2ee96a322593d5203cde45e3f9",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "73d1d7ba24431255a03d5f0e1c9222317ba4cb78701635097c396cefa0582c6c",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     },
+     {
+      "commit": "12c7a5b1068e05483a6e774280c5293216a72443",
+      "via": "PR #159 (Claude, arrival verification)"
+     }
+    ],
+    "predecessor": null,
+    "operational_chain": {
+     "stages": [
+      "GPS admission",
+      "guidance",
+      "arrow",
+      "arrival"
+     ],
+     "position": "Asserts rendered #satnav-walk-guidance and #orient17a-arrow for arrival rule (3 fixes >= 2 s, gaps <= 2.5 s, distance+accuracy <= 15 m).",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  },
+  {
+   "id": "GA:tools/satnav/kuiper-v9221-arrow-browser.py",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/satnav/kuiper-v9221-arrow-browser.py",
+   "blob": "3492553813846ee2fc8911c9616f24693515337d",
+   "bytes": 13621,
+   "ancestry": "modified",
+   "class": "test",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": true,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": "89a18467936c24b734dfd7fa74ae02351f0249fc",
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "3492553813846ee2fc8911c9616f24693515337d",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "f77300dce2f2f0f69067949e56e9a1deb4c8af15052a7be56bb353764692a627",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": {
+     "path": "tools/satnav/kuiper-v9221-arrow-browser.py",
+     "blob": "89a18467936c24b734dfd7fa74ae02351f0249fc",
+     "relation": "one-line change at 178",
+     "inventory_ref": "UNVERIFIED (not located in inventory 7a1050f)"
+    },
+    "operational_chain": {
+     "stages": [
+      "compass orientation",
+      "arrow",
+      "camera"
+     ],
+     "position": "Checks relative arrow = bearing - heading over rotations, reversal, stale samples, map rotation, heading expiry, wall-clock steps, layer toggles.",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  },
+  {
+   "id": "GA:tools/satnav/kuiper-v9221-layer-failure-browser.py",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/satnav/kuiper-v9221-layer-failure-browser.py",
+   "blob": "e3b2b9c19ae6ae51fda8efad88585f9ed2257bdf",
+   "bytes": 10312,
+   "ancestry": "added",
+   "class": "test",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "e3b2b9c19ae6ae51fda8efad88585f9ed2257bdf",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "b06672e206900caae22a6dfdb3150f10468610b3f1fc9f9369022a5e330837ba",
+    "introduced_by": [
+     {
+      "commit": "0c421c1a0e55fe74b687c8ffb1f1ae4a676b56b8",
+      "via": "PR #158 head"
+     },
+     {
+      "commit": "a996a4222bf3897ca039e5cc41a50c4fe0642e0d",
+      "via": "PR #158 (Claude, layer failure)"
+     }
+    ],
+    "predecessor": null,
+    "operational_chain": {
+     "stages": [
+      "layers",
+      "GPS admission",
+      "arrow"
+     ],
+     "position": "Aborts layer requests while walking; asserts tracking, one watch, fix follows, arrow visible, no crash/reload.",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  },
+  {
+   "id": "GA:tools/satnav/kuiper-v9222-loop-browser.py",
+   "repository": "Ventusltd/gridatlas",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "path": "tools/satnav/kuiper-v9222-loop-browser.py",
+   "blob": "775d500763b0ea1a2141a2d1e8f68f426e38bd88",
+   "bytes": 12447,
+   "ancestry": "added",
+   "class": "test",
+   "runtime_cartridge": null,
+   "acceptance": "DEVELOPMENT_ONLY_NOT_ACCEPTED",
+   "kuiper_v9222": {
+    "original_blob_verified": null,
+    "original_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+    "original_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+    "original_blob": null,
+    "current_commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "current_tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "current_blob": "775d500763b0ea1a2141a2d1e8f68f426e38bd88",
+    "current_path_present": true,
+    "identity_changed": true,
+    "manifest_role": null,
+    "production_role": null,
+    "disposition": "not-directly-pinned; development candidate support",
+    "review": "see source_reviews by path",
+    "sha256": "f61718d9d0dfd38cc780779e67b2e216a13dd6946e55a02ca805f81db1086c7b",
+    "introduced_by": [
+     {
+      "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+      "via": "PR #161 head (Claude, V9.222 composition)"
+     }
+    ],
+    "predecessor": null,
+    "operational_chain": {
+     "stages": [
+      "guidance",
+      "arrival"
+     ],
+     "position": "Asserts the walk leg count and final return-to-FROM arrival follow the camera closed flag.",
+     "upstream": [],
+     "downstream": []
+    }
+   }
+  }
+ ],
+ "kuiper_v9222": {
+  "schema": "kuiper.agent-start.v1-compatible source coordinates; inventory extension, not estate index",
+  "status": "PROPOSED_ADDRESS_RECORDS; DEVELOPMENT_ONLY_NOT_ACCEPTED",
+  "candidate": {
+   "repository": "Ventusltd/gridatlas",
+   "pr": 161,
+   "branch": "engineering/claude-kuiper-v9222-runtime",
+   "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+   "generation": "202612041435",
+   "version": "v9.222",
+   "manifest_path": "atlas/manifests/202612041435-composition.json",
+   "manifest_blob": "90582dfe8735e0db7e00449f16ff2fc4ee7c4fc0",
+   "cartridges": 19,
+   "pins": 62,
+   "acceptance": "UNVERIFIED",
+   "candidate_status": "DEVELOPMENT_ONLY"
+  },
+  "parent": {
+   "v9221_commit": "9fc6e0110b2e41c42fd68307ef1d5a774fabe5d0",
+   "v9221_tree": "67412428db27aea38c4835d213bc26e67cc942b9",
+   "pr_base_commit": "578fafdc33d460a0101b0132a6d6d8e66d0a13dd",
+   "pr_base_tree": "de1797c0dd709cc5d80d0ad9b6f326d893f37c80",
+   "pr160_head": "03d671b4625ea14b465fa8f756f43f35ca8befb4",
+   "pr160_merge": "be45836177cb379d6ef5ab952e0a2b07e91eb9dc"
+  },
+  "production": {
+   "pointer_path": "atlas/current.json",
+   "pointer_blob_at_head": "7b4174dfeafaa7cd80df215e070a77deee7a1e1a",
+   "version": "V9.197",
+   "changed_by_v9222": false
+  },
+  "operational_chain_order": [
+   "sensor acquisition",
+   "timestamp normalisation",
+   "GPS admission",
+   "guidance",
+   "compass orientation",
+   "arrow",
+   "camera",
+   "layers",
+   "arrival"
+  ],
+  "source_reviews": {
+   ".github/workflows/pr-file-size-guard.yml": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": ".github/workflows/pr-file-size-guard.yml",
+    "blob": "4affff8a44e03e4e8c7acac497a82c6565376c8a",
+    "role": "PR CI: size guard, cartridge gate, orient17a-browser and kuiper-r05-stability jobs; gating extended to arrival/stability/V9.222 branches",
+    "ranges": [
+     [
+      111,
+      226,
+      "orient17a-browser job"
+     ],
+     [
+      178,
+      185,
+      "V9.222 composition/TD-1/UKPN step"
+     ],
+     [
+      195,
+      225,
+      "composed map step; 202612041435 block 213-225"
+     ],
+     [
+      424,
+      468,
+      "kuiper-r05-stability (proof 448, R05_GENERATION 461)"
+     ],
+     [
+      1039,
+      1132,
+      "size-guard"
+     ],
+     [
+      1133,
+      1175,
+      "cartridge-gate"
+     ]
+    ],
+    "consumers": [
+     "GitHub Actions pull_request"
+    ],
+    "dependencies": [],
+    "limitation": "Job-range end lines are the next job header minus one.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": false,
+    "verification": {
+     "summary": "Run 47361489106 executed it: conclusion success; 8 jobs success (plus twin), 25 skipped by gating.",
+     "log": [
+      {
+       "job": "size-guard",
+       "job_id": 145139913384,
+       "log_file": "1_size-guard.txt",
+       "line": 200,
+       "text": "2026-12-04T15:08:41.4273279Z checked 18 added/modified files against a 5 MB limit"
+      },
+      {
+       "job": "size-guard",
+       "job_id": 145139913384,
+       "log_file": "1_size-guard.txt",
+       "line": 201,
+       "text": "2026-12-04T15:08:41.4275483Z All files within budget."
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 117,
+       "text": "2026-12-04T15:08:41.7009312Z HEAD is now at 915c114 SATNAV-KUIPER-20: compose development V9.222 — TD-1 admission, one closed-loop authority, bounded UKPN retries"
+      }
+     ]
+    }
+   },
+   "atlas/manifests/202612041435-composition.json": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/manifests/202612041435-composition.json",
+    "blob": "90582dfe8735e0db7e00449f16ff2fc4ee7c4fc0",
+    "role": "V9.222 composition manifest: 19 cartridges, 62 runtime dependency pins, acceptance UNVERIFIED, candidate_status DEVELOPMENT_ONLY",
+    "ranges": [],
+    "consumers": [
+     "atlas/v/202612041435/current.json",
+     "tools/proofs/202612041435-v9222.proof.mjs line 8"
+    ],
+    "dependencies": [],
+    "limitation": "",
+    "review_scope": "identity and role only",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "cartridge-gate composition check and proof pass.",
+     "log": [
+      {
+       "job": "cartridge-gate",
+       "job_id": 145139912914,
+       "log_file": "11_cartridge-gate.txt",
+       "line": 377,
+       "text": "2026-12-04T15:08:50.2402008Z PASS composition 202612041435"
+      },
+      {
+       "job": "cartridge-gate",
+       "job_id": 145139912914,
+       "log_file": "11_cartridge-gate.txt",
+       "line": 378,
+       "text": "2026-12-04T15:08:50.2789373Z V9.222 composition: 19 cartridges, four successors (three by exact substitution, UKPN by bounded block), one appended dependency pin (62); V9.221 cartridges immutable; V9.197 production unchanged."
+      },
+      {
+       "job": "cartridge-gate",
+       "job_id": 145139912914,
+       "log_file": "11_cartridge-gate.txt",
+       "line": 379,
+       "text": "2026-12-04T15:08:50.2790182Z PASS proof 202612041435-v9222.proof.mjs"
+      }
+     ]
+    }
+   },
+   "atlas/modules/20261204-kuiper-ukpn-retry-native-viewport.js": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/modules/20261204-kuiper-ukpn-retry-native-viewport.js",
+    "blob": "c1f386558362820ed68c404c9c3280ff0f0e16cd",
+    "role": "GridAtlas core map engine (replace-script ventus-corev8engine.js) with bounded monotonic UKPN viewport retry (substation-intelligence successor; author ChatGPT PR #160)",
+    "ranges": [
+     [
+      29,
+      29,
+      "window.initVentusMap entry (function end UNVERIFIED)"
+     ],
+     [
+      1294,
+      1387,
+      "bounded retry block"
+     ],
+     [
+      1297,
+      1297,
+      "retry state"
+     ],
+     [
+      1298,
+      1301,
+      "cancelUKPNRetry"
+     ],
+     [
+      1302,
+      1309,
+      "scheduleUKPNRetry (monotonic performance.now deadline)"
+     ],
+     [
+      1310,
+      1332,
+      "requestUKPNViewport"
+     ],
+     [
+      1333,
+      1382,
+      "drainUKPNViewport: backoff min(30000, 1000*2^(n-1)) at 1365-1366, one in flight"
+     ],
+     [
+      1383,
+      1383,
+      "map.on(moveend)"
+     ],
+     [
+      1384,
+      1387,
+      "map.on(remove) cancels"
+     ]
+    ],
+    "consumers": [
+     "composed shell via manifest cartridge substation-intelligence (replace_script ventus-corev8engine.js)"
+    ],
+    "dependencies": [
+     "atlas/modules/g203-regional-data-viewport.js (ukpnSecondary.viewportFeatures)"
+    ],
+    "limitation": "Only the retry block was reviewed; the remaining ~8600 lines are byte-identical to g203 (proof) and were not re-reviewed. Function end of initVentusMap not established.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": false,
+    "verification": {
+     "summary": "kuiper-ukpn-retry.test.mjs extracts and executes this block against the g203 baseline with a fake clock: 80 assertions; 60 baseline vs 5 candidate attempts in 30 s; recovery at 31 s; 30 s cap. Browser wrapper over the PR #158 suite: retry window 5 map requests / 5 aborts in both engines. UKPN-on soaks 1800 s, crashes [] pageerrors [].",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 565,
+       "text": "2026-12-04T15:09:41.8557517Z {\"assertions\":80,\"baselineAttempts30s\":60,\"candidateAttempts30s\":5,\"recoveryAtMs\":31000,\"capMs\":30000}"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1523,
+       "text": "2026-12-04T15:10:01.4037719Z {\"assertions\":80,\"baselineAttempts30s\":60,\"candidateAttempts30s\":5,\"recoveryAtMs\":31000,\"capMs\":30000}"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 653,
+       "text": "2026-12-04T15:15:59.9412512Z {\"browser\": \"chromium\", \"generation\": \"202612041435\", \"scenarios\": {\"A_ukpn_abort\": {\"label\": \"Secondary subs (UKPN) [FAIL]\", \"samples\": 1, \"arrow_hidden_samples\": 0, \"seconds\": 0.5, \"mapRequests\": 1}, \"B_11kv_abort\": {\"label\": \"11 kV (OSM) [FAIL]\", \"samples\": 2, \"arrow_hidden_samples\": 0, ",
+       "truncated_at_chars": 320
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 654,
+       "text": "2026-12-04T15:15:59.9425695Z {\"result\": \"pass\", \"browser\": \"chromium\", \"generation\": \"202612041435\", \"retry_window\": {\"mapRequests_delta\": 5, \"aborted_delta\": 5}, \"physical_device\": false}"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1612,
+       "text": "2026-12-04T15:15:41.0097510Z {\"result\": \"pass\", \"browser\": \"webkit\", \"generation\": \"202612041435\", \"retry_window\": {\"mapRequests_delta\": 5, \"aborted_delta\": 5}, \"physical_device\": false}"
+      },
+      {
+       "job": "kuiper-r05-stability (chromium, on)",
+       "job_id": 145139913017,
+       "log_file": "3_kuiper-r05-stability (chromium, on).txt",
+       "line": 482,
+       "text": "2026-12-04T15:39:16.2416229Z {\"elapsed\": 1800.003362632, \"cycles\": 60, \"max_page_js_heap_bytes\": 64000000, \"crashes\": [], \"pageerrors\": [], \"ukpn\": true, \"browser\": \"chromium\", \"test_mode\": \"prolonged\", \"generation\": \"202612041435\", \"max_sources\": 61, \"max_layers\": 194, \"max_map_canvases\": 1}"
+      },
+      {
+       "job": "kuiper-r05-stability (webkit, on)",
+       "job_id": 145139912945,
+       "log_file": "5_kuiper-r05-stability (webkit, on).txt",
+       "line": 1440,
+       "text": "2026-12-04T15:40:40.1282741Z {\"elapsed\": 1800.038614922, \"cycles\": 60, \"max_page_js_heap_bytes\": null, \"crashes\": [], \"pageerrors\": [], \"ukpn\": true, \"browser\": \"webkit\", \"test_mode\": \"prolonged\", \"generation\": \"202612041435\", \"max_sources\": 61, \"max_layers\": 194, \"max_map_canvases\": 1}"
+      }
+     ]
+    }
+   },
+   "atlas/modules/202612041435-kuiper-r02-camera.js": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/modules/202612041435-kuiper-r02-camera.js",
+    "blob": "b83a032a2dba6681301d107a4c31024e3f49cdfd",
+    "role": "Canonical GPS watch / fix admission / closed-loop authority / camera follow (satnav-waypoint-map successor)",
+    "ranges": [
+     [
+      1,
+      1,
+      "version banner (V9.222 substitution)"
+     ],
+     [
+      2,
+      19,
+      "imports; fix order (17-18); holdsFix import (19)"
+     ],
+     [
+      99,
+      99,
+      "notify -> satnav:<name> CustomEvent"
+     ],
+     [
+      150,
+      154,
+      "refreshGuidance: appends return-to-FROM leg when closed"
+     ],
+     [
+      155,
+      185,
+      "changePlan: closed kept only if FROM, >=3 pins, < maxPins (157-159); satnav:loop on change (183)"
+     ],
+     [
+      284,
+      295,
+      "setFix: publishes satnav:fix"
+     ],
+     [
+      296,
+      299,
+      "fieldState -> canonical assessFieldState"
+     ],
+     [
+      442,
+      456,
+      "stopTracking (fixOrder.reset at 450)"
+     ],
+     [
+      457,
+      473,
+      "centreOnFix: camera follow"
+     ],
+     [
+      490,
+      518,
+      "watchPosition callback: order (497) -> admission (498-505) -> TD-1 hold (506-508) -> fail closed (509-512)"
+     ],
+     [
+      524,
+      531,
+      "visibilitychange clears fix"
+     ],
+     [
+      641,
+      689,
+      "refresh (500 ms timer): stale fix cleared at 682"
+     ],
+     [
+      690,
+      733,
+      "panel.satnavSurvey public API: getFix freshness gate (694), isClosedLoop (706), setClosedLoop (726-732)"
+     ],
+     [
+      734,
+      738,
+      "satnav:ready, 500 ms refresh timer, pagehide/pageshow"
+     ]
+    ],
+    "consumers": [
+     "atlas/modules/202612041230-orient17a-compass.js (satnavSurvey.isTracking/getFix line 29/32; satnav:fix)",
+     "atlas/modules/202612041435-kuiper-r03-walk.js (isClosedLoop, setClosedLoop, satnav:loop/pins/fix/map/stop)",
+     "atlas/modules/202612041435-satnav-field-survey.js (isClosedLoop, setClosedLoop, getPins, satnav:loop/pins/fix)",
+     "atlas/modules/20261202-g203-04-satnav-walk-saved-plan.js (getPins, maths, replacePlan)",
+     "atlas/modules/202611281725-satnav-layout-import.js (satnavSurvey; methods UNVERIFIED)",
+     "atlas/modules/unified-native-gazetteer.js (transferSearchDestination, line 604)"
+    ],
+    "dependencies": [
+     "tools/satnav/gps/kuiper-v9222-admission.mjs",
+     "tools/satnav/gps/kuiper-v9221-fix-order.mjs",
+     "tools/satnav/field-reliability/state.mjs",
+     "tools/satnav/guidance/kuiper-v9221-ordered.mjs",
+     "tools/satnav/vendor/9698781539e549deaa6ecaa4a2b34610c1f9fd29/nav/compass.mjs",
+     "tools/satnav/vendor/9698781539e549deaa6ecaa4a2b34610c1f9fd29/vendor/grid-distance-maths/src/geodesy.mjs",
+     "tools/satnav/line/position-overlay.mjs",
+     "tools/satnav/waypoints/state.mjs",
+     "tools/satnav/guidance/convergence-unlimited.mjs",
+     "atlas/modules/unified-destination-unlimited.mjs",
+     "atlas/modules/unified-layer-search-ui.mjs (optional)"
+    ],
+    "limitation": "The TD-1 notice text \"Ignored GPS reading with invalid time\" (508) is not asserted by any located test (string appears only in the proof substitution). Refused-loop paths untested. Physical device evidence absent.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "Watch-callback body (lines 491-513) executed by kuiper-v9222-admission.test.mjs in both engines' jobs: 27 cases pass, 3 TD-1 defects reproduced on V9.221. Composed browser: TD-1 diagnostic, return-to-start (6 scenarios x 4 viewports), arrow, arrival, layer failure, V9.216 composed checkpoints (incl. GPS expiry/recovery) and four 1800 s soaks on generation 202612041435. No line-coverage instrumentation.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 564,
+       "text": "2026-12-04T15:09:41.8262639Z V9.222 R02 admission: 14 inherited + 13 TD-1/time cases pass; 3 TD-1 defects reproduced on V9.221"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1522,
+       "text": "2026-12-04T15:10:01.3769186Z V9.222 R02 admission: 14 inherited + 13 TD-1/time cases pass; 3 TD-1 defects reproduced on V9.221"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 644,
+       "text": "2026-12-04T15:13:09.6409230Z {\"result\": \"pass\", \"generation\": \"202612041435\", \"browser\": \"chromium\", \"historical_td1_mode\": false, \"physical_device\": false}"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1602,
+       "text": "2026-12-04T15:13:18.8217721Z {\"result\": \"pass\", \"generation\": \"202612041435\", \"browser\": \"webkit\", \"historical_td1_mode\": false, \"physical_device\": false}"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 652,
+       "text": "2026-12-04T15:14:54.1356354Z KUIPER return-to-start PASS chromium 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1610,
+       "text": "2026-12-04T15:14:34.9266957Z KUIPER return-to-start PASS webkit 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 622,
+       "text": "2026-12-04T15:10:16.0372578Z KUIPER-R09 GPS expiry and recovery checkpoint PASS {'fix': {'longitude': -0.12, 'latitude': 51.5, 'accuracyM': 3, 'altitudeM': None, 'altitudeAccuracyM': None, 'timestampMs': 1796397005350, 'heading': None}, 'target': [-0.12, 51.501], 'endpoints': [[-0.12, 51.5], [-0.12, 51.501]], 'pins': [",
+       "truncated_at_chars": 320
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 641,
+       "text": "2026-12-04T15:12:56.1980228Z Composed acquisition checkpoint PASS 202612041435 chromium 1920 1080"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1599,
+       "text": "2026-12-04T15:13:04.9158600Z Composed acquisition checkpoint PASS 202612041435 webkit 1920 1080"
+      },
+      {
+       "job": "kuiper-r05-stability (chromium, on)",
+       "job_id": 145139913017,
+       "log_file": "3_kuiper-r05-stability (chromium, on).txt",
+       "line": 482,
+       "text": "2026-12-04T15:39:16.2416229Z {\"elapsed\": 1800.003362632, \"cycles\": 60, \"max_page_js_heap_bytes\": 64000000, \"crashes\": [], \"pageerrors\": [], \"ukpn\": true, \"browser\": \"chromium\", \"test_mode\": \"prolonged\", \"generation\": \"202612041435\", \"max_sources\": 61, \"max_layers\": 194, \"max_map_canvases\": 1}"
+      },
+      {
+       "job": "kuiper-r05-stability (chromium, off)",
+       "job_id": 145139913016,
+       "log_file": "4_kuiper-r05-stability (chromium, off).txt",
+       "line": 482,
+       "text": "2026-12-04T15:39:42.4882976Z {\"elapsed\": 1800.0171292270002, \"cycles\": 60, \"max_page_js_heap_bytes\": 72200000, \"crashes\": [], \"pageerrors\": [], \"ukpn\": false, \"browser\": \"chromium\", \"test_mode\": \"prolonged\", \"generation\": \"202612041435\", \"max_sources\": 61, \"max_layers\": 194, \"max_map_canvases\": 1}"
+      },
+      {
+       "job": "kuiper-r05-stability (webkit, on)",
+       "job_id": 145139912945,
+       "log_file": "5_kuiper-r05-stability (webkit, on).txt",
+       "line": 1440,
+       "text": "2026-12-04T15:40:40.1282741Z {\"elapsed\": 1800.038614922, \"cycles\": 60, \"max_page_js_heap_bytes\": null, \"crashes\": [], \"pageerrors\": [], \"ukpn\": true, \"browser\": \"webkit\", \"test_mode\": \"prolonged\", \"generation\": \"202612041435\", \"max_sources\": 61, \"max_layers\": 194, \"max_map_canvases\": 1}"
+      },
+      {
+       "job": "kuiper-r05-stability (webkit, off)",
+       "job_id": 145139912971,
+       "log_file": "9_kuiper-r05-stability (webkit, off).txt",
+       "line": 1440,
+       "text": "2026-12-04T15:39:45.0683502Z {\"elapsed\": 1800.007267892, \"cycles\": 60, \"max_page_js_heap_bytes\": null, \"crashes\": [], \"pageerrors\": [], \"ukpn\": false, \"browser\": \"webkit\", \"test_mode\": \"prolonged\", \"generation\": \"202612041435\", \"max_sources\": 61, \"max_layers\": 194, \"max_map_canvases\": 1}"
+      }
+     ],
+     "not_exercised": [
+      "setClosedLoop(true) refused at the pin limit (727) and with no FROM: no executed test located",
+      "changePlan clearing at snapshot.maxPins (159): no executed test located"
+     ]
+    }
+   },
+   "atlas/modules/202612041435-kuiper-r03-walk.js": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/modules/202612041435-kuiper-r03-walk.js",
+    "blob": "fc17a1f21c2c672bc4e191d205cd4db64e0631ea",
+    "role": "Walking controls, direct/mapped walk targets and arrival progression (satnav-start-walk successor); return-to-start now read from camera",
+    "ranges": [
+     [
+      1,
+      1,
+      "version banner"
+     ],
+     [
+      3,
+      15,
+      "imports (direct walk, compass, route follower, gate jobs, recovery, regional providers, wall domain)"
+     ],
+     [
+      17,
+      356,
+      "mount()"
+     ],
+     [
+      65,
+      65,
+      "choose(): api.isClosedLoop() === true"
+     ],
+     [
+      92,
+      104,
+      "openSatnavGateJob: clears loop via api.setClosedLoop(false) (95)"
+     ],
+     [
+      194,
+      216,
+      "syncPlan: walkTargets(pins, from, choose()) at 201"
+     ],
+     [
+      258,
+      258,
+      "render() start"
+     ],
+     [
+      333,
+      349,
+      "event wiring; satnav:loop -> syncPlan (341)"
+     ],
+     [
+      357,
+      358,
+      "satnav:ready -> mount"
+     ]
+    ],
+    "consumers": [
+     "composed shell via manifest cartridge satnav-start-walk (after satnav-layout-import)"
+    ],
+    "dependencies": [
+     "atlas/modules/202612041435-kuiper-r02-camera.js (panel.satnavSurvey)",
+     "tools/satnav/walk/kuiper-v9221-direct.mjs",
+     "tools/satnav/gps/kuiper-v9221-wall-domain.mjs",
+     "tools/satnav/vendor/9698781539e549deaa6ecaa4a2b34610c1f9fd29/nav/compass.mjs",
+     "tools/satnav/line/route-follower.mjs",
+     "tools/satnav/walk/gate/jobs/controls.mjs",
+     "tools/satnav/walk/gate/jobs/plan.mjs",
+     "tools/satnav/line/orient16-recovery-safe.mjs",
+     "tools/satnav/regional/valhalla-provider.mjs",
+     "tools/satnav/regional/regional-config.mjs",
+     "tools/satnav/regional/vedic-snapshot-provider.mjs"
+    ],
+    "limitation": "Gate-job loop clear (95) not exercised by any located test.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "Return-to-start browser suite (defect reproduced on V9.221; 6 scenarios pass x 4 viewports x 2 engines) and arrival suite (6 scenarios x 4 viewports x 2 engines, setClosedLoop_api_reflected_in_walk true). Soaks ran the composed walk for 1800 s. Syntax check by node --check in CI step.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 647,
+       "text": "2026-12-04T15:13:16.9808725Z KUIPER return-to-start defect reproduced chromium 202612041230"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 652,
+       "text": "2026-12-04T15:14:54.1356354Z KUIPER return-to-start PASS chromium 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1605,
+       "text": "2026-12-04T15:13:25.4540033Z KUIPER return-to-start defect reproduced webkit 202612041230"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1610,
+       "text": "2026-12-04T15:14:34.9266957Z KUIPER return-to-start PASS webkit 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 669,
+       "text": "2026-12-04T15:22:46.6213997Z KUIPER arrival verification PASS chromium 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1627,
+       "text": "2026-12-04T15:21:43.1510867Z KUIPER arrival verification PASS webkit 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 665,
+       "text": "2026-12-04T15:22:46.6204884Z KUIPER V9.221 arrival verification chromium 202612041435 {\"viewport\": \"390x844\", \"scenarios\": {\"1 single destination\": {\"ok\": true, \"checks\": 12}, \"2 poor GPS\": {\"ok\": true, \"checks\": 10}, \"3 ordered waypoints\": {\"ok\": true, \"checks\": 9}, \"4 return journey\": {\"ok\": true, \"checks\": 7}, \"5 ed",
+       "truncated_at_chars": 320
+      }
+     ]
+    }
+   },
+   "atlas/modules/202612041435-satnav-field-survey.js": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/modules/202612041435-satnav-field-survey.js",
+    "blob": "d1e3ad33244ee1fb5508a4c6e00c8b380acf76f6",
+    "role": "Field survey perimeter control; mirrors camera closed loop (satnav-field-survey successor, preview_only)",
+    "ranges": [
+     [
+      1,
+      1,
+      "banner"
+     ],
+     [
+      4,
+      178,
+      "mount()"
+     ],
+     [
+      12,
+      12,
+      "import tools/satnav/survey/model.mjs"
+     ],
+     [
+      50,
+      61,
+      "draw"
+     ],
+     [
+      76,
+      100,
+      "render: aria-pressed reflects survey.perimeter (81)"
+     ],
+     [
+      101,
+      111,
+      "applyLoop: close perimeter, setClosedLoop(true); refusal message (104)"
+     ],
+     [
+      112,
+      116,
+      "loop.onclick"
+     ],
+     [
+      146,
+      151,
+      "satnav:pins"
+     ],
+     [
+      155,
+      164,
+      "satnav:loop mirror (V9.222)"
+     ],
+     [
+      179,
+      179,
+      "satnav:ready -> mount"
+     ]
+    ],
+    "consumers": [
+     "composed shell via manifest cartridge satnav-field-survey (after satnav-field-compass)"
+    ],
+    "dependencies": [
+     "atlas/modules/202612041435-kuiper-r02-camera.js (panel.satnavSurvey)",
+     "tools/satnav/survey/model.mjs"
+    ],
+    "limitation": "Refusal and perimeter-error paths untested.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "Return-to-start suite asserts control aria-pressed mirrors isClosedLoop after every action (scenarios A-F incl. user control and route replacement reopen); arrival suite asserts aria-pressed true after API close on V9.222.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 652,
+       "text": "2026-12-04T15:14:54.1356354Z KUIPER return-to-start PASS chromium 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1610,
+       "text": "2026-12-04T15:14:34.9266957Z KUIPER return-to-start PASS webkit 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 669,
+       "text": "2026-12-04T15:22:46.6213997Z KUIPER arrival verification PASS chromium 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1627,
+       "text": "2026-12-04T15:21:43.1510867Z KUIPER arrival verification PASS webkit 202612041435 viewports 4"
+      }
+     ],
+     "not_exercised": [
+      "catch branch at 160 (pins cannot form a perimeter -> setClosedLoop(false)): no executed test located",
+      "refusal message \"Perimeter drawn. Return guidance unavailable.\" (104): no executed test located"
+     ]
+    }
+   },
+   "atlas/v/202612041435/current.json": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/v/202612041435/current.json",
+    "blob": "15923c2e2d614da51fa241aa90d8ba5b9e6850cd",
+    "role": "Generation pointer read by atlas/v/202612041435/index.html (fetch ./current.json, line 39); same cartridges/pins as manifest with paths relative to atlas/v/202612041435/",
+    "ranges": [],
+    "consumers": [
+     "atlas/v/202612041435/index.html line 39",
+     "tools/proofs/202612041435-v9222.proof.mjs line 8"
+    ],
+    "dependencies": [
+     "atlas/manifests/202612041435-composition.json"
+    ],
+    "limitation": "",
+    "review_scope": "identity and role only",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "Proof asserts shell/order/cartridge sha256+bytes and pins; every browser and soak job loaded route /atlas/v/202612041435/.",
+     "log": [
+      {
+       "job": "cartridge-gate",
+       "job_id": 145139912914,
+       "log_file": "11_cartridge-gate.txt",
+       "line": 379,
+       "text": "2026-12-04T15:08:50.2790182Z PASS proof 202612041435-v9222.proof.mjs"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 623,
+       "text": "2026-12-04T15:10:37.4421588Z Composed acquisition checkpoint PASS 202612041435 chromium 390 844"
+      },
+      {
+       "job": "kuiper-r05-stability (chromium, on)",
+       "job_id": 145139913017,
+       "log_file": "3_kuiper-r05-stability (chromium, on).txt",
+       "line": 482,
+       "text": "2026-12-04T15:39:16.2416229Z {\"elapsed\": 1800.003362632, \"cycles\": 60, \"max_page_js_heap_bytes\": 64000000, \"crashes\": [], \"pageerrors\": [], \"ukpn\": true, \"browser\": \"chromium\", \"test_mode\": \"prolonged\", \"generation\": \"202612041435\", \"max_sources\": 61, \"max_layers\": 194, \"max_map_canvases\": 1}"
+      }
+     ]
+    }
+   },
+   "atlas/v/202612041435/index.html": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/v/202612041435/index.html",
+    "blob": "aeb2936aae54c82d1a7f216924d58eaa771bae4d",
+    "role": "Generation loader page; byte-identical to atlas/v/202612041230/index.html (same blob)",
+    "ranges": [
+     [
+      39,
+      42,
+      "fetch ./current.json and schema invariant"
+     ]
+    ],
+    "consumers": [
+     "browser route /atlas/v/202612041435/"
+    ],
+    "dependencies": [
+     "atlas/v/202612041435/current.json"
+    ],
+    "limitation": "Loader body beyond lines 39-42 not reviewed here.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": false,
+    "verification": {
+     "summary": "Proof identity check; served in every browser/soak job.",
+     "log": [
+      {
+       "job": "cartridge-gate",
+       "job_id": 145139912914,
+       "log_file": "11_cartridge-gate.txt",
+       "line": 379,
+       "text": "2026-12-04T15:08:50.2790182Z PASS proof 202612041435-v9222.proof.mjs"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 623,
+       "text": "2026-12-04T15:10:37.4421588Z Composed acquisition checkpoint PASS 202612041435 chromium 390 844"
+      }
+     ]
+    }
+   },
+   "tools/proofs/202612041435-v9222.proof.mjs": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/proofs/202612041435-v9222.proof.mjs",
+    "blob": "1574a4754f75b5d36ad67667c5258f4e396e96e8",
+    "role": "Exact composition proof for V9.222 over V9.221",
+    "ranges": [
+     [
+      9,
+      12,
+      "version/generation/acceptance/shell/order/index.html identity"
+     ],
+     [
+      13,
+      16,
+      "cartridge sha256/bytes; unchanged cartridges identical"
+     ],
+     [
+      18,
+      22,
+      "camera/walk/survey exact substitutions"
+     ],
+     [
+      24,
+      27,
+      "UKPN outside-block identity; g203 predecessor unchanged"
+     ],
+     [
+      28,
+      32,
+      "one appended pin; all pins hashed"
+     ],
+     [
+      34,
+      34,
+      "V9.221 cartridges immutable"
+     ],
+     [
+      35,
+      35,
+      "production atlas/current.json git blob 7b4174df..."
+     ]
+    ],
+    "consumers": [
+     ".github/workflows/pr-file-size-guard.yml lines 181, 448",
+     "cartridge-gate (tools/scope loop)"
+    ],
+    "dependencies": [
+     "atlas/v/202612041435/current.json",
+     "atlas/v/202612041230/current.json",
+     "atlas/manifests/202612041435-composition.json",
+     "atlas/current.json"
+    ],
+    "limitation": "",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "Executed in cartridge-gate, both orient17a-browser jobs and soak preflight.",
+     "log": [
+      {
+       "job": "cartridge-gate",
+       "job_id": 145139912914,
+       "log_file": "11_cartridge-gate.txt",
+       "line": 378,
+       "text": "2026-12-04T15:08:50.2789373Z V9.222 composition: 19 cartridges, four successors (three by exact substitution, UKPN by bounded block), one appended dependency pin (62); V9.221 cartridges immutable; V9.197 production unchanged."
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 533,
+       "text": "2026-12-04T15:09:41.7990862Z V9.222 composition: 19 cartridges, four successors (three by exact substitution, UKPN by bounded block), one appended dependency pin (62); V9.221 cartridges immutable; V9.197 production unchanged."
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1491,
+       "text": "2026-12-04T15:10:01.3485327Z V9.222 composition: 19 cartridges, four successors (three by exact substitution, UKPN by bounded block), one appended dependency pin (62); V9.221 cartridges immutable; V9.197 production unchanged."
+      }
+     ]
+    }
+   },
+   "tools/satnav/KUIPER-V9222-INTEGRATION.md": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/KUIPER-V9222-INTEGRATION.md",
+    "blob": "8aa7d32b5abd9fd18f1aa15b9e7c25d277721547",
+    "role": "V9.222 integration record (development only): TD-1, closed-loop authority, UKPN retries, rotation-null root cause, composition",
+    "ranges": [
+     [
+      5,
+      21,
+      "TD-1"
+     ],
+     [
+      23,
+      35,
+      "return-to-start authority"
+     ],
+     [
+      37,
+      39,
+      "UKPN retries"
+     ],
+     [
+      41,
+      43,
+      "null fix after rotation (run 47333651449)"
+     ],
+     [
+      45,
+      54,
+      "composition"
+     ]
+    ],
+    "consumers": [],
+    "dependencies": [],
+    "limitation": "The 12.3 s harness measurement (line 43) is a local measurement; no CI log line supports it.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "Not executable. Its numeric claims (14+13 cases, 3 reproduced, 80 assertions, 60 vs 5, 31 s) match run 47361489106 lines cited.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 564,
+       "text": "2026-12-04T15:09:41.8262639Z V9.222 R02 admission: 14 inherited + 13 TD-1/time cases pass; 3 TD-1 defects reproduced on V9.221"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 565,
+       "text": "2026-12-04T15:09:41.8557517Z {\"assertions\":80,\"baselineAttempts30s\":60,\"candidateAttempts30s\":5,\"recoveryAtMs\":31000,\"capMs\":30000}"
+      }
+     ]
+    }
+   },
+   "tools/satnav/gps/kuiper-v9222-admission.mjs": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/gps/kuiper-v9222-admission.mjs",
+    "blob": "e23853273def6f7b697bb317c235dff3a630d88b",
+    "role": "TD-1 GPS admission predicate: holdsFix(reading, readingState, currentState)",
+    "ranges": [
+     [
+      1,
+      18,
+      "header: three-decision contract"
+     ],
+     [
+      19,
+      19,
+      "TIMESTAMP_REJECTIONS = [stale, invalid]"
+     ],
+     [
+      21,
+      26,
+      "validPosition"
+     ],
+     [
+      32,
+      36,
+      "holdsFix"
+     ]
+    ],
+    "consumers": [
+     "atlas/modules/202612041435-kuiper-r02-camera.js line 19/506",
+     "tools/satnav/gps/kuiper-v9222-admission.test.mjs line 8"
+    ],
+    "dependencies": [],
+    "limitation": "Boundary values of validPosition not separately tested.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "Exercised through the real camera callback in kuiper-v9222-admission.test.mjs (13 TD-1/time cases + 14 inherited). No direct unit test of validPosition boundaries (|lon|=180, |lat|=90, accuracyM=0).",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 551,
+       "text": "2026-12-04T15:09:41.8256718Z PASS V9.222 TD1 future-stamped reading keeps the valid fix"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 552,
+       "text": "2026-12-04T15:09:41.8257120Z PASS V9.222 TD1 timestamp-less reading keeps the valid fix"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 553,
+       "text": "2026-12-04T15:09:41.8257575Z PASS V9.222 TD1 held fix still expires on its own timestamp"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 554,
+       "text": "2026-12-04T15:09:41.8257962Z PASS V9.222 rejected future reading never commits the watermark"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 564,
+       "text": "2026-12-04T15:09:41.8262639Z V9.222 R02 admission: 14 inherited + 13 TD-1/time cases pass; 3 TD-1 defects reproduced on V9.221"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1522,
+       "text": "2026-12-04T15:10:01.3769186Z V9.222 R02 admission: 14 inherited + 13 TD-1/time cases pass; 3 TD-1 defects reproduced on V9.221"
+      }
+     ]
+    }
+   },
+   "tools/satnav/gps/kuiper-v9222-admission.test.mjs": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/gps/kuiper-v9222-admission.test.mjs",
+    "blob": "2f68cf036d56ac5c75d58ed69550b968cc8fcf97",
+    "role": "Callback-level TD-1 regression: runs exact watch-callback bodies of V9.221 and V9.222 camera with pinned canonical fixQuality/assessFieldState",
+    "ranges": [
+     [
+      9,
+      13,
+      "loads compass.mjs fixQuality slice and field-reliability assessFieldState"
+     ],
+     [
+      15,
+      66,
+      "harness(source): splits callback body at watchPosition"
+     ],
+     [
+      31,
+      46,
+      "14 inherited cases"
+     ],
+     [
+      47,
+      63,
+      "13 TD-1/time cases (3 marked defect)"
+     ],
+     [
+      68,
+      76,
+      "V9.221 must reproduce, V9.222 must pass"
+     ]
+    ],
+    "consumers": [
+     ".github/workflows/pr-file-size-guard.yml line 182"
+    ],
+    "dependencies": [
+     "tools/satnav/gps/kuiper-v9221-fix-order.mjs",
+     "tools/satnav/gps/kuiper-v9222-admission.mjs",
+     "tools/satnav/field-reliability/state.mjs",
+     "tools/satnav/vendor/9698781539e549deaa6ecaa4a2b34610c1f9fd29/nav/compass.mjs",
+     "atlas/modules/202612041230-kuiper-r02-camera.js",
+     "atlas/modules/202612041435-kuiper-r02-camera.js"
+    ],
+    "limitation": "Not browser or device acceptance (file header line 4). Harness depends on literal split strings in the camera source.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "Executed in both orient17a-browser jobs.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 534,
+       "text": "2026-12-04T15:09:41.8247709Z REPRODUCED on V9.221: TD1 future-stamped reading keeps the valid fix"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 535,
+       "text": "2026-12-04T15:09:41.8248779Z REPRODUCED on V9.221: TD1 timestamp-less reading keeps the valid fix"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 536,
+       "text": "2026-12-04T15:09:41.8249402Z REPRODUCED on V9.221: TD1 held fix still expires on its own timestamp"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 564,
+       "text": "2026-12-04T15:09:41.8262639Z V9.222 R02 admission: 14 inherited + 13 TD-1/time cases pass; 3 TD-1 defects reproduced on V9.221"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1492,
+       "text": "2026-12-04T15:10:01.3749108Z REPRODUCED on V9.221: TD1 future-stamped reading keeps the valid fix"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1522,
+       "text": "2026-12-04T15:10:01.3769186Z V9.222 R02 admission: 14 inherited + 13 TD-1/time cases pass; 3 TD-1 defects reproduced on V9.221"
+      }
+     ]
+    }
+   },
+   "tools/satnav/kuiper-gps-disappearance-browser.py": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/kuiper-gps-disappearance-browser.py",
+    "blob": "e5ad92b2a7adbb9c129abac6de08d8a00617a1f7",
+    "role": "Bounded 128-row coordinate-free synthetic GPS diagnostic: rotation, delayed/duplicate callback, compass expiry, future timestamp, hide/show, recovery (ChatGPT B3; Claude edit removes Map return from jumpTo evaluate)",
+    "ranges": [
+     [
+      13,
+      41,
+      "GPS shim + 128-row trace"
+     ],
+     [
+      42,
+      45,
+      "heading/hide/show/state helpers"
+     ],
+     [
+      47,
+      104,
+      "main()"
+     ],
+     [
+      76,
+      78,
+      "jumpTo evaluate returns nothing (915c114)"
+     ],
+     [
+      88,
+      92,
+      "future-timestamp emit and ORIENT_EXPECT_TD1 branch"
+     ]
+    ],
+    "consumers": [
+     ".github/workflows/pr-file-size-guard.yml lines 216-217"
+    ],
+    "dependencies": [
+     "playwright"
+    ],
+    "limitation": "Single viewport 393x852. Synthetic sensors only.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "Run twice per engine: historical TD-1 mode on 202612041230 (pass = defect observed) and candidate mode on 202612041435.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 642,
+       "text": "2026-12-04T15:13:03.0929002Z {\"result\": \"pass\", \"generation\": \"202612041230\", \"browser\": \"chromium\", \"historical_td1_mode\": true, \"physical_device\": false}"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 644,
+       "text": "2026-12-04T15:13:09.6409230Z {\"result\": \"pass\", \"generation\": \"202612041435\", \"browser\": \"chromium\", \"historical_td1_mode\": false, \"physical_device\": false}"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1600,
+       "text": "2026-12-04T15:13:12.1555827Z {\"result\": \"pass\", \"generation\": \"202612041230\", \"browser\": \"webkit\", \"historical_td1_mode\": true, \"physical_device\": false}"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1602,
+       "text": "2026-12-04T15:13:18.8217721Z {\"result\": \"pass\", \"generation\": \"202612041435\", \"browser\": \"webkit\", \"historical_td1_mode\": false, \"physical_device\": false}"
+      }
+     ]
+    }
+   },
+   "tools/satnav/kuiper-ukpn-retry-browser.py": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/kuiper-ukpn-retry-browser.py",
+    "blob": "0194bcc688d60a5a3b6799c2e9e0cad7cb2cb9d0",
+    "role": "Wrapper: runs layer-failure suite then asserts <= 5 extra UKPN map requests/aborts in the 30 s window, tracking and arrow kept",
+    "ranges": [
+     [
+      11,
+      18,
+      "run inherited suite"
+     ],
+     [
+      21,
+      26,
+      "budget and continuity assertions"
+     ],
+     [
+      27,
+      27,
+      "receipt"
+     ]
+    ],
+    "consumers": [
+     ".github/workflows/pr-file-size-guard.yml line 221"
+    ],
+    "dependencies": [
+     "tools/satnav/kuiper-v9221-layer-failure-browser.py"
+    ],
+    "limitation": "",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "PASS both engines, retry_window 5/5.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 654,
+       "text": "2026-12-04T15:15:59.9425695Z {\"result\": \"pass\", \"browser\": \"chromium\", \"generation\": \"202612041435\", \"retry_window\": {\"mapRequests_delta\": 5, \"aborted_delta\": 5}, \"physical_device\": false}"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1612,
+       "text": "2026-12-04T15:15:41.0097510Z {\"result\": \"pass\", \"browser\": \"webkit\", \"generation\": \"202612041435\", \"retry_window\": {\"mapRequests_delta\": 5, \"aborted_delta\": 5}, \"physical_device\": false}"
+      }
+     ]
+    }
+   },
+   "tools/satnav/kuiper-ukpn-retry.test.mjs": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/kuiper-ukpn-retry.test.mjs",
+    "blob": "0849ead393f7748f7ac832a07a4034ec6e8e491b",
+    "role": "Deterministic fake-clock execution of the extracted UKPN retry block vs g203 baseline",
+    "ranges": [
+     [
+      4,
+      4,
+      "extract between anchors"
+     ],
+     [
+      5,
+      38,
+      "suite (assertions 20-36)"
+     ],
+     [
+      39,
+      42,
+      "outside-block identity + run"
+     ]
+    ],
+    "consumers": [
+     ".github/workflows/pr-file-size-guard.yml line 183"
+    ],
+    "dependencies": [
+     "atlas/modules/20261204-kuiper-ukpn-retry-native-viewport.js",
+     "atlas/modules/g203-regional-native-viewport.js"
+    ],
+    "limitation": "candidateAttempts30s is a literal 5 in the receipt (line 37); the asserted schedule at line 22 is what proves it.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "80 assertions pass in both engine jobs (node).",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 565,
+       "text": "2026-12-04T15:09:41.8557517Z {\"assertions\":80,\"baselineAttempts30s\":60,\"candidateAttempts30s\":5,\"recoveryAtMs\":31000,\"capMs\":30000}"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1523,
+       "text": "2026-12-04T15:10:01.4037719Z {\"assertions\":80,\"baselineAttempts30s\":60,\"candidateAttempts30s\":5,\"recoveryAtMs\":31000,\"capMs\":30000}"
+      }
+     ]
+    }
+   },
+   "tools/satnav/kuiper-v9221-arrival-browser.py": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/kuiper-v9221-arrival-browser.py",
+    "blob": "e0ef55f85b4b8a2ee96a322593d5203cde45e3f9",
+    "role": "Composed walking/arrival verification (6 scenarios); V9.222 makes the return-journey step generation-aware",
+    "ranges": [
+     [
+      63,
+      357,
+      "run_context"
+     ],
+     [
+      163,
+      196,
+      "1 single destination"
+     ],
+     [
+      197,
+      221,
+      "2 poor GPS"
+     ],
+     [
+      222,
+      245,
+      "3 ordered waypoints"
+     ],
+     [
+      246,
+      278,
+      "4 return journey (generation-aware branch 258-262)"
+     ],
+     [
+      279,
+      314,
+      "5 edit mid-journey"
+     ],
+     [
+      315,
+      343,
+      "6 suspend/resume"
+     ]
+    ],
+    "consumers": [
+     ".github/workflows/pr-file-size-guard.yml line 225 (and 211 for 202612041230)"
+    ],
+    "dependencies": [
+     "playwright"
+    ],
+    "limitation": "Synthetic sensors; not iPhone acceptance (header).",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "PASS on 202612041435, 4 viewports, both engines.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 665,
+       "text": "2026-12-04T15:22:46.6204884Z KUIPER V9.221 arrival verification chromium 202612041435 {\"viewport\": \"390x844\", \"scenarios\": {\"1 single destination\": {\"ok\": true, \"checks\": 12}, \"2 poor GPS\": {\"ok\": true, \"checks\": 10}, \"3 ordered waypoints\": {\"ok\": true, \"checks\": 9}, \"4 return journey\": {\"ok\": true, \"checks\": 7}, \"5 ed",
+       "truncated_at_chars": 320
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 669,
+       "text": "2026-12-04T15:22:46.6213997Z KUIPER arrival verification PASS chromium 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1627,
+       "text": "2026-12-04T15:21:43.1510867Z KUIPER arrival verification PASS webkit 202612041435 viewports 4"
+      }
+     ]
+    }
+   },
+   "tools/satnav/kuiper-v9221-arrow-browser.py": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/kuiper-v9221-arrow-browser.py",
+    "blob": "3492553813846ee2fc8911c9616f24693515337d",
+    "role": "Composed arrow/time-contract/lifecycle acceptance; V9.222 change: jumpTo evaluate returns nothing (line 178)",
+    "ranges": [
+     [
+      44,
+      231,
+      "run_context"
+     ],
+     [
+      120,
+      120,
+      "scenario 1 rotation"
+     ],
+     [
+      162,
+      162,
+      "scenario 4 map rotation is not device rotation"
+     ],
+     [
+      178,
+      178,
+      "changed line"
+     ],
+     [
+      180,
+      180,
+      "scenario 5 heading expiry"
+     ],
+     [
+      192,
+      192,
+      "scenario 6 wall-clock"
+     ],
+     [
+      198,
+      198,
+      "scenario 7 layer toggles"
+     ]
+    ],
+    "consumers": [
+     ".github/workflows/pr-file-size-guard.yml lines 222-223"
+    ],
+    "dependencies": [
+     "playwright"
+    ],
+    "limitation": "",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": false,
+    "verification": {
+     "summary": "Defect reproduced on 202612041046; PASS on 202612041435, 4 viewports, both engines.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 659,
+       "text": "2026-12-04T15:16:15.6836048Z KUIPER arrow acceptance defect reproduced chromium 202612041046 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 664,
+       "text": "2026-12-04T15:18:13.5646848Z KUIPER arrow acceptance PASS chromium 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1617,
+       "text": "2026-12-04T15:15:54.8638011Z KUIPER arrow acceptance defect reproduced webkit 202612041046 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1622,
+       "text": "2026-12-04T15:17:36.2682772Z KUIPER arrow acceptance PASS webkit 202612041435 viewports 4"
+      }
+     ]
+    }
+   },
+   "tools/satnav/kuiper-v9221-layer-failure-browser.py": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/kuiper-v9221-layer-failure-browser.py",
+    "blob": "e3b2b9c19ae6ae51fda8efad88585f9ed2257bdf",
+    "role": "Layer-request failure must not terminate navigation (UKPN abort, 11 kV abort, UKPN recovery); emits ukpn_failed_retry_30s",
+    "ranges": [
+     [
+      40,
+      160,
+      "main"
+     ],
+     [
+      60,
+      72,
+      "abort route"
+     ],
+     [
+      92,
+      98,
+      "check_live"
+     ],
+     [
+      99,
+      113,
+      "walk_until"
+     ],
+     [
+      156,
+      158,
+      "final receipt"
+     ]
+    ],
+    "consumers": [
+     "tools/satnav/kuiper-ukpn-retry-browser.py line 12-13 (V9.222 path)",
+     ".github/workflows/pr-file-size-guard.yml line 207 (202612041230 path)"
+    ],
+    "dependencies": [
+     "playwright"
+    ],
+    "limitation": "Single viewport 393x852.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "On V9.222 executed only through the retry wrapper; full receipt printed with generation 202612041435.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 653,
+       "text": "2026-12-04T15:15:59.9412512Z {\"browser\": \"chromium\", \"generation\": \"202612041435\", \"scenarios\": {\"A_ukpn_abort\": {\"label\": \"Secondary subs (UKPN) [FAIL]\", \"samples\": 1, \"arrow_hidden_samples\": 0, \"seconds\": 0.5, \"mapRequests\": 1}, \"B_11kv_abort\": {\"label\": \"11 kV (OSM) [FAIL]\", \"samples\": 2, \"arrow_hidden_samples\": 0, ",
+       "truncated_at_chars": 320
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1611,
+       "text": "2026-12-04T15:15:41.0092064Z {\"browser\": \"webkit\", \"generation\": \"202612041435\", \"scenarios\": {\"A_ukpn_abort\": {\"label\": \"Secondary subs (UKPN) [FAIL]\", \"samples\": 3, \"arrow_hidden_samples\": 0, \"seconds\": 1.5, \"mapRequests\": 1}, \"B_11kv_abort\": {\"label\": \"11 kV (OSM) [FAIL]\", \"samples\": 2, \"arrow_hidden_samples\": 0, \"s",
+       "truncated_at_chars": 320
+      }
+     ]
+    }
+   },
+   "tools/satnav/kuiper-v9222-loop-browser.py": {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/kuiper-v9222-loop-browser.py",
+    "blob": "775d500763b0ea1a2141a2d1e8f68f426e38bd88",
+    "role": "Return-to-start single-authority browser suite (camera isClosedLoop, survey aria-pressed, walk leg count agree)",
+    "ranges": [
+     [
+      44,
+      229,
+      "run_context"
+     ],
+     [
+      130,
+      145,
+      "A direct API"
+     ],
+     [
+      146,
+      155,
+      "B user control"
+     ],
+     [
+      156,
+      172,
+      "C waypoint edit"
+     ],
+     [
+      173,
+      185,
+      "D route replacement"
+     ],
+     [
+      186,
+      203,
+      "E saved-plan restore"
+     ],
+     [
+      204,
+      212,
+      "F loop disabled"
+     ],
+     [
+      213,
+      216,
+      "scenario list; KUIPER_EXPECT_DEFECT runs A only (215-216)"
+     ]
+    ],
+    "consumers": [
+     ".github/workflows/pr-file-size-guard.yml lines 218-219"
+    ],
+    "dependencies": [
+     "playwright"
+    ],
+    "limitation": "No scenario for refusal at the pin limit or for an un-closable perimeter.",
+    "review_scope": "specified operational spans",
+    "dependency_list_complete": true,
+    "verification": {
+     "summary": "Defect reproduced on 202612041230 and PASS on 202612041435, 4 viewports, both engines.",
+     "log": [
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 646,
+       "text": "2026-12-04T15:13:16.9805358Z KUIPER V9.222 return-to-start chromium 202612041230 {\"viewport\": \"390x844\", \"scenarios\": {\"A direct API\": {\"ok\": false, \"error\": \"AssertionError: Locator expected to contain text 'Waypoint 1 of 3'\\nActual value: Manual orientation \\u00b7 straight-line guidance \\u00b7 110 m straight to desti",
+       "truncated_at_chars": 320
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 647,
+       "text": "2026-12-04T15:13:16.9808725Z KUIPER return-to-start defect reproduced chromium 202612041230"
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 648,
+       "text": "2026-12-04T15:14:54.1341852Z KUIPER V9.222 return-to-start chromium 202612041435 {\"viewport\": \"390x844\", \"scenarios\": {\"A direct API\": {\"ok\": true, \"checks\": 10}, \"B user control\": {\"ok\": true, \"checks\": 6}, \"C waypoint edit\": {\"ok\": true, \"checks\": 8}, \"D route replacement\": {\"ok\": true, \"checks\": 8}, \"E saved-plan re",
+       "truncated_at_chars": 320
+      },
+      {
+       "job": "orient17a-browser (chromium)",
+       "job_id": 145139912389,
+       "log_file": "16_orient17a-browser (chromium).txt",
+       "line": 652,
+       "text": "2026-12-04T15:14:54.1356354Z KUIPER return-to-start PASS chromium 202612041435 viewports 4"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1605,
+       "text": "2026-12-04T15:13:25.4540033Z KUIPER return-to-start defect reproduced webkit 202612041230"
+      },
+      {
+       "job": "orient17a-browser (webkit)",
+       "job_id": 145139912824,
+       "log_file": "6_orient17a-browser (webkit).txt",
+       "line": 1610,
+       "text": "2026-12-04T15:14:34.9266957Z KUIPER return-to-start PASS webkit 202612041435 viewports 4"
+      }
+     ]
+    }
+   }
+  },
+  "additional_current_manifest_entries": [
+   {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/modules/20261204-kuiper-ukpn-retry-native-viewport.js",
+    "blob": "c1f386558362820ed68c404c9c3280ff0f0e16cd",
+    "manifest_role": {
+     "class": "composition-cartridge",
+     "id": "substation-intelligence",
+     "pin": "a852e224a0c7ccbb009406cbaab348b73f39072b2b7a051404c834a839ab68a4"
+    },
+    "review": "see source_reviews by path"
+   },
+   {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/modules/202612041435-kuiper-r02-camera.js",
+    "blob": "b83a032a2dba6681301d107a4c31024e3f49cdfd",
+    "manifest_role": {
+     "class": "composition-cartridge",
+     "id": "satnav-waypoint-map",
+     "pin": "0e1dcb48ce4ca85d49f656f84ca4a010ed9a1a79742383766cbebb2d9df5e0b3"
+    },
+    "review": "see source_reviews by path"
+   },
+   {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/modules/202612041435-kuiper-r03-walk.js",
+    "blob": "fc17a1f21c2c672bc4e191d205cd4db64e0631ea",
+    "manifest_role": {
+     "class": "composition-cartridge",
+     "id": "satnav-start-walk",
+     "pin": "edea77a2e5a3d18087082d0239b1c8463d0d0a14d7509f2b508f4d1e23c667c7"
+    },
+    "review": "see source_reviews by path"
+   },
+   {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "atlas/modules/202612041435-satnav-field-survey.js",
+    "blob": "d1e3ad33244ee1fb5508a4c6e00c8b380acf76f6",
+    "manifest_role": {
+     "class": "composition-cartridge",
+     "id": "satnav-field-survey",
+     "pin": "85086f514b53f0d9ac46bb35564149c817a0948abad5daf6c84ecd1e76b447e1"
+    },
+    "review": "see source_reviews by path"
+   },
+   {
+    "repository": "Ventusltd/gridatlas",
+    "commit": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+    "tree": "95b48670e582ec8e411dbbe69564165ee3dd5edd",
+    "path": "tools/satnav/gps/kuiper-v9222-admission.mjs",
+    "blob": "e23853273def6f7b697bb317c235dff3a630d88b",
+    "manifest_role": {
+     "class": "pinned-dependency",
+     "pin": "00f2540f7f9dd135d43157fdfca757c61028bb3bd43e3c5718a7edcbcdc8d4ef"
+    },
+    "review": "see source_reviews by path"
+   }
+  ],
+  "verification_run": {
+   "run": 47361489106,
+   "workflow": "PR file size guard and cartridge gate",
+   "event": "pull_request",
+   "head_sha": "915c1145ea9d17cd4e038c9185a9421e4505a886",
+   "conclusion": "success",
+   "size_guard_checkout": "refs/remotes/pull/161/merge a151d7945a21bffd25c26a5972fcc9b3c90b9187 (merge of 915c114 into 578fafd); orient17a jobs checked out 915c114 directly",
+   "jobs_success": [
+    "orient17a-browser (chromium)",
+    "orient17a-browser (webkit)",
+    "cartridge-gate",
+    "size-guard",
+    "kuiper-r05-stability (chromium, on)",
+    "kuiper-r05-stability (chromium, off)",
+    "kuiper-r05-stability (webkit, on)",
+    "kuiper-r05-stability (webkit, off)",
+    "twin (production generations 202611222343/202611132345 only; not V9.222 coverage)"
+   ],
+   "jobs_skipped": 25,
+   "logs": "gh api repos/Ventusltd/gridatlas/actions/runs/47361489106/logs (zip); line numbers are 1-based within the named top-level log file"
+  },
+  "limitations": [
+   "Function boundaries are line ranges read from source, not AST-derived; ranges for files over 1000 lines cover only the reviewed block.",
+   "No line or branch coverage instrumentation exists for these files; coverage is stated as which test executed which path, with log lines.",
+   "Browser evidence is Playwright Chromium/WebKit with synthetic sensors; no physical iPhone evidence.",
+   "Untested paths found by inspection: setClosedLoop refusal at the pin limit / without FROM; survey perimeter-error catch; walk gate-job loop clear; validPosition boundary values.",
+   "Consumers listed are cross-cartridge references found by grep over the 19 V9.222 cartridges; reverse consumers outside the composition were not searched.",
+   "No acceptance is declared or implied."
+  ]
+ }
+}
