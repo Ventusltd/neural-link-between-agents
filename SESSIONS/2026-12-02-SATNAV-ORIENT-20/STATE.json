@@ -72,7 +72,7 @@
     "oracle_comparisons": 6963
   },
   "orient17_stages": {
-    "17A": "V9_214_CLOCK_AND_FILTER_CORRECTIONS_COMMITTED_BROWSER_ACCEPTANCE_PENDING",
+    "17A": "V9_216_EMPTY_EVENT_CORRECTION_AND_19_DEPENDENCY_PINS_COMMITTED_ACCEPTANCE_PENDING",
     "17B": "V9_213_BOUNDED_PILOT_INTEGRATED_ACCEPTANCE_PENDING",
     "17C": "PARALLEL_WORK_REQUESTED_NOT_VERIFIED"
   },
@@ -186,10 +186,63 @@
       "local_filter_assertions": 2880,
       "clock_sha256": "7b62a81d6606e9438a3c41eaffdde6013a50914b9baadd00c131fe6fd70147fe",
       "filter_sha256": "f0240cfce6acd23693cf18e299d69021188759b7b6d430b2971619dc7304a005",
-      "workflow_runs_observed": [],
+      "workflow_runs_observed": [
+        {
+          "id": 47242478885,
+          "observed_jobs": [
+            {
+              "name": "orient17a-browser (webkit)",
+              "id": 144737214391,
+              "conclusion": "failure",
+              "log_evidence": "first arrow visibility, line 37; preceding composition and fixture tests pass"
+            },
+            {
+              "name": "orient17a-browser (chromium)",
+              "id": 144737215052,
+              "status": "in_progress"
+            },
+            {
+              "name": "cartridge-gate",
+              "conclusion": "success"
+            },
+            {
+              "name": "size-guard",
+              "conclusion": "success"
+            },
+            {
+              "name": "twin",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
       "acceptance": "BROWSER_UNVERIFIED",
       "production_promotion_authorised": false,
       "report": "FINDINGS/17A-v9214-clock-convergence-20261204.md"
+    },
+    "v9215": {
+      "candidate_version": "v9.215",
+      "candidate_generation": "202612040126",
+      "gridatlas_head": "978d7d49d9ff680059e866970564b7f6b2292488",
+      "actions_run": 47243332372,
+      "acceptance": "UNVERIFIED",
+      "production_promotion_authorised": false
+    },
+    "v9216": {
+      "candidate_version": "v9.216",
+      "candidate_generation": "202612040127",
+      "gridatlas_head": "06effb3c2439a4c951578bdf2d28b487cf554b70",
+      "pr": 149,
+      "actions_run": 47243914955,
+      "ci_status": "in_progress at observation",
+      "runtime_dependency_pins": 53,
+      "additional_static_pins": 19,
+      "cartridges": 19,
+      "full_dynamic_dependency_closure": "UNVERIFIED",
+      "acceptance": "BROWSER_UNVERIFIED",
+      "physical_acceptance": "DEFERRED",
+      "production_promotion_authorised": false,
+      "report": "FINDINGS/17A-v9216-accelerated-convergence-20261204.md"
     }
   },
   "owner_acceptance_policy": {
