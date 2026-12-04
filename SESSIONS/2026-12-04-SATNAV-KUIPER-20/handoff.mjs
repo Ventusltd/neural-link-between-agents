@@ -4,6 +4,7 @@
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
+import {publishGuarded} from './guarded-handoff.mjs';
 const REPO="Ventusltd/neural-link-between-agents", ROOT="SESSIONS/2026-12-04-SATNAV-KUIPER-20";
 export function handoff(input) {
   const {lane,slot,turn,status,checkpoint}=input;
@@ -39,16 +40,20 @@ function main(){
   const [cmd,file,flag]=process.argv.slice(2);
   if(cmd!=='publish'||!file|| (flag&&flag!=='--dispatch')) throw Error('Usage: node handoff.mjs publish receipt.json [--dispatch]');
   const r=handoff(JSON.parse(readFileSync(file,'utf8')));
-  // Prove the checkpoint file exists at the exact commit before handing over.
-  gh([endpoint(r.checkpoint.repo,r.checkpoint.path),'--method','GET','-f','ref='+r.checkpoint.commit]);
-  const saved=immutableWrite(ROOT+'/HANDOFF/'+r.id+'.json',r);
-  let event='not requested';
-  // This emits a GitHub event, NOT a ChatGPT task activation. A configured
-  // receiver must deduplicate by id and honour the five-slot lane budget.
-  if(flag==='--dispatch'&&r.next&&saved.created){
-    gh(['--method','POST','repos/'+REPO+'/dispatches'],{event_type:'satnav-kuiper-handoff',client_payload:{id:r.id,next:r.next,checkpoint:r.checkpoint}});
-    event='GitHub event emitted; receiver activation unverified';
-  }else if(flag==='--dispatch'&&!saved.created){event='duplicate suppressed; inspect receiver before retry';}
-  console.log(JSON.stringify({record:r,saved,event},null,2));
+  const readReceiptBytes=id=>{
+    const f=gh([endpoint(REPO,ROOT+'/HANDOFF/'+id+'.json'),'--method','GET','-f','ref=main']);
+    return Buffer.from(f.content,'base64').toString('utf8');
+  };
+  const result=publishGuarded(r,{
+    readPrevious:id=>JSON.parse(readReceiptBytes(id)),
+    verifyCheckpoint:cp=>gh([endpoint(cp.repo,cp.path),'--method','GET','-f','ref='+cp.commit]),
+    save:record=>immutableWrite(ROOT+'/HANDOFF/'+record.id+'.json',record),
+    readBack:readReceiptBytes,
+    dispatchRequested:flag==='--dispatch',
+    // A durable receipt cannot establish scheduler or receiver status.
+    // Fail closed. The coordinator must verify both before any recovery dispatch.
+    receiverStatus:'unknown',scheduleStatus:'unknown',budgetRemaining:5-r.slot
+  });
+  console.log(JSON.stringify(result,null,2));
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main();
