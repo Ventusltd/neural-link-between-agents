@@ -72,9 +72,9 @@
     "oracle_comparisons": 6963
   },
   "orient17_stages": {
-    "17A": "V9_211_COMMITTED_ACCEPTANCE_PENDING",
-    "17B": "NOT_STARTED",
-    "17C": "NOT_STARTED"
+    "17A": "V9_212_CORRECTION_COMMITTED_BROWSER_ACCEPTANCE_PENDING",
+    "17B": "PARALLEL_WORK_REQUESTED_NOT_VERIFIED",
+    "17C": "PARALLEL_WORK_REQUESTED_NOT_VERIFIED"
   },
   "orient17a_checkpoint": {
     "candidate_generation": "202612032137",
@@ -143,14 +143,16 @@
       "claude_ack_comment": 7396958405,
       "workflow_runs_observed": [
         {
-          "id": 47238900818,
+          "id": 47239010022,
+          "sha": "2ab34513158ad21489321f29dd4b95b02f64f901",
           "status": "in_progress",
           "conclusion": null
         },
         {
-          "id": 47239010022,
-          "status": "pending",
-          "conclusion": null
+          "id": 47238900818,
+          "sha": "2ab34513158ad21489321f29dd4b95b02f64f901",
+          "status": "completed",
+          "conclusion": "cancelled"
         }
       ],
       "acceptance": "UNVERIFIED",
@@ -158,6 +160,20 @@
       "production_promotion_authorised": false,
       "report": "FINDINGS/17A-v9211-chatgpt-integration-20261204.md",
       "ci_observation_note": "Job-detail retrieval timed out; no exact-head pass established."
+    },
+    "v9212": {
+      "candidate_generation": "202612040055",
+      "candidate_version": "v9.212",
+      "gridatlas_head": "8fa0619f0c86d5022617e17007073c93f6f2e7f5",
+      "pr": 149,
+      "arrival_exact_source_sha256": "7b1fc52e7d252ebd9d0482815f0094f710a793c85a787bbda0017c91c3e70744",
+      "local_arrival_assertions": 22511,
+      "local_arrival_result": "PASS",
+      "workflow_runs_observed": [],
+      "acceptance": "BROWSER_UNVERIFIED",
+      "physical_acceptance": "DEFERRED_UNTIL_20_MILESTONES; NO_DEVICE_EVIDENCE",
+      "production_promotion_authorised": false,
+      "report": "FINDINGS/17A-v9212-corrective-convergence-20261204.md"
     }
   },
   "owner_acceptance_policy": {
@@ -167,5 +183,10 @@
     "physical_sensor_verification": "NOT_PERFORMED unless actual independent device evidence exists",
     "production_promotion_authorised": false,
     "owner_test_timing": "After delivery of all 20 engineering milestones; not a prerequisite for engineering advancement"
+  },
+  "course_of_time_policy": {
+    "personal_field_test_required_before_engineering_completion": false,
+    "production_promotion_authorised": false,
+    "independent_parallel_work_authorised": true
   }
 }
