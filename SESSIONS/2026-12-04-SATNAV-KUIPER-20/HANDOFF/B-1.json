@@ -1,0 +1,24 @@
+{
+  "schema": "satnav-kuiper-handoff-v1",
+  "id": "B-1",
+  "lane": "B",
+  "slot": 1,
+  "turn": 5,
+  "status": "blocked",
+  "checkpoint": {
+    "repo": "Ventusltd/neural-link-between-agents",
+    "commit": "024b122f9f036acdaaee0d3e0422950b97f47b4e",
+    "path": "SESSIONS/2026-12-04-SATNAV-KUIPER-20/COORDINATOR-SLOT1-RECOVERY.json"
+  },
+  "evidence": [
+    "Scheduled slot 1 reported zero commits and tests; Turn 5 remains unverified.",
+    "Recover candidate dfc8051c9d4bf4b036b7f1fb2134b86d61bff51f and diagnostic run 47245134924."
+  ],
+  "next": {
+    "lane": "B",
+    "slot": 2,
+    "turn": 5,
+    "kind": "recovery"
+  },
+  "productionPromotion": false
+}
