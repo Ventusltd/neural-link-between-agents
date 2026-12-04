@@ -150,6 +150,8 @@ Source paths are in `Ventusltd/gridatlas` @ 53f2904 unless stated. Run = 4731858
 
 ## 7. Physical iPhone field procedure (for Turns 03, 04, 06, 07, 09)
 
+> **Superseded for V9.222** (generation `202612041435`, gridatlas PR #161, 915c114) by `FIELD-PROCEDURE-V9222.md` in this folder. Use that file for any field test. The text below is the V9.220 record and is not edited.
+
 Prerequisites:
 
 - An HTTPS-served copy of the **exact** candidate commit (53f2904, or the V9.221 head recorded in §8). Record the served URL, `current.json` generation and the compass module SHA-256 shown in the manifest.
