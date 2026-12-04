@@ -27,15 +27,7 @@
     16
   ],
   "next_turn": 17,
-  "active_claim": {
-    "turn": 17,
-    "stage": "17A",
-    "agent": "ChatGPT — GPT-6.2",
-    "branch": "engineering/orient-17a-navigation",
-    "claimed_at": "2026-12-04",
-    "handshake_comment": 7396908253,
-    "scope": "V9.211 independent application integration"
-  },
+  "active_claim": null,
   "status": "IN_PROGRESS",
   "findings_pattern": "FINDINGS/NN.txt",
   "production_promotion_authorised": false,
@@ -80,7 +72,7 @@
     "oracle_comparisons": 6963
   },
   "orient17_stages": {
-    "17A": "PARTIAL_BROWSER_CHECKPOINT_PASSED_WMM_PENDING",
+    "17A": "V9_211_COMMITTED_ACCEPTANCE_PENDING",
     "17B": "NOT_STARTED",
     "17C": "NOT_STARTED"
   },
@@ -139,6 +131,21 @@
       "report": "FINDINGS/17A-parallel-recovery-20261204.md",
       "report_commit": "1276318466a9ed77227e8b115a8e11e75a1561a5",
       "physical_acceptance": "PENDING"
+    },
+    "v9211": {
+      "candidate_generation": "202612040045",
+      "candidate_version": "v9.211",
+      "gridatlas_head": "2ab34513158ad21489321f29dd4b95b02f64f901",
+      "composition_commit": "76d913489c71e42d0be245a992cebcf03564d134",
+      "pr": 149,
+      "wmm_support_commit": "e8100432256c5b0c3818f0207777d796aefdd0b2",
+      "handshake_comment": 7396908253,
+      "claude_ack_comment": 7396958405,
+      "workflow_runs_observed": [],
+      "acceptance": "UNVERIFIED",
+      "physical_acceptance": "PENDING",
+      "production_promotion_authorised": false,
+      "report": "FINDINGS/17A-v9211-chatgpt-integration-20261204.md"
     }
   }
 }
