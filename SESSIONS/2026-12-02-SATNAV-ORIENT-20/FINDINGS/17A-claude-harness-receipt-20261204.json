@@ -1,0 +1,124 @@
+{
+ "schema": "orient17a.claude-harness.v1",
+ "agent": "ORIENT-17A Independent Compass Verification and Functional Acceptance Agent (Claude Opus 5.5)",
+ "candidateCommit": "e9deeb3608bc83090e826e8985807a66bdb7f74a",
+ "candidateDirty": false,
+ "branch": "engineering/claude-orient17a-wmm",
+ "node": "v22.23.5",
+ "ranAt": "2026-12-04T00:59:24.396Z",
+ "versions": {
+  "productionGeneration": "202611222343",
+  "productionLabel": "V9.197 (per README; production pointer untouched)",
+  "baseCandidate": "V9.210 generation 202612032137 (ChatGPT, pinned)",
+  "target": "V9.211 (number owned by ChatGPT; no claim here)"
+ },
+ "evidenceClass": "numerical and unit only; no browser, no physical device",
+ "gates": [
+  {
+   "id": "G1",
+   "name": "orientation unit tests",
+   "status": "PASS",
+   "summary": "47 tests in 7 files",
+   "per": [
+    {
+     "file": "heading.test.mjs",
+     "pass": 4,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-acceptance-fixtures.test.mjs",
+     "pass": 5,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-alignment-fixtures.test.mjs",
+     "pass": 12,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-arrival.test.mjs",
+     "pass": 6,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-navigation.test.mjs",
+     "pass": 1,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "orient17a-reference-wmm.test.mjs",
+     "pass": 10,
+     "fail": 0,
+     "code": 0
+    },
+    {
+     "file": "wmm2025.test.mjs",
+     "pass": 9,
+     "fail": 0,
+     "code": 0
+    }
+   ]
+  },
+  {
+   "id": "G2",
+   "name": "V9.210 pinned composition proof",
+   "status": "PASS",
+   "summary": "ORIENT17A V9.210 composition and pinned dependencies PASS (not functional acceptance)"
+  },
+  {
+   "id": "G3",
+   "name": "scope lint and STATE.md parity",
+   "status": "PASS",
+   "summary": "lint ok, parity exact"
+  },
+  {
+   "id": "G4",
+   "name": "differential regression vs previous version",
+   "status": "PASS",
+   "baselineCommit": "e8100432256c5b0c3818f0207777d796aefdd0b2",
+   "summary": "evaluator max diff 0, boundary max diff 0.00e+0 deg over 1819, refused-now 148, accepted-now 0",
+   "fieldMax": 0,
+   "mttMax": 0,
+   "accMax": 0,
+   "bMax": 0,
+   "compared": 1819,
+   "bothNull": 33,
+   "changes": {
+    "refused-now": 148
+   },
+   "intended": {
+    "altitude900kmOld": "unlabelled (clamped to 850 km)",
+    "altitude900kmNew": "assumed-0km",
+    "selfLabelledTrueOld": "passed through",
+    "selfLabelledTrueNew": "refused",
+    "staleHeading4sOld": "accepted",
+    "staleHeading4sNew": "refused",
+    "zeroAccuracyOld": "accepted",
+    "zeroAccuracyNew": "refused"
+   }
+  },
+  {
+   "id": "G5",
+   "name": "CVAA vaccines: no new findings vs baseline",
+   "status": "PASS",
+   "cvaaCommit": "5241e6f9701a64e84be6ba2edbecedc3403303e8",
+   "summary": "baseline 49, candidate 49, new 0, cleared 0 (pre-existing estate debt is reported, not fixed here)",
+   "added": [],
+   "removed": []
+  },
+  {
+   "id": "G6",
+   "name": "ChatGPT continuity at exact head + Claude acceptance fixtures",
+   "status": "FAIL",
+   "chatgptCommit": "2ab34513158ad21489321f29dd4b95b02f64f901",
+   "summary": "ChatGPT's own: ORIENT17A continuity checks 20; independent: MISMATCH ./orient17a-arrival-acceptance.mjs W1 INFO replay with past base (wall-clock dependency probe): expected \"0 0 C\" actual \"walk=0 0 0\" — setTargets()/restart() stamp notBefore=Date.now(); fixes older than the call are rejected regardless of the now argument | FAIL ./orient17a-arrival-acceptance.mjs 23/26 | acceptance target=/home/claude/cg suites=3/3 pass=158 fail=3",
+   "independentOutput": "PASS ./orient17a-pose-acceptance.mjs 107/107\nPASS ./orient17a-guidance-acceptance.mjs 28/28\nMISMATCH ./orient17a-arrival-acceptance.mjs A2 three fixes, gaps exactly 2500 ms (max-gap edge): expected \"0 0 C\" actual \"walk=0 0 0 | createArrival=0 0 0\" — walk mismatch; createArrival mismatch; createArrival window filter t-x <= maxGap+minSpan (4500 ms) drops the first fix\nMISMATCH ./orient17a-arrival-acceptance.mjs A2b steady 2300 ms cadence must eventually arrive: expected \"0 0 C C C\" actual \"walk=0 0 0 0 0 | createArrival=0 0 0 0 0\" — walk mismatch; createArrival mismatch; with any steady gap > 2250 ms the 4500 ms window never holds 3 fixes, so arrival never confirms\nMISMATCH ./orient17a-arrival-acceptance.mjs A11 change of destination (same id, moved 1 cm) resets: expected \"0 0 T 0 0 C\" actual \"walk=0 0 T 0 0 C | createArrival=0 0 T C C C\" — createArrival mismatch; createArrival resets only when key (pin id) changes; an edited coordinate with the same id keeps evidence\nMISMATCH ./orient17a-arrival-acceptance.mjs W1 INFO replay with past base (wall-clock dependency probe): expected \"0 0 C\" actual \"walk=0 0 0\" — setTargets()/restart() stamp notBefore=Date.now(); fixes older than the call are rejected regardless of the now argument\nFAIL ./orient17a-arrival-acceptance.mjs 23/26\nacceptance target=/home/claude/cg suites=3/3 pass=158 fail=3\n"
+  }
+ ],
+ "verdict": "FAIL"
+}
