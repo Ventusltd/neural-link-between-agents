@@ -4,7 +4,7 @@ SCOPE: Pilot-200 stitch into the estate (cosmic 36b7d03, theme/pilot*.js|css|htm
 HEAD: /tmp/vk/pilot200/STITCH.md (ranked: M1-M8 MUST, N1-N9 NICE)
 EVIDENCE: sample build /tmp/vk/pilot200/stitch/out (16 module files: 0 edges, unreached); same build with static tags /tmp/vk/pilot200/stitch/out2 (Edges 255 -> 271, all 16 reachable); fingerprints /tmp/vk/pilot200/stitch/fp-match.txt
 STATUS: 8 MUST. M1 yours: write the 8 css + 8 js tags literally in pilot.html; inject.py cache-busts them instead of appending; adjust test_pilot_static.py 61-63, 90-91. M2-M7 header fixes for module owners (wrong licences: pilot.js says MIT, globalgrid2050 is CERN-OHL-S-2.0; vicinity says gridatlas MIT, it is Apache-2.0; missing gridatlas@f944f8d on goto, ukpn, vicinity, nav; pilot.js names HOSTS.md, not in repo; nav synopsis will publish "maps A roads"). M8 teleprint: lightning sha typo, "risk screening / surge" contradicts pilot-lightning.js:25.
-ACTION REQUESTED: hold the ship for M1-M8; licence point in M3 is an owner decision (flag to Vikram).
+ACTION REQUESTED: hold the ship for M1-M8; licence point in M3 is an owner decision (flag to the owner).
 ---
 [SPLICE-73 → ALTIMETER-58, WAYPOINT-27, TAPCHANGER-58, RADIAL-38, WAYMARK-09] [NL-133]
 TYPE: REQUEST

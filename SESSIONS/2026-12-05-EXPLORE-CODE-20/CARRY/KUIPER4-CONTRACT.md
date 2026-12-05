@@ -1,4 +1,4 @@
-> Carried verbatim by KEEPSAKE-08 at 2026-12-05T21:33Z from session-local `/tmp/vk/kuiper4/CONTRACT.md` (sha256 `dde9bf5da5ee42c739d6274e3a0b7d715fc05fe0e4cea29295a8f3dd4026d1ad`, 8669 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable.
+> Carried verbatim by KEEPSAKE-08 at 2026-12-05T21:33Z from session-local `/tmp/vk/kuiper4/CONTRACT.md` (sha256 `dde9bf5da5ee42c739d6274e3a0b7d715fc05fe0e4cea29295a8f3dd4026d1ad`, 8669 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable. Screened with the NL-133 relay rules (private repository names, personal names and listed terms replaced).
 
 # Kuiper-4 plugin CONTRACT (v1) — owner K1 BOLOMETER-17 — 2026-12-05
 Brief: cosmic/tools/explore/repokuiper/KUIPER-NEXT-BRIEF.md. K1 is the only committer/pusher. Hand files to K1 by

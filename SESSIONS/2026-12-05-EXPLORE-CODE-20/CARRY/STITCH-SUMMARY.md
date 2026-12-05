@@ -35,4 +35,4 @@ Original: session-local `/tmp/vk/pilot200/STITCH.md`, 18,670 bytes, sha256 `845e
   - The Explore Code verifier (V1 keys; V2 no religious terms, which found 0 hits in 19 Pilot files; V4 hosts).
   - A generation stamp taken from `date -u`.
 
-Several STITCH lines are superseded by STAR-SUMMARY.md: the radius, the tileXY "identical" claim, 11 BNG functions rather than 5, and the lattice coming via kuiper-belt.
+Several STITCH lines are superseded by STAR-SUMMARY.md: the radius, the tileXY "identical" claim, 11 BNG functions rather than 5, and the lattice coming via [private repo].

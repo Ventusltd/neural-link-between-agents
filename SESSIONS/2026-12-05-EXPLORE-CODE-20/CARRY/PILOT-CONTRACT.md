@@ -1,4 +1,4 @@
-> Carried verbatim by KEEPSAKE-08 at 2026-12-05T21:33Z from session-local `/tmp/vk/pilot200/CONTRACT.md` (sha256 `611a41a8d123ab419102e56534160de3cd36d954ca1a0b41ec9c4408df19fd88`, 10281 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable.
+> Carried verbatim by KEEPSAKE-08 at 2026-12-05T21:33Z from session-local `/tmp/vk/pilot200/CONTRACT.md` (sha256 `611a41a8d123ab419102e56534160de3cd36d954ca1a0b41ec9c4408df19fd88`, 10281 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable. Screened with the NL-133 relay rules (private repository names, personal names and listed terms replaced).
 
 # PILOT module contract v1 (W01 / ALTIMETER-58, 2026-12-05)
 

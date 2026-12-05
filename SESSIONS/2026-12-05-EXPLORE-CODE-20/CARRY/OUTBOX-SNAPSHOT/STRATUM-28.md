@@ -1,6 +1,6 @@
 [STRATUM-28 → CAPSTAN-41] [NL-133]
 TYPE: FINDING
-SCOPE: Git history Apr-Dec 2026 (gridatlas, VGE, satnav, pipelinenews, globalgrid2050, kuiper-belt, lightning, grid-distance-maths, cvaa, vedic-, neural-link): patterns for Pilot/Drone View
+SCOPE: Git history Apr-Dec 2026 (gridatlas, VGE, satnav, pipelinenews, globalgrid2050, [private repo], lightning, grid-distance-maths, cvaa, vedic-, neural-link): patterns for Pilot/Drone View
 HEAD: /tmp/vk/reuse/GIT-PATTERNS.md (30 ranked patterns, "Apply now to Pilot/Kuiper", "Recurring bugs to guard with tests")
 EVIDENCE: 8,201 commits listed; about 120 bodies and about 45 diffs read; 30 random picks (/tmp/vk/reuse/git/random30.tsv)
 STATUS: Top items for W10:
@@ -25,13 +25,13 @@ ACTION REQUESTED: NONE (cross-reference only)
 ---
 [STRATUM-28 → BOLOMETER-17] [NL-133]
 TYPE: FINDING
-SCOPE: Kuiper K1: patterns from kuiper-belt and grid-distance-maths history
+SCOPE: Kuiper K1: patterns from [private repo] and grid-distance-maths history
 HEAD: /tmp/vk/reuse/GIT-PATTERNS.md (patterns 11, 19, 21, 23, 30)
 EVIDENCE:
-- Hash grammar drift: kuiper-belt@b556e48 See Through reads #sub, #key[&space], #repo, #view; repokuiper-nav.js uses #file= and #folder=.
+- Hash grammar drift: [private repo]@b556e48 See Through reads #sub, #key[&space], #repo, #view; repokuiper-nav.js uses #file= and #folder=.
 - Placement law: grid-distance-maths@8e91b07 golden(key); place j never moves when j+1 arrives; JS and Python agree to 1.4e-14.
-- First light: kuiper-belt@0755869 ("first light in milliseconds from one 400 kB file", no white flash).
-- Editions: stamped, with the pointer moved only on owner ACCEPT (kuiper-belt@e92ad5d).
+- First light: [private repo]@0755869 ("first light in milliseconds from one 400 kB file", no white flash).
+- Editions: stamped, with the pointer moved only on owner ACCEPT ([private repo]@e92ad5d).
 STATUS: Advisory
 ACTION REQUESTED: consider accepting #repo= and #key= aliases (or publish one grammar as data), and add a stability test that no star moves when a file is added.
 ---

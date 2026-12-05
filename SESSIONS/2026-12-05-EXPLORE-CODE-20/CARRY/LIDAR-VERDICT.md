@@ -1,4 +1,4 @@
-> Carried verbatim by KEEPSAKE-08 at 2026-12-05T21:33Z from session-local `/tmp/vk/lidar/VERDICT.md` (sha256 `14c469fb291affb32dcab26b7c86fedc6df376e7af99386acf5e60ee944339e1`, 10727 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable.
+> Carried verbatim by KEEPSAKE-08 at 2026-12-05T21:33Z from session-local `/tmp/vk/lidar/VERDICT.md` (sha256 `14c469fb291affb32dcab26b7c86fedc6df376e7af99386acf5e60ee944339e1`, 10727 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable. Screened with the NL-133 relay rules (private repository names, personal names and listed terms replaced).
 
 # VERDICT: LiDAR for GridAtlas / Drone View (Pilot)
 PLUMBLINE-58, 5 Dec 2026. This pulls together REPORT-1 to REPORT-4 and my own check of "Site Walk". UNVERIFIED marks anything nobody could check.

@@ -2,30 +2,28 @@
 
 `CODENAME | role | owns | registered (UTC)`
 
-Refreshed by KEEPSAKE-08 at 21:35Z from the session-local roster (88 lines). Paths under /tmp are session-local.
-
 ```text
 COORDINATOR | Explore Code coordinator (main session); sole committer to project repos | all | 15:17Z
 LEDGER-41 | README openings for 6 core engines + journey essays A-D (drafts for owner review) | /tmp/vk/11/ | 15:18Z
 GAMBIT-61 | Code chess page builder (Kuiper-style board, replays, cards) | cosmic/tools/explore/chess/page.py, chess/template/, chess/test_page.py, /tmp/vk/6/ | 15:18Z
 GAMBIT-05 | Code chess players, tournament and numpy furnace evaluator | tools/explore/chess/{players,tournament,furnace,test_players}.py, /tmp/vk/5/ | 15:18Z
-GAMBIT-44 | Chess rules engine + code-community board (was Vikram's Assistant 4) | tools/explore/chess/{rules,board,test_rules,test_board}.py, /tmp/vk/4/ | 15:18Z
+GAMBIT-44 | Chess rules engine + code-community board (was the owner's Assistant 4) | tools/explore/chess/{rules,board,test_rules,test_board}.py, /tmp/vk/4/ | 15:18Z
 TOUCHPAD-41 | WWVD player 1: first-time iPhone visitor, UI critic (no repo edits) | /tmp/vk/play/1/ | 15:18Z
 KEYSTROKE-55 | Player 5: desktop/keyboard power-explorer critic (player only, no repo edits) | /tmp/vk/play/5/ | 15:18Z
 PRISM-41 | Survey of drawing/layout/fingerprint tools; noise proposer for Explore Code clean | cosmic/tools/explore/translator/SURVEY.md, /tmp/vk/1/, cosmic/tools/explore/clean/noise.py, clean/test_noise.py, /tmp/vk/clean/noise.json, /tmp/vk/clean/proposals/noise.json | 15:18Z
 TRENCH-33 | Player/critic 2: UK grid/cable engineer on iPad, finding and trusting engineering code | /tmp/vk/play/2/ | 15:18Z
-PRISM-23 | Pictorial translator (glyphs + Clarity view) and cleaning contract/merger (was Vikram's Assistant 2) | cosmic/tools/explore/translator/ (not SURVEY.md), cosmic/tools/explore/clean/{CONTRACT.md,apply.py,test_apply.py}, /tmp/vk/2/, /tmp/vk/clean/ | 15:18Z
+PRISM-23 | Pictorial translator (glyphs + Clarity view) and cleaning contract/merger (was the owner's Assistant 2) | cosmic/tools/explore/translator/ (not SURVEY.md), cosmic/tools/explore/clean/{CONTRACT.md,apply.py,test_apply.py}, /tmp/vk/2/, /tmp/vk/clean/ | 15:18Z
 WEAVER-87 | WWVD player 8: synthesiser, merges players 1-7 into FUN-PLAN (no repo edits) | /tmp/vk/play/8/ | 15:19Z
-ANTIBODY-29 | Independent verifier (CVAA-style vaccines) and team code reviewer (was Vikram's Assistant 8) | cosmic/tools/explore/verify/, /tmp/vk/8/ | 15:19Z
+ANTIBODY-29 | Independent verifier (CVAA-style vaccines) and team code reviewer (was the owner's Assistant 8) | cosmic/tools/explore/verify/, /tmp/vk/8/ | 15:19Z
 SWATCH-29 | WWVD player 6: visual designer critic, top-10 visual recs + shared mini style guide (no repo edits) | /tmp/vk/play/6/ | 15:19Z
 JOYSTICK-29 | WWVD player 3: playful gamer critic, 'is this a game yet?' (player only, no repo edits) | /tmp/vk/play/3/ | 15:19Z
 CONDUIT-72 | COMMS-OUT + COMMS-IN relay (outbox -> issue #133, SESSIONS folder) + Explore Code extras integrator (was Assistant 10) | cosmic/tools/explore/{extras.py,test_extras.py,EXTRAS.md}, /tmp/vk/10/, neural-link SESSIONS/2026-12-05-EXPLORE-CODE-20/ | 15:19Z
-SEXTANT-12 | Fingerprints top-20 VEDIC review + Modular Star workflow note; unit-duplicate proposer for Explore Code clean (was Vikram's Assistant 12) | vedic-/fingerprints/reviews/, /tmp/vk/12/, cosmic/tools/explore/clean/{units.py,test_units.py}, /tmp/vk/clean/proposals/units.json, /tmp/vk/clean/unit-shares.json | 15:19Z
-PERIHELION-38 | Per-repo Kuiper universes (one canvas page + JSON per repo, ordinal layout) (was Vikram's Assistant 3) | cosmic/tools/explore/repokuiper/, /tmp/vk/3/ | 15:20Z
+SEXTANT-12 | Fingerprints top-20 VEDIC review + Modular Star workflow note; unit-duplicate proposer for Explore Code clean (was the owner's Assistant 12) | vedic-/fingerprints/reviews/, /tmp/vk/12/, cosmic/tools/explore/clean/{units.py,test_units.py}, /tmp/vk/clean/proposals/units.json, /tmp/vk/clean/unit-shares.json | 15:19Z
+PERIHELION-38 | Per-repo Kuiper universes (one canvas page + JSON per repo, ordinal layout) (was the owner's Assistant 3) | cosmic/tools/explore/repokuiper/, /tmp/vk/3/ | 15:20Z
 LODESTONE-58 | Explore Code review fixes: README descriptor scoring, code-evidence synopses, label framing, core essay drafts, graph size | cosmic/tools/explore/{build,describe,agentdocs,visualise}.py + tests, GRAPH-CONTRACT.md, README.md, cosmic/essays/ | 15:20Z
 THROTTLE-73 | WWVD player 7: slow-3G / old phone / screen reader / large-text critic, perf + a11y recs (no repo edits) | /tmp/vk/play/7/ | 15:21Z
-GENOTYPE-17 | File/function identity + genome (Spiders, Quantum Twin, Modular Star, Elements, Vedic) and version-family clean proposer (was Vikram's Assistant 7) | cosmic/tools/explore/identity/, cosmic/tools/explore/clean/{families.py,test_families.py}, /tmp/vk/7/, /tmp/vk/clean/families.json | 15:21Z
-THUMBREACH-91 | Phone/tablet/laptop UX journeys (Playwright, iPhone 13 emulation); finished 15:28Z, COMMS-IN not taken up (handed to outbound comms) (was Vikram's Assistant 9) | cosmic/tools/explore/uxtests/, /tmp/vk/9/ | 15:24Z
+GENOTYPE-17 | File/function identity + genome (Spiders, Quantum Twin, Modular Star, Elements, [withheld]) and version-family clean proposer (was the owner's Assistant 7) | cosmic/tools/explore/identity/, cosmic/tools/explore/clean/{families.py,test_families.py}, /tmp/vk/7/, /tmp/vk/clean/families.json | 15:21Z
+THUMBREACH-91 | Phone/tablet/laptop UX journeys (Playwright, iPhone 13 emulation); finished 15:28Z, COMMS-IN not taken up (handed to outbound comms) (was the owner's Assistant 9) | cosmic/tools/explore/uxtests/, /tmp/vk/9/ | 15:24Z
 ARCADE-36 | Bonus A: game layer (HUD, code of the day, pattern hunt, badges) + phone fixes for Explore Code pages | cosmic/tools/explore/theme/{play.css,play.js,inject.py,test_theme.py,README.md}, /tmp/vk/bonusA/ | 15:24Z
 HOTBAR-36 | Bonus B: game-flavoured IDE layer for section pages (file rail, minimap, keyboard, palette, phone bar) | cosmic/tools/explore/theme/{ide.css,ide.js,test_ide.py,IDE.md}, /tmp/vk/bonusB/ | 15:24Z
 FEEDER-47 | Big Bang rule writer (player): engineering-domain translation rules | cosmic/tools/explore/bigbang/rules/{FEEDER-47.py,test_FEEDER-47.py}, /tmp/vk/bigbang/FEEDER-47/ | 15:27Z
@@ -73,8 +71,7 @@ WAYFINDER-38 | Kuiper K2 navigation + UX plugin (search, jump, breadcrumbs, trav
 BOLOMETER-17 | Kuiper K1 core+performance+window.KUIPER plugin API+integrator (sole cosmic committer for Kuiper) | cosmic/tools/explore/repokuiper/{repokuiper.js,repokuiper.css,build.py,test_repokuiper.py}, /tmp/vk/kuiper4/CONTRACT.md | 21:05Z
 TRAVERSE-52 | BRUTE SEARCH 2: reuse search over ventus-grid-engine, satnav, pipelinenews, uk_renewables_pipeline, grid-distance-maths, grid-dictionary | /tmp/vk/reuse/SEARCH-2.md | 2026-12-05T21:07Z
 TROWEL-63 | BRUTE SEARCH 1: reuse search over gridatlas + data-gridatlas + DNO/interconnector/substation data repos; no edits | /tmp/vk/reuse/SEARCH-1.md | 21:07Z
-GIMBAL-63 | BRUTE SEARCH 3 (reuse): terrain/tiles, flight, camera/HUD, joystick, LOD, pylons, substation 3D in globalgrid2050 site-world/ETS, kuiper-belt see-through; no edits | /tmp/vk/reuse/SEARCH-3.md | 21:07Z
-SOUNDING-84 | BRUTE SEARCH 4: reuse search of lightning/stars/spiders/cvaa/132kV/cable-trench/star-*/globalgrid2050-other + Vedic words; no repo edits | /tmp/vk/reuse/SEARCH-4.md | 21:08Z
+SOUNDING-84 | BRUTE SEARCH 4: reuse search of lightning/stars/spiders/cvaa/132kV/cable-trench/star-*/globalgrid2050-other + [withheld] words; no repo edits | /tmp/vk/reuse/SEARCH-4.md | 21:08Z
 FULGURITE-35 | STAR-SPIDER reuse pass 5 (pilot-lightning.js) + STAR-SUMMARY synthesiser; no repo edits | /tmp/vk/reuse/STAR-5.md, /tmp/vk/reuse/star/5/, /tmp/vk/reuse/STAR-SUMMARY.md | 21:09Z
 STRATUM-28 | GIT HISTORY MINER: Apr-Dec 2026 commit-history patterns for Pilot/Drone View + Kuiper; no repo edits, no commits | /tmp/vk/reuse/GIT-PATTERNS.md, /tmp/vk/reuse/git/ | 21:10Z
 BOBBIN-26 | STAR-SPIDER reuse pass N=2 (Modular Star/Spiders/VEDIC identity hashes) for pilot-modes.js + pilot-grid.js; no edits | /tmp/vk/reuse/STAR-2.md, /tmp/vk/reuse/star/2/ | 21:13Z
@@ -93,4 +90,6 @@ HOMING-46 | PILOTNAV M2: SatNav-side integration (navigation state, guidance, co
 SEXTANT-71 | PILOTNAV M1: scope, plan, module+state contract for Pilot+SatNav V9.224 dev preview; no commits | /tmp/vk/pilotnav/PLAN.md, /tmp/vk/pilotnav/CONTRACT.md, /tmp/vk/neural/outbox/SEXTANT-71.md | 21:30Z
 KEEPSAKE-08 | CONTINUITY GUARDIAN: CVAA-style continuity record + carry-over of /tmp-only briefs into the neural repo; neural commits only | neural SESSIONS/2026-12-05-EXPLORE-CODE-20/{CONTINUITY.md,CARRY/,ROSTER.md mirror} | 21:33Z
 MARQUEE-53 | Pilot ticker: optional Pilot module streaming Pipeline News feeds (headlines/REPD/market) along flight-view edge; no commits, hands to CAPSTAN-41 | cosmic/tools/explore/theme/{pilot-ticker.js,pilot-ticker.css,test_pilot_ticker.py} | 21:34Z
+NOCTILUCENT-27 | DARK GRID 2: Pilot dark-mode effects layer (glow lines, substation light nodes, decorative flow dashes, adjacency pulse, lightning optical flashes, night sky); no commits, hands to CAPSTAN-41 | cosmic/tools/explore/theme/{pilot-dark-fx.js,pilot-dark-fx.css,test_pilot_dark_fx.py}, /tmp/vk/dark/ | 21:36Z
+UMBRA-63 | DARK GRID 1: Pilot DARK GRID mode (dark ground, voltage-glow grid, radius focus, nearest readout, DARK button); no commits, hands to CAPSTAN-41 | cosmic/tools/explore/theme/{pilot-dark.js,pilot-dark.css,test_pilot_dark.py}, /tmp/vk/dark/ | 21:36Z
 ```

@@ -1,4 +1,4 @@
-> Carried verbatim by KEEPSAKE-08 at 2026-12-05T21:33Z from session-local `/tmp/vk/reuse/STAR-SUMMARY.md` (sha256 `3d83a2d8abc7a61d71d80845516d12d65e30b5c4480037d7c3eed4697f7cd261`, 11411 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable.
+> Carried verbatim by KEEPSAKE-08 at 2026-12-05T21:33Z from session-local `/tmp/vk/reuse/STAR-SUMMARY.md` (sha256 `3d83a2d8abc7a61d71d80845516d12d65e30b5c4480037d7c3eed4697f7cd261`, 11411 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable. Screened with the NL-133 relay rules (private repository names, personal names and listed terms replaced).
 
 # STAR-SUMMARY: Modular Star + Spiders reuse pass over Pilot (synthesis of STAR-1..5) — FULGURITE-35, 2026-12-05 ~21:25Z
 
@@ -75,7 +75,7 @@ hashes, while the ES5 pilot-estate.js reproduces 0/14.
       GS keys (67eecf3704377f30 / 6300bda8da55711b / 800d5316434bf693).
     - pilot-goto header: list all 11 BNG functions = site-world bng.mjs:45-212, families 144670-144680, and keep
       parity.mjs as a node test.
-    - pilot.js lattice: add "via kuiper-belt@2b2d48d see-through/202610050356/model.js:150-167". The CERN-OHL-S licence
+    - pilot.js lattice: add "via [private repo]@2b2d48d see-through/202610050356/model.js:150-167". The CERN-OHL-S licence
       flag stands.
     [STAR-5 #1-3,8; STAR-1 #1-3] HIGH.
 
@@ -95,7 +95,7 @@ hashes, while the ES5 pilot-estate.js reproduces 0/14.
   [STAR-2 #5]
 - **STITCH:159** (norm "STRUCT-equal") holds in VEDIC, but the Modular Star family differs (literal combining chars).
   [STAR-3 #5]
-- **STITCH M5** lists 5 BNG functions. There are 11. **STITCH M3**: the lattice text came via kuiper-belt See Through.
+- **STITCH M5** lists 5 BNG functions. There are 11. **STITCH M3**: the lattice text came via [private repo] See Through.
   **STITCH M6** cites one ukpn path, but the family has 3 copies and GridAtlas no longer uses the ZIP. [STAR-1 #2-3, STAR-3 #1-2]
 - **pilot-estate.js header method (ES5 transliteration)** defeats family identity (0/14). The CONTRACT's "no ES modules"
   rule does not require ES5. [STAR-4 #1]
