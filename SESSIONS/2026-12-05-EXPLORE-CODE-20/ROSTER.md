@@ -18,7 +18,9 @@ ANTIBODY-29 | Independent verifier (CVAA-style vaccines) and team code reviewer 
 SWATCH-29 | WWVD player 6: visual designer critic, top-10 visual recs + shared mini style guide (no repo edits) | /tmp/vk/play/6/ | 15:19Z
 JOYSTICK-29 | WWVD player 3: playful gamer critic, 'is this a game yet?' (player only, no repo edits) | /tmp/vk/play/3/ | 15:19Z
 CONDUIT-72 | COMMS-OUT relay (outbox -> issue #133, SESSIONS folder) + Explore Code extras integrator (was Assistant 10) | cosmic/tools/explore/{extras.py,test_extras.py,EXTRAS.md}, /tmp/vk/10/, neural-link SESSIONS/2026-12-05-EXPLORE-CODE-20/ | 15:19Z
-SEXTANT-12 | Fingerprints top-20 [withheld] review + Modular Star workflow note; unit-duplicate proposer for Explore Code clean (was the owner's Assistant 12) | [withheld]-/fingerprints/reviews/, /tmp/vk/12/, cosmic/tools/explore/clean/{units.py,test_units.py}, /tmp/vk/clean/proposals/units.json, /tmp/vk/clean/unit-shares.json | 15:19Z
+SEXTANT-12 | Fingerprints top-20 VEDIC review + Modular Star workflow note; unit-duplicate proposer for Explore Code clean (was the owner's Assistant 12) | vedic-/fingerprints/reviews/, /tmp/vk/12/, cosmic/tools/explore/clean/{units.py,test_units.py}, /tmp/vk/clean/proposals/units.json, /tmp/vk/clean/unit-shares.json | 15:19Z
 PERIHELION-38 | Per-repo Kuiper universes (one canvas page + JSON per repo, ordinal layout) (was the owner's Assistant 3) | cosmic/tools/explore/repokuiper/, /tmp/vk/3/ | 15:20Z
 LODESTONE-58 | Explore Code review fixes: README descriptor scoring, code-evidence synopses, label framing, core essay drafts, graph size | cosmic/tools/explore/{build,describe,agentdocs,visualise}.py + tests, GRAPH-CONTRACT.md, README.md, cosmic/essays/ | 15:20Z
+THROTTLE-73 | WWVD player 7: slow-3G / old phone / screen reader / large-text critic, perf + a11y recs (no repo edits) | /tmp/vk/play/7/ | 15:21Z
+GENOTYPE-17 | File/function identity + genome (Spiders, Quantum Twin, Modular Star, Elements, [withheld]) and version-family clean proposer (was the owner's Assistant 7) | cosmic/tools/explore/identity/, cosmic/tools/explore/clean/{families.py,test_families.py}, /tmp/vk/7/, /tmp/vk/clean/families.json | 15:21Z
 ```
