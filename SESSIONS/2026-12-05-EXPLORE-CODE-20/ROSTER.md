@@ -31,4 +31,12 @@ PRIMER-48 | Big Bang rule writer (PLAIN LEARNER: newcomer-friendly translations 
 TALLY-58 | Big Bang ARBITER: arena, judge, crosstable/Elo, distilled describe_bigbang | cosmic/tools/explore/bigbang/{arena,judge,test_arena,describe_bigbang,test_describe_bigbang}.py, bigbang/DISTILLED.md, bigbang/rules/baseline.py, /tmp/vk/bigbang/arena/ | 15:27Z
 TRUSS-47 | Big Bang rule writer (player): STRUCTURE strategy translations | cosmic/tools/explore/bigbang/rules/{TRUSS-47.py,test_TRUSS-47.py}, /tmp/vk/bigbang/TRUSS-47/ | 15:27Z
 CADASTRE-27 | Big bang rule writer (player): ESTATE CONTEXT rules (folder/README, loader page, graph edges, timestamp family, live URL, fingerprint dictionary word) | cosmic/tools/explore/bigbang/rules/CADASTRE-27.py, bigbang/rules/test_CADASTRE-27.py, /tmp/vk/bigbang/CADASTRE-27/ | 15:27Z
+PERISCOPE-64 | See Through mode: substation index + deep-link overlay into the live See Through app | cosmic/tools/explore/theme/{seethrough.js,seethrough.css,seethrough_index.py,test_seethrough.py,SEETHROUGH.md}, /tmp/vk/seethrough/ | 15:28Z
+LATTICE-62 | Periodic table FEEDER: feed.py post-build -> explore-code/periodic/ (table, element pages, llms-periodic.txt, element-index.json badges lookup) | cosmic/tools/explore/periodic/{feed.py,page/,test_feed.py,FEED.md}, /tmp/vk/periodic/site/ | 15:31Z
+QUANTA-19 | Periodic PHYSICIST: element properties + visualisation experiments | cosmic/tools/explore/periodic/{props.py,test_props.py,EXPERIMENTS.md,experiments/}, /tmp/vk/periodic/props.json, /tmp/vk/periodic/experiments/ | 15:32Z
+ISOTOPE-83 | Periodic table MAPPER (axes, element assignment, candidates) | cosmic/tools/explore/periodic/{map.py,test_map.py,MAPPING.md}, /tmp/vk/periodic/periodic.json | 15:32Z
+ORBITAL-26 | Furnace ELECTRON: primary computation of 118 element code experiments (grid + e1..e118) | cosmic/tools/explore/periodic/furnace/electron/ | 15:33Z
+ANTIPODE-26 | Furnace POSITRON: independent second computation p<Z>.py for 118 elements, ambiguities, tests | cosmic/tools/explore/periodic/furnace/positron/ | 15:33Z
+CRUCIBLE-31 | Periodic FURNACE: batched e<Z>/p<Z> runner (numpy, xp switch for CuPy), receipts, 118-tile gallery | cosmic/tools/explore/periodic/furnace/{run.py,page/,test_run.py,elements118.json,RECEIPTS.md}, /tmp/vk/periodic/furnace/ | 15:33Z
+GRAVITON-64 | Estate LAWS agent: physical-analogy laws measured on Explore Code graph, demo, translation rules | cosmic/tools/explore/laws/, /tmp/vk/laws/ | 15:34Z
 ```
