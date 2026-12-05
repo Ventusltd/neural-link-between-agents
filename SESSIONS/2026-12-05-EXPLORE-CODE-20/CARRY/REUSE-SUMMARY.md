@@ -3,7 +3,7 @@
 Original: session-local `/tmp/vk/reuse/REUSE.md`, 19,655 bytes, sha256 `102dcc7a4c0595a4de6ec1c0d7b46710d757f5d9ed087aaed8456d06521c536b`, written 2026-12-05 ~21:03Z. The original is lost when the session ends. This summary keeps its findings, pins and status.
 
 Snapshot reviewed: cosmic@36b7d03 `tools/explore/theme/pilot*.js` (9 files, 4,833 lines).
-Estate pins: grid-distance-maths@8e91b07, ventus-grid-engine@ad56635, gridatlas@f944f8d, globalgrid2050@9a12d0e, lightning@2882145, satnav@ea69138, [private repo]@2b2d48d, energy-transition-simulator@a6b5ae6.
+Estate pins: grid-distance-maths@8e91b07, ventus-grid-engine@ad56635, gridatlas@f944f8d, globalgrid2050@9a12d0e, lightning@2882145, satnav@ea69138, kuiper-belt@2b2d48d, energy-transition-simulator@a6b5ae6.
 
 ## Method
 - VEDIC fingerprints (`vedic-/fingerprints/extract.py`) over 334 Pilot units, compared with 35,362 estate units: 0 exact, 1 structural and 26 near matches.

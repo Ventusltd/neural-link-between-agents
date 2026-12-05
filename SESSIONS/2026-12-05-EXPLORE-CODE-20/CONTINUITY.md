@@ -1,13 +1,13 @@
 <!-- CVAA:CONTINUITY:START -->
-# CONTINUITY 2026-12-05 21:39Z (KEEPSAKE-08, refreshed every ~15 min)
-Start here; read CARRY/README.md next. SHAs read back with gh at 21:38Z.
+# CONTINUITY 2026-12-05 21:40Z (KEEPSAKE-08, refreshed every ~15 min)
+Start here; read CARRY/README.md next. SHAs read back with gh at 21:40Z.
 LIVE:
-- cosmic main a3b0a06; deploy queued; live: 66c5910 (llms.txt cut 21:21:54Z)
+- cosmic main a3b0a06; last green explore-code deploy 66c5910 (Actions)
   https://ventusltd.github.io/cosmic/explore-code/ (Pilot: pilot/index.html, short link drone/)
 - globalgrid2050.com: homepage 003136b, pin globalgrid2050 32ae2de, restore point v176
 - vedic- 1c95ee7 (VEDIC-000103..106)
 - GridAtlas: production V9.197; V9.216 preview at f944f8d
-- relay resumed: #133 7445855883 (63 msgs)
+- last relay: 7445884315 (13 msgs, 21:40Z)
 COMMITS: CAPSTAN-41 Pilot (cosmic); BOLOMETER-17 Kuiper (cosmic); LINTEL-62 homepage; GANTRY-91 gridatlas preview via PR only; COORDINATOR everything else; neural: COMMS agents, COORDINATOR, KEEPSAKE-08.
 RULES:
 - Earth radius 6378.137 km, one shared geodesy (PILOT.estate).
@@ -137,7 +137,7 @@ Done today with hand-backs in CARRY/OUTBOX-SNAPSHOT or on #133: the reuse hunter
 
 ## 7. Top context-loss risks (ranked)
 
-1. **The relay stopped at 16:00Z.** RELAY-LOG.md and #133 have no agent traffic after 16:00Z: 36 outbox files and about 66 KB of hand-backs existed only in /tmp. This commit puts a snapshot in CARRY/OUTBOX-SNAPSHOT/, KEEPSAKE-08 resumed relaying at 21:38Z (#133 comment 7445855883, 63 messages; 10 withheld by the relay screen, listed in the session-local withheld.md). CARRY copies were re-screened with the same rules at 21:38Z.
+1. **The relay stopped at 16:00Z.** RELAY-LOG.md and #133 have no agent traffic after 16:00Z: 36 outbox files and about 66 KB of hand-backs existed only in /tmp. This commit puts a snapshot in CARRY/OUTBOX-SNAPSHOT/, KEEPSAKE-08 resumed relaying at 21:38Z (#133 comment 7445855883, 63 messages; 10 withheld by the relay screen, listed in the session-local withheld.md). CARRY copies keep original wording except the owner first name (coordinator ruling: kuiper-belt is public, "Vedic" allowed).
 2. **Owner decisions live in uncommitted files or in chat.** The licence decision (D5, 21:06) is recorded only in an UNTRACKED cosmic file. The LiDAR and lightning approvals are recorded only in chat and in the digest. This file is now their dated record; the owner's own words should still be quoted on #133.
 3. **The cosmic working tree holds about 19 changed files from 5 agents.** They are unpushed, and some are untracked (teleprint, licence manifest, galaxy test). If the session ends, they are gone.
 4. **Briefs and contracts were in /tmp.** These were the PILOTNAV-BRIEF, the window.PILOT and window.KUIPER contracts and the LiDAR verdict, and in-flight agents build against them. They are now carried, but later edits to the /tmp originals will drift unless they are re-carried.
@@ -159,7 +159,7 @@ Each vaccine is written in cvaa's form: Disease, Symptom, Antibody (checkable), 
 | V3 | decision-is-a-dated-signed-record | An owner decision exists only in chat or in an untracked file. → Every D-row in a CONTINUITY file has a timestamp, a decider and a committed path or comment id; an "UNTRACKED" path fails. | on-ledger-commits (work without a scope file breaks the ledger); promotion-authority-separated (a named principal) | every commit to SESSIONS |
 | V4 | continuity-first-2048 | A cold reader cannot find the live state, the committers and the rules without reading everything. → CONTINUITY.md has a marker block that closes within its first 2,048 UTF-8 bytes and names live SHAs, committers, rules, open decisions and in-flight briefs. | gpu-reuse-before-new-infrastructure (README marker block within 2,048 bytes); context-diet | every commit to SESSIONS |
 | V5 | one-committer-per-tree | Two agents push the same repo or folder with different intentions. → The roster's "owns" scopes for commit rights do not overlap; each repo or folder has exactly one committer at a time. | one-active-scope | every spawn |
-| V6 | no-tmp-as-evidence | Durable records cite /tmp paths as evidence. → In committed SESSIONS files, a /tmp path must sit beside a repo@commit, a sha256 or a "session-local" label. | [private repo]-record-paths-not-prose (literal, checkable references); derived-state-not-authored | every commit to SESSIONS |
+| V6 | no-tmp-as-evidence | Durable records cite /tmp paths as evidence. → In committed SESSIONS files, a /tmp path must sit beside a repo@commit, a sha256 or a "session-local" label. | kuiper-belt-record-paths-not-prose (literal, checkable references); derived-state-not-authored | every commit to SESSIONS |
 | V7 | working-tree-is-not-memory | A session ends with unpushed, untracked work in project clones. → Before any hand-back the integrator lists `git status --short` per clone in its outbox, and the continuity record carries that list. | memory-store-complete; rollback-exists | every hand-back |
 | V8 | grid-first-for-agents | Critical-path work waits on optional enrichment, as with a feature agent blocking a correctness fix. → Advisor or review findings on correctness (radius, unknown vs zero) are fixed before new modules ship, and the plan records the order. | grid-first-critical-path (draw essential geometry first, enrich asynchronously; never invent results) | every plan |
 | V9 | live-means-read-back | "Live" or "fixed" is claimed from a commit or a green run. → A live claim carries the run id, the URL with ?v=<sha> and an observed identity. | observed-before-asserted | every deploy |

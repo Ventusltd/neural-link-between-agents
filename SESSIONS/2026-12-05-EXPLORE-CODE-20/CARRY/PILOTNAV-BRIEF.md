@@ -1,4 +1,4 @@
-> Carried verbatim by KEEPSAKE-08 at 2026-12-05T21:33Z from session-local `/tmp/vk/pilotnav/BRIEF.md` (sha256 `93f954059b85512dcee5ceebec84e2c5e16d459792b349c12628ac22317679a0`, 3951 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable. Screened with the NL-133 relay rules (private repository names, personal names and listed terms replaced).
+> Carried verbatim by KEEPSAKE-08 at 2026-12-05T21:40Z from session-local `/tmp/vk/pilotnav/BRIEF.md` (sha256 `93f954059b85512dcee5ceebec84e2c5e16d459792b349c12628ac22317679a0`, 3951 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable. Owner first name replaced.
 
 # Pilot + SatNav merge via GridAtlas — owner brief (2026-12-05 21:26)
 Owner: "Merge Pilot with the SatNav app via the current issue of GridAtlas, so we have the Pilot and navigation view all in one. Read the neural scope that ChatGPT has been doing for SatNav over the last few days to progress this."

@@ -7,7 +7,7 @@ Window: 2026-04-01 to 2026-12-05 across 11 estate repos.
 - gridatlas: 867.
 - pipelinenews: 556.
 - neural-link: 462.
-- ventus-grid-engine, [private repo], lightning, vedic-, cvaa, satnav and grid-distance-maths make up the rest.
+- ventus-grid-engine, kuiper-belt, lightning, vedic-, cvaa, satnav and grid-distance-maths make up the rest.
 
 844 commits matched the keyword list. About 120 bodies and 45 diffs were read.
 
