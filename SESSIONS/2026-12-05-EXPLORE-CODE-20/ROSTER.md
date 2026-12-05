@@ -39,4 +39,9 @@ ORBITAL-26 | Furnace ELECTRON: primary computation of 118 element code experimen
 ANTIPODE-26 | Furnace POSITRON: independent second computation p<Z>.py for 118 elements, ambiguities, tests | cosmic/tools/explore/periodic/furnace/positron/ | 15:33Z
 CRUCIBLE-31 | Periodic FURNACE: batched e<Z>/p<Z> runner (numpy, xp switch for CuPy), receipts, 118-tile gallery | cosmic/tools/explore/periodic/furnace/{run.py,page/,test_run.py,elements118.json,RECEIPTS.md}, /tmp/vk/periodic/furnace/ | 15:33Z
 GRAVITON-64 | Estate LAWS agent: physical-analogy laws measured on Explore Code graph, demo, translation rules | cosmic/tools/explore/laws/, /tmp/vk/laws/ | 15:34Z
+MORTAR-52 | SWARM-BUILD: phone basics, self-hosted search, fun first screen, clean-manifest pages, core descriptors | cosmic/tools/explore/{build.py,test_build.py} | 15:39Z
+LOUPE-64 | SWARM-VISUAL: visualiser on phones (priority 4) + lab/clarity/periodic/laws colour & overlay modes | cosmic/tools/explore/{visualise.py,visual/*,test_visualise.py} | 15:39Z
+KEEL-84 | SWARM-SHIP: one-command fail-safe pipeline (ship.py), proposed workflow, full builds + link/Playwright checks | cosmic/tools/explore/{ship.py,test_ship.py}, /tmp/vk/swarm/workflow.yml, /tmp/ship/ | 15:39Z
+GLOSSA-58 | SWARM-WORDS: smarter plain-English translation (priority 8), adopts winning bigbang/laws rules if judge wins and invented()==0 | cosmic/tools/explore/{describe.py,test_describe.py}, /tmp/vk/swarm/WORDS-EXAMPLES.md | 15:43Z
+FLIPBOOK-16 | SWARM-SHOW: guided story-mode presentations (swipe cards, evidence keys, go-deeper links) | cosmic/tools/explore/presentations/{show.py,test_show.py,template/,SHOW.md}, /tmp/vk/swarm/show/ | 15:43Z
 ```
