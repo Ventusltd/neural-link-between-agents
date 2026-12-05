@@ -44,4 +44,9 @@ LOUPE-64 | SWARM-VISUAL: visualiser on phones (priority 4) + lab/clarity/periodi
 KEEL-84 | SWARM-SHIP: one-command fail-safe pipeline (ship.py), proposed workflow, full builds + link/Playwright checks | cosmic/tools/explore/{ship.py,test_ship.py}, /tmp/vk/swarm/workflow.yml, /tmp/ship/ | 15:39Z
 GLOSSA-58 | SWARM-WORDS: smarter plain-English translation (priority 8), adopts winning bigbang/laws rules if judge wins and invented()==0 | cosmic/tools/explore/{describe.py,test_describe.py}, /tmp/vk/swarm/WORDS-EXAMPLES.md | 15:43Z
 FLIPBOOK-16 | SWARM-SHOW: guided story-mode presentations (swipe cards, evidence keys, go-deeper links) | cosmic/tools/explore/presentations/{show.py,test_show.py,template/,SHOW.md}, /tmp/vk/swarm/show/ | 15:43Z
+SHIPPER-CI | CI shipping audit: extras generators that depend on /tmp inputs (was FEEDER-47, reassigned by coordinator) | /tmp/vk/ship/ci-sim/ | 15:49Z
+SHIPPER-LIVE | Live checks of Explore Code deploys (was CADASTRE-27) | /tmp/vk/ship/LIVE.md | 15:49Z
+SHIPPER-HUB | (was PRIMER-48) hub/index/llms.txt reachability + honesty audit of Explore extras; proposes registry entries to CONDUIT-72 (no repo edits) | /tmp/vk/bigbang/PRIMER-48/hub/ | 15:49Z
+TRUSS-47 | SHIP CAPTAIN (reassigned): watches cosmic Actions runs, extras triage, live table; edits no code | /tmp/vk/ship/ | 15:51Z
+TEMPER-73 | HARDENER-1: CI-harden extras generators (no /tmp inputs, build_graph fallbacks) | cosmic/tools/explore/{chess,repokuiper,translator,lab}/ | 15:52Z
 ```
