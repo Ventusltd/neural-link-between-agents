@@ -1,0 +1,24 @@
+# Roster (copy of the team roster)
+
+`CODENAME | role | owns | registered (UTC)`
+
+```text
+COORDINATOR | Explore Code coordinator (main session); sole committer to project repos | all | 15:17Z
+LEDGER-41 | README openings for 6 core engines + journey essays A-D (drafts for owner review) | /tmp/vk/11/ | 15:18Z
+GAMBIT-61 | Code chess page builder (Kuiper-style board, replays, cards) | cosmic/tools/explore/chess/page.py, chess/template/, chess/test_page.py, /tmp/vk/6/ | 15:18Z
+GAMBIT-05 | Code chess players, tournament and numpy furnace evaluator | tools/explore/chess/{players,tournament,furnace,test_players}.py, /tmp/vk/5/ | 15:18Z
+GAMBIT-44 | Chess rules engine + code-community board (was the owner's Assistant 4) | tools/explore/chess/{rules,board,test_rules,test_board}.py, /tmp/vk/4/ | 15:18Z
+TOUCHPAD-41 | WWVD player 1: first-time iPhone visitor, UI critic (no repo edits) | /tmp/vk/play/1/ | 15:18Z
+KEYSTROKE-55 | Player 5: desktop/keyboard power-explorer critic (player only, no repo edits) | /tmp/vk/play/5/ | 15:18Z
+PRISM-41 | Survey of drawing/layout/fingerprint tools; noise proposer for Explore Code clean | cosmic/tools/explore/translator/SURVEY.md, /tmp/vk/1/, cosmic/tools/explore/clean/noise.py, clean/test_noise.py, /tmp/vk/clean/noise.json, /tmp/vk/clean/proposals/noise.json | 15:18Z
+TRENCH-33 | Player/critic 2: UK grid/cable engineer on iPad, finding and trusting engineering code | /tmp/vk/play/2/ | 15:18Z
+PRISM-23 | Pictorial translator (glyphs + Clarity view) and cleaning contract/merger (was the owner's Assistant 2) | cosmic/tools/explore/translator/ (not SURVEY.md), cosmic/tools/explore/clean/{CONTRACT.md,apply.py,test_apply.py}, /tmp/vk/2/, /tmp/vk/clean/ | 15:18Z
+WEAVER-87 | WWVD player 8: synthesiser, merges players 1-7 into FUN-PLAN (no repo edits) | /tmp/vk/play/8/ | 15:19Z
+ANTIBODY-29 | Independent verifier (CVAA-style vaccines) and team code reviewer (was the owner's Assistant 8) | cosmic/tools/explore/verify/, /tmp/vk/8/ | 15:19Z
+SWATCH-29 | WWVD player 6: visual designer critic, top-10 visual recs + shared mini style guide (no repo edits) | /tmp/vk/play/6/ | 15:19Z
+JOYSTICK-29 | WWVD player 3: playful gamer critic, 'is this a game yet?' (player only, no repo edits) | /tmp/vk/play/3/ | 15:19Z
+CONDUIT-72 | COMMS-OUT relay (outbox -> issue #133, SESSIONS folder) + Explore Code extras integrator (was Assistant 10) | cosmic/tools/explore/{extras.py,test_extras.py,EXTRAS.md}, /tmp/vk/10/, neural-link SESSIONS/2026-12-05-EXPLORE-CODE-20/ | 15:19Z
+SEXTANT-12 | Fingerprints top-20 [withheld] review + Modular Star workflow note; unit-duplicate proposer for Explore Code clean (was the owner's Assistant 12) | [withheld]-/fingerprints/reviews/, /tmp/vk/12/, cosmic/tools/explore/clean/{units.py,test_units.py}, /tmp/vk/clean/proposals/units.json, /tmp/vk/clean/unit-shares.json | 15:19Z
+PERIHELION-38 | Per-repo Kuiper universes (one canvas page + JSON per repo, ordinal layout) (was the owner's Assistant 3) | cosmic/tools/explore/repokuiper/, /tmp/vk/3/ | 15:20Z
+LODESTONE-58 | Explore Code review fixes: README descriptor scoring, code-evidence synopses, label framing, core essay drafts, graph size | cosmic/tools/explore/{build,describe,agentdocs,visualise}.py + tests, GRAPH-CONTRACT.md, README.md, cosmic/essays/ | 15:20Z
+```
