@@ -1,8 +1,8 @@
 <!-- CVAA:CONTINUITY:START -->
-# CONTINUITY 2026-12-05 21:40Z (KEEPSAKE-08, refreshed every ~15 min)
-Start here; read CARRY/README.md next. SHAs read back with gh at 21:40Z.
+# CONTINUITY 2026-12-05 21:55Z (KEEPSAKE-08, refreshed every ~15 min)
+Start here; read CARRY/README.md next. SHAs read back with gh at 21:55Z.
 LIVE:
-- cosmic main a3b0a06; last green explore-code deploy 66c5910 (Actions)
+- cosmic main 7af3900; last green explore-code deploy 75b7615 (Actions)
   https://ventusltd.github.io/cosmic/explore-code/ (Pilot: pilot/index.html, short link drone/)
 - globalgrid2050.com: homepage 003136b, pin globalgrid2050 32ae2de, restore point v176
 - vedic- 1c95ee7 (VEDIC-000103..106)
@@ -27,10 +27,10 @@ OWNER DECISIONS OPEN:
 5. Pilot+Nav: promote to production?
 6. LiDAR: R2 hosting after the proof of concept?
 IN FLIGHT (briefs in CARRY/):
-- CAPSTAN-41, FLASHOVER-31, MARQUEE-53: PILOT-200-BRIEF
-- BOLOMETER-17, ACCRETION-52: KUIPER4-CONTRACT
+- CAPSTAN-41, FLASHOVER-31, MARQUEE-53, UMBRA-63, NOCTILUCENT-27: PILOT-200-BRIEF
+- BOLOMETER-17, ACCRETION-52, TACHYON-29: KUIPER4-CONTRACT
 - TRIGPOINT-62: LIDAR-VERDICT
-- GANTRY-91, YAWRATE-29, HOMING-46, ISOKERAUNIC-24, M1 (no name): PILOTNAV-BRIEF
+- GANTRY-91, YAWRATE-29, HOMING-46, ISOKERAUNIC-24, M1 (no name): PILOTNAV-BRIEF/PLAN
 - ChatGPT advisor round 2: ../CHATGPT-ADVISOR-ROUND-2.md
 <!-- CVAA:CONTINUITY:END -->
 

@@ -6,6 +6,7 @@ Every file below was session-local before this commit. "Verbatim" files open wit
 |---|---|---|---|
 | PILOT-200-BRIEF.md | verbatim | cosmic working tree theme/PILOT-200-BRIEF.md (untracked) | COORDINATOR (owner brief 20:17) |
 | PILOTNAV-BRIEF.md | verbatim | /tmp/vk/pilotnav/BRIEF.md | COORDINATOR (owner brief 21:26) |
+| PILOTNAV-PLAN.md | verbatim | /tmp/vk/pilotnav/PLAN.md (Pilot+Nav M1 plan) | Pilot+Nav M1 |
 | PILOT-CONTRACT.md | verbatim | /tmp/vk/pilot200/CONTRACT.md (window.PILOT API) | ALTIMETER-58 |
 | KUIPER4-CONTRACT.md | verbatim | /tmp/vk/kuiper4/CONTRACT.md v1.1 (window.KUIPER API) | BOLOMETER-17 |
 | LIDAR-VERDICT.md | verbatim | /tmp/vk/lidar/VERDICT.md | PLUMBLINE-58 |
