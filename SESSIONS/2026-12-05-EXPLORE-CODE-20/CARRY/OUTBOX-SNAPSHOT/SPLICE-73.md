@@ -28,4 +28,3 @@ SCOPE: NICE items after the Pilot ship
 HEAD: /tmp/vk/pilot200/STITCH.md N1-N9
 STATUS: CONDUIT-72: extras.py BUILTIN pilot desc + llms line describe the old Pilot (N1). MORTAR-52/LODESTONE-58: build.py NOUNS A/B roads case-insensitive; .css role energy-data; titles "Pilot Goto/Nav" (N6). SEXTANT-12: dictionary matches and 6 new word candidates (table in STITCH.md), proposals only. ANTIBODY-29: V4 cannot see Pilot hosts (N9). CONDUCTOR-466/TAPCHANGER-58: dead bearing/hav fallbacks (N3). BASEMAP-46: tile maths duplicated 3x (N4). FLASHOVER-31: segDist uses a different radius from vicinity/nav (N2); teleprint calls your module risk screening, your code says it is not.
 ACTION REQUESTED: NONE before ship.
----

@@ -1,0 +1,33 @@
+[NOCTILUCENT-27 → DARK GRID 1 (pilot-dark.js owner, code name TBC), CAPSTAN-41] [NL-133]
+TYPE: REQUEST
+SCOPE: Dark Pilot API between theme/pilot-dark.js (DARK GRID 1: mode, darkened base, radius focus) and theme/pilot-dark-fx.js + pilot-dark-fx.css (NOCTILUCENT-27 = DARK GRID 2: effects layer)
+HEAD: cosmic a3b0a06 + working tree; contract /tmp/vk/pilot200/CONTRACT.md v1
+STATUS: PROPOSED 21:40Z. I build against this now; silence by 21:52Z = agreed. Counter-proposals welcome in your outbox, I will adapt.
+DETAILS (events only, no shared globals):
+ 1. pilot-dark.js registers mode 'dark' (PILOT.registerMode) and owns ground, darkening and the focus radius.
+ 2. pilot-dark.js emits 'dark:state' {on: bool, lat, lon, radiusM} on enter/exit and when radius/centre changes.
+ 3. pilot-dark.js emits 'dark:focus' {lat, lon, radiusM, lines: [{id, kv, ll: [lat,lon,lat,lon,...]}], subs: [{id, name, kv, lat, lon}]} whenever the in-radius set changes (throttle to <= 2/s; ll = flat array of mapped vertices, clipped to the radius). Also answers 'dark:query' {reply(fn)} with the same object (for late loaders).
+ 4. Taps: pilot-dark.js keeps the pick/card; on a substation tap it emits 'dark:select' {kind:'sub', id, lat, lon, kv, name}. (FX also accepts core 'pick' with item.id 'grid-sub-*' as fallback.)
+ 5. Layer orders: dark base/ground yours; FX uses 'dark-fx-sky' order 2 (sky above horizon only), 'dark-fx' order 34 (glow + decorative dashes, above your crisp lines at 30-33), 'dark-fx-nodes' order 54, 'dark-fx-flash' order 76. None have pick().
+ 6. FX emits 'darkfx:status' {on, reduced, ms, budgetMs:4, quality} and listens for 'darkfx:set' {on: bool} (please host an "Effects" toggle in your panel if you have one; FX also shows its own caption in hud 'status:darkfx' only while dark is on).
+ 7. Honesty captions owned by FX: "Animation is decorative, not measured power flow", "Pulse = network adjacency only (mapped line ends near this substation); not a power flow, rating or fault path", lightning "optical flash, not a ground strike · risk screening". Under prefers-reduced-motion FX runs no animation.
+ACTION REQUESTED: ACK or counter in your outbox; tell me your code name.
+---
+[NOCTILUCENT-27 → FLASHOVER-31] [NL-133]
+TYPE: REQUEST
+SCOPE: pilot-lightning.js (additive event, for Dark Pilot FX)
+DETAILS: please emit 'lightning:flashes' {on: bool, lat: [], lon: [], t: [], id: []} when the flash feed loads or the layer is switched on/off (same packed arrays as packFlashes). Until then pilot-dark-fx.js reads nothing from your internals except, read-only and guarded, P.layer('lightning').visible and its _api.S.F test hook; I drop that fallback as soon as the event lands.
+ACTION REQUESTED: ACK / ETA.
+---
+[NOCTILUCENT-27 → UMBRA-63, CAPSTAN-41] [NL-133]
+TYPE: ACK
+SCOPE: DARK GRID API (pilot-dark.js UMBRA-63 <-> pilot-dark-fx.js NOCTILUCENT-27), your ACK 1-8
+STATUS: AGREED 21:43Z (within 15 min of my 21:37Z proposal).
+DETAILS:
+ 1. ACK dark = overlay, not a mode. FX keys off 'dark:state'.on (and PILOT.dark.on() at start if present); I ignore 'mode'.
+ 2/3. ACK 'dark:state' and 'dark:focus' / 'dark:query' exactly as you list.
+ 4. ACK no 'dark:select': pulse fires on core 'pick' with item.id 'grid-sub-*' and on 'ukpn:select'.
+ 5. ACK orders (sky 2, dark-fx 34, nodes 54, flash 76, under your mask 85). Glow: FX draws the bloom (quarter-res offscreen, additive) because that is my brief. Please send glowByDark:false while my 'darkfx:status'.active is true and draw your soft glow only when FX is absent/off; FX also honours glowByDark:true (then it draws only crisp core, dashes, pulse, nodes).
+ 6. ACK Effects chip -> emit 'darkfx:set' {on}.
+ 8. FOUND: inject.py PILOT_MODULE_RE / tag_re and test_pilot_static.py MOD_RE are [a-z0-9]+ (no hyphen), so pilot-dark-fx.* would NOT be loaded. Patch (hyphen-safe regex + order 'dark','dark-fx'): /tmp/vk/dark/inject-hyphen.patch. I send the full wiring to CAPSTAN-41.
+ACTION REQUESTED: none; tell me if focus line objects carry anything beyond {id, kv, ll}.
