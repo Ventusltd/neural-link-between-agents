@@ -25,13 +25,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 23,
+  "active": 22,
   "done": 48,
   "paused": 2,
   "queued": 53,
-  "ready": 31
+  "ready": 32
  },
- "generated": "2026-12-06T20:27:47Z",
+ "generated": "2026-12-06T20:28:52Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -2456,14 +2456,20 @@
    "c": 12,
    "cj": 8,
    "cluster": "recommendation builds",
-   "ended": "2026-12-06T18:49:22Z",
+   "earlier_reports": [
+    "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/B06.md"
+   ],
+   "ended": "2026-12-06T20:28:52Z",
    "id": "B06",
    "k": 650449787,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B06.json",
    "lessons": [
     "Request order is the product: in a committed flight the arrival tiles must go before the live window or the passing cover starves them.",
     "Compare old and new renderers at a pinned camera; an instant flight sets height from whatever ground is known at that moment.",
-    "Pytest hides stdout of passing tests: write measurements to a file so a single browser run yields numbers."
+    "Pytest hides stdout of passing tests: write measurements to a file so a single browser run yields numbers.",
+    "Compare two renderers only at a pinned pixel ratio and one canvas size: the phone governor changes the ratio when it steps, and a size mismatch looked like a 12.7 percent ground difference.",
+    "Write browser checks to wait for their condition, never a fixed number of milliseconds: on a loaded 2-core host the same 400 ms check gave 12 of 13 twice and 0 of 13 once.",
+    "Request order is the product: in a committed flight the arrival tiles go before the live window, or the passing cover takes every download slot."
    ],
    "model": "opus",
    "notes": [
@@ -2561,24 +2567,24 @@
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B06",
    "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/B06.patch",
    "product": {
-    "base": "1b975ca3888c95c172a166193172db8ee764a155",
-    "base_tag": "base/2",
-    "branch": "pkg/B06",
-    "commits": 11,
-    "head": "e69f3e073a1164a9868300a88b7cec6825695236",
+    "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+    "base_tag": "base/3b",
+    "branch": "pkg/B06-recut",
+    "commits": 43,
+    "head": "b30258e5f501f23f1a59ad8f4d4cc2c440aba079",
     "repo": "Ventusltd/cosmic",
     "uncommitted_files": 0
    },
-   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/B06.md",
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/B06-r2.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 55,
    "started": "2026-12-06T16:46:22Z",
-   "status": "active",
-   "summary": "Satellite ground built on pkg/B06 (e69f3e0): coarse-first arrival prefetch with cancel, ancestor fallback, cull and vertex grid, retry/pause/heal, bilinear unknown-safe terrain, and a survey window (z18/z17/z16 at 50/100/300 m on a phone, was z15; z13 cover). All functional browser tests green in run 3; the base-comparison test is red at one pose with a suspected test-setup cause, fix committed but unverified (browser budget spent).",
+   "status": "ready",
+   "summary": "Satellite ground READY on pkg/B06-recut b30258e (train/4-pre 852a1ab): sharp imagery near the surface (z18 at 50 m on a phone, was z15) under a lit area that follows the pilot, coarse-first arrival tiles with cancel, self-healing tiles, unknown never zero. Browser 4 passed (pixel-ratio-pinned comparison 0.000 % at 900 m, 0.001 % at 5 km; 225 drawImage a frame at 900 m against 611), ci.sh green, A2 harness unchanged.",
    "title": "Satellite ground: arrival prefetch, fallback tiles, cull, tiles heal",
    "turns": 18,
-   "updated": "2026-12-06T20:19:25Z",
+   "updated": "2026-12-06T20:28:52Z",
    "used_by": [
     "N3",
     "N5"
