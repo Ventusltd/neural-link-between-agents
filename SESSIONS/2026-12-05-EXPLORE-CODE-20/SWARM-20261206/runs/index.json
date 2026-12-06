@@ -38,7 +38,7 @@
   "queued": 60,
   "ready": 55
  },
- "generated": "2026-12-06T22:55:22Z",
+ "generated": "2026-12-06T22:56:27Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -8728,14 +8728,19 @@
      "n": 2,
      "t": "2026-12-06T22:45:11Z",
      "text": "22:52Z train/5-pre d9bef4c: B11w, A2, B14(branch), B06, N2, N5, V1 pair, D5, D1, G1, R1, R5, A5, A6, D6+A8 merged; first load 1,152,075. Set aside: N4 (B11 test vacuity, A7b), R3 (G1 status 255 clash), R4 (D1 repeated UKPN alert). Next: V3 diffs, review tests, D2, D3, then gate. T5.md current."
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T22:56:27Z",
+     "text": "From IG1: package genome on train/5-pre, re-made each time the branch moves (plan in /tmp/vk/build/I3/IG1-PLAN.md, data in IG1-groups.json). No two pending train-5 packages conflict: group 1 (A2's pilot_gate.sh hunk, A7, T01, T02, V2, V3, D3, A4) can merge in parallel; V1 goes after A4 because its test loads A4's new pilot-maphand.js. B08, D2 (t4/D2) and R3-1-n5 do not merge on the candidate now; the plan names the candidate commits that changed their files, so they go back to their lanes for a "
     }
    ],
    "schema": "swarm-run.v1",
    "seq": 187,
    "started": "2026-12-06T21:58:57Z",
    "status": "active",
-   "turns": 3,
-   "updated": "2026-12-06T22:45:11Z",
+   "turns": 4,
+   "updated": "2026-12-06T22:56:27Z",
    "used_by": []
   },
   {
