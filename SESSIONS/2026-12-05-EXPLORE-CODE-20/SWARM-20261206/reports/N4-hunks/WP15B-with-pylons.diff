@@ -1,0 +1,87 @@
+N4 hunk for WP15B's files, made on its READY tip (cosmic pkg/WP15 at d805f31). Apply with: git apply -p1 <this file>
+NEEDED when pkg/N4 (pilot-pylons.js) is in the same tree as pkg/WP15. N4 did not commit it (the files are WP15B's).
+It applies with or without N4's other hunk for these files (WP15B-tower-points.diff), in either order.
+
+WHY
+1. test_pilot_lines3d.py counts the grid module's own plain markers in a live frame in three tests
+   (test_live_frame_beacons_and_off_switch, the release test at "towers >= 2", and
+   test_tower_rise_only_with_motion_and_only_when_seen). pilot-pylons.js stands those markers down while it draws
+   (PILOT.lines3d.markers(false), as RELAY-1858 arranged), so with both modules on the page the three tests count 0.
+   The plain markers are the stand-in: pilot-pylons.js hands them back from the next frame whenever its layer is
+   switched off. The tests therefore switch the pylon layer off first (_plain_markers). Without pilot-pylons.js the
+   line does nothing.
+2. The line card. Owner addendum 26: the markers may be called pylons, the card saying they stand at mapped points of
+   the line. And once pilot-pylons.js reads the source's own points (GridAtlas line-points release), pylons stand on
+   sections whose card today says "No tower markers: the points drawn here are not the source way's own points",
+   which is then false. cardNote asks PILOT.pylons.marks(kind, code) (true only while that release is in use for the
+   voltage and gives that section pylons) and says "Pylons stand at the line's mapped points." where they do.
+   N4's headless check for this is an xfail until this hunk is in (HEADLESS_STRICT=1 makes it a failure).
+
+WHAT
+- pilot-lines3d.js cardNote: "Pylons stand at the line's mapped points." / "No pylons: the points drawn here are not the
+  source way's own points." / cable above ground: "... no pylons."; the seam above.
+- test_pilot_lines3d.py: the two expected card strings; _plain_markers(pg) in _open and in the rise test.
+
+--- a/tools/explore/theme/pilot-lines3d.js	2026-12-06 20:00:26.185050841 +0000
++++ b/tools/explore/theme/pilot-lines3d.js	2026-12-06 20:00:26.284469994 +0000
+@@ -285,9 +285,11 @@
+     if (!place) return 'Overhead or underground: not recorded.';
+     var from = src === SRC.index ? ' Source: OpenStreetMap power=' + (place === PLACE.cable ? 'cable' : 'line') + ', from GridAtlas v7 ' +
+       PLACE_SRC.path.replace('{kv}', c) + ' (' + PLACE_SRC.repo + '@' + PLACE_SRC.sha.slice(0, 7) + '), © OpenStreetMap contributors (ODbL).' : ' Source: tagged in this file (OpenStreetMap).';
+-    if (sv === SEEN.seen && place === PLACE.cable) return 'Cable tagged above ground (OpenStreetMap location tag). Drawn as its route; no tower markers.' + from;
+-    if (sv === SEEN.seen) return 'Overhead line (as tagged in OpenStreetMap). ' + (code & NODES ? 'Tower markers at the line\'s mapped points.' :
+-      'No tower markers: the points drawn here are not the source way\'s own points.') + from;
++    if (sv === SEEN.seen && place === PLACE.cable) return 'Cable tagged above ground (OpenStreetMap location tag). Drawn as its route; no pylons.' + from;
++    // "pylons", said to stand at mapped points of the line (owner addendum 26). They stand where the points drawn here are
++    // the source's own, or where the pylon module (pilot-pylons.js) reads the source's own points for this section.
++    if (sv === SEEN.seen) return 'Overhead line (as tagged in OpenStreetMap). ' + ((code & NODES) || (P.pylons && P.pylons.marks && P.pylons.marks(c, code)) ? 'Pylons stand at the line\'s mapped points.' :
++      'No pylons: the points drawn here are not the source way\'s own points.') + from;
+     return (place === PLACE.cable ? 'Underground or subsea cable (as tagged in OpenStreetMap).' : 'Overhead line tagged as placed underground (OpenStreetMap).') +
+       ' Drawn as its route; nothing is animated.' + from;
+   }
+--- a/tools/explore/theme/test_pilot_lines3d.py	2026-12-06 20:00:26.197050842 +0000
++++ b/tools/explore/theme/test_pilot_lines3d.py	2026-12-06 20:00:26.287310087 +0000
+@@ -46,7 +46,7 @@
+ def test_honesty_wording():
+     s = JS.read_text(encoding='utf-8')
+     for t in ('Overhead or underground: not recorded.', 'not capacity or load', 'Overhead line (as tagged in OpenStreetMap). ',
+-              "Tower markers at the line\\'s mapped points.", 'Drawn as its route; nothing is animated.', '© OpenStreetMap contributors (ODbL)',
++              "Pylons stand at the line\\'s mapped points.", 'Drawn as its route; nothing is animated.', '© OpenStreetMap contributors (ODbL)',
+               "repo: 'Ventusltd/globalgrid2050', sha: 'bec6cdd6af5aa0fa7a8c7abaf3a1f57dfbe851bc'", "path: 'repd_grid_atlasv7/data/grid_{kv}kv.geojson'",
+               'power=cable (cable) / power=line (overhead), as queried by repd_grid_atlasv7/scripts/fetch_grid_datav6.py'):
+         assert t in s, t
+@@ -190,10 +190,17 @@
+     pg.add_init_script("try { localStorage.setItem('p-grid-on', JSON.stringify({'400': true, '275': true, '132': true, '66': true, subs: true})); } catch (e) {}")
+     pg.goto(url + ('' if release else '?ga=/fx/'), wait_until='load')
+     pg.wait_for_function('window.PILOT && PILOT.lines3d && PILOT.layer("grid") && PILOT.layer("grid")._api', timeout=15000)
++    _plain_markers(pg)
+     pg.evaluate("Promise.all(['400','275','132','66','subs'].map(k => PILOT.layer('grid')._api.load(k)))")
+     return ctx, pg, errs
+ 
+ 
++def _plain_markers(pg):
++    """The plain markers this file tests are the stand-in for the pylon layer (pilot-pylons.js, N4), which stands them
++    down while it draws. With that layer switched off they are drawn again, so they are tested with it off."""
++    pg.evaluate("!!(PILOT.layer('pylons') && PILOT.setLayerVisible('pylons', false))")
++
++
+ def _frames(pg, n=6):
+     pg.evaluate(f"new Promise(r => {{ let k = {n}; const f = () => (--k > 0 ? requestAnimationFrame(f) : r()); requestAnimationFrame(f); }})")
+ 
+@@ -274,7 +281,7 @@
+         # fixture via ?ga=: never the release, so PLACE-INDEX is not applied; own tags only (place | source << 2)
+         assert notes['400'][0] == 0 and notes['400'][1] == 'Overhead or underground: not recorded.'
+         assert notes['275'][0] == CABLE_TAGGED and notes['275'][1].startswith('Underground or subsea cable (as tagged in OpenStreetMap). Drawn as its route; nothing is animated.')
+-        assert notes['132'][0] == LINE_TAGGED and html.unescape(notes['132'][1]).startswith("Overhead line (as tagged in OpenStreetMap). Tower markers at the line's mapped points.")
++        assert notes['132'][0] == LINE_TAGGED and html.unescape(notes['132'][1]).startswith("Overhead line (as tagged in OpenStreetMap). Pylons stand at the line's mapped points.")
+         assert notes['66'][0] == CABLE_TAGGED and 'tagged in this file' in notes['66'][1]
+         assert not errs, errs
+     finally:
+@@ -547,6 +554,7 @@
+     try:
+         pg.goto(served + '?ga=/fx/', wait_until='load')
+         pg.wait_for_function('window.PILOT && PILOT.lines3d && PILOT.layer("grid") && PILOT.layer("grid")._api', timeout=15000)
++        _plain_markers(pg)
+         pg.evaluate("Promise.all(['400','275','132','66','subs'].map(k => PILOT.layer('grid')._api.load(k)))")
+         pg.evaluate(f"PILOT.flyTo({LA}, {LO}, {{alt: 260, dist: 1400, hdg: 0, pitch: -0.25, instant: true, beacon: false}}).catch(() => 0)")
+         _frames(pg, 3)
