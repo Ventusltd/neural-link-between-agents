@@ -56,3 +56,5 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
 
 23. S1's three options for joining GridAtlas and Drone View (../reports/S1.md) wait for the owner's choice: 1 link only; 2 link, the 10 km window and a far view drawn by GridAtlas's engine behind a switch (recommended, staged); 3 one engine inside GridAtlas's page. Until he answers, only the link (A5) is built.
 24. Coordinator's decision (1915Z), by the owner's photon rule: window data is published as single 2,048 m tiles, not as overlapping windows that repeat each tile 6.25 times.
+
+25. Coordinator's rulings (1939Z): the rules step is red only on a broken rule, expected failures are listed in every manifest and QA_STRICT=1 is used for go or no-go; the place tour's Next and Previous take the one clock (rule H38); the Go to overview map is covered by addenda 6 to 8 and goes to CARTO dark (D3); B11 enters a train only with its hunk and A7's diff.
