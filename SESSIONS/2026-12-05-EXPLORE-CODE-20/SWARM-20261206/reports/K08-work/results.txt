@@ -1,0 +1,49 @@
+K08 measurements. 4G test profile used for seconds: 1.6 Mbit/s down, 150 ms round trip (assumption).
+
+== 1. bytes (raw, gzip-6, seconds to download at the profile)
+See Through page, 11 files                                       1726740    513701    2.6 s
+See Through 3D: data/substations-footprints.odbl.json            1180729    374669    1.9 s
+See Through saved site detail files (data/osm, index.json excluded): 9 of 5,800 sites
+atlas-v9 five line files (See Through 3D waits for all five)     5987155   1409721    7.0 s
+atlas-v9 grid_substations.geojson                                1192748    150221    0.8 s
+GridAtlas data/repd_browser_registry_202611132345.json           9551352   1680045    8.4 s
+Drone View pilot-graph.json                                       168741     54541    0.3 s
+Drone View pilot-places.json                                      512877     89166    0.4 s
+Drone View shell: pilot*.js, css, gridnav-core                    973986    339968    1.7 s  (50 files)
+Drone View cold page before the camera can move: shell + places = 429134 gzip bytes = 2.1 s + connection set-up (3 round trips 0.45 s) + 1 request round trip = 2.7 s
+See Through substation table inside descent.js (5,800 rows: position, voltage, operator): raw 84919 gzip 40711
+
+== 2. identity: See Through row j against the GridAtlas atlas-v9 feature index
+rows 5800, features 5800; same index and same place (within 0.00001 deg): 5800; worst difference 0.0000050 deg
+feature id equals grid_substations:<index>: 5800 of 5800
+names equal at the same index: 5800 of 5800 (See Through holds 4460 names)
+unnamed: 1340; names used more than once: 90, covering 211 substations (Drax: rows [1182, 1368])
+star key back to row under sky 63340120796: 5800 of 5800
+star key back to row under sky 59637070538: 5800 of 5800
+
+== 3. legs between real substations and the flight clocks
+19996 legs drawn by Vogel shots over all pairs, seed 20261206: median 260 km, p10 84, p90 553; over 50 miles (80.467 km): 90.6%
+longest leg in the file: 1259 km, Isles Of Scilly Primary Substation to unnamed (row 3887)
+nearest other substation (800 sampled): median 1.7 km, p90 6.2 km
+
+leg                               km | navigate: hyper fast normal | core flyTo (sheets today)  | See Through fall
+nearest neighbour, median        1.7 |   1.45   3.03   6.06 s    |    3.2 s                   | 10.0 s to the card
+50 miles                        80.5 |   2.35   4.89   9.78 s    |   16.9 s                   | 10.0 s to the card
+median leg                     259.6 |   2.65   5.52  11.04 s    |   20.6 s                   | 10.0 s to the card
+London to Glasgow              555.8 |   2.85   5.93  11.86 s    |   23.1 s                   | 10.0 s to the card
+p90 leg                        553.4 |   2.85   5.93  11.86 s    |   23.0 s                   | 10.0 s to the card
+longest leg                   1259.3 |   3.06   6.38  12.75 s    |   25.7 s                   | 10.0 s to the card
+long-leg profile (pilot.js:331,335): height reaches the cruise level at u=0.215 and leaves it at u=0.785; ground covered by then 7.0% and 93.0%; tiles paused for 0.15<u<0.85
+  median leg   hyper 2.65 s: climb 0.57, cruise 1.51, drop 0.57; cruise height 91 km; first arrival tile request today 0.40 s before landing
+  longest leg  hyper 3.06 s: climb 0.66, cruise 1.74, drop 0.66; cruise height 441 km; first arrival tile request today 0.46 s before landing
+See Through script (descent.js:438-447, :550-551): stars 1.0 s, gather to 3.3 s, zoom 9 at 4.0 s, held to 6.0 s, zoom 16 at 8.0 s, satellite at 8.0 s, card at 10.0 s; pauses 1.0 + 2.0 = 3.0 s
+See Through 3D (see3d.js:185,216; model.js:54,451): camera tips 2.2 s; model clock starts up to 1.8 s early; pieces end between 4.6 and about 9.5 s on that clock: 2.8 to 7.7 s after its data is in
+
+== 4. the imagery window an arrival draws on a phone (rule: pkg/B06@b571c7d pilot.js:250-257, same as cosmic@1b975ca3 pilot.js:716-719)
+stage 2 arrival: 260 m above ground, 700 m back (pilot-hyperjump.js:129-130)
+   zoom {15: 5800}; fine tiles {9: 5800}; tiles three zoom levels coarser that cover the window: {1: 3175, 2: 2264, 4: 361}, mean 1.58
+   1.02 m a pixel at the target on a 390x844 screen: a 30 m compound is 29 px wide, a 180 m one 176 px
+star pose: 900 m above ground, pitch -28 degrees (WP13)
+   zoom {14: 5800}; fine tiles {25: 5800}; tiles three zoom levels coarser that cover the window: {1: 1431, 2: 2954, 4: 1415}, mean 2.24
+   2.62 m a pixel at the target on a 390x844 screen: a 30 m compound is 11 px wide, a 180 m one 69 px
+bytes of one imagery tile: not measured (the imagery host is not local data); the budget for the ground is stated in requests
