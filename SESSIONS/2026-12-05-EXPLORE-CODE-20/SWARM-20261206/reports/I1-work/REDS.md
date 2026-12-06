@@ -11,7 +11,7 @@ Browser runs: none of mine has run yet. Three groups for 56ce7f9 are still waiti
 - The browser gate will NOT see it: the twin checks in the same file (the browser rules test's PROBE, grid-type layers only) pass; only the harness's extra hue check fails. A1's tier runs only test_stray_line.mjs and shows GREEN on b52d945; run.mjs shows 1 failed.
 - Judgement: the package's colour, the test right in intent: with every GRID row off a purple dot reads as a 66 kV site. Smallest fix: a battery colour outside every voltage hue (WP16's file, one value). Blocking or not is the coordinator's ruling, with A8 for rule H17.
 
-## F1 (FORECAST, not yet merged): WP15B turns A2's stray-line harness test red; the test is stale, not the package
+## F1 (RESOLVED by A2 by 20:13Z: stray_line green with WP15B in trial 16b62f7) was FORECAST: WP15B turns A2's stray-line harness test red; the test is stale, not the package
 - Brought by: t4/WP15B (c752b2e). Trial merge in my scratch tree: after SUN-1 green, after WP15B red; t4/WP15B alone red.
 - Test and line: test_stray_line.mjs:54-55, "control, 400 kV on: the places layer strokes its 400 kV route" -> {"places":0}.
 - Cause: WP15B's drawPlaces() stands down where the grid module holds GridAtlas's complete file for that voltage (gridHas(), addendum 17), so the places extract no longer draws twice. WP15B updated its browser twin (test_pilot_lines3d.py control now runs with fixture=False); A2's port still uses the lines3d fixture.
@@ -19,11 +19,11 @@ Browser runs: none of mine has run yet. Three groups for 56ce7f9 are still waiti
 - Judgement: the test. Owner A2: port WP15B's new control. Urgent because A1's tier runs this file after every merge: the WP15B merge will show headless rc=1.
 - Side effect, no gate red: with WP15B the H13 twin probe "66 kV draws at street height" fails (the false pass from the places amber boxes, RELAY-1948 finding 1, goes away). H13 is expected-fail naming WP19, so the rules step stays green.
 
-## F2 (FORECAST): t4/B01 conflicts with B02 on the candidate
+## F2 (RESOLVED: I2's t4/B01-recut a632106 merges cleanly) was FORECAST: t4/B01 conflicts with B02 on the candidate
 - t4/B01 is cut from t4/WP12B on base/3, without B02. After B02 it conflicts in pilot-graph.js (B02's ranked()/typedKey name search against B01's G.hops, both after path()) and test_pilot_graph.py. Both sides add code; a resolution keeps both. Needs a re-cut on train/4-pre (I2) or a resolution in A1's merge commit, then test_pilot_graph.py.
 - Every other remaining t4 branch (WP30, WP12B, SUN-1, WP15B, A8-dark, A8-rules, A1-tour) merges cleanly in A1's order; pilot_gate and the static sweep are green on that trial tip (0722b37, without B01).
 
-## R2 (ON THE HEAD 0051190, 20:09Z): rule H38 BROKEN after WP12B; clears with A1-tour
+## R2 (CLOSED: A1 merged t4/A1-tour as 938f39c; rules green on 852a1ab) was ON 0051190, 20:09Z): rule H38 BROKEN after WP12B; clears with A1-tour
 - Brought by: merge 0051190 (t4/WP12B). Before it the rule was EXPECTED (waiting for WP12B); with WP12B in the tree it is BROKEN.
 - Test: test_highway_rules.py::test_h38 (pkg/A8@269042c :2421), no browser: tour Next London -> 91 km takes 17.33 s (max 8 s).
 - Seen by L01's ci.sh (rules job). Not seen by A1's tier: the rules test in the tree is still the train 3 version until t4/A8-rules merges, so T4.md says GREEN for 0051190.
@@ -32,3 +32,9 @@ Browser runs: none of mine has run yet. Three groups for 56ce7f9 are still waiti
 
 ## Note on A1's tier baseline
 /tmp/vk/build/A1/nb/BASELINE-failed.txt was rewritten at 20:03Z without the FAILED/ERROR prefix. nb.sh compares it with the prefixed list, so a copy of nb.sh now shows "new 9, fixed 9" for the same nine baseline failures. My copy uses its own baseline. A1's own nb.sh may give the same false "new 9".
+
+## Forecast at 20:18Z, head 852a1ab (+ A1-tour 938f39c, + N1 852a1ab)
+- On 852a1ab: ci.sh GREEN (0 broken, 20 expected); N1's node test test_pilot_law.mjs 25 passed; my stubbed sweep = base/3 baseline.
+- Trial 16b62f7 = 852a1ab + t4/B01-recut, SUN-1, WP15B, A8-dark, A8-rules, A3-conftest (all clean merges): pilot_gate 160 passed; sweep = baseline; harness 6/6 green; rules no broken.
+  ci.sh says RED there, but the only "broken" line is its sweep job "exited 1 without a failure ci.sh could name". Every failure in that log is one of the nine known base/3 reds, which ci.sh itself lists as EXPECTED (known). That is a ci.sh bug (L01), not a red in the train.
+- F3: B06's hunk /tmp/vk/build/B06/HUNKS/pilot.js.diff no longer applies after N1 (git apply --3way: conflicts in pilot.js). pkg/B06 itself (13 commits) merges cleanly. For I2 (PILOTJS.md) before B06 joins.
