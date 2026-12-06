@@ -69,6 +69,11 @@
    "n": 13,
    "t": "2026-12-06T20:42:54Z",
    "text": "Coordinator (20:42Z): V4 finding, BLOCKS THE TRAIN (orders/RELAY-2042.md section 3): chk(..., ok, pkg, built=ok) takes \"built\" from the result it checks, so a shipped thing lost reads as expected; H13 unknown-voltage check is hidden that way today. Ahead of all else: \"built\" comes from the tree; rerun on base/3, main, candidate; name every verdict that changes."
+  },
+  {
+   "n": 14,
+   "t": "2026-12-06T20:45:56Z",
+   "text": "20:46Z: V4's blocking finding taken up first (RELAY-2042 section 3): the rules test decides expected against broken from the result of the check in places (built=ok). Fix under way: built is read from the tree only, plus a test that a simulated loss of a built thing reads broken. Head before the fix: pkg/A8 15ef461 on base/3b (RELAY-1948, RELAY-1959, addenda 26 to 28 and I2's group word are in it; ci.sh green, 0 broken)."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A8",
@@ -79,5 +84,5 @@
  "started": "2026-12-06T18:45:29Z",
  "status": "active",
  "title": "The owner's rules, kept true: the rules test brought up to addendum 24; review before the gate",
- "updated": "2026-12-06T20:42:54Z"
+ "updated": "2026-12-06T20:45:56Z"
 }

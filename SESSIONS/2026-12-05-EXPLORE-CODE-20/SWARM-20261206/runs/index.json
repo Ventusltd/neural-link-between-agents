@@ -31,7 +31,7 @@
   "queued": 53,
   "ready": 37
  },
- "generated": "2026-12-06T20:45:53Z",
+ "generated": "2026-12-06T20:45:56Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -5771,6 +5771,11 @@
      "n": 13,
      "t": "2026-12-06T20:42:54Z",
      "text": "Coordinator (20:42Z): V4 finding, BLOCKS THE TRAIN (orders/RELAY-2042.md section 3): chk(..., ok, pkg, built=ok) takes \"built\" from the result it checks, so a shipped thing lost reads as expected; H13 unknown-voltage check is hidden that way today. Ahead of all else: \"built\" comes from the tree; rerun on base/3, main, candidate; name every verdict that changes."
+    },
+    {
+     "n": 14,
+     "t": "2026-12-06T20:45:56Z",
+     "text": "20:46Z: V4's blocking finding taken up first (RELAY-2042 section 3): the rules test decides expected against broken from the result of the check in places (built=ok). Fix under way: built is read from the tree only, plus a test that a simulated loss of a built thing reads broken. Head before the fix: pkg/A8 15ef461 on base/3b (RELAY-1948, RELAY-1959, addenda 26 to 28 and I2's group word are in it; ci.sh green, 0 broken)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A8",
@@ -5781,8 +5786,8 @@
    "started": "2026-12-06T18:45:29Z",
    "status": "active",
    "title": "The owner's rules, kept true: the rules test brought up to addendum 24; review before the gate",
-   "turns": 13,
-   "updated": "2026-12-06T20:42:54Z",
+   "turns": 14,
+   "updated": "2026-12-06T20:45:56Z",
    "used_by": []
   },
   {
