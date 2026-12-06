@@ -1,0 +1,21 @@
+# browser slot numbers, taken 2026-12-06T20:45:10Z; switch to tickets: 2026-12-06T19:53:45Z
+
+## Before (old brun.sh, from its logs)
+K02 window, asks before 17:40Z                 n= 98  wait mean  11:41 median  10:14 p90  23:46 max  59:47 | run mean   63s | red 37 of 98 holding 56% of the browser time
+since 17:40Z until the switch                  n= 63  wait mean  10:35 median   5:14 p90  29:47 max  52:00 | run mean   98s | red 31 of 63 holding 43% of the browser time
+all day until the switch                       n=161  wait mean  11:15 median   8:20 p90  29:41 max  59:47 | run mean   77s | red 68 of 161 holding 49% of the browser time
+runs a later asker overtook: 40 of 161 (K02 window: 21 of 98)
+ids that used the slot: 43; over three runs: 13 (WP12 9, WP08 7, WP15 7, B06 6, WP04 6, WP06 6, T1 5, WP10 5, WP13 5, WP03 4, WP09 4, WP14 4, WP17 4)
+asked before the switch, served after it       n= 10  wait mean  32:08 median  29:45 p90  46:04 max  52:00 | run mean  130s | red 5 of 10 holding 29% of the browser time
+
+## After (ticket-runs.tsv)
+builders, one run each                         n=  7  wait mean  28:14 median  28:57 p90  32:07 max  33:53 | run mean  239s | red 5 of 7 holding 63% of the browser time
+held tickets (gate.sh A) and gates             n=0
+runs a later asker overtook (builders): 0 of 7
+told at asking against what happened (builders): off by median 16:00, p90 20:39, worst 22:32
+stopping at the first failure: 1 of 7 builder runs; red runs took mean - s with it (0), 213 s with --all (5)
+rerun of only the failed: 0 runs
+asks logged: 11; refused for the budget: 0; runs made on a grant: 1
+browsers found already running at a grant (outside the slot): 0 runs
+lines in outside.tsv (a ticket gave way to the lock held or waited on outside the tickets, or a stray browser): 11
+window 19:53:47 to 20:44:51 (51:04); browser time through tickets 27:56
