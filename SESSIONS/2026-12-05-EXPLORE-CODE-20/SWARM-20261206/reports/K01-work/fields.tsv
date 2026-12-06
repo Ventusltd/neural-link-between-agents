@@ -1,0 +1,22 @@
+# where	field	kind	rule
+run record	c	issued once	ordinal of the run's cluster, by first appearance in the swarm; never changes; a label may be renamed for the whole cluster
+run record	cj	issued once	the run's ordinal inside its cluster; never changes
+run record	notes[].tk	issued once	the turn's ordinal in the swarm: the row of its write in runs/turns.tsv; counts as issued once pushed
+run record	pins.orders[]	append only	{at, blob, lines, t}: commit and git blob id of the order text at start (first), at each change of pointer, and at finish (last); path only when it differs from order
+run record	pins.reports[]	append only	{blob, lines, t}: every report filed; the first is reports/<ID>.md, a later one reports/<ID>.<v>.md with its path; none is overwritten
+run record	pins.patch	written at finish	{blob, bytes, t}: git blob id of the checkpoint patch
+run record	lesson_keys[]	append only	first 12 hex of the git blob id of each lesson text, beside lessons[]; lessons[] is no longer cut at five
+run record	uses[]	append only	a bare id in the same swarm; "<s>:<id>" across swarms (the form of kuiper_api.py:14-16)
+run record	order, report, patch	unchanged	stay the newest pointer; always repository-relative
+run record	seq, n, k, key, cluster, id	unchanged	as now; id, seq, n, c, cj, tk and started are refused by `run` once set; no record is deleted, so highest plus one never reissues
+runs/index.json	used_by, turns, k	unchanged	derived in the index as now; used_by is never stored in a record
+runs/turns.tsv	tk unix seq kind n commit12	append only	the swarm's wafer: one row per commit that touched the folder, harvested since the rim at every write
+runs/index.json	cluster_list[]	derived	{c, label, k, runs}; k = first 32 bits of sha256("group:" + label), as kuiper_galaxy.py:205
+runs/index.json	base	derived	the commit the index was written on
+runs/index.json	rim	derived	{tk, commit}: the last row of the turn wafer
+runs/index.json	series	derived	{s, index}: this swarm's ordinal in the series and the path of the series index
+runs/index.json	runs[].pins.*.at	derived	the commit that carried each pinned blob, joined from the wafer; null for the newest write
+runs/index.json	law.cell, law.in_cell, law.turn	derived	the laws drawn for clusters, runs in a cluster and turns, in words with their keys
+runs/index.json	shard, shards[]	derived	only past 250,000 bytes: rows of 250 by seq, run i in shards[i // 250] (kuiper_api.py:34-35,250-256)
+SWARMS.json	swarms[].s, folder	issued once	the swarm's ordinal in the series and its folder; never change
+SWARMS.json	swarms[] counts, index_blob, rim, check	derived	refreshed on start, finish and index; index_blob is the git blob id of that swarm's index; check is the last checker verdict
