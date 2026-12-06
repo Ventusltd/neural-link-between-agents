@@ -1,16 +1,31 @@
 {
  "cluster": "defects",
- "ended": null,
+ "ended": "2026-12-06T20:44:07Z",
  "id": "D5",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/D5.json",
+ "lessons": [
+  "A registry that writes 0.0 for a blank must be read as not stated at the one place the array is filled; then check every reader for '|| 0', which silently turns unknown back into zero."
+ ],
  "model": "opus",
  "notes": [],
  "order": "orders/RELAY-2032.md",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/D5.patch",
+ "product": {
+  "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+  "base_tag": "base/3b",
+  "branch": "pkg/D5",
+  "commits": 76,
+  "head": "a2119101ff67379e6608fd6c1d62196b4799e64b",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/D5.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 157,
  "started": "2026-12-06T20:38:05Z",
- "status": "active",
+ "status": "ready",
+ "summary": "REPD capacity 0 or blank now reads not stated (NaN at the MW[] fill), with the smallest pin, last in the capacity order and a count in the panel; on top of D4's GridAtlas pin colours in one diff. No-browser test 4/4, ci.sh green.",
  "title": "REPD megawatts not stated: unknown, never zero",
- "updated": "2026-12-06T20:38:05Z"
+ "updated": "2026-12-06T20:44:07Z"
 }
