@@ -16,6 +16,11 @@
    "n": 1,
    "t": "2026-12-06T17:09:36Z",
    "text": "CI Chromium passes on PR A and PR B (B also proves live atlas/ at both addresses). WebKit hit the 10 min step limit; raised to 30, rerunning. Then READY + finish."
+  },
+  {
+   "n": 2,
+   "t": "2026-12-06T18:06:35Z",
+   "text": "WebKit: all four real pages pass in CI (8-14 s each); only the V9.197 control hung (redirect follow-up leaves the harness). Fixed with network-level failure in WebKit; rerunning CI."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP04",
@@ -26,7 +31,7 @@
  "started": "2026-12-06T15:37:00Z",
  "status": "active",
  "title": "GridAtlas: finish the custom-domain base-path fix (lightning REPD rows \"Load failed\") as draft PRs A and B",
- "updated": "2026-12-06T17:28:06Z",
+ "updated": "2026-12-06T18:06:35Z",
  "uses": [
   "SC-MASTER"
  ],
