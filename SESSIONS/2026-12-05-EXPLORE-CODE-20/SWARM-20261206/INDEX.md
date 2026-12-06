@@ -71,3 +71,9 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
    - 1,340 of the 5,800 substations have no name and 2,536 no operator in the public record.
    - Access gaps: to a screen reader the 3D view is a single picture (pilot.html:6); the stick is built for two thumbs, where the owner asks for one hand; GridAtlas's page asks the browser not to allow enlarging (index.html:6). For T07, V1 and the lane after train 4.
    - None of Drone View's 31 page and module files has notification, vibration, streak, reward or ranking code, and none asks for an account.
+
+31. From W2 (the second chapter, reports/W2.md, filed 20:23Z; 4,183 words), findings that are work:
+   - LiDAR is not on the live site: the publishing workflow has no step for the measured height squares, and the scope lists that step as a workflow change for the owner. Every live arrival therefore reads "LiDAR unknown here", as in his recordings. It joins the list of workflow changes only the owner can apply (WP07, B09, B10).
+   - Drawn by lot, six substations all came out "not recorded" for whether they can be seen from above; four of their six windows hold pylons (17 to 84) and two hold none. Where nothing rises, the photograph has to carry the scene.
+   - The WALK study is filed one folder up, as WALK-STUDY-20261206.md, not in reports/.
+   - Proposed, each without a new button: a picture date on the credit line ("not recorded" where it is not); a plainer LiDAR chip; one descent from the country to eye height; a "view in words" line for screen readers.
