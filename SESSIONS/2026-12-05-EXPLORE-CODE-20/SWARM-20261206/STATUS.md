@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 23:20Z, 6 December. Read top to bottom; each part is a few lines.
+Kept by I4. Updated 23:25Z, 6 December. Read top to bottom; each part is a few lines.
 
 ## 1. Live now
 - The live Drone View is **version 4 (the design freeze)**. Pushed 22:42Z, live 23:00Z.
@@ -11,7 +11,7 @@ Kept by I4. Updated 23:20Z, 6 December. Read top to bottom; each part is a few l
 
 ## 2. Ships next
 - **Landmarks were taken out of train 4** (coordinator's ruling, 22:32Z): testers kept finding new ways for a landmark to take a tap meant for a substation (F4, then F2). They ride a later train once fixed.
-- **Train 4b**, next, by Z1 (built as train/4b 7699566, its checks green): 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
+- **Train 4b, pushed 23:23Z, building now** (head d2988c0; checks green, two browser reds traced to an old test line and machine load, both green alone): 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
 - How I4 will know train 4b is live: the new one-share-for-every-voltage rule in the grid file.
 
 ## 3. Ready and waiting: train 5, assembled by I3 (branch train/5-pre, not pushed)
@@ -27,7 +27,7 @@ Still to come into train 5: the map's hand from high (A4, not READY), A7's secon
 Then I3's checks on the whole tree and a browser gate before Z1 can push it.
 
 ## 4. Being built now
-- **Train 4b** (132 and 66 kV at every height): Z1's browser gate running now (23:15Z), then the push.
+- **Train 4b** (132 and 66 kV at every height): pushed at 23:23Z by Z1 and building on GitHub. Expected live about 23:41Z.
 - A4b (double tap from high), D7 (unseen things that animate, 220 kV), N6 (one-hand flying), L01b (ci.sh fixes and one fold of the five vaccine pull requests), GA1 (browser run queued).
 - Testers flying Drone View: F2 to F5 (own substation, Thorpe Marsh, Cleve Hill), T06 (finding by name), T10 (planning in a 10 km window).
 - SatNav study and steering compass: SN1 merged into train 5; the others at work or waiting.
