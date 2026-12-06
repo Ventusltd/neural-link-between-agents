@@ -6,7 +6,7 @@ The shots come from: python3 neural.py shots 8 2245 --seed 20261206
 They index, from 0, Pipeline News's operational records that have a map point, sorted by REPD reference as a number.
 Sources: globalgrid2050@9a12d0e2 uk_renewables_pipeline/202611280922/ (DESNZ REPD Q3 2026, OGL v3);
 gridatlas@98b5004c data/ and atlas/releases/202608300453-atlas-v9/data/ (OpenStreetMap, ODbL; NAEI, OGL v3; GPPD, CC BY 4.0)."""
-import json, glob, sys, math, collections, statistics as st
+import json, glob, sys, math, csv, collections, statistics as st
 GG, GA, SHOTS = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
 PN = GG + '/uk_renewables_pipeline/202611280922/'
 C = collections.Counter
@@ -73,3 +73,12 @@ print('  IT load known', sum(1 for p in P2 if p['it_load_mw']['value'] is not No
 I1 = {f['id']: f['properties']['status'] for f in d1['features']}; I2 = {f['id']: f['properties']['status'] for f in d2['features']}
 print('  editions 202610292136 ->', len(I1), 'and 202610312133 ->', len(I2), '| added', len(set(I2) - set(I1)), '| removed', len(set(I1) - set(I2)), '| status moved', sum(1 for k in set(I1) & set(I2) if I1[k] != I2[k]))
 print('  caveats:', ' | '.join(d2['metadata']['caveats'][:3]))
+
+print('== G. A blank capacity written as zero (the registry Drone View reads against the register file itself)')
+src = {r['Ref ID'].strip(): r for r in csv.DictReader(open(GG + '/repd-2026q3.csv', newline='', encoding='utf-8', errors='replace'))}
+zero = [r for r in b['records'] if r.get('capacity_mw') == 0]
+blank = sum(1 for r in zero if (src.get(str(r['repd_ref']), {}).get('Installed Capacity (MWelec)') or '').strip() == '')
+print('registry rows', len(b['records']), '| capacity 0.0:', len(zero), '| capacity null:', sum(1 for r in b['records'] if r.get('capacity_mw') is None), '| of the zeros, blank in repd-2026q3.csv:', blank, '| not found there:', sum(1 for r in zero if str(r['repd_ref']) not in src))
+print('  zeros by status', dict(C(r['status'] for r in zero).most_common()), '| by technology', dict(C(r['technology'] for r in zero).most_common(4)))
+print('  what the card prints for 0.0 (pilot-repd.js:100, :193, :198 at cosmic@d60192d): "0 MW"; its "not stated" needs a null, which this file never gives')
+
