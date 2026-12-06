@@ -24,6 +24,11 @@
    "n": 4,
    "t": "2026-12-06T21:47:43Z",
    "text": "To coordinator 21:48Z: freeze head train/4-pre 5d8926e (2f6d21a + I1 subfind hunk + landmarks tap fix, T01 journey 47 passed 22 xfail). Shipping WITHOUT A8b (no READY by 21:33; H13 and the verdict named in trains/4.md). ci.sh plain green per A1; QA_STRICT=1: 20 broken, every one an expected/known line. Gate C (browser) so far: 17 suites passed; red: sheet 1 failed 12 passed (card close button covered by the hyperjump HUD row after place-tour Next), declutter 1 failed 20 passed (place tour row no"
+  },
+  {
+   "n": 5,
+   "t": "2026-12-06T22:23:08Z",
+   "text": "To coordinator 22:25Z: push of 62cdb35 was in the guard's ci.sh queue; I stopped it on F4's finding (nothing pushed; main still d60192d). 62cdb35 has R4 (CSS: arrival row takes no taps) and R5 in; sheet and declutter passed in the browser; ci.sh GREEN 0 broken 18 expected. Now: landmark tap only within its own drawn diamond and never with a zoom-wide substation within pick reach (F4 probe + T01), plus I1's R6, then sheet+dark+landmarks in the browser and push. Expected push about 22:50Z."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/RELAY-2101.md",
@@ -33,5 +38,5 @@
  "started": "2026-12-06T21:02:56Z",
  "status": "active",
  "title": "Design freeze: ship the next version and list it on the homepage",
- "updated": "2026-12-06T21:47:43Z"
+ "updated": "2026-12-06T22:23:08Z"
 }
