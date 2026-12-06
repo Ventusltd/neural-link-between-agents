@@ -28,7 +28,7 @@
   "queued": 38,
   "ready": 26
  },
- "generated": "2026-12-06T19:15:46Z",
+ "generated": "2026-12-06T19:16:04Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -4301,6 +4301,11 @@
      "n": 6,
      "t": "2026-12-06T19:13:08Z",
      "text": "Run 2 green on the law and stick suites (9 + 34). Since then two small commits: a speed no stick could reach is cut at once (a touch during a 40,534 km/h flight now hovers in 0.6 s and 0.2 km; live: 14.4 s, 70.6 km, lifted to 22 km), and the strip keeps HOVER while a turning thumb wobbles. pkg/N1 at 12397e4. Run 3 queued: the law test again plus the zoomout, hud, dark, keymap and firstscreen tests that touch speed, FAST or the strip. Evidence in reports/N1-work/."
+    },
+    {
+     "n": 7,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N1",
@@ -4310,8 +4315,8 @@
    "started": "2026-12-06T17:58:33Z",
    "status": "active",
    "title": "Fluid controls: hover and the speed law",
-   "turns": 7,
-   "updated": "2026-12-06T19:13:08Z",
+   "turns": 8,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": [],
    "uses": [
     "WP28",
@@ -4360,6 +4365,11 @@
      "n": 5,
      "t": "2026-12-06T19:00:58Z",
      "text": "Built on pkg/N2 (770a2d4, base/2): pilot-height.js (Down chip above 3,000 m: one tap to a hover 300 m up, 700 m back from the crosshair point, 3.0 s from 30 km, through the core flyTo), test_pilot_height.py and .mjs. Core hunk /tmp/vk/build/N2/HUNKS/pilot.js.diff applies on base/2, WP28, N1, B04, train 3 and train 4: no FAST floor, no settle, rail rate 6 + 0.6 x height, a spread of two fingers comes down to the place under them (GridAtlas's pinch). No browser yet: the live law fed with recording"
+    },
+    {
+     "n": 6,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N2",
@@ -4369,8 +4379,8 @@
    "started": "2026-12-06T18:01:35Z",
    "status": "active",
    "title": "Fluid controls: height, up and down with ease",
-   "turns": 6,
-   "updated": "2026-12-06T19:00:58Z",
+   "turns": 7,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": [],
    "uses": [
     "WP28",
@@ -4433,6 +4443,11 @@
      "n": 8,
      "t": "2026-12-06T19:05:29Z",
      "text": "pkg/N3 at 148de3c: pilot-inspect.js + css + test (10 no-browser tests green, static 90 green); hunks cut for owners in /tmp/vk/build/N3/HUNKS with README (tags and card for WP01, grid card for WP15B, arrival chip and key hint for WP20, PILOT.law.limit for N1; all apply --check clean on train 3 bc35fc1, train 4 f1628c0, pkg/N1 8d639b5). For A5: the exact Map link and what a landing must pass are in /tmp/vk/build/N3/TO-A5.md (N3 calls PILOT.fuse.gridatlasURL when it exists). Browser run 1 of 3 is "
+    },
+    {
+     "n": 9,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N3",
@@ -4443,8 +4458,8 @@
    "started": "2026-12-06T18:01:37Z",
    "status": "active",
    "title": "Fluid controls: arrival and inspection, hover beside the asset",
-   "turns": 9,
-   "updated": "2026-12-06T19:05:29Z",
+   "turns": 10,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": [],
    "uses": [
     "K08",
@@ -4508,6 +4523,11 @@
      "n": 8,
      "t": "2026-12-06T19:12:08Z",
      "text": "Second browser run (34 s, 390x844): every scenario passed (none drawn in the jump; arrival at 294 m and 0 km/h; 20 markers rise nearest first within 4 s; 325 segments; 0.12 ms a frame; pool short falls back to masts; fence only where seen); one check was the test's own fault. Relay 1909 received: building the reader for WP39's line-points release (off until the pin moves; per voltage; falls back to seenPoints), then the last browser run."
+    },
+    {
+     "n": 9,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N4",
@@ -4517,8 +4537,8 @@
    "started": "2026-12-06T17:58:35Z",
    "status": "active",
    "title": "Fluid controls: pylons and substations that rise",
-   "turns": 9,
-   "updated": "2026-12-06T19:12:08Z",
+   "turns": 10,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": [],
    "uses": [
     "WP15B",
@@ -4571,6 +4591,11 @@
      "n": 6,
      "t": "2026-12-06T19:02:39Z",
      "text": "Coordinator: read orders/RELAY-1902.md: a phone's canvas stays at pixel ratio 2 where the governor intends 1.5, until its cap first changes (pilot-budget.js:231 and :201, pilot.js:821); 78 percent more pixels a frame. Confirm, measure, say what the eye loses."
+    },
+    {
+     "n": 7,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N5",
@@ -4581,8 +4606,8 @@
    "started": "2026-12-06T18:24:14Z",
    "status": "active",
    "title": "Fluid controls: the hand and the frame, fluid and light",
-   "turns": 7,
-   "updated": "2026-12-06T19:02:39Z",
+   "turns": 8,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": [],
    "uses": [
     "WP28",
@@ -4717,6 +4742,11 @@
      "n": 8,
      "t": "2026-12-06T19:02:02Z",
      "text": "A7 INTERFACE wired: zoomout+grid hunk call takeEven(id,wants,out) when present (checked in node against A7's uncommitted draft), grid uses screen(v)/seenSeg and words() when present, local on-screen charge otherwise. Browser run 2: all ink cases pass except 66 kV off-state at 300 km has magenta from another layer; run 3 names it."
+    },
+    {
+     "n": 9,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/WIDE-132.md",
@@ -4727,8 +4757,8 @@
    "started": "2026-12-06T18:24:06Z",
    "status": "active",
    "title": "Wide view: every switched-on voltage at every height (132 and 66 kV thin strokes)",
-   "turns": 9,
-   "updated": "2026-12-06T19:02:02Z",
+   "turns": 10,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": []
   },
   {
@@ -4785,6 +4815,11 @@
      "n": 8,
      "t": "2026-12-06T19:08:29Z",
      "text": "Coordinator: read orders/RELAY-1908.md (ruling: B08 is held out of train 4; the ceiling is not raised)."
+    },
+    {
+     "n": 9,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot. Train 3's head is 0be4eeb again: re-cut train/3b."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A1",
@@ -4794,8 +4829,8 @@
    "started": "2026-12-06T18:38:10Z",
    "status": "active",
    "title": "Release pipeline: train 3b (the hover alone) and train 4 prepared ahead",
-   "turns": 9,
-   "updated": "2026-12-06T19:08:29Z",
+   "turns": 10,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": []
   },
   {
@@ -4854,6 +4889,11 @@
      "n": 2,
      "t": "2026-12-06T19:15:24Z",
      "text": "Coordinator: read orders/RELAY-1915.md (S1: your hand stays the one authority whoever draws the far view; 25 km is zoom 10.4)."
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A4",
@@ -4864,8 +4904,8 @@
    "started": "2026-12-06T18:38:15Z",
    "status": "active",
    "title": "The map's hand from high: drag pans, pinch dives to the fingers",
-   "turns": 3,
-   "updated": "2026-12-06T19:15:24Z",
+   "turns": 4,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": []
   },
   {
@@ -4963,6 +5003,11 @@
      "n": 1,
      "t": "2026-12-06T18:54:21Z",
      "text": "Interface filed at reports/A7-work/INTERFACE.md (rank, cut, cutFloor, screen/seen/seenSeg, takeEven, share, fit, steady, thinRuns, even/words); coordinator told for B11. Left: the code in pilot-budget.js, test_pilot_even.py on K05's views, frame cost, package 3 hunks."
+    },
+    {
+     "n": 2,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A7",
@@ -4973,8 +5018,8 @@
    "started": "2026-12-06T18:41:14Z",
    "status": "active",
    "title": "The level-of-detail law, built: the budget charged to what is on screen (K05 packages 1 and 3)",
-   "turns": 2,
-   "updated": "2026-12-06T18:54:21Z",
+   "turns": 3,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": []
   },
   {
@@ -5001,6 +5046,11 @@
      "n": 2,
      "t": "2026-12-06T19:03:12Z",
      "text": "Root cause measured, nothing built yet. At 178 m the horizon is 47.7 km away; lit ground reaches a median 2.1 km on the train 3 tree (3x3 z15) and 8.35 km on pkg/B06 e69f3e0 (z13 cover), leaving 44 px and 11 px of wire under a level horizon on 390x844. The west frame is not dark ground: its rows read #000 to #06202a, the sky gradient; the look-round drag had reached its upper stop (+0.3 rad, pilot.js:1157), so 69% of the screen is sky. Next: horizon module (compose, no per-frame garbage, gradien"
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A6",
@@ -5011,8 +5061,8 @@
    "started": "2026-12-06T18:41:48Z",
    "status": "active",
    "title": "Ground to the horizon on arrival: no empty dark screen at a hover (the scope's WP18)",
-   "turns": 3,
-   "updated": "2026-12-06T19:03:12Z",
+   "turns": 4,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": []
   },
   {
@@ -5039,6 +5089,11 @@
      "n": 2,
      "t": "2026-12-06T19:07:01Z",
      "text": "test_pilot_dark near=None diagnosed (test timing; hunk in A8/HUNKS, two product findings relayed as D1, D2 in RELAY-1906). Helper _rules_page.mjs runs the page's own code in node: reproduces the owner's 504 km/h held after release and 20 s at 403,687 m on train 3. Left: write the rules into the test, static rules, the review of READY packages"
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A8",
@@ -5049,8 +5104,8 @@
    "started": "2026-12-06T18:45:29Z",
    "status": "active",
    "title": "The owner's rules, kept true: the rules test brought up to addendum 24; review before the gate",
-   "turns": 3,
-   "updated": "2026-12-06T19:07:01Z",
+   "turns": 4,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": []
   },
   {
@@ -5072,6 +5127,11 @@
      "n": 1,
      "t": "2026-12-06T19:08:53Z",
      "text": "pkg/D1 b253286: UKPN back-off built, no-browser test passes; one browser run queued (vicinity states, street_with_ukpn, backoff)"
+    },
+    {
+     "n": 2,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/RELAY-1906.md#D1",
@@ -5082,8 +5142,8 @@
    "started": "2026-12-06T19:06:12Z",
    "status": "active",
    "title": "Defect: the UKPN archive backs off after a failure instead of asking twice a second",
-   "turns": 2,
-   "updated": "2026-12-06T19:08:53Z",
+   "turns": 3,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": []
   },
   {
@@ -5110,6 +5170,11 @@
      "n": 2,
      "t": "2026-12-06T19:10:12Z",
      "text": "Committed on pkg/D2: progressive Nearest grid (nearPick + node test 8/8), legibility static reds fixed (token, legible last), 9/11px view labels to the scale; one browser run next"
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T19:16:04Z",
+     "text": "Coordinator: read orders/RELAY-1916.md: a drawing check without a browser is usable now (A2's headless harness); write \"what is drawn\" checks on it before asking for the slot."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/RELAY-1906.md#D2",
@@ -5120,8 +5185,8 @@
    "started": "2026-12-06T19:06:14Z",
    "status": "active",
    "title": "Defect: Nearest grid shows what is known at once, during a flight too",
-   "turns": 3,
-   "updated": "2026-12-06T19:10:12Z",
+   "turns": 4,
+   "updated": "2026-12-06T19:16:04Z",
    "used_by": []
   }
  ],
