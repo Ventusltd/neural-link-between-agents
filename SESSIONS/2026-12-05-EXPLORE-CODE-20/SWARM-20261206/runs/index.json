@@ -30,13 +30,13 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 23,
-  "done": 52,
+  "active": 22,
+  "done": 53,
   "paused": 2,
   "queued": 56,
   "ready": 49
  },
- "generated": "2026-12-06T21:53:04Z",
+ "generated": "2026-12-06T21:53:15Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -7738,10 +7738,13 @@
    "c": 25,
    "cj": 3,
    "cluster": "vaccines",
-   "ended": null,
+   "ended": "2026-12-06T21:53:15Z",
    "id": "C4",
    "k": 3653591319,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/C4.json",
+   "lessons": [
+    "An overwrite leaves no trace in a snapshot; check history in the context builder (git by argument list, never a shell) and fix the writer so it refuses an existing file."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -7751,14 +7754,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/VACCINE-5.md#C4",
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/C4.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 172,
    "started": "2026-12-06T21:23:08Z",
-   "status": "active",
+   "status": "done",
+   "summary": "Two CVAA vaccines filed on branch c4/overwritten-order-and-unknown-zero-vaccines (112a1ff), pull request Ventusltd/cvaa#10: order-never-overwritten (history-level, finds the lost RELAY-1830 WP12 relay and the SUN-1 rewrite in Neural) and unknown-never-zero-in-code (11 cases on cosmic main, 91 in GridAtlas, counted down by baseline). Selftest green; self-inoculation shows only the 3 trillion-loop findings already on main.",
    "title": "Vaccines: assess and implement (lane C4)",
    "turns": 1,
-   "updated": "2026-12-06T21:25:27Z",
+   "updated": "2026-12-06T21:53:15Z",
    "used_by": []
   },
   {
