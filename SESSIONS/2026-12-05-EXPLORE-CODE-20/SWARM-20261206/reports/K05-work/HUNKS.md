@@ -106,10 +106,12 @@ unchanged when the pool is halved". measure.py M3b and M7 and wide132_check.py a
   grant is short, step every voltage to the next coarser grid of 1, 1.4, 2.5, 3.5, 5, 7, 10, 14, 20 km
   (`P.budget.snap`, cached for each voltage and grid; thin strokes two steps coarser than full strokes, as the budget's
   5 and 10 km) and thin by rank only for the frame in between; step finer again when the finer grid has fitted with a
-  tenth to spare for 30 frames. Whole network on screen, pool charged 400 kV first as scoped: at the second quality
-  step 275 kV has 386 of 885 segments and 66 kV none, and in a jump 275 kV has 11 of 885. On the 7 km grid, with 132
-  and 66 kV on 14 km, all four are whole at the second step; on 10 and 20 km at the lowest step and in a jump (in a
-  jump at the lowest step, 97% of each on the 20 km grid, by rank).
+  tenth to spare for 30 frames. At 300 km over 52.5, -1.5 (B11's test height and point), with the pool charged 400 kV
+  first as B11's added scope has it, 275 kV keeps 219 of its 1,465 segments on screen at the starting quality and none
+  at the second step; on the 5 km grid, with 132 and 66 kV on 10 km, all four are whole (2,848 against 4,000), and on
+  7 and 14 km at the lowest step. Whole network on screen above 400 km: 275 kV 386 of 885 and 66 kV none at the
+  second step, 275 kV 11 of 885 in a jump; whole on 7 and 14 km, and on 10 and 20 km at the lowest step and in a jump
+  (in a jump at the lowest step, 97% of each on the 20 km grid, by rank).
 - Markers, Z:69 and Z:157-168: all classes, under the cut with the class floor. Caps of 250, 150 and 80 over 5,800 hold
   13/10/41/12/169, 7/4/25/5/101 and 1/3/13/3/54 by class (400 to 33 kV); class first holds 400 kV only.
 - Labels, Z:163 and Z:170: lowest rank first after one for each class, not nearest first among 400 kV.
