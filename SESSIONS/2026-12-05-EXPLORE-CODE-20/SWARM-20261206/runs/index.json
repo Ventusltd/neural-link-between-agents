@@ -20,13 +20,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 21,
+  "active": 20,
   "blocked": 1,
   "done": 35,
   "queued": 44,
-  "ready": 13
+  "ready": 14
  },
- "generated": "2026-12-06T18:15:35Z",
+ "generated": "2026-12-06T18:15:38Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -539,11 +539,16 @@
    "c": 4,
    "cj": 0,
    "cluster": "gridatlas",
-   "ended": null,
+   "ended": "2026-12-06T18:15:38Z",
    "id": "WP04",
    "k": 4283250994,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP04.json",
    "lane": "GRIDATLAS",
+   "lessons": [
+    "Playwright does not route the follow-up of a 301 it fulfilled; WebKit can hang on it. Fail at network level or run each page in a subprocess with a hard limit.",
+    "A GridAtlas promotion needs atlas/v/<G>/ and tools/proofs/<G>-*.proof.mjs (pr-gate) and the historical proofs' live-generation allowlists; run tools/ci/pr-gate.mjs locally first.",
+    "202608312212-cartridge-proof.yml is disabled in settings; the only PR workflow is pr-file-size-guard.yml. Check workflow state before adding CI jobs."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -563,15 +568,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP04",
-   "report": null,
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP04.patch",
+   "product": {
+    "base": "98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5",
+    "base_tag": null,
+    "branch": "preview/custom-domain-base-path-promote",
+    "commits": 16,
+    "head": "97c75dd36eec84135d47617f43d95472acfe2917",
+    "repo": "Ventusltd/gridatlas",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP04.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 14,
    "started": "2026-12-06T15:37:00Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "GridAtlas base-path fix as draft PR A #171 (preview) and PR B #172 (promotion 202612061623); CI green in Chromium and WebKit at both addresses; control reproduces Load failed.",
    "title": "GridAtlas: finish the custom-domain base-path fix (lightning REPD rows \"Load failed\") as draft PRs A and B",
    "turns": 3,
-   "updated": "2026-12-06T18:06:35Z",
+   "updated": "2026-12-06T18:15:38Z",
    "used_by": [],
    "uses": [
     "SC-MASTER"
