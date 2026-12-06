@@ -106,3 +106,9 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
 40. A control that is right only at 60 pictures a second is not right (A4's first browser run, at 15 a second on the loaded host). Every lane with a gesture or a timing tests at slow and uneven frame rates, without a browser.
 
 41. The machine reached load 32 on two cores at 20:38Z with six or more ci.sh runs side by side. Ordered: ci.sh takes one of two seats (L01); the browser ticket's command runs ahead of everything else (A3); one harness run at a time for each agent.
+
+42. N3 (arrival and inspection) is READY as pkg/N3 340318d. On the candidate it is taken as its own four files plus its *.t4pre.diff hunks in order, not as a branch merge (orders/RELAY-2042.md, section 1). Once its grid hunk is in, pilot-grid.js and pilot-lines3d.js are held for t4/B11-whole.
+
+43. V4's blocking finding (orders/RELAY-2042.md, section 3): the owner-rules test decided "expected" against "broken" from the very result it was checking, so something shipped and then lost would read as expected. It hid one real fault: an unknown voltage is drawn as the 33 kV class in the dark effects and the 3D lines. Ordered: A8 corrects the test and reruns it on three trees; the candidate is not closed until then; D6 gives an unknown voltage a class of its own.
+
+44. L01 (one command for every change) is READY as pkg/L01 76b5ce5. ci.sh runs one at a time across the machine. The push guard is installed by the push holder before train 4. The workflow file that runs ci.sh on GitHub is a change for the owner to apply.

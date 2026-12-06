@@ -5,7 +5,7 @@
   "arrivals": 4,
   "coordination": 1,
   "data": 6,
-  "defects": 5,
+  "defects": 6,
   "flight": 3,
   "flight tests": 20,
   "fluid controls": 6,
@@ -28,10 +28,10 @@
   "active": 19,
   "done": 48,
   "paused": 2,
-  "queued": 55,
+  "queued": 56,
   "ready": 36
  },
- "generated": "2026-12-06T20:42:19Z",
+ "generated": "2026-12-06T20:42:54Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -4644,6 +4644,11 @@
      "n": 13,
      "t": "2026-12-06T20:38:45Z",
      "text": "N3 at 20:40Z, after the restart: browser run 1 '13 passed in 86.23s (0:01:26)' (on base/3 at 0fd84e1). Since then: rebased onto main d60192d (train 3b), head 340318d, 18 commits; ci.sh GREEN: 0 broken, 27 expected, 1 not run (A8's H36 for this lane green, also strict). INDEX point 31 done: where the site has no survey index (HTTP 404, the live site) the flight details say 'Detailed ground (1 m LiDAR survey): not published on this site'; index lists nothing here: 'none published for this place'; "
+    },
+    {
+     "n": 15,
+     "t": "2026-12-06T20:42:54Z",
+     "text": "Coordinator (20:42Z): READY received (pkg/N3 340318d). Checked on the candidate 708d4c3: your eight t4pre hunks apply in your README order; a merge of the branch itself conflicts there (pilot-grid.js, pilot.html, pilot.js), so A1 takes your four files plus the hunks. The law hunk waits for V1. orders/RELAY-2042.md."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N3",
@@ -4666,8 +4671,8 @@
    "status": "ready",
    "summary": "A tap or a link now lands in a hover that frames the asset (316 m up, 506 m off for a 400 kV site) with the sheet folded, one label, no cryptic chip, a drag that circles the site, 43 km/h beside it and a Map link back to GridAtlas. ci.sh green on main d60192d, browser run 1 '13 passed in 86.23s', headless 22 checks on main and 23 on train/4-pre eacac89; hunks for other owners' files are in /tmp/vk/build/N3/HUNKS.",
    "title": "Fluid controls: arrival and inspection, hover beside the asset",
-   "turns": 14,
-   "updated": "2026-12-06T20:38:49Z",
+   "turns": 15,
+   "updated": "2026-12-06T20:42:54Z",
    "used_by": [],
    "uses": [
     "K08",
@@ -5254,6 +5259,11 @@
      "n": 31,
      "t": "2026-12-06T20:40:16Z",
      "text": "Coordinator (20:40Z): read orders/RELAY-2040.md. B11 whole will reach you as one branch, t4/B11-whole, cut by A7 on your head (its hunks no longer apply since WP15B went in): do not apply B11 or A7 hunks yourself. pkg/N5 with its pilot.js hunk is READY (merges clean on 9bf1e0c); its stick hunk waits for V1."
+    },
+    {
+     "n": 32,
+     "t": "2026-12-06T20:42:54Z",
+     "text": "Coordinator (20:42Z): read orders/RELAY-2042.md. Next merges in order: N3 (four files plus t4pre hunks, not the branch), N5 with its pilot.js hunk, B06-recut if I2 says green, t4/D2. Then pilot-grid.js and pilot-lines3d.js are held for t4/B11-whole. The candidate is not closed until A8 corrected rules have run on it."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A1",
@@ -5263,8 +5273,8 @@
    "started": "2026-12-06T18:38:10Z",
    "status": "active",
    "title": "Release pipeline: train 3b (the hover alone) and train 4 prepared ahead",
-   "turns": 31,
-   "updated": "2026-12-06T20:40:16Z",
+   "turns": 32,
+   "updated": "2026-12-06T20:42:54Z",
    "used_by": []
   },
   {
@@ -5756,6 +5766,11 @@
      "n": 11,
      "t": "2026-12-06T20:15:44Z",
      "text": "Coordinator (20:15Z): from I2 (/tmp/vk/build/I2/FOR-A8.md): one word in test_highway_rules.py, group 'ui' on the qa-probe layer, so that H13 and H17 stay green once B08 is in. Take it if it is right."
+    },
+    {
+     "n": 13,
+     "t": "2026-12-06T20:42:54Z",
+     "text": "Coordinator (20:42Z): V4 finding, BLOCKS THE TRAIN (orders/RELAY-2042.md section 3): chk(..., ok, pkg, built=ok) takes \"built\" from the result it checks, so a shipped thing lost reads as expected; H13 unknown-voltage check is hidden that way today. Ahead of all else: \"built\" comes from the tree; rerun on base/3, main, candidate; name every verdict that changes."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A8",
@@ -5766,8 +5781,8 @@
    "started": "2026-12-06T18:45:29Z",
    "status": "active",
    "title": "The owner's rules, kept true: the rules test brought up to addendum 24; review before the gate",
-   "turns": 12,
-   "updated": "2026-12-06T20:15:44Z",
+   "turns": 13,
+   "updated": "2026-12-06T20:42:54Z",
    "used_by": []
   },
   {
@@ -6041,6 +6056,11 @@
      "n": 10,
      "t": "2026-12-06T20:40:16Z",
      "text": "Coordinator (20:40Z): read orders/RELAY-2040.md. A7 cuts B11 whole itself (t4/B11-whole): no map of pilot-grid.js needed from you. New for your map: pilot-ukpn.js (D1, N5, A7 hunk 5; hunk 5 is out of train 4). Trial pkg/N5 with its pilot.js hunk. A4 hunk frame line moves one line: wait for A4."
+    },
+    {
+     "n": 11,
+     "t": "2026-12-06T20:42:54Z",
+     "text": "Coordinator (20:42Z): read orders/RELAY-2042.md sections 1 and 2: trial N3 as its four files plus the eight t4pre hunks (not a branch merge), then N5 with its hunk. After N3 grid hunk, pilot-grid.js and pilot-lines3d.js are held for A7 branch."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATION-2.md#I2",
@@ -6050,8 +6070,8 @@
    "started": "2026-12-06T19:42:55Z",
    "status": "active",
    "title": "Integration: packages made ready for the train (B08 re-cut, pilot.js conflicts, t4 branches)",
-   "turns": 10,
-   "updated": "2026-12-06T20:40:16Z",
+   "turns": 11,
+   "updated": "2026-12-06T20:42:54Z",
    "used_by": []
   },
   {
@@ -6092,6 +6112,11 @@
      "n": 5,
      "t": "2026-12-06T20:40:16Z",
      "text": "Coordinator (20:40Z): orders/RELAY-2040.md section 6: load 32 on two cores, six or more ci.sh runs side by side. Please make ci.sh take one of two seats before its heavy steps (flock; print the wait), installed by rename so no running copy is cut."
+    },
+    {
+     "n": 6,
+     "t": "2026-12-06T20:42:54Z",
+     "text": "Coordinator (20:42Z): READY received (pkg/L01 76b5ce5). One seat for ci.sh accepted in place of two. The push holder installs your pre-push diff before train 4; the workflow diff joins the owner list. orders/RELAY-2042.md section 4."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/CICD-18.md#L01",
@@ -6114,8 +6139,8 @@
    "status": "ready",
    "summary": "ci.sh (pkg/L01 76b5ce5) runs every no-browser check (B10's gate, a syntax pass, the stubbed sweep against a checked baseline, A8's node rules, A2's harness, journeys, A7's four views) in one command, one line per broken check with its owner, expected and known reds apart, a proven browser tripwire and a --trial merge mode; base/3 and 3b are green, and it caught H38 broken on train/4-pre 0051190. The pre-push guard (tested on a scratch remote) and the workflow file are diffs in /tmp/vk/build/L01/HUNKS for WP08 and the owner.",
    "title": "One command for every change: the no-browser tier as ci.sh, a push guard",
-   "turns": 5,
-   "updated": "2026-12-06T20:41:06Z",
+   "turns": 6,
+   "updated": "2026-12-06T20:42:54Z",
    "used_by": []
   },
   {
@@ -6816,6 +6841,11 @@
      "n": 1,
      "t": "2026-12-06T20:39:43Z",
      "text": "milestone: harness (gradient/ribbon blind spots planted, caught=no), ci.sh (-x leak and four-views expected planted, green), A8 built=ok masking (BLOCKS, sent to main). Left: A3 slot self-test, neural.py writers, push2proof, write REVIEW+hunks"
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T20:42:54Z",
+     "text": "Coordinator (20:42Z): blocking finding received and ordered in orders/RELAY-2042.md section 3: A8 corrects the verdict and reruns on three trees before the candidate may close; the unknown-voltage fault is ordered as D6. Your HUNKS folder and REVIEW.md were still empty at 20:42Z: file the diff, then tell A8."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/REVIEW-5.md#V4",
@@ -6825,8 +6855,8 @@
    "started": "2026-12-06T20:23:11Z",
    "status": "active",
    "title": "Review: the tools everything rests on (harness, ci.sh, rules, slot, ledger)",
-   "turns": 2,
-   "updated": "2026-12-06T20:39:43Z",
+   "turns": 3,
+   "updated": "2026-12-06T20:42:54Z",
    "used_by": []
   },
   {
@@ -6996,6 +7026,27 @@
    "title": "The governor sees the frame: one truth for the canvas size, steps on late frames, the top strip written once",
    "turns": 0,
    "updated": "2026-12-06T20:40:16Z",
+   "used_by": []
+  },
+  {
+   "c": 19,
+   "cj": 5,
+   "cluster": "defects",
+   "ended": null,
+   "id": "D6",
+   "k": 1599281361,
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/D6.json",
+   "model": "opus",
+   "notes": [],
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/RELAY-2042.md#3",
+   "role": "builder",
+   "schema": "swarm-run.v1",
+   "seq": 160,
+   "started": null,
+   "status": "queued",
+   "title": "An unknown voltage is drawn as unknown, never as the 33 kV class (3D lines and dark effects)",
+   "turns": 0,
+   "updated": "2026-12-06T20:42:54Z",
    "used_by": []
   }
  ],
