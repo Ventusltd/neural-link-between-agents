@@ -23,8 +23,9 @@ The browser slot goes by ticket since 19:53Z on 6 December (A3; design K02). Scr
   ask is refused, exit 75, nothing runs, unless the coordinator has written a grant: a file `/tmp/vk/build/grants/<ID>`, one line per extra run
   saying who granted it and why (a line that starts with a number grants that many). `brun.sh --budget <ID>` says what is left. Refused? Do not
   work round it: one line to the coordinator saying what the run would prove that the headless harness cannot.
-- brun.sh takes `locks/browser.lock` (flock), runs under `nice` + `timeout 600`, logs to `/tmp/vk/build/<ID>/runs/`. Exit 124 = timeout =
+- brun.sh takes `locks/browser.lock` (flock), runs under `timeout 600`, logs to `/tmp/vk/build/<ID>/runs/`. Exit 124 = timeout =
   **failure, not a retry**. Who holds the lock: `cat /tmp/vk/build/locks/browser.holder`.
+- Since 20:49Z the command a ticket starts runs at niceness -10, ahead of all other work on the machine (it was 10, behind it); `locks/priority` holds another value. Run your own no-browser work under `nice`.
 - No-browser checks need no lock but run under nice. Tier A in one command, and it is **one** run however many browser steps it has:
   `/tmp/vk/build/bin/gate.sh A /tmp/vk/build/wt/<ID> [tools/explore/theme/test_<yours>.py]`
   (node --check on changed .js, py_compile on changed .py, test_pilot_static.py, test_gridnav_core.mjs, then under one ticket:
