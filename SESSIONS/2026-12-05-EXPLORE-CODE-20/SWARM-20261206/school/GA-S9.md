@@ -7,12 +7,10 @@ Lesson S9 of GRIDATLAS-SCHOOL (owner addendum 53). Written by lane N6, 6 Decembe
 - `tools/ci/pr-gate.mjs` (489 lines): the pull-request gate. Every check that used to be run by hand before a cut, run on
   every PR to main by the `cartridge-gate` job of `.github/workflows/pr-file-size-guard.yml`, on Node 22.23.4 pinned exactly.
   Node built-ins only: no browser, no network, no secrets, about 3 s (65 s when overlay suites apply). Every check runs
-  even after one fails, so one run lists everything wrong. Checks: lint (`tools/scope/loop.mjs lint`), state parity
-  (`state --stdout` equals `STATE.md` byte for byte), generations (each touched or live generation's pinned composition
-  hashes and has a proof; a new generation with no proof fails), run-current, verify-compose, loader registry (a loader
-  that exists at the base is never rewritten), lightning and offtakers sources rebuild byte for byte, overlay suites,
-  release tools, and, when atlas/, data/, compiler/ or tools/ change: preservation (`tools/twin/preserve.mjs --base`:
-  nothing published at the base is edited or removed, the previous live generation still composes), twin-offline and keys.
+  even after one fails, so one run lists everything wrong. Checks include lint, `STATE.md` parity, every touched or
+  live generation's pins and proof (a new generation with no proof fails), loaders never rewritten, overlay sources
+  rebuilding byte for byte, and preservation (`tools/twin/preserve.mjs --base`: nothing published at the base is edited
+  or removed; the previous live generation still composes).
   Run by hand: `node tools/ci/pr-gate.mjs [--base <sha>]`. Documented in `docs/CI.md`.
 - `tools/ci/unified-preservation-gate.py`: an additive-change gate for one release line. Against a fixed baseline commit,
   every changed path must be listed in `tools/ci/unified-authorised-changes.json` with its status (A or M) and a purpose;
@@ -22,28 +20,24 @@ Lesson S9 of GRIDATLAS-SCHOOL (owner addendum 53). Written by lane N6, 6 Decembe
   every blob ever committed at a computing path read out of git and checked for the two constants that must never vary
   (the Earth radius and the form of the haversine), which found a real one-unit-in-the-last-place defect; and the proof
   suite. Non-zero exit on a flaw, so it can be a hook.
-- `tools/ci/202609012230-deep-scan.mjs` and `202609012240-estate-deep-scan.mjs`: screening scans of the whole estate,
-  origin to today: eras, the life of each file, today's monoliths, every `window.__X__` surface ever registered, copies of
-  the same function, the deep-link contract, every click handler. They label themselves screening: regex findings are
-  candidates until an executable proof confirms them, and a pass that matched nothing reports a zero, not an absence.
+- `tools/ci/202609012230-deep-scan.mjs`, `202609012240-estate-deep-scan.mjs`: screening scans of the whole estate from
+  day one (file lineage, monoliths, `window.__X__` surfaces, duplicated functions, the deep-link contract). Findings are
+  labelled candidates until a proof confirms them; a pass that matched nothing reports a zero, not an absence.
 - `tools/ci/live-bytes-issue.mjs`: opens, refreshes or closes one `live-bytes` issue from the verify-live job (S6).
-- `tools/ci/lightning/`, `tools/ci/offtakers/`: the overlay suites the gate runs, with fixtures and a tiny DOM.
 
 ## 2. Why it exists
 Before the gate, the checks were run by hand before a cut, and a cut could skip one. The local CI's header records the
 defect that only a whole-history scan could find: an extracted geodesy module that differed from every other copy by one
 unit in the last place, invisible to a proof that compared it only with the file it came from. The preservation gate came
-with numbered releases (V9.201, December 2026): owner-test generations had to add files without touching anything already
-published. `docs/CI.md` says plainly what is not in the gate and why (the browser proofs need Chromium and other
-checkouts; one proof has three known failures that would make every PR red).
+with numbered releases (V9.201, December 2026): new generations add files and touch nothing published. `docs/CI.md`
+also says what is not in the gate, and why.
 
 ## 3. The invariant
 Nothing reaches main unless one offline command, run by the runner on every pull request, proves that every published
 byte is unchanged, the live composition still composes, and every new generation carries its own proof.
 
 ## 4. Drone View today
-Partly. Drone View has a strong local CI: `tools/explore/theme/ci.sh` (lane L01; one line per broken check, expected
-failures listed apart, CVAA vaccines pinned) and A2's headless harness. But `ci.sh` lives only on cosmic `pkg/L01`, not on
+Partly. Drone View has a strong local CI: `tools/explore/theme/ci.sh` (lane L01, CVAA vaccines pinned) and A2's headless harness. But `ci.sh` lives only on cosmic `pkg/L01`, not on
 main, and nothing runs it on a pull request. cosmic `.github/workflows/explore-code.yml` rebuilds and deploys the whole
 site from main on every push, with no gate in front (`test_pilot_release.py::test_r22_deploy_waits_for_the_pilot_gate`
 is still "expected", waiting for B10's hunk). There is no preservation check: nothing proves that a published Drone View
