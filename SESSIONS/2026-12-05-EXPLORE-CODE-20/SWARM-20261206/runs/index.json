@@ -27,7 +27,7 @@
   "queued": 38,
   "ready": 20
  },
- "generated": "2026-12-06T18:38:56Z",
+ "generated": "2026-12-06T18:39:00Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -4282,6 +4282,11 @@
      "n": 2,
      "t": "2026-12-06T18:27:04Z",
      "text": "N5 started: reading order, relays, K02, WP14, R4, R5 and N1-N4 notes; then code-first measurement of input-to-frame latency, per-frame cost, labels; nothing changed yet"
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T18:39:00Z",
+     "text": "Diagnosis under way, no edits yet. Real-device finding from the owner's own 60 fps recording A (London, 233 m, secondaries and labels on): 408 of 417 recorded frames carry a new picture (58.8 fps, 8 gaps of 33 ms, none longer), so the frame rate is not the first cause; the hand is (dead zone, curve, lag). Root causes found in code so far: pilot-ukpn.js:388-390 labels the 6 nearest secondaries with their FLOC ids; pilot.js:776 and pilot-grid.js:269 both name the same substation (two layers, two k"
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N5",
@@ -4291,8 +4296,8 @@
    "started": "2026-12-06T18:24:14Z",
    "status": "active",
    "title": "Fluid controls: the hand and the frame, fluid and light",
-   "turns": 3,
-   "updated": "2026-12-06T18:27:04Z",
+   "turns": 4,
+   "updated": "2026-12-06T18:39:00Z",
    "used_by": [],
    "uses": [
     "WP28",
