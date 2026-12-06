@@ -21,7 +21,7 @@ The release contract leans on `tools/release/map-promotion-rehearsal.mjs`, `tool
 - the manifest names its exact live parent;
 - a rehearsal in a separate checkout runs the real release script and then the real rollback, and checks that the pointer and STATE.md come back byte for byte.
 
-The agents record the structural facts. They "do not manufacture" the human decision to accept a release.
+ Agents record facts; they "do not manufacture" human acceptance.
 
 **The mobile pointer handoff.** The static audit found that the moving parts of v9.34 started only on `mousedown`. On an iPhone you could see the controls but could not move, rotate or route anything. v9.35 moved them to Pointer Events with pointer capture, made pointer cancellation end an interrupted edit, and gave panels 44 px controls. With no browser, the writer claimed nothing and handed phone acceptance on as three viewports (390x844, 414x896, 844x390) plus a desktop check.
 
