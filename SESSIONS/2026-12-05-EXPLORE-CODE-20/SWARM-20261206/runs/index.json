@@ -19,13 +19,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 21,
+  "active": 20,
   "blocked": 1,
   "done": 30,
   "queued": 45,
-  "ready": 10
+  "ready": 11
  },
- "generated": "2026-12-06T17:36:33Z",
+ "generated": "2026-12-06T17:37:31Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -442,11 +442,16 @@
   {
    "approx": true,
    "cluster": "data",
-   "ended": null,
+   "ended": "2026-12-06T17:37:31Z",
    "id": "WP03",
    "k": 3138439109,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP03.json",
    "lane": "DATA",
+   "lessons": [
+    "route.fulfill cannot stream: wrap window.fetch in an init script to test a slow body against a first-byte deadline",
+    "A test that needs another package's hunk should fail at once with a message naming the hunk, and xfail (not pass) a grep criterion that waits on other owners",
+    "Never git stash in a worktree while a queued brun run may start from it; check the lock holder first"
+   ],
    "model": "opus",
    "notes": [
     {
@@ -456,15 +461,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP03",
-   "report": null,
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP03.patch",
+   "product": {
+    "base": "1c84d43c75c6ac7723660a5aa9a5728b5dcda3c6",
+    "base_tag": "base/1",
+    "branch": "pkg/WP03",
+    "commits": 2,
+    "head": "7854203ee6feb8870f48da68ce385105dc24ff40",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 5
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP03.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 13,
    "started": "2026-12-06T15:37:00Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "Data host: link targets on new host, honest failure box with Retry, first-byte deadline, host memory, pinned raw copy; datahost test 12 passed with hunks",
    "title": "Grid data host: verify live, fix link targets, honest failure message with Retry, host test",
    "turns": 1,
-   "updated": "2026-12-06T17:28:06Z",
+   "updated": "2026-12-06T17:37:31Z",
    "used_by": [
     "WP15"
    ],
