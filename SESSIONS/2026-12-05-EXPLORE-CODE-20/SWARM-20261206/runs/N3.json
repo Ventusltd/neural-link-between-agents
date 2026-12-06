@@ -1,9 +1,14 @@
 {
  "cluster": "fluid controls",
  "effort": "max",
- "ended": null,
+ "ended": "2026-12-06T20:38:49Z",
  "id": "N3",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/N3.json",
+ "lessons": [
+  "Wrap the seam, not the callers: one wrapper on PILOT.flyTo frames every flight, whoever starts it.",
+  "Replay the recording on the page's own scripts in node first (A2's harness): the live build's files reproduced every filmed number, and one browser run then confirmed the fix.",
+  "Never select tests with -k: a filter can match a browser test and start Chromium outside the slot; run no-browser tests by full id."
+ ],
  "model": "fable",
  "notes": [
   {
@@ -79,13 +84,25 @@
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N3",
  "owns": "pilot-inspect.js, pilot-inspect.css, test_pilot_inspect.py",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/N3.patch",
+ "product": {
+  "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+  "base_tag": "base/3b",
+  "branch": "pkg/N3",
+  "commits": 18,
+  "head": "340318daea0c05ed9938ce9e8ee60b735c0018b8",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/N3.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 110,
  "started": "2026-12-06T18:01:37Z",
- "status": "active",
+ "status": "ready",
+ "summary": "A tap or a link now lands in a hover that frames the asset (316 m up, 506 m off for a 400 kV site) with the sheet folded, one label, no cryptic chip, a drag that circles the site, 43 km/h beside it and a Map link back to GridAtlas. ci.sh green on main d60192d, browser run 1 '13 passed in 86.23s', headless 22 checks on main and 23 on train/4-pre eacac89; hunks for other owners' files are in /tmp/vk/build/N3/HUNKS.",
  "title": "Fluid controls: arrival and inspection, hover beside the asset",
- "updated": "2026-12-06T20:38:45Z",
+ "updated": "2026-12-06T20:38:49Z",
  "uses": [
   "K08",
   "B06",

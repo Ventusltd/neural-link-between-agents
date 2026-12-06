@@ -1,0 +1,2778 @@
+From c682fbd651f20e5d6b7e338b6e4b313a56645d38 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:50:27 +0000
+Subject: [PATCH 01/18] Drone View inspect (N3): arrival frames the asset, the
+ sheet that starts a flight folds, a drag orbits while hovering, inspection
+ speed near the asset, one label for one place, a Map link back to GridAtlas
+
+New module pilot-inspect.js with its css and a no-browser test that replays the owner's recordings of 6 December against
+the module (pose, fold, speed cap, orbit through its own pointer listeners, labels, card rule, the hand-off link).
+Not yet tagged in pilot.html: that hunk is the push holder's.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-inspect.css     |  11 +
+ tools/explore/theme/pilot-inspect.js      | 406 +++++++++++++++++++++
+ tools/explore/theme/test_pilot_inspect.py | 409 ++++++++++++++++++++++
+ 3 files changed, 826 insertions(+)
+ create mode 100644 tools/explore/theme/pilot-inspect.css
+ create mode 100644 tools/explore/theme/pilot-inspect.js
+ create mode 100644 tools/explore/theme/test_pilot_inspect.py
+
+diff --git a/tools/explore/theme/pilot-inspect.css b/tools/explore/theme/pilot-inspect.css
+new file mode 100644
+index 0000000..3b7f20a
+--- /dev/null
++++ b/tools/explore/theme/pilot-inspect.css
+@@ -0,0 +1,11 @@
++/* Drone View INSPECT (FLUID-5 lane N3): the one link shown while inspecting an arrival, "Map" (back to the map: the same
++   place in GridAtlas). It sits in the left HUD slot under the strip, dark enough to read over bright imagery (4.5:1), a
++   44 px target, no motion of any kind. It is not a permanent control: it is there only between an arrival somebody asked
++   for and flying off. Always dark; GridAtlas colours (pilot.css --ga-* tokens). */
++.p-hud-sub[data-key="inspect"] { padding: 0; border: 0; border-radius: 8px; background: rgba(4, 10, 13, .78);
++  box-shadow: 0 0 0 1px rgba(156, 219, 255, .28); }
++.p-hud-sub[data-key="inspect"][hidden] { display: none; }
++.p-inspect-map { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 64px; min-height: 44px;
++  padding: 0 12px; border-radius: 8px; color: var(--ga-sky, #9cdbff); text-decoration: none; white-space: nowrap;
++  font: 700 var(--ga-fs-chrome, 12px)/1 var(--ga-mono, ui-monospace, Menlo, Consolas, monospace); letter-spacing: .04em; }
++.p-inspect-map:hover { background: rgba(156, 219, 255, .12); }
+diff --git a/tools/explore/theme/pilot-inspect.js b/tools/explore/theme/pilot-inspect.js
+new file mode 100644
+index 0000000..6ba7789
+--- /dev/null
++++ b/tools/explore/theme/pilot-inspect.js
+@@ -0,0 +1,406 @@
++/* Drone View: INSPECT (FLUID-5 lane N3; owner addenda 9, 19 and 20). Arrival and inspection: hover beside the asset and
++   look at it. What the owner's recordings of 6 December 2026 showed, and what this module does about each:
++
++   1. "A sheet hides the flight it started" (recording B: GRID, Find, Abham Substation; the sheet covered 36 to 87 percent of
++      the screen height for about 21 s of a 23 s flight). When a flight departs, the open sheet folds away if it covers
++      the crosshair or more than a quarter of the view; a card whose own Fly here started the flight folds too.
++   2. "Nothing rises, the asset is small" (same take: arrival 320 m up and 900 m back, the 277 m compound about a third
++      of the width). A flight to a mapped substation ends in a hover that frames it: the mapped outline's diameter spans
++      at most 80 percent of the view's width and half its height, seen 32 degrees down. The diameter is the 75th centile
++      for the voltage class (CFG.SIZE), measured over the 5,612 OpenStreetMap outlines that match the 5,800 points of the
++      GridAtlas atlas-v9 release; a module that knows the real outline registers it with PILOT.inspect.size(fn). This is a
++      camera pose, not a drawing: nothing is asserted about the site.
++   3. "As See Through does": while hovering after an arrival, a drag on the view orbits the ground under the crosshair
++      (on arrival that is the asset): 0.35 degrees of bearing a pixel, 0.25 degrees of tilt a pixel, the camera going the
++      way the finger goes, the distance held (See Through see3d.js:323-324, kuiper-belt@2bc002f1). The tilt stays between
++      8 and 83 degrees down, so the view never tips into an empty sky. A drag while moving, or with the nose on ground
++      outside the inspection zone, is still the core's free look. A second finger hands over to the core's pinch.
++   4. "A touch of the stick gives 228 then 470 km/h" (recording B, at the arrival). Near the asset of the last arrival the
++      speed is capped so that the asset takes ten seconds to cross (3 to 12 m/s inside 1.5 diameters), easing to no cap
++      at twice that distance. The cap is published as PILOT.inspect.cap() and written to PILOT.law.limit for the speed
++      law (N1); on a core without the law the speed is clamped here.
++   5. "The name is drawn twice", "four labels for the one place" (recordings B and C). One place, one label: the layer's
++      own label of the flight target is drawn in the target colour at the asset and the beacon's copy is dropped; other
++      records of the same site (the same name stem within 800 m) keep their markers and lose their repeated names.
++   6. "Back to the map" (owner addendum 20: GridAtlas is the central navigation system). While inspecting, one see-through
++      link under the HUD strip, "Map", opens the same place in GridAtlas in the same tab, so the phone's Back returns.
++      The link is the navigate contract's hand-off (NAVIGATE-CONTRACT.md sections 4 and 6, GRIDNAV.encodeParams):
++        https://gridatlas.globalgrid2050.com/?latitude=..&longitude=..&zoom=..&alt=..[&node=..][&repd_ref=..]&project=..&source_app=pilot
++      zoom is the GridAtlas zoom that shows the same ground as the camera's distance to the asset.
++
++   Events: listens 'depart', 'arrive', 'frame', 'pick'; emits 'inspect:state' { on, target, why }.
++   API: PILOT.inspect = { state(), cap(), mapLink(), size(fn), config(o), leave(), _t: pure functions for tests }.
++   Nothing here moves the camera by itself: the pose is the end of a flight somebody asked for, and the orbit is the
++   finger. No animation, so nothing to switch off under reduced motion. No network. No new permanent control.
++   Plain script, no libraries. Owner: N3. Licence: as the theme (Apache-2.0). */
++(function () {
++  'use strict';
++  var W = window, D = document, P = W.PILOT;
++  if (!P) return;
++  if (!P.on || !P.flyTo || P.inspect) return;
++  if (P.module) P.module('inspect', { version: '1', owner: 'N3' });
++
++  var RAD = Math.PI / 180;
++  var CFG = {
++    SIZE: { 400: 356, 275: 266, 132: 137, 66: 87, 33: 59 },   // mapped outline diameter by class, metres (75th centile; medians 250/165/103/66/46)
++    POINT_M: 60,            // a target with no known extent: its inspection zone is that of a 60 m site
++    FILL_W: 0.8, FILL_H: 0.5, LOOK: 32 * RAD, SLANT_MIN: 70, ALT_MIN: 40,
++    SNAP_M: 60,             // a flight target within 60 m of a mapped substation is that substation
++    ZONE_K: 1.5, ZONE_MIN: 150, CROSS_S: 10, V_MIN: 3, V_MAX: 12, V_OUT: 80,
++    ORBIT_DEG_PX: 0.35, TILT_DEG_PX: 0.25, PITCH_LO: -1.45, PITCH_HI: -8 * RAD,
++    DRAG_PX: 8, HOVER_MPS: 2, R_MAX: 6000, CLEAR_M: 20, STAND_M: 20,
++    ORBIT_AGL: 20000,       // above this the drag is not an orbit (from 25 km the wide view has its own hand, pilot-maphand.js)
++    SAME_PX: 28, SITE_M: 800, COL: '#00ffff',
++    FOLD_AREA: 0.25
++  };
++  var S = { t: null, on: false, plan: null, orbit: null, vf: null, lt: null, cap: Infinity, d: null, ready: false, asked: false, ptrs: {}, nptr: 0,
++            stats: { folds: 0, cardFolds: 0, framed: 0, orbits: 0, merged: 0, dropped: 0 } };
++  var FL = { p: null, named: false };
++  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
++  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
++  function copy(o) { var q = {}, k; for (k in o) if (own(o, k)) q[k] = o[k]; return q; }
++
++  // ------------------------------------------------------------ pure parts (PILOT.inspect._t, run in node by the test)
++  // framePose(diameter m, view width px, view height px, focal length px) -> { slant, alt, dist, pitch }
++  function framePose(diam, w, h, f) {
++    var d = Math.max(10, +diam || 0), vw = w > 0 ? +w : 390, vh = h > 0 ? +h : 844, F = f > 0 ? +f : Math.max(vw, vh) * 0.62;
++    var slant = Math.max(CFG.SLANT_MIN, d * F / (CFG.FILL_W * vw), d * Math.sin(CFG.LOOK) * F / (CFG.FILL_H * vh));
++    var alt = Math.max(CFG.ALT_MIN, slant * Math.sin(CFG.LOOK)), dist = Math.sqrt(Math.max(1, slant * slant - alt * alt));
++    return { slant: slant, alt: alt, dist: dist, pitch: -Math.atan2(alt, dist) };
++  }
++  // zoneOf(diameter) -> inspection zone radius round the asset, metres
++  function zoneOf(diam) { return Math.max(CFG.ZONE_MIN, CFG.ZONE_K * (diam > 0 ? diam : CFG.POINT_M)); }
++  // speedCap(distance from the asset m, zone radius m, diameter m) -> m/s, Infinity beyond twice the zone
++  function speedCap(d, ri, diam) {
++    if (!(diam > 0) || !(ri > 0) || !(d >= 0)) return Infinity;
++    var vi = clamp(diam / CFG.CROSS_S, CFG.V_MIN, CFG.V_MAX);
++    if (d <= ri) return vi;
++    if (d >= 2 * ri) return Infinity;
++    var u = (d - ri) / ri; return vi + u * u * (CFG.V_OUT - vi);
++  }
++  // orbitStep(state {yaw, pitch}, dx px, dy px) -> { yaw, pitch }: See Through's signs and gains
++  function orbitStep(o, dx, dy) {
++    return { yaw: o.yaw - dx * CFG.ORBIT_DEG_PX * RAD, pitch: clamp(o.pitch + dy * CFG.TILT_DEG_PX * RAD, CFG.PITCH_LO, CFG.PITCH_HI) };
++  }
++  // orbitPose(pivot [x, y, z], distance, yaw, pitch) -> camera [x, y, z] looking at the pivot along (yaw, pitch)
++  function orbitPose(pv, R, yaw, pitch) {
++    var cp = Math.cos(pitch);
++    return [pv[0] - R * Math.sin(yaw) * cp, pv[1] - R * Math.cos(yaw) * cp, pv[2] - R * Math.sin(pitch)];
++  }
++  var STOP = { substation: 1, substations: 1, sub: 1, station: 1, grid: 1, gsp: 1, bsp: 1, primary: 1, supply: 1, point: 1, bulk: 1,
++               switching: 1, compound: 1, kv: 1, the: 1 };
++  var stems = {}, nstems = 0;
++  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
++  // stem(name) -> the place a name belongs to: "Thorpe Marsh Substation", "Thorpe Marsh 275" and "Thorpe Marsh" all give "thorpe marsh"
++  function stem(s) {
++    var k = String(s == null ? '' : s), c = stems[k]; if (c != null) return c;
++    var out = k.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(function (x) { return x && !STOP[x] && !/^\d+(kv)?$/.test(x); }).join(' ');
++    if (nstems > 4000) { stems = {}; nstems = 0; }
++    stems[k] = out; nstems++; return out;
++  }
++  // mapQuery(state {lat, lon, alt, node}, {name, repd}) -> the hand-off query string, by the shared core's own encoder
++  function mapQuery(st, x) {
++    var G = W.GRIDNAV; if (!G || !G.encodeParams) return '';
++    var extra = {}; x = x || {};
++    if (x.repd && /^[A-Za-z0-9-]{1,40}$/.test(String(x.repd))) extra.repd_ref = String(x.repd);
++    extra.project = String(x.name || 'Place from Drone View').slice(0, 120);
++    extra.source_app = 'pilot';
++    try { return G.encodeParams(st, extra); } catch (e) { return ''; }
++  }
++
++  // ------------------------------------------------------------ what stands at a flight target
++  var sizeFn = null;
++  function subsData() {
++    try { var l = P.layer && P.layer('grid'), a = l && l._api, B = a && a.subs ? a.subs() : null; return B && B.n > 0 && B.lat && B.lon ? B : null; }
++    catch (e) { return null; }
++  }
++  function nearSub(lat, lon, maxM) {
++    var B = subsData(); if (!B) return null;
++    var kx = Math.cos(lat * RAD) * 111320, best = -1, bd = maxM * maxM;
++    for (var i = 0; i < B.n; i++) {
++      var dy = (B.lat[i] - lat) * 111320; if (dy > maxM || dy < -maxM) continue;
++      var dx = (B.lon[i] - lon) * kx, d = dx * dx + dy * dy; if (d <= bd) { bd = d; best = i; }
++    }
++    if (best < 0) return null;
++    var unk = !!(B.unk && B.unk[best]);
++    return { i: best, lat: B.lat[best], lon: B.lon[best], kv: unk || !B.cls ? null : B.cls[best],
++             name: B.named && !B.named[best] ? '' : String((B.name && B.name[best]) || ''), d: Math.sqrt(bd) };
++  }
++  // assetFor(lat, lon, flight options) -> { kind, kv, diam, name, index }; diam null = extent unknown (never a guess of zero)
++  function assetFor(lat, lon, o) {
++    o = o || {};
++    var a = { kind: 'point', kv: null, diam: null, name: o.label ? String(o.label) : '', index: -1 };
++    var s = nearSub(lat, lon, CFG.SNAP_M);
++    if (s) { a.kind = 'substation'; a.kv = s.kv; a.index = s.i; a.diam = CFG.SIZE[s.kv] || CFG.SIZE[33]; if (!a.name) a.name = s.name; }
++    if (sizeFn) {
++      try { var m = +sizeFn(lat, lon, { kind: a.kind, kv: a.kv, index: a.index, id: o.id == null ? null : o.id });
++        if (m > 0 && isFinite(m)) { a.diam = m; a.sized = true; if (a.kind === 'point') a.kind = 'asset'; } } catch (e) { /* a provider that throws is ignored */ }
++    }
++    return a;
++  }
++  function viewSize() {
++    var cv = D.getElementById ? D.getElementById('pv') : null, v = S.vf;
++    var w = (v && v.w) || (cv && cv.clientWidth) || W.innerWidth || 390, h = (v && v.h) || (cv && cv.clientHeight) || W.innerHeight || 844;
++    return { w: w, h: h, f: Math.max(w, h) * 0.62 };   // the core's focal length at rest (pilot.js resize: Fbase)
++  }
++
++  // ------------------------------------------------------------ the flight seam: arrive at a pose that frames the asset
++  var SKIP = { place: 1, nav: 1, overview: 1, 'overview-back': 1, inspect: 1, gps: 1 };
++  function poseFor(o, a, lat, lon) {
++    if (!a || !(a.diam > 0)) return null;
++    if (o.raw || o.frame === false || o.beacon === false || o.pitch != null || o.hdg != null || o.dist === 0 || SKIP[String(o.source || '')]) return null;
++    // a navigate leg: only its own default arrival view is replaced (the contract lets the app pick the view for the node kind)
++    if (o.source === 'hyperjump' && !(+o.alt === 260 && (+o.dist === 700 || +o.dist === 350))) return null;
++    var v = viewSize(), p = framePose(a.diam, v.w, v.h, v.f), q = copy(o), alt = p.alt;
++    // a hop from nearby: the core stands off at most half the way (it never flies backwards), so the height makes up the
++    // distance and the asset still fills the same share of the view, seen from steeper
++    if (isFinite(lat) && isFinite(lon)) {
++      var c = P.camLL(), near = P.dist(c.lat, c.lon, lat, lon) / 2;
++      if (near > 25 && near < p.dist) alt = Math.max(CFG.ALT_MIN, Math.sqrt(p.slant * p.slant - near * near));
++    }
++    q.dist = Math.round(p.dist); q.alt = Math.round(alt);
++    return q;
++  }
++  var fly0 = P.flyTo;
++  function inspectFly(lat, lon, opts) {
++    var o = opts || {}, la = +lat, lo = +lon, q = null, a = null;
++    if (isFinite(la) && isFinite(lo)) {
++      try { a = assetFor(la, lo, o); q = poseFor(o, a, la, lo); } catch (e) { q = null; }
++      S.plan = { lat: la, lon: lo, label: o.label ? String(o.label) : '', source: String(o.source || ''), id: o.id == null ? null : o.id,
++                 asset: a, beacon: o.beacon !== false, pose: q ? { dist: q.dist, alt: q.alt } : null };
++      if (q) S.stats.framed++;
++    }
++    return fly0.call(P, lat, lon, q || opts);
++  }
++  P.flyTo = inspectFly;
++
++  // ------------------------------------------------------------ depart: the sheet (and the card) that started the flight fold away
++  function sheetCovers() {
++    var el = D.getElementById('p-sheet'); if (!el || el.hidden || !el.getBoundingClientRect) return false;
++    var r = el.getBoundingClientRect(), w = W.innerWidth || 1, h = W.innerHeight || 1;
++    if (r.width < 2 || r.height < 2) return false;
++    return (r.left <= w / 2 && r.right >= w / 2 && r.top <= h / 2 && r.bottom >= h / 2) || r.width * r.height > CFG.FOLD_AREA * w * h;
++  }
++  function foldSheet() {
++    try { if (P.openPanelName && P.openPanelName() && P.closePanel && sheetCovers()) { P.closePanel(); S.stats.folds++; return true; } } catch (e) { /* leave it open */ }
++    return false;
++  }
++  var CARD_SRC = { card: 1, grid: 1 };
++  function foldCard(src) {
++    if (!CARD_SRC[src] || !D.body || D.body.classList.contains('p-card-off')) return false;
++    D.body.classList.add('p-card-off'); S.stats.cardFolds++; return true;
++  }
++  function samePoint(a, b) { return !!a && !!b && Math.abs(a.lat - b.lat) < 1e-6 && Math.abs(a.lon - b.lon) < 1e-6; }
++  function groundAt(lat, lon) { try { return +P.ground(lat, lon) || 0; } catch (e) { return 0; } }
++
++  P.on('depart', function (info) {
++    var pl = S.plan && samePoint(S.plan, info) ? S.plan : null;
++    leave('depart'); S.t = null; S.cap = Infinity; setLimit(Infinity);
++    // the label target of this flight: its beacon and the layer's own label must not both name the place
++    var name = pl ? pl.label || (pl.asset && pl.asset.name) || '' : '';
++    S.lt = info && isFinite(info.lat) && (!pl || pl.beacon) && name ? { lat: +info.lat, lon: +info.lon, norm: norm(name), stem: stem(name), gz: 0 } : null;
++    var src = String((info && info.source) || '');
++    // the default opening (the first tour place, before the app is ready) is not an arrival anybody asked for; a link is
++    S.asked = S.ready || src === 'url' || src === 'handoff';
++    if (!S.ready) return;   // nothing can be open yet
++    foldSheet(); foldCard(src);
++  });
++
++  // ------------------------------------------------------------ arrive: the inspection begins
++  var NO_INSPECT = { nav: 1, overview: 1, 'overview-back': 1 };
++  P.on('arrive', function (info) {
++    if (!info || !isFinite(info.lat) || !isFinite(info.lon)) return;
++    var src = String(info.source || ''), pl = S.plan && samePoint(S.plan, info) ? S.plan : null;
++    if (!S.asked || NO_INSPECT[src] || (pl && !pl.beacon)) return;
++    var c = P.camLL(), d0 = P.dist(c.lat, c.lon, +info.lat, +info.lon);
++    if (!(d0 >= CFG.STAND_M)) return;   // straight above the point (a pose put back, a look straight down): not a hover beside anything
++    var a = pl && pl.asset ? pl.asset : assetFor(+info.lat, +info.lon, { id: info.id });
++    var t = { lat: +info.lat, lon: +info.lon, label: (pl && pl.label) || a.name || '', source: src, id: info.id == null ? null : info.id,
++              kind: a.kind, kv: a.kv, diam: a.diam, framed: !!(pl && pl.pose) };
++    t.ri = zoneOf(t.diam); t.out = Math.max(2 * t.ri, 1.6 * d0);
++    S.t = t; S.on = true; S.d = d0;
++    if (t.label && !S.lt) S.lt = { lat: t.lat, lon: t.lon, norm: norm(t.label), stem: stem(t.label), gz: 0 };
++    chip(true);
++    P.emit('inspect:state', { on: true, target: publicTarget(), why: 'arrive' });
++  });
++  function leave(why) {
++    S.orbit = null;
++    if (!S.on) return;
++    S.on = false; chip(false);
++    P.emit('inspect:state', { on: false, target: publicTarget(), why: why || '' });
++  }
++  function publicTarget() {
++    var t = S.t; if (!t) return null;
++    return { lat: t.lat, lon: t.lon, label: t.label, kind: t.kind, kv: t.kv, diam: t.diam, zone: t.ri, source: t.source, id: t.id, framed: t.framed };
++  }
++
++  // ------------------------------------------------------------ inspection speed near the asset (N1's law reads PILOT.law.limit)
++  function setLimit(cap) {
++    S.cap = cap;
++    if (P.law && typeof P.law === 'object') P.law.limit = cap;
++    var cam = P.cam;
++    if (cap < Infinity && cam && cam.speed > cap) cam.speed = cap;   // a core without the law: hold the speed at the cap
++  }
++  P.on('frame', function () {
++    FL.p = null; FL.named = false;
++    var t = S.t; if (!t) return;
++    var c = P.camLL(), d = P.dist(c.lat, c.lon, t.lat, t.lon);
++    S.d = d;
++    if (S.on && d > t.out) leave('away');
++    setLimit(t.diam > 0 ? speedCap(d, t.ri, t.diam) : Infinity);
++    if (S.on && chipEl && ++chipTick % 30 === 0) chipHref();
++  });
++
++  // ------------------------------------------------------------ orbit: a drag while hovering turns the camera round what the nose is on
++  function camHere() { var c = P.camLL(); return { lat: c.lat, lon: c.lon, agl: c.agl, z: P.cam.z, yaw: P.cam.yaw, pitch: P.cam.pitch }; }
++  function beginOrbit(ob) {
++    var c0 = ob.pose, t = S.t; if (!t || !(c0.agl <= CFG.ORBIT_AGL)) return false;
++    var sp = Math.sin(c0.pitch), cp = Math.cos(c0.pitch), gz = groundAt(t.lat, t.lon);
++    if (sp > -0.05) return false;                                   // looking level or up: nothing under the nose
++    var R = (c0.z - gz) / -sp; if (!(R > 5) || R > CFG.R_MAX) return false;
++    var q = P.fromLatLon(c0.lat, c0.lon), ll = P.toLatLon(q[0] + Math.sin(c0.yaw) * cp * R, q[1] + Math.cos(c0.yaw) * cp * R);
++    if (P.dist(ll[0], ll[1], t.lat, t.lon) > t.out) return false;     // the nose is on other ground: the core's free look stands
++    ob.piv = { lat: ll[0], lon: ll[1], z: gz }; ob.R = R; ob.yaw = c0.yaw; ob.pitch = clamp(c0.pitch, CFG.PITCH_LO, CFG.PITCH_HI);
++    ob.on = true; S.stats.orbits++;
++    return true;
++  }
++  function applyOrbit(ob, st) {
++    var cam = P.cam, pv = P.fromLatLon(ob.piv.lat, ob.piv.lon), pivot = [pv[0], pv[1], ob.piv.z];
++    var q = orbitPose(pivot, ob.R, st.yaw, st.pitch), ll = P.toLatLon(q[0], q[1]), pitch = st.pitch;
++    if (q[2] < groundAt(ll[0], ll[1]) + CFG.CLEAR_M) { pitch = ob.pitch; q = orbitPose(pivot, ob.R, st.yaw, pitch); }   // would dip into the hillside: turn only
++    ob.yaw = st.yaw; ob.pitch = pitch;
++    cam.x = q[0]; cam.y = q[1]; cam.z = q[2]; cam.yaw = st.yaw; cam.pitch = pitch;
++  }
++  // PILOT.inspect.orbit(dx, dy): the same step a drag makes, for keys, tests and other modules; false when nothing to orbit
++  function orbitBy(dx, dy) {
++    if (!S.on || !S.t) return false;
++    var ob = { pose: camHere(), on: false };
++    if (!beginOrbit(ob)) return false;
++    applyOrbit(ob, orbitStep(ob, +dx || 0, +dy || 0));
++    return true;
++  }
++  var cv = D.getElementById ? D.getElementById('pv') : null;
++  if (cv && cv.addEventListener) {
++    // registered after the core's own listeners on the same canvas, so each move first runs the core's look and is then
++    // replaced, in the same event, by the orbit pose: the two never add up
++    cv.addEventListener('pointerdown', function (e) {
++      if (!S.ptrs[e.pointerId]) { S.ptrs[e.pointerId] = 1; S.nptr++; }
++      if (S.nptr > 1) { S.orbit = null; return; }                    // two fingers: the pinch is the core's
++      if (e.pointerType === 'mouse' && e.button !== 0) return;
++      if (!S.on || !S.t || !(Math.abs(P.cam.speed) < CFG.HOVER_MPS)) return;
++      S.orbit = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, on: false, pose: camHere() };
++    });
++    cv.addEventListener('pointermove', function (e) {
++      var ob = S.orbit; if (!ob || e.pointerId !== ob.id) return;
++      if (!ob.on) {
++        if (Math.hypot(e.clientX - ob.x0, e.clientY - ob.y0) <= CFG.DRAG_PX) return;
++        if (!S.on || !beginOrbit(ob)) { S.orbit = null; return; }
++        ob.lx = e.clientX; ob.ly = e.clientY;
++      }
++      var st = orbitStep(ob, e.clientX - ob.lx, e.clientY - ob.ly);
++      ob.lx = e.clientX; ob.ly = e.clientY;
++      applyOrbit(ob, st);
++    });
++    var up = function (e) { if (S.ptrs[e.pointerId]) { delete S.ptrs[e.pointerId]; S.nptr = Math.max(0, S.nptr - 1); } if (S.orbit && S.orbit.id === e.pointerId) S.orbit = null; };
++    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
++  }
++  W.addEventListener('blur', function () { S.ptrs = {}; S.nptr = 0; S.orbit = null; });
++
++  // ------------------------------------------------------------ one place, one label
++  // the target's screen place each frame, before any other layer queues a label
++  if (P.addLayer) P.addLayer({ id: 'inspect', title: 'Inspection (no drawing)', order: 1, wide: true, draw: function (g, v) {
++    S.vf = { w: v.w, h: v.h, f: v.f };
++    var lt = S.lt; FL.p = null; FL.named = false;
++    if (!lt) return;
++    lt.gz = groundAt(lt.lat, lt.lon);
++    FL.p = v.project(lt.lat, lt.lon, null);
++  } });
++  function groundDist(x, y, lt) {   // metres on the ground between the target and the point a pixel shows
++    var v = S.vf, cam = P.cam; if (!v || !(v.f > 0)) return null;
++    var sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
++    var a = (x - v.w / 2) / v.f, c = (v.h / 2 - y) / v.f;
++    var dx = cy * a - sy * sp * c + sy * cp, dy = -sy * a - cy * sp * c + cy * cp, dz = cp * c + sp;
++    if (dz >= -1e-4) return null;
++    var t = (lt.gz - cam.z) / dz; if (!(t > 0)) return null;
++    var q = P.fromLatLon(lt.lat, lt.lon);
++    return Math.hypot(cam.x + dx * t - q[0], cam.y + dy * t - q[1]);
++  }
++  // relabel -> null (leave the label as it is) | false (drop it) | options to draw it with
++  function relabel(t, x, y, o) {
++    var lt = S.lt; if (!lt || !FL.p || !lt.norm) return null;
++    if (o && o.group === 'beacon') return FL.named ? false : null;
++    var text = String(t == null ? '' : t), st = stem(text), same = norm(text) === lt.norm || (!!st && st === lt.stem);
++    if (!same) return null;
++    if (Math.hypot(x - FL.p.x, y - FL.p.y) <= CFG.SAME_PX) {
++      if (FL.named) { S.stats.dropped++; return false; }
++      FL.named = true; S.stats.merged++;
++      var q = copy(o || {}); q.pri = 100; q.color = CFG.COL; q.weight = 700; q.max = Math.max(+q.max || 0, 40);
++      return q;
++    }
++    var gd = groundDist(x, y, lt);
++    if (gd != null && gd <= CFG.SITE_M) { S.stats.dropped++; return false; }
++    return null;
++  }
++  if (typeof P.label === 'function') {
++    var label0 = P.label;
++    P.label = function (t, x, y, o) {
++      var r = null; try { r = relabel(t, x, y, o); } catch (e) { r = null; }
++      if (r === false) return false;
++      return label0.call(P, t, x, y, r || o);
++    };
++  }
++
++  // ------------------------------------------------------------ back to the map (GridAtlas, the same place)
++  function gaBase() { var b = (P.data && P.data.GA) || ''; return /^https:\/\/[a-z0-9.-]+\//.test(b) ? b.replace(/\/?$/, '/') : 'https://gridatlas.globalgrid2050.com/'; }
++  function nodeId(t) {
++    var G = W.GRIDNAV, ok = function (s) { return !!s && !!G && !!G.isNodeId && G.isNodeId(s); };
++    if (ok(t.id)) return String(t.id);
++    try { var g = P.graph, id = g && typeof g.nidFor === 'function' && t.kind === 'substation' ? g.nidFor(t.lat, t.lon, t.label || null) : null; return ok(id) ? String(id) : null; }
++    catch (e) { return null; }
++  }
++  function mapLink() {
++    var t = S.t; if (!t) return '';
++    var c = P.camLL(), R = Math.max(30, Math.hypot(P.dist(c.lat, c.lon, t.lat, t.lon), Math.max(0, P.cam.z - groundAt(t.lat, t.lon))));
++    var st = { lat: t.lat, lon: t.lon, alt: R }, id = nodeId(t); if (id) st.node = id;
++    // one URL builder: the hand-off module's when it is loaded (pilot-fuse.js, PILOT.fuse.gridatlasURL), else the contract's encoder here
++    if (P.fuse && typeof P.fuse.gridatlasURL === 'function') { try { var u = P.fuse.gridatlasURL(st); if (u) return String(u); } catch (e) { /* fall through */ } }
++    var q = mapQuery(st, { name: t.label, repd: t.source === 'repd' ? t.id : null });
++    return q ? gaBase() + '?' + q : '';
++  }
++  var chipEl = null, chipTick = 0;
++  function chipHref() { if (!chipEl) return; var u = mapLink(); if (u) chipEl.setAttribute('href', u); }
++  function chip(on) {
++    if (!P.hud || !D.createElement) return;
++    if (!on) { chipEl = null; P.hud('left:inspect', null); return; }
++    var u = mapLink(); if (!u) { chipEl = null; P.hud('left:inspect', null); return; }   // no shared core: no link, so no control
++    var a = D.createElement('a'); a.className = 'p-inspect-map'; a.textContent = '‹ Map';
++    a.setAttribute('href', u); a.setAttribute('aria-label', 'Back to the map: this place in GridAtlas'); a.title = 'Back to the map: this place in GridAtlas';
++    ['pointerdown', 'focus', 'mouseenter'].forEach(function (n) { a.addEventListener(n, chipHref); });
++    chipEl = a; P.hud('left:inspect', a);
++  }
++
++  // ------------------------------------------------------------ the card of the asset you are hovering at offers no flight to it
++  // (the buttons of that one card are hidden; the next card is drawn afresh by the core, so nothing leaks to it)
++  P.on('pick', function (d) {
++    var it = d && d.item, t = S.t, x = D.getElementById('c-x');
++    if (!S.on || !t || !it || !x || !x.querySelectorAll || !isFinite(it.lat) || !isFinite(it.lon)) return;
++    if (!(P.dist(+it.lat, +it.lon, t.lat, t.lon) <= CFG.SNAP_M)) return;
++    var bs = x.querySelectorAll('[data-p-card-fly], [data-p-grid-fly], [data-p-repd-act="fly"]');
++    for (var i = 0; i < bs.length; i++) { bs[i].style.display = 'none'; bs[i].setAttribute('data-p-inspect-here', ''); }
++  });
++
++  if (P.ready) P.ready(function () { S.ready = true; }); else S.ready = true;
++
++  P.inspect = {
++    state: function () { return { on: S.on, target: publicTarget(), distance: S.d, cap: S.cap, orbiting: !!(S.orbit && S.orbit.on), stats: copy(S.stats),
++                                  plan: S.plan ? { lat: S.plan.lat, lon: S.plan.lon, source: S.plan.source, pose: S.plan.pose, kind: S.plan.asset ? S.plan.asset.kind : null } : null }; },
++    cap: function () { return S.cap; },
++    mapLink: mapLink,
++    orbit: orbitBy,
++    size: function (fn) { sizeFn = typeof fn === 'function' ? fn : null; return !!sizeFn; },
++    config: function (o) { Object.keys(o || {}).forEach(function (k) { if (own(CFG, k) && typeof CFG[k] === 'number' && isFinite(+o[k])) CFG[k] = +o[k]; }); return copy(CFG); },
++    leave: function () { leave('api'); },
++    _t: { framePose: framePose, zoneOf: zoneOf, speedCap: speedCap, orbitStep: orbitStep, orbitPose: orbitPose, stem: stem, norm: norm,
++          mapQuery: mapQuery, relabel: relabel, assetFor: assetFor, poseFor: poseFor, CFG: CFG, S: S, FL: FL }
++  };
++})();
+diff --git a/tools/explore/theme/test_pilot_inspect.py b/tools/explore/theme/test_pilot_inspect.py
+new file mode 100644
+index 0000000..b9866cc
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_inspect.py
+@@ -0,0 +1,409 @@
++"""Drone View INSPECT (FLUID-5 lane N3): arrival and inspection, hover beside the asset and look at it.
++
++The numbers are the owner's recordings of the live build (cosmic base/2 = 1b975ca) on 6 December 2026:
++  B (17:51) GRID, Find, Abham Substation: the sheet covered 36 to 87 percent of the screen height for about 21 s of a 23 s
++    flight; arrival 294 m above ground (320 m over the target, 900 m back), the 277 m compound about a third of the width;
++    the name drawn twice; the chip "LiDAR unknown here"; a touch of the stick gave 228 then 470 km/h.
++  C (17:56) Thorpe Marsh Substation: four labels for the one place.
++  E (18:08) tap, card, Fly here: a hover with speed 0 at the tapped point and a turn on the spot (must keep working).
++  F (18:16) Fly here on Chesterfield Substation from 390 km: no arrival in the 16 s recorded.
++
++1. Node, no browser: pilot-inspect.js is loaded against a small stand-in for the core (the same end-pose rule as pilot.js
++   flyTo and the same projection), the real gridnav-core.js and the real rows of the public substations file for those
++   places. It checks the pose, the fold, the inspection speed, the orbit through the module's own pointer listeners, the
++   labels, the card rule and the link to GridAtlas.
++2. Browser, 390x844 touch: the same journeys on the built page with a local fixture of the grid files (?ga=), every other
++   host aborted. Only through /tmp/vk/build/bin/brun.sh on the build host.
++Run: python3 -m pytest -q -x tools/explore/theme/test_pilot_inspect.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, json, os, shutil, socketserver, subprocess, tempfile, threading
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++THEME = HERE if (HERE / 'inject.py').exists() else Path(os.environ.get('PILOT_THEME', '/home/claude/cosmic/tools/explore/theme'))
++MOD = THEME / 'pilot-inspect.js'
++NODE = shutil.which('node')
++
++# (feature index in atlas-v9 grid_substations.geojson, name, voltage tag, operator, lat, lon): OpenStreetMap contributors (ODbL), via GridAtlas
++ROWS = [
++    (277, 'Abham Substation', '400000;132000', None, 50.4716794, -3.7303549),
++    (1269, 'Totnes BSP Substation', '132000;33000', 'National Grid Electricity Distribution Plc', 50.4439304, -3.727532),
++    (51, 'Bidwell 33kv Solar Park', '33000', 'National Grid Electricity Distribution Plc', 50.4407176, -3.7292589),
++    (2470, 'Buckfastleigh Substation', '33000;11000', 'National Grid Electricity Distribution', 50.4804538, -3.7688371),
++    (530, 'Thorpe Marsh Substation', '400000', 'National Grid', 53.5755438, -1.0894264),
++    (3138, 'Thorpe Marsh 275', '275000', 'National Grid', 53.5754679, -1.0965654),
++    (3446, 'Thorpe Marsh', '66000', None, 53.5792113, -1.0870602),
++    (3459, None, '400000', None, 53.5786048, -1.0888715),
++    (3458, None, '275000', None, 53.5787355, -1.0857428),
++    (1973, 'Trumfleet Generation', '66000', None, 53.5855016, -1.0791454),
++    (1486, 'Kirk Sandall', '66000', 'YEDL', 53.5585476, -1.0758338),
++    (577, 'Chesterfield Substation', '275000;132000;33000', 'National Grid', 53.2244206, -1.3879397),
++]
++ABHAM, THORPE, CHESTERFIELD = ROWS[0], ROWS[4], ROWS[11]
++ABHAM_OUTLINE_M, THORPE_OUTLINE_M = 277.5, 235.0   # mapped outline diameters (kuiper-belt@2bc002f1 see-through data, ODbL)
++
++HARNESS = r'''
++var fs = require('fs'), vm = require('vm');
++var RAD = Math.PI / 180, ROWS = __ROWS__;
++function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
++// ---- a stand-in for the page
++var handlers = {}, listeners = {};
++var canvas = { clientWidth: 390, clientHeight: 844, style: {}, addEventListener: function (n, fn) { (handlers[n] = handlers[n] || []).push(fn); } };
++var sheet = { hidden: true, getBoundingClientRect: function () { return { left: 6, right: 384, top: 304, bottom: 734, width: 378, height: 430 }; } };
++var bodyCls = { 'p-card-off': 1 }, cardButtons = [];
++var cardX = { querySelectorAll: function () { return cardButtons; } };
++function mkEl(tag) { var e = { tag: tag, attrs: {}, ev: {}, style: {}, className: '', textContent: '',
++  setAttribute: function (k, v) { this.attrs[k] = String(v); }, getAttribute: function (k) { return this.attrs[k]; },
++  addEventListener: function (n, fn) { this.ev[n] = fn; } }; return e; }
++global.document = { referrer: '', getElementById: function (id) { return id === 'pv' ? canvas : id === 'p-sheet' ? sheet : id === 'c-x' ? cardX : null; },
++  createElement: mkEl,
++  body: { classList: { contains: function (k) { return !!bodyCls[k]; }, add: function (k) { bodyCls[k] = 1; }, remove: function (k) { delete bodyCls[k]; } } } };
++global.window = { innerWidth: 390, innerHeight: 844, addEventListener: function (n, fn) { listeners[n] = fn; }, document: global.document };
++global.window.GRIDNAV = require('__GRIDNAV__');
++// ---- a stand-in for the core (pilot.js): floating origin, pinhole camera, flyTo's end pose, the events
++var bus = {}, layers = [], labels = [], hud = {}, readyQ = [], calls = [], openName = null, closed = 0;
++var lat0 = 51.5, lon0 = -0.12, kx = 111320 * Math.cos(lat0 * RAD);
++var cam = { x: 0, y: 0, z: 233, yaw: 0, pitch: -0.32, speed: 0 }, Wd = 390, Ht = 844, F = Math.max(Wd, Ht) * 0.62;
++function dest(lat, lon, brg, m) { var b = brg * RAD, d = m / 6378137, p1 = lat * RAD, p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b));
++  return [p2 / RAD, lon + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2)) / RAD]; }
++function setOrigin(lat, lon) { var c = P.toLatLon(cam.x, cam.y); lat0 = lat; lon0 = lon; kx = 111320 * Math.cos(lat0 * RAD); var q = P.fromLatLon(c[0], c[1]); cam.x = q[0]; cam.y = q[1]; }
++function project(lat, lon, alt) {
++  var p = P.fromLatLon(lat, lon), sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
++  var dx = p[0] - cam.x, dy = p[1] - cam.y, dz = (alt == null ? 0 : alt) - cam.z;
++  var x = dx * cy + dy * -sy, y = dx * -sy * sp + dy * -cy * sp + dz * cp, d = dx * sy * cp + dy * cy * cp + dz * sp;
++  return d < 2 ? null : { x: Wd / 2 + x * F / d, y: Ht / 2 - y * F / d, d: d };
++}
++var SB = { n: ROWS.length, lat: new Float64Array(ROWS.length), lon: new Float64Array(ROWS.length), cls: new Uint16Array(ROWS.length), named: new Uint8Array(ROWS.length), name: [] };
++ROWS.forEach(function (r, i) { var mx = Math.max.apply(null, String(r[2]).split(';').map(Number));
++  SB.lat[i] = r[4]; SB.lon[i] = r[5]; SB.cls[i] = mx >= 350000 ? 400 : mx >= 200000 ? 275 : mx >= 100000 ? 132 : mx >= 50000 ? 66 : 33; SB.named[i] = r[1] ? 1 : 0; SB.name.push(r[1] || 'Substation (unnamed in OSM)'); });
++var gridLayer = { _api: { subs: function () { return SB; } } };
++var P = global.window.PILOT = {
++  cam: cam, data: { GA: 'https://gridatlas.globalgrid2050.com/' },
++  module: function () { return P; },
++  on: function (n, fn) { (bus[n] = bus[n] || []).push(fn); }, emit: function (n, d) { (bus[n] || []).slice().forEach(function (fn) { fn(d); }); },
++  ready: function (fn) { readyQ.push(fn); },
++  fromLatLon: function (lat, lon) { return [(lon - lon0) * kx, (lat - lat0) * 111320]; },
++  toLatLon: function (x, y) { return [lat0 + y / 111320, lon0 + x / kx]; },
++  ground: function () { return 0; },
++  dist: function (la1, lo1, la2, lo2) { var a = Math.sin((la2 - la1) * RAD / 2), b = Math.sin((lo2 - lo1) * RAD / 2), h = a * a + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * b * b;
++    return 6378137 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)); },
++  bearing: function (la1, lo1, la2, lo2) { var y = Math.sin((lo2 - lo1) * RAD) * Math.cos(la2 * RAD), x = Math.cos(la1 * RAD) * Math.sin(la2 * RAD) - Math.sin(la1 * RAD) * Math.cos(la2 * RAD) * Math.cos((lo2 - lo1) * RAD);
++    return ((Math.atan2(y, x) / RAD) % 360 + 360) % 360; },
++  camLL: function () { var ll = P.toLatLon(cam.x, cam.y); return { lat: ll[0], lon: ll[1], alt: cam.z, agl: cam.z, hdg: ((cam.yaw / RAD) % 360 + 360) % 360, pitch: cam.pitch, speed: cam.speed }; },
++  flyTo: function (lat, lon, o) {   // the end pose exactly as pilot.js flyTo computes it; the flight itself is a cut
++    o = o || {}; calls.push({ lat: lat, lon: lon, o: JSON.parse(JSON.stringify(o)) });
++    var c = P.camLL(), dkm = P.dist(c.lat, c.lon, lat, lon) / 1000;
++    var sd = o.dist == null ? 800 : Math.max(0, +o.dist || 0), agl = clamp(o.alt == null ? 230 : +o.alt || 0, 15, 1000000);
++    var hdg = o.hdg != null ? +o.hdg : (dkm > 0.05 ? P.bearing(c.lat, c.lon, lat, lon) : c.hdg);
++    if (o.hdg == null && !o._swoop && dkm > 0.05) sd = Math.min(sd, dkm * 500);
++    var e = sd > 0 ? dest(lat, lon, hdg + 180, sd) : [lat, lon];
++    var pitch = clamp(o.pitch != null ? +o.pitch : (sd > 0 ? -Math.atan2(agl, sd) : -1.45), -1.45, 0.3);
++    var info = { lat: lat, lon: lon, source: o.source ? String(o.source) : '', id: o.id == null ? null : o.id };
++    P.emit('depart', info);
++    setOrigin(lat, lon);
++    var q = P.fromLatLon(e[0], e[1]); cam.x = q[0]; cam.y = q[1]; cam.z = agl; cam.yaw = hdg * RAD; cam.pitch = pitch; cam.speed = 0;
++    P.emit('arrive', info);
++    return Promise.resolve(info);
++  },
++  label: function (t, x, y, o) { labels.push({ t: String(t), x: x, y: y, o: o || {} }); return true; },
++  addLayer: function (l) { layers.push(l); layers.sort(function (a, b) { return a.order - b.order; }); return l; },
++  layer: function (id) { return id === 'grid' ? gridLayer : null; },
++  hud: function (slot, el) { hud[slot] = el; },
++  openPanelName: function () { return openName; }, closePanel: function () { openName = null; sheet.hidden = true; closed++; }
++};
++var coreFly = P.flyTo;
++vm.runInThisContext(fs.readFileSync('__MODULE__', 'utf8'), { filename: 'pilot-inspect.js' });
++var I = P.inspect, T = I._t, out = {};
++function view() { return { w: Wd, h: Ht, f: F, project: project }; }
++function frame() { P.emit('frame', { dt: 0.016, now: 0 }); var v = view(); layers.forEach(function (l) { l.draw(null, v, 0); }); return v; }
++function fire(n, e) { (handlers[n] || []).forEach(function (fn) { fn(e); }); }
++function openSheet(name) { openName = name; sheet.hidden = false; }
++function row(name) { return ROWS.filter(function (r) { return r[1] === name; })[0]; }
++function london() { lat0 = 51.5072; lon0 = -0.1276; kx = 111320 * Math.cos(lat0 * RAD); cam.x = 0; cam.y = 0; cam.z = 233; cam.yaw = 0; cam.pitch = -0.32; cam.speed = 0; }
++function widthPx(lat, lon, diam) {   // on-screen width of a ground span of diam metres through the target, across the line of sight
++  var kx2 = 111320 * Math.cos(lat * RAD), ex = Math.cos(cam.yaw) * diam / 2, ey = -Math.sin(cam.yaw) * diam / 2;
++  var a = project(lat + ey / 111320, lon + ex / kx2, 0), b = project(lat - ey / 111320, lon - ex / kx2, 0); return Math.hypot(a.x - b.x, a.y - b.y); }
++function slant(lat, lon) { var c = P.camLL(); return Math.hypot(P.dist(c.lat, c.lon, lat, lon), cam.z); }
++function gridLabels(v) {   // what pilot-grid.js queues: named substations in view, nearest first, then the core's beacon label
++  var near = []; for (var i = 0; i < SB.n; i++) { if (!SB.named[i]) continue; var p = v.project(SB.lat[i], SB.lon[i], null); if (p && p.x > -20 && p.y > -20 && p.x < Wd + 20 && p.y < Ht + 20 && p.d < (SB.cls[i] >= 275 ? 6000 : 3000)) near.push({ i: i, p: p }); }
++  near.sort(function (a, b) { return a.p.d - b.p.d; });
++  near.forEach(function (o) { P.label(SB.name[o.i], o.p.x, o.p.y, { pri: 40 + SB.cls[o.i] / 100, d: o.p.d, r: 6, group: 'grid-subs', key: 'gs:' + o.i }); });
++}
++function beaconLabel(v, lat, lon, text) { var q = v.project(lat, lon, 160); if (q) P.label(text, q.x, q.y, { pri: 100, color: '#00ffff', r: 4, weight: 700, max: 40, group: 'beacon', key: 'beacon' }); }
++
++// ---- 0. before the app is ready: the opening flight folds nothing and starts no inspection
++openSheet('menu'); coreFly.call(P, 51.5072, -0.1276, { hdg: 20, dist: 800, alt: 230, pitch: -0.26, label: 'London', source: 'place', id: 0 });
++out.opening = { closed: closed, on: I.state().on, chip: !!hud['left:inspect'] };
++openName = null; sheet.hidden = true;
++readyQ.forEach(function (fn) { fn(P); });
++
++// ---- 1. recording B: GRID, Find, Abham Substation (pilot-grid.js fly(): class 400 -> alt 320, dist 900, source 'grid')
++var A = row('Abham Substation');
++// the pose of the recording, for comparison
++coreFly.call(P, A[4], A[5], { alt: 320, dist: 900, label: A[1], source: 'grid' });
++out.before = { slant: slant(A[4], A[5]), widthPx: widthPx(A[4], A[5], __ABHAM_M__), agl: cam.z };
++cam.x = 0; cam.y = 0; cam.z = 92; cam.yaw = 93 * RAD; cam.pitch = -0.2; lat0 = 51.37; lon0 = 1.13; kx = 111320 * Math.cos(lat0 * RAD);   // 92 m, heading 093, as the take begins
++calls.length = 0; closed = 0; openSheet('grid');
++P.flyTo(A[4], A[5], { alt: 320, dist: 900, label: A[1], source: 'grid' });
++var v = frame(), tp = project(A[4], A[5], 0), st = I.state();
++out.abham = { closed: closed, sheetOpen: openName, passed: calls[0].o, slant: slant(A[4], A[5]), agl: cam.z, pitchDeg: cam.pitch / RAD, target: [tp.x, tp.y],
++  widthPx: widthPx(A[4], A[5], __ABHAM_M__), on: st.on, kind: st.target.kind, kv: st.target.kv, diam: st.target.diam, zone: st.target.zone, cap: st.cap, chip: hud['left:inspect'] ? hud['left:inspect'].attrs.href : null,
++  chipText: hud['left:inspect'] ? hud['left:inspect'].textContent : null, link: I.mapLink() };
++out.abham.decoded = global.window.GRIDNAV.decodeParams(out.abham.link.split('?')[1]);
++// labels at the arrival
++labels.length = 0; gridLabels(v); beaconLabel(v, A[4], A[5], A[1]);
++out.abham.labels = labels.map(function (l) { return { t: l.t, color: l.o.color || '#fff', group: l.o.group, pri: l.o.pri }; });
++
++// ---- 2. the inspection speed: 504 km/h on the stick at the arrival (recording B: 228 then 470 km/h within 5 s)
++cam.speed = 140; frame(); out.speed = { atArrival: cam.speed, capKmh: I.cap() * 3.6 };
++var keep = { x: cam.x, y: cam.y };
++function atDist(d) { var q = P.fromLatLon(A[4], A[5]); cam.x = q[0]; cam.y = q[1] - d; cam.speed = 140; frame(); return { speed: cam.speed, cap: I.cap(), on: I.state().on }; }
++var ri = st.target.zone;
++out.speed.inside = atDist(ri * 0.5); out.speed.edge = atDist(ri); out.speed.mid = atDist(ri * 1.5); out.speed.out = atDist(ri * 2.05);
++out.speed.lawLimit = (function () { P.law = {}; atDist(ri * 0.5); var l = P.law.limit; delete P.law; return l; })();
++
++// ---- 3. orbit: a drag while hovering (See Through: 0.35 deg a pixel of bearing, 0.25 deg a pixel of tilt, distance held)
++// a hop from nearby first: the stand-off is cut to half the way, the height makes it up, the frame is the same
++calls.length = 0; P.flyTo(A[4], A[5], { alt: 320, dist: 900, label: A[1], source: 'grid' });
++out.nearHop = { passed: calls[0].o, slant: slant(A[4], A[5]), widthPx: widthPx(A[4], A[5], __ABHAM_M__), pitchDeg: cam.pitch / RAD };
++london(); P.flyTo(A[4], A[5], { alt: 320, dist: 900, label: A[1], source: 'grid' }); frame();
++var y0 = cam.yaw, p0 = cam.pitch, s0 = slant(A[4], A[5]);
++fire('pointerdown', { pointerId: 1, pointerType: 'touch', button: 0, clientX: 195, clientY: 600 });
++fire('pointermove', { pointerId: 1, clientX: 199, clientY: 600 });
++out.orbit = { beforeThreshold: [cam.yaw - y0, cam.pitch - p0] };
++fire('pointermove', { pointerId: 1, clientX: 205, clientY: 600 });   // past 8 px: the orbit begins here, from zero
++cam.yaw += 0.04; cam.pitch -= 0.03;                                    // what the core's own look does in the same event, before this module's listener
++fire('pointermove', { pointerId: 1, clientX: 305, clientY: 600 });   // 100 px to the right
++var t1 = project(A[4], A[5], 0);
++out.orbit.right = { dYawDeg: (cam.yaw - y0) / RAD, dPitchDeg: (cam.pitch - p0) / RAD, target: [t1.x, t1.y], slant: slant(A[4], A[5]), orbiting: I.state().orbiting };
++fire('pointermove', { pointerId: 1, clientX: 305, clientY: 660 });   // 60 px down: the camera goes down, the view flattens
++var t2 = project(A[4], A[5], 0);
++out.orbit.down = { pitchDeg: cam.pitch / RAD, target: [t2.x, t2.y], slant: slant(A[4], A[5]), agl: cam.z };
++fire('pointermove', { pointerId: 1, clientX: 305, clientY: 1400 });  // far past the limit: never above 8 degrees down
++out.orbit.floor = { pitchDeg: cam.pitch / RAD, horizonY: Ht / 2 + Math.tan(cam.pitch) * F, agl: cam.z };
++fire('pointermove', { pointerId: 1, clientX: 305, clientY: -2000 }); // and never past 83 degrees down
++out.orbit.top = { pitchDeg: cam.pitch / RAD };
++fire('pointerup', { pointerId: 1 });
++var pose = [cam.x, cam.y, cam.z, cam.yaw, cam.pitch];
++fire('pointerdown', { pointerId: 2, pointerType: 'touch', button: 0, clientX: 100, clientY: 500 });
++fire('pointerdown', { pointerId: 3, pointerType: 'touch', button: 0, clientX: 300, clientY: 500 });   // a second finger: the pinch is the core's
++fire('pointermove', { pointerId: 2, clientX: 160, clientY: 500 });
++out.orbit.twoFingers = [cam.x, cam.y, cam.z, cam.yaw, cam.pitch].every(function (x, i) { return x === pose[i]; });
++fire('pointerup', { pointerId: 2 }); fire('pointerup', { pointerId: 3 });
++cam.speed = 30; fire('pointerdown', { pointerId: 4, pointerType: 'touch', button: 0, clientX: 195, clientY: 600 });
++fire('pointermove', { pointerId: 4, clientX: 295, clientY: 600 }); fire('pointerup', { pointerId: 4 });
++out.orbit.whileMoving = [cam.x, cam.y, cam.z, cam.yaw, cam.pitch].every(function (x, i) { return x === pose[i]; });
++cam.speed = 0;
++out.orbit.api = I.orbit(-100, 0); out.orbit.apiYawDeg = (cam.yaw - pose[3]) / RAD;
++out.orbit.count = I.state().stats.orbits;
++
++// ---- 4. recording C: Thorpe Marsh Substation, four labels for the one place
++var TM = row('Thorpe Marsh Substation');
++openSheet('grid'); closed = 0; london();
++P.flyTo(TM[4], TM[5], { alt: 320, dist: 900, label: TM[1], source: 'grid' });
++v = frame(); labels.length = 0; gridLabels(v); beaconLabel(v, TM[4], TM[5], TM[1]);
++out.thorpe = { closed: closed, labels: labels.map(function (l) { return { t: l.t, color: l.o.color || '#fff', group: l.o.group }; }) };
++// the recording's own view (320 m up, 900 m back), with this module's label rule and without it
++Wd = 440; Ht = 800; F = Math.max(Wd, Ht) * 0.62;   // the owner's phone in Safari: about 440 x 800 CSS pixels of page
++london(); P.flyTo(TM[4], TM[5], { alt: 320, dist: 900, label: TM[1], source: 'grid', frame: false });
++out.thorpe.recordingHdg = Math.round(P.camLL().hdg);
++v = frame(); labels.length = 0; gridLabels(v); beaconLabel(v, TM[4], TM[5], TM[1]);
++out.thorpe.atRecordingPose = labels.map(function (l) { return l.t; });
++(function () { var raw = []; var keepLabel = P.label; P.label = function (t) { raw.push(String(t)); return true; };
++  var near = []; for (var i = 0; i < SB.n; i++) { if (!SB.named[i]) continue; var p = v.project(SB.lat[i], SB.lon[i], null); if (p && p.x > -20 && p.y > -20 && p.x < Wd + 20 && p.y < Ht + 20 && p.d < (SB.cls[i] >= 275 ? 6000 : 3000)) near.push(SB.name[i]); }
++  out.thorpe.withoutRule = near.concat([TM[1]]); P.label = keepLabel; })();
++Wd = 390; Ht = 844; F = Math.max(Wd, Ht) * 0.62;
++
++// ---- 5. the card that starts a flight folds; the card of the asset being inspected offers no flight to it
++delete bodyCls['p-card-off'];
++P.flyTo(TM[4], TM[5], { dist: 600, label: TM[1], source: 'card', id: 'grid-sub-530' });
++out.card = { folded: !!bodyCls['p-card-off'] };
++cardButtons = [mkEl('button'), mkEl('button')];
++P.emit('pick', { layer: 'grid-subs', item: { lat: TM[4], lon: TM[5], title: TM[1] } });
++out.card.hereHidden = cardButtons.map(function (b) { return b.style.display; });
++cardButtons = [mkEl('button')];
++P.emit('pick', { layer: 'grid-subs', item: { lat: row('Kirk Sandall')[4], lon: row('Kirk Sandall')[5], title: 'Kirk Sandall' } });
++out.card.otherHidden = cardButtons.map(function (b) { return b.style.display || ''; });
++
++// ---- 6. recording E: tap, card, Fly here to a bare point: untouched pose, a hover, no speed cap
++calls.length = 0;
++P.flyTo(52.0665, -0.48247, { dist: 600, label: 'Tapped point', source: 'card' });
++frame(); st = I.state();
++out.point = { passed: calls[0].o, on: st.on, kind: st.target.kind, diam: st.target.diam, cap: st.cap, speed: cam.speed, link: I.mapLink() };
++cam.speed = 60; frame(); out.point.speedKept = cam.speed; cam.speed = 0;
++
++// ---- 7. recording F: Fly here on Chesterfield Substation from 390 km
++var C = row('Chesterfield Substation');
++london(); cam.z = 390720; cam.pitch = -1.2; calls.length = 0;
++P.flyTo(C[4], C[5], { dist: 600, label: C[1], source: 'card', id: 'grid-sub-577' });
++v = frame(); st = I.state(); tp = project(C[4], C[5], 0);
++out.chesterfield = { passed: calls[0].o, agl: cam.z, on: st.on, kv: st.target.kv, target: [tp.x, tp.y], cap: st.cap };
++
++// ---- 8. what is left alone
++function passes(o) { london(); calls.length = 0; P.flyTo(A[4], A[5], o); return calls[0].o; }
++out.alone = {
++  heading: passes({ alt: 320, dist: 600, hdg: 40, label: 'a line', source: 'grid' }),
++  pitch: passes({ alt: 230, dist: 800, pitch: -0.26, source: 'place' }),
++  patrolHop: passes({ alt: 320, dist: 250, source: 'hyperjump', label: A[1] }),
++  navigateDefault: passes({ alt: 260, dist: 700, source: 'hyperjump', label: A[1] }),
++  noBeacon: passes({ alt: 500, dist: 0, hdg: 10, pitch: -1.2, beacon: false, source: 'overview-back' })
++};
++out.alone.noBeaconOn = I.state().on;
++P.flyTo(A[4], A[5], { alt: 400000, dist: 300000, hdg: 0, pitch: -1.2, fast: false, beacon: false, source: 'overview' }); out.alone.overviewOn = I.state().on;
++I.size(function (lat, lon, k) { return k.kind === 'substation' ? 277.5 : null; });
++out.provider = passes({ alt: 320, dist: 900, label: A[1], source: 'grid' });
++I.size(null);
++P.fuse = { gridatlasURL: function (s) { return 'fuse:' + s.lat.toFixed(4) + ',' + s.lon.toFixed(4) + ',' + (s.node || ''); } };
++london(); P.flyTo(A[4], A[5], { alt: 320, dist: 900, label: A[1], source: 'grid' }); out.fuseLink = I.mapLink(); delete P.fuse;
++
++// ---- 9. the pure parts
++out.pure = {
++  pose390: [400, 275, 132, 66, 33].map(function (k) { var p = T.framePose(T.CFG.SIZE[k], 390, 844, 523.28); return [k, Math.round(p.alt), Math.round(p.dist), Math.round(p.slant)]; }),
++  pose1280: (function () { var p = T.framePose(356, 1280, 800, 793.6); return [Math.round(p.alt), Math.round(p.dist), Math.round(p.slant)]; })(),
++  tiny: (function () { var p = T.framePose(17, 390, 844, 523.28); return [Math.round(p.alt), Math.round(p.dist), Math.round(p.slant)]; })(),
++  caps: [[100, 534, 356], [534, 534, 356], [801, 534, 356], [1068, 534, 356], [50, 150, 59], [50, 150, 20], [50, 150, null]].map(function (a) { var c = T.speedCap(a[0], a[1], a[2]); return c === Infinity ? 'none' : Math.round(c * 100) / 100; }),
++  stems: ['Thorpe Marsh Substation', 'Thorpe Marsh 275', 'Thorpe Marsh', 'Totnes BSP Substation', 'Totnes Substation', 'Abham Substation', 'Bidwell 33kv Solar Park', 'Substation 132kV'].map(T.stem),
++  step: (function () { var s = T.orbitStep({ yaw: 1, pitch: -0.5 }, 100, 40); return [(s.yaw - 1) / RAD, (s.pitch + 0.5) / RAD]; })(),
++  query: T.mapQuery({ lat: 53.5755438, lon: -1.0894264, alt: 500, node: 'sub:thorpe-marsh-400' }, { name: 'Thorpe Marsh Substation' }),
++  queryRepd: T.mapQuery({ lat: 53.58, lon: -1.08, alt: 800 }, { name: 'Thorpe Marsh Power Station - Battery', repd: '12453' }),
++  queryPoint: T.mapQuery({ lat: 52.0665, lon: -0.48247, alt: 640 }, {})
++};
++out.stats = I.state().stats;
++console.log(JSON.stringify(out));
++'''
++
++
++def _run_node(tmp_path: Path) -> dict:
++    js = (HARNESS.replace('__ROWS__', json.dumps(ROWS)).replace('__GRIDNAV__', str(THEME / 'gridnav-core.js'))
++          .replace('__MODULE__', str(MOD)).replace('__ABHAM_M__', str(ABHAM_OUTLINE_M)))
++    f = tmp_path / 'inspect_harness.js'; f.write_text(js)
++    r = subprocess.run([NODE, str(f)], capture_output=True, text=True)
++    assert r.returncode == 0, r.stderr[-3000:]
++    return json.loads(r.stdout.strip().splitlines()[-1])
++
++
++@pytest.fixture(scope='module')
++def sim(tmp_path_factory):
++    if not NODE:
++        pytest.skip('node unavailable')
++    return _run_node(tmp_path_factory.mktemp('inspect'))
++
++
++# ---------------------------------------------------------------- 1. node
++def test_module_is_in_the_house_form():
++    js = MOD.read_text()
++    assert js.lstrip().startswith('/*') and "P.module('inspect'" in js and 'if (!P) return;' in js
++    assert 'https://gridatlas.globalgrid2050.com/' in js           # the one host named, already allow-listed
++    assert 'requestAnimationFrame' not in js and 'setInterval' not in js and 'fetch(' not in js   # no clock of its own, no network
++    assert (THEME / 'pilot-inspect.css').read_text().count('transition') == 0 and 'animation' not in (THEME / 'pilot-inspect.css').read_text().replace('no motion', '')
++
++
++def test_the_sheet_that_starts_a_flight_folds_away(sim):
++    assert sim['opening'] == {'closed': 0, 'on': False, 'chip': False}     # the opening flight: nothing folds, nothing begins
++    a = sim['abham']
++    assert a['closed'] == 1 and a['sheetOpen'] is None                      # recording B: open for about 21 s of a 23 s flight
++    assert sim['thorpe']['closed'] == 1
++    assert sim['card']['folded'] is True                                    # recording F: the card stayed over the flight it started
++
++
++def test_arrival_frames_the_asset(sim):
++    b, a = sim['before'], sim['abham']
++    # the recording's pose: 320 m over the target and 900 m back; the 277.5 m outline is 152 px of 390 (39 percent)
++    assert abs(b['slant'] - 955.2) < 1 and abs(b['widthPx'] - 152) < 2 and b['agl'] == 320
++    # now: a class 400 site (356 m, the 75th centile) seen 32 degrees down; the same outline is 243 px (62 percent)
++    assert a['passed']['alt'] == 316 and a['passed']['dist'] == 506 and a['passed']['source'] == 'grid' and a['passed']['label'] == 'Abham Substation'
++    assert abs(a['slant'] - 597) < 2 and a['agl'] == 316 and abs(a['pitchDeg'] + 32) < 0.2
++    assert abs(a['target'][0] - 195) < 1 and abs(a['target'][1] - 422) < 1          # the asset on the crosshair
++    assert 235 < a['widthPx'] < 250 and a['widthPx'] / b['widthPx'] > 1.55
++    assert a['on'] is True and a['kind'] == 'substation' and a['kv'] == 400 and a['diam'] == 356 and a['zone'] == 534
++    p = sim['pure']
++    assert p['pose390'] == [[400, 316, 506, 597], [275, 236, 378, 446], [132, 122, 195, 230], [66, 77, 124, 146], [33, 52, 84, 99]]
++    assert p['pose1280'] == [198, 317, 374]          # a wide screen is bound by its height: half of it at most
++    assert p['tiny'] == [40, 57, 70]                 # never nearer than 70 m nor lower than 40 m
++    # a module that knows the mapped outline (277.5 m for Abham) gives the exact frame
++    assert sim['provider']['alt'] == 247 and sim['provider']['dist'] == 395
++    # a hop from 267 m away: the core cuts the stand-off to half the way; the height makes it up, so the frame is the same
++    n = sim['nearHop']
++    assert n['passed']['dist'] == 506 and n['passed']['alt'] > 560 and abs(n['slant'] - 597) < 3 and abs(n['widthPx'] - a['widthPx']) < 3 and n['pitchDeg'] < -70
++
++
++def test_inspection_speed_near_the_asset(sim):
++    s = sim['speed']
++    # recording B: a touch of the stick at the arrival read 228 then 470 km/h; the core's top speed without FAST is 504 km/h
++    assert s['atArrival'] == 12 and abs(s['capKmh'] - 43.2) < 0.01
++    assert s['inside']['speed'] == 12 and s['edge']['speed'] == 12
++    assert abs(s['mid']['cap'] - 29) < 0.01 and s['mid']['speed'] == s['mid']['cap'] and s['mid']['on'] is True
++    assert s['out']['cap'] is None and s['out']['speed'] == 140 and s['out']['on'] is False     # beyond twice the zone: no cap (JSON null = Infinity), the inspection is over
++    assert s['lawLimit'] == 12                                                                  # the speed law reads the same number
++    assert sim['pure']['caps'] == [12, 12, 29, 'none', 5.9, 3, 'none']
++
++
++def test_a_drag_orbits_the_asset_as_see_through_does(sim):
++    o = sim['orbit']
++    assert o['beforeThreshold'] == [0, 0]
++    r = o['right']
++    assert abs(r['dYawDeg'] + 35) < 1e-6 and abs(r['dPitchDeg']) < 1e-6 and r['orbiting'] is True      # 100 px: 35 degrees, the core's own look replaced
++    assert abs(r['target'][0] - 195) < 0.5 and abs(r['target'][1] - 422) < 0.5 and abs(r['slant'] - 597) < 2
++    d = o['down']
++    assert abs(d['pitchDeg'] + 17) < 0.2 and abs(d['target'][0] - 195) < 0.5 and abs(d['target'][1] - 422) < 0.5 and abs(d['slant'] - 597) < 2
++    assert abs(o['floor']['pitchDeg'] + 8) < 1e-6 and o['floor']['horizonY'] < 422 - 70 and o['floor']['agl'] > 80   # the ground always fills the lower screen
++    assert abs(o['top']['pitchDeg'] + 83.08) < 0.05
++    assert o['twoFingers'] is True and o['whileMoving'] is True
++    assert o['api'] is True and abs(o['apiYawDeg'] - 35) < 1e-6 and o['count'] == 2
++    assert [round(x, 6) for x in sim['pure']['step']] == [-35.0, 10.0]
++
++
++def test_one_place_one_label(sim):
++    a = sim['abham']['labels']
++    named = [l for l in a if l['t'] == 'Abham Substation']
++    assert len(named) == 1 and named[0]['color'] == '#00ffff' and named[0]['group'] == 'grid-subs' and named[0]['pri'] == 100   # recording B: twice
++    t = sim['thorpe']
++    assert t['recordingHdg'] == 345                                                                                                    # the recording's own heading
++    assert sorted(x for x in t['withoutRule'] if 'Thorpe' in x) == ['Thorpe Marsh', 'Thorpe Marsh 275', 'Thorpe Marsh Substation', 'Thorpe Marsh Substation']   # recording C: four
++    for got in (t['labels'], [{'t': x} for x in t['atRecordingPose']]):
++        tm = [l['t'] for l in got if 'thorpe marsh' in l['t'].lower()]
++        assert tm == ['Thorpe Marsh Substation'], got
++    assert t['labels'][[l['t'] for l in t['labels']].index('Thorpe Marsh Substation')]['color'] == '#00ffff'
++    assert sim['pure']['stems'] == ['thorpe marsh', 'thorpe marsh', 'thorpe marsh', 'totnes', 'totnes', 'abham', 'bidwell solar park', '']
++    assert sim['stats']['merged'] >= 3 and sim['stats']['dropped'] >= 3
++
++
++def test_the_card_of_the_asset_you_are_at_offers_no_flight_to_it(sim):
++    assert sim['card']['hereHidden'] == ['none', 'none'] and sim['card']['otherHidden'] == ['']
++
++
++def test_back_to_the_map_is_the_contract_link(sim):
++    a = sim['abham']
++    assert a['chipText'] == '‹ Map' and a['chip'] == a['link']
++    assert a['link'] == ('https://gridatlas.globalgrid2050.com/?latitude=50.471679&longitude=-3.730355&zoom=15.9&alt=597'
++                         '&project=Abham%20Substation&source_app=pilot'), a['link']
++    d = a['decoded']
++    assert d['failures'] == [] and d['lat'] == 50.471679 and d['lon'] == -3.730355 and d['zoom'] == 15.9 and d['alt'] == 597
++    p = sim['pure']
++    assert p['query'] == 'latitude=53.575544&longitude=-1.089426&zoom=16.05&alt=500&node=sub%3Athorpe-marsh-400&project=Thorpe%20Marsh%20Substation&source_app=pilot'
++    assert p['queryRepd'].endswith('&repd_ref=12453&project=Thorpe%20Marsh%20Power%20Station%20-%20Battery&source_app=pilot')
++    assert p['queryPoint'].endswith('&project=Place%20from%20Drone%20View&source_app=pilot')
++    assert sim['fuseLink'].startswith('fuse:50.4717,-3.7304')            # one URL builder once the hand-off module is loaded
++
++
++def test_what_already_works_is_left_alone(sim):
++    pt = sim['point']       # recording E: tap, card, Fly here: the caller's own pose, a hover, no cap on a bare point
++    assert pt['passed'] == {'dist': 600, 'label': 'Tapped point', 'source': 'card'} and pt['on'] is True and pt['kind'] == 'point'
++    assert pt['diam'] is None and pt['cap'] is None and pt['speed'] == 0 and pt['speedKept'] == 60
++    al = sim['alone']
++    assert al['heading'] == {'alt': 320, 'dist': 600, 'hdg': 40, 'label': 'a line', 'source': 'grid'}
++    assert al['pitch'] == {'alt': 230, 'dist': 800, 'pitch': -0.26, 'source': 'place'}
++    assert al['patrolHop']['alt'] == 320 and al['patrolHop']['dist'] == 250
++    assert al['navigateDefault']['alt'] == 316 and al['navigateDefault']['dist'] == 506
++    assert al['noBeacon']['alt'] == 500 and al['noBeacon']['dist'] == 0 and al['noBeaconOn'] is False and al['overviewOn'] is False
++
++
++def test_fly_here_from_the_whole_country_view_arrives_framed(sim):
++    c = sim['chesterfield']     # recording F: 390,720 m up; the flight is the core's (WP12B: one clock); the arrival is this module's
++    assert c['passed']['alt'] == 236 and c['passed']['dist'] == 378 and c['passed']['source'] == 'card' and c['passed']['id'] == 'grid-sub-577'
++    assert c['agl'] == 236 and c['on'] is True and c['kv'] == 275 and abs(c['target'][0] - 195) < 1 and abs(c['target'][1] - 422) < 1
++    assert abs(c['cap'] - 12) < 1e-9
+-- 
+2.43.0
+
+
+From a6f3515058caa8e462d81abfef8032edb26a7340 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:51:08 +0000
+Subject: [PATCH 02/18] N3 inspect: the GridAtlas address comes from the shared
+ core (GRIDNAV.APPS), not from the data host
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-inspect.js      | 2 +-
+ tools/explore/theme/test_pilot_inspect.py | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-inspect.js b/tools/explore/theme/pilot-inspect.js
+index 6ba7789..efa2f53 100644
+--- a/tools/explore/theme/pilot-inspect.js
++++ b/tools/explore/theme/pilot-inspect.js
+@@ -351,7 +351,7 @@
+   }
+ 
+   // ------------------------------------------------------------ back to the map (GridAtlas, the same place)
+-  function gaBase() { var b = (P.data && P.data.GA) || ''; return /^https:\/\/[a-z0-9.-]+\//.test(b) ? b.replace(/\/?$/, '/') : 'https://gridatlas.globalgrid2050.com/'; }
++  function gaBase() { var G = W.GRIDNAV, b = (G && G.APPS && G.APPS.gridatlas) || ''; return /^https:\/\/[a-z0-9.-]+\//.test(b) ? b.replace(/\/?$/, '/') : 'https://gridatlas.globalgrid2050.com/'; }   // the contract's own address of the other app
+   function nodeId(t) {
+     var G = W.GRIDNAV, ok = function (s) { return !!s && !!G && !!G.isNodeId && G.isNodeId(s); };
+     if (ok(t.id)) return String(t.id);
+diff --git a/tools/explore/theme/test_pilot_inspect.py b/tools/explore/theme/test_pilot_inspect.py
+index b9866cc..a01fd35 100644
+--- a/tools/explore/theme/test_pilot_inspect.py
++++ b/tools/explore/theme/test_pilot_inspect.py
+@@ -82,7 +82,7 @@ ROWS.forEach(function (r, i) { var mx = Math.max.apply(null, String(r[2]).split(
+   SB.lat[i] = r[4]; SB.lon[i] = r[5]; SB.cls[i] = mx >= 350000 ? 400 : mx >= 200000 ? 275 : mx >= 100000 ? 132 : mx >= 50000 ? 66 : 33; SB.named[i] = r[1] ? 1 : 0; SB.name.push(r[1] || 'Substation (unnamed in OSM)'); });
+ var gridLayer = { _api: { subs: function () { return SB; } } };
+ var P = global.window.PILOT = {
+-  cam: cam, data: { GA: 'https://gridatlas.globalgrid2050.com/' },
++  cam: cam,
+   module: function () { return P; },
+   on: function (n, fn) { (bus[n] = bus[n] || []).push(fn); }, emit: function (n, d) { (bus[n] || []).slice().forEach(function (fn) { fn(d); }); },
+   ready: function (fn) { readyQ.push(fn); },
+-- 
+2.43.0
+
+
+From 4f8b0e1270044c1cab632d5ebd60a13c8626efdd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:51:08 +0000
+Subject: [PATCH 03/18] N3 hunk for the push holder (hot files): tag
+ pilot-inspect in pilot.html and place it before hyperjump in inject.py
+
+pilot-inspect.js wraps PILOT.flyTo; loaded before pilot-hyperjump.js its framing also reaches navigate's own legs.
+Loaded after it the module still works; only those legs keep their 260 m / 700 m pose.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/inject.py  | 2 +-
+ tools/explore/theme/pilot.html | 3 ++-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/inject.py b/tools/explore/theme/inject.py
+index d065934..ee0f2cd 100644
+--- a/tools/explore/theme/inject.py
++++ b/tools/explore/theme/inject.py
+@@ -40,7 +40,7 @@ PILOT_FILES = (('pilot.css', 'pilot/pilot.css'), ('pilot.js', 'pilot/pilot.js'),
+ PILOT_PAGE = ('pilot.html', 'pilot/index.html')
+ # Pilot-200 modules (W10 CAPSTAN-41): every theme/pilot-<name>.js / .css is copied to pilot/ and tagged into the page
+ # at the markers below, in contract order (CONTRACT.md section 1: plain tags, no defer). Absent modules get no tag.
+-PILOT_MODULE_ORDER = ('budget', 'sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'highway', 'view', 'ticker', 'subfind', 'stick', 'opening', 'zoomout', 'hyperjump', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
++PILOT_MODULE_ORDER = ('budget', 'sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'highway', 'view', 'ticker', 'subfind', 'stick', 'opening', 'zoomout', 'inspect', 'hyperjump', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
+ PILOT_MODULE_RE = re.compile(r'^pilot-([a-z0-9]+)\.(js|css)$')
+ PILOT_CSS_MARK, PILOT_JS_MARK = '<!--pilot-module-css-->', '<!--pilot-module-js-->'
+ DRONE_ALIAS = ('drone/index.html', '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Drone View</title>'
+diff --git a/tools/explore/theme/pilot.html b/tools/explore/theme/pilot.html
+index 8e5a7a8..6880edb 100644
+--- a/tools/explore/theme/pilot.html
++++ b/tools/explore/theme/pilot.html
+@@ -2,7 +2,7 @@
+ <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Drone View"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+ <title>Drone View — fly over Britain's electricity grid — GlobalGrid2050 Explore Code</title>
+ <meta name="description" content="Fly over Britain's electricity grid in 3D: real substations, pylons and 400 kV, 275 kV and 132 kV lines from OpenStreetMap, and the places this site's code is about.">
+-<link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-highway.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-zoomout.css"><link rel="stylesheet" href="pilot-legible.css"><link rel="stylesheet" href="pilot-arrival.css"><link rel="stylesheet" href="pilot-compass.css"><link rel="stylesheet" href="pilot-offline.css"></head><body data-pl-nohud>
++<link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-highway.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-zoomout.css"><link rel="stylesheet" href="pilot-inspect.css"><link rel="stylesheet" href="pilot-legible.css"><link rel="stylesheet" href="pilot-arrival.css"><link rel="stylesheet" href="pilot-compass.css"><link rel="stylesheet" href="pilot-offline.css"></head><body data-pl-nohud>
+ <canvas id="pv" aria-label="Flight view over the selected place" role="img"></canvas>
+ <header id="hud" aria-live="off" data-p-zone="bar">
+   <div class="hud-strip">
+@@ -66,6 +66,7 @@
+ <script src="pilot-stick.js"></script>
+ <script src="pilot-opening.js"></script>
+ <script src="pilot-zoomout.js"></script>
++<script src="pilot-inspect.js"></script>
+ <script src="pilot-hyperjump.js"></script>
+ <script src="pilot-arrival.js"></script>
+ <script src="pilot-back.js"></script>
+-- 
+2.43.0
+
+
+From b22db2f5b55ae5fb78fcd4a6d464337e6ca9b5d9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:53:08 +0000
+Subject: [PATCH 04/18] N3 hunk for the push holder (pilot.js): one Fly here on
+ a card, and it flies through PILOT.flyTo
+
+A card whose own html brings a Fly here control keeps that one; the core adds none (T1 item 4, RELAY-1803: two buttons
+on a substation card that flew differently). The core's own button carries data-p-card-fly and calls PILOT.flyTo, which
+contains WP12B's one-line hunk (the one clock) and lets the framing pose apply.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.js | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index c7b9ee3..8c439d1 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -446,9 +446,13 @@
+     $('c-ll').textContent = has ? (+o.lat).toFixed(5) + ', ' + (+o.lon).toFixed(5) : '';
+     $('c-n').textContent = ''; $('c-files').textContent = ''; $('c-ctx').textContent = '';
+     var x = cardExtra(); x.innerHTML = o.html || '';
+-    if (has && !internal) {
+-      var b = D.createElement('button'); b.type = 'button'; b.className = 'pbtn'; b.textContent = 'Fly here';
+-      b.addEventListener('click', function () { flyTo(+o.lat, +o.lon, { dist: 600, label: o.title, source: 'card', id: o.id }); });
++    // one Fly here on a card (T1 item 4, RELAY-1803): a card whose own html brings a Fly here control keeps that one and the
++    // core adds none; the coordinates are written once, in #c-ll above
++    var ownFly = false, cbs = x.querySelectorAll('button');
++    for (var ci = 0; ci < cbs.length; ci++) if (/^fly here$/i.test(String(cbs[ci].textContent).trim())) ownFly = true;
++    if (has && !internal && !ownFly) {
++      var b = D.createElement('button'); b.type = 'button'; b.className = 'pbtn'; b.textContent = 'Fly here'; b.setAttribute('data-p-card-fly', '');
++      b.addEventListener('click', function () { PILOT.flyTo(+o.lat, +o.lon, { dist: 600, label: o.title, source: 'card', id: o.id }); });   // through PILOT.flyTo: the one clock (WP12B) and the framing pose (N3)
+       x.appendChild(b);
+     }
+     return el;
+-- 
+2.43.0
+
+
+From 02fe87884b10424b58baf31f5c53117c93fb7ce3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:53:08 +0000
+Subject: [PATCH 05/18] N3 hunk for WP15B (pilot-grid.js): the substation card
+ gives its coordinates once; a line's end buttons say Fly there
+
+The core card already prints the coordinates under the title. A line card keeps one Fly here (its own); the buttons
+beside End A and End B name a place in a list, so they read Fly there, as the SUBS list does.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-grid.js | 7 +++----
+ 1 file changed, 3 insertions(+), 4 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-grid.js b/tools/explore/theme/pilot-grid.js
+index c17e1fb..0089206 100644
+--- a/tools/explore/theme/pilot-grid.js
++++ b/tools/explore/theme/pilot-grid.js
+@@ -295,8 +295,8 @@
+ 
+   // ---- S10 / S11 / S16 cards and fly-to
+   function hoverFor(c) { return c >= 275 ? { alt: 320, dist: 900 } : c >= 132 ? { alt: 240, dist: 700 } : { alt: 160, dist: 450 }; }
+-  function flyBtn(lat, lon, label, c, extra) {
+-    return '<button type="button" class="p-grid-btn" data-p-grid-fly="' + lat.toFixed(6) + ',' + lon.toFixed(6) + ',' + c + (extra || '') + '" data-p-grid-label="' + esc(label) + '">' + 'Fly here' + '</button>';
++  function flyBtn(lat, lon, label, c, extra, text) {   // text: 'Fly there' for a named place in a list; the card's own button says Fly here
++    return '<button type="button" class="p-grid-btn" data-p-grid-fly="' + lat.toFixed(6) + ',' + lon.toFixed(6) + ',' + c + (extra || '') + '" data-p-grid-label="' + esc(label) + '">' + (text || 'Fly here') + '</button>';
+   }
+   function srcLine(kind) { return '<p class="p-grid-src">Source: GridAtlas atlas-v9 ' + esc(K[kind].file) + ' · Data © ' + OSM_LINK + ' (ODbL)</p>'; }
+   function subCard(i) {
+@@ -305,7 +305,6 @@
+     return {
+       title: S.name[i], lat: S.lat[i], lon: S.lon[i], id: 'grid-sub-' + i, cap: u ? 'SUBSTATION · VOLTAGE UNKNOWN' : 'SUBSTATION ' + c + ' kV CLASS',
+       html: '<div class="p-grid-card"><p><b>' + esc(kvText(S.volt[i])) + '</b>' + (S.op[i] ? ' · ' + esc(S.op[i]) : ' · operator not mapped') + '</p>' +
+-        '<p class="p-grid-dim">' + S.lat[i].toFixed(5) + ', ' + S.lon[i].toFixed(5) + '</p>' +
+         flyBtn(S.lat[i], S.lon[i], S.name[i], c) + srcLine('subs') + '</div>'
+     };
+   }
+@@ -325,7 +324,7 @@
+     var endsHtml = ends.map(function (e, k) {
+       var r = endSub(e[0], e[1]), tag = k ? 'End B' : 'End A';
+       if (!r) return '<li>' + tag + ': no mapped substation within 1 km of this end' + (SB ? '' : ' (substations layer not loaded)') + '</li>';
+-      return '<li>' + tag + ': ' + esc(SB.name[r.i]) + ' (' + fmtD(r.d) + ') ' + flyBtn(SB.lat[r.i], SB.lon[r.i], SB.name[r.i], SB.cls[r.i]) + '</li>';
++      return '<li>' + tag + ': ' + esc(SB.name[r.i]) + ' (' + fmtD(r.d) + ') ' + flyBtn(SB.lat[r.i], SB.lon[r.i], SB.name[r.i], SB.cls[r.i], '', 'Fly there') + '</li>';
+     }).join('');
+     var len = 0; for (var i = L.s; i < L.s + L.n - 1; i++) len += P.dist(ll[i * 2], ll[i * 2 + 1], ll[i * 2 + 2], ll[i * 2 + 3]);
+     P.emit('grid:select', { name: L.name, kv: kvc, lat: mid.lat, lon: mid.lon });
+-- 
+2.43.0
+
+
+From 87501c88aa6fa73b64321b1449a83e895f0fd2ee Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:53:08 +0000
+Subject: [PATCH 06/18] N3 hunk for WP20 (pilot-arrival.js): no chip over the
+ view where there is no detailed ground survey
+
+'LiDAR unknown here' came up on every arrival in the owner's recordings. Now nothing is shown over the view there; the
+flight details carry one plain line (none published for this place / not known for this place). The countdown chip is
+shown once the index says there is a survey, so it no longer comes up and goes. test_pilot_arrival.py follows in the
+same hunk set (HUNKS/apply_hunks.py arrivaltest).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-arrival.js | 23 +++++++++++++++++------
+ 1 file changed, 17 insertions(+), 6 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-arrival.js b/tools/explore/theme/pilot-arrival.js
+index 59fef38..4dd75ba 100644
+--- a/tools/explore/theme/pilot-arrival.js
++++ b/tools/explore/theme/pilot-arrival.js
+@@ -5,7 +5,7 @@
+       "LiDAR in 5" countdown shows under the HUD. At zero pilot-lidar.js resumes and its heights fade into the ground over
+       1.5 s (no fade under reduced motion). Moving away, a new jump or Skip cancels it, so nothing is fetched for a place
+       you have left; Now loads at once (key L too). Where the LiDAR index lists no tiles, or it cannot be read (offline,
+-      not built), it says "LiDAR unknown here" and fetches nothing.
++      not built), nothing is shown over the view and nothing is fetched; the flight details say so in plain words.
+    Events listened: PILOT 'arrive' / 'depart' (core, every flight), 'hyperjump:start' / 'hyperjump:arrive' (lane
+    HYPERJUMP), 'navigate:start' / 'navigate:arrive', and window 'gridatlas:navstart' / 'gridatlas:arrive' /
+    'gridatlas:navigate:arrive' (shared navigate contract). Repeats for one arrival collapse into one countdown; mid-route
+@@ -56,7 +56,15 @@
+     pill.setAttribute('data-phase', phase);
+     P.emit('arrival:state', { phase: phase, left: S.left, why: S.why, coverage: S.cov });
+   }
+-  function unknown(extra) { S.tok++; state('unknown'); show('LiDAR unknown here' + (extra ? ' (' + extra + ')' : ''), false, 3000); }
++  // N3 (FLUID-5, owner addendum 19): the chip "LiDAR unknown here" came up on every arrival and told a newcomer nothing.
++  // Where there is no detailed ground survey to load, nothing is shown over the view. The fact stays, in plain words, as
++  // one line in the flight details (tap the HUD strip): not known is still said as not known, never as none.
++  var WORDS = { none: 'Detailed ground (1 m LiDAR survey): none published for this place', unknown: 'Detailed ground (1 m LiDAR survey): not known for this place' };
++  function line(text) { if (P.hud) P.hud('status:lidar', text || null); }
++  function unknown(extra) {
++    S.tok++; state('unknown'); hide();
++    line(S.cov === false ? WORDS.none : WORDS.unknown + (extra ? ' (' + (extra === 'offline' ? 'no connection' : extra) + ')' : ''));
++  }
+ 
+   // ------------------------------------------------------------ arrival -> countdown -> LiDAR
+   function schedule(info) {
+@@ -77,13 +85,15 @@
+     var tok = ++S.tok;
+     S.at = { lat: c.lat, lon: c.lon, alt: c.alt, tlat: lat, tlon: lon }; S.t0 = t; S.still = 0; S.cov = null;
+     if (!lid || lid.off || !lid.covers) { unknown(P.offline ? 'offline' : ''); return; }
+-    S.left = CFG.seconds; state('count', info.source || 'arrive');
+-    show('LiDAR in ' + S.left, true);
++    S.left = CFG.seconds; state('count', info.source || 'arrive'); line(null);
++    // the countdown is shown once the index says there is a survey here: no chip that comes up and goes where there is none
+     // coverage: index only (a few kB, once). The point you look at or the point you stand on.
+     Promise.all([lid.covers(lat, lon), lid.covers(c.lat, c.lon)]).then(function (r) {
+       if (tok !== S.tok) return;
+       S.cov = r[0] || r[1] ? true : (r[0] === null || r[1] === null) ? null : false;
+-      if (S.cov !== true && S.phase === 'count') unknown(S.cov === null && P.offline ? 'offline' : '');
++      if (S.phase !== 'count') return;
++      if (S.cov !== true) unknown(S.cov === null && P.offline ? 'offline' : '');
++      else if (S.left > 0) show('LiDAR in ' + S.left, true);
+     });
+   }
+   function cancel(why, user) {
+@@ -129,6 +139,7 @@
+     cancel(why, false);
+     S.fadeT = 0;
+     if (was === 'fading' || was === 'on' || was === 'unknown') { S.tok++; state('idle', why); hide(); }
++    line(null);
+     var lid = L();
+     if (lid && !lid.forced && lid.suspend) lid.suspend();
+   }
+@@ -140,7 +151,7 @@
+       var c = cam();
+       if (c && S.at && (dist(S.at, c) > CFG.moveM || Math.abs(c.alt - S.at.alt) > CFG.climbM)) { cancel('move', false); return; }
+       var left = Math.max(0, Math.ceil(CFG.seconds - (t - S.t0) / 1000));
+-      if (left !== S.left) { S.left = left; if (left > 0) { show('LiDAR in ' + left, true); state('count'); } }
++      if (left !== S.left) { S.left = left; if (left > 0) { if (S.cov === true) show('LiDAR in ' + left, true); state('count'); } }
+       if (left === 0) go('zero');
+     } else if (S.phase === 'fading' && S.fadeT) {
+       var u = Math.min(1, (t - S.fadeT) / CFG.fadeMs), k = u * u * (3 - 2 * u);
+-- 
+2.43.0
+
+
+From 8d607f806ae8be1cce3cac71a1b107ecb3e8930c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:54:02 +0000
+Subject: [PATCH 07/18] N3 hunk for WP20 (pilot-arrival.js): the chip's key
+ hint comes from the key registry, not from its title
+
+title="Load LiDAR now (L)" was a hand-written key hint (test_pilot_keymap.py::test_help_line_and_labels_are_not_hand_written,
+red since base/2). The title now says what the button does; aria-keyshortcuts is written by PILOT.key through its el selector.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-arrival.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/pilot-arrival.js b/tools/explore/theme/pilot-arrival.js
+index 4dd75ba..8f175d4 100644
+--- a/tools/explore/theme/pilot-arrival.js
++++ b/tools/explore/theme/pilot-arrival.js
+@@ -34,7 +34,7 @@
+   var pill = D.createElement('div');
+   pill.id = 'p-arrival'; pill.className = 'p-arrival'; pill.hidden = true; pill.setAttribute('data-p-zone', 'top');
+   pill.innerHTML = '<span class="p-arrival-t" role="status" aria-live="polite"></span>' +
+-    '<button type="button" class="p-arrival-b" data-p-arrival="now" aria-keyshortcuts="L" title="Load LiDAR now (L)">Now</button>' +
++    '<button type="button" class="p-arrival-b" data-p-arrival="now" title="Load LiDAR now">Now</button>' +
+     '<button type="button" class="p-arrival-b" data-p-arrival="skip" title="Skip LiDAR for this place">Skip</button>';
+   D.body.appendChild(pill);
+   var txt = pill.querySelector('.p-arrival-t');
+-- 
+2.43.0
+
+
+From 53c4fd43354e4b4cbbb61acbc1919246f8f35eef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:59:17 +0000
+Subject: [PATCH 08/18] N3 test: the owner's journeys in the browser at 390x844
+ with real touches (Find to Abham, Thorpe Marsh, tap and Fly here, Fly here
+ from 390 km)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_inspect.py | 282 ++++++++++++++++++++++
+ 1 file changed, 282 insertions(+)
+
+diff --git a/tools/explore/theme/test_pilot_inspect.py b/tools/explore/theme/test_pilot_inspect.py
+index a01fd35..61f189f 100644
+--- a/tools/explore/theme/test_pilot_inspect.py
++++ b/tools/explore/theme/test_pilot_inspect.py
+@@ -407,3 +407,285 @@ def test_fly_here_from_the_whole_country_view_arrives_framed(sim):
+     assert c['passed']['alt'] == 236 and c['passed']['dist'] == 378 and c['passed']['source'] == 'card' and c['passed']['id'] == 'grid-sub-577'
+     assert c['agl'] == 236 and c['on'] is True and c['kv'] == 275 and abs(c['target'][0] - 195) < 1 and abs(c['target'][1] - 422) < 1
+     assert abs(c['cap'] - 12) < 1e-9
++
++
++# ---------------------------------------------------------------- 2. browser (390x844, touch; only through brun.sh)
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++needs_browser = pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++
++
++def _feature(i, name, volt, op, lat, lon):
++    pr = {'voltage': volt}
++    if name:
++        pr['name'] = name
++    if op:
++        pr['operator'] = op
++    return {'type': 'Feature', 'id': f'grid_substations:{i}', 'properties': pr, 'geometry': {'type': 'Point', 'coordinates': [lon, lat]}}
++
++
++def _line(name, kv, pts):
++    return {'type': 'Feature', 'properties': {'name': name, 'voltage': str(kv * 1000)}, 'geometry': {'type': 'LineString', 'coordinates': [[lo, la] for la, lo in pts]}}
++
++
++FX = {
++    'grid_substations.geojson': [_feature(*r) for r in ROWS],
++    'grid_400kv.geojson': [_line('Fixture 400 kV route A', 400, [(ABHAM[4] + 0.02, ABHAM[5] + 0.03), (ABHAM[4], ABHAM[5]), (ABHAM[4] - 0.02, ABHAM[5] + 0.02)]),
++                           _line('Fixture 400 kV route T', 400, [(THORPE[4] - 0.03, THORPE[5] + 0.01), (THORPE[4], THORPE[5]), (THORPE[4] + 0.03, THORPE[5] - 0.02)])],
++    'grid_275kv.geojson': [], 'grid_132kv.geojson': [], 'grid_66kv.geojson': [],
++}
++
++
++@pytest.fixture(scope='module')
++def served():
++    spec = importlib.util.spec_from_file_location('inject_inspect', THEME / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-inspect-test-'))
++    vers = inj.copy_assets(tmp)
++    inj.sync_pilot(tmp, vers)
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++    (tmp / 'fx').mkdir()
++    for n, fs in FX.items():
++        (tmp / 'fx' / n).write_text(json.dumps({'type': 'FeatureCollection', 'features': fs}))
++
++    class Quiet(http.server.SimpleHTTPRequestHandler):
++        def log_message(self, *a):
++            pass
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(tmp)))
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    yield f'http://127.0.0.1:{srv.server_address[1]}/pilot/index.html?ga=/fx/'
++    srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++INSTR = r'''(() => {
++  const P = window.PILOT, T = window.__n3 = { ev: [], proj: [], pts: [] };
++  ['depart', 'arrive', 'tap', 'pick', 'inspect:state'].forEach(n => P.on(n, d => T.ev.push({ k: n, t: performance.now(), d: d ? JSON.parse(JSON.stringify(d)) : null })));
++  P.addLayer({ id: 'n3-test', order: 99, wide: true, draw(g, v) { T.w = v.w; T.h = v.h; T.proj = T.pts.map(p => v.project(p[0], p[1], null)); } });
++})()'''
++
++
++class Page:
++    def __init__(self, browser, url, w=390, h=844):
++        self.ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, device_scale_factor=1)
++        self.ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort())
++        self.pg = self.ctx.new_page(); self.errs = []
++        self.pg.on('pageerror', lambda e: self.errs.append(str(e)))
++        self.pg.goto(url)
++        self.pg.wait_for_function('window.PILOT && PILOT.debug && PILOT.debug().ready && !PILOT.debug().flight && PILOT.inspect', timeout=40000)
++        self.pg.evaluate("PILOT.layer('grid')._api.load('subs')")
++        self.pg.wait_for_function("!!PILOT.layer('grid')._api.subs()", timeout=20000)
++        self.pg.evaluate(INSTR)
++        self.pg.wait_for_timeout(300)
++        self.cdp = self.ctx.new_cdp_session(self.pg)
++
++    def ev(self, js, arg=None):
++        return self.pg.evaluate(js, arg) if arg is not None else self.pg.evaluate(js)
++
++    def frames(self, n=4):
++        self.pg.evaluate(f"new Promise(r => {{ let k = {n}; const f = () => (--k > 0 ? requestAnimationFrame(f) : r()); requestAnimationFrame(f); }})")
++
++    def tap(self, x, y):
++        self.pg.touchscreen.tap(x, y)
++
++    def centre(self, sel):
++        return self.ev("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel)
++
++    def drag(self, x0, y0, x1, y1, steps=12):   # one finger, real touch events
++        pt = lambda x, y: [{'x': x, 'y': y, 'id': 1, 'radiusX': 8, 'radiusY': 8, 'force': 0.5}]
++        self.cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': pt(x0, y0)})
++        for i in range(1, steps + 1):
++            self.cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': pt(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps)})
++            self.pg.wait_for_timeout(16)
++        self.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
++        self.frames(3)
++
++    def project(self, pts):
++        self.ev("p => { window.__n3.pts = p; }", pts); self.frames(3)
++        return self.ev("window.__n3.proj")
++
++    def mid(self):
++        return self.ev("[window.__n3.w / 2, window.__n3.h / 2]")
++
++    def on_crosshair(self, p, tol=24):
++        m = self.mid()
++        return bool(p) and abs(p['x'] - m[0]) < tol and abs(p['y'] - m[1]) < tol
++
++    def hold_key(self, key, ms):
++        self.pg.keyboard.down(key); self.pg.wait_for_timeout(ms)
++
++    def cam(self):
++        return self.ev("(() => { const c = PILOT.camLL(); return { lat: c.lat, lon: c.lon, agl: c.agl, hdg: c.hdg, pitch: PILOT.cam.pitch, speed: PILOT.cam.speed }; })()")
++
++    def find_and_fly(self, text, typed=None):
++        """GRID, Grid, Find, the row: the owner's own path in recordings B and C."""
++        self.tap(*self.centre('#p-cat-grid'))
++        self.pg.wait_for_selector('.p-sheet-row[data-p-panel="grid"]', state='visible', timeout=5000)
++        self.tap(*self.centre('.p-sheet-row[data-p-panel="grid"]'))
++        self.pg.wait_for_selector('[data-p-grid-tab="find"]', state='visible', timeout=5000)
++        self.tap(*self.centre('[data-p-grid-tab="find"]'))
++        if typed:
++            self.pg.fill('#p-grid-q', typed)
++            self.pg.wait_for_timeout(450)   # the list is redrawn 120 ms after the last key
++        row = self.pg.locator('.p-grid-jump', has_text=text).first
++        row.wait_for(state='visible', timeout=8000)
++        b = row.bounding_box()
++        self.ev("() => { PILOT._timeScale = 10; window.__n3.t0 = performance.now(); }")
++        self.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
++
++    def arrived(self, timeout=40000):
++        self.pg.wait_for_function("!PILOT.debug().flight && window.__n3.ev.some(e => e.k === 'arrive')", timeout=timeout)
++        self.ev("() => { PILOT._timeScale = 1; }"); self.frames(4)
++
++    def close(self):
++        self.ctx.close()
++
++
++def _hdg_delta(a, b):
++    return (b - a + 540) % 360 - 180
++
++
++@needs_browser
++def test_browser_recording_b_find_abham(served, browser):
++    P = Page(browser, served)
++    try:
++        P.find_and_fly('Abham Substation')
++        P.pg.wait_for_function("window.__n3.ev.some(e => e.k === 'depart')", timeout=5000)
++        P.frames(2)
++        # the sheet folds as the flight starts (recording B: it covered 36 to 87 percent of the height for about 21 s)
++        assert P.ev("PILOT.openPanelName()") is None and P.ev("document.getElementById('p-sheet').hidden") is True
++        P.arrived()
++        c = P.cam(); st = P.ev("PILOT.inspect.state()")
++        assert c['speed'] == 0 and st['on'] is True and st['target']['kind'] == 'substation' and st['target']['kv'] == 400, (c, st)
++        assert abs(c['agl'] - 316) < 2 and abs(st['distance'] - 506) < 3, (c, st)          # was 320 m over the target and 900 m back
++        tp = P.project([[ABHAM[4], ABHAM[5]]])[0]
++        assert P.on_crosshair(tp), tp                                                        # the asset under the crosshair
++        # one label, not two; no chip a newcomer cannot read; the way back to the map
++        drawn = P.ev("PILOT.labels().drawn")
++        assert [d['group'] for d in drawn if d['t'] == 'Abham Substation'] == ['grid-subs'], drawn
++        assert 'LiDAR unknown' not in P.ev("document.body.innerText") and P.ev("document.getElementById('p-arrival').hidden") is True
++        href = P.ev("(() => { const a = document.querySelector('.p-inspect-map'); const r = a.getBoundingClientRect(); return [a.getAttribute('href'), r.width, r.height, a.textContent]; })()")
++        assert href[0].startswith('https://gridatlas.globalgrid2050.com/?latitude=50.471679&longitude=-3.730355&zoom=15.9&alt=597') and href[0].endswith('&project=Abham%20Substation&source_app=pilot'), href
++        assert href[1] >= 44 and href[2] >= 44 and href[3] == '‹ Map'
++        assert P.ev("GRIDNAV.decodeParams(new URL(document.querySelector('.p-inspect-map').href).search).failures") == []
++
++        # a drag orbits the asset: 0.35 degrees a pixel, the asset stays under the crosshair, the distance is held
++        P.drag(120, 480, 240, 480, steps=12)
++        c2 = P.cam(); tp2 = P.project([[ABHAM[4], ABHAM[5]]])[0]; st2 = P.ev("PILOT.inspect.state()")
++        d = _hdg_delta(c['hdg'], c2['hdg'])
++        assert -42.5 < d < -36, (d, c, c2)                                                   # 110 to 120 px after the 8 px threshold
++        assert abs(c2['pitch'] - c['pitch']) < 1e-6 and P.on_crosshair(tp2), (c2, tp2)
++        assert abs(st2['distance'] - st['distance']) < 6 and abs(c2['agl'] - c['agl']) < 3 and st2['stats']['orbits'] == 1, st2
++        assert not [e for e in P.ev("window.__n3.ev") if e['k'] in ('tap', 'pick')]         # a drag is not a tap
++        P.drag(150, 380, 150, 660, steps=14)                                                  # down: towards the horizon, never past 8 degrees
++        c3 = P.cam(); tp3 = P.project([[ABHAM[4], ABHAM[5]]])[0]
++        assert abs(c3['pitch'] + 0.1396) < 0.002 and P.on_crosshair(tp3) and c3['agl'] > 60, (c3, tp3)
++        P.drag(250, 520, 250, 380, steps=10)                                                  # up again: 126 px after the threshold, 31.5 degrees
++        c4 = P.cam()
++        assert abs(c4['pitch'] - (-0.1396 - 126 * 0.25 * 3.141592653589793 / 180)) < 0.02, c4
++
++        # the stick near the asset: recording B read 228 then 470 km/h; now the inspection speed
++        P.hold_key('w', 2000)                                                                 # full throttle, as the forward stick
++        v = P.ev("PILOT.cam.speed"); cap = P.ev("PILOT.inspect.cap()")
++        P.pg.keyboard.up('w'); P.ev("() => { PILOT.stop(); }")
++        assert cap == 12 and 6 < v <= 14, (v, cap)                                           # 43 km/h, a frame's acceleration at most above it
++        assert not P.errs, P.errs
++    finally:
++        P.close()
++
++
++@needs_browser
++def test_browser_recording_c_thorpe_marsh_one_label_one_fly_here(served, browser):
++    P = Page(browser, served)
++    try:
++        P.find_and_fly('Thorpe Marsh Substation', typed='Thorpe')
++        P.arrived()
++        assert P.ev("PILOT.openPanelName()") is None
++        drawn = P.ev("PILOT.labels().drawn")
++        assert [d['t'] for d in drawn if 'thorpe marsh' in d['t'].lower()] == ['Thorpe Marsh Substation'], drawn      # recording C: four
++        pts = P.project([[THORPE[4], THORPE[5]], [ROWS[6][4], ROWS[6][5]]])
++        # its card: one Fly here in all, hidden because this is the asset being inspected; the coordinates once
++        P.ev("p => PILOT._tap(p.x, p.y)", pts[0]); P.frames(2)
++        card = P.ev("""(() => { const c = document.getElementById('card'); const b = [...c.querySelectorAll('button')].filter(x => /^fly here$/i.test(x.textContent.trim()));
++          return { title: document.getElementById('c-name').textContent, n: b.length, shown: b.filter(x => x.offsetParent !== null).length, coords: (c.innerText.match(/53\\.57554/g) || []).length,
++                   off: document.body.classList.contains('p-card-off') }; })()""")
++        assert card == {'title': 'Thorpe Marsh Substation', 'n': 1, 'shown': 0, 'coords': 1, 'off': False}, card
++        # the card of another substation: one Fly here, the module's own, and it flies
++        assert pts[1], pts
++        P.ev("p => PILOT._tap(p.x, p.y)", pts[1]); P.frames(2)
++        other = P.ev("""(() => { const c = document.getElementById('card'); const b = [...c.querySelectorAll('button')].filter(x => /^fly here$/i.test(x.textContent.trim()));
++          return { title: document.getElementById('c-name').textContent, n: b.length, shown: b.filter(x => x.offsetParent !== null).length, core: c.querySelectorAll('[data-p-card-fly]').length }; })()""")
++        assert other == {'title': 'Thorpe Marsh', 'n': 1, 'shown': 1, 'core': 0}, other
++        assert not P.errs, P.errs
++    finally:
++        P.close()
++
++
++@needs_browser
++def test_browser_recording_e_tap_fly_here_hover_and_turn_still_work(served, browser):
++    P = Page(browser, served)
++    try:
++        P.tap(195, 540)
++        P.pg.wait_for_selector('.p-goto-chip .p-goto-fly, #card [data-p-card-fly]', state='visible', timeout=5000)
++        evs = [e for e in P.ev("window.__n3.ev") if e['k'] in ('tap', 'pick')]      # bare ground, or a marker that happened to be under the finger
++        tapped = evs[-1]['d'] if evs[-1]['k'] == 'tap' else evs[-1]['d']['item']
++        sel = '.p-goto-chip .p-goto-fly' if P.ev("!!document.querySelector('.p-goto-chip .p-goto-fly')") else '#card [data-p-card-fly]'
++        P.ev("() => { PILOT._timeScale = 10; }")
++        P.tap(*P.centre(sel))
++        P.arrived()
++        c = P.cam(); st = P.ev("PILOT.inspect.state()")
++        arr = [e for e in P.ev("window.__n3.ev") if e['k'] == 'arrive'][-1]['d']
++        assert abs(arr['lat'] - tapped['lat']) < 1e-6 and abs(arr['lon'] - tapped['lon']) < 1e-6           # at the tapped point
++        assert c['speed'] == 0 and st['on'] is True and st['target']['kind'] == 'point' and st['cap'] in (None, float('inf')), (c, st)   # a hover; no cap on a bare point
++        # a turn on the spot: the heading goes round, the aircraft stays where it is
++        P.hold_key('d', 1200); P.pg.keyboard.up('d')
++        P.frames(3)
++        c2 = P.cam()
++        assert abs(_hdg_delta(c['hdg'], c2['hdg'])) > 25 and abs(c2['lat'] - c['lat']) < 2e-5 and abs(c2['lon'] - c['lon']) < 3e-5 and abs(c2['agl'] - c['agl']) < 1, (c, c2)
++        assert not P.errs, P.errs
++    finally:
++        P.close()
++
++
++@needs_browser
++def test_browser_recording_f_fly_here_from_390_km_arrives_framed(served, browser):
++    P = Page(browser, served)
++    try:
++        P.ev("() => PILOT.flyTo(52.9, -1.1, { alt: 390720, dist: 0, hdg: 336, pitch: -1.3, instant: true, beacon: false, source: 'overview' })")
++        P.frames(4)
++        assert P.cam()['agl'] > 380000
++        P.ev("""() => { PILOT.card({ cap: 'SUBSTATION 275 KV CLASS', title: 'Chesterfield Substation', lat: 53.2244206, lon: -1.3879397, id: 'grid-sub-577',
++                 html: '<div class="p-grid-card"><p><b>275 / 132 / 33 kV</b> · National Grid</p></div>' }); window.__n3.ev.length = 0; PILOT._timeScale = 10; window.__n3.t0 = performance.now(); }""")
++        P.tap(*P.centre('#card [data-p-card-fly]'))
++        P.pg.wait_for_function("window.__n3.ev.some(e => e.k === 'depart')", timeout=5000)
++        assert P.ev("document.body.classList.contains('p-card-off')") is True               # the card that started the flight folds (it stayed up for 16 s)
++        P.arrived(60000)
++        secs = P.ev("(window.__n3.ev.filter(e => e.k === 'arrive').pop().t - window.__n3.t0) / 1000")
++        c = P.cam(); st = P.ev("PILOT.inspect.state()")
++        tp = P.project([[CHESTERFIELD[4], CHESTERFIELD[5]]])[0]
++        assert abs(c['agl'] - 236) < 3 and c['speed'] == 0 and st['on'] is True and st['target']['kv'] == 275, (c, st)
++        assert abs(st['distance'] - 378) < 4 and P.on_crosshair(tp), (st, tp)
++        print(f'N3 recording F: Fly here from 390 km arrived after {secs * 10:.1f} s of flight clock ({secs:.1f} s wall at 10x)')
++        assert not P.errs, P.errs
++    finally:
++        P.close()
+-- 
+2.43.0
+
+
+From e3c61a0d8afecc34ae9d40aa665b7b77d708f396 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:00:11 +0000
+Subject: [PATCH 09/18] N3 test: one browser session runs all four journeys and
+ keeps what each measured
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_inspect.py | 275 +++++++++++++---------
+ 1 file changed, 161 insertions(+), 114 deletions(-)
+
+diff --git a/tools/explore/theme/test_pilot_inspect.py b/tools/explore/theme/test_pilot_inspect.py
+index 61f189f..67869be 100644
+--- a/tools/explore/theme/test_pilot_inspect.py
++++ b/tools/explore/theme/test_pilot_inspect.py
+@@ -565,127 +565,174 @@ def _hdg_delta(a, b):
+     return (b - a + 540) % 360 - 180
+ 
+ 
++CARD_JS = """(() => { const c = document.getElementById('card'); const b = [...c.querySelectorAll('button')].filter(x => /^fly here$/i.test(x.textContent.trim()));
++  return { title: document.getElementById('c-name').textContent, n: b.length, shown: b.filter(x => x.offsetParent !== null).length, core: c.querySelectorAll('[data-p-card-fly]').length,
++           coords: (c.innerText.match(/53\\.57554/g) || []).length, off: document.body.classList.contains('p-card-off') }; })()"""
++
++
++def _journey_b(P, m):
++    """Recording B: GRID, Find, Abham Substation; then look round it and touch the stick."""
++    P.find_and_fly('Abham Substation')
++    P.pg.wait_for_function("window.__n3.ev.some(e => e.k === 'depart')", timeout=5000)
++    P.frames(2)
++    m['sheet'] = [P.ev("PILOT.openPanelName()"), P.ev("document.getElementById('p-sheet').hidden")]
++    P.arrived()
++    m['flight_s'] = P.ev("(window.__n3.ev.filter(e => e.k === 'arrive').pop().t - window.__n3.t0) / 1000") * 10
++    m['cam'] = P.cam(); m['st'] = P.ev("PILOT.inspect.state()")
++    m['tp'] = P.project([[ABHAM[4], ABHAM[5]]])[0]; m['mid'] = P.mid()
++    m['drawn'] = P.ev("PILOT.labels().drawn")
++    m['text'] = 'LiDAR unknown' in P.ev("document.body.innerText"); m['pill_hidden'] = P.ev("document.getElementById('p-arrival').hidden")
++    m['chip'] = P.ev("(() => { const a = document.querySelector('.p-inspect-map'); if (!a) return null; const r = a.getBoundingClientRect(); return [a.getAttribute('href'), r.width, r.height, a.textContent]; })()")
++    m['decode'] = P.ev("(() => { const a = document.querySelector('.p-inspect-map'); return a ? GRIDNAV.decodeParams(new URL(a.href).search).failures : null; })()")
++    P.drag(120, 480, 240, 480, steps=12)                    # right: 110 px after the 8 px threshold
++    m['cam2'] = P.cam(); m['tp2'] = P.project([[ABHAM[4], ABHAM[5]]])[0]; m['st2'] = P.ev("PILOT.inspect.state()")
++    m['taps'] = [e['k'] for e in P.ev("window.__n3.ev") if e['k'] in ('tap', 'pick')]
++    P.drag(150, 380, 150, 660, steps=14)                    # down: towards the horizon, never past 8 degrees
++    m['cam3'] = P.cam(); m['tp3'] = P.project([[ABHAM[4], ABHAM[5]]])[0]
++    P.drag(250, 520, 250, 380, steps=10)                    # up again: 126 px after the threshold, 31.5 degrees
++    m['cam4'] = P.cam()
++    P.hold_key('w', 2000)                                   # full throttle, as the forward stick
++    m['v'] = P.ev("PILOT.cam.speed"); m['cap'] = P.ev("PILOT.inspect.cap()")
++    P.pg.keyboard.up('w'); P.ev("() => { PILOT.stop(); }")
++
++
++def _journey_c(P, m):
++    """Recording C: Thorpe Marsh Substation; then the cards."""
++    P.find_and_fly('Thorpe Marsh Substation', typed='Thorpe')
++    P.arrived()
++    m['sheet'] = P.ev("PILOT.openPanelName()")
++    m['drawn'] = P.ev("PILOT.labels().drawn")
++    pts = P.project([[THORPE[4], THORPE[5]], [ROWS[6][4], ROWS[6][5]]]); m['pts'] = pts
++    P.ev("p => PILOT._tap(p.x, p.y)", pts[0]); P.frames(2)
++    m['card'] = P.ev(CARD_JS)
++    if pts[1]:
++        P.ev("p => PILOT._tap(p.x, p.y)", pts[1]); P.frames(2)
++        m['other'] = P.ev(CARD_JS)
++
++
++def _journey_e(P, m):
++    """Recording E: tap the ground, Fly here, hover, turn on the spot."""
++    P.tap(195, 540)
++    P.pg.wait_for_selector('.p-goto-chip .p-goto-fly, #card [data-p-card-fly]', state='visible', timeout=5000)
++    evs = [e for e in P.ev("window.__n3.ev") if e['k'] in ('tap', 'pick')]      # bare ground, or a marker that happened to be under the finger
++    m['tapped'] = evs[-1]['d'] if evs[-1]['k'] == 'tap' else evs[-1]['d']['item']
++    sel = '.p-goto-chip .p-goto-fly' if P.ev("!!document.querySelector('.p-goto-chip .p-goto-fly')") else '#card [data-p-card-fly]'
++    m['via'] = sel
++    P.ev("() => { PILOT._timeScale = 10; }")
++    P.tap(*P.centre(sel))
++    P.arrived()
++    m['cam'] = P.cam(); m['st'] = P.ev("PILOT.inspect.state()")
++    m['arr'] = [e for e in P.ev("window.__n3.ev") if e['k'] == 'arrive'][-1]['d']
++    P.hold_key('d', 1200); P.pg.keyboard.up('d')
++    P.frames(3)
++    m['cam2'] = P.cam()
++
++
++def _journey_f(P, m):
++    """Recording F: Fly here on Chesterfield Substation from 390 km."""
++    P.ev("() => PILOT.flyTo(52.9, -1.1, { alt: 390720, dist: 0, hdg: 336, pitch: -1.3, instant: true, beacon: false, source: 'overview' })")
++    P.frames(4)
++    m['high'] = P.cam()['agl']
++    P.ev("""() => { PILOT.card({ cap: 'SUBSTATION 275 KV CLASS', title: 'Chesterfield Substation', lat: 53.2244206, lon: -1.3879397, id: 'grid-sub-577',
++             html: '<div class="p-grid-card"><p><b>275 / 132 / 33 kV</b> · National Grid</p></div>' }); window.__n3.ev.length = 0; PILOT._timeScale = 10; window.__n3.t0 = performance.now(); }""")
++    P.tap(*P.centre('#card [data-p-card-fly]'))
++    P.pg.wait_for_function("window.__n3.ev.some(e => e.k === 'depart')", timeout=5000)
++    m['card_off'] = P.ev("document.body.classList.contains('p-card-off')")
++    P.arrived(60000)
++    m['flight_s'] = P.ev("(window.__n3.ev.filter(e => e.k === 'arrive').pop().t - window.__n3.t0) / 1000") * 10
++    m['cam'] = P.cam(); m['st'] = P.ev("PILOT.inspect.state()")
++    m['tp'] = P.project([[CHESTERFIELD[4], CHESTERFIELD[5]]])[0]; m['mid'] = P.mid()
++
++
++@pytest.fixture(scope='module')
++def journeys(served, browser):
++    """All four journeys in one browser session; what each measured is kept even when a step fails, and written to $N3_DUMP."""
++    out = {}
++    for name, fn in (('b', _journey_b), ('c', _journey_c), ('e', _journey_e), ('f', _journey_f)):
++        m = {}; P = None
++        try:
++            P = Page(browser, served); fn(P, m)
++        except Exception as e:   # noqa: BLE001 - reported by the test that reads this journey
++            m['error'] = repr(e)[:1500]
++        finally:
++            if P is not None:
++                m['errs'] = list(P.errs); P.close()
++        out[name] = m
++    dump = os.environ.get('N3_DUMP')
++    if dump:
++        Path(dump).write_text(json.dumps(out, indent=1, default=str))
++    return out
++
++
++def _near(p, mid, tol=24):
++    return bool(p) and abs(p['x'] - mid[0]) < tol and abs(p['y'] - mid[1]) < tol
++
++
+ @needs_browser
+-def test_browser_recording_b_find_abham(served, browser):
+-    P = Page(browser, served)
+-    try:
+-        P.find_and_fly('Abham Substation')
+-        P.pg.wait_for_function("window.__n3.ev.some(e => e.k === 'depart')", timeout=5000)
+-        P.frames(2)
+-        # the sheet folds as the flight starts (recording B: it covered 36 to 87 percent of the height for about 21 s)
+-        assert P.ev("PILOT.openPanelName()") is None and P.ev("document.getElementById('p-sheet').hidden") is True
+-        P.arrived()
+-        c = P.cam(); st = P.ev("PILOT.inspect.state()")
+-        assert c['speed'] == 0 and st['on'] is True and st['target']['kind'] == 'substation' and st['target']['kv'] == 400, (c, st)
+-        assert abs(c['agl'] - 316) < 2 and abs(st['distance'] - 506) < 3, (c, st)          # was 320 m over the target and 900 m back
+-        tp = P.project([[ABHAM[4], ABHAM[5]]])[0]
+-        assert P.on_crosshair(tp), tp                                                        # the asset under the crosshair
+-        # one label, not two; no chip a newcomer cannot read; the way back to the map
+-        drawn = P.ev("PILOT.labels().drawn")
+-        assert [d['group'] for d in drawn if d['t'] == 'Abham Substation'] == ['grid-subs'], drawn
+-        assert 'LiDAR unknown' not in P.ev("document.body.innerText") and P.ev("document.getElementById('p-arrival').hidden") is True
+-        href = P.ev("(() => { const a = document.querySelector('.p-inspect-map'); const r = a.getBoundingClientRect(); return [a.getAttribute('href'), r.width, r.height, a.textContent]; })()")
+-        assert href[0].startswith('https://gridatlas.globalgrid2050.com/?latitude=50.471679&longitude=-3.730355&zoom=15.9&alt=597') and href[0].endswith('&project=Abham%20Substation&source_app=pilot'), href
+-        assert href[1] >= 44 and href[2] >= 44 and href[3] == '‹ Map'
+-        assert P.ev("GRIDNAV.decodeParams(new URL(document.querySelector('.p-inspect-map').href).search).failures") == []
+-
+-        # a drag orbits the asset: 0.35 degrees a pixel, the asset stays under the crosshair, the distance is held
+-        P.drag(120, 480, 240, 480, steps=12)
+-        c2 = P.cam(); tp2 = P.project([[ABHAM[4], ABHAM[5]]])[0]; st2 = P.ev("PILOT.inspect.state()")
+-        d = _hdg_delta(c['hdg'], c2['hdg'])
+-        assert -42.5 < d < -36, (d, c, c2)                                                   # 110 to 120 px after the 8 px threshold
+-        assert abs(c2['pitch'] - c['pitch']) < 1e-6 and P.on_crosshair(tp2), (c2, tp2)
+-        assert abs(st2['distance'] - st['distance']) < 6 and abs(c2['agl'] - c['agl']) < 3 and st2['stats']['orbits'] == 1, st2
+-        assert not [e for e in P.ev("window.__n3.ev") if e['k'] in ('tap', 'pick')]         # a drag is not a tap
+-        P.drag(150, 380, 150, 660, steps=14)                                                  # down: towards the horizon, never past 8 degrees
+-        c3 = P.cam(); tp3 = P.project([[ABHAM[4], ABHAM[5]]])[0]
+-        assert abs(c3['pitch'] + 0.1396) < 0.002 and P.on_crosshair(tp3) and c3['agl'] > 60, (c3, tp3)
+-        P.drag(250, 520, 250, 380, steps=10)                                                  # up again: 126 px after the threshold, 31.5 degrees
+-        c4 = P.cam()
+-        assert abs(c4['pitch'] - (-0.1396 - 126 * 0.25 * 3.141592653589793 / 180)) < 0.02, c4
+-
+-        # the stick near the asset: recording B read 228 then 470 km/h; now the inspection speed
+-        P.hold_key('w', 2000)                                                                 # full throttle, as the forward stick
+-        v = P.ev("PILOT.cam.speed"); cap = P.ev("PILOT.inspect.cap()")
+-        P.pg.keyboard.up('w'); P.ev("() => { PILOT.stop(); }")
+-        assert cap == 12 and 6 < v <= 14, (v, cap)                                           # 43 km/h, a frame's acceleration at most above it
+-        assert not P.errs, P.errs
+-    finally:
+-        P.close()
++def test_browser_recording_b_find_abham(journeys):
++    m = journeys['b']
++    assert 'error' not in m, m
++    # the sheet folds as the flight starts (recording B: it covered 36 to 87 percent of the height for about 21 s)
++    assert m['sheet'] == [None, True], m['sheet']
++    c, st = m['cam'], m['st']
++    assert c['speed'] == 0 and st['on'] is True and st['target']['kind'] == 'substation' and st['target']['kv'] == 400, (c, st)
++    assert abs(c['agl'] - 316) < 2 and abs(st['distance'] - 506) < 3, (c, st)          # was 320 m over the target and 900 m back
++    assert _near(m['tp'], m['mid']), (m['tp'], m['mid'])                                # the asset under the crosshair
++    # one label, not two; no chip a newcomer cannot read; the way back to the map
++    assert [d['group'] for d in m['drawn'] if d['t'] == 'Abham Substation'] == ['grid-subs'], m['drawn']
++    assert m['text'] is False and m['pill_hidden'] is True
++    href = m['chip']
++    assert href and href[0].startswith('https://gridatlas.globalgrid2050.com/?latitude=50.471679&longitude=-3.730355&zoom=15.9&alt=597') and href[0].endswith('&project=Abham%20Substation&source_app=pilot'), href
++    assert href[1] >= 44 and href[2] >= 44 and href[3] == '‹ Map' and m['decode'] == [], (href, m['decode'])
++    # a drag orbits the asset: 0.35 degrees a pixel, the asset stays under the crosshair, the distance is held
++    c2, st2 = m['cam2'], m['st2']
++    d = _hdg_delta(c['hdg'], c2['hdg'])
++    assert -42.5 < d < -36, (d, c, c2)
++    assert abs(c2['pitch'] - c['pitch']) < 1e-6 and _near(m['tp2'], m['mid']), (c2, m['tp2'])
++    assert abs(st2['distance'] - st['distance']) < 6 and abs(c2['agl'] - c['agl']) < 3 and st2['stats']['orbits'] == 1, st2
++    assert m['taps'] == [], m['taps']                                                    # a drag is not a tap
++    c3 = m['cam3']
++    assert abs(c3['pitch'] + 0.1396) < 0.002 and _near(m['tp3'], m['mid']) and c3['agl'] > 60, (c3, m['tp3'])
++    assert abs(m['cam4']['pitch'] - (-0.1396 - 126 * 0.25 * 3.141592653589793 / 180)) < 0.02, m['cam4']
++    # the stick near the asset: recording B read 228 then 470 km/h; now the inspection speed
++    assert m['cap'] == 12 and 6 < m['v'] <= 14, (m['v'], m['cap'])                       # 43 km/h, a frame's acceleration at most above it
++    assert not m['errs'], m['errs']
++    print(f"N3 recording B: flight clock {m['flight_s']:.1f} s; arrival {c['agl']:.0f} m up, {st['distance']:.0f} m back; stick 2 s: {m['v'] * 3.6:.0f} km/h")
+ 
+ 
+ @needs_browser
+-def test_browser_recording_c_thorpe_marsh_one_label_one_fly_here(served, browser):
+-    P = Page(browser, served)
+-    try:
+-        P.find_and_fly('Thorpe Marsh Substation', typed='Thorpe')
+-        P.arrived()
+-        assert P.ev("PILOT.openPanelName()") is None
+-        drawn = P.ev("PILOT.labels().drawn")
+-        assert [d['t'] for d in drawn if 'thorpe marsh' in d['t'].lower()] == ['Thorpe Marsh Substation'], drawn      # recording C: four
+-        pts = P.project([[THORPE[4], THORPE[5]], [ROWS[6][4], ROWS[6][5]]])
+-        # its card: one Fly here in all, hidden because this is the asset being inspected; the coordinates once
+-        P.ev("p => PILOT._tap(p.x, p.y)", pts[0]); P.frames(2)
+-        card = P.ev("""(() => { const c = document.getElementById('card'); const b = [...c.querySelectorAll('button')].filter(x => /^fly here$/i.test(x.textContent.trim()));
+-          return { title: document.getElementById('c-name').textContent, n: b.length, shown: b.filter(x => x.offsetParent !== null).length, coords: (c.innerText.match(/53\\.57554/g) || []).length,
+-                   off: document.body.classList.contains('p-card-off') }; })()""")
+-        assert card == {'title': 'Thorpe Marsh Substation', 'n': 1, 'shown': 0, 'coords': 1, 'off': False}, card
+-        # the card of another substation: one Fly here, the module's own, and it flies
+-        assert pts[1], pts
+-        P.ev("p => PILOT._tap(p.x, p.y)", pts[1]); P.frames(2)
+-        other = P.ev("""(() => { const c = document.getElementById('card'); const b = [...c.querySelectorAll('button')].filter(x => /^fly here$/i.test(x.textContent.trim()));
+-          return { title: document.getElementById('c-name').textContent, n: b.length, shown: b.filter(x => x.offsetParent !== null).length, core: c.querySelectorAll('[data-p-card-fly]').length }; })()""")
+-        assert other == {'title': 'Thorpe Marsh', 'n': 1, 'shown': 1, 'core': 0}, other
+-        assert not P.errs, P.errs
+-    finally:
+-        P.close()
++def test_browser_recording_c_thorpe_marsh_one_label_one_fly_here(journeys):
++    m = journeys['c']
++    assert 'error' not in m, m
++    assert m['sheet'] is None
++    assert [d['t'] for d in m['drawn'] if 'thorpe marsh' in d['t'].lower()] == ['Thorpe Marsh Substation'], m['drawn']      # recording C: four
++    # its card: one Fly here in all, hidden because this is the asset being inspected; the coordinates once
++    assert m['card'] == {'title': 'Thorpe Marsh Substation', 'n': 1, 'shown': 0, 'core': 0, 'coords': 1, 'off': False}, m['card']
++    # the card of another substation: one Fly here, the module's own
++    assert m.get('other') and {k: m['other'][k] for k in ('title', 'n', 'shown', 'core')} == {'title': 'Thorpe Marsh', 'n': 1, 'shown': 1, 'core': 0}, m.get('other')
++    assert not m['errs'], m['errs']
+ 
+ 
+ @needs_browser
+-def test_browser_recording_e_tap_fly_here_hover_and_turn_still_work(served, browser):
+-    P = Page(browser, served)
+-    try:
+-        P.tap(195, 540)
+-        P.pg.wait_for_selector('.p-goto-chip .p-goto-fly, #card [data-p-card-fly]', state='visible', timeout=5000)
+-        evs = [e for e in P.ev("window.__n3.ev") if e['k'] in ('tap', 'pick')]      # bare ground, or a marker that happened to be under the finger
+-        tapped = evs[-1]['d'] if evs[-1]['k'] == 'tap' else evs[-1]['d']['item']
+-        sel = '.p-goto-chip .p-goto-fly' if P.ev("!!document.querySelector('.p-goto-chip .p-goto-fly')") else '#card [data-p-card-fly]'
+-        P.ev("() => { PILOT._timeScale = 10; }")
+-        P.tap(*P.centre(sel))
+-        P.arrived()
+-        c = P.cam(); st = P.ev("PILOT.inspect.state()")
+-        arr = [e for e in P.ev("window.__n3.ev") if e['k'] == 'arrive'][-1]['d']
+-        assert abs(arr['lat'] - tapped['lat']) < 1e-6 and abs(arr['lon'] - tapped['lon']) < 1e-6           # at the tapped point
+-        assert c['speed'] == 0 and st['on'] is True and st['target']['kind'] == 'point' and st['cap'] in (None, float('inf')), (c, st)   # a hover; no cap on a bare point
+-        # a turn on the spot: the heading goes round, the aircraft stays where it is
+-        P.hold_key('d', 1200); P.pg.keyboard.up('d')
+-        P.frames(3)
+-        c2 = P.cam()
+-        assert abs(_hdg_delta(c['hdg'], c2['hdg'])) > 25 and abs(c2['lat'] - c['lat']) < 2e-5 and abs(c2['lon'] - c['lon']) < 3e-5 and abs(c2['agl'] - c['agl']) < 1, (c, c2)
+-        assert not P.errs, P.errs
+-    finally:
+-        P.close()
++def test_browser_recording_e_tap_fly_here_hover_and_turn_still_work(journeys):
++    m = journeys['e']
++    assert 'error' not in m, m
++    c, st, arr, t = m['cam'], m['st'], m['arr'], m['tapped']
++    assert abs(arr['lat'] - t['lat']) < 1e-6 and abs(arr['lon'] - t['lon']) < 1e-6                         # at the tapped point
++    assert c['speed'] == 0 and st['on'] is True and st['target']['kind'] == 'point' and st['cap'] in (None, float('inf')), (c, st)   # a hover; no cap on a bare point
++    # a turn on the spot: the heading goes round, the aircraft stays where it is
++    c2 = m['cam2']
++    assert abs(_hdg_delta(c['hdg'], c2['hdg'])) > 25 and abs(c2['lat'] - c['lat']) < 2e-5 and abs(c2['lon'] - c['lon']) < 3e-5 and abs(c2['agl'] - c['agl']) < 1, (c, c2)
++    assert not m['errs'], m['errs']
+ 
+ 
+ @needs_browser
+-def test_browser_recording_f_fly_here_from_390_km_arrives_framed(served, browser):
+-    P = Page(browser, served)
+-    try:
+-        P.ev("() => PILOT.flyTo(52.9, -1.1, { alt: 390720, dist: 0, hdg: 336, pitch: -1.3, instant: true, beacon: false, source: 'overview' })")
+-        P.frames(4)
+-        assert P.cam()['agl'] > 380000
+-        P.ev("""() => { PILOT.card({ cap: 'SUBSTATION 275 KV CLASS', title: 'Chesterfield Substation', lat: 53.2244206, lon: -1.3879397, id: 'grid-sub-577',
+-                 html: '<div class="p-grid-card"><p><b>275 / 132 / 33 kV</b> · National Grid</p></div>' }); window.__n3.ev.length = 0; PILOT._timeScale = 10; window.__n3.t0 = performance.now(); }""")
+-        P.tap(*P.centre('#card [data-p-card-fly]'))
+-        P.pg.wait_for_function("window.__n3.ev.some(e => e.k === 'depart')", timeout=5000)
+-        assert P.ev("document.body.classList.contains('p-card-off')") is True               # the card that started the flight folds (it stayed up for 16 s)
+-        P.arrived(60000)
+-        secs = P.ev("(window.__n3.ev.filter(e => e.k === 'arrive').pop().t - window.__n3.t0) / 1000")
+-        c = P.cam(); st = P.ev("PILOT.inspect.state()")
+-        tp = P.project([[CHESTERFIELD[4], CHESTERFIELD[5]]])[0]
+-        assert abs(c['agl'] - 236) < 3 and c['speed'] == 0 and st['on'] is True and st['target']['kv'] == 275, (c, st)
+-        assert abs(st['distance'] - 378) < 4 and P.on_crosshair(tp), (st, tp)
+-        print(f'N3 recording F: Fly here from 390 km arrived after {secs * 10:.1f} s of flight clock ({secs:.1f} s wall at 10x)')
+-        assert not P.errs, P.errs
+-    finally:
+-        P.close()
++def test_browser_recording_f_fly_here_from_390_km_arrives_framed(journeys):
++    m = journeys['f']
++    assert 'error' not in m, m
++    assert m['high'] > 380000 and m['card_off'] is True                                  # the card that started the flight folds (it stayed up for 16 s)
++    c, st = m['cam'], m['st']
++    assert abs(c['agl'] - 236) < 3 and c['speed'] == 0 and st['on'] is True and st['target']['kv'] == 275, (c, st)
++    assert abs(st['distance'] - 378) < 4 and _near(m['tp'], m['mid']), (st, m['tp'])
++    assert not m['errs'], m['errs']
++    print(f"N3 recording F: Fly here from 390 km arrived after {m['flight_s']:.1f} s of flight clock")
+-- 
+2.43.0
+
+
+From 3c45bb3127052849684ba097f8910fec43bd9e5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:03:53 +0000
+Subject: [PATCH 10/18] N3 inspect: a caller may say what it flies to (kv,
+ frame), so a link that lands before the substations file is in is still
+ framed
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-inspect.js      | 10 ++++++++--
+ tools/explore/theme/test_pilot_inspect.py |  9 +++++++++
+ 2 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-inspect.js b/tools/explore/theme/pilot-inspect.js
+index efa2f53..2f1fdea 100644
+--- a/tools/explore/theme/pilot-inspect.js
++++ b/tools/explore/theme/pilot-inspect.js
+@@ -8,8 +8,9 @@
+       of the width). A flight to a mapped substation ends in a hover that frames it: the mapped outline's diameter spans
+       at most 80 percent of the view's width and half its height, seen 32 degrees down. The diameter is the 75th centile
+       for the voltage class (CFG.SIZE), measured over the 5,612 OpenStreetMap outlines that match the 5,800 points of the
+-      GridAtlas atlas-v9 release; a module that knows the real outline registers it with PILOT.inspect.size(fn). This is a
+-      camera pose, not a drawing: nothing is asserted about the site.
++      GridAtlas atlas-v9 release; a module that knows the real outline registers it with PILOT.inspect.size(fn), and a
++      caller may say what it flies to (flyTo options kv: highest voltage in kV; frame: a diameter in metres, or false to
++      keep its own pose). This is a camera pose, not a drawing: nothing is asserted about the site.
+    3. "As See Through does": while hovering after an arrival, a drag on the view orbits the ground under the crosshair
+       (on arrival that is the asset): 0.35 degrees of bearing a pixel, 0.25 degrees of tilt a pixel, the camera going the
+       way the finger goes, the distance held (See Through see3d.js:323-324, kuiper-belt@2bc002f1). The tilt stays between
+@@ -126,12 +127,17 @@
+     return { i: best, lat: B.lat[best], lon: B.lon[best], kv: unk || !B.cls ? null : B.cls[best],
+              name: B.named && !B.named[best] ? '' : String((B.name && B.name[best]) || ''), d: Math.sqrt(bd) };
+   }
++  function classOf(kv) { return kv >= 350 ? 400 : kv >= 200 ? 275 : kv >= 100 ? 132 : kv >= 50 ? 66 : 33; }
+   // assetFor(lat, lon, flight options) -> { kind, kv, diam, name, index }; diam null = extent unknown (never a guess of zero)
+   function assetFor(lat, lon, o) {
+     o = o || {};
+     var a = { kind: 'point', kv: null, diam: null, name: o.label ? String(o.label) : '', index: -1 };
+     var s = nearSub(lat, lon, CFG.SNAP_M);
+     if (s) { a.kind = 'substation'; a.kv = s.kv; a.index = s.i; a.diam = CFG.SIZE[s.kv] || CFG.SIZE[33]; if (!a.name) a.name = s.name; }
++    // a caller that knows what stands there says so (a link that lands before the substations file is in: a hand-off with a
++    // node id): o.kv is the highest voltage in kV, o.frame a diameter in metres
++    else if (+o.kv > 0) { a.kind = 'substation'; a.kv = classOf(+o.kv); a.diam = CFG.SIZE[a.kv]; }
++    if (typeof o.frame === 'number' && o.frame > 0 && isFinite(o.frame)) { a.diam = o.frame; a.sized = true; if (a.kind === 'point') a.kind = 'asset'; }
+     if (sizeFn) {
+       try { var m = +sizeFn(lat, lon, { kind: a.kind, kv: a.kv, index: a.index, id: o.id == null ? null : o.id });
+         if (m > 0 && isFinite(m)) { a.diam = m; a.sized = true; if (a.kind === 'point') a.kind = 'asset'; } } catch (e) { /* a provider that throws is ignored */ }
+diff --git a/tools/explore/theme/test_pilot_inspect.py b/tools/explore/theme/test_pilot_inspect.py
+index 67869be..5b113f2 100644
+--- a/tools/explore/theme/test_pilot_inspect.py
++++ b/tools/explore/theme/test_pilot_inspect.py
+@@ -257,6 +257,11 @@ P.flyTo(A[4], A[5], { alt: 400000, dist: 300000, hdg: 0, pitch: -1.2, fast: fals
+ I.size(function (lat, lon, k) { return k.kind === 'substation' ? 277.5 : null; });
+ out.provider = passes({ alt: 320, dist: 900, label: A[1], source: 'grid' });
+ I.size(null);
++// a link that lands before the substations file is loaded: the caller says what stands there (a hand-off with a node id)
++(function () { var keepSubs = gridLayer._api.subs; gridLayer._api.subs = function () { return null; };
++  out.cold = { bare: passes({ source: 'handoff', label: A[1], _swoop: true }), kv: passes({ source: 'handoff', label: A[1], kv: 400, _swoop: true }), kvOn: I.state().target.kind,
++               metres: passes({ source: 'repd', label: 'A solar farm', id: '1234', alt: 300, dist: 700, frame: 900 }) };
++  gridLayer._api.subs = keepSubs; })();
+ P.fuse = { gridatlasURL: function (s) { return 'fuse:' + s.lat.toFixed(4) + ',' + s.lon.toFixed(4) + ',' + (s.node || ''); } };
+ london(); P.flyTo(A[4], A[5], { alt: 320, dist: 900, label: A[1], source: 'grid' }); out.fuseLink = I.mapLink(); delete P.fuse;
+ 
+@@ -400,6 +405,10 @@ def test_what_already_works_is_left_alone(sim):
+     assert al['patrolHop']['alt'] == 320 and al['patrolHop']['dist'] == 250
+     assert al['navigateDefault']['alt'] == 316 and al['navigateDefault']['dist'] == 506
+     assert al['noBeacon']['alt'] == 500 and al['noBeacon']['dist'] == 0 and al['noBeaconOn'] is False and al['overviewOn'] is False
++    co = sim['cold']        # before the substations file is in: a bare link keeps the core's pose; one that names the class is framed
++    assert 'alt' not in co['bare'] and 'dist' not in co['bare']
++    assert co['kv']['alt'] == 316 and co['kv']['dist'] == 506 and co['kvOn'] == 'substation'
++    assert co['metres']['alt'] == 800 and co['metres']['dist'] == 1280
+ 
+ 
+ def test_fly_here_from_the_whole_country_view_arrives_framed(sim):
+-- 
+2.43.0
+
+
+From ae2fdc99632ba9920682886db146da66d2292929 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:05:28 +0000
+Subject: [PATCH 11/18] N3 inspect: a route that takes the camera ends the
+ inspection and lifts the cap; the Map link waits a tick so it never flickers
+ at the stops of a network jump
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-inspect.js      | 13 ++++++++++++-
+ tools/explore/theme/test_pilot_inspect.py |  9 +++++++++
+ 2 files changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/pilot-inspect.js b/tools/explore/theme/pilot-inspect.js
+index 2f1fdea..6af4a48 100644
+--- a/tools/explore/theme/pilot-inspect.js
++++ b/tools/explore/theme/pilot-inspect.js
+@@ -226,9 +226,20 @@
+     t.ri = zoneOf(t.diam); t.out = Math.max(2 * t.ri, 1.6 * d0);
+     S.t = t; S.on = true; S.d = d0;
+     if (t.label && !S.lt) S.lt = { lat: t.lat, lon: t.lon, norm: norm(t.label), stem: stem(t.label), gz: 0 };
+-    chip(true);
++    // the link is shown once the arrival has stood for a tick: a stop on the way of a network jump departs again before
++    // this runs, so nothing comes up and goes at each hop
++    setTimeout(function () { if (S.on && S.t === t) chip(true); }, 0);
+     P.emit('inspect:state', { on: true, target: publicTarget(), why: 'arrive' });
+   });
++  // a module that takes the camera to fly a route (PILOT.steer: SatNav, a patrol) ends the inspection and lifts the cap:
++  // the inspection speed is for the pilot's own hand, not for a route that happens to start beside the asset
++  if (typeof P.steer === 'function') {
++    var steer0 = P.steer;
++    P.steer = function (fn) {
++      if (typeof fn === 'function' && S.t) { leave('steer'); S.t = null; setLimit(Infinity); }
++      return steer0.apply(P, arguments);
++    };
++  }
+   function leave(why) {
+     S.orbit = null;
+     if (!S.on) return;
+diff --git a/tools/explore/theme/test_pilot_inspect.py b/tools/explore/theme/test_pilot_inspect.py
+index 5b113f2..c75a76b 100644
+--- a/tools/explore/theme/test_pilot_inspect.py
++++ b/tools/explore/theme/test_pilot_inspect.py
+@@ -64,6 +64,7 @@ global.document = { referrer: '', getElementById: function (id) { return id ===
+   body: { classList: { contains: function (k) { return !!bodyCls[k]; }, add: function (k) { bodyCls[k] = 1; }, remove: function (k) { delete bodyCls[k]; } } } };
+ global.window = { innerWidth: 390, innerHeight: 844, addEventListener: function (n, fn) { listeners[n] = fn; }, document: global.document };
+ global.window.GRIDNAV = require('__GRIDNAV__');
++global.setTimeout = function (fn) { fn(); return 0; };   // the one deferred step (the link after an arrival) runs at once here
+ // ---- a stand-in for the core (pilot.js): floating origin, pinhole camera, flyTo's end pose, the events
+ var bus = {}, layers = [], labels = [], hud = {}, readyQ = [], calls = [], openName = null, closed = 0;
+ var lat0 = 51.5, lon0 = -0.12, kx = 111320 * Math.cos(lat0 * RAD);
+@@ -113,6 +114,7 @@ var P = global.window.PILOT = {
+   addLayer: function (l) { layers.push(l); layers.sort(function (a, b) { return a.order - b.order; }); return l; },
+   layer: function (id) { return id === 'grid' ? gridLayer : null; },
+   hud: function (slot, el) { hud[slot] = el; },
++  steer: function (fn) { return typeof fn === 'function'; },
+   openPanelName: function () { return openName; }, closePanel: function () { openName = null; sheet.hidden = true; closed++; }
+ };
+ var coreFly = P.flyTo;
+@@ -253,6 +255,12 @@ out.alone = {
+   noBeacon: passes({ alt: 500, dist: 0, hdg: 10, pitch: -1.2, beacon: false, source: 'overview-back' })
+ };
+ out.alone.noBeaconOn = I.state().on;
++// a module takes the camera for a route (PILOT.steer): the inspection ends and the cap is lifted
++(function () { var steered = 0; P.steer = (function (inner) { return inner; })(P.steer);
++  london(); P.flyTo(A[4], A[5], { alt: 320, dist: 900, label: A[1], source: 'grid' }); frame();
++  var before = { on: I.state().on, cap: I.cap() };
++  P.steer(function () { return { speed: 100 }; }); cam.speed = 100; frame();
++  out.steer = { before: before, on: I.state().on, cap: I.cap() === Infinity ? 'none' : I.cap(), speed: cam.speed, chip: !!hud['left:inspect'] }; cam.speed = 0; })();
+ P.flyTo(A[4], A[5], { alt: 400000, dist: 300000, hdg: 0, pitch: -1.2, fast: false, beacon: false, source: 'overview' }); out.alone.overviewOn = I.state().on;
+ I.size(function (lat, lon, k) { return k.kind === 'substation' ? 277.5 : null; });
+ out.provider = passes({ alt: 320, dist: 900, label: A[1], source: 'grid' });
+@@ -405,6 +413,7 @@ def test_what_already_works_is_left_alone(sim):
+     assert al['patrolHop']['alt'] == 320 and al['patrolHop']['dist'] == 250
+     assert al['navigateDefault']['alt'] == 316 and al['navigateDefault']['dist'] == 506
+     assert al['noBeacon']['alt'] == 500 and al['noBeacon']['dist'] == 0 and al['noBeaconOn'] is False and al['overviewOn'] is False
++    assert sim['steer'] == {'before': {'on': True, 'cap': 12}, 'on': False, 'cap': 'none', 'speed': 100, 'chip': False}, sim['steer']
+     co = sim['cold']        # before the substations file is in: a bare link keeps the core's pose; one that names the class is framed
+     assert 'alt' not in co['bare'] and 'dist' not in co['bare']
+     assert co['kv']['alt'] == 316 and co['kv']['dist'] == 506 and co['kvOn'] == 'substation'
+-- 
+2.43.0
+
+
+From 85f71343fae7a0d4f20ff6de663dff67beaf3a5a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:20:04 +0000
+Subject: [PATCH 12/18] N3 inspect: only the sheet a flight was started from
+ folds; the place tour keeps its sheet
+
+The last touch inside the sheet (or the focus still in it) marks the sheet as the starter; a flight from a key, a script or
+another module leaves an open sheet alone. The tour's Previous and Next step through a list inside the sheet and
+test_pilot_sheet.py::test_places_prev_next_card_and_credits expects it to stay open.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-inspect.js      | 29 +++++++++++++++++------
+ tools/explore/theme/test_pilot_inspect.py | 21 ++++++++++++----
+ 2 files changed, 38 insertions(+), 12 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-inspect.js b/tools/explore/theme/pilot-inspect.js
+index 6af4a48..bc36cd8 100644
+--- a/tools/explore/theme/pilot-inspect.js
++++ b/tools/explore/theme/pilot-inspect.js
+@@ -2,8 +2,8 @@
+    look at it. What the owner's recordings of 6 December 2026 showed, and what this module does about each:
+ 
+    1. "A sheet hides the flight it started" (recording B: GRID, Find, Abham Substation; the sheet covered 36 to 87 percent of
+-      the screen height for about 21 s of a 23 s flight). When a flight departs, the open sheet folds away if it covers
+-      the crosshair or more than a quarter of the view; a card whose own Fly here started the flight folds too.
++      the screen height for about 21 s of a 23 s flight). When a flight departs, the sheet it was started from folds away
++      if it covers the crosshair or more than a quarter of the view; a card whose own Fly here started the flight folds too.
+    2. "Nothing rises, the asset is small" (same take: arrival 320 m up and 900 m back, the 277 m compound about a third
+       of the width). A flight to a mapped substation ends in a hover that frames it: the mapped outline's diameter spans
+       at most 80 percent of the view's width and half its height, seen 32 degrees down. The diameter is the 75th centile
+@@ -52,7 +52,7 @@
+     DRAG_PX: 8, HOVER_MPS: 2, R_MAX: 6000, CLEAR_M: 20, STAND_M: 20,
+     ORBIT_AGL: 20000,       // above this the drag is not an orbit (from 25 km the wide view has its own hand, pilot-maphand.js)
+     SAME_PX: 28, SITE_M: 800, COL: '#00ffff',
+-    FOLD_AREA: 0.25
++    FOLD_AREA: 0.25, FOLD_MS: 20000
+   };
+   var S = { t: null, on: false, plan: null, orbit: null, vf: null, lt: null, cap: Infinity, d: null, ready: false, asked: false, ptrs: {}, nptr: 0,
+             stats: { folds: 0, cardFolds: 0, framed: 0, orbits: 0, merged: 0, dropped: 0 } };
+@@ -187,9 +187,24 @@
+     if (r.width < 2 || r.height < 2) return false;
+     return (r.left <= w / 2 && r.right >= w / 2 && r.top <= h / 2 && r.bottom >= h / 2) || r.width * r.height > CFG.FOLD_AREA * w * h;
+   }
+-  function foldSheet() {
+-    try { if (P.openPanelName && P.openPanelName() && P.closePanel && sheetCovers()) { P.closePanel(); S.stats.folds++; return true; } } catch (e) { /* leave it open */ }
+-    return false;
++  // "the sheet that starts a flight": the last touch or click was inside the sheet (a row, a button, GO in its search field;
++  // a lookup may take seconds before the flight departs), or the keyboard focus is still in it. A flight started by a key,
++  // by another module or by a script while a sheet happens to be open leaves it alone. The place tour's Previous and Next
++  // step through a list inside the sheet and keep it (test_pilot_sheet.py expects the place name to update there).
++  var touch = { t: -1e9, inSheet: false };
++  function clock() { return W.performance && performance.now ? performance.now() : Date.now(); }
++  if (D.addEventListener) D.addEventListener('pointerdown', function (e) {
++    var el = D.getElementById('p-sheet'); touch.t = clock(); touch.inSheet = !!(el && el.contains && e && e.target && el.contains(e.target));
++  }, true);
++  function fromSheet() {
++    var el = D.getElementById('p-sheet'), a = D.activeElement;
++    return (touch.inSheet && clock() - touch.t < CFG.FOLD_MS) || !!(el && el.contains && a && a !== D.body && el.contains(a));
++  }
++  function foldSheet(src) {
++    try {
++      if (src === 'place' || !P.openPanelName || !P.openPanelName() || !P.closePanel || !fromSheet() || !sheetCovers()) return false;
++      P.closePanel(); S.stats.folds++; return true;
++    } catch (e) { return false; }
+   }
+   var CARD_SRC = { card: 1, grid: 1 };
+   function foldCard(src) {
+@@ -209,7 +224,7 @@
+     // the default opening (the first tour place, before the app is ready) is not an arrival anybody asked for; a link is
+     S.asked = S.ready || src === 'url' || src === 'handoff';
+     if (!S.ready) return;   // nothing can be open yet
+-    foldSheet(); foldCard(src);
++    foldSheet(src); foldCard(src);
+   });
+ 
+   // ------------------------------------------------------------ arrive: the inspection begins
+diff --git a/tools/explore/theme/test_pilot_inspect.py b/tools/explore/theme/test_pilot_inspect.py
+index c75a76b..7693099 100644
+--- a/tools/explore/theme/test_pilot_inspect.py
++++ b/tools/explore/theme/test_pilot_inspect.py
+@@ -53,13 +53,14 @@ function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+ // ---- a stand-in for the page
+ var handlers = {}, listeners = {};
+ var canvas = { clientWidth: 390, clientHeight: 844, style: {}, addEventListener: function (n, fn) { (handlers[n] = handlers[n] || []).push(fn); } };
+-var sheet = { hidden: true, getBoundingClientRect: function () { return { left: 6, right: 384, top: 304, bottom: 734, width: 378, height: 430 }; } };
++var sheetRow = { id: 'a row in the sheet' }, mapPoint = { id: 'pv' }, docEv = {};
++var sheet = { hidden: true, contains: function (t) { return t === sheetRow; }, getBoundingClientRect: function () { return { left: 6, right: 384, top: 304, bottom: 734, width: 378, height: 430 }; } };
+ var bodyCls = { 'p-card-off': 1 }, cardButtons = [];
+ var cardX = { querySelectorAll: function () { return cardButtons; } };
+ function mkEl(tag) { var e = { tag: tag, attrs: {}, ev: {}, style: {}, className: '', textContent: '',
+   setAttribute: function (k, v) { this.attrs[k] = String(v); }, getAttribute: function (k) { return this.attrs[k]; },
+   addEventListener: function (n, fn) { this.ev[n] = fn; } }; return e; }
+-global.document = { referrer: '', getElementById: function (id) { return id === 'pv' ? canvas : id === 'p-sheet' ? sheet : id === 'c-x' ? cardX : null; },
++global.document = { referrer: '', activeElement: null, addEventListener: function (n, fn) { docEv[n] = fn; }, getElementById: function (id) { return id === 'pv' ? canvas : id === 'p-sheet' ? sheet : id === 'c-x' ? cardX : null; },
+   createElement: mkEl,
+   body: { classList: { contains: function (k) { return !!bodyCls[k]; }, add: function (k) { bodyCls[k] = 1; }, remove: function (k) { delete bodyCls[k]; } } } };
+ global.window = { innerWidth: 390, innerHeight: 844, addEventListener: function (n, fn) { listeners[n] = fn; }, document: global.document };
+@@ -124,6 +125,7 @@ function view() { return { w: Wd, h: Ht, f: F, project: project }; }
+ function frame() { P.emit('frame', { dt: 0.016, now: 0 }); var v = view(); layers.forEach(function (l) { l.draw(null, v, 0); }); return v; }
+ function fire(n, e) { (handlers[n] || []).forEach(function (fn) { fn(e); }); }
+ function openSheet(name) { openName = name; sheet.hidden = false; }
++function touchAt(target) { docEv.pointerdown({ target: target }); }   // the finger goes down on a row of the sheet, or on the map
+ function row(name) { return ROWS.filter(function (r) { return r[1] === name; })[0]; }
+ function london() { lat0 = 51.5072; lon0 = -0.1276; kx = 111320 * Math.cos(lat0 * RAD); cam.x = 0; cam.y = 0; cam.z = 233; cam.yaw = 0; cam.pitch = -0.32; cam.speed = 0; }
+ function widthPx(lat, lon, diam) {   // on-screen width of a ground span of diam metres through the target, across the line of sight
+@@ -138,7 +140,7 @@ function gridLabels(v) {   // what pilot-grid.js queues: named substations in vi
+ function beaconLabel(v, lat, lon, text) { var q = v.project(lat, lon, 160); if (q) P.label(text, q.x, q.y, { pri: 100, color: '#00ffff', r: 4, weight: 700, max: 40, group: 'beacon', key: 'beacon' }); }
+ 
+ // ---- 0. before the app is ready: the opening flight folds nothing and starts no inspection
+-openSheet('menu'); coreFly.call(P, 51.5072, -0.1276, { hdg: 20, dist: 800, alt: 230, pitch: -0.26, label: 'London', source: 'place', id: 0 });
++openSheet('menu'); touchAt(sheetRow); coreFly.call(P, 51.5072, -0.1276, { hdg: 20, dist: 800, alt: 230, pitch: -0.26, label: 'London', source: 'place', id: 0 });
+ out.opening = { closed: closed, on: I.state().on, chip: !!hud['left:inspect'] };
+ openName = null; sheet.hidden = true;
+ readyQ.forEach(function (fn) { fn(P); });
+@@ -149,7 +151,14 @@ var A = row('Abham Substation');
+ coreFly.call(P, A[4], A[5], { alt: 320, dist: 900, label: A[1], source: 'grid' });
+ out.before = { slant: slant(A[4], A[5]), widthPx: widthPx(A[4], A[5], __ABHAM_M__), agl: cam.z };
+ cam.x = 0; cam.y = 0; cam.z = 92; cam.yaw = 93 * RAD; cam.pitch = -0.2; lat0 = 51.37; lon0 = 1.13; kx = 111320 * Math.cos(lat0 * RAD);   // 92 m, heading 093, as the take begins
+-calls.length = 0; closed = 0; openSheet('grid');
++// a flight nobody started from the sheet (a key, a script, another module) leaves an open sheet alone; so does the tour's Next
++calls.length = 0; closed = 0; openSheet('grid'); touchAt(mapPoint);
++P.flyTo(A[4], A[5], { alt: 320, dist: 900, label: A[1], source: 'api' });
++out.notFromSheet = { closed: closed, open: openName };
++touchAt(sheetRow); coreFly.call(P, 51.5072, -0.1276, { hdg: 20, dist: 800, alt: 230, pitch: -0.26, label: 'London', source: 'place', id: 0 });
++out.tourNext = { closed: closed, open: openName };
++cam.x = 0; cam.y = 0; cam.z = 92; cam.yaw = 93 * RAD; cam.pitch = -0.2; lat0 = 51.37; lon0 = 1.13; kx = 111320 * Math.cos(lat0 * RAD);
++calls.length = 0; closed = 0; openSheet('grid'); touchAt(sheetRow);                    // the tap on the Find row
+ P.flyTo(A[4], A[5], { alt: 320, dist: 900, label: A[1], source: 'grid' });
+ var v = frame(), tp = project(A[4], A[5], 0), st = I.state();
+ out.abham = { closed: closed, sheetOpen: openName, passed: calls[0].o, slant: slant(A[4], A[5]), agl: cam.z, pitchDeg: cam.pitch / RAD, target: [tp.x, tp.y],
+@@ -205,7 +214,7 @@ out.orbit.count = I.state().stats.orbits;
+ 
+ // ---- 4. recording C: Thorpe Marsh Substation, four labels for the one place
+ var TM = row('Thorpe Marsh Substation');
+-openSheet('grid'); closed = 0; london();
++openSheet('grid'); closed = 0; london(); touchAt(sheetRow);
+ P.flyTo(TM[4], TM[5], { alt: 320, dist: 900, label: TM[1], source: 'grid' });
+ v = frame(); labels.length = 0; gridLabels(v); beaconLabel(v, TM[4], TM[5], TM[1]);
+ out.thorpe = { closed: closed, labels: labels.map(function (l) { return { t: l.t, color: l.o.color || '#fff', group: l.o.group }; }) };
+@@ -317,6 +326,8 @@ def test_module_is_in_the_house_form():
+ 
+ def test_the_sheet_that_starts_a_flight_folds_away(sim):
+     assert sim['opening'] == {'closed': 0, 'on': False, 'chip': False}     # the opening flight: nothing folds, nothing begins
++    assert sim['notFromSheet'] == {'closed': 0, 'open': 'grid'}            # a flight that the sheet did not start leaves it open
++    assert sim['tourNext'] == {'closed': 0, 'open': 'grid'}                # the place tour steps through its list inside the sheet
+     a = sim['abham']
+     assert a['closed'] == 1 and a['sheetOpen'] is None                      # recording B: open for about 21 s of a 23 s flight
+     assert sim['thorpe']['closed'] == 1
+-- 
+2.43.0
+
+
+From abfb9a19fd3cc9bceb09dd71f32f876ffa8f5f88 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:38:26 +0000
+Subject: [PATCH 13/18] N3 inspect: recordings B, C, E, F replayed on the
+ page's own scripts in node (A2's headless harness), and the recordings' own
+ numbers on a tree without the module; one name answer per label text
+
+The headless journeys need no browser slot: 19 checks on this tree (sheet folded two frames after the tap, 316 m up and
+506 m off, outline 244 px of 390, one label, plain LiDAR line, Map link, orbit 0.35 degrees a pixel, tilt stop at 8 degrees,
+43.2 km/h at full throttle, one Fly here, hover and full turn, arrival from 390,131 m). Pointed at cosmic 1b975ca's files
+the same file asserts what was filmed: sheet open 20.9 s of 20.9 s, 152 px, the name twice, four labels at heading 345,
+two Fly here, 252 km/h after two seconds, 403,746 m from the fifth second to the fifteenth.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_arrival_inspect.mjs   | 298 ++++++++++++++++++
+ tools/explore/theme/pilot-inspect.js          |  11 +-
+ tools/explore/theme/test_pilot_inspect.py     |  25 ++
+ 3 files changed, 332 insertions(+), 2 deletions(-)
+ create mode 100644 tools/explore/theme/headless/test_arrival_inspect.mjs
+
+diff --git a/tools/explore/theme/headless/test_arrival_inspect.mjs b/tools/explore/theme/headless/test_arrival_inspect.mjs
+new file mode 100644
+index 0000000..c23225c
+--- /dev/null
++++ b/tools/explore/theme/headless/test_arrival_inspect.mjs
+@@ -0,0 +1,298 @@
++// Arrival and inspection (N3, FLUID-5): the owner's recordings B, C, E and F replayed on the page's own scripts in node.
++//
++// Recording B (addendum 19): GRID, Find, a tap on "Abham Substation". The sheet stayed over the view for 21 s of the 23 s
++// flight; the arrival was a hover 955 m away (the 277.5 m mapped outline 152 px wide, 39 % of a 390 px screen); the name
++// was drawn twice; a chip read "LiDAR unknown here"; a touch of the stick gave 228 km/h in under three seconds.
++// Recording C: Thorpe Marsh carried four labels for one place and its card two "Fly here" buttons.
++// Recording E (RELAY-1812): tap, card, Fly here, the hover on arrival and a turn on the spot work and must keep working.
++// Recording F (addendum 22): Fly here on Chesterfield Substation from 390 km never arrived.
++//
++// This is the "what is drawn, where is the camera" half of test_pilot_inspect.py's browser journeys, on A2's headless
++// harness (RELAY-1916): the same real atlas-v9 rows, the page's own pilot.js and modules, a fixed 60 Hz clock. Layout,
++// CSS (the folded card, the 44 px chip) and real touch stay in the browser journeys.
++// Run: node tools/explore/theme/headless/test_arrival_inspect.mjs
++//      (before the harness is in the tree: PILOT_HEADLESS=<harness folder> PILOT_THEME=<theme folder> node <this file>)
++// Pointed at a tree without pilot-inspect.js (the build the recordings were made on: cosmic 1b975ca) the same journeys
++// are replayed and the recordings' own numbers are asserted instead: the sheet open for the whole flight, 152 px, two
++// labels, two "Fly here", "LiDAR unknown here", 252 km/h after two seconds of throttle, 403,7xx m held until the
++// fifteenth second. That is the proof that this instrument sees what the owner filmed.
++// A tree without one of N3's hunks reports the checks that need it as xfail and names the hunk; HEADLESS_STRICT=1 makes
++// them failures. Apache-2.0.
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const HERE = path.dirname(fileURLToPath(import.meta.url));
++const HL = process.env.PILOT_HEADLESS ? path.resolve(process.env.PILOT_HEADLESS) : HERE;
++if (!fs.existsSync(path.join(HL, 'pilot-headless.mjs'))) {
++  console.log(`headless arrival and inspection: skipped, no harness in ${HL} (pkg/A2 brings it; or set PILOT_HEADLESS)`);
++  process.exit(0);
++}
++const { openPage, fixtures, subFeature } = await import(path.join(HL, 'pilot-headless.mjs'));
++const { suite, assert } = await import(path.join(HL, 'check.mjs'));
++const THEME = process.env.PILOT_THEME ? path.resolve(process.env.PILOT_THEME) : path.resolve(HERE, '..');
++const src = f => { try { return fs.readFileSync(path.join(THEME, f), 'utf8'); } catch (e) { return ''; } };
++
++// Real rows of GridAtlas atlas-v9 grid_substations.geojson (© OpenStreetMap contributors, ODbL): [row, name, voltage, lat, lon]
++const ROWS = [
++  [277, 'Abham Substation', '400000;132000', 50.4716794, -3.7303549],
++  [1269, 'Totnes BSP Substation', '132000;33000', 50.4439304, -3.727532],
++  [51, 'Bidwell 33kv Solar Park', '33000', 50.4407176, -3.7292589],
++  [2470, 'Buckfastleigh Substation', '33000;11000', 50.4804538, -3.7688371],
++  [530, 'Thorpe Marsh Substation', '400000', 53.5755438, -1.0894264],
++  [3138, 'Thorpe Marsh 275', '275000', 53.5754679, -1.0965654],
++  [3446, 'Thorpe Marsh', '66000', 53.5792113, -1.0870602],
++  [3459, null, '400000', 53.5786048, -1.0888715],
++  [3458, null, '275000', 53.5787355, -1.0857428],
++  [1973, 'Trumfleet Generation', '66000', 53.5855016, -1.0791454],
++  [1486, 'Kirk Sandall', '66000', 53.5585476, -1.0758338],
++  [577, 'Chesterfield Substation', '275000;132000;33000', 53.2244206, -1.3879397]];
++const ABHAM = ROWS[0], THORPE = ROWS[4], THORPE275 = ROWS[5], CHESTERFIELD = ROWS[11];
++const ABHAM_OUTLINE_M = 277.5;   // the mapped outline's diameter (kuiper-belt@2bc002f1 see-through data, ODbL)
++const FX = fixtures({ 'grid_substations.geojson': ROWS.map(r => { const f = subFeature(r[1] || '', 0, r[3], r[4], { voltage: r[2] }); if (!r[1]) delete f.properties.name; return f; }) });
++
++const HUNK = {
++  card: /data-p-card-fly/.test(src('pilot.js')) ? undefined : "needs N3's card hunk in pilot.js (WP01): /tmp/vk/build/N3/HUNKS/card.*.diff",
++  grid: /Fly there/.test(src('pilot-grid.js')) ? undefined : "needs N3's grid card hunk in pilot-grid.js (WP15B): /tmp/vk/build/N3/HUNKS/grid.*.diff",
++  arrival: /Detailed ground \(1 m LiDAR survey\)/.test(src('pilot-arrival.js')) ? undefined : "needs N3's arrival chip hunk in pilot-arrival.js (WP20): /tmp/vk/build/N3/HUNKS/arrival.*.diff"
++};
++const FIXED = /P\.module\('inspect'/.test(src('pilot-inspect.js'));
++const t = suite(FIXED ? 'arrival and inspection (recordings B, C, E, F)' : 'the recordings B, C and F as filmed (a tree without pilot-inspect.js)');
++t.note(`tree ${THEME}; ${FIXED ? 'hunks missing: ' + (Object.entries(HUNK).filter(([, v]) => v).map(([k]) => k).join(', ') || 'none') : 'no inspect module: asserting what the recordings show'}`);
++
++// ---------------------------------------------------------------- the page and the owner's hands
++function open(extra = {}) {
++  const page = openPage({ theme: THEME, reducedMotion: false, storage: { 'p-grid-on': { 400: true, 275: true, 132: true, 66: true, subs: true } }, ga: FX, ...extra });
++  page.until(() => window.PILOT && PILOT.debug().ready, { what: 'the page' });
++  if (FIXED) page.until(() => !!PILOT.inspect, { what: 'the inspect module' });
++  page.until(() => PILOT.layer('grid')._api.state.subs.state === 'ready', { idle: 250, frames: 400, what: 'the substations file' });
++  page.eval(() => {
++    window.__n3 = { ev: [] };
++    ['depart', 'arrive', 'tap', 'pick'].forEach(k => PILOT.on(k, d => { let c = null; try { c = JSON.parse(JSON.stringify(d === undefined ? null : d)); } catch (e) { c = null; } window.__n3.ev.push({ k, t: performance.now(), d: c }); }));
++    return true;
++  });
++  return page;
++}
++const events = (page, ...kinds) => page.eval(() => window.__n3.ev).filter(e => kinds.includes(e.k));
++const sheetBox = page => [0, Math.round(page.opts.height * 0.36), page.opts.width, Math.round(page.opts.height * 0.64)];   // recording B: the sheet over 36 % to 87 % and more of the height
++/** GRID, Grid, Find, the row: the owner's own path in recordings B and C. Returns the page time of the tap. */
++function findAndFly(page, text, typed) {
++  page.click('#p-cat-grid'); page.frames(2);
++  page.click('.p-sheet-row[data-p-panel="grid"]'); page.frames(2);
++  page.click('[data-p-grid-tab="find"]'); page.frames(2);
++  if (typed) { page.type('#p-grid-q', typed); page.run(400); }   // the list is redrawn 120 ms after the last key
++  const jump = page.eval(text => { const b = [...document.querySelectorAll('.p-grid-jump')].find(x => x.textContent.indexOf(text) >= 0); return b ? b.getAttribute('data-p-grid-jump') : null; }, text);
++  assert.ok(jump, `Find lists no row for ${text}`);
++  page.rect('#p-sheet', sheetBox(page));   // layout is not computed here: say where the open sheet is
++  const at = page.now;
++  page.click(`[data-p-grid-jump="${jump}"]`);
++  return at;
++}
++/** Frames until the flight is over (at most maxS seconds of page time). Returns { s, top: highest height above ground, v: top speed }. */
++function flight(page, at, maxS = 90) {
++  let top = 0, v = 0;
++  for (let i = 0; i < maxS * 60; i++) {
++    page.frames(1);
++    if (i % 6 === 0) { const c = page.eval(() => [PILOT.camLL().agl, PILOT.cam.speed]); top = Math.max(top, c[0]); v = Math.max(v, c[1]); }
++    if (!page.eval(() => !!PILOT.debug().flight) && events(page, 'arrive').some(e => e.t > at)) return { s: (page.now - at) / 1000, top, v };
++  }
++  throw new Error(`no arrival in ${maxS} s of page time. ${page.state()}`);
++}
++const settle = page => page.run(2500);   // the field of view eases back to its resting width in about two seconds
++const state = page => page.eval(() => PILOT.inspect.state());
++const focal = page => page.shot().view.f;
++function drag(page, x0, y0, x1, y1, steps = 12) {
++  page.pointer('pointerdown', x0, y0);
++  for (let i = 1; i <= steps; i++) { page.pointer('pointermove', x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps); page.frames(1); }
++  page.pointer('pointerup', x1, y1); page.frames(2);
++}
++const turn = (a, b) => ((b - a + 540) % 360) - 180;
++const deg = r => r * 180 / Math.PI;
++const near = (got, want, tol, what) => assert.ok(Math.abs(got - want) <= tol, `${what}: ${got} is not within ${tol} of ${want}`);
++const named = (shot, rx) => shot.labelsDrawn.filter(l => rx.test(l.t));
++const flyButtons = page => page.eval(() => {
++  const c = document.getElementById('card'), b = [...c.querySelectorAll('button')].filter(x => /^fly here$/i.test(x.textContent.trim()));
++  return { title: (document.getElementById('c-name') || {}).textContent || '', all: b.length, shown: b.filter(x => x.style.display !== 'none' && !x.hidden).length, there: [...c.querySelectorAll('button')].filter(x => /^fly there$/i.test(x.textContent.trim())).length };
++});
++
++
++// ================================================================ the recordings as filmed (only on a tree without the module)
++if (!FIXED) {
++  const kmh = page => page.eval(() => PILOT.cam.speed) * 3.6;
++  // B
++  const B = open(), atB = findAndFly(B, 'Abham Substation');
++  let open60 = 0, n = 0;
++  for (; n < 5400; n++) { B.frames(1); if (B.eval(() => PILOT.openPanelName() === 'grid' && !document.getElementById('p-sheet').hidden)) open60++; if (!B.eval(() => !!PILOT.debug().flight) && events(B, 'arrive').length) break; }
++  const sB = (B.now - atB) / 1000;
++  t.ok('B as filmed: the sheet stays over the view for the whole flight (the owner closed it by hand after 21 s)', () => { assert.ok(sB > 15, `flight ${sB}`); assert.ok(open60 / 60 > sB - 0.2, `open ${open60 / 60} s of ${sB} s`); return `open for ${(open60 / 60).toFixed(1)} s of a ${sB.toFixed(1)} s flight`; });
++  B.eval(() => { PILOT.closePanel(); return true; }); settle(B);
++  const shot = B.shot(), tp = B.project(ABHAM[3], ABHAM[4]), cam = B.cam();
++  t.ok('B as filmed: a hover 955 m away, the 277.5 m outline 152 px of 390 (39 %)', () => {
++    near(cam.agl, 320, 2, 'height'); near(tp.d, 955, 3, 'slant distance'); const px = ABHAM_OUTLINE_M * shot.view.f / tp.d; near(px, 152, 2, 'outline px'); return `${px.toFixed(0)} px`;
++  });
++  t.ok('B as filmed: the name is drawn twice', () => { const l = named(shot, /abham/i).map(x => x.group).sort(); assert.deepEqual(l, ['beacon', 'grid-subs']); return l.join(' + '); });
++  t.ok('B as filmed: a chip reads "LiDAR unknown here"', () => assert.equal(B.eval(() => /LiDAR unknown here/.test(document.body.textContent)), true));
++  drag(B, 150, 660, 150, 380, 14);
++  t.ok('B as filmed: a drag only turns the head; upwards it lifts the view above level and the asset slides to the bottom edge', () => {
++    const c = B.cam(), p = B.project(ABHAM[3], ABHAM[4]); near(deg(c.pitch), 17.2, 0.5, 'the highest look'); assert.ok(!p || p.y > 0.9 * B.opts.height, JSON.stringify(p)); near(B.eval(() => PILOT.dist(PILOT.camLL().lat, PILOT.camLL().lon, 50.4716794, -3.7303549)), 900, 2, 'the camera has not moved');
++    return `looking ${deg(c.pitch).toFixed(0)} degrees above level, the asset at y ${p ? Math.round(p.y) : 'off screen'} of ${B.opts.height}`;
++  });
++  B.keyDown('w'); B.run(2000); const v2 = kmh(B); B.run(2000); const v4 = kmh(B); B.keyUp('w');
++  t.ok('B as filmed: the stick gives 252 km/h in two seconds and 504 km/h in four (recording: 228, then 470)', () => { near(v2, 252, 4, 'km/h at 2 s'); near(v4, 504, 4, 'km/h at 4 s'); return `${v2.toFixed(0)} and ${v4.toFixed(0)} km/h`; });
++  // C
++  const C = open({ width: 440, height: 800 }), atC = findAndFly(C, 'Thorpe Marsh Substation', 'Thorpe');
++  flight(C, atC); C.eval(() => { PILOT.closePanel(); return true; }); settle(C);
++  const lc = named(C.shot(), /thorpe marsh/i), camC = C.cam();
++  t.ok('C as filmed: heading 345, four labels for the one place', () => { near(camC.hdg, 345, 1, 'heading'); assert.equal(lc.length, 4, JSON.stringify(lc.map(x => [x.t, x.group]))); return lc.map(x => `${x.t} (${x.group})`).join('; '); });
++  const pC = C.project(THORPE[3], THORPE[4]); C.eval(p => { PILOT._tap(p.x, p.y); return true; }, pC); C.frames(2);
++  t.ok('C as filmed: the card has two "Fly here" buttons', () => { const b = flyButtons(C); assert.equal(b.all, 2, JSON.stringify(b)); return JSON.stringify(b); });
++  // F: 390,131 m up, 220 km from the substation (the distance at which the arc's peak is the recording's 13,600 m)
++  const Fp = open();
++  Fp.eval((la, lo) => { PILOT.flyTo(la, lo, { alt: 390131, dist: 0, hdg: 0, pitch: -1.3, instant: true, beacon: false, source: 'overview' }).catch(() => 0); return true; }, CHESTERFIELD[3] - 220 / 111.195, CHESTERFIELD[4]); Fp.frames(6);
++  const pF = Fp.project(CHESTERFIELD[3], CHESTERFIELD[4]); Fp.eval(p => { PILOT._tap(p.x, p.y); return true; }, pF); Fp.frames(2);
++  Fp.eval(() => { [...document.getElementById('card').querySelectorAll('button')].filter(x => /^fly here$/i.test(x.textContent.trim())).pop().setAttribute('data-n3-fly', '1'); return true; });
++  const atF = Fp.now; Fp.click('[data-n3-fly]');
++  Fp.run(5000); const h5 = Fp.cam().agl; Fp.run(10000); const h15 = Fp.cam().agl;
++  const rest = flight(Fp, atF, 60);
++  t.ok('F as filmed: 403,7xx m from the fifth second to the fifteenth, then the arrival at 20 s that the recording ends before', () => {
++    near(h5, 403731, 60, 'height at 5 s'); near(h15, 403731, 60, 'height at 15 s'); near(rest.s, 20.1, 0.3, 'flight seconds');
++    return `${Math.round(h5)} m at 5 s, ${Math.round(h15)} m at 15 s, arrival at ${rest.s.toFixed(1)} s with the card ${Fp.eval(() => !document.getElementById('card').hidden) ? 'still' : 'not'} over the view`;
++  });
++  await t.done(B, C, Fp);
++  process.exit(0);
++}
++
++// ================================================================ B. GRID, Find, Abham Substation
++const B = open();
++t.ok('nothing is inspected before a flight is asked for (the opening tour is left alone)', () => { const s = state(B); assert.equal(s.on, false); assert.equal(s.target, null); });
++const startB = B.cam();
++const atB = findAndFly(B, 'Abham Substation');
++B.frames(2);
++t.ok('B: the sheet that started the flight has folded away two frames after the tap (recording: over the view for 21 s of 23 s)', () => {
++  assert.equal(B.eval(() => PILOT.openPanelName()), null); assert.equal(B.eval(() => document.getElementById('p-sheet').hidden), true);
++  assert.ok(B.eval(() => !!PILOT.debug().flight), 'the flight is under way'); assert.equal(state(B).stats.folds, 1);
++});
++const fB = flight(B, atB);
++settle(B);
++const camB = B.cam(), stB = state(B), shotB = B.shot(), F = shotB.view.f, tpB = B.project(ABHAM[3], ABHAM[4]);
++t.ok('B: the flight ends in a hover beside the asset, at the pose that frames a 400 kV site', () => {
++  assert.equal(stB.on, true); assert.equal(stB.target.label, 'Abham Substation'); assert.equal(stB.target.kv, 400);
++  assert.equal(B.eval(() => PILOT.cam.speed), 0, 'a hover');
++  near(camB.agl, 316, 2, 'height above ground'); near(stB.distance, 506, 2, 'ground distance to the asset'); near(tpB.d, 597, 3, 'slant distance');
++  near(deg(camB.pitch), -32, 0.5, 'looking down by');
++  return `${fB.s.toFixed(1)} s from ${Math.round(startB.agl)} m over London; ${Math.round(camB.agl)} m up, ${Math.round(stB.distance)} m off, looking down ${(-deg(camB.pitch)).toFixed(0)} degrees`;
++});
++t.ok('B: the asset is in the middle of the screen and its mapped outline is 62 % of the width (recording: 152 px, 39 %)', () => {
++  near(tpB.x, B.opts.width / 2, 3, 'x'); near(tpB.y, B.opts.height / 2, 3, 'y');
++  const px = ABHAM_OUTLINE_M * F / tpB.d, old = ABHAM_OUTLINE_M * F / Math.hypot(900, 320);   // pilot-grid.js hoverFor: 320 m up, 900 m off for 275 kV and above
++  near(px, 243, 4, 'outline width in px'); near(old, 152, 3, "the recording's pose in this view");
++  return `${px.toFixed(0)} px of ${B.opts.width} against ${old.toFixed(0)} px at the old stand-off`;
++});
++t.ok('B: one label for the place (recording: the name drawn twice, by the target ring and by the grid layer)', () => {
++  const l = named(shotB, /abham/i); assert.equal(l.length, 1, JSON.stringify(l.map(x => [x.t, x.group]))); assert.deepEqual(shotB.duplicateLabels(), {});
++  return `${l[0].t} (${l[0].group})`;
++});
++t.ok('B: nothing reads "LiDAR unknown"; the status line says what is not known in plain words', () => {
++  assert.equal(B.eval(() => /LiDAR unknown/i.test(document.body.textContent)), false);
++  const line = B.eval(() => { const e = document.querySelector('.p-hud-sub[data-key="lidar"]'); return e ? e.textContent : ''; });
++  assert.match(line, /^Detailed ground \(1 m LiDAR survey\): (none published|not known) for this place/); return line;
++}, { unless: HUNK.arrival });
++t.ok('B: "Map" goes back to this place in GridAtlas with a link the shared grammar reads', () => {
++  const a = B.eval(() => { const a = document.querySelector('.p-inspect-map'); if (!a) return null; const u = new URL(a.getAttribute('href')), d = GRIDNAV.decodeParams(u.search); return { href: a.getAttribute('href'), text: a.textContent, host: u.origin + u.pathname, base: GRIDNAV.APPS.gridatlas, failures: d.failures, lat: d.lat, lon: d.lon, alt: d.alt, project: u.searchParams.get('project'), from: u.searchParams.get('source_app'), zoom: +u.searchParams.get('zoom') }; });
++  assert.ok(a, 'the chip'); assert.match(a.text, /Map/); assert.equal(a.host, a.base); assert.deepEqual(a.failures, []);
++  near(a.lat, ABHAM[3], 1e-5, 'latitude'); near(a.lon, ABHAM[4], 1e-5, 'longitude'); assert.equal(a.project, 'Abham Substation'); assert.equal(a.from, 'pilot'); near(a.zoom, 15.9, 0.3, 'zoom'); near(a.alt, 597, 3, 'the eye distance in metres');
++  return a.href;
++});
++drag(B, 120, 480, 240, 480);   // to the right: 110 px after the 8 px that tell a drag from a tap
++const camB2 = B.cam(), tpB2 = B.project(ABHAM[3], ABHAM[4]), stB2 = state(B);
++t.ok('B: a drag orbits the asset as See Through does (0.35 degrees a pixel, the asset stays under the crosshair)', () => {
++  near(turn(camB.hdg, camB2.hdg), -38.5, 0.6, 'heading change for 110 px'); near(stB2.distance, stB.distance, 1.5, 'distance to the asset'); near(camB2.agl, camB.agl, 1, 'height');
++  near(tpB2.x, tpB.x, 2, 'x'); near(tpB2.y, tpB.y, 2, 'y'); assert.equal(stB2.stats.orbits, 1); assert.equal(events(B, 'tap', 'pick').length, 0, 'a drag is not a tap');
++  return `heading ${camB.hdg.toFixed(1)} to ${camB2.hdg.toFixed(1)}, still ${Math.round(stB2.distance)} m off`;
++});
++drag(B, 150, 380, 150, 660, 14);   // down: towards the horizon
++const camB3 = B.cam(), tpB3 = B.project(ABHAM[3], ABHAM[4]);
++drag(B, 250, 520, 250, 380, 10);   // up again: 126 px after the threshold
++const camB4 = B.cam();
++t.ok('B: tilting stops 8 degrees below the horizon with the asset still in the middle (recording E: an empty sky), and comes back at 0.25 degrees a pixel', () => {
++  near(deg(camB3.pitch), -8, 0.1, 'lowest tilt'); assert.ok(camB3.agl >= 20, `height ${camB3.agl}`); near(tpB3.x, tpB.x, 2, 'x'); near(tpB3.y, tpB.y, 2, 'y'); near(tpB3.d, tpB.d, 3, 'slant distance');
++  near(deg(camB4.pitch) - deg(camB3.pitch), -31.5, 0.6, 'tilt for 126 px');
++  return `${Math.round(camB3.agl)} m up at the lowest tilt, ${Math.round(camB4.agl)} m after`;
++});
++B.keyDown('w'); B.run(2000);
++const vB = B.eval(() => [PILOT.cam.speed, PILOT.inspect.cap()]);
++B.keyUp('w');
++t.ok('B: full throttle beside the asset is an inspection speed (recording: 228 km/h within three seconds, 470 km/h within six)', () => {
++  assert.equal(vB[1], 12); assert.ok(vB[0] > 0 && vB[0] <= 12.001, `speed ${vB[0]}`); return `${(vB[0] * 3.6).toFixed(1)} km/h after two seconds of full throttle`;
++});
++
++// ================================================================ C. Thorpe Marsh: one place, one label, one way to fly
++const C = open({ width: 440, height: 800 });   // the owner's screen in the third recording
++const atC = findAndFly(C, 'Thorpe Marsh Substation', 'Thorpe');
++flight(C, atC); settle(C);
++const shotC = C.shot(), stC = state(C);
++t.ok('C: on arrival one label carries the name (recording: four for the one place)', () => {
++  assert.equal(stC.on, true); assert.equal(stC.target.label, 'Thorpe Marsh Substation');
++  const l = named(shotC, /thorpe marsh/i); assert.equal(l.length, 1, JSON.stringify(l.map(x => [x.t, x.group]))); return `${l[0].t} (${l[0].group}); ${stC.stats.dropped} same-site labels dropped`;
++});
++const pC = C.project(THORPE[3], THORPE[4]);
++C.eval(p => { PILOT._tap(p.x, p.y); return true; }, pC); C.frames(2);
++const cardC = flyButtons(C);
++t.ok('C: the card of the place you are at offers no flight to it (recording: two "Fly here" buttons)', () => {
++  assert.match(cardC.title, /Thorpe Marsh Substation/); assert.equal(cardC.shown, 0, JSON.stringify(cardC)); return JSON.stringify(cardC);
++}, { unless: HUNK.card || HUNK.grid });
++const otherC = [THORPE275, ROWS[6], ROWS[7], ROWS[8]].map(r => ({ r, p: C.project(r[3], r[4]) })).find(o => o.p && o.p.inside && o.p.y > 90 && o.p.y < 700);
++t.ok('C: the card of another site of the same place offers exactly one', () => {
++  assert.ok(otherC, 'another substation on screen');
++  C.eval(p => { PILOT._tap(p.x, p.y); return true; }, otherC.p); C.frames(2);
++  const other = flyButtons(C); assert.doesNotMatch(other.title, /^Thorpe Marsh Substation$/); assert.equal(other.all, 1, JSON.stringify(other)); assert.equal(other.shown, 1); return JSON.stringify(other);
++}, { unless: HUNK.card || HUNK.grid });
++
++// ================================================================ E. tap, Fly here, hover, a turn on the spot (must keep working)
++const E = open();
++E.pose({ lat: 53.5755, lon: -1.07, agl: 900, hdg: 270, pitch: -0.6 }); E.frames(4);
++E.tap(195, 560); E.frames(3);
++const tapE = events(E, 'tap', 'pick').pop();
++const selE = E.eval(() => document.querySelector('.p-goto-chip .p-goto-fly') ? '.p-goto-chip .p-goto-fly' : (document.querySelector('#card [data-p-card-fly]') ? '#card [data-p-card-fly]' : null));
++t.ok('E: a tap on the ground offers Fly here', () => { assert.ok(tapE, 'the core reports the tap'); assert.ok(selE, 'a Fly here button'); return `${tapE.k} at ${JSON.stringify(tapE.k === 'tap' ? [tapE.d.lat, tapE.d.lon].map(x => +x.toFixed(5)) : tapE.d.item && tapE.d.item.name)} through ${selE}`; });
++const wantE = tapE.k === 'tap' ? tapE.d : tapE.d.item;
++const atE = E.now; E.click(selE);
++const fE = flight(E, atE); settle(E);
++const camE = E.cam(), tpE = E.project(wantE.lat, wantE.lon), stE = state(E);
++t.ok('E: Fly here ends in a hover that looks at the tapped point', () => {
++  assert.equal(E.eval(() => PILOT.cam.speed), 0); near(tpE.x, 195, 4, 'x'); near(tpE.y, 422, 4, 'y'); assert.equal(stE.on, true, 'hovering beside it');
++  assert.equal(stE.plan.pose, null, "bare ground keeps the core's own arrival pose");
++  return `${fE.s.toFixed(1)} s; ${Math.round(camE.agl)} m up, ${Math.round(stE.distance)} m off (the core's own pose for a point with no asset)`;
++});
++let swept = 0, last = camE.hdg, moved = 0;
++E.keyDown('d');
++for (let i = 0; i < 1500 && Math.abs(swept) < 360; i++) { E.frames(1); const c = E.cam(); swept += turn(last, c.hdg); last = c.hdg; }
++E.keyUp('d'); E.frames(3);
++const camE2 = E.cam();
++moved = Math.hypot((camE2.lat - camE.lat) * 111320, (camE2.lon - camE.lon) * 111320 * Math.cos(camE.lat * Math.PI / 180));
++t.ok('E: a full turn on the spot', () => { assert.ok(Math.abs(swept) >= 360, `turned ${swept}`); assert.ok(moved < 2, `moved ${moved} m`); near(camE2.agl, camE.agl, 1, 'height'); return `360 degrees, moved ${moved.toFixed(2)} m`; });
++
++// ================================================================ F. Fly here on Chesterfield Substation from the whole country
++const Fp = open();
++// the recording's start: 390,131 m up and 220 km from the substation (the distance at which pilot.js's arc peak is the 13,600 m seen)
++Fp.eval((la, lo) => { PILOT.flyTo(la, lo, { alt: 390131, dist: 0, hdg: 0, pitch: -1.3, instant: true, beacon: false, source: 'overview' }).catch(() => 0); return true; }, CHESTERFIELD[3] - 220 / 111.195, CHESTERFIELD[4]);
++Fp.frames(6);
++const highF = Fp.cam(), pF = Fp.project(CHESTERFIELD[3], CHESTERFIELD[4]);
++t.ok('F: from 390 km the substation is on screen to tap', () => { near(highF.agl, 390131, 5, 'height'); assert.ok(pF && pF.inside, JSON.stringify(pF)); return `${Math.round(highF.agl)} m up, 220 km away`; });
++Fp.eval(p => { PILOT._tap(p.x, p.y); return true; }, pF); Fp.frames(2);
++const cardF = flyButtons(Fp);
++const selF = Fp.eval(() => { const c = document.getElementById('card'), b = [...c.querySelectorAll('button')].find(x => /^fly here$/i.test(x.textContent.trim()) && x.style.display !== 'none'); if (!b) return null; b.setAttribute('data-n3-fly', '1'); return '[data-n3-fly]'; });
++t.ok('F: its card offers one Fly here', () => { assert.match(cardF.title, /Chesterfield Substation/); assert.ok(selF, 'a Fly here button'); assert.equal(cardF.shown, 1, JSON.stringify(cardF)); return JSON.stringify(cardF); }, { unless: HUNK.card || HUNK.grid });
++const atF = Fp.now; Fp.click(selF);
++const fF = flight(Fp, atF, 120); settle(Fp);
++const camF = Fp.cam(), stF = state(Fp), tpF = Fp.project(CHESTERFIELD[3], CHESTERFIELD[4]), shotF = Fp.shot();
++t.ok('F: the flight from the whole-country view arrives, framed for a 275 kV site (recording: 403,731 m sixteen seconds later, no arrival)', () => {
++  assert.equal(stF.on, true); assert.equal(stF.target.kv, 275); assert.equal(Fp.eval(() => PILOT.cam.speed), 0);
++  near(camF.agl, 236, 2, 'height above ground'); near(stF.distance, 378, 2, 'ground distance'); near(tpF.x, 195, 3, 'x'); near(tpF.y, 422, 3, 'y');
++  assert.equal(named(shotF, /chesterfield/i).length, 1, 'one label');
++  return `${fF.s.toFixed(1)} s, highest ${Math.round(fF.top)} m (it began at ${Math.round(highF.agl)} m); ${Math.round(camF.agl)} m up, ${Math.round(stF.distance)} m off`;
++});
++t.ok('F: the flight does not climb above where it began', () => { assert.ok(fF.top <= highF.agl * 1.005, `highest ${Math.round(fF.top)} m against a start of ${Math.round(highF.agl)} m`); return `${Math.round(fF.top)} m`; },
++  { unless: /oneClockFly/.test(src('pilot-hyperjump.js')) ? undefined : 'the flight itself is WP12B (pkg/WP12: one clock, a flight that starts high descends); this tree has the arc of pilot.js that adds its peak to the higher end' });
++
++await t.done(B, C, E, Fp);
+diff --git a/tools/explore/theme/pilot-inspect.js b/tools/explore/theme/pilot-inspect.js
+index bc36cd8..01f0995 100644
+--- a/tools/explore/theme/pilot-inspect.js
++++ b/tools/explore/theme/pilot-inspect.js
+@@ -357,12 +357,19 @@
+     var q = P.fromLatLon(lt.lat, lt.lon);
+     return Math.hypot(cam.x + dx * t - q[0], cam.y + dy * t - q[1]);
+   }
++  // one answer per label text per target: the placer asks about every label on every frame
++  var memo = Object.create(null), memoFor = null, memoN = 0;
++  function sameName(text, lt) {
++    if (memoFor !== lt) { memo = Object.create(null); memoFor = lt; memoN = 0; }
++    var v = memo[text];
++    if (v === undefined) { var st = stem(text); v = norm(text) === lt.norm || (!!st && st === lt.stem); if (memoN < 4000) { memo[text] = v; memoN++; } }
++    return v;
++  }
+   // relabel -> null (leave the label as it is) | false (drop it) | options to draw it with
+   function relabel(t, x, y, o) {
+     var lt = S.lt; if (!lt || !FL.p || !lt.norm) return null;
+     if (o && o.group === 'beacon') return FL.named ? false : null;
+-    var text = String(t == null ? '' : t), st = stem(text), same = norm(text) === lt.norm || (!!st && st === lt.stem);
+-    if (!same) return null;
++    if (!sameName(String(t == null ? '' : t), lt)) return null;
+     if (Math.hypot(x - FL.p.x, y - FL.p.y) <= CFG.SAME_PX) {
+       if (FL.named) { S.stats.dropped++; return false; }
+       FL.named = true; S.stats.merged++;
+diff --git a/tools/explore/theme/test_pilot_inspect.py b/tools/explore/theme/test_pilot_inspect.py
+index 7693099..8293bb8 100644
+--- a/tools/explore/theme/test_pilot_inspect.py
++++ b/tools/explore/theme/test_pilot_inspect.py
+@@ -438,6 +438,31 @@ def test_fly_here_from_the_whole_country_view_arrives_framed(sim):
+     assert abs(c['cap'] - 12) < 1e-9
+ 
+ 
++# ---------------------------------------------------------------- 1b. the recordings on the page's own scripts in node (A2's headless harness)
++HEADLESS = HERE / 'headless' / 'test_arrival_inspect.mjs'
++
++
++def _harness():
++    env = os.environ.get('PILOT_HEADLESS')
++    for d in ([Path(env)] if env else []) + [HERE / 'headless']:
++        if (d / 'pilot-headless.mjs').exists():
++            return d
++    return None
++
++
++@pytest.mark.skipif(NODE is None, reason='node unavailable')
++def test_the_recordings_replayed_on_the_real_core_without_a_browser():
++    """Recordings B, C, E and F on pilot.js and every module, 60 frames a second, no browser and no slot (about 20 s)."""
++    h = _harness()
++    if h is None:
++        pytest.skip('the headless harness (pkg/A2: headless/pilot-headless.mjs) is not in this tree; set PILOT_HEADLESS to its folder')
++    env = dict(os.environ, PILOT_HEADLESS=str(h), PILOT_THEME=str(THEME), HEADLESS_QUIET='1')
++    r = subprocess.run([NODE, str(HEADLESS)], capture_output=True, text=True, timeout=600, env=env)
++    assert r.returncode == 0, (r.stdout + r.stderr)[-3000:]
++    last = r.stdout.strip().splitlines()[-1]
++    assert 'arrival and inspection' in last and 'checks passed' in last, r.stdout[-2000:]
++
++
+ # ---------------------------------------------------------------- 2. browser (390x844, touch; only through brun.sh)
+ def _chromium():
+     try:
+-- 
+2.43.0
+
+
+From b5a10449ca62fbd23e512c7931b6cf64ba7a5739 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:39:19 +0000
+Subject: [PATCH 14/18] N3 hunk for WP20 (test_pilot_arrival.py): the test
+ follows the chip (no pill where no survey is published; the fact in the
+ flight details line)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_arrival.py | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/tools/explore/theme/test_pilot_arrival.py b/tools/explore/theme/test_pilot_arrival.py
+index 7bf1f02..68e5a28 100644
+--- a/tools/explore/theme/test_pilot_arrival.py
++++ b/tools/explore/theme/test_pilot_arrival.py
+@@ -51,7 +51,7 @@ def test_arrival_module_shape():
+     assert re.search(r"\(function \(\) \{\s*'use strict';", s)
+     assert not re.search(r'https?://', s.split('*/', 1)[1]), 'no external host'
+     assert 'P.lidarGated = true' in s
+-    assert "'LiDAR in ' + " in s and 'LiDAR unknown here' in s
++    assert "'LiDAR in ' + " in s and 'LiDAR unknown here' not in s and 'none published for this place' in s
+     for ev in ("'arrive'", "'depart'", "'hyperjump:arrive'", "'navigate:arrive'", "'gridatlas:arrive'", "'gridatlas:navigate:arrive'"):
+         assert ev in s, ev
+     assert 'P.reduced' in s
+@@ -205,6 +205,7 @@ def test_countdown_then_lidar_fades_in(served, browser):
+         states = P.ev("window.__st = []; PILOT.on('arrival:state', s => __st.push([s.phase, s.left, +PILOT.lidar.gain().toFixed(3)])); 1")
+         P.arrive(SITE)
+         P.wait("PILOT.arrival.status().phase === 'count'", 3)
++        P.wait("!document.getElementById('p-arrival').hidden", 3)   # shown once the index answers (N3)
+         assert P.pill() == 'LiDAR in 5'
+         assert P.ev("[...document.querySelectorAll('#p-arrival button')].filter(b => !b.hidden).map(b => b.textContent)") == ['Now', 'Skip']
+         time.sleep(2.2)
+@@ -225,7 +226,7 @@ def test_countdown_then_lidar_fades_in(served, browser):
+         assert P.ev('PILOT.lidar.status().enabled') is False and P.ev('PILOT.lidar.gain()') == 0
+         assert P.ev(f"PILOT.ground({SITE[0]}, {SITE[1]})") < 1
+         P.wait("PILOT.arrival.status().phase === 'unknown'", 5)
+-        assert P.pill() == 'LiDAR unknown here'
++        assert P.pill() is None and P.ev("document.querySelector('#hud-x [data-key=lidar]').textContent") == 'Detailed ground (1 m LiDAR survey): none published for this place'
+         assert not P.errs, P.errs
+     finally:
+         P.close()
+@@ -323,7 +324,7 @@ def test_offline_and_forced(served, browser):
+     try:
+         P.arrive(SITE)
+         P.wait("PILOT.arrival.status().phase === 'unknown'", 3)
+-        assert P.pill() == 'LiDAR unknown here (offline)'
++        assert P.pill() is None and P.ev("document.querySelector('#hud-x [data-key=lidar]').textContent") == 'Detailed ground (1 m LiDAR survey): not known for this place (no connection)'
+         assert not P.tiles and not P.idx
+     finally:
+         P.close()
+-- 
+2.43.0
+
+
+From b9c72a9fb47df4c0a073adae24e4bf38069aea5e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:39:54 +0000
+Subject: [PATCH 15/18] N3 hunk for WP20 (pilot-arrival.js): the comment no
+ longer quotes the old chip text, so the module's shape test can assert the
+ text is gone
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-arrival.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/pilot-arrival.js b/tools/explore/theme/pilot-arrival.js
+index 8f175d4..ec66fd8 100644
+--- a/tools/explore/theme/pilot-arrival.js
++++ b/tools/explore/theme/pilot-arrival.js
+@@ -56,7 +56,7 @@
+     pill.setAttribute('data-phase', phase);
+     P.emit('arrival:state', { phase: phase, left: S.left, why: S.why, coverage: S.cov });
+   }
+-  // N3 (FLUID-5, owner addendum 19): the chip "LiDAR unknown here" came up on every arrival and told a newcomer nothing.
++  // N3 (FLUID-5, owner addendum 19): a chip that said only that LiDAR was unknown came up on every arrival and told a newcomer nothing.
+   // Where there is no detailed ground survey to load, nothing is shown over the view. The fact stays, in plain words, as
+   // one line in the flight details (tap the HUD strip): not known is still said as not known, never as none.
+   var WORDS = { none: 'Detailed ground (1 m LiDAR survey): none published for this place', unknown: 'Detailed ground (1 m LiDAR survey): not known for this place' };
+-- 
+2.43.0
+
+
+From 96c50038fc9e0b043d3a50ebdac686b6a668148b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:46:42 +0000
+Subject: [PATCH 16/18] N3 test: the headless journeys are left to the
+ harness's own runner once it is in the tree (no double run)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_inspect.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/tools/explore/theme/test_pilot_inspect.py b/tools/explore/theme/test_pilot_inspect.py
+index 8293bb8..aadc34d 100644
+--- a/tools/explore/theme/test_pilot_inspect.py
++++ b/tools/explore/theme/test_pilot_inspect.py
+@@ -456,6 +456,8 @@ def test_the_recordings_replayed_on_the_real_core_without_a_browser():
+     h = _harness()
+     if h is None:
+         pytest.skip('the headless harness (pkg/A2: headless/pilot-headless.mjs) is not in this tree; set PILOT_HEADLESS to its folder')
++    if (HERE / 'headless' / 'test_headless.py').exists() and not os.environ.get('PILOT_HEADLESS'):
++        pytest.skip("run by headless/test_headless.py, the harness's own runner (one case per headless/test_*.mjs)")
+     env = dict(os.environ, PILOT_HEADLESS=str(h), PILOT_THEME=str(THEME), HEADLESS_QUIET='1')
+     r = subprocess.run([NODE, str(HEADLESS)], capture_output=True, text=True, timeout=600, env=env)
+     assert r.returncode == 0, (r.stdout + r.stderr)[-3000:]
+-- 
+2.43.0
+
+
+From 940f1eeda6da466c4d375a85849b128394165ef6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 20:27:51 +0000
+Subject: [PATCH 17/18] N3 hunk for WP20 (pilot-arrival.js, pilot-lidar.js):
+ where the site has no survey index at all the details say "not published on
+ this site"
+
+INDEX point 31 (the owner's second chapter): the live site publishes no LiDAR, so every live arrival read "LiDAR unknown here".
+Three facts, three sentences: the index lists nothing here (none published for this place); the site answered 404 for the
+index (not published on this site); no answer (not known for this place). pilot-lidar.js keeps the index's last HTTP status
+(status().indexHttp); nothing else changes there. Nothing is shown over the view in any of the three.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-arrival.js      | 10 ++++++++--
+ tools/explore/theme/pilot-lidar.js        |  4 +++-
+ tools/explore/theme/test_pilot_arrival.py |  2 +-
+ 3 files changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-arrival.js b/tools/explore/theme/pilot-arrival.js
+index ec66fd8..440e894 100644
+--- a/tools/explore/theme/pilot-arrival.js
++++ b/tools/explore/theme/pilot-arrival.js
+@@ -59,11 +59,17 @@
+   // N3 (FLUID-5, owner addendum 19): a chip that said only that LiDAR was unknown came up on every arrival and told a newcomer nothing.
+   // Where there is no detailed ground survey to load, nothing is shown over the view. The fact stays, in plain words, as
+   // one line in the flight details (tap the HUD strip): not known is still said as not known, never as none.
+-  var WORDS = { none: 'Detailed ground (1 m LiDAR survey): none published for this place', unknown: 'Detailed ground (1 m LiDAR survey): not known for this place' };
++  // Three different facts, each said as what it is: the index lists nothing here (none published for this place); the site
++  // itself answered that it has no index at all (HTTP 404, the live site until its publishing workflow gains that step: not
++  // published on this site); no answer (not known).
++  var WORDS = { none: 'Detailed ground (1 m LiDAR survey): none published for this place', unknown: 'Detailed ground (1 m LiDAR survey): not known for this place',
++                site: 'Detailed ground (1 m LiDAR survey): not published on this site' };
+   function line(text) { if (P.hud) P.hud('status:lidar', text || null); }
+   function unknown(extra) {
+     S.tok++; state('unknown'); hide();
+-    line(S.cov === false ? WORDS.none : WORDS.unknown + (extra ? ' (' + (extra === 'offline' ? 'no connection' : extra) + ')' : ''));
++    var lid = L(), st = null; try { st = lid && lid.status ? lid.status() : null; } catch (e) { st = null; }
++    line(S.cov === false ? WORDS.none : S.cov === null && st && st.indexHttp === 404 ? WORDS.site
++      : WORDS.unknown + (extra ? ' (' + (extra === 'offline' ? 'no connection' : extra) + ')' : ''));
+   }
+ 
+   // ------------------------------------------------------------ arrival -> countdown -> LiDAR
+diff --git a/tools/explore/theme/pilot-lidar.js b/tools/explore/theme/pilot-lidar.js
+index d2a5f54..c0a70a9 100644
+--- a/tools/explore/theme/pilot-lidar.js
++++ b/tools/explore/theme/pilot-lidar.js
+@@ -230,9 +230,11 @@
+   var creditOn = false;
+   function setCredit(on) { if (on !== creditOn) { creditOn = on; P.credit('lidar', on ? CREDIT : null); } }
+ 
++  var idxHttp = 0;
+   function loadIndex() {
+     if (idxP) return idxP;
+     idxP = fetch(INDEX_URL, { mode: 'cors', credentials: 'omit' }).then(function (r) {
++      idxHttp = r.status;   // N3: 404 = this site publishes no survey index (pilot-arrival.js says so in plain words); 0 = no answer yet
+       if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+     }).then(function (j) {
+       index = j;
+@@ -292,7 +294,7 @@
+     },
+     status: function () {
+       var loaded = 0; cache.forEach(function (v) { if (v.h) loaded++; });
+-      return { enabled: enabled, hooked: typeof P.groundSource === 'function', index: INDEX_URL, gain: gain,
++      return { enabled: enabled, hooked: typeof P.groundSource === 'function', index: INDEX_URL, indexHttp: idxHttp, gain: gain,
+                squares: squares.map(function (s) { return s.id; }), zoom: lastZ, used: usedZ, want: want.slice(),
+                loaded: loaded, queued: queue.length, active: active, bps: Math.round(bps()), bwSamples: bwSamples,
+                fetched: stats.fetched, bytes: stats.bytes, errors: stats.errors, cacheHits: stats.cacheHits, credit: creditOn };
+diff --git a/tools/explore/theme/test_pilot_arrival.py b/tools/explore/theme/test_pilot_arrival.py
+index 68e5a28..b854ce2 100644
+--- a/tools/explore/theme/test_pilot_arrival.py
++++ b/tools/explore/theme/test_pilot_arrival.py
+@@ -51,7 +51,7 @@ def test_arrival_module_shape():
+     assert re.search(r"\(function \(\) \{\s*'use strict';", s)
+     assert not re.search(r'https?://', s.split('*/', 1)[1]), 'no external host'
+     assert 'P.lidarGated = true' in s
+-    assert "'LiDAR in ' + " in s and 'LiDAR unknown here' not in s and 'none published for this place' in s
++    assert "'LiDAR in ' + " in s and 'LiDAR unknown here' not in s and 'none published for this place' in s and 'not published on this site' in s
+     for ev in ("'arrive'", "'depart'", "'hyperjump:arrive'", "'navigate:arrive'", "'gridatlas:arrive'", "'gridatlas:navigate:arrive'"):
+         assert ev in s, ev
+     assert 'P.reduced' in s
+-- 
+2.43.0
+
+
+From 340318daea0c05ed9938ce9e8ee60b735c0018b8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 20:27:51 +0000
+Subject: [PATCH 18/18] N3 headless test: the three ground facts (site has no
+ index, index lists nothing here, no answer), each on the page's own scripts
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_arrival_inspect.mjs   | 29 +++++++++++++++++--
+ 1 file changed, 26 insertions(+), 3 deletions(-)
+
+diff --git a/tools/explore/theme/headless/test_arrival_inspect.mjs b/tools/explore/theme/headless/test_arrival_inspect.mjs
+index c23225c..c651234 100644
+--- a/tools/explore/theme/headless/test_arrival_inspect.mjs
++++ b/tools/explore/theme/headless/test_arrival_inspect.mjs
+@@ -54,7 +54,8 @@ const FX = fixtures({ 'grid_substations.geojson': ROWS.map(r => { const f = subF
+ const HUNK = {
+   card: /data-p-card-fly/.test(src('pilot.js')) ? undefined : "needs N3's card hunk in pilot.js (WP01): /tmp/vk/build/N3/HUNKS/card.*.diff",
+   grid: /Fly there/.test(src('pilot-grid.js')) ? undefined : "needs N3's grid card hunk in pilot-grid.js (WP15B): /tmp/vk/build/N3/HUNKS/grid.*.diff",
+-  arrival: /Detailed ground \(1 m LiDAR survey\)/.test(src('pilot-arrival.js')) ? undefined : "needs N3's arrival chip hunk in pilot-arrival.js (WP20): /tmp/vk/build/N3/HUNKS/arrival.*.diff"
++  arrival: /Detailed ground \(1 m LiDAR survey\)/.test(src('pilot-arrival.js')) ? undefined : "needs N3's arrival chip hunk in pilot-arrival.js (WP20): /tmp/vk/build/N3/HUNKS/arrival.*.diff",
++  lidar: /indexHttp/.test(src('pilot-lidar.js')) && /indexHttp/.test(src('pilot-arrival.js')) ? undefined : "needs N3's hunks in pilot-lidar.js and pilot-arrival.js (WP20): /tmp/vk/build/N3/HUNKS/lidar.*.diff, arrival.*.diff"
+ };
+ const FIXED = /P\.module\('inspect'/.test(src('pilot-inspect.js'));
+ const t = suite(FIXED ? 'arrival and inspection (recordings B, C, E, F)' : 'the recordings B, C and F as filmed (a tree without pilot-inspect.js)');
+@@ -195,7 +196,7 @@ t.ok('B: one label for the place (recording: the name drawn twice, by the target
+ t.ok('B: nothing reads "LiDAR unknown"; the status line says what is not known in plain words', () => {
+   assert.equal(B.eval(() => /LiDAR unknown/i.test(document.body.textContent)), false);
+   const line = B.eval(() => { const e = document.querySelector('.p-hud-sub[data-key="lidar"]'); return e ? e.textContent : ''; });
+-  assert.match(line, /^Detailed ground \(1 m LiDAR survey\): (none published|not known) for this place/); return line;
++  assert.match(line, /^Detailed ground \(1 m LiDAR survey\): /); return line;
+ }, { unless: HUNK.arrival });
+ t.ok('B: "Map" goes back to this place in GridAtlas with a link the shared grammar reads', () => {
+   const a = B.eval(() => { const a = document.querySelector('.p-inspect-map'); if (!a) return null; const u = new URL(a.getAttribute('href')), d = GRIDNAV.decodeParams(u.search); return { href: a.getAttribute('href'), text: a.textContent, host: u.origin + u.pathname, base: GRIDNAV.APPS.gridatlas, failures: d.failures, lat: d.lat, lon: d.lon, alt: d.alt, project: u.searchParams.get('project'), from: u.searchParams.get('source_app'), zoom: +u.searchParams.get('zoom') }; });
+@@ -226,6 +227,28 @@ t.ok('B: full throttle beside the asset is an inspection speed (recording: 228 k
+   assert.equal(vB[1], 12); assert.ok(vB[0] > 0 && vB[0] <= 12.001, `speed ${vB[0]}`); return `${(vB[0] * 3.6).toFixed(1)} km/h after two seconds of full throttle`;
+ });
+ 
++// ---------------------------------------------------------------- detailed ground: three facts, three sentences (INDEX point 31)
++// The live site publishes no survey index (its publishing workflow has no step for it), so there every arrival is the first case.
++const LIDAR = 'http://127.0.0.1:8000/lidar/index.json';
++function groundLine(routes) {
++  const page = open(routes ? { routes } : {});
++  page.eval((la, lo) => { PILOT.flyTo(la, lo, { instant: true, label: 'Abham Substation', source: 'grid' }).catch(() => 0); return true; }, ABHAM[3], ABHAM[4]);
++  page.run(1500);
++  const out = page.eval(() => { const e = document.querySelector('#hud-x [data-key="lidar"]'), p = document.getElementById('p-arrival'); return { line: e ? e.textContent : null, pill: p ? !p.hidden : false, http: PILOT.lidar && PILOT.lidar.status ? PILOT.lidar.status().indexHttp : undefined, shout: /LiDAR unknown/i.test(document.body.textContent) }; });
++  out.asked = page.requests(/lidar\/index\.json/).map(r => r.status || r.outcome); out.page = page;
++  return out;
++}
++const g404 = groundLine(null), gNone = groundLine([{ url: LIDAR, json: { squares: [] } }]), gFail = groundLine([{ url: LIDAR, fail: true }]);
++t.ok('ground: the site has no survey index (HTTP 404, the live site today): nothing over the view, and the details say it is not published on this site', () => {
++  assert.deepEqual(g404.asked, [404]); assert.equal(g404.pill, false); assert.equal(g404.shout, false); assert.equal(g404.line, 'Detailed ground (1 m LiDAR survey): not published on this site'); return g404.line;
++}, { unless: HUNK.arrival || HUNK.lidar });
++t.ok('ground: the index answers and lists nothing here: none published for this place', () => {
++  assert.equal(gNone.pill, false); assert.equal(gNone.line, 'Detailed ground (1 m LiDAR survey): none published for this place'); return gNone.line;
++}, { unless: HUNK.arrival });
++t.ok('ground: no answer at all: not known, never "none"', () => {
++  assert.equal(gFail.pill, false); assert.match(gFail.line, /^Detailed ground \(1 m LiDAR survey\): not known for this place/); assert.doesNotMatch(gFail.line, /none|not published/); return gFail.line;
++}, { unless: HUNK.arrival });
++
+ // ================================================================ C. Thorpe Marsh: one place, one label, one way to fly
+ const C = open({ width: 440, height: 800 });   // the owner's screen in the third recording
+ const atC = findAndFly(C, 'Thorpe Marsh Substation', 'Thorpe');
+@@ -295,4 +318,4 @@ t.ok('F: the flight from the whole-country view arrives, framed for a 275 kV sit
+ t.ok('F: the flight does not climb above where it began', () => { assert.ok(fF.top <= highF.agl * 1.005, `highest ${Math.round(fF.top)} m against a start of ${Math.round(highF.agl)} m`); return `${Math.round(fF.top)} m`; },
+   { unless: /oneClockFly/.test(src('pilot-hyperjump.js')) ? undefined : 'the flight itself is WP12B (pkg/WP12: one clock, a flight that starts high descends); this tree has the arc of pilot.js that adds its peak to the higher end' });
+ 
+-await t.done(B, C, E, Fp);
++await t.done(B, C, E, Fp, g404.page, gNone.page, gFail.page);
+-- 
+2.43.0
+
