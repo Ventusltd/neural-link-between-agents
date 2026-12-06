@@ -20,7 +20,8 @@
 #             itself (the push holder's gate2.sh), the old GATE marker, and runs asked before this script was
 #             installed all stay in front: a ticket takes the lock only when nobody else is waiting on it.
 #   Frugal    PYTEST_ADDOPTS gets -x unless --all (or BRUN_ALL=1). Gates decide for themselves.
-#   Budget    three runs per <ID> (locks/budget holds another number). A further run needs a grant from the
+#   Budget    three runs per <ID>, today's runs through the old script included (locks/budget holds another number;
+#             locks/budget.from a time before which runs are not counted). A further run needs a grant from the
 #             coordinator: a file <root>/grants/<ID>, one line per extra run saying who granted it and why
 #             (a line that starts with a number grants that many). Refused asks exit 75 and are logged too.
 #   Logs      <root>/<ID>/runs/<UTC of asking>-<pid>.log as before; locks/browser-runs.tsv as before;
@@ -74,17 +75,19 @@ legacy_gate() { # prints the old GATE marker and returns 0 while a gate outside 
   echo "${g:-no text}"; return 0
 }
 grants_for() { awk '/^[ \t]*(#|$)/ {next} { if ($1 ~ /^[0-9]+$/) s += $1; else s += 1 } END { print s + 0 }' "$GR/$1" 2>/dev/null || echo 0; }
-used_for() { # budgeted runs of <id>: in the old log before the tickets, with a ticket, and tickets alive now
-  local id=$1 from ep a b c=0 k cl tid
-  from=$(cat "$L/budget.from" 2>/dev/null); ep=$(cat "$L/ticket.epoch" 2>/dev/null); ep=${ep:-9999}
-  a=$(awk -F'\t' -v id="$id" -v ep="$ep" -v from="$from" '$1 < ep && $1 >= from && ($2 == id || $2 == "gate-" id) {c++} END {print c + 0}' "$L/browser-runs.tsv" 2>/dev/null)
-  b=$(awk -F'\t' -v id="$id" -v from="$from" '$5 == id && $8 == "B" && $4 >= from {c++} END {print c + 0}' "$L/ticket-runs.tsv" 2>/dev/null)
+used_for() { # budgeted runs of <id>: through the old script (its log, less the rows the ticket script wrote there itself),
+  local id=$1 from a c=0 k cl tid   # with a ticket, and tickets alive now. A run asked through the old script counts whenever it ended.
+  from=$(cat "$L/budget.from" 2>/dev/null)
+  a=$(awk -F'\t' -v id="$id" -v from="$from" '
+        FILENAME ~ /ticket-runs/ { if (NF >= 13 && $4 >= from && ($5 == id || $5 == "gate-" id)) { if ($11 ~ /^run/) own++; if ($8 == "B" && $5 == id) tick++ } next }
+        NF >= 5 && $1 >= from && ($2 == id || $2 == "gate-" id) { all++ }
+        END { o = all - own; if (o < 0) o = 0; print o + tick }' "$L/browser-runs.tsv" "$L/ticket-runs.tsv" 2>/dev/null)
   for k in $(tickets); do
     [ "$k" = "${n:-}" ] && continue
     IFS=$'\t' read -r cl tid _ < "$T/$k" 2>/dev/null || continue
     [ "$cl" = B ] && [ "$tid" = "$id" ] && live "$k" && c=$((c + 1))
   done
-  echo $(( ${a:-0} + ${b:-0} + c ))
+  echo $(( ${a:-0} + c ))
 }
 fronts() { # what is in front of ticket $n of class $CLASS: "F\t<id>\t<seconds running or -1>\t<class>\t<command>"
   local k cl id pid aiso aep st since mode hpp cmd nowS running=0 h hid hsince hcmd p what
@@ -136,7 +139,7 @@ estimate() { # stdin: fronts. prints "<seconds>\t<count>\t<names>": each at its 
 }
 status() {
   local k cl id pid aiso aep st since mode hpp cmd nowS e told cnt names g
-  nowS=$(date +%s); mkdir -p "$T"
+  nowS=$(date +%s); mkdir -p "$T"; touch "$L/browser-runs.tsv" "$L/ticket-runs.tsv" 2>/dev/null
   echo "browser slot at $(now)  (gates first: $(gates_first && echo yes || echo no); budget $BUDGET runs an id)"
   for k in $(tickets); do
     live "$k" || continue
@@ -223,7 +226,7 @@ if [ $NEST = 0 ]; then
   fi
   exec 7>>"$L/ticket.lock"; flock 7
   asked=$(now); asked_s=$(date +%s)
-  [ -s "$L/ticket.epoch" ] || echo "$asked" > "$L/ticket.epoch"   # runs in the old log count only from before the first ticket
+  [ -s "$L/ticket.epoch" ] || echo "$asked" > "$L/ticket.epoch"   # when the tickets began (for the record; the budget does not depend on it)
   if [ $CLASS = B ]; then
     used=$(used_for "$PKG"); extra=$(grants_for "$PKG"); allow=$(( BUDGET + extra ))
     if [ "$used" -ge "$allow" ]; then
