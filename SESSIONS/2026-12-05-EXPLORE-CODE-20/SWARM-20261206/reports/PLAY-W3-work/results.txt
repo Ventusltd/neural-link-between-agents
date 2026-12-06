@@ -1,0 +1,57 @@
+== A. Pipeline News project rows (data/v9.1/projects)
+rows 7775
+  Operational                   2247
+  Awaiting Construction         2001
+  Application Submitted          794
+  Application Refused            686
+  Revised                        533
+  Application Withdrawn          426
+  Appeal Refused                 296
+  Under Construction             292
+  Planning Permission Expired    225
+  Abandoned                      219
+  Appeal Withdrawn                39
+  Decommissioned                   9
+  Appeal Lodged                    6
+  No Application Required          2
+four active statuses 5334 | other statuses 2441 | rows without a map point 26
+rows not yet operating that share a development with another such row 728
+operational rows 2247 | median MW 6.4 | quartiles 4.2 16.0 | 50 MW and over 136 | with an operational date 2244
+  REPD 6502 Cleve Hill Solar Project solar 373.0 MW | applied 2018-11-16 | permission 2021-01-29 | construction 2023-04-01 | operational 2025-07-01
+  REPD 7856 Cleve Hill Solar Project bess 150.0 MW | applied 2018-11-16 | permission 2020-05-28 | construction 2023-04-01 | operational 2025-07-01
+== B. The drawn sample (PLAY/pattern/vogel-shots)
+list: operational with a map point, numeric order of REPD reference: 2245 | shots [1874, 1016, 159, 1546, 689, 2076, 1219, 361]
+  1874 | REPD  5793 | Greaves Solar Farm                   | solar         |    5.0 MW | Cumbria          | operational 2016-03-31 | nearest mapped substation 1.63 km, straight line
+  1016 | REPD  3489 | Whitelee                             | wind_onshore  |  322.0 MW | Strathclyde      | operational 2007-12-14 | nearest mapped substation 1.54 km, straight line
+   159 | REPD  1453 | Park Farm                            | solar         |    4.0 MW | Dorset           | operational 2013-03-02 | nearest mapped substation 0.35 km, straight line
+  1546 | REPD  4747 | Southrigg                            | wind_onshore  |    1.5 MW | Lanarkshire      | operational 2016-10-01 | nearest mapped substation 2.14 km, straight line
+   689 | REPD  2323 | Branston solar park                  | solar         |   18.9 MW | Lincolnshire     | operational 2015-03-31 | nearest mapped substation 1.17 km, straight line
+  2076 | REPD  7479 | Bramford Substation                  | bess          |   57.0 MW | Suffolk          | operational 2025-04-01 | nearest mapped substation 0.18 km, straight line
+  1219 | REPD  3984 | Seamer Windfarm - Stockton on Tees   | wind_onshore  |    6.0 MW | County Durham    | operational 2012-11-01 | nearest mapped substation 2.18 km, straight line
+   361 | REPD  1823 | Sutton Mawr Farm                     | solar         |    7.5 MW | South Glamorgan  | operational 2014-03-04 | nearest mapped substation 0.02 km, straight line
+substations in the file 5800 | nearest, least and most: 0.02 to 2.18 km | under 20 MW: 6 of 8
+== C. Register changes carried by Pipeline News (events/register_changes.json)
+Register changes, July 2026 (Q2) to October 2026 (Q3) REPD | events found 769 | carried 308 | projects 274 | without a date 68
+  {'CONSENTED': 109, 'NEW_LARGE_APPLICATION': 39, 'OPERATOR_CHANGE': 32, 'CAPACITY_CHANGE': 31, 'REFUSED': 25, 'NEW_APPLICATION': 25, 'CONSTRUCTION_STARTED': 19, 'OPERATIONAL': 16, 'WITHDRAWN': 6, 'STATUS_REVERSAL': 2, 'APPEAL_LODGED': 1, 'LAPSED_OR_REVISED': 1, 'NEW_RECORD': 1, 'TECHNOLOGY_CHANGE': 1}
+== D. The two REPD registry editions GridAtlas holds (data/repd_browser_registry_*.json)
+  202608290716 REPD Q2 2026 | published 2026-08-03 | records 11069 {'operational': 3132, 'under construction': 456, 'awaiting construction': 5942, 'application submitted': 1539}
+  202611132345 REPD Q3 2026 (October 2026 extract, cleaned) | published UNVERIFIED | records 11329 {'operational': 3162, 'under construction': 470, 'awaiting construction': 6241, 'application submitted': 1456}
+references new 328 | no longer held 68 | in both 11001 | changed status 290
+   application submitted -> awaiting construction: 237
+   awaiting construction -> under construction: 23
+   awaiting construction -> operational: 16
+   under construction -> operational: 10
+   application submitted -> operational: 2
+   operational -> awaiting construction: 1
+   awaiting construction -> application submitted: 1
+fields of a registry record (no milestone dates): ['applicant_publication_state', 'capacity_mw', 'country', 'county', 'latitude', 'longitude', 'name', 'planning_application_reference', 'planning_authority', 'postcode_valid', 'region', 'repd_address_display', 'repd_address_raw', 'repd_operator_or_applicant', 'repd_postcode', 'repd_postcode_raw', 'repd_ref', 'repd_technology', 'source_record_updated', 'source_row', 'source_row_sha256', 'status', 'technology']
+reached operational 28 | capacity differs 27 | published point differs 19
+== E. Demand sites (data/offtakers_filtered_202610292000.geojson)
+sites 1568 {'Energy-intensive industry': 813, 'Power station': 358, 'Large water/wastewater works': 176, 'Data centre': 164, 'Other large energy user': 57}
+  status "listed site (status not tracked)": 1209 | size metric units {'emission band, tCO2e-approx, NAEI 2023': 1292, 'OSM data-centre objects grouped within 250 m': 133, 'MW installed capacity': 76, 'None': 67}
+  caveat: Sites listed in open registers. A listing is not electricity demand, a contract or a grid connection. Vicinity screening only.
+== F. Data centres (data/uk_datacentre_pipeline_*.geojson)
+sites 226 {'operational': 202, 'in_planning': 7, 'announced': 12, 'consented': 4, 'unknown': 1} | place precision {'settlement': 20, 'exact_site': 200, 'region': 5, 'unknown': 1}
+  IT load known 4 | grid connection MW known 2 | source licence status {'unverified': 258}
+  editions 202610292136 -> 227 and 202610312133 -> 226 | added 0 | removed 1 | status moved 0
+  caveats: A pipeline entry is not a commitment. | Unknown MW is null, not zero. | IT load MW and grid connection MW are separate and never derived from each other.
