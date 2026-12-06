@@ -160,6 +160,12 @@ cls=$(awk -F'\t' '{printf "%s", $8}' "$L/ticket-runs.tsv")
 [ "$h2 $h3 $h4" = "0 0 75" ] && [ "$cls" = SSSBBB ] && ok 10 "three steps under one held ticket count as one run (classes $cls)" || bad 10 "$h2 $h3 $h4 $cls"
 fresh 3; BRUN_TICKET=4242 bash "$X" H2 true 2>"$S/h.txt" >/dev/null; grep -q "not a live ticket" "$S/h.txt" && [ "$(awk -F'\t' '{print $8}' "$L/ticket-runs.tsv")" = B ] && ok 10b "a BRUN_TICKET that is not live is not trusted: the run takes its own ticket" || bad 10b "$(cat "$S/h.txt")"
 
+# 10c. a hold inside a hold (a gate script that calls gate.sh): no second ticket, no deadlock
+fresh 3
+timeout 20 bash "$X" --gate g3 bash -c "bash $X --hold g3 bash -c 'bash $X g3 true; bash $X g3 true'" >/dev/null 2>&1; r=$?
+cls=$(awk -F'\t' '{printf "%s", $8}' "$L/ticket-runs.tsv"); nt=$(grep -c . "$L/tickets.tsv")
+[ $r = 0 ] && [ "$cls" = SSSG ] && [ "$nt" = 1 ] && ok 10c "a held ticket inside a held ticket: one ticket, the steps run, nothing hangs ($cls)" || bad 10c "rc=$r cls=$cls tickets=$nt"
+
 # 11. brun.sh told to stop while its command runs: the command dies with it, the lock and ticket are freed, the next goes
 fresh
 bash "$X" Z1 bash -c 'echo $$ > '"$S"'/z.pid; sleep 30' >/dev/null 2>&1 & zb=$!; sleep 1.0
