@@ -174,7 +174,7 @@ def test_typeahead_substation_hyper_jump_and_recent(served, browser, size):
         pg.wait_for_function('__calls.length > 0')
         c = pg.evaluate('__calls[0]')
         assert c['fn'] == 'navigate' and c['o']['speed'] == 'hyper'
-        assert c['t']['id'] == 'osm-sub:51.52350,0.10360' and c['t']['kind'] == 'substation' and abs(c['t']['lat'] - 51.5235) < 1e-9
+        assert c['t']['ref'] == 'osm-sub:51.52350,0.10360' and 'id' not in c['t'] and c['t']['kind'] == 'substation' and abs(c['t']['lat'] - 51.5235) < 1e-9
         pg.wait_for_selector('.p-jump-recent:not([hidden])')
         assert 'Barking 400kV' in pg.text_content('.p-jump-rl')
         assert 'not live' in pg.text_content('.p-jump-status')
@@ -185,7 +185,7 @@ def test_typeahead_substation_hyper_jump_and_recent(served, browser, size):
         pg.click('[data-p-jump-r="0"]')
         pg.wait_for_function('__calls.length > 0')
         c = pg.evaluate('__calls[0]')
-        assert c['o']['speed'] == 'hyper' and c['t']['id'] == 'osm-sub:51.52350,0.10360'
+        assert c['o']['speed'] == 'hyper' and abs(c['t']['lat'] - 51.5235) < 1e-9 and c['t']['name'] == 'Barking 400kV'
         pg.click('[data-p-jump-clear]')
         assert pg.evaluate("document.querySelector('.p-jump-recent').hidden")
         assert not errs, errs

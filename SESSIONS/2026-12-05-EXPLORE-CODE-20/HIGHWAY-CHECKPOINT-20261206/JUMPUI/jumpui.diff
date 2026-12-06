@@ -1,19 +1,19 @@
-diff -ruN '--exclude=__pycache__' base/tools/explore/theme/inject.py work/tools/explore/theme/inject.py
---- a/tools/explore/theme/inject.py	2026-12-06 14:30:02.000000000 +0000
-+++ b/tools/explore/theme/inject.py	2026-12-06 14:52:18.558979034 +0000
-@@ -37,7 +37,7 @@
+diff -ruN base2/tools/explore/theme/inject.py work2/tools/explore/theme/inject.py
+--- a/tools/explore/theme/inject.py	2026-12-06 15:05:25.000000000 +0000
++++ b/tools/explore/theme/inject.py	2026-12-06 15:14:16.831886261 +0000
+@@ -39,7 +39,7 @@
  PILOT_PAGE = ('pilot.html', 'pilot/index.html')
  # Pilot-200 modules (W10 CAPSTAN-41): every theme/pilot-<name>.js / .css is copied to pilot/ and tagged into the page
  # at the markers below, in contract order (CONTRACT.md section 1: plain tags, no defer). Absent modules get no tag.
--PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
-+PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'jump', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
+-PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
++PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'jump', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
  PILOT_MODULE_RE = re.compile(r'^pilot-([a-z0-9]+)\.(js|css)$')
  PILOT_CSS_MARK, PILOT_JS_MARK = '<!--pilot-module-css-->', '<!--pilot-module-js-->'
  DRONE_ALIAS = ('drone/index.html', '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Drone View</title>'
-diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.css work/tools/explore/theme/pilot-jump.css
+diff -ruN base2/tools/explore/theme/pilot-jump.css work2/tools/explore/theme/pilot-jump.css
 --- a/tools/explore/theme/pilot-jump.css	1970-01-01 01:00:00.000000000 +0100
-+++ b/tools/explore/theme/pilot-jump.css	2026-12-06 14:52:04.656389175 +0000
-@@ -0,0 +1,43 @@
++++ b/tools/explore/theme/pilot-jump.css	2026-12-06 15:14:10.912161991 +0000
+@@ -0,0 +1,46 @@
 +/* Drone View "Jump to node" (Grid Highway lane JUMPUI). See pilot-jump.js.
 +   Suggestions and recent jumps sit inside the GO sheet with the sheet's GridAtlas row look (44 px rows, mono type).
 +   The Highway PREV / NEXT buttons reuse the see-through stick buttons (#p-bl .p-stick-btn: thin ring, no fill) and join
@@ -49,6 +49,9 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.css work/t
 +.p-jump-steps[hidden] { display: none !important; }
 +#p-bl .p-jump-step::after, .p-jump-float .p-jump-step::after { content: attr(data-label); }
 +#p-bl .p-jump-step[aria-busy="true"], .p-jump-steps[aria-busy="true"] .p-jump-step { opacity: .6; }
++/* one set of step controls: HYPERJUMP's bottom-centre pill (#p-hj, inline styles) gives way to these */
++body.p-jump-steps-on #p-hj { display: none !important; }
++#p-bl .p-jump-step[aria-disabled="true"] { opacity: .45; }
 +/* without the stick module: a fixed column on the right, same see-through look */
 +.p-jump-float { position: fixed; z-index: 6; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(150px + env(safe-area-inset-bottom, 0px));
 +  display: flex; flex-direction: column; gap: 4px; }
@@ -57,10 +60,10 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.css work/t
 +  border: 1px solid rgba(255, 255, 255, .42); box-shadow: 0 0 0 1px rgba(0, 0, 0, .28); }
 +.p-jump-float .p-jump-step:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(0, 0, 0, .9); }
 +@media (prefers-reduced-motion: reduce) { .p-jump-opt, .p-jump-ritem, .p-jump-step { transition: none !important; } }
-diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.js work/tools/explore/theme/pilot-jump.js
+diff -ruN base2/tools/explore/theme/pilot-jump.js work2/tools/explore/theme/pilot-jump.js
 --- a/tools/explore/theme/pilot-jump.js	1970-01-01 01:00:00.000000000 +0100
-+++ b/tools/explore/theme/pilot-jump.js	2026-12-06 14:54:18.833417239 +0000
-@@ -0,0 +1,390 @@
++++ b/tools/explore/theme/pilot-jump.js	2026-12-06 15:14:10.912257514 +0000
+@@ -0,0 +1,426 @@
 +/* Drone View "Jump to node" (Grid Highway lane JUMPUI). The GO sheet's one search field becomes a type-ahead over grid
 +   nodes: substation names and ids (the GridAtlas atlas-v9 substations file Find substations already reads), REPD sites
 +   (the REPD register, searched only once it is loaded or when asked), postcodes, coordinates and OS grid references.
@@ -94,10 +97,12 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.js work/to
 +  function api() { var g = W.gridatlas; return g && typeof g.navigate === 'function' ? g : null; }
 +  function stepFn() {
 +    var g = W.gridatlas || {}, h = P.hyperjump || {};
-+    if (typeof g.next === 'function' && typeof g.prev === 'function') return function (d, o) { return g[d > 0 ? 'next' : 'prev'](o); };
-+    if (typeof g.step === 'function') return function (d, o) { return g.step(d, o); };
++    var gp = typeof g.previous === 'function' ? 'previous' : 'prev';
++    if (typeof g.step === 'function') return function (d, o) { return g.step(d, o); };          // CONTRACT 2.2
++    if (typeof g.next === 'function' && typeof g[gp] === 'function') return function (d, o) { return g[d > 0 ? 'next' : gp](o); };
 +    if (typeof g.neighbour === 'function') return function (d, o) { return g.neighbour(d, o); };
-+    if (typeof h.next === 'function' && typeof h.prev === 'function') return function (d, o) { return h[d > 0 ? 'next' : 'prev'](o); };
++    var hp = typeof h.previous === 'function' ? 'previous' : 'prev';
++    if (typeof h.next === 'function' && typeof h[hp] === 'function') return function (d, o) { return h[d > 0 ? 'next' : hp](o); };
 +    if (typeof h.step === 'function') return function (d, o) { return h.step(d, o); };
 +    return null;
 +  }
@@ -164,8 +169,28 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.js work/to
 +    return out.slice(0, SUBS_MAX).map(function (o) {
 +      var s = o.s, d = away(s.lat, s.lon);
 +      return { kind: 'substation', label: s.name, sub: ['Substation', kvText(s.kvs), s.operator, fmtD(d)].filter(Boolean).join(' · '),
-+        target: { id: s.id, name: s.name, kind: 'substation', lat: s.lat, lon: s.lon }, key: 's:' + s.id };
++        target: { name: s.name, kind: 'substation', lat: s.lat, lon: s.lon, ref: s.id }, key: 's:' + s.id };   // osm-sub ids are not CONTRACT 3.3 ids
 +    });
++  }
++  // the Highway network graph (PILOT.graph, CONTRACT 3.1 byName hook): records with navigate ids and neighbours
++  var NODE_ID = /^(sub|ukpn|line|repd|pt):[A-Za-z0-9._\-~,+]{1,160}$/;
++  function graphMatches(q) {
++    var G = P.graph; if (!G || !G.ready || typeof G.byName !== 'function') return [];
++    var t = String(q).trim(), out = [];
++    try {
++      if (NODE_ID.test(t) && G.byId) { var r0 = G.byId(t); if (r0) out.push(r0); }
++      if (norm(t).length >= 2) out = out.concat(G.byName(t) || []);
++    } catch (e) { return []; }
++    return out.filter(function (r) { return r && r.id && okLL(+r.lat, +r.lon) && r.kind !== 'point'; }).slice(0, SUBS_MAX).map(function (r) {
++      var links = r.neighbours == null ? 'links unknown' : r.neighbours.length + ' link' + (r.neighbours.length === 1 ? '' : 's');
++      return { kind: 'substation', label: r.name || r.id, sub: ['Network node', r.kv ? r.kv + ' kV' : 'kV unknown', links, fmtD(away(+r.lat, +r.lon))].filter(Boolean).join(' · '),
++        target: r.id, key: 'g:' + r.id, lat: +r.lat, lon: +r.lon };
++    });
++  }
++  function subsAll(q) {   // graph nodes first; atlas-v9 substations not in the graph after them (same site deduped)
++    var g = graphMatches(q), near = function (t) {   // the same site: within 300 m (names differ: "Barking" / "Barking 400kV")
++      return g.some(function (x) { var d = P.dist ? P.dist(x.lat, x.lon, t.lat, t.lon) : Infinity; return d < 300; }); };
++    return g.concat(subMatches(q).filter(function (x) { return !near(x.target); })).slice(0, SUBS_MAX);
 +  }
 +  var repdState = 'idle';
 +  function repdFind(q, loadIt) {
@@ -226,7 +251,7 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.js work/to
 +  function remember(s, rec) {
 +    var label = (rec && (rec.name || rec.label)) || s.label, kind = (rec && rec.kind) || s.kind;
 +    var t = s.target;
-+    if (rec && okLL(+rec.lat, +rec.lon) && typeof t !== 'object') t = { id: rec.id != null ? rec.id : t, name: label, kind: kind, lat: +rec.lat, lon: +rec.lon };
++    if (rec && okLL(+rec.lat, +rec.lon) && typeof t !== 'object' && !(typeof t === 'string' && NODE_ID.test(t))) t = { name: label, kind: kind, lat: +rec.lat, lon: +rec.lon };
 +    var item = { label: String(label), sub: s.sub || '', kind: kind, target: t, key: s.key || ('k:' + label), t: Date.now() };
 +    var a = recent().filter(function (r) { return r.key !== item.key; });
 +    a.unshift(item); store(RKEY, JSON.stringify(a.slice(0, RMAX)));
@@ -295,7 +320,8 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.js work/to
 +    ui.list = list; ui.status = status; ui.rec = rec;
 +    q.setAttribute('role', 'combobox'); q.setAttribute('aria-autocomplete', 'list'); q.setAttribute('aria-expanded', 'false');
 +    q.setAttribute('aria-controls', 'p-jump-list'); q.setAttribute('autocomplete', 'off');
-+    q.addEventListener('focus', function () { loadSubs().then(function () { if (D.activeElement === q && q.value.trim()) update(); }); });
++    q.addEventListener('focus', function () { if (P.graph && P.graph.load && !P.graph.ready) { try { P.graph.load().then(function () { if (D.activeElement === q && q.value.trim()) update(); }, function () {}); } catch (e) {} }
++      loadSubs().then(function () { if (D.activeElement === q && q.value.trim()) update(); }); });
 +    q.addEventListener('input', function () { clearTimeout(tq); tq = setTimeout(update, 120); });
 +    q.addEventListener('keydown', onKey);
 +    q.addEventListener('blur', function () { setTimeout(function () { if (!ui.list.contains(D.activeElement)) closeList(); }, 150); });
@@ -333,7 +359,7 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.js work/to
 +  function update() {
 +    var t = ui.q.value.trim(), my = ++seq; lastQ = t;
 +    if (t.length < 2) { sugg = []; draw(); return; }
-+    var first = direct(t).concat(subMatches(t));
++    var first = direct(t).concat(subsAll(t));
 +    sugg = first; draw();
 +    Promise.all([external(t), repdFind(t, false)]).then(function (r) {
 +      if (my !== seq) return;
@@ -409,19 +435,32 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.js work/to
 +    else if (fresh || !stepBox.parentNode) { stepBox.classList.add('p-jump-float'); D.body.appendChild(stepBox); }
 +    syncSteps();
 +  }
++  function keyAria(re) {   // the step keys are the HYPERJUMP lane's (PILOT.key registry); show them on these buttons too
++    try { return P.keys().filter(function (k) { return re.test(k.label); }).map(function (k) { return k.aria; }).join(' '); } catch (e) { return ''; }
++  }
 +  function syncSteps() {
 +    if (!stepBox) return;
 +    if (!stepBox.parentNode || (stepBox.classList.contains('p-jump-float') && D.getElementById('p-stick-r'))) { buildSteps(); return; }
 +    var on = highwayOn() && !!stepFn();
-+    if (stepBox.hidden === on) { stepBox.hidden = !on; D.body.classList.toggle('p-jump-hwy', on); if (P.keys && P.keys.sync) P.keys.sync(); }
++    // one set of step controls: the HYPERJUMP lane's bottom-centre pill gives way to these (its keys and API stay)
++    if (!D.body.classList.contains('p-jump-steps-on')) D.body.classList.add('p-jump-steps-on');   // guarded: a no-op add still fires the class observer
++    if (stepBox.hidden === on) { stepBox.hidden = !on; D.body.classList.toggle('p-jump-hwy', on); }
++    var h = P.hyperjump, trail = h && typeof h.trail === 'function' ? h.trail() : null;
++    if (trail) setA(stepBtns.prev, 'aria-disabled', String(!trail.length)); else stepBtns.prev.removeAttribute('aria-disabled');
++    var kn = keyAria(/^next node/i), kp = keyAria(/^previous node/i);
++    if (kn) setA(stepBtns.next, 'aria-keyshortcuts', kn); if (kp) setA(stepBtns.prev, 'aria-keyshortcuts', kp);
 +  }
++  function setA(el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
++  P.on('arrive', function () { setTimeout(syncSteps, 0); });
 +  var stepping = false;
 +  function step(dir) {
 +    var f = stepFn(); if (!f || stepping) return Promise.resolve(null);
++    if (dir < 0 && stepBtns.prev.getAttribute('aria-disabled') === 'true') { if (P.note) P.note('Nowhere to go back to yet.', 2500); return Promise.resolve(null); }
 +    stepping = true; stepBox.setAttribute('aria-busy', 'true');
 +    var p; try { p = Promise.resolve(f(dir, { speed: OPTS.speed, via: 'network', source: 'jump' })); } catch (e) { p = Promise.reject(e); }
 +    return p.then(function (rec) {
-+      if (rec && (rec.name || rec.label)) remember({ label: rec.name || rec.label, kind: rec.kind || 'node', target: rec.id != null ? rec.id : { lat: +rec.lat, lon: +rec.lon, name: rec.name }, key: 'x:' + (rec.id != null ? rec.id : rec.lat + ',' + rec.lon) }, rec);
++      if (rec && (rec.name || rec.label)) remember({ label: rec.name || rec.label, kind: rec.kind || 'node', target: rec.id != null && NODE_ID.test(String(rec.id)) ? rec.id : { lat: +rec.lat, lon: +rec.lon, name: rec.name }, key: 'x:' + (rec.id != null ? rec.id : rec.lat + ',' + rec.lon) }, rec);
++      syncSteps();
 +      return rec;
 +    }, function (e) { if (P.note && !/cancel|abort/i.test(String(e && e.message || e))) P.note('No connected node that way (' + String(e && e.message || e) + ').', 3000); return null; })
 +      .then(function (r) { stepping = false; stepBox.removeAttribute('aria-busy'); return r; });
@@ -451,9 +490,9 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.js work/to
 +    recent: recent, remember: remember, highway: highwayOn, sync: syncSteps, opts: OPTS,
 +    state: function () { return { subs: subsState, repd: repdState, busy: !!busy, steps: !!stepBox && !stepBox.hidden, api: !!api(), stepApi: !!stepFn() }; } };
 +})();
-diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-repd.js work/tools/explore/theme/pilot-repd.js
---- a/tools/explore/theme/pilot-repd.js	2026-12-06 14:30:02.000000000 +0000
-+++ b/tools/explore/theme/pilot-repd.js	2026-12-06 14:52:28.551046926 +0000
+diff -ruN base2/tools/explore/theme/pilot-repd.js work2/tools/explore/theme/pilot-repd.js
+--- a/tools/explore/theme/pilot-repd.js	2026-12-06 15:05:25.000000000 +0000
++++ b/tools/explore/theme/pilot-repd.js	2026-12-06 15:14:10.912516932 +0000
 @@ -445,6 +445,17 @@
      var got = nearest(+q.lat, +q.lon, n, rM, !!q.all);
      q.reply(got.map(brief), { loaded: true, state: 'ok', count: N, capped: got.length >= n, radiusM: rM, credit: layer.credit });
@@ -472,9 +511,9 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-repd.js work/to
    P.on('repd:show', function (q) {
      var ref = q && String(q.ref); if (!ref) return;
      ensure().then(function () { var i = byRef[ref]; if (i == null) P.note('REPD ref ' + ref + ' is not in the register.', 3500); else show(i, !!q.instant); }, function () {});
-diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-sheet.js work/tools/explore/theme/pilot-sheet.js
---- a/tools/explore/theme/pilot-sheet.js	2026-12-06 14:30:02.000000000 +0000
-+++ b/tools/explore/theme/pilot-sheet.js	2026-12-06 14:52:18.556197274 +0000
+diff -ruN base2/tools/explore/theme/pilot-sheet.js work2/tools/explore/theme/pilot-sheet.js
+--- a/tools/explore/theme/pilot-sheet.js	2026-12-06 15:05:25.000000000 +0000
++++ b/tools/explore/theme/pilot-sheet.js	2026-12-06 15:14:10.912719936 +0000
 @@ -24,7 +24,7 @@
    if (P.module) P.module('sheet', { version: '1', owner: 'GANGWAY-46' });
    var esc = P.esc;
@@ -508,9 +547,9 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-sheet.js work/t
      var gq = D.getElementById('p-goto-q'), gf = gq && gq.form;
      if (gq && gf && has('goto')) {
        gq.value = t; cameFromMenu = true; P.openPanel('goto');
-diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-subfind.js work/tools/explore/theme/pilot-subfind.js
---- a/tools/explore/theme/pilot-subfind.js	2026-12-06 14:30:02.000000000 +0000
-+++ b/tools/explore/theme/pilot-subfind.js	2026-12-06 14:52:18.557489571 +0000
+diff -ruN base2/tools/explore/theme/pilot-subfind.js work2/tools/explore/theme/pilot-subfind.js
+--- a/tools/explore/theme/pilot-subfind.js	2026-12-06 15:05:25.000000000 +0000
++++ b/tools/explore/theme/pilot-subfind.js	2026-12-06 15:14:10.912868870 +0000
 @@ -455,5 +455,6 @@
    if (P.ready) P.ready(start); else start();
  
@@ -519,9 +558,9 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-subfind.js work
 +  P.subfind = { version: '1', run: run, open: openFind, all: gridAll,   // all: the located list, memoised (Grid Highway JUMPUI type-ahead)
 +    state: function () { return S; }, atlasLink: atlasLink, compass: compass, level: level, layer: layer };
  })();
-diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot.html work/tools/explore/theme/pilot.html
---- a/tools/explore/theme/pilot.html	2026-12-06 14:30:02.000000000 +0000
-+++ b/tools/explore/theme/pilot.html	2026-12-06 14:52:18.558693281 +0000
+diff -ruN base2/tools/explore/theme/pilot.html work2/tools/explore/theme/pilot.html
+--- a/tools/explore/theme/pilot.html	2026-12-06 15:05:25.000000000 +0000
++++ b/tools/explore/theme/pilot.html	2026-12-06 15:14:10.913002923 +0000
 @@ -2,7 +2,7 @@
  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Drone View"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
  <title>Drone View — fly over Britain's electricity grid — GlobalGrid2050 Explore Code</title>
@@ -531,10 +570,446 @@ diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot.html work/tools
  <canvas id="pv" aria-label="Flight view over the selected place" role="img"></canvas>
  <header id="hud" aria-live="off" data-p-zone="bar">
    <div class="hud-strip">
-@@ -57,5 +57,6 @@
+@@ -61,5 +61,6 @@
  <script src="pilot-ticker.js"></script>
  <script src="pilot-subfind.js"></script>
  <script src="pilot-stick.js"></script>
 +<script src="pilot-jump.js"></script>
  <script src="pilot-opening.js"></script>
  </body></html>
+diff -ruN base2/tools/explore/theme/test_pilot_jump.py work2/tools/explore/theme/test_pilot_jump.py
+--- a/tools/explore/theme/test_pilot_jump.py	1970-01-01 01:00:00.000000000 +0100
++++ b/tools/explore/theme/test_pilot_jump.py	2026-12-06 15:14:10.913086313 +0000
+@@ -0,0 +1,432 @@
++"""Browser tests for Drone View "Jump to node" (theme/pilot-jump.js + .css, Grid Highway lane JUMPUI).
++
++Checks, at 390x844 and 1366x768:
++- the bottom row is still exactly GO | VIEW | SUBS | GRID | MORE (no new permanent buttons), PREV / NEXT hidden at rest;
++- the GO field is an ARIA combobox: substation names and ids, REPD sites, postcodes, coordinates and OS grid references
++  are suggested; choosing one calls window.gridatlas.navigate(target, { speed: 'hyper' });
++- the GO button jumps for an exact node / coordinate and keeps the old place search otherwise;
++- Escape with suggestions open closes only the list; '/' opens GO with the field focused; no key conflicts;
++- recent jumps are listed in GO, survive a reload, jump again on tap and can be cleared;
++- REPD is never loaded unasked ("Search REPD sites too" row instead), a REPD answer is merged when present;
++- Highway mode (body.p-highway or the 'highway' event) shows see-through PREV / NEXT in the right-hand cluster
++  (#p-stick-r), 44 px, clear of the stick disc and the category row; they call the step API with speed hyper and hide
++  again outside Highway mode, and stay hidden when no step API exists;
++- without window.gridatlas the jump falls back to PILOT.flyTo (fast) and says so.
++
++Serves pilot/ as inject.py publishes it, with ?offline=1, aborting every non-local request; window.gridatlas and the
++substation list are stubs (the navigate implementation is another lane's). Skips without Playwright/Chromium.
++Theme dir: this file's folder when it holds inject.py, else $PILOT_THEME (default: the JUMPUI scratch tree).
++Run: python3 -m pytest -q test_pilot_jump.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, os, shutil, socketserver, tempfile, threading
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++THEME = HERE if (HERE / 'inject.py').exists() else Path(os.environ.get('PILOT_THEME', '/tmp/vk/hwy/JUMPUI/work/tools/explore/theme'))
++SIZES = [(390, 844), (1366, 768)]
++IDS = ['390x844', '1366x768']
++
++
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++READY = (THEME / 'pilot-jump.js').is_file() and (THEME / 'pilot-sheet.js').is_file()
++pytestmark = pytest.mark.skipif(CH is None or not READY, reason='Playwright, pilot-jump.js or pilot-sheet.js unavailable')
++
++
++@pytest.fixture(scope='module')
++def served():
++    spec = importlib.util.spec_from_file_location('inject_jump', THEME / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-jump-test-'))
++    vers = inj.copy_assets(tmp)
++    inj.sync_pilot(tmp, vers)
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++    class Quiet(http.server.SimpleHTTPRequestHandler):
++        def log_message(self, *a, **k):
++            pass
++    handler = functools.partial(Quiet, directory=str(tmp))
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler)
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    yield f'http://127.0.0.1:{srv.server_address[1]}/pilot/index.html', tmp
++    srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++# window.gridatlas stub (the navigate lane's contract): records calls, resolves on "arrival" with a node record
++STUB = r'''
++window.__calls = [];
++window.__stub = function (withSteps) {
++  window.gridatlas = {
++    navigate: function (t, o) { __calls.push({ fn: 'navigate', t: t, o: o });
++      var rec = typeof t === 'object' && t ? { id: t.id || null, name: t.name || 'Point', kind: t.kind || 'point', lat: t.lat, lon: t.lon }
++        : { id: null, name: String(t), kind: 'postcode', lat: 51.501, lon: -0.1416 };
++      return Promise.resolve(rec); }
++  };
++  if (withSteps) {
++    gridatlas.next = function (o) { __calls.push({ fn: 'next', o: o }); return Promise.resolve({ id: 'osm-sub:51.60000,0.10000', name: 'Next Node 132kV', kind: 'substation', lat: 51.6, lon: 0.1 }); };
++    gridatlas.prev = function (o) { __calls.push({ fn: 'prev', o: o }); return Promise.resolve({ id: 'osm-sub:51.40000,0.10000', name: 'Prev Node', kind: 'substation', lat: 51.4, lon: 0.1 }); };
++  }
++};
++if (!/nostub=1/.test(location.search)) __stub(!/nosteps=1/.test(location.search));
++'''
++
++SUBS = r'''() => {
++  PILOT.subfind.all = () => Promise.resolve([
++    { kind: 'grid', name: 'Barking 400kV', named: true, operator: 'National Grid', kvs: [400, 132], lat: 51.5235, lon: 0.1036, id: 'osm-sub:51.52350,0.10360' },
++    { kind: 'grid', name: 'Barkingside', named: true, operator: 'UK Power Networks', kvs: [33], lat: 51.585, lon: 0.085, id: 'osm-sub:51.58500,0.08500' },
++    { kind: 'grid', name: 'Substation (unnamed in OpenStreetMap)', named: false, operator: '', kvs: [], lat: 51.7, lon: 0.2, id: 'osm-sub:51.70000,0.20000' },
++    { kind: 'grid', name: 'Sellindge', named: true, operator: 'National Grid', kvs: [], lat: 51.106, lon: 0.976, id: 'osm-sub:51.10600,0.97600' }
++  ]);
++}'''
++
++
++def _open(browser, url, w, h, q=''):
++    ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, is_mobile=w < 900, reduced_motion='reduce')
++    ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort())
++    ctx.add_init_script(STUB)
++    pg = ctx.new_page()
++    pg.set_default_timeout(60000)   # a loaded machine: slow, not broken
++    errs = []
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    pg.goto(url + '?offline=1' + q, wait_until='domcontentloaded', timeout=120000)
++    pg.wait_for_function('window.PILOT && PILOT.jump && document.querySelector("#p-sheet-dock")', timeout=120000)
++    pg.wait_for_timeout(300)
++    pg.evaluate(SUBS)
++    return ctx, pg, errs
++
++
++def _go(pg):
++    if pg.evaluate("document.getElementById('p-cat-go').getAttribute('aria-expanded')") != 'true':
++        pg.click('#p-cat-go')
++    pg.wait_for_selector('#p-sheet-q', state='visible')
++
++
++def _type(pg, text):
++    pg.fill('#p-sheet-q', '')
++    pg.focus('#p-sheet-q')
++    pg.type('#p-sheet-q', text, delay=5)
++    pg.wait_for_timeout(450)
++
++
++def _opts(pg):
++    return pg.evaluate("[...document.querySelectorAll('#p-jump-list [role=option]')].map(o => ({ k: o.dataset.kind, t: o.querySelector('.p-jump-t').firstChild.textContent }))")
++
++
++@pytest.mark.parametrize('size', SIZES, ids=IDS)
++def test_row_unchanged_and_steps_hidden_at_rest(served, browser, size):
++    ctx, pg, errs = _open(browser, served[0], *size)
++    try:
++        cats = pg.evaluate("[...document.querySelectorAll('#p-sheet-dock button')].map(b => b.textContent)")
++        assert cats == ['GO', 'VIEW', 'SUBS', 'GRID', 'MORE']
++        assert pg.evaluate("document.querySelector('.p-jump-steps').hidden")
++        assert not pg.is_visible('#p-jump-next') and not pg.is_visible('#p-jump-prev')
++        assert pg.evaluate("PILOT.keys.conflicts()") == []
++        assert 'jump' in pg.evaluate("document.getElementById('p-cat-go').getAttribute('aria-label')").lower()
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++@pytest.mark.parametrize('size', SIZES, ids=IDS)
++def test_typeahead_substation_hyper_jump_and_recent(served, browser, size):
++    ctx, pg, errs = _open(browser, served[0], *size)
++    try:
++        _go(pg)
++        q = pg.locator('#p-sheet-q')
++        assert q.get_attribute('role') == 'combobox' and q.get_attribute('aria-controls') == 'p-jump-list'
++        _type(pg, 'bark')
++        o = _opts(pg)
++        assert [x['t'] for x in o if x['k'] == 'substation'] == ['Barking 400kV', 'Barkingside'], o
++        assert q.get_attribute('aria-expanded') == 'true'
++        sub = pg.evaluate("document.querySelector('#p-jump-list [data-kind=substation] small').textContent")
++        assert '400 / 132 kV' in sub
++        # rows are 44 px tap targets
++        assert pg.evaluate("Math.min(...[...document.querySelectorAll('#p-jump-list [role=option]')].map(o => o.getBoundingClientRect().height))") >= 43.5
++        # REPD is not loaded unasked: an explicit row instead
++        assert any(x['k'] == 'more' for x in o)
++        pg.keyboard.press('ArrowDown')
++        assert q.get_attribute('aria-activedescendant') == 'p-jump-o0'
++        pg.keyboard.press('Enter')
++        pg.wait_for_function('__calls.length > 0')
++        c = pg.evaluate('__calls[0]')
++        assert c['fn'] == 'navigate' and c['o']['speed'] == 'hyper'
++        assert c['t']['ref'] == 'osm-sub:51.52350,0.10360' and 'id' not in c['t'] and c['t']['kind'] == 'substation' and abs(c['t']['lat'] - 51.5235) < 1e-9
++        pg.wait_for_selector('.p-jump-recent:not([hidden])')
++        assert 'Barking 400kV' in pg.text_content('.p-jump-rl')
++        assert 'not live' in pg.text_content('.p-jump-status')
++        # recent survives a reload and jumps again on tap
++        pg.reload(wait_until='domcontentloaded', timeout=120000); pg.wait_for_function('window.PILOT && PILOT.jump', timeout=120000); pg.wait_for_timeout(300)
++        _go(pg)
++        pg.wait_for_selector('.p-jump-recent:not([hidden])')
++        pg.click('[data-p-jump-r="0"]')
++        pg.wait_for_function('__calls.length > 0')
++        c = pg.evaluate('__calls[0]')
++        assert c['o']['speed'] == 'hyper' and abs(c['t']['lat'] - 51.5235) < 1e-9 and c['t']['name'] == 'Barking 400kV'
++        pg.click('[data-p-jump-clear]')
++        assert pg.evaluate("document.querySelector('.p-jump-recent').hidden")
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_substation_id_and_unnamed_rules(served, browser):
++    ctx, pg, errs = _open(browser, served[0], 390, 844)
++    try:
++        _go(pg)
++        _type(pg, 'osm-sub:51.585')
++        assert [x['t'] for x in _opts(pg) if x['k'] == 'substation'] == ['Barkingside']
++        _type(pg, 'unnamed')
++        assert not [x for x in _opts(pg) if x['k'] == 'substation'], 'unnamed sites are reached by id, not by the placeholder name'
++        _type(pg, 'sellindge')
++        assert 'kV unknown' in pg.evaluate("document.querySelector('#p-jump-list [data-kind=substation] small').textContent")
++    finally:
++        ctx.close()
++
++
++@pytest.mark.parametrize('text,kind', [('51.5, -0.1', 'coord'), ('TQ 30 80', 'gridref'), ('SW1A 1AA', 'postcode')])
++def test_go_button_jumps_for_coordinates_grid_refs_postcodes(served, browser, text, kind):
++    ctx, pg, errs = _open(browser, served[0], 390, 844)
++    try:
++        _go(pg)
++        _type(pg, text)
++        o = _opts(pg)
++        assert o and o[0]['k'] == kind, o
++        pg.click('.p-sheet-go')
++        pg.wait_for_function('__calls.length > 0')
++        c = pg.evaluate('__calls[0]')
++        assert c['o']['speed'] == 'hyper'
++        if kind == 'postcode':
++            assert c['t'] == 'SW1A 1AA'
++        else:
++            assert isinstance(c['t'], dict) and 49 < c['t']['lat'] < 61 and -9 < c['t']['lon'] < 2.5
++        if kind == 'coord':
++            assert abs(c['t']['lat'] - 51.5) < 1e-9 and abs(c['t']['lon'] + 0.1) < 1e-9
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_go_keeps_place_search_for_free_text(served, browser):
++    ctx, pg, errs = _open(browser, served[0], 390, 844)
++    try:
++        _go(pg)
++        _type(pg, 'Some Village Name')
++        pg.click('.p-sheet-go')
++        pg.wait_for_timeout(300)
++        assert pg.evaluate('__calls.length') == 0
++        assert pg.evaluate("PILOT.openPanelName()") == 'goto'
++    finally:
++        ctx.close()
++
++
++def test_escape_closes_list_first_and_slash_key(served, browser):
++    ctx, pg, errs = _open(browser, served[0], 1366, 768)
++    try:
++        pg.keyboard.press('/')
++        pg.wait_for_timeout(200)
++        assert pg.evaluate("document.activeElement.id") == 'p-sheet-q'
++        _type(pg, 'bark')
++        assert pg.is_visible('#p-jump-list')
++        pg.keyboard.press('Escape')
++        assert not pg.is_visible('#p-jump-list')
++        assert pg.evaluate("PILOT.openPanelName()") == 'menu', 'the sheet stays open'
++        pg.keyboard.press('Escape')
++        assert pg.evaluate("PILOT.openPanelName()") is None
++    finally:
++        ctx.close()
++
++
++def test_repd_answer_is_merged_and_load_on_request(served, browser):
++    ctx, pg, errs = _open(browser, served[0], 390, 844)
++    try:
++        pg.evaluate("""() => { window.__repdAsk = [];
++          PILOT.on('repd:find', q => { __repdAsk.push(!!q.load);
++            if (q.load) { q.pending(); setTimeout(() => q.reply([{ ref: '4321', name: 'Barking Reach Solar', tech: 'Solar Photovoltaics', status: 'operational', mw: null, lat: 51.52, lon: 0.12 }], { loaded: true, state: 'ok' }), 50); }
++          }); }""")
++        _go(pg)
++        _type(pg, 'bark')
++        assert pg.evaluate('__repdAsk').count(True) == 0, 'typing never loads the REPD register'
++        pg.click('#p-jump-list [data-kind=more]')
++        pg.wait_for_selector('#p-jump-list [data-kind=repd]')
++        sub = pg.evaluate("document.querySelector('#p-jump-list [data-kind=repd] small').textContent")
++        assert 'REPD site 4321' in sub and 'MW unknown' in sub
++        pg.click('#p-jump-list [data-kind=repd]')
++        pg.wait_for_function('__calls.length > 0')
++        c = pg.evaluate('__calls[0]')
++        assert c['t']['id'] == 'repd:4321' and c['o']['speed'] == 'hyper'
++    finally:
++        ctx.close()
++
++
++@pytest.mark.parametrize('size', SIZES, ids=IDS)
++def test_highway_steps_see_through_in_right_cluster(served, browser, size):
++    ctx, pg, errs = _open(browser, served[0], *size)
++    try:
++        pg.evaluate("document.body.classList.add('p-highway')")
++        pg.wait_for_selector('#p-jump-next', state='visible')
++        info = pg.evaluate("""() => { const n = document.getElementById('p-jump-next'), p = document.getElementById('p-jump-prev');
++          const r = n.getBoundingClientRect(), s = getComputedStyle(n), rp = p.getBoundingClientRect();
++          const bg = s.backgroundColor.match(/[\\d.]+/g).map(Number);
++          const disc = document.querySelector('#p-bl .p-stick-joy'), dock = document.getElementById('p-sheet-dock');
++          const ov = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
++          return { inCluster: !!n.closest('#p-stick-r'), w: r.width, h: r.height, hp: rp.height, alpha: bg.length > 3 ? bg[3] : (bg.every(v => v === 0) ? 0 : 1),
++            rightHalf: r.left > innerWidth / 2, disc: disc ? ov(r, disc.getBoundingClientRect()) || ov(rp, disc.getBoundingClientRect()) : false,
++            dock: ov(r, dock.getBoundingClientRect()) || ov(rp, dock.getBoundingClientRect()), label: n.getAttribute('aria-label') }; }""")
++        assert info['inCluster'] and info['rightHalf'], info
++        assert info['w'] >= 43.5 and info['h'] >= 43.5 and info['hp'] >= 43.5, info
++        assert info['alpha'] <= 0.2, 'see-through: no solid fill'
++        assert not info['disc'] and not info['dock'], info
++        assert 'next connected node' in info['label'].lower()
++        pg.click('#p-jump-next')
++        pg.wait_for_function("__calls.some(c => c.fn === 'next')")
++        c = [x for x in pg.evaluate('__calls') if x['fn'] == 'next'][0]
++        assert c['o']['speed'] == 'hyper' and c['o']['via'] == 'network'
++        pg.click('#p-jump-prev')
++        pg.wait_for_function("__calls.some(c => c.fn === 'prev')")
++        pg.evaluate("document.body.classList.remove('p-highway')")
++        pg.wait_for_timeout(50)
++        assert not pg.is_visible('#p-jump-next')
++        # the mode event works too
++        pg.evaluate("PILOT.emit('highway', { on: true })")
++        assert pg.is_visible('#p-jump-next')
++        pg.evaluate("PILOT.emit('highway', { on: false })")
++        assert not pg.is_visible('#p-jump-next')
++        assert pg.evaluate("[...document.querySelectorAll('#p-sheet-dock button')].length") == 5
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_highway_without_step_api_keeps_steps_hidden(served, browser):
++    ctx, pg, errs = _open(browser, served[0], 390, 844, '&nosteps=1')
++    try:
++        pg.evaluate("document.body.classList.add('p-highway')")
++        pg.wait_for_timeout(50)
++        assert not pg.is_visible('#p-jump-next')
++    finally:
++        ctx.close()
++
++
++def test_fallback_without_navigate_api(served, browser):
++    ctx, pg, errs = _open(browser, served[0], 390, 844, '&nostub=1')
++    try:
++        pg.evaluate("() => { window.__fly = []; const f = PILOT.flyTo; PILOT.flyTo = (a, b, o) => { __fly.push([a, b, o]); return Promise.resolve({ lat: a, lon: b }); }; }")
++        _go(pg)
++        _type(pg, '52.2, 0.12')
++        pg.click('.p-sheet-go')
++        pg.wait_for_function('__fly.length > 0')
++        f = pg.evaluate('__fly[0]')
++        assert abs(f[0] - 52.2) < 1e-9 and f[2]['fast'] is True
++        pg.wait_for_function("document.querySelector('.p-jump-recent') && !document.querySelector('.p-jump-recent').hidden")
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++# ---------------------------------------------------------------- static (no browser): module contract and wording
++import re as _re
++
++
++def test_static_module_contract_and_words():
++    js = (THEME / 'pilot-jump.js').read_text(encoding='utf-8')
++    css = _re.sub(r'/\*.*?\*/', '', (THEME / 'pilot-jump.css').read_text(encoding='utf-8'), flags=_re.S)
++    assert js.lstrip().startswith('/*') and '(function () {' in js
++    assert _re.search(r"if \(!P\) return;\s*\n\s*if \(P\.module\) P\.module\('jump'", js)
++    assert 'https://' not in js and 'innerHTML' in js and 'esc(' in js
++    assert not _re.search(r'\b(god|gods|goddess|holy|divine|sacred|temple|church|prayer|pray|blessed|heaven|hell|deity|worship|scripture)\b', js + css, _re.I)
++    assert "speed: 'hyper'" in js and 'not live' in js
++    for sel in _re.findall(r'([^{}@;]+)\{', css):
++        for tok in _re.findall(r'[.#]([a-zA-Z][\w-]*)', _re.sub(r'url\([^)]*\)|\d+\.\d+', '', sel)):
++            assert tok.startswith('p-'), tok
++    html = (THEME / 'pilot.html').read_text(encoding='utf-8')
++    assert html.index('pilot-stick.js') < html.index('pilot-jump.js') < html.index('pilot-opening.js')
++    assert "'stick', 'jump', 'opening'" in (THEME / 'inject.py').read_text(encoding='utf-8')
++    assert (THEME / 'pilot-jump.js').stat().st_size < 40_000
++
++
++# ---------------------------------------------------------------- Highway network graph + HYPERJUMP alignment
++GRAPH = r'''() => {
++  const recs = [{ id: 'sub:barking-400', name: 'Barking', kind: 'substation', kv: 400, lat: 51.5236, lon: 0.1037, neighbours: ['sub:west-ham-400'], source: 'test' },
++                { id: 'sub:barking-west-132', name: 'Barking West', kind: 'substation', kv: null, lat: 51.53, lon: 0.07, neighbours: null, source: 'test' }];
++  PILOT.graph = { ready: true, load: () => Promise.resolve(PILOT.graph),
++    byName: q => recs.filter(r => r.name.toLowerCase().includes(String(q).toLowerCase())),
++    byId: id => recs.find(r => r.id === id) || null };
++}'''
++
++
++def test_graph_nodes_suggested_with_contract_ids(served, browser):
++    ctx, pg, errs = _open(browser, served[0], 390, 844)
++    try:
++        pg.evaluate(GRAPH)
++        _go(pg)
++        _type(pg, 'bark')
++        subs = pg.evaluate("[...document.querySelectorAll('#p-jump-list [data-kind=substation]')].map(o => o.textContent)")
++        assert subs[0].startswith('SUBBarking') and '400 kV' in subs[0] and '1 link' in subs[0], subs
++        assert 'kV unknown' in subs[1] and 'links unknown' in subs[1], 'unknown, never zero'
++        assert not any('Barking 400kV' in x for x in subs), 'the same site from the substations file is not listed twice'
++        assert any('Barkingside' in x for x in subs)
++        pg.keyboard.press('ArrowDown'); pg.keyboard.press('Enter')
++        pg.wait_for_function('__calls.length > 0')
++        c = pg.evaluate('__calls[0]')
++        assert c['t'] == 'sub:barking-400' and c['o']['speed'] == 'hyper'
++        # a node id typed in full
++        _type(pg, 'sub:barking-west-132')
++        assert _opts(pg)[0]['t'] == 'Barking West'
++        # file-only substations go as {lat, lon, name}, never with a non-contract id
++        pg.evaluate('__calls.length = 0')
++        _type(pg, 'barkingside')
++        pg.click('#p-jump-list [data-kind=substation]')
++        pg.wait_for_function('__calls.length > 0')
++        t = pg.evaluate('__calls[0].t')
++        assert 'id' not in t and abs(t['lat'] - 51.585) < 1e-9 and t['name'] == 'Barkingside'
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_one_set_of_step_controls_and_prev_trail(served, browser):
++    ctx, pg, errs = _open(browser, served[0], 390, 844)
++    try:
++        pg.evaluate("""() => { const d = document.createElement('div'); d.id = 'p-hj'; d.style.cssText = 'position:fixed;display:flex;bottom:112px;left:40%';
++          d.innerHTML = '<button class="pbtn p-hj-next">x</button>'; document.body.appendChild(d);
++          window.__trail = []; PILOT.hyperjump = { trail: () => __trail.slice() };
++          PILOT.key(['.', '>'], 'next node on the network', () => {}, { owner: 'hyperjump' });
++          PILOT.key([',', '<'], 'previous node on the network', () => {}, { owner: 'hyperjump' }); }""")
++        pg.evaluate("document.body.classList.add('p-highway')")
++        pg.wait_for_selector('#p-jump-next', state='visible')
++        assert not pg.is_visible('#p-hj'), 'HYPERJUMP pill gives way: one set of step controls'
++        assert pg.get_attribute('#p-jump-prev', 'aria-disabled') == 'true'
++        assert '.' in (pg.get_attribute('#p-jump-next', 'aria-keyshortcuts') or '')
++        pg.click('#p-jump-prev', force=True); pg.wait_for_timeout(100)
++        assert not [c for c in pg.evaluate('__calls') if c['fn'] == 'prev'], 'no trail: PREV does nothing'
++        pg.evaluate("__trail.push({ id: 'sub:a' }); PILOT.emit('arrive', {})"); pg.wait_for_timeout(50)
++        assert pg.get_attribute('#p-jump-prev', 'aria-disabled') == 'false'
++        pg.click('#p-jump-prev')
++        pg.wait_for_function("__calls.some(c => c.fn === 'prev')")
++        assert pg.evaluate("PILOT.keys.conflicts()") == []
++    finally:
++        ctx.close()
