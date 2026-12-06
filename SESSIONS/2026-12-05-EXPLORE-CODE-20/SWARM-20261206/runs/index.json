@@ -5,7 +5,7 @@
   "arrivals": 4,
   "coordination": 1,
   "data": 6,
-  "defects": 3,
+  "defects": 4,
   "flight": 3,
   "flight tests": 20,
   "fluid controls": 5,
@@ -28,10 +28,10 @@
   "active": 27,
   "done": 40,
   "paused": 2,
-  "queued": 54,
+  "queued": 55,
   "ready": 28
  },
- "generated": "2026-12-06T19:59:43Z",
+ "generated": "2026-12-06T19:59:53Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -5097,6 +5097,11 @@
      "n": 18,
      "t": "2026-12-06T19:54:19Z",
      "text": "Train 3b READY: train/3b d60192d on base/3, gate complete on that sha (stick 34, zoomout 7, arrival 9, Fly here 6, declutter 21, v2 guard 20 passed; keymap 1 known red; rules the same six as base/3). READY written, trains/3b.md draft filed, coordinator told. Left: train/4-pre (5 of 15 merged), T4.md, report."
+    },
+    {
+     "n": 19,
+     "t": "2026-12-06T19:59:53Z",
+     "text": "Coordinator: read orders/RELAY-1959.md (ruling: the grid-off check is narrowed by A2 to the grid's layers and to line strokes; WP16 merges when it is green; pin colours go to D4)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A1",
@@ -5106,8 +5111,8 @@
    "started": "2026-12-06T18:38:10Z",
    "status": "active",
    "title": "Release pipeline: train 3b (the hover alone) and train 4 prepared ahead",
-   "turns": 19,
-   "updated": "2026-12-06T19:54:19Z",
+   "turns": 20,
+   "updated": "2026-12-06T19:59:53Z",
    "used_by": []
   },
   {
@@ -5255,6 +5260,11 @@
      "n": 4,
      "t": "2026-12-06T19:43:40Z",
      "text": "Milestone 3: five ported tests and a self-check green in 14 s on train 3 (stray line 1.0 s, B11 ink 4.8 s, duplicate label 1.7 s, H13 3.3 s, H17 1.8 s); pkg/A2 88fb7c5. Findings sent on: B11's off-state residue is blends not drawing; H13's street cells pass on substation squares. Left: the one browser run (queued behind the 3b gate), README, compare, READY."
+    },
+    {
+     "n": 5,
+     "t": "2026-12-06T19:59:53Z",
+     "text": "Coordinator: read orders/RELAY-1959.md (narrow test_h17_grid_off.mjs: by layer for the grid's layers, by hue for line strokes only; a filled pin of a data layer is not grid ink)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A2",
@@ -5265,8 +5275,8 @@
    "started": "2026-12-06T18:38:44Z",
    "status": "active",
    "title": "Headless draw harness: Drone View's drawing checked in node, without a browser",
-   "turns": 5,
-   "updated": "2026-12-06T19:43:40Z",
+   "turns": 6,
+   "updated": "2026-12-06T19:59:53Z",
    "used_by": []
   },
   {
@@ -5492,6 +5502,11 @@
      "n": 8,
      "t": "2026-12-06T19:48:06Z",
      "text": "Coordinator: read orders/RELAY-1948.md: A2 found H13 passing with no 132 or 66 kV line on screen (its probe counts any call in the colour); take A2's test_h13_voltages.mjs into H13. \"Pylons\" is allowed with the card line. The acid test is addendum 27."
+    },
+    {
+     "n": 9,
+     "t": "2026-12-06T19:59:53Z",
+     "text": "Coordinator: read orders/RELAY-1959.md (the grid-off rule means the grid's layers draw nothing and no layer strokes a line in a voltage's colour; pins of data layers are not grid ink)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A8",
@@ -5502,8 +5517,8 @@
    "started": "2026-12-06T18:45:29Z",
    "status": "active",
    "title": "The owner's rules, kept true: the rules test brought up to addendum 24; review before the gate",
-   "turns": 9,
-   "updated": "2026-12-06T19:48:06Z",
+   "turns": 10,
+   "updated": "2026-12-06T19:59:53Z",
    "used_by": []
   },
   {
@@ -5592,6 +5607,11 @@
      "n": 5,
      "t": "2026-12-06T19:39:47Z",
      "text": "Coordinator: read orders/RELAY-1939.md (after D2 comes D3, same builder: the Go to overview map goes to CARTO dark)."
+    },
+    {
+     "n": 6,
+     "t": "2026-12-06T19:59:53Z",
+     "text": "Coordinator: read orders/RELAY-1959.md (after D3 comes D4: pin colours from the Pipeline News app and GridAtlas, through your palette script)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/RELAY-1906.md#D2",
@@ -5614,8 +5634,8 @@
    "status": "ready",
    "summary": "Nearest grid in DARK now shows the substation or line answer at once and says 'UKPN secondaries loading' or 'not loaded' until they answer; unknown instead of a dash. Legibility: no token redefinition in pilot-highway.css, pilot-legible.css last, view labels on the type scale.",
    "title": "Defect: Nearest grid shows what is known at once, during a flight too",
-   "turns": 6,
-   "updated": "2026-12-06T19:56:14Z",
+   "turns": 7,
+   "updated": "2026-12-06T19:59:53Z",
    "used_by": []
   },
   {
@@ -6301,6 +6321,27 @@
     "W3",
     "W4"
    ]
+  },
+  {
+   "c": 19,
+   "cj": 3,
+   "cluster": "defects",
+   "ended": null,
+   "id": "D4",
+   "k": 2005066901,
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/D4.json",
+   "model": "opus",
+   "notes": [],
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/RELAY-1959.md#D4",
+   "role": "builder",
+   "schema": "swarm-run.v1",
+   "seq": 151,
+   "started": null,
+   "status": "queued",
+   "title": "Defect: the colours of pins follow the Pipeline News app and GridAtlas",
+   "turns": 0,
+   "updated": "2026-12-06T19:59:53Z",
+   "used_by": []
   }
  ],
  "schema": "swarm-runs.v1",
