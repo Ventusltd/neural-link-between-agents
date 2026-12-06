@@ -1,8 +1,11 @@
 {
  "cluster": "review",
- "ended": null,
+ "ended": "2026-12-06T20:54:05Z",
  "id": "V4",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/V4.json",
+ "lessons": [
+  "A check whose 'is the feature built' comes from the same observation as its result can never fail: derive built from a code mark, and test the verdict by feeding it a simulated loss."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -22,11 +25,23 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/REVIEW-5.md#V4",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/V4.patch",
+ "product": {
+  "base": "1b975ca3888c95c172a166193172db8ee764a155",
+  "base_tag": "base/2",
+  "branch": "pkg/V4",
+  "commits": 26,
+  "head": "cdb535197e29a77bfe598cdcd85a74899c036b65",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 1
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/V4.md",
  "role": "reviewer",
  "schema": "swarm-run.v1",
  "seq": 152,
  "started": "2026-12-06T20:23:11Z",
- "status": "active",
+ "status": "done",
+ "summary": "Reviewed A2's harness, L01's ci.sh, A8's rules, A3's slot, neural.py and push2proof by planting nine faults in copies; five were missed by the tool meant to catch them. A8's built=<result> shortcut hides a live failure today (BLOCKS THE TRAIN, acted on in RELAY-2042); fixes for A8, L01 and A2 are in /tmp/vk/build/V4/HUNKS.",
  "title": "Review: the tools everything rests on (harness, ci.sh, rules, slot, ledger)",
- "updated": "2026-12-06T20:42:54Z"
+ "updated": "2026-12-06T20:54:05Z"
 }
