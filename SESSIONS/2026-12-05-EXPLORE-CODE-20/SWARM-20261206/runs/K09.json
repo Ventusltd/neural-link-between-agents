@@ -1,8 +1,13 @@
 {
  "cluster": "scada design",
- "ended": null,
+ "ended": "2026-12-06T17:55:35Z",
  "id": "K09",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K09.json",
+ "lessons": [
+  "Read the estate's engine refusals before defining a measure: rating-envelope, firm-capacity and published-fault-level already forbid summed ratings, inferred headroom and computed fault levels, which ruled out the order's example of queue against capacity.",
+  "Test 'nearest' against a published answer before drawing it: the register's connection site was the nearest mapped substation of its class for only 86 of 157 onshore projects, so a straight-line estimate is never a connection.",
+  "Ingest a public register whole, by its own id: the copy joined through REPD held 769 rows, no dates and 178 names bound to several rows, so megawatts per site could not be summed; the whole-register fetcher already exists in data-grid-gb."
+ ],
  "model": "fable",
  "notes": [
   {
@@ -17,13 +22,15 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K09",
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/K09.md",
  "role": "designer",
  "schema": "swarm-run.v1",
  "seq": 103,
  "started": "2026-12-06T17:23:43Z",
- "status": "active",
+ "status": "done",
+ "summary": "The estate's public data honestly supports five measures now (planned changes by year at 629 of NESO's 886 connection points, REPD megawatts by status and age, megawatts within 10 km, 185 declared connection sites, national price and imports); queues, boundary limits, constraint costs, headroom and margins are not in the estate and the public sources to add are named. The design puts published numbers side by side, never a ratio across sources, a summed rating or a rank, and one 16 kB file answers the national question in under 3 s where today it takes 886 cards.",
  "title": "SCADA design: bottlenecks, money and security of supply from public data",
- "updated": "2026-12-06T17:44:39Z",
+ "updated": "2026-12-06T17:55:35Z",
  "uses": [
   "KUIPER-STUDY"
  ]
