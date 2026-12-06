@@ -288,3 +288,11 @@ Coordinator: ordered as TESTFIX-20 (orders/TESTFIX-20.md), run in waves within t
 "Out of the 20 testers have 5 of them as your helpers so work doesn't lose context"
 
 Coordinator: in TESTFIX-20, TF1, TF3, TF8, TF15 and TF20 also keep context files and report hourly.
+
+## Addendum 50 (23:17 to 23:19, owner, verbatim, with a screen recording of live train 4 at Thorpe Marsh: blurred ground, a black untextured block of ground, lines flat on the ground, no pylons)
+
+"It's actually awful and worse than grid explorer (which is also broken now as grid animation has gone missing of the pylon)"
+
+And, relaying an outside review he agrees with: September's simulator (energy-transition-simulator, overlay.html of 28 September) drew complete 3D wireframe lattice pylons with legs, crossarms and overhead conductors raised to crossarm height, towers built in 3D as they rose; Drone View now draws simplified markers, conductors at ground level, pylons off above 2,500 m, above 900 km/h and under 8 px. "Recover the original 3D pylon geometry and overhead conductors. Preserve the new geographical accuracy safeguards. Compare both versions at identical locations, heights and viewing angles. Make visual quality a mandatory release criterion." "Not happy that my animation art has been damaged."
+
+Coordinator: the owner is right; this is a visual regression the tests did not catch because no test compared pictures with his September art. Ordered as ART-1 (orders/ART-1.md): vendor September's pylon and conductor geometry verbatim (repo@sha) into Drone View, keep the accuracy rules (pylons only at mapped points of seen overhead sections; never at assumed or infill points; underground never drawn as pylons), and make a side-by-side picture comparison at fixed places, heights and angles a release gate. The "grid explorer" pylon animation: checked first in case tonight's GridAtlas promotion (172) or train 4 caused it; if so, it is reverted at once.
