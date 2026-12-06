@@ -8,17 +8,40 @@
 #      test_pilot_sheet.py, test_pilot_declutter.py, test_pilot_drawcalls.py, test_highway_rules.py (when present),
 #      plus the test file of every module the tree changed vs base.
 #   C  B plus the Highway set: flyhere horizon lines3d graph zoomout hyperjump compass offline arrival perf parity.
-# Env: GATE_DRY=1 (list the steps, run nothing, no GATE), GATE_LABEL (log folder name, default: tree basename), GATE_BASE (compare ref, default newest base/<n>).
+# Env: GATE_DRY=1 (list the steps, run nothing, no ticket), GATE_LABEL (log folder name, default: tree basename), GATE_BASE (compare ref, default newest base/<n>),
+#      GATE_ID (the id the browser steps are booked to; default: the label when it is an agent's id and the tier is A, else gate-<label>).
 # Logs: /tmp/vk/build/gate/<label>/<tier>-<time>/  summary.tsv + one log per step. Exit 0 only if every step passed.
+# Browser slot (A3, 2026-12-06; the script as WP08 left it is gate-old.sh): one ticket for all the browser steps of a run.
+#   Tier A: a builder's ticket, taken before the first browser step: the whole tier A is ONE of the id's three runs,
+#           and after the first browser step that fails the rest are skipped (BRUN_ALL=1 runs them all).
+#   Tier B, C: a gate ticket, taken at the start: in front of builders, who wait until the gate ends. A second gate queues behind it.
 set -u
 TIER=${1:?usage: gate.sh A|B|C <tree> [tests...]}; TREE=$(cd "${2:?tree}" && pwd); shift 2
 EXTRA=("$@")
-B=/tmp/vk/build; BIN=$B/bin; T=$TREE/tools/explore/theme
+B=${BRUN_ROOT:-/tmp/vk/build}; BIN=$B/bin; T=$TREE/tools/explore/theme
 [ -f "$T/inject.py" ] || { echo "gate: $T has no inject.py - not a cosmic tree" >&2; exit 2; }
 LABEL=${GATE_LABEL:-$(basename "$TREE")}
 OUT=$B/gate/$LABEL/$TIER-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$OUT"
 SUM=$OUT/summary.tsv; : > "$SUM"
-case "$LABEL" in WP[0-9][0-9]) PKG=$LABEL;; *) PKG=gate-$LABEL;; esac
+if [ -n "${GATE_ID:-}" ]; then PKG=$GATE_ID
+elif [ "$TIER" = A ] && [[ $LABEL =~ ^[A-Z][A-Z0-9]*-?[0-9]+[A-Z]?$ ]] && [ -d "$B/$LABEL" ]; then PKG=$LABEL    # a builder's own tier A is booked to the builder
+else case "$LABEL" in WP[0-9][0-9]) PKG=$LABEL;; *) PKG=gate-$LABEL;; esac; fi
+# one ticket for every browser step of this run; the holder is a brun.sh that lives until this script ends
+TK_PID=""; TKR=""; TKW=""; BFAIL=0
+if [ -n "${BRUN_TICKET:-}" ] && { [ ! -e "$B/locks/tickets/$BRUN_TICKET" ] || flock -n "$B/locks/tickets/$BRUN_TICKET" true 2>/dev/null; }; then unset BRUN_TICKET; fi
+ticket_open() {
+  [ -n "${BRUN_TICKET:-}" ] && return 0                     # already inside a held ticket
+  local how=--hold line; [ "$TIER" != A ] && how=--gate
+  coproc TK { exec "$BIN/brun.sh" $how "$PKG" bash -c 'echo "ticket $BRUN_TICKET"; read -r _'; }
+  TKR=${TK[0]}; TKW=${TK[1]}
+  while read -r -u "$TKR" line; do case "$line" in "ticket "*) BRUN_TICKET=${line#ticket }; export BRUN_TICKET; return 0;; esac; done
+  wait "$TK_PID" 2>/dev/null; TKR=""; TKW=""; return 1
+}
+ticket_close() {
+  [ -n "$TKW" ] || return 0
+  exec {TKW}>&-; while read -r -u "$TKR" _ 2>/dev/null; do :; done; wait 2>/dev/null; TKW=""
+}
+trap ticket_close EXIT; trap 'exit 130' INT; trap 'exit 143' TERM
 BASE=${GATE_BASE:-$(git -C "$TREE" tag -l 'base/*' | sed 's#base/##' | grep -E '^[0-9]+$' | sort -n | tail -1 | sed 's#^#base/#')}
 BASE=${BASE:-origin/main}
 export PILOT_THEME=$T HWY_THEME=$T HWY_PILOT_THEME=$T THEME=$T PYTHONDONTWRITEBYTECODE=1
@@ -27,16 +50,17 @@ step() { # step <name> <browser:0|1> <cmd...>
   local name=$1 br=$2; shift 2
   if [ "${GATE_DRY:-0}" = 1 ]; then printf 'DRY\t%s\t%s\t%s\n' "$name" "$([ $br = 1 ] && echo brun || echo nice)" "$*" | tee -a "$SUM"; return; fi
   local log=$OUT/$(echo "$name" | tr '/ ' '__').log s=$(date +%s) rc
-  if [ "$br" = 1 ]; then (cd "$TREE" && BRUN_GATE=$INGATE "$BIN/brun.sh" "$PKG" "$@") > "$log" 2>&1; rc=$?
+  if [ "$br" = 1 ]; then
+    if [ "$TIER" = A ] && [ $BFAIL = 1 ] && [ "${BRUN_ALL:-0}" != 1 ]; then
+      printf 'SKIP\t%s\t-\tan earlier browser step failed (BRUN_ALL=1 runs them all)\n' "$name" | tee -a "$SUM"; return; fi
+    if ! ticket_open; then FAIL=1; BFAIL=1; printf 'FAIL\t%s\t0s\tno browser ticket for %s (see the message above)\n' "$name" "$PKG" | tee -a "$SUM"; return; fi
+    (cd "$TREE" && "$BIN/brun.sh" "$PKG" "$@") > "$log" 2>&1; rc=$?; [ $rc = 0 ] || BFAIL=1
   else (cd "$TREE" && nice -n 10 timeout 600 "$@") > "$log" 2>&1; rc=$?; fi
   local d=$(( $(date +%s) - s )); [ $rc = 0 ] && r=PASS || { r=FAIL; FAIL=1; }
   printf '%s\t%s\t%ss\t%s\n' "$r" "$name" "$d" "$log" | tee -a "$SUM"
 }
-INGATE=0
 if [ "$TIER" != A ] && [ "${GATE_DRY:-0}" != 1 ]; then
-  if ! ( set -o noclobber; echo "$LABEL tier $TIER pid $$ since $(date -u +%H:%M:%SZ)" > $B/locks/GATE ) 2>/dev/null; then
-    echo "gate: another gate run holds $B/locks/GATE: $(cat $B/locks/GATE)" >&2; exit 3; fi
-  trap 'rm -f $B/locks/GATE' EXIT INT TERM; INGATE=1
+  ticket_open || { echo "gate: no gate ticket for $PKG" >&2; exit 3; }
 fi
 changed() { # files changed vs base under the theme, relative to TREE
   { git -C "$TREE" diff --name-only "$BASE" -- tools/explore/theme; git -C "$TREE" ls-files -o --exclude-standard -- tools/explore/theme; } | sort -u | while read -r f; do [ -f "$TREE/$f" ] && echo "$f"; done; }
