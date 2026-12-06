@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 00:02Z, 7 December by the machine clock.
+Kept by I4. Updated 23:58Z, 6 December by the machine clock.
 
 ## 1. Live now
 - The live Drone View is **version 4 with 4b**: 132 and 66 kV at every height, live 23:41Z (build d2988c0, read by I4 at 23:43Z). Version 4 itself went live at 23:00Z.
