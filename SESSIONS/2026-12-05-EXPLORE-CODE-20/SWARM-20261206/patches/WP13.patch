@@ -1,0 +1,1596 @@
+From 6f860c033532cff0c2c3ad0c720731f49ec3b6d0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:13:24 +0000
+Subject: [PATCH 1/3] Drone View: fold DARKSCADA into one view state (Satellite
+ default, Grid Highway dark wireframe, Map CARTO dark/light), always-dark
+ chrome, star pose
+
+WP13 (SV-1) with owner addenda 6-8. Own files only; hunks for other files in /tmp/vk/build/WP13/HUNKS.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-highway.css     |  55 +++
+ tools/explore/theme/pilot-highway.js      | 342 ++++++++++++++++++
+ tools/explore/theme/pilot-view.js         | 255 ++++++++++++++
+ tools/explore/theme/test_pilot_highway.py | 309 ++++++++++++++++
+ tools/explore/theme/test_pilot_view.py    | 409 ++++++++++++++++++++++
+ 5 files changed, 1370 insertions(+)
+ create mode 100644 tools/explore/theme/pilot-highway.css
+ create mode 100644 tools/explore/theme/pilot-highway.js
+ create mode 100644 tools/explore/theme/pilot-view.js
+ create mode 100644 tools/explore/theme/test_pilot_highway.py
+ create mode 100644 tools/explore/theme/test_pilot_view.py
+
+diff --git a/tools/explore/theme/pilot-highway.css b/tools/explore/theme/pilot-highway.css
+new file mode 100644
+index 0000000..051d29a
+--- /dev/null
++++ b/tools/explore/theme/pilot-highway.css
+@@ -0,0 +1,55 @@
++/* Pilot modules "highway" and "view" (HWY DARKSCADA / PYLON-52, folded by WP13 / SV-1): Grid Highway styling. GridAtlas SCADA palette (values from
++   Ventusltd/gridatlas@9d855697c18b00d1f5314476dc6e4814467992c8 atlas/releases/202608300453-atlas-v9/ventusv8.css,
++   sha256 1d4be1b676666192183e772562f8cb7ee91e0c6e2ee8919f5f9d6d257f59a8b4: #000 page (line 1), #0a0a0a header and
++   #333 border (line 4), #00ffff readouts (line 5), #0b0e14 map (line 9), #050505 panel and #444 border (line 11),
++   #66ccff key titles (line 19), 'Courier New' monospace). GridAtlas is the colour reference (owner addendum 7).
++   Highway styling only under html.p-highway-on; the always-dark rules below apply in every view. */
++html.p-highway-on, html.p-highway-on body { background: #000; }
++html.p-highway-on #pv { background: #0b0e14; }
++
++/* HUD strip: the same see-through glass, SCADA cyan monospace readouts */
++html.p-highway-on #hud .ro, html.p-highway-on #hud #h-tape { font-family: 'Courier New', ui-monospace, monospace; color: #00ffff; }
++html.p-highway-on #hud .rt { color: #66ccff; }
++
++/* the permanent honesty line under the HUD strip: thin, see-through, never takes taps */
++.p-highway-tag { margin: 2px auto 0; padding: 0 8px; max-width: 100%; box-sizing: border-box; text-align: center;
++  font: 600 10px/1.3 'Courier New', ui-monospace, monospace; letter-spacing: .3px; color: rgba(0, 255, 255, .82);
++  text-shadow: 0 0 3px #000, 0 0 6px #000; pointer-events: none; white-space: normal; text-wrap: balance; }   /* wraps on phones: never cut the words 'not live' */
++.p-highway-tag[hidden] { display: none; }
++
++/* SCADA readout in the HUD details (#hud-x status slot) */
++#hud-x .p-hud-status .p-hud-sub[data-key="highway"] { order: 0; }
++.p-highway-scada { font-family: 'Courier New', ui-monospace, monospace; color: #00ffff; background: rgba(5, 5, 5, .55);
++  border: 1px solid #444; border-radius: 6px; padding: 6px 8px; text-align: left; }
++.p-highway-h { margin: 0 0 4px; padding-bottom: 4px; border-bottom: 1px solid #222; font: 800 10px/1.2 -apple-system, system-ui, sans-serif;
++  letter-spacing: 2px; text-transform: uppercase; color: #fff; }
++.p-highway-dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12px; }
++.p-highway-dl > div { display: contents; }
++.p-highway-dl dt { color: #66ccff; font-weight: 700; font-size: 10px; letter-spacing: 1px; align-self: center; }
++.p-highway-dl dd { margin: 0; color: #00ffff; overflow-wrap: anywhere; }
++.p-highway-dl small { color: #7a9aa6; font-size: 10px; }
++.p-highway-sw { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; box-shadow: 0 0 5px currentColor; }
++.p-highway-note { margin: 5px 0 0; font-size: 10px; line-height: 1.3; color: #9fb8c0; }
++
++/* VIEW: the one view control (pilot-view.js). Grid Highway | Satellite | Map, and under Map one row of Map styles
++   (Dark | Light | Street tiles); GridAtlas dock pill style, 44 px. */
++.p-view-row { display: flex; gap: 4px; margin: 0 0 4px; }
++.p-view-r { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; border: 1px solid #367078; border-radius: 6px; background: #081820ed; color: #e4f7f7;
++  font: 600 var(--ga-fs-chrome, 12px)/1.1 var(--ga-mono, ui-monospace, monospace); cursor: pointer; overflow-wrap: anywhere; }
++.p-view-r[aria-checked="true"] { background: #12404a; border-color: #9cdbff; color: #00ffff; }
++.p-view-r[aria-checked="true"]::after { content: ' \2022'; }
++.p-view-dark[hidden] { display: none; }
++.p-view-styles { margin-top: 2px; }
++.p-view-styles[hidden] { display: none; }
++.p-view-styles .p-view-r { min-height: 44px; font-size: 11px; }
++.p-view-dark[aria-checked="true"] .p-sheet-row-t { color: #00ffff; }
++.p-view-help { margin: 4px 0 0; }
++/* one view control only: the ground buttons of pilot-modes.js (MAP · SAT · STREET) give way to the row above; RELIEF stays */
++html.p-view-ready .p-modes-bar [data-p-mode] { display: none; }
++.p-view-r small { display: block; margin-top: 2px; font-size: 9px; font-weight: 400; color: #7a9aa6; letter-spacing: .3px; }
++
++/* Always dark (owner addendum 7 rule 2): no view or Map style turns the interface light. Under the Light comparison
++   the see-through chrome takes more of the GridAtlas panel colour, so it stays dark over light tiles. */
++html, body, #pv { background-color: #000; }
++html.p-view-light { --ga-glass: rgba(5, 5, 5, .62); --ga-glass-ctl: rgba(5, 5, 5, .66); --ga-glass-x: rgba(5, 5, 5, .7); --ga-glass-read: rgba(5, 5, 5, .86); }
++@media (prefers-reduced-motion: reduce) { .p-highway-tag, .p-highway-scada { transition: none; } }
+diff --git a/tools/explore/theme/pilot-highway.js b/tools/explore/theme/pilot-highway.js
+new file mode 100644
+index 0000000..c3ae400
+--- /dev/null
++++ b/tools/explore/theme/pilot-highway.js
+@@ -0,0 +1,342 @@
++/* Pilot module "highway" (HWY lane DARKSCADA / PYLON-52, folded by WP13 / SV-1): the Grid Highway look of Drone View.
++   The view itself (Satellite | Grid Highway | Map, key Y, the one storage key 'pilot.view' and the URL rules) belongs
++   to pilot-view.js; this module only engages and releases the look when that module asks (PILOT.highway.engage).
++   Satellite is the default view (owner addendum 8); the Grid Highway is the dark wireframe view, one tap away. It builds on other modules through the PILOT contract v1 and their own
++   controls; it owns no data and fetches nothing. It never loads LiDAR (that waits for arrival: pilot-arrival.js).
++   - Layers on: 400 / 275 / 132 / 66 kV lines and substations (pilot-grid, via its own setOn), UKPN secondaries
++     (pilot-ukpn), REPD sites (pilot-repd, via its own switch). The user's previous choices are remembered and put
++     back when the Grid Highway is left.
++   - Ground: pilot-dark's opaque 'wire' ground over the core's stylised ground (core mode 'grid'), so no imagery is
++     downloaded; pilot-horizon.js carries the wire to the horizon. engage(true, {ground: 'none'}) keeps the glow over
++     imagery instead (no view uses it today). Glow: pilot-dark (focus 10 km, focus vignette OFF so you are never in a
++     tiny square) and pilot-darkfx are reused through their events ('dark:set'); nothing redrawn.
++   - National view: ZOOMOUT's 'zoom-wide' layer is the one national layer (this module draws none).
++   - Palette: GridAtlas line colours by voltage (pinned below), GridAtlas SCADA readout style (black, #00ffff,
++     Courier New). Node beacons: a light column on each substation, height and colour by voltage class; unknown
++     voltage is drawn neutral grey and reads "unknown"; the focused node gets a tall cyan column and a ring.
++   - Star pose: STAR = {agl 900 m, pitch -28 degrees}, the core field of view kept (horizon 12 to 25 percent from the
++     top). PILOT.highway.star(target?) flies there (HYPERJUMP and ZOOMOUT may call it with a target); applied once on
++     load when no deep link sets a pose and the Grid Highway is the view (the default Satellite opening is left as the
++     owner approved it); "Back to star view" in VIEW (pilot-view.js). Emits 'star:pose'.
++   - Readouts (in the existing HUD details, #hud-x status slot): ID, NAME, kV, LINKS, DIST of the focused node.
++     The focus is the node a navigate call / tap / pick chose, else the nearest substation (labelled "nearest").
++     LINKS = PILOT.graph neighbours when that module is loaded, else mapped line ends that snap to the substation
++     (OSM geometry; network adjacency only). DIST = straight line from the camera (PILOT.dist, R_ATLAS 6378.137 km).
++     Anything missing reads "unknown", never zero.
++   - HONESTY: "SCADA" here is SCADA-style navigation and readouts, NOT operational telemetry. A permanent line under
++     the HUD strip says "Illustrative network model from public data · not live"; the details add "not a connection
++     study". No flows, loads, ratings or states are shown or implied.
++   Events: in  'highway:set' {on} (routed to pilot-view.js), 'highway:focus' node|null (navigate lanes: emit on
++               arrival), 'pick', 'grid:select', 'ukpn:select', 'dark:state';
++           out 'highway:state' {on, focus, ground}, 'star:pose' {lat, lon, agl, pitchDeg, target}.
++   Handle: PILOT.highway = { on(), set(on), engage(on, {ground}), focus(node), star(target, opts), STAR, state() }.
++   Provenance: line colours Ventusltd/gridatlas atlas/releases/202608300453-atlas-v9/index.html lines 144-150
++     (sha256 87a3aaf463843ce33ed5c151096395715cbc80f2575bcb7208f271e94d2ec467), the same values pilot-dark.js pins;
++     readout style atlas/releases/202608300453-atlas-v9/ventusv8.css lines 1, 9, 12-19, 22
++     (sha256 1d4be1b676666192183e772562f8cb7ee91e0c6e2ee8919f5f9d6d257f59a8b4). Values only, no code copied. */
++(function () {
++  'use strict';
++  if (!window.PILOT) return;
++  var P = window.PILOT, D = document, W = window;
++  P.module('highway', { version: '2', owner: 'HWY DARKSCADA / PYLON-52, folded by WP13 (SV-1)' });
++
++  // ---- S01 GridAtlas palette (pinned above)
++  var KV = { '400': '#0054ff', '275': '#ff0000', '220': '#ff9900', '132': '#00cc00', '66': '#b200ff' };
++  var UKPN_COL = '#ff00ff', SUB_COL = '#ffffff', UNKNOWN_COL = '#8a8f98', CYAN = '#00ffff';   // unknown voltage: neutral grey, never a class colour
++  var TAG = 'Illustrative network model from public data · not live';
++  var NOTE = 'SCADA-style readouts, not operational telemetry · not a connection study · unknown, never zero';
++  function clsOf(kv) { kv = +kv || 0; if (kv > 1000) kv /= 1000; return kv >= 400 ? 400 : kv >= 275 ? 275 : kv >= 220 ? 220 : kv >= 132 ? 132 : kv >= 66 ? 66 : kv > 0 ? 33 : 0; }
++  function colOf(kv) { var c = clsOf(kv); return KV[String(c)] || (c ? SUB_COL : UNKNOWN_COL); }
++  var esc = P.esc || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
++  function reduced() { return !!(P.reduced || (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches)); }
++
++  // ---- S02 state (the view, its storage key and the URL rules live in pilot-view.js)
++  var S = { on: false, ground: 'none', prev: null, focus: null, auto: null, subs: [], subsT: 0, autoT: 0, hudT: 0, hudHtml: '', dark: null, links: {} };
++  // Star pose (STARVIEW SV-1, owner default 2026-12-06): 900 m above ground, pitch -28 degrees, core field of view kept.
++  // cruise is the preset's named speed for callers; star() itself never starts the camera moving.
++  var STAR = { agl: 900, pitchDeg: -28, cruise: 'FAST 1' };
++
++  function gridApi() { var l = P.layer && P.layer('grid'); return l && l._api ? l._api : null; }
++  function layerVis(id) { var l = P.layer && P.layer(id); return l ? l.visible !== false : null; }
++  function darkInfo(cb) { var got = null; try { P.emit('dark:debug', { reply: function (d) { got = d; } }); } catch (e) { /* none */ } cb(got); }
++
++  // ---- S03 switch all grid layers on (each module's own control), remember and restore the user's choices
++  var GRID_KINDS = ['400', '275', '132', '66', 'subs'];
++  function allLayersOn() {
++    var api = gridApi(), prev = { grid: null, ukpn: layerVis('ukpn'), repd: layerVis('repd'), dark: null };
++    if (api && api.on && api.setOn) {
++      prev.grid = {}; GRID_KINDS.forEach(function (k) { prev.grid[k] = !!api.on[k]; });
++      GRID_KINDS.forEach(function (k) { if (!api.on[k]) api.setOn(k, true); });
++    }
++    if (prev.ukpn === false) setUkpn(true);
++    if (prev.repd === false) setRepd(true);
++    darkInfo(function (d) { prev.dark = d ? { on: !!d.on, km: d.km, ground: d.ground } : null; });
++    P.emit('dark:set', { mask: false, quiet: true, ground: S.ground, km: 10, on: true });
++    return prev;
++  }
++  function restore(prev) {
++    if (!prev) return;
++    var api = gridApi();
++    if (api && api.setOn && prev.grid) GRID_KINDS.forEach(function (k) { if (!!api.on[k] !== prev.grid[k]) api.setOn(k, prev.grid[k]); });
++    if (prev.ukpn === false) setUkpn(false);
++    if (prev.repd === false) setRepd(false);
++    var d = prev.dark || { on: false, km: 2, ground: 'dim' };
++    P.emit('dark:set', { mask: true, quiet: false, km: d.km, ground: d.ground, on: d.on });
++  }
++  function setUkpn(on) {
++    if (P.setLayerVisible) P.setLayerVisible('ukpn', on);
++    var own = D.querySelector('.p-ukpn-acts [aria-pressed]'); if (own) own.setAttribute('aria-pressed', on ? 'true' : 'false');
++  }
++  function setRepd(on) {
++    var cb = D.querySelector('.p-repd-tog input[type=checkbox]');
++    if (cb) { if (cb.checked !== on) cb.click(); } else if (P.setLayerVisible) P.setLayerVisible('repd', on);
++  }
++
++  // ---- S04 node focus: navigate / tap / pick, else the nearest substation
++  function normNode(n, how) {
++    if (!n || !isFinite(+n.lat) || !isFinite(+n.lon)) return null;
++    return { id: n.id != null ? String(n.id) : null, name: n.name || n.title || null, kv: n.kv != null ? n.kv : n.voltage_kv,
++      voltage: n.voltage || null, lat: +n.lat, lon: +n.lon, kind: n.kind || n.type || null, how: how || 'selected',
++      connections: n.connections != null ? n.connections : n.degree != null ? n.degree : n.neighbours || n.neighbors || null };
++  }
++  function setFocus(n, how) {
++    S.focus = normNode(n, how);
++    if (S.focus && !S.focus.id) S.focus.id = idFor(S.focus);
++    S.hudT = 0; emitState();
++  }
++  function idFor(n) {   // a stable display id: the grid layer's own index when the point is one of its substations
++    var G = P.graph;   // pilot-graph.js ids (gridatlas.navigate nid) first, so both apps name the node the same way
++    if (G && typeof G.nearest === 'function') {
++      try { var r = G.nearest(n.lat, n.lon); if (r && r.node && r.km != null && r.km < 0.03) return String(r.node.nid || r.node.id); } catch (e0) { /* fall through */ }
++    }
++    var api = gridApi(), sb = api && api.subs && api.subs(), e = sb && api.endSub ? api.endSub(n.lat, n.lon) : null;
++    if (e && e.d < 30) return 'grid-sub-' + e.i;
++    return 'pt:' + n.lat.toFixed(5) + ',' + n.lon.toFixed(5);
++  }
++  P.on('highway:focus', function (n) { setFocus(n, 'selected'); });
++  P.on('pick', function (d) {
++    var it = d && d.item; if (!it || !S.on) return;
++    var kind = /^grid-sub-/.test(it.id) ? 'substation' : /^repd:/.test(it.id) ? 'REPD site' : /^grid-\d+-/.test(it.id) ? 'line' : d.layer === 'ukpn' ? 'UKPN secondary' : null;
++    if (!kind) return;
++    var kvm = /^(\d+) kV/.exec(it.cap || '') || /(\d+) kV/.exec(it.cap || '');
++    setFocus({ id: it.id, name: it.title, lat: it.lat, lon: it.lon, kind: kind, kv: kvm ? +kvm[1] : null }, 'selected');
++  });
++  P.on('grid:select', function (d) { if (S.on && d && (!S.focus || S.focus.name !== d.name)) setFocus({ name: d.name, kv: d.kv, lat: d.lat, lon: d.lon, kind: 'substation' }, 'selected'); });
++  P.on('ukpn:select', function (d) { if (S.on && d) setFocus({ id: 'ukpn:' + d.id, name: 'UKPN secondary ' + (d.id || ''), kv: d.voltage, lat: d.lat, lon: d.lon, kind: 'UKPN secondary' }, 'selected'); });
++  P.on('dark:state', function (d) { S.dark = d || null; });
++
++  function refreshAuto(c) {
++    var done = false;
++    try {
++      P.emit('grid:query', { lat: c.lat, lon: c.lon, n: 1, reply: function (l) {
++        if (done) return; done = true; var o = l && l[0];
++        S.auto = o ? normNode({ name: o.name, kv: o.kv, voltage: o.voltage, lat: o.lat, lon: o.lon, kind: 'substation' }, 'nearest') : null;
++        if (S.auto) S.auto.id = idFor(S.auto);
++      } });
++    } catch (e) { /* grid module missing: no auto focus */ }
++  }
++  function refreshSubs(c) {
++    var rM = Math.max(3000, Math.min(60000, (c.agl || 0) * 8)), done = false;
++    try {
++      P.emit('grid:query', { lat: c.lat, lon: c.lon, n: 140, radiusM: rM, reply: function (l) {
++        if (done) return; done = true; S.subs = (l || []).map(function (o) { return { lat: o.lat, lon: o.lon, kv: o.kv, name: o.name }; });
++      } });
++    } catch (e) { S.subs = []; }
++  }
++
++  // ---- S05 LINKS: graph module first, else mapped line ends snapping to the substation (pilot-grid geometry)
++  function linksOf(n) {
++    if (!n) return null;
++    var c = n.connections;
++    if (typeof c === 'number' && isFinite(c)) return { n: c, src: 'network model' };
++    if (Array.isArray(c)) return { n: c.length, src: 'network model' };
++    var G = P.graph;
++    if (G && typeof G.neighbours === 'function' && n.id) {
++      try {
++        var nb = G.neighbours(n.id); if (Array.isArray(nb) && nb.length) return { n: nb.length, src: 'network model' };
++        if (G.get && G.get(n.id)) return { n: null, src: 'no link inferred in the network model' };   // unknown, never "none"
++      } catch (e) { /* fall through */ }
++    }
++    if (n.kind && n.kind !== 'substation') return null;
++    var key = n.id + '|' + loadedKinds().join(',');
++    if (S.links[key] !== undefined) return S.links[key];
++    return (S.links[key] = lineEnds(n));
++  }
++  function loadedKinds() { var api = gridApi(); return api && api.lines ? ['400', '275', '132', '66'].filter(function (k) { var L = api.lines(k); return L && L.lines; }) : []; }
++  function lineEnds(n) {
++    var api = gridApi(), kinds = loadedKinds(); if (!api || !api.endSub || !kinds.length) return null;
++    var me = api.endSub(n.lat, n.lon); if (!me || me.d > 60) return null;
++    var cnt = 0, box = 0.03;
++    kinds.forEach(function (k) {
++      var Lk = api.lines(k), ll = Lk.ll;
++      Lk.lines.forEach(function (L) {
++        var a = L.s * 2, b = (L.s + L.n - 1) * 2, hit = false;
++        [a, b].forEach(function (i) {
++          if (hit || Math.abs(ll[i] - n.lat) > box || Math.abs(ll[i + 1] - n.lon) > box * 1.7) return;
++          var e = api.endSub(ll[i], ll[i + 1]); if (e && e.i === me.i) hit = true;
++        });
++        if (hit) cnt++;
++      });
++    });
++    // HONESTY: none found is unknown, never zero; with only some classes loaded the count is a lower bound
++    if (!cnt) return null;
++    var all = kinds.length === 4;
++    return { n: (all ? '' : 'at least ') + cnt, src: 'mapped line ends (' + kinds.join('/') + ' kV loaded)' };
++  }
++
++  // ---- S06 readouts (HUD details) + the permanent honesty line under the HUD strip
++  var HDG = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
++  function fmtD(m) { if (m == null || !isFinite(m)) return 'unknown'; return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : m < 100000 ? 1 : 0) + ' km'; }
++  function kvText(n) {
++    if (n.voltage) {
++      var vs = String(n.voltage).split(/[;,]/).map(function (x) { return parseFloat(x) / 1000; })   // OSM voltage is in volts
++        .filter(function (x) { return x > 0; });
++      if (vs.length) return vs.sort(function (a, b) { return b - a; }).map(function (x) { return Math.round(x * 100) / 100; }).join(' / ') + ' kV';
++    }
++    var c = clsOf(n.kv); return c ? c + ' kV class' : 'unknown';
++  }
++  function readout() {
++    var n = S.focus || S.auto, c = P.camLL ? P.camLL() : null;
++    var rows, head = 'GRID HIGHWAY · FOCUS ' + (n ? (n.how === 'nearest' ? 'nearest node' : 'selected node') : 'none');
++    if (n) {
++      var d = c && P.dist ? P.dist(c.lat, c.lon, n.lat, n.lon) : null, br = c && P.bearing ? P.bearing(c.lat, c.lon, n.lat, n.lon) : null;
++      var lk = linksOf(n), sw = colOf(n.kv);
++      rows = [['ID', esc(n.id || 'unknown')], ['NAME', esc(n.name || 'unknown') + (n.kind && n.kind !== 'substation' ? ' <small>' + esc(n.kind) + '</small>' : '')],
++        ['kV', '<i class="p-highway-sw" style="background:' + sw + '"></i>' + esc(kvText(n))],
++        ['LINKS', lk ? (lk.n == null ? 'unknown' : lk.n ? esc(lk.n) : 'none found') + ' <small>' + esc(lk.src) + '</small>' : 'unknown'],
++        ['DIST', esc(fmtD(d)) + (d != null && br != null && d > 1 ? ' ' + HDG[Math.round(((br % 360) + 360) % 360 / 45) % 8] : '') + ' <small>straight line</small>']];
++    } else rows = [['ID', 'unknown'], ['NAME', 'unknown'], ['kV', 'unknown'], ['LINKS', 'unknown'], ['DIST', 'unknown']];
++    return '<div class="p-highway-scada" role="group" aria-label="Grid Highway readout"><p class="p-highway-h">' + esc(head) + '</p>' +
++      '<dl class="p-highway-dl">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd data-p-highway="' + r[0].toLowerCase() + '">' + r[1] + '</dd></div>'; }).join('') + '</dl>' +
++      '<p class="p-highway-note">' + esc(TAG) + ' · ' + esc(NOTE) + '</p></div>';
++  }
++  function renderHud(force) {
++    if (!S.on) { P.hud('status:highway', null); S.hudHtml = ''; return; }
++    var h = readout(); if (!force && h === S.hudHtml) return;
++    S.hudHtml = h; P.hud('status:highway', h);
++  }
++  var tag = null;
++  function renderTag() {
++    var hud = D.getElementById('hud'); if (!hud) return;
++    if (!tag) { tag = D.createElement('p'); tag.className = 'p-highway-tag'; tag.setAttribute('role', 'note'); tag.textContent = TAG; }
++    if (S.on && tag.parentNode !== hud) { var x = D.getElementById('hud-alert'); hud.insertBefore(tag, x || null); }
++    tag.hidden = !S.on;
++  }
++
++  // ---- S08 layer: node beacons (52). The national layer is ZOOMOUT's 'zoom-wide'; the horizon wire is pilot-horizon.js.
++  var sprites = {};
++  function sprite(col) {
++    if (sprites[col]) return sprites[col];
++    var c = D.createElement('canvas'); c.width = c.height = 32;
++    var x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
++    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.2, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
++    x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return (sprites[col] = c);
++  }
++  var KV_H = { 400: 1, 275: 0.8, 220: 0.7, 132: 0.6, 66: 0.45, 33: 0.32, 0: 0.32 };
++  var beacons = {
++    id: 'hwy-beacons', title: 'Grid Highway node beacons', order: 52, visible: false,
++    draw: function (g, v, now) {
++      var c = v.cam, agl = Math.max(0, c.agl || 0), base = Math.max(40, Math.min(5000, agl * 0.14)), drawn = 0, max = (v.lod || 0) >= 2 ? 90 : 140;
++      var ph = reduced() ? 1 : 0.75 + 0.25 * Math.sin((now || 0) / 420);
++      g.lineCap = 'round';
++      for (var i = 0; i < S.subs.length && drawn < max; i++) {
++        var o = S.subs[i], cl = clsOf(o.kv), col = colOf(o.kv), z = P.ground(o.lat, o.lon), h = base * (KV_H[cl] || 0.32);
++        var a = v.project(o.lat, o.lon, z), t = v.project(o.lat, o.lon, z + h);
++        if (!a || !t || (a.x < -20 && t.x < -20) || (a.x > v.w + 20 && t.x > v.w + 20) || (t.y > v.h + 20) || (a.y < -20)) continue;
++        g.strokeStyle = col; g.globalAlpha = 0.18; g.lineWidth = 5; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(t.x, t.y); g.stroke();
++        g.globalAlpha = 0.9; g.lineWidth = 1.4; g.stroke();
++        var r = cl >= 275 ? 7 : cl >= 132 ? 5.5 : 4.5; g.globalAlpha = ph; g.drawImage(sprite(col), t.x - r, t.y - r, r * 2, r * 2);
++        drawn++;
++      }
++      g.globalAlpha = 1; beacons._drawn = drawn;
++      var n = S.focus || S.auto; if (!n) return;
++      var z0 = P.ground(n.lat, n.lon), hh = Math.max(120, base * 2.2), p0 = v.project(n.lat, n.lon, z0), p1 = v.project(n.lat, n.lon, z0 + hh);
++      if (!p0 || !p1) return;
++      g.strokeStyle = CYAN; g.globalAlpha = 0.22 * ph; g.lineWidth = 9; g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke();
++      g.globalAlpha = 1; g.lineWidth = 2; g.stroke();
++      var rr = Math.max(30, hh * 0.25), xy = P.fromLatLon(n.lat, n.lon); g.beginPath();
++      for (var k = 0; k <= 36; k++) { var an = k / 36 * Math.PI * 2, q = v.projectXYZ(xy[0] + Math.cos(an) * rr, xy[1] + Math.sin(an) * rr, z0); if (!q) { g.beginPath(); continue; } if (k) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y); }
++      g.globalAlpha = 0.7; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1;
++      if (P.label && n.name) P.label(n.name, p1.x, p1.y, { pri: 95, color: CYAN, r: 4, weight: 700, max: 36, group: 'highway', key: 'highway-focus' });
++    }
++  };
++  var LAYERS = [beacons];
++  LAYERS.forEach(function (l) { P.addLayer(l); });
++
++  P.onFrame(function () {
++    if (!S.on || !P.camLL) return;
++    var c = P.camLL(), now = performance.now();
++    if (now - S.subsT > 1000) { S.subsT = now; refreshSubs(c); }
++    if (now - S.autoT > 600) { S.autoT = now; refreshAuto(c); }
++    if (now - S.hudT > 250) { S.hudT = now; renderHud(false); }
++  });
++
++  // ---- S09 engage / release (asked by pilot-view.js; no storage, no URL here)
++  function emitState() { P.emit('highway:state', { on: S.on, ground: S.ground, focus: S.focus || S.auto || null }); }
++  function engage(on, o) {
++    on = !!on; o = o || {};
++    var g = o.ground === 'wire' ? 'wire' : o.ground === 'none' ? 'none' : S.ground;
++    if (on === S.on) {
++      if (on && g !== S.ground) { S.ground = g; P.emit('dark:set', { ground: g }); emitState(); }
++      return S.on;
++    }
++    S.on = on; S.ground = g;
++    if (on) { S.prev = allLayersOn(); S.subsT = S.autoT = S.hudT = 0; }
++    else { restore(S.prev); S.prev = null; S.focus = null; S.auto = null; S.subs = []; }
++    LAYERS.forEach(function (l) { l.visible = on; });
++    D.documentElement.classList.toggle('p-highway-on', on);
++    renderTag(); renderHud(true); emitState();
++    return S.on;
++  }
++  function viewSet(on) {   // a request from outside: the view module decides (and remembers the choice)
++    if (P.view && P.view.set) { P.view.set(on ? 'highway' : 'sat'); return S.on; }
++    return engage(on);
++  }
++  P.on('highway:set', function (d) { if (d && 'on' in d) viewSet(!!d.on); });
++
++  // ---- S10 star pose
++  function ahead(lat, lon, hdg, m) {   // a point m metres ahead on the local plane (short distances only)
++    var xy = P.fromLatLon(lat, lon), r = hdg * Math.PI / 180, ll = P.toLatLon(xy[0] + Math.sin(r) * m, xy[1] + Math.cos(r) * m);
++    return { lat: ll[0], lon: ll[1] };
++  }
++  function star(target, o) {
++    o = o || {};
++    var c = P.camLL ? P.camLL() : null;
++    if (!c || !P.flyTo) { var no = Promise.reject(new Error('star: camera unknown')); no.catch(function () {}); return no; }
++    var pitch = STAR.pitchDeg * Math.PI / 180, sd = STAR.agl / Math.tan(-pitch), t = null, hdg;
++    if (target && isFinite(+target.lat) && isFinite(+target.lon)) {
++      t = { lat: +target.lat, lon: +target.lon };
++      var dm = P.dist(c.lat, c.lon, t.lat, t.lon);
++      hdg = o.hdg != null ? +o.hdg : dm > 50 && P.bearing ? P.bearing(c.lat, c.lon, t.lat, t.lon) : c.hdg;
++    } else {
++      hdg = o.hdg != null ? +o.hdg : c.hdg;
++      t = ahead(c.lat, c.lon, hdg, sd);   // keep the camera where it is: look at the point the star pose sees
++    }
++    var fo = { alt: STAR.agl, pitch: pitch, dist: sd, hdg: hdg, source: o.source || 'star', beacon: !!target,
++               label: target && (target.name || target.label) ? String(target.name || target.label) : '' };
++    if (o.instant) fo.instant = true;
++    if (o.duration != null) fo.duration = o.duration;
++    return P.flyTo(t.lat, t.lon, fo).then(function (info) {
++      var e = P.camLL();
++      P.emit('star:pose', { lat: e.lat, lon: e.lon, agl: Math.round(e.agl), pitchDeg: Math.round(e.pitch * 1800 / Math.PI) / 10,
++                            target: target ? { lat: t.lat, lon: t.lon } : null });
++      return info;
++    });
++  }
++  // applied once on load when no deep link sets a pose: after the opening arrival at the first place
++  var DEEP = /[?&#](?:at|place|file|sec)=/.test(location.search + location.hash);
++  var starDone = DEEP;
++  P.on('arrive', function (info) {
++    if (starDone || !info || info.source !== 'place') return;
++    starDone = true;
++    if (!S.on) return;   // only when the Grid Highway is the view at start
++    setTimeout(function () { star({ lat: info.lat, lon: info.lon }, { source: 'star' }).catch(function () {}); }, 0);
++  });
++
++  P.highway = {
++    on: function () { return S.on; }, set: viewSet, engage: engage,
++    focus: function (n) { setFocus(n, 'selected'); return S.focus; },
++    star: star, STAR: STAR,
++    state: function () { return { on: S.on, ground: S.ground, focus: S.focus || S.auto || null, subs: S.subs.length, beacons: beacons._drawn || 0, tag: TAG, palette: KV, star: STAR }; }
++  };
++})();
+diff --git a/tools/explore/theme/pilot-view.js b/tools/explore/theme/pilot-view.js
+new file mode 100644
+index 0000000..9c7700c
+--- /dev/null
++++ b/tools/explore/theme/pilot-view.js
+@@ -0,0 +1,255 @@
++/* Pilot module "view" (WP13 / STARVIEW SV-1, owner addenda 6, 7 and 8): the ONE view state of Drone View.
++   Views, one radio row in VIEW: Satellite | Grid Highway | Map.
++   - 'sat' Satellite, THE DEFAULT, exactly as the owner's preferred screenshot (addendum 8): core satellite imagery near
++     the camera, dark sky, the dark wire ground out to the horizon (pilot-horizon.js), dark chrome. Not restyled here.
++   - 'highway' Grid Highway, the dark wireframe view, one tap away (addendum 7 rule 5): pilot-dark's opaque wire ground
++     over the core's stylised ground (core mode 'grid', no imagery downloaded), every grid layer on, glow by voltage,
++     node beacons and SCADA-style readouts (pilot-highway.js engages the look).
++   - 'map' Map: the CARTO basemap only, as GridAtlas draws it (addendum 8). One row of Map styles under it: Dark (CARTO
++     dark_all, the GridAtlas basemap, default) and Light (CARTO light_all, a comparison only, drawn dimmed by this
++     module's 'view-dim' layer; GridAtlas itself uses no lighter CARTO style, see pilot-modes.js). The OpenStreetMap
++     standard tiles are gone; the credit line follows the source in use (pilot-modes.js).
++   - Always dark (addendum 7 rule 2): the chrome, sky and bare ground beyond the tiles stay dark in every view and
++     style; colours follow GridAtlas (pilot-highway.css records the palette and repo@sha).
++   - One storage key, 'pilot.view': 'sat' | 'highway' | 'map' | 'map;map=light'. At start a remembered light style is
++     NOT restored and an old street choice ('street', 'map;map=street', or 'p-highway'='0' with pilot.mode 'street')
++     is rewritten to Satellite: the app opens on Satellite (addendum 7 rule 3, addendum 8) unless the link says
++     otherwise. Old values 'highway:dark' / 'highway;ground=wire' read as 'highway'; the old key 'p-highway' is removed.
++   - Start: URL first (#view=highway, ?mode=highway, #mode=highway or hwy=1: Grid Highway; #view= / ?view= sat | map,
++     #mode= / ?mode= sat | map | light: that view; #map=dark|light: the Map style; hwy=0 or a street word: Satellite),
++     then the stored choice (never light, never street), else Satellite.
++   - The URL carries the remembered choice: #view=highway|map and #map=light (defaults left out).
++   - PILOT.view.set(v, {persist: false}) changes the view for now and leaves the stored choice and the URL alone
++     (landmark arrivals frame in Satellite without changing what the person chose). Any other set is remembered.
++   - A base view chosen elsewhere (key M, another module calling PILOT.setMode) becomes the view and is remembered.
++   Key Y cycles the three views. "Back to star view" sits in the same section (PILOT.highway.star()).
++   Events out: 'view:change' {view, style, imagery, persist}; 'view:compose' {imagery: 'full' | 'off'} (Satellite and
++   Map 'full', Grid Highway 'off'). Event in: 'view:set' {view, persist, style}.
++   Handle: PILOT.view = { get(), set(v, opts), style(s?, opts), compose(), views, styles, status() }. No window globals.
++   Never loads LiDAR; never fetches anything itself. Licence: as the theme (Apache-2.0). */
++(function () {
++  'use strict';
++  if (!window.PILOT) return;
++  var P = window.PILOT, D = document;
++  if (!P.on || !P.emit) return;
++  P.module('view', { version: '2', owner: 'WP13 (SV-1)' });
++
++  var KEY = 'pilot.view', OLD_KEY = 'p-highway', DEFAULT = 'sat';
++  var VIEWS = ['sat', 'highway', 'map'], STYLES = ['dark', 'light'];
++  var LABEL = { sat: 'Satellite', highway: 'Grid Highway', map: 'Map' };
++  var SUB = { sat: 'default', highway: 'dark wireframe', map: 'CARTO' };
++  var STYLE_LABEL = { dark: 'Dark', light: 'Light' };
++  var STYLE_MODE = { dark: 'map', light: 'light' };   // pilot-modes.js source names
++  var HELP = 'Satellite (default): imagery near the camera, dark wireframe out to the horizon. ' +
++    'Grid Highway: dark wireframe with every grid layer, no imagery downloads. ' +
++    'Map: the CARTO basemap as GridAtlas uses it (Dark); Light is a dimmed comparison. LiDAR loads only after you arrive, never in flight.';
++  var S = { view: null, style: 'dark', applying: false, started: false, pending: null };
++
++  // ------------------------------------------------------------ storage (one key) and older values
++  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
++  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
++  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { /* private mode */ } }
++  function enc(v, style) { return v + (v === 'map' && style && style !== 'dark' ? ';map=' + style : ''); }
++  function fromName(n) {   // a view or mode name as this module, older code and links wrote it
++    if (n === 'highway' || n === 'sat' || n === 'map') return { view: n };
++    if (n === 'light') return { view: 'map', style: 'light' };
++    if (n === 'street') return { view: DEFAULT, street: true };   // the OpenStreetMap tiles are gone: the default view
++    return null;
++  }
++  function parse(str) {
++    if (!str) return null;
++    if (str === 'highway:dark') return { view: 'highway' };
++    var parts = String(str).split(';'), o = fromName(parts[0]);
++    if (!o) return null;
++    parts.slice(1).forEach(function (kv) {
++      var x = kv.split('=');
++      if (x[0] === 'map' && x[1] === 'street') o = { view: DEFAULT, street: true };
++      else if (x[0] === 'map' && STYLES.indexOf(x[1]) >= 0 && o.view === 'map') o.style = x[1];
++    });
++    return o;
++  }
++  function stored() {   // what the start may restore: never a light style, never the old street tiles
++    var raw = lsGet(KEY), got = parse(raw), old = lsGet(OLD_KEY);
++    if (!got && old != null) got = old === '0' ? (fromName(lsGet('pilot.mode')) || { view: DEFAULT }) : { view: 'highway' };
++    if (old != null) lsDel(OLD_KEY);
++    if (!got) return null;
++    if (got.street) { lsSet(KEY, DEFAULT); return { view: DEFAULT }; }   // a street choice migrates to the default view
++    if (got.style === 'light') return { view: DEFAULT };                 // a light style is never restored at start
++    var e = enc(got.view, got.style); if (e !== raw) lsSet(KEY, e);       // rewrite older values once
++    return got;
++  }
++
++  // ------------------------------------------------------------ URL rules
++  function q(re) { return re.test(location.search + location.hash); }
++  function urlView() {
++    var hv = P.hash ? P.hash('view') : null, hm = P.hash ? P.hash('mode') : null, hs = P.hash ? P.hash('map') : null, o = null;
++    if (hv === 'highway' || q(/[?&#]mode=highway(?:[&#]|$)/) || q(/[?&#]hwy=1(?:[&#]|$)/)) o = { view: 'highway' };
++    else {
++      var sv = /[?&]view=(sat|map|street)(?:[&#]|$)/.exec(location.search), sm = /[?&]mode=(sat|map|light|street)(?:[&#]|$)/.exec(location.search);
++      o = fromName(hv) || fromName(hm) || (sv && fromName(sv[1])) || (sm && fromName(sm[1])) || (q(/[?&#]hwy=0(?:[&#]|$)/) ? { view: DEFAULT } : null);
++    }
++    if (STYLES.indexOf(hs) >= 0) { o = o || { view: 'map' }; if (o.view === 'map' && !o.style) o.style = hs; }
++    return o;
++  }
++  function stripUrl() {   // one-shot words are not kept in the address bar: the view itself is
++    if (P.hash) {
++      var hm = P.hash('mode');
++      if (hm === 'highway' || hm === 'street') P.hash('mode', null);
++      if (P.hash('hwy') != null) P.hash('hwy', null);
++      if (P.hash('view') === 'street') P.hash('view', null);
++    }
++    var rx = /([?&])(?:mode=highway|mode=street|view=street|hwy=[01])(&|$)/g;
++    if (rx.test(location.search)) {
++      var s = location.search.replace(rx, function (m0, a, b) { return b ? a : ''; }).replace(/[?&]$/, '');
++      try { history.replaceState(null, '', location.pathname + s + location.hash); } catch (e) { /* sandboxed */ }
++    }
++  }
++  function writeUrl() {
++    if (!P.hash) return;
++    P.hash('view', S.view === DEFAULT ? null : S.view);
++    P.hash('map', S.view === 'map' && S.style !== 'dark' ? S.style : null);
++  }
++
++  // ------------------------------------------------------------ the light comparison is drawn dimmed (addendum 7 rule 4)
++  // One multiply pass over the ground (order 2: above the tiles, under the horizon wire and every grid layer), so a
++  // light basemap reads at about a third of its brightness under the dark chrome. No per-tile filter.
++  var dim = { id: 'view-dim', title: 'Map light comparison, dimmed', order: 2, visible: false,
++    draw: function (g, v) {
++      g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(84,92,100)'; g.fillRect(0, 0, v.w, v.h);
++      g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(2,6,10,0.28)'; g.fillRect(0, 0, v.w, v.h); g.restore();
++    } };
++  if (P.addLayer) P.addLayer(dim);
++
++  // ------------------------------------------------------------ apply
++  function imagery() { return S.view === 'highway' ? 'off' : 'full'; }
++  function wantMode() { return S.view === 'highway' ? 'grid' : S.view === 'map' ? STYLE_MODE[S.style] : 'sat'; }
++  function apply(v, o) {
++    o = o || {};
++    var n = fromName(v); if (!n) return S.view;
++    var persist = o.persist !== false;
++    var style = n.view === 'map' ? (STYLES.indexOf(o.style) >= 0 ? o.style : n.style || S.style) : S.style;
++    S.view = n.view; S.style = style;
++    S.applying = true;
++    try {
++      if (P.highway && P.highway.engage) {
++        if (S.view === 'highway') P.highway.engage(true, { ground: 'wire' });
++        else P.highway.engage(false);
++      }
++      if (P.setMode && P.mode && P.mode() !== wantMode()) P.setMode(wantMode());
++      if (P.hash && P.hash('mode')) P.hash('mode', null);   // the view words carry the choice; no second copy in #mode
++    } finally { S.applying = false; }
++    var light = S.view === 'map' && style === 'light';
++    dim.visible = light;
++    D.documentElement.classList.toggle('p-view-highway', S.view === 'highway');
++    D.documentElement.classList.toggle('p-view-map', S.view === 'map');
++    D.documentElement.classList.toggle('p-view-light', light);
++    if (persist) { lsSet(KEY, enc(S.view, style)); writeUrl(); }
++    sync();
++    P.emit('view:compose', { imagery: imagery() });
++    P.emit('view:change', { view: S.view, style: S.view === 'map' ? style : null, imagery: imagery(), persist: persist });
++    return S.view;
++  }
++  function set(v, o) {
++    if (!S.started) { S.pending = [v, o]; return v; }   // before start: applied right after the first view
++    return apply(v, o);
++  }
++  function setStyle(st, o) {
++    if (st == null) return S.style; o = o || {};
++    if (STYLES.indexOf(st) < 0) return S.style;
++    apply('map', { style: st, persist: o.persist }); return S.style;
++  }
++  // a base view chosen elsewhere (key M, a module calling setMode) is the person's choice too
++  var STYLE_OF = { map: 'dark', light: 'light' };
++  P.on('mode', function (d) {
++    if (S.applying || !S.started || !d || d.name === wantMode()) return;
++    var n = d.name;
++    if (n === 'sat') apply('sat');
++    else if (STYLE_OF[n]) apply('map', { style: STYLE_OF[n] });
++    else if (n === 'grid') apply('highway');
++  });
++  P.on('view:set', function (d) { if (d && d.view) set(d.view, { persist: d.persist, style: d.style }); });
++
++  // ------------------------------------------------------------ VIEW: one radio row; Map styles under Map; star view
++  var row = null;
++  function radios(sel, attr, cur) {
++    Array.prototype.forEach.call(row.querySelectorAll(sel), function (b) {
++      var on = b.getAttribute(attr) === cur; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
++    });
++  }
++  function sync() {
++    if (!row) return;
++    radios('[data-p-view]', 'data-p-view', S.view);
++    radios('[data-p-view-style]', 'data-p-view-style', S.style);
++    var ms = row.querySelector('[data-p-view-styles]');
++    if (ms) ms.hidden = S.view !== 'map';
++  }
++  function build() {
++    if (row) return;
++    var sec = D.createElement('section');
++    sec.className = 'p-sheet-grp p-view'; sec.setAttribute('data-p-sheet-cat', 'view'); sec.setAttribute('aria-labelledby', 'p-view-h');
++    sec.innerHTML = '<h3 class="p-sheet-h" id="p-view-h">Drone View</h3>' +
++      '<div class="p-view-row" role="radiogroup" aria-label="Drone View ground" data-p-view-row aria-keyshortcuts="Y">' + VIEWS.map(function (v) {
++        return '<button type="button" role="radio" aria-checked="false" class="p-view-r" data-p-view="' + v + '">' + LABEL[v] +
++          '<small>' + SUB[v] + '</small></button>';
++      }).join('') + '</div>' +
++      '<div class="p-view-row p-view-styles" role="radiogroup" aria-label="Map style" data-p-view-styles>' + STYLES.map(function (s) {
++        return '<button type="button" role="radio" aria-checked="false" class="p-view-r" data-p-view-style="' + s + '">' + STYLE_LABEL[s] + '</button>';
++      }).join('') + '</div>' +
++      '<button type="button" class="p-sheet-row p-view-star" data-p-view-star>' +
++        '<span class="p-sheet-row-t">Back to star view<small>900 m up, looking 28 degrees down</small></span><i aria-hidden="true">›</i></button>' +
++      '<p class="p-sheet-dim p-view-help">' + HELP + '</p>';
++    var first = D.querySelector('#p-sheet [data-p-sheet-cat="view"], [data-p-sheet-cat="view"]');
++    if (first && first.parentNode) first.parentNode.insertBefore(sec, first);
++    else if (P.hud) { var h = P.hud('top:view', sec); if (!h) return; }
++    row = sec;
++    sec.addEventListener('click', function (e) {
++      var t = e.target && e.target.closest ? e.target : null; if (!t) return;
++      var b = t.closest('[data-p-view]');
++      if (b) { var v = b.getAttribute('data-p-view'); apply(v); if (P.note) P.note(LABEL[v] + ' view', 1200); return; }
++      var st = t.closest('[data-p-view-style]');
++      if (st) { setStyle(st.getAttribute('data-p-view-style')); if (P.note) P.note('Map: ' + STYLE_LABEL[S.style], 1200); return; }
++      if (t.closest('[data-p-view-star]') && P.highway && P.highway.star) P.highway.star().catch(function () {});
++    });
++    sec.addEventListener('keydown', function (e) {   // arrow keys move within a radio row (WAI-ARIA radio group)
++      var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!d) return;
++      var t = e.target && e.target.closest ? e.target : null; if (!t) return;
++      var b = t.closest('[data-p-view]'), st = t.closest('[data-p-view-style]'), list, attr, cur;
++      if (b) { list = VIEWS; attr = 'data-p-view'; cur = b.getAttribute(attr); }
++      else if (st) { list = STYLES; attr = 'data-p-view-style'; cur = st.getAttribute(attr); }
++      else return;
++      e.preventDefault();
++      var nx = list[(list.indexOf(cur) + d + list.length) % list.length];
++      if (b) apply(nx); else setStyle(nx);
++      var nb = row.querySelector('[' + attr + '="' + nx + '"]'); if (nb) nb.focus();
++    });
++    D.documentElement.classList.add('p-view-ready');   // pilot-highway.css hides the second view control (modes MAP · SAT · LIGHT)
++    sync();
++  }
++
++  try {
++    P.key('y', 'cycle Satellite, Grid Highway, Map', function () {
++      var v = VIEWS[(VIEWS.indexOf(S.view) + 1) % VIEWS.length]; apply(v); if (P.note) P.note(LABEL[v] + ' view', 1200);
++    }, { owner: 'view', el: '[data-p-view-row]' });
++  } catch (e) { /* key taken: the row still works */ }
++
++  function start() {
++    if (S.started) return;
++    var u = urlView(), st = stored(), o = u || st || { view: DEFAULT };
++    S.started = true;
++    stripUrl();
++    build();
++    apply(o.view, { style: o.style || 'dark', persist: false });
++    if (S.pending) { var p = S.pending; S.pending = null; apply(p[0], p[1]); }
++  }
++  if (P.ready) P.ready(function () { setTimeout(start, 0); });   // after every module's ready (modes restore, dark)
++
++  P.view = {
++    get: function () { return S.view; },
++    set: set,
++    style: setStyle,
++    compose: imagery,
++    views: VIEWS.slice(),
++    styles: STYLES.slice(),
++    status: function () { return { view: S.view, style: S.style, imagery: imagery(), stored: lsGet(KEY), mode: P.mode ? P.mode() : null, started: S.started }; }
++  };
++})();
+diff --git a/tools/explore/theme/test_pilot_highway.py b/tools/explore/theme/test_pilot_highway.py
+new file mode 100644
+index 0000000..aae41ff
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_highway.py
+@@ -0,0 +1,309 @@
++"""Tests for the Grid Highway look (theme/pilot-highway.js + pilot-highway.css; HWY DARKSCADA / PYLON-52, folded by WP13 / SV-1).
++
++The view state (Grid Highway | Satellite | Street, storage, URL, key Y) is pilot-view.js and has its own test,
++test_pilot_view.py. This file checks the look the view engages.
++Static: contract shell, GridAtlas voltage colours pinned (and equal to pilot-dark.js), unknown voltage neutral grey,
++honesty wording, no second national layer and no own horizon layer, no switch / key / storage of its own, inject
++order and page tags, the pilot-dark mask / quiet / ground 'none' hooks.
++Browser (Playwright, skipped without Chromium): builds pilot/ as inject.py publishes it, serves GridAtlas grid GeoJSON
++from a local checkout through the grid module's ?ga= override (every other host blocked), then checks the Grid
++Highway view (#view=highway: core mode 'grid', no imagery, all grid layers on, DARK wire ground, no vignette), the not-live line, the
++SCADA readout (ID, NAME, kV, LINKS, DIST; unknown never zero), beacons, the layers hwy-national and hwy-horizon
++absent, the star pose (900 m, -28 degrees) and the user's layers put back on leaving. Screenshots: $HWY_SHOTS
++(default /tmp/vk/build/WP13/shots).
++Run: python3 -m pytest -q tools/explore/theme/test_pilot_highway.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, math, os, re, shutil, socketserver, subprocess, tempfile, threading
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++JS = HERE / 'pilot-highway.js'
++CSS = HERE / 'pilot-highway.css'
++SHOTS = Path(os.environ.get('HWY_SHOTS', '/tmp/vk/build/WP13/shots'))
++GA = Path(os.environ.get('GRIDATLAS_DIR', '/home/claude/gridatlas'))
++GA_REL = GA / 'atlas/releases/202608300453-atlas-v9'
++ORIGIN = (51.5072, -0.1276)
++TAG = 'Illustrative network model from public data · not live'
++GA_COLS = {'400': '#0054ff', '275': '#ff0000', '220': '#ff9900', '132': '#00cc00', '66': '#b200ff'}
++
++
++def js():
++    return JS.read_text()
++
++
++# ---------------------------------------------------------------- static
++def test_module_shell():
++    s = re.sub(r'/\*.*?\*/', '', js(), flags=re.S).lstrip()
++    assert s.startswith('(function () {')
++    assert s.index('if (!window.PILOT) return;') < s.index("P.module('highway'")
++    assert 'document.write' not in s and 'eval(' not in s and not re.search(r'\bimport\s+[\w{]', s)
++    assert not re.search(r'window\.\w+\s*=', s), 'no globals'
++    assert 'fetch' not in s, 'owns no data: every layer comes from its own module'
++
++
++def test_js_parses():
++    if not shutil.which('node'):
++        pytest.skip('node not installed')
++    for f in (JS, HERE / 'pilot-view.js', HERE / 'pilot-dark.js', HERE / 'pilot-sheet.js', HERE / 'pilot-arrival.js'):
++        r = subprocess.run(['node', '--check', str(f)], capture_output=True, text=True)
++        assert r.returncode == 0, (f.name, r.stderr)
++
++
++def test_palette_is_gridatlas_and_matches_dark():
++    s = js()
++    for k, c in GA_COLS.items():
++        assert f"'{k}': '{c}'" in s, k
++    dark = (HERE / 'pilot-dark.js').read_text()
++    for k, c in GA_COLS.items():
++        assert re.search(rf"'{k}': \{{ col: '{c}'", dark), f'pilot-dark disagrees on {k}'
++    assert "UKPN_COL = '#ff00ff'" in s
++    idx = GA_REL / 'index.html'
++    if idx.is_file():
++        h = idx.read_text()
++        for k, c in GA_COLS.items():
++            assert re.search(rf'id: "{k}",\s+label: "{k}kV",\s+color: "{c}", type: "line"', h), k
++        assert re.search(r'id: "11kv",\s+label: "11kV \(UKPN\)", color: "#ff00ff"', h)
++    css = CSS.read_text()
++    for frag in ('#00ffff', '#66ccff', "'Courier New'", '#0b0e14'):
++        assert frag in css, frag
++
++
++def test_honesty_wording():
++    s = js()
++    assert f"TAG = '{TAG}'" in s
++    assert 'not a connection study' in s and 'unknown, never zero' in s and 'not operational telemetry' in s
++    low = re.sub(r'/\*.*?\*/', '', s, flags=re.S).lower()
++    for bad in ('real-time', 'realtime', 'live data', 'live feed', 'telemetry feed', 'power flow:', ' mw '):
++        assert bad not in low, bad
++    # the status slot flashes text matching core ALERT_RX: the readout must not trip it
++    rx = re.compile(r'unavailable|offline|could not|cannot|failed|error|not loaded', re.I)
++    assert not rx.search(TAG) and not rx.search(re.search(r"NOTE = '([^']*)'", s).group(1))
++    assert not re.search(r'\b(god|holy|divine|sacred|temple|heaven|prayer)\b', s + CSS.read_text(), re.I)
++
++
++def test_one_look_no_second_national_no_own_horizon():
++    s = re.sub(r'/\*.*?\*/', '', js(), flags=re.S)
++    assert "'hwy-national'" not in s and "'hwy-horizon'" not in s, 'ZOOMOUT zoom-wide and pilot-horizon.js own those'
++    assert "id: 'hwy-beacons'" in s
++    assert 'data-p-highway-toggle' not in s, 'the one view control is pilot-view.js'
++    assert 'localStorage' not in s and "P.key(" not in s and "P.hud('top:highway'" not in s
++    assert "UNKNOWN_COL = '#8a8f98'" in s and "(c ? SUB_COL : UNKNOWN_COL)" in s, 'unknown voltage draws neutral grey'
++    assert 'if (!cnt) return null;' in s, 'no mapped line end found reads unknown, never zero'
++    assert re.search(r"STAR = \{ agl: 900, pitchDeg: -28, cruise: 'FAST 1' \}", s)
++    assert "P.emit('star:pose'" in s
++
++
++def test_inject_order_and_page_tags():
++    inj = (HERE / 'inject.py').read_text()
++    assert "'dark', 'darkfx', 'highway', 'view'," in inj
++    page = (HERE / 'pilot.html').read_text()
++    for t in ('<script src="pilot-highway.js"></script>', '<script src="pilot-view.js"></script>', 'href="pilot-highway.css"'):
++        assert page.count(t) == 1, t
++    assert page.index('pilot-darkfx.js') < page.index('pilot-highway.js') < page.index('pilot-view.js')
++
++
++def test_dark_hooks_for_highway():
++    d = (HERE / 'pilot-dark.js').read_text()
++    assert 'if (d.mask != null)' in d and 'if (d.quiet != null)' in d
++    assert 'maskLayer.visible = on && S.mask' in d and 'if (!S.on || S.quiet)' in d
++    assert "gm === 'none' ? 'none'" in d and "if (S.ground === 'none') return;" in d, 'glow over imagery, no dark ground'
++
++
++def test_css_prefixed():
++    css = re.sub(r'/\*.*?\*/', '', CSS.read_text(), flags=re.S)
++    core = {'hud', 'hud-x', 'pv', 'ro', 'rt', 'h-tape'}
++    for sel in re.findall(r'([^{}@;]+)\{', css):
++        for tok in re.findall(r'[.#]([a-zA-Z][\w-]*)', sel):
++            assert tok.startswith('p-') or tok in core, tok
++
++
++# ---------------------------------------------------------------- browser
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++browser_only = pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++
++
++@pytest.fixture(scope='module')
++def served():
++    spec = importlib.util.spec_from_file_location('inject', HERE / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-hwy-'))
++    vers = inj.copy_assets(tmp)
++    inj.sync_pilot(tmp, vers)
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++    ga = tmp / 'ga'
++    have_ga = (GA_REL / 'data' / 'grid_400kv.geojson').is_file()
++    if have_ga:   # real GridAtlas files served locally, never copied into cosmic
++        ga.mkdir()
++        for f in ('grid_400kv.geojson', 'grid_275kv.geojson', 'grid_132kv.geojson', 'grid_66kv.geojson', 'grid_substations.geojson'):
++            if (GA_REL / 'data' / f).is_file():
++                shutil.copyfile(GA_REL / 'data' / f, ga / f)
++
++    class Quiet(http.server.SimpleHTTPRequestHandler):
++        def log_message(self, *a, **k):
++            pass
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(tmp)))
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    base = f'http://127.0.0.1:{srv.server_address[1]}'
++    yield {'url': base + '/pilot/index.html', 'ga': base + '/ga/' if have_ga else None}
++    srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++USER_GRID = "{'400':true,'275':true,'132':false,'66':false,subs:true}"
++
++
++def _open(browser, served, w, h, query='', hash_=''):
++    ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, is_mobile=w < 900)
++    ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
++    ctx.add_init_script("try{if(!sessionStorage.getItem('hwy-seeded')){sessionStorage.setItem('hwy-seeded','1');"
++                        f"localStorage.setItem('p-grid-on',JSON.stringify({USER_GRID}))}}}}catch(e){{}}")
++    pg = ctx.new_page(); errs = []
++    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'net::ERR' not in m.text and 'Failed to load resource' not in m.text else None)
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    q = ('?ga=' + served['ga']) if served['ga'] else '?offline=1'
++    pg.goto(served['url'] + q + query + f'#at={ORIGIN[0]},{ORIGIN[1]},600' + hash_, wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.highway && PILOT.view && PILOT.view.status().started', timeout=15000)
++    pg.wait_for_timeout(1200)
++    return ctx, pg, errs
++
++
++def _st(pg):
++    return pg.evaluate('''() => { const g = PILOT.layer('grid'), on = g && g._api ? Object.assign({}, g._api.on) : null;
++      let d = null; PILOT.emit('dark:debug', {reply: x => d = x});
++      return { hwy: PILOT.highway.state(), cls: document.documentElement.classList.contains('p-highway-on'), grid: on,
++               ukpn: PILOT.layer('ukpn') ? PILOT.layer('ukpn').visible !== false : null,
++               repd: PILOT.layer('repd') ? PILOT.layer('repd').visible !== false : null,
++               dark: d && { on: d.on, km: d.km, ground: d.ground, mask: d.mask, quiet: d.quiet },
++               mask: PILOT.layer('dark-mask').visible, hash: location.hash, search: location.search,
++               view: PILOT.view ? PILOT.view.get() : null, mode: PILOT.mode(),
++               layers: Object.fromEntries(['hwy-national', 'hwy-horizon', 'hwy-beacons'].map(id => [id, PILOT.layer(id) ? PILOT.layer(id).visible !== false : null])) }; }''')
++
++
++def _readout(pg):
++    pg.evaluate('PILOT.hudDetails(true)')
++    pg.wait_for_function("document.querySelector('.p-highway-dl [data-p-highway=\"dist\"]')", timeout=5000)
++    return pg.evaluate('''() => Object.fromEntries([...document.querySelectorAll('.p-highway-dl dd')].map(d => [d.dataset.pHighway, d.textContent.trim()]))''')
++
++
++@browser_only
++@pytest.mark.parametrize('w,h', [(390, 844), (1366, 768)])
++def test_default_look_layers_dark_tag_readout(served, browser, w, h):
++    SHOTS.mkdir(parents=True, exist_ok=True)
++    ctx, pg, errs = _open(browser, served, w, h, hash_='&view=highway')
++    st = _st(pg)
++    assert st['hwy']['on'] and st['cls'] and st['view'] == 'highway' and st['mode'] == 'grid', st
++    assert st['grid'] and all(st['grid'][k] for k in ('400', '275', '132', '66', 'subs')), st['grid']
++    assert st['ukpn'] is True and st['repd'] is True
++    assert st['dark'] == {'on': True, 'km': 10, 'ground': 'wire', 'mask': False, 'quiet': True}, st['dark']
++    assert st['mask'] is False, 'no focus vignette in the Grid Highway'
++    assert st['layers']['hwy-national'] is None and st['layers']['hwy-horizon'] is None, st['layers']
++    assert st['layers']['hwy-beacons'] is True
++    tag = pg.locator('.p-highway-tag')
++    assert tag.is_visible() and tag.inner_text().strip() == TAG
++    tb, hb = tag.bounding_box(), pg.locator('.hud-strip').bounding_box()
++    assert tb['y'] >= hb['y'] + hb['height'] - 2 and tb['y'] < 140, 'right under the HUD strip'
++    assert pg.evaluate("(() => { const t = document.querySelector('.p-highway-tag'); return t.scrollWidth <= t.clientWidth + 1; })()"), 'tag never cut'
++    assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
++    pg.wait_for_timeout(1500)
++    pg.screenshot(path=str(SHOTS / f'highway-view-{w}x{h}.png'))
++    r = _readout(pg)
++    assert set(r) == {'id', 'name', 'kv', 'links', 'dist'}
++    for k, v in r.items():
++        assert v, k
++        assert not re.fullmatch(r'0( m| km)?|0 kV.*|0|none found.*', v), f'{k} reads zero: {v}'
++    assert 'straight line' in r['dist']
++    note = pg.locator('.p-highway-note').inner_text()
++    assert TAG in note and 'not a connection study' in note
++    if served['ga']:
++        pg.wait_for_function('PILOT.highway.state().subs > 0', timeout=20000)
++        r = _readout(pg)
++        assert r['id'] != 'unknown' and ('kV' in r['kv'] or r['kv'] == 'unknown')
++        assert not re.search(r'\b(750|400000|11000|NaN) kV', r['kv']), r['kv']
++        pg.wait_for_timeout(800)
++        assert pg.evaluate('PILOT.highway.state().beacons') > 0
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_focus_event_readout(served, browser):
++    ctx, pg, errs = _open(browser, served, 1366, 768, hash_='&view=highway')
++    assert _st(pg)['hwy']['on']
++    pg.wait_for_function('!PILOT.debug().flight', timeout=15000)   # opening swoop over: the camera holds still
++    pg.evaluate("PILOT.emit('highway:focus', {id: 'TEST-NODE-1', name: 'Test node <b>x</b>', kv: 275, lat: 51.52, lon: -0.10, connections: 3})")
++    pg.wait_for_timeout(500)
++    r = _readout(pg)
++    assert r['id'] == 'TEST-NODE-1' and r['name'] == 'Test node <b>x</b>', 'names escaped, shown as text'
++    assert r['kv'] == '275 kV class' and r['links'].startswith('3 ') and 'network model' in r['links']
++    m = re.match(r'([\d.]+) (m|km)', r['dist']); assert m, r['dist']
++    want = pg.evaluate('(() => { const c = PILOT.camLL(); return PILOT.dist(c.lat, c.lon, 51.52, -0.10); })()')
++    got = float(m.group(1)) * (1000 if m.group(2) == 'km' else 1)
++    assert abs(got - want) <= max(15, want * 0.01)
++    assert pg.evaluate("document.querySelector('.p-highway-scada').textContent.includes('selected node')")
++    # a node with nothing known reads unknown, never zero
++    pg.evaluate("PILOT.highway.focus({lat: 51.53, lon: -0.11, kind: 'REPD site'})")
++    pg.wait_for_timeout(400)
++    r = _readout(pg)
++    assert r['name'] == 'unknown REPD site' and r['kv'] == 'unknown' and r['links'] == 'unknown'
++    # an OSM voltage string with junk in it never prints NaN
++    pg.evaluate("PILOT.highway.focus({lat: 51.53, lon: -0.11, name: 'V', voltage: '400000;x;132000', kind: 'substation'})")
++    pg.wait_for_timeout(400)
++    assert _readout(pg)['kv'] == '400 / 132 kV'
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_star_pose_and_leaving_restores_layers(served, browser):
++    ctx, pg, errs = _open(browser, served, 390, 844, hash_='&view=highway')
++    pg.wait_for_function('!PILOT.debug().flight', timeout=15000)
++    pg.evaluate("() => { window.__star = []; PILOT.on('star:pose', d => window.__star.push(d)); }")
++    c = pg.evaluate('PILOT.highway.star().then(() => PILOT.camLL())')
++    assert abs(c['agl'] - 900) <= 20, c
++    assert abs(c['pitch'] * 180 / math.pi + 28) <= 1, c
++    ev = pg.evaluate('window.__star')
++    assert len(ev) == 1 and abs(ev[0]['agl'] - 900) <= 20 and abs(ev[0]['pitchDeg'] + 28) <= 1, ev
++    # with a target (HYPERJUMP / ZOOMOUT land in it): the camera looks at the target from the star pose
++    c = pg.evaluate("PILOT.highway.star({lat: 51.52, lon: -0.09, name: 'T'}).then(() => PILOT.camLL())")
++    assert abs(c['agl'] - 900) <= 20 and abs(c['pitch'] * 180 / math.pi + 28) <= 1, c
++    d = pg.evaluate('(() => { const c = PILOT.camLL(); return PILOT.dist(c.lat, c.lon, 51.52, -0.09); })()')
++    assert abs(d - 900 / math.tan(math.radians(28))) < 60, d
++    # leaving the Grid Highway puts the user's own layer choices back
++    pg.evaluate("PILOT.view.set('map', {persist: false})")
++    pg.wait_for_timeout(300)
++    st = _st(pg)
++    assert not st['hwy']['on'] and not st['cls'] and st['mode'] == 'map' and st['view'] == 'map'
++    assert st['grid'] == {'400': True, '275': True, '132': False, '66': False, 'subs': True}, st['grid']
++    assert st['dark']['mask'] is True and st['dark']['quiet'] is False
++    assert not pg.locator('.p-highway-tag').is_visible()
++    pg.evaluate("PILOT.emit('highway:set', {on: true})")   # older callers: routed to the view
++    pg.wait_for_timeout(300)
++    st = _st(pg)
++    assert st['hwy']['on'] and st['view'] == 'highway' and st['mode'] == 'grid'
++    assert not errs, errs
++    ctx.close()
+diff --git a/tools/explore/theme/test_pilot_view.py b/tools/explore/theme/test_pilot_view.py
+new file mode 100644
+index 0000000..c6d6b2a
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_view.py
+@@ -0,0 +1,409 @@
++"""Tests for the one view state of Drone View (theme/pilot-view.js; WP13 / STARVIEW SV-1, owner addenda 6, 7 and 8).
++
++Static: contract shell, one storage key written by one module, the row Satellite | Grid Highway | Map, Map styles
++CARTO only (Dark as GridAtlas, Light for comparison; no OpenStreetMap standard tiles), GridAtlas repo@sha recorded,
++the help line says what downloads what, no LiDAR and no fetch.
++Browser (Playwright, skipped without Chromium; every non-local host blocked): a fresh profile opens on Satellite
++(core mode 'sat'); exactly one view control in VIEW; the dark wireframe Grid Highway is one tap away; Map is CARTO dark
++with Light to compare, remembered and carried in the URL, credits following; a stored light or street choice does not
++restore at start; PILOT.view.set('map', {persist: false}) leaves localStorage 'pilot.view' alone; key Y; URL rules;
++ALWAYS DARK: in every view and Map style (CARTO tiles answered with pure white tiles) the HUD strip, the category
++row, the sky and the ground beyond the tiles sample dark, and the light tiles themselves are dimmed; zero LiDAR
++requests in 10 s of flight. Screenshots: $HWY_SHOTS (default /tmp/vk/build/WP13/shots).
++Run: python3 -m pytest -q tools/explore/theme/test_pilot_view.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, io, os, re, shutil, socketserver, subprocess, tempfile, threading
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++JS = HERE / 'pilot-view.js'
++SHOTS = Path(os.environ.get('HWY_SHOTS', '/tmp/vk/build/WP13/shots'))
++GA = Path(os.environ.get('GRIDATLAS_DIR', '/home/claude/gridatlas'))
++GA_REL = GA / 'atlas/releases/202608300453-atlas-v9'
++ORIGIN = (51.5072, -0.1276)
++DARK_MAX = 0.30      # relative luminance ceiling for chrome, sky and bare ground (GridAtlas #0b0e14 is 0.004)
++DIM_MAX = 0.45       # ceiling for a pure white CARTO tile under the Light comparison dim
++
++
++def _white_png():
++    try:
++        from PIL import Image
++    except Exception:
++        return b''
++    b = io.BytesIO(); Image.new('RGB', (256, 256), (255, 255, 255)).save(b, 'PNG'); return b.getvalue()
++
++
++WHITE_PNG = _white_png()
++
++
++def src():
++    return JS.read_text()
++
++
++# ---------------------------------------------------------------- static
++def test_module_shell():
++    s = re.sub(r'/\*.*?\*/', '', src(), flags=re.S).lstrip()
++    assert s.startswith('(function () {')
++    assert s.index('if (!window.PILOT) return;') < s.index("P.module('view'")
++    assert 'document.write' not in s and 'eval(' not in s and not re.search(r'\bimport\s+[\w{]', s)
++    assert not re.search(r'window\.\w+\s*=', s), 'no globals'
++    assert 'fetch' not in s and 'XMLHttpRequest' not in s and not re.search(r'P\.lidar|lidar[:/.]', s, re.I), 'fetches nothing, never LiDAR'
++
++
++def test_js_parses():
++    if not shutil.which('node'):
++        pytest.skip('node not installed')
++    for f in (JS, HERE / 'pilot-modes.js'):
++        r = subprocess.run(['node', '--check', str(f)], capture_output=True, text=True)
++        assert r.returncode == 0, (f.name, r.stderr)
++
++
++def test_one_key_one_writer():
++    s = src()
++    assert "KEY = 'pilot.view'" in s and "OLD_KEY = 'p-highway'" in s and "DEFAULT = 'sat'" in s
++    for f in HERE.glob('pilot-*.js'):
++        if f.name == JS.name:
++            continue
++        t = re.sub(r'/\*.*?\*/', '', f.read_text(), flags=re.S)
++        assert "'pilot.view'" not in t, f'{f.name} keeps its own copy of the view key'
++        assert not re.search(r"localStorage\.setItem\(\s*'p-highway'", t), f'{f.name} writes the old Grid Highway key'
++
++
++def test_views_styles_and_sources():
++    s = src()
++    assert "VIEWS = ['sat', 'highway', 'map'], STYLES = ['dark', 'light']" in s
++    assert "LABEL = { sat: 'Satellite', highway: 'Grid Highway', map: 'Map' }" in s
++    assert "SUB = { sat: 'default', highway: 'dark wireframe', map: 'CARTO' }" in s, 'the dark wireframe is named plainly'
++    assert "STYLE_MODE = { dark: 'map', light: 'light' }" in s, 'Map styles are CARTO only: no street style'
++    modes = (HERE / 'pilot-modes.js').read_text()
++    assert "url: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'" in modes, 'the URL GridAtlas uses (map-view.mjs)'
++    assert "url: 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png'" in modes
++    assert 'tile.openstreetmap.org' not in modes, 'OpenStreetMap standard tiles removed (addendum 8)'
++    assert modes.count("credit: '© OpenStreetMap contributors · © CARTO'") == 2
++    assert 'gridatlas@9d855697c18b00d1f5314476dc6e4814467992c8' in modes, 'repo@sha recorded'
++    assert not re.search(r"bg: '#f", modes), 'bare ground beyond the tiles stays dark'
++    css = (HERE / 'pilot-highway.css').read_text()
++    assert 'gridatlas@9d855697c18b00d1f5314476dc6e4814467992c8' in css and '1d4be1b676666192183e772562f8cb7ee91e0c6e2ee8919f5f9d6d257f59a8b4' in css
++
++
++def test_wording():
++    s = src()
++    help_ = re.search(r"var HELP = ((?:'[^']*'\s*\+?\s*)+);", s).group(1)
++    assert 'Satellite (default)' in help_ and 'no imagery downloads' in help_ and 'CARTO' in help_ and 'never in flight' in help_
++    vis = ' '.join(re.findall(r"'([^']*)'", re.sub(r'/\*.*?\*/', '', s, flags=re.S)))
++    assert not re.search(r'(?<!Grid )\bHighway\b', vis), 'visible strings say "Grid Highway"'
++    assert not re.search(r'\b(god|holy|divine|sacred|temple|heaven|prayer)\b', s, re.I)
++
++
++# ---------------------------------------------------------------- browser
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++browser_only = pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++
++
++@pytest.fixture(scope='module')
++def served():
++    spec = importlib.util.spec_from_file_location('inject', HERE / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-view-'))
++    vers = inj.copy_assets(tmp)
++    inj.sync_pilot(tmp, vers)
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++    ga = tmp / 'ga'
++    have_ga = (GA_REL / 'data' / 'grid_400kv.geojson').is_file()
++    if have_ga:   # real GridAtlas files served locally, never copied into cosmic
++        ga.mkdir()
++        for f in ('grid_400kv.geojson', 'grid_275kv.geojson', 'grid_substations.geojson'):
++            if (GA_REL / 'data' / f).is_file():
++                shutil.copyfile(GA_REL / 'data' / f, ga / f)
++
++    class Quiet(http.server.SimpleHTTPRequestHandler):
++        def log_message(self, *a, **k):
++            pass
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(tmp)))
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    base = f'http://127.0.0.1:{srv.server_address[1]}'
++    yield {'url': base + '/pilot/index.html', 'ga': base + '/ga/' if have_ga else None}
++    srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++def _ctx(browser, w=390, h=844, seed=None, white_tiles=False):
++    ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, is_mobile=w < 900)
++    reqs = []
++    ctx.on('request', lambda r: reqs.append(r.url))
++    ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
++    if white_tiles:   # CARTO tiles answered with a plain white tile: the worst case for a light style (registered last, so it wins)
++        ctx.route(re.compile(r'^https://basemaps\.cartocdn\.com/.*'),
++                  lambda r: r.fulfill(status=200, body=WHITE_PNG, headers={'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*'}))
++    if seed:   # once per context (sessionStorage survives reloads): the profile as it was before
++        js = ';'.join(f'localStorage.setItem({k!r},{v!r})' for k, v in seed.items())
++        ctx.add_init_script("try{if(!sessionStorage.getItem('v-seeded')){sessionStorage.setItem('v-seeded','1');" + js + "}}catch(e){}")
++    return ctx, reqs
++
++
++_N = [0]
++
++
++def _go(pg, served, query='', hash_=''):
++    _N[0] += 1   # a new query each time: a hash-only change would not reload the page
++    q = (('?ga=' + served['ga']) if served['ga'] else '?offline=1') + f'&n={_N[0]}'
++    pg.goto(served['url'] + q + query + f'#at={ORIGIN[0]},{ORIGIN[1]},600' + hash_, wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.view && PILOT.view.status().started', timeout=15000)
++    pg.wait_for_timeout(600)
++
++
++def _page(ctx):
++    pg = ctx.new_page(); errs = []
++    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'net::ERR' not in m.text and 'Failed to load resource' not in m.text else None)
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    return pg, errs
++
++
++def _vs(pg):
++    return pg.evaluate('''() => { let d = null; PILOT.emit('dark:debug', {reply: x => d = x});
++      return Object.assign(PILOT.view.status(), { hwy: PILOT.highway ? PILOT.highway.on() : null, ground: d && d.ground, darkOn: d && d.on,
++        old: localStorage.getItem('p-highway'), credit: (document.getElementById('credit') || {}).textContent || '',
++        hash: location.hash }); }''')
++
++
++def _view_open(pg):
++    if not pg.locator('[data-p-view-row]').is_visible():
++        pg.locator('[data-p-cat="view"]').click()
++    pg.locator('[data-p-view-row]').wait_for(state='visible', timeout=3000)
++
++
++def _lum(img, box):
++    """Median relative luminance (sRGB, WCAG) over a box of a PIL image."""
++    x0, y0, x1, y1 = [int(round(v)) for v in box]
++    px = list(img.crop((max(0, x0), max(0, y0), max(x0 + 1, x1), max(y0 + 1, y1))).convert('RGB').getdata())
++
++    def ch(c):
++        c /= 255
++        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
++    ls = sorted(0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b) for r, g, b in px)
++    return ls[len(ls) // 2]
++
++
++@browser_only
++def test_fresh_profile_satellite_one_control_and_choice_sticks(served, browser):
++    SHOTS.mkdir(parents=True, exist_ok=True)
++    ctx, _ = _ctx(browser)
++    pg, errs = _page(ctx)
++    _go(pg, served)
++    st = _vs(pg)
++    assert st['view'] == 'sat' and st['mode'] == 'sat' and st['imagery'] == 'full' and st['hwy'] is False, st
++    assert st['stored'] is None, 'a fresh profile stores nothing until the person chooses'
++    _view_open(pg)
++    one = pg.evaluate("""() => { const vis = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
++      const secs = [...document.querySelectorAll('[data-p-sheet-cat="view"]')];
++      const inView = sel => secs.flatMap(s => [...s.querySelectorAll(sel)]).filter(vis).length;
++      return { groups: inView('[role="radiogroup"]'), radios: inView('[role="radio"]'), modeBtns: inView('[data-p-mode]'),
++               old: document.querySelectorAll('[data-p-highway-toggle], .p-arrival-views').length,
++               labels: [...document.querySelectorAll('[data-p-view-row] [data-p-view]')].map(b => b.textContent.trim()),
++               checked: [...document.querySelectorAll('[data-p-view][aria-checked="true"]')].map(b => b.dataset.pView) }; }""")
++    assert one == {'groups': 1, 'radios': 3, 'modeBtns': 0, 'old': 0,
++                   'labels': ['Satellitedefault', 'Grid Highwaydark wireframe', 'MapCARTO'], 'checked': ['sat']}, one
++    for b in pg.locator('[data-p-view]').all():
++        assert b.bounding_box()['height'] >= 44
++    assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
++    pg.screenshot(path=str(SHOTS / 'view-sheet-390x844.png'))
++    # the dark wireframe Grid Highway: one tap
++    pg.locator('[data-p-view="highway"]').click(); pg.wait_for_timeout(300)
++    st = _vs(pg)
++    assert st['view'] == 'highway' and st['mode'] == 'grid' and st['ground'] == 'wire' and st['darkOn'] and st['hwy'] is True, st
++    assert st['imagery'] == 'off' and st['stored'] == 'highway' and 'view=highway' in st['hash'], st
++    pg.reload(wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.view && PILOT.view.status().started', timeout=15000); pg.wait_for_timeout(600)
++    assert _vs(pg)['view'] == 'highway'
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_non_persistent_set_key_y_and_mode_from_elsewhere(served, browser):
++    ctx, _ = _ctx(browser, seed={'pilot.view': 'highway'})
++    pg, errs = _page(ctx)
++    _go(pg, served)
++    assert _vs(pg)['view'] == 'highway'
++    pg.evaluate("() => { window.__ev = []; PILOT.on('view:compose', d => window.__ev.push(['compose', d.imagery])); PILOT.on('view:change', d => window.__ev.push(['change', d.view, d.persist])); }")
++    pg.evaluate("PILOT.view.set('sat', {persist: false})")
++    st = _vs(pg)
++    assert st['view'] == 'sat' and st['mode'] == 'sat' and st['hwy'] is False and st['stored'] == 'highway', st
++    assert 'view=' not in st['hash']
++    ev = pg.evaluate('window.__ev')
++    assert ['change', 'sat', False] in ev and ['compose', 'full'] in ev, ev
++    pg.evaluate("PILOT.view.set('highway', {persist: false})")
++    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
++    pg.locator('#pv').focus() if pg.locator('#pv').count() else None
++    seen = []
++    for _ in range(3):
++        pg.keyboard.press('y'); pg.wait_for_timeout(150); seen.append(_vs(pg)['view'])
++    assert seen == ['map', 'sat', 'highway'], seen
++    pg.evaluate("PILOT.setMode('light')"); pg.wait_for_timeout(150)   # key M of pilot-modes.js
++    st = _vs(pg)
++    assert st['view'] == 'map' and st['style'] == 'light' and st['stored'] == 'map;map=light', st
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_map_styles_credits_url_and_no_light_restore(served, browser):
++    ctx, reqs = _ctx(browser)
++    pg, errs = _page(ctx)
++    _go(pg, served)
++    _view_open(pg)
++    assert not pg.locator('[data-p-view-styles]').is_visible(), 'Map styles show under Map only'
++    pg.locator('[data-p-view="map"]').click(); pg.wait_for_timeout(300)
++    st = _vs(pg)
++    assert st['view'] == 'map' and st['style'] == 'dark' and st['mode'] == 'map' and st['imagery'] == 'full', st
++    assert st['stored'] == 'map' and 'view=map' in st['hash'] and '&map=' not in st['hash'] and '#map=' not in st['hash'], st
++    assert '© CARTO' in st['credit'] and 'OpenStreetMap' in st['credit'], st['credit']
++    one = pg.evaluate("""() => [...document.querySelectorAll('[data-p-view-styles] [role=radio]')].map(b => [b.textContent.trim(), b.getAttribute('aria-checked')])""")
++    assert one == [['Dark', 'true'], ['Light', 'false']], one
++    for b in pg.locator('[data-p-view-style]').all():
++        assert b.bounding_box()['height'] >= 44
++    pg.wait_for_timeout(800)
++    assert any('basemaps.cartocdn.com/dark_all/' in u for u in reqs), 'CARTO dark tiles asked for'
++    assert not any('tile.openstreetmap.org' in u for u in reqs), 'no OpenStreetMap standard tiles'
++    pg.locator('[data-p-view-style="light"]').click(); pg.wait_for_timeout(800)
++    st = _vs(pg)
++    assert st['view'] == 'map' and st['style'] == 'light' and st['mode'] == 'light' and st['stored'] == 'map;map=light', st
++    assert 'map=light' in st['hash'] and '© CARTO' in st['credit'], st
++    assert any('basemaps.cartocdn.com/light_all/' in u for u in reqs), 'CARTO light tiles asked for'
++    # the app never opens on a remembered light style (addendum 7 rule 3): a plain start opens Satellite
++    _go(pg, served)
++    st = _vs(pg)
++    assert st['view'] == 'sat' and st['mode'] == 'sat', st
++    # ... unless the link says so
++    _go(pg, served, hash_='&view=map&map=light')
++    st = _vs(pg)
++    assert st['view'] == 'map' and st['style'] == 'light' and st['mode'] == 'light', st
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_migration_and_url_rules(served, browser):
++    for seed in ({'p-highway': '0', 'pilot.mode': 'street'}, {'pilot.view': 'street'}, {'pilot.view': 'map;map=street'}):
++        ctx, _ = _ctx(browser, seed=seed)
++        pg, errs = _page(ctx)
++        _go(pg, served)
++        st = _vs(pg)
++        assert st['view'] == 'sat' and st['mode'] == 'sat' and st['stored'] == 'sat' and st['old'] is None, (seed, st)
++        assert not errs, errs
++        ctx.close()
++    ctx, _ = _ctx(browser, seed={'pilot.view': 'highway:dark'})
++    pg, errs = _page(ctx)
++    _go(pg, served)
++    assert _vs(pg)['view'] == 'highway' and _vs(pg)['stored'] == 'highway'
++    ctx.close()
++    ctx, _ = _ctx(browser, seed={'pilot.view': 'map'})
++    pg, errs2 = _page(ctx)
++    _go(pg, served, hash_='&view=highway')
++    assert _vs(pg)['view'] == 'highway', '#view=highway opens the Grid Highway'
++    _go(pg, served, query='&hwy=0')
++    st = _vs(pg)
++    assert st['view'] == 'sat' and 'hwy=' not in pg.evaluate('location.search + location.hash'), st
++    _go(pg, served, hash_='&mode=street')
++    st = _vs(pg)
++    assert st['view'] == 'sat' and 'mode=' not in st['hash'], st
++    _go(pg, served, query='&mode=highway')
++    assert _vs(pg)['view'] == 'highway' and 'mode=highway' not in pg.evaluate('location.search')
++    assert _vs(pg)['stored'] == 'map', 'a link never overwrites the remembered choice'
++    _go(pg, served)
++    assert _vs(pg)['view'] == 'map' and _vs(pg)['mode'] == 'map', 'CARTO dark is remembered and restored'
++    assert not errs and not errs2, errs + errs2
++    ctx.close()
++
++
++@browser_only
++@pytest.mark.skipif(not WHITE_PNG, reason='Pillow unavailable')
++@pytest.mark.parametrize('w,h', [(390, 844), (1366, 768)])
++def test_always_dark_in_every_view_and_style(served, browser, w, h):
++    """Owner addendum 7: chrome, sky and the ground beyond the tiles are dark in every view; light tiles are dimmed."""
++    from PIL import Image
++    SHOTS.mkdir(parents=True, exist_ok=True)
++    ctx, _ = _ctx(browser, w, h, white_tiles=True)
++    pg, errs = _page(ctx)
++    _go(pg, served)
++    pg.wait_for_function('!PILOT.debug().flight', timeout=15000)
++    # a fixed pose with a wide sky band: 900 m up, looking 0.2 rad down; the camera holds still
++    pg.evaluate("() => PILOT.flyTo(51.5072, -0.1276, {alt: 900, dist: 4000, hdg: 0, pitch: -0.2, instant: true, source: 'test'})")
++    pg.wait_for_timeout(300)
++    out = {}
++    for v, style in (('sat', None), ('highway', None), ('map', 'dark'), ('map', 'light')):
++        pg.evaluate(f"PILOT.view.set('{v}', {{persist: false{', style: ' + repr(style) if style else ''}}})")
++        pg.wait_for_timeout(1500)   # tiles in, fade over
++        geo = pg.evaluate("""() => { const r = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
++          const strip = document.querySelector('.hud-strip'), cats = [...document.querySelectorAll('[data-p-cat]')].filter(e => e.offsetParent);
++          const c = PILOT.camLL(), H = innerHeight, W = innerWidth;
++          const F = Math.max(W, H) * 0.62 * (PILOT.debug().hiK || 1);
++          const hy = H / 2 + Math.tan(c.pitch) * F;
++          let row = null; if (cats.length) { const a = cats.map(r); row = [Math.min(...a.map(x => x[0])), Math.min(...a.map(x => x[1])), Math.max(...a.map(x => x[2])), Math.max(...a.map(x => x[3]))]; }
++          return { strip: strip ? r(strip) : null, row: row, hy: hy, W: W, H: H }; }""")
++        img = Image.open(io.BytesIO(pg.screenshot())).convert('RGB')
++        sx = img.width / geo['W']   # device pixels per CSS pixel
++        S_ = lambda b: [x * sx for x in b]
++        W, hy = geo['W'], geo['hy']
++        top = geo['strip'][3] if geo['strip'] else 60
++        assert hy - top > 30, ('no sky band to sample', geo)
++        name = v + ('-' + style if style else '')
++        res = {'hud': _lum(img, S_(geo['strip'])) if geo['strip'] else None,
++               'row': _lum(img, S_(geo['row'])) if geo['row'] else None,
++               'sky': _lum(img, S_([W * 0.3, top + 8, W * 0.7, hy - 12])),
++               'bare': _lum(img, S_([W * 0.05, hy + 3, W * 0.25, hy + 14]))}   # far ground at the horizon: beyond any tile
++        if v == 'map' and style == 'light':
++            res['tiles'] = _lum(img, S_([W * 0.4, geo['H'] * 0.62, W * 0.6, geo['H'] * 0.7]))
++        out[name] = res
++        img.save(SHOTS / f'always-dark-{name}-{w}x{h}.png')
++    bad = {n: {k: round(x, 3) for k, x in r.items() if x is not None and x > (DIM_MAX if k == 'tiles' else DARK_MAX)} for n, r in out.items()}
++    bad = {n: r for n, r in bad.items() if r}
++    assert not bad, (bad, out)
++    assert all(r['hud'] is not None and r['row'] is not None for r in out.values()), out
++    assert out['map-light']['tiles'] > 0.05, ('white test tiles not drawn: the dim check would prove nothing', out)
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_no_lidar_in_flight(served, browser):
++    ctx, reqs = _ctx(browser)
++    pg, errs = _page(ctx)
++    _go(pg, served)
++    pg.wait_for_function('!PILOT.debug().flight', timeout=15000)
++    n0 = len(reqs)
++    pg.evaluate("() => { PILOT.flyTo(55.95, -3.19, {alt: 900, source: 'test'}).catch(() => {}); }")   # London to Edinburgh: a long arc
++    flying = 0
++    for _ in range(40):   # 10 s, sampled every 250 ms
++        pg.wait_for_timeout(250)
++        flying += 1 if pg.evaluate('!!PILOT.debug().flight') else 0
++    assert flying >= 32, f'in flight for {flying / 4} s of the 10 s window'
++    lidar = [u for u in reqs[n0:] if '/lidar/' in u or 'lidar' in u.rsplit('/', 1)[-1].lower()]
++    assert lidar == [], lidar
++    assert not errs, errs
++    ctx.close()
+-- 
+2.43.0
+
+
+From 95b41f557cbcd4c4154973029caa6b3a2283527a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:44:28 +0000
+Subject: [PATCH 2/3] Drone View view state: start reads only the loaded link
+ (not words modules write later); test fixes
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-view.js      | 13 ++++++++++---
+ tools/explore/theme/test_pilot_view.py | 19 +++++++++++--------
+ 2 files changed, 21 insertions(+), 11 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-view.js b/tools/explore/theme/pilot-view.js
+index 9c7700c..8517e9d 100644
+--- a/tools/explore/theme/pilot-view.js
++++ b/tools/explore/theme/pilot-view.js
+@@ -80,12 +80,19 @@
+   }
+ 
+   // ------------------------------------------------------------ URL rules
+-  function q(re) { return re.test(location.search + location.hash); }
++  // The link as it was loaded, read before any module's ready writes its own words into the hash (pilot-modes.js
++  // writes #mode= when it restores its last source): only what the person's link said decides the start.
++  var URL0 = { search: location.search, hash: location.hash };
++  function hash0(k) {
++    var m = new RegExp('[#&]' + k + '=([^&]*)').exec(URL0.hash); if (!m) return null;
++    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
++  }
++  function q(re) { return re.test(URL0.search + URL0.hash); }
+   function urlView() {
+-    var hv = P.hash ? P.hash('view') : null, hm = P.hash ? P.hash('mode') : null, hs = P.hash ? P.hash('map') : null, o = null;
++    var hv = hash0('view'), hm = hash0('mode'), hs = hash0('map'), o = null;
+     if (hv === 'highway' || q(/[?&#]mode=highway(?:[&#]|$)/) || q(/[?&#]hwy=1(?:[&#]|$)/)) o = { view: 'highway' };
+     else {
+-      var sv = /[?&]view=(sat|map|street)(?:[&#]|$)/.exec(location.search), sm = /[?&]mode=(sat|map|light|street)(?:[&#]|$)/.exec(location.search);
++      var sv = /[?&]view=(sat|map|street)(?:[&#]|$)/.exec(URL0.search), sm = /[?&]mode=(sat|map|light|street)(?:[&#]|$)/.exec(URL0.search);
+       o = fromName(hv) || fromName(hm) || (sv && fromName(sv[1])) || (sm && fromName(sm[1])) || (q(/[?&#]hwy=0(?:[&#]|$)/) ? { view: DEFAULT } : null);
+     }
+     if (STYLES.indexOf(hs) >= 0) { o = o || { view: 'map' }; if (o.view === 'map' && !o.style) o.style = hs; }
+diff --git a/tools/explore/theme/test_pilot_view.py b/tools/explore/theme/test_pilot_view.py
+index c6d6b2a..1784504 100644
+--- a/tools/explore/theme/test_pilot_view.py
++++ b/tools/explore/theme/test_pilot_view.py
+@@ -29,15 +29,15 @@ DARK_MAX = 0.30      # relative luminance ceiling for chrome, sky and bare groun
+ DIM_MAX = 0.45       # ceiling for a pure white CARTO tile under the Light comparison dim
+ 
+ 
+-def _white_png():
++def _png(rgb):
+     try:
+         from PIL import Image
+     except Exception:
+         return b''
+-    b = io.BytesIO(); Image.new('RGB', (256, 256), (255, 255, 255)).save(b, 'PNG'); return b.getvalue()
++    b = io.BytesIO(); Image.new('RGB', (256, 256), rgb).save(b, 'PNG'); return b.getvalue()
+ 
+ 
+-WHITE_PNG = _white_png()
++WHITE_PNG, DARK_PNG = _png((255, 255, 255)), _png((38, 38, 40))   # CARTO dark_all land is about #262628
+ 
+ 
+ def src():
+@@ -157,9 +157,11 @@ def _ctx(browser, w=390, h=844, seed=None, white_tiles=False):
+     reqs = []
+     ctx.on('request', lambda r: reqs.append(r.url))
+     ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
+-    if white_tiles:   # CARTO tiles answered with a plain white tile: the worst case for a light style (registered last, so it wins)
+-        ctx.route(re.compile(r'^https://basemaps\.cartocdn\.com/.*'),
+-                  lambda r: r.fulfill(status=200, body=WHITE_PNG, headers={'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*'}))
++    if white_tiles:   # CARTO answered locally (registered last, so these win): light_all as pure white tiles, the worst
++        # case for the Light comparison; dark_all as a tile in CARTO dark's own ground colour
++        hd = {'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*'}
++        ctx.route(re.compile(r'^https://basemaps\.cartocdn\.com/light_all/.*'), lambda r: r.fulfill(status=200, body=WHITE_PNG, headers=hd))
++        ctx.route(re.compile(r'^https://basemaps\.cartocdn\.com/dark_all/.*'), lambda r: r.fulfill(status=200, body=DARK_PNG, headers=hd))
+     if seed:   # once per context (sessionStorage survives reloads): the profile as it was before
+         js = ';'.join(f'localStorage.setItem({k!r},{v!r})' for k, v in seed.items())
+         ctx.add_init_script("try{if(!sessionStorage.getItem('v-seeded')){sessionStorage.setItem('v-seeded','1');" + js + "}}catch(e){}")
+@@ -200,7 +202,7 @@ def _view_open(pg):
+ def _lum(img, box):
+     """Median relative luminance (sRGB, WCAG) over a box of a PIL image."""
+     x0, y0, x1, y1 = [int(round(v)) for v in box]
+-    px = list(img.crop((max(0, x0), max(0, y0), max(x0 + 1, x1), max(y0 + 1, y1))).convert('RGB').getdata())
++    px = list(img.crop((max(0, x0), max(0, y0), max(x0 + 1, x1), max(y0 + 1, y1))).convert('RGB').getdata())  # noqa (Pillow 13)
+ 
+     def ch(c):
+         c /= 255
+@@ -273,7 +275,7 @@ def test_non_persistent_set_key_y_and_mode_from_elsewhere(served, browser):
+ 
+ @browser_only
+ def test_map_styles_credits_url_and_no_light_restore(served, browser):
+-    ctx, reqs = _ctx(browser)
++    ctx, reqs = _ctx(browser, white_tiles=True)   # tiles answer, so the credit line names the source in use
+     pg, errs = _page(ctx)
+     _go(pg, served)
+     _view_open(pg)
+@@ -396,6 +398,7 @@ def test_no_lidar_in_flight(served, browser):
+     pg, errs = _page(ctx)
+     _go(pg, served)
+     pg.wait_for_function('!PILOT.debug().flight', timeout=15000)
++    pg.wait_for_timeout(4000)   # the opening arrival's own LiDAR coverage check (2 s settle) belongs to that arrival, not to flight
+     n0 = len(reqs)
+     pg.evaluate("() => { PILOT.flyTo(55.95, -3.19, {alt: 900, source: 'test'}).catch(() => {}); }")   # London to Edinburgh: a long arc
+     flying = 0
+-- 
+2.43.0
+
+
+From 082974234d0b3a5e11c0099602f777aa887b8733 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 17:15:14 +0000
+Subject: [PATCH 3/3] Drone View view state: stage 2's stored 'wire' reads as
+ the Grid Highway
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-view.js      |  4 ++--
+ tools/explore/theme/test_pilot_view.py | 11 ++++++-----
+ 2 files changed, 8 insertions(+), 7 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-view.js b/tools/explore/theme/pilot-view.js
+index 8517e9d..7ae845a 100644
+--- a/tools/explore/theme/pilot-view.js
++++ b/tools/explore/theme/pilot-view.js
+@@ -14,7 +14,7 @@
+    - One storage key, 'pilot.view': 'sat' | 'highway' | 'map' | 'map;map=light'. At start a remembered light style is
+      NOT restored and an old street choice ('street', 'map;map=street', or 'p-highway'='0' with pilot.mode 'street')
+      is rewritten to Satellite: the app opens on Satellite (addendum 7 rule 3, addendum 8) unless the link says
+-     otherwise. Old values 'highway:dark' / 'highway;ground=wire' read as 'highway'; the old key 'p-highway' is removed.
++     otherwise. Old values 'highway:dark', 'highway;ground=wire' and stage 2's 'wire' read as 'highway'; the old key 'p-highway' is removed.
+    - Start: URL first (#view=highway, ?mode=highway, #mode=highway or hwy=1: Grid Highway; #view= / ?view= sat | map,
+      #mode= / ?mode= sat | map | light: that view; #map=dark|light: the Map style; hwy=0 or a street word: Satellite),
+      then the stored choice (never light, never street), else Satellite.
+@@ -58,7 +58,7 @@
+   }
+   function parse(str) {
+     if (!str) return null;
+-    if (str === 'highway:dark') return { view: 'highway' };
++    if (str === 'highway:dark' || str === 'wire') return { view: 'highway' };   // the stage 2 Dark value means the dark wireframe
+     var parts = String(str).split(';'), o = fromName(parts[0]);
+     if (!o) return null;
+     parts.slice(1).forEach(function (kv) {
+diff --git a/tools/explore/theme/test_pilot_view.py b/tools/explore/theme/test_pilot_view.py
+index 1784504..bf66f8f 100644
+--- a/tools/explore/theme/test_pilot_view.py
++++ b/tools/explore/theme/test_pilot_view.py
+@@ -319,11 +319,12 @@ def test_migration_and_url_rules(served, browser):
+         assert st['view'] == 'sat' and st['mode'] == 'sat' and st['stored'] == 'sat' and st['old'] is None, (seed, st)
+         assert not errs, errs
+         ctx.close()
+-    ctx, _ = _ctx(browser, seed={'pilot.view': 'highway:dark'})
+-    pg, errs = _page(ctx)
+-    _go(pg, served)
+-    assert _vs(pg)['view'] == 'highway' and _vs(pg)['stored'] == 'highway'
+-    ctx.close()
++    for old in ('highway:dark', 'wire'):   # older Dark values: the dark wireframe Grid Highway
++        ctx, _ = _ctx(browser, seed={'pilot.view': old})
++        pg, errs = _page(ctx)
++        _go(pg, served)
++        assert _vs(pg)['view'] == 'highway' and _vs(pg)['stored'] == 'highway', old
++        ctx.close()
+     ctx, _ = _ctx(browser, seed={'pilot.view': 'map'})
+     pg, errs2 = _page(ctx)
+     _go(pg, served, hash_='&view=highway')
+-- 
+2.43.0
+

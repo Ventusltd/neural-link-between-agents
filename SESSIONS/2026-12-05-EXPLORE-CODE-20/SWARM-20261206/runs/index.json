@@ -20,13 +20,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 16,
+  "active": 15,
   "blocked": 1,
   "done": 38,
   "queued": 44,
-  "ready": 15
+  "ready": 16
  },
- "generated": "2026-12-06T18:21:55Z",
+ "generated": "2026-12-06T18:22:10Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -951,11 +951,16 @@
    "c": 7,
    "cj": 0,
    "cluster": "starview",
-   "ended": null,
+   "ended": "2026-12-06T18:22:10Z",
    "id": "WP13",
    "k": 1200895695,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP13.json",
    "lane": "STARVIEW",
+   "lessons": [
+    "Playwright page.evaluate with a string whose last value is a function calls that function: PILOT.on returns an unsubscribe, so end such strings with a statement or use an arrow function.",
+    "Read the start URL once at module load: other modules' ready handlers write their own words (#mode=) into the hash before a deferred start runs.",
+    "GridAtlas uses only CARTO dark (dark_all raster, dark-matter GL); there is no GridAtlas light basemap to copy."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -970,15 +975,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP13",
-   "report": null,
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP13.patch",
+   "product": {
+    "base": "1b975ca3888c95c172a166193172db8ee764a155",
+    "base_tag": "base/2",
+    "branch": "pkg/WP13",
+    "commits": 3,
+    "head": "082974234d0b3a5e11c0099602f777aa887b8733",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 8
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP13.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 23,
    "started": "2026-12-06T15:37:00Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "One view state (Satellite default untouched, Grid Highway dark wireframe, Map CARTO Dark/Light-dimmed), OSM street tiles removed, always-dark chrome with a stored light/street choice never restored, DARKSCADA folded with star pose; 24 tests pass on base/2. Hunks for other owners include the GridAtlas palette fix (66 kV orange came from the old simulator palette) and the darkfx caption contrast fix.",
    "title": "Fold DARKSCADA: one Highway, Satellite, Street control, single view state, star pose",
    "turns": 2,
-   "updated": "2026-12-06T17:28:06Z",
+   "updated": "2026-12-06T18:22:10Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
