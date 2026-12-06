@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 22:30Z, 6 December. Read top to bottom; each part is a few lines.
+Kept by I4. Updated 22:42Z, 6 December. Read top to bottom; each part is a few lines.
 
 ## 1. Live now
 - The live Drone View is **version 3b**: letting go of the stick makes the aircraft hover. Pushed 19:58Z.
@@ -9,8 +9,8 @@ Kept by I4. Updated 22:30Z, 6 December. Read top to bottom; each part is a few l
 - Live GridAtlas is unchanged (generation 202611222343).
 
 ## 2. Ships next
-- **Train 4 (the design freeze)**, by Z1. Candidate at 62cdb35. What it adds: the speed law (FAST no longer flies off or climbs by itself), Fly here in about three seconds, arrival and inspection beside the asset, landmarks with a tap that picks the substation under the finger, the build stamp, Next and Previous along the network, finding names as people type them, Back that never loses you, and no play layer on the Drone View page (no badges, streaks or praise).
-- Where it is: the browser gate has run; six reds were traced by I1 and the two real ones fixed (the card's close button covered after the place tour; the place tour pushed off a phone screen by Landmarks). The reruns came back green, and the push was ready at 22:23Z. Z1 stopped it on tester F4's finding: a landmark could still take a tap meant for a substation. Nothing was pushed. Z1 is tightening that tap and the sheet fold (I1's R6), then a short browser run. Push expected about 22:50Z.
+- **Train 4 (the design freeze)**, by Z1. Candidate at d87de44. What it adds: the speed law (FAST no longer flies off or climbs by itself), Fly here in about three seconds, arrival and inspection beside the asset, landmarks with a tap that picks the substation under the finger, the build stamp, Next and Previous along the network, finding names as people type them, Back that never loses you, and no play layer on the Drone View page (no badges, streaks or praise).
+- Where it is: the browser gate has run; six reds were traced by I1 and the two real ones fixed (the card's close button covered after the place tour; the place tour pushed off a phone screen by Landmarks). The push was held at 22:23Z on tester F4's finding (a landmark taking a tap meant for a substation). Z1 has fixed it: a landmark now answers only on its own diamond and never when a substation is within reach. The arrival row now stays empty while a card is open, and a scripted placement no longer folds the sheet. Candidate now d87de44. Last browser checks and ci.sh are running. Push expected about 22:55Z.
 - **Train 4b**, straight after: 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
 - How I4 will know each is live: train 4, the served landmarks file with the substation-first tap and the speed law in the core file; the build stamp in the page head; train 4b, the new one-share-for-every-voltage rule in the grid file.
 
@@ -39,7 +39,6 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 - An unknown voltage drawn as 33 kV in two functions (3D lines and dark effects in some files): D6 fixed two, D7 has the rest; D7 not started.
 - Things that cannot be seen still animate (dots on City Road's tunnels, dashes on straight-line estimates), a 220 kV site labelled 275 kV, no 220 kV row: D7, not started.
 - The first-load size is at its limit: B14, first in train 5.
-- The arrival sheet folds when a test places the camera by script (I1's R6): small, test and N3; open.
 - The owner-rules test still has a stale 66 kV probe in train 4 (H13): A8b has the fix on its branch, not in train 4; named in the manifest.
 - Two machine-timing reds in the gate (stick deceleration, zoom-out frame time) traced to load, not code; reruns pending.
 
