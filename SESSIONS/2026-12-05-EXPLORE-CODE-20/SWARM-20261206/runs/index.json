@@ -31,7 +31,7 @@
   "queued": 56,
   "ready": 31
  },
- "generated": "2026-12-06T20:17:49Z",
+ "generated": "2026-12-06T20:18:02Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -5764,6 +5764,11 @@
      "n": 0,
      "t": "2026-12-06T19:41:06Z",
      "text": "Started: GO overview map to CARTO dark tiles + credit, dark chrome and attribution bar; branch pkg/D3 from base/3"
+    },
+    {
+     "n": 1,
+     "t": "2026-12-06T20:18:02Z",
+     "text": "Red was the test, not the product: its network listener also caught the main view's own .png requests (imagery/terrain) under the dialog; pilot-goto.js has one tile src (CARTO dark_all). Test now reads the overview's own <img> tiles; granted rerun queued."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/RELAY-1939.md#D3",
@@ -5774,8 +5779,8 @@
    "started": "2026-12-06T19:39:52Z",
    "status": "active",
    "title": "Defect: the Go to overview map uses CARTO dark, not light OpenStreetMap",
-   "turns": 1,
-   "updated": "2026-12-06T19:41:06Z",
+   "turns": 2,
+   "updated": "2026-12-06T20:18:02Z",
    "used_by": []
   },
   {
