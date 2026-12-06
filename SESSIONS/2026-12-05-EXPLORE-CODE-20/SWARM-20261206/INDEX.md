@@ -17,3 +17,11 @@ Read NEURAL-FIRST.md (the owner's rule and the protocol), then LESSONS.md, then 
 4. WP14's fix-3 hunk for WP15 keeps only the shared pool and the beacon cap; the dashes and implied towers it mentions are removed by addendum 5.
 
 State at 16:40Z: live Drone View is cosmic dd15421 (15:56Z); stage 2 unpublished.
+
+## Open points for the owner (17:35Z)
+1. Licence notice: cosmic tools/explore/visualise.py:267-374 (pack_siblings) is a port of d3's packSiblings and the Kuiper study found no notice for it (reports/KUIPER-STUDY.md, section E).
+2. A permanent substation number does not exist: feature_id is empty in all 5,800 rows of the pinned GridAtlas release, so Kuiper addresses for substations need a registry in the data repository before a new release.
+3. Workflow changes wait for a hand that may change workflow files: WP07 (data-host gate, live smoke), B09 (build stamp), B10 (pilot-gate job). None has been linted.
+4. A drill of the "withdraw in minutes" route (ops/ROLLBACK.md, B10's addition) needs the owner's yes.
+5. GridAtlas draft pull requests #168, #169 and #170 wait for the owner.
+6. The coordinator's working rules the owner may overrule: security as security of supply (addendum 14); "can this be seen" decided from tags (addendum 17); tower markers on tagged overhead sections (addendum 16).
