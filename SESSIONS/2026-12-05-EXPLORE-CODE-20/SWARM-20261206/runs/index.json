@@ -27,7 +27,7 @@
   "queued": 38,
   "ready": 28
  },
- "generated": "2026-12-06T19:34:33Z",
+ "generated": "2026-12-06T19:35:07Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -2523,6 +2523,11 @@
      "n": 15,
      "t": "2026-12-06T19:34:26Z",
      "text": "Coordinator (19:35Z): the run failed on a timing check, not on the ground: 0 of 13 arrival tiles loading 400 ms after the flight began, on code that gave 12 of 13 twice, on a machine at load 12 to 18. Make that check wait for its condition (poll up to a few seconds for one arrival tile loading, then cancel and assert none after) instead of a fixed 400 ms. Then use the unused grant in /tmp/vk/build/grants/B06: one run, the comparison test first, no stop at first failure."
+    },
+    {
+     "n": 16,
+     "t": "2026-12-06T19:35:07Z",
+     "text": "Cancel check now waits for its condition (1661c36); one granted run queued: compare first, no -x"
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B06",
@@ -2544,8 +2549,8 @@
    "status": "active",
    "summary": "Satellite ground built on pkg/B06 (e69f3e0): coarse-first arrival prefetch with cancel, ancestor fallback, cull and vertex grid, retry/pause/heal, bilinear unknown-safe terrain, and a survey window (z18/z17/z16 at 50/100/300 m on a phone, was z15; z13 cover). All functional browser tests green in run 3; the base-comparison test is red at one pose with a suspected test-setup cause, fix committed but unverified (browser budget spent).",
    "title": "Satellite ground: arrival prefetch, fallback tiles, cull, tiles heal",
-   "turns": 16,
-   "updated": "2026-12-06T19:34:26Z",
+   "turns": 17,
+   "updated": "2026-12-06T19:35:07Z",
    "used_by": [
     "N3",
     "N5"
