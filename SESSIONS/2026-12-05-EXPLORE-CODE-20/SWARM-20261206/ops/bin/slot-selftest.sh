@@ -75,7 +75,15 @@ fresh 3; echo "2026-12-06T10:00:00Z" > "$L/ticket.epoch"
 printf '2026-12-06T09:00:00Z\tQ1\t0\t5s\tx\n2026-12-06T09:01:00Z\tgate-Q1\t1\t5s\tx\n2026-12-06T09:02:00Z\tQ1\t1\t5s\tx\n' > "$L/browser-runs.tsv"
 bash "$X" Q1 true 2>/dev/null >/dev/null; q1=$?
 echo "2026-12-06T09:01:30Z" > "$L/budget.from"; bash "$X" Q1 true 2>/dev/null >/dev/null; q2=$?
-[ "$q1 $q2" = "75 0" ] && ok 4c "runs before the tickets count (also as gate-<id>); locks/budget.from sets where the count starts" || bad 4c "$q1 $q2"
+[ "$q1 $q2" = "75 0" ] && ok 4c "runs in the old log count (also as gate-<id>); locks/budget.from sets where the count starts" || bad 4c "$q1 $q2"
+
+# 4d. a run asked through the old script counts whenever it ended, also after the tickets began; the ticket script's own rows in the old log are not counted twice
+fresh 3
+bash "$X" R1 true 2>/dev/null >/dev/null
+printf '%s\tR1\t0\t5s\told-script run ended after the switch\n%s\tR1\t1\t5s\tanother\n' "$(date -u +%FT%TZ)" "$(date -u +%FT%TZ)" >> "$L/browser-runs.tsv"
+u=$(bash "$X" --budget R1 | sed 's/ browser.*//'); bash "$X" R1 true 2>/dev/null >/dev/null; r=$?
+bash "$X" --hold R2 bash -c "bash $X R2 true; bash $X R2 true" 2>/dev/null >/dev/null; u2=$(bash "$X" --budget R2 | sed 's/ browser.*//')
+[ "$u" = "R1: 3" ] && [ $r = 75 ] && [ "$u2" = "R2: 1" ] && ok 4d "one ticket run and two old-script runs make three; a held ticket with two steps is one" || bad 4d "[$u] $r [$u2]"
 
 # 5. stop at the first failure by default; --all opts out; a gate's steps are left alone
 fresh
