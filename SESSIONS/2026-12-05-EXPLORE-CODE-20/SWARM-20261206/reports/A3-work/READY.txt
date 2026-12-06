@@ -58,17 +58,17 @@ Before, old script (ask time from the log's file name, grant from its first line
   The push holder's own gate tonight (gate/3/SUMMARY.tsv): the rules suite took 777 s for 279 s of tests and parity 515 s
     for 27 s: after each suite the gate queued again behind builders (at 18:45Z it waited behind five of them with no
     marker up).
-After, by ticket, 19:53:45 to 20:45Z (ticket-runs.tsv and tickets.tsv; early, and not yet like for like):
-  11 asks logged, each before its wait; 7 runs finished, served in the order asked: 0 overtaken (before: 40 of 161).
-  0 asks refused; 1 run on a grant (N4); no gate yet; no browser found already running when a ticket was granted.
-  Wait mean 28:14, worst 33:53: these seven queued behind the ten old-script runs that were served first (26 minutes of
-    them) and behind my own 7-minute measurement, so this says nothing yet about waits. The slot is no wider.
-  The wait told at asking was far too short: off by 16:00 in the middle case, 22:32 at worst. Cause: a command with no
-    history was reckoned at the median run; fixed at 20:41:58Z to the mean of the last 40 runs (159 s tonight). The
-    one ask since the fix that has finished its wait (ticket 13): told 5:06, waited 3:28.
-  Stopping at the first failure: 5 of the 6 runs finished by other agents asked for --all. With three runs to spend,
-    builders want the whole picture; red runs took 213 s on average that way, and red runs held 63 percent of the
-    browser time (5 of 7).
+After, by ticket, the first hour, 19:53:45 to 20:54Z (ticket-runs.tsv and tickets.tsv; not yet like for like):
+  15 asks logged, each before its wait; 13 runs finished, served in the order asked: 0 overtaken (before: 40 of 161).
+  0 asks refused; 3 runs on a grant; no gate yet; no browser found already running when a ticket was granted.
+  Wait mean 21:43, worst 33:53. The first of them queued behind the ten old-script runs that were served first (26
+    minutes of them) and behind my own 7-minute measurement, so this says nothing yet about waits. The slot is no wider.
+  The wait told at asking was far too short at first: off by 9:45 in the middle case, 22:32 at worst. Cause: a command
+    with no history was reckoned at the median run; fixed at 20:41:58Z to the mean of the last 40 runs (159 s tonight).
+    The two asks since the fix that have finished their wait: told 5:48, waited 5:40 (D1); told 5:06, waited 3:28 (A3).
+  Stopping at the first failure: 9 of the 11 runs by other agents asked for --all. With three runs to spend, builders
+    want the whole picture. Their red runs took 205 s on average with --all (7 runs) and 93 s without (1 run); red runs
+    held 69 percent of the browser time (8 of 13).
 In the scratch folder (slot-selftest.sh): 30 askers served in the order asked; a killed waiter does not block; a gate
   that asks later goes in front of waiting builders and does not cut a run short; three suites of a gate that locks
   directly run back to back; old-script runs in flight finish first and exit 0.
