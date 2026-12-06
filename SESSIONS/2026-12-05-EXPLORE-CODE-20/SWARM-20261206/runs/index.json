@@ -21,13 +21,13 @@
   "unclustered": 1
  },
  "counts": {
-  "active": 20,
+  "active": 19,
   "blocked": 1,
   "done": 38,
   "queued": 40,
-  "ready": 16
+  "ready": 17
  },
- "generated": "2026-12-06T18:25:19Z",
+ "generated": "2026-12-06T18:25:23Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -641,11 +641,16 @@
    "c": 5,
    "cj": 0,
    "cluster": "qa",
-   "ended": null,
+   "ended": "2026-12-06T18:25:23Z",
    "id": "WP06",
    "k": 2493348642,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP06.json",
    "lane": "QA",
+   "lessons": [
+    "Playwright adds an allow-origin header to every response it fulfils itself, so a route cannot fake a CORS fault: send the request with continue_(url=...) to a real local HTTPS fake.",
+    "Chromium reports CORS refusals and refused redirects to Playwright only as net::ERR_FAILED; DevTools Network.loadingFailed (corsErrorStatus) and responseReceivedExtraInfo give the reason, keyed by the asked URL.",
+    "brun.sh queues behind gate runs for up to an hour: batch every self-test case into one invocation and never start a second copy."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -655,15 +660,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP06",
-   "report": null,
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP06.patch",
+   "product": {
+    "base": "1c84d43c75c6ac7723660a5aa9a5728b5dcda3c6",
+    "base_tag": "base/1",
+    "branch": "pkg/WP06",
+    "commits": 4,
+    "head": "17426583bdfc02424ec974e5254942d1bfc17d47",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP06.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 16,
    "started": "2026-12-06T15:37:00Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "Live smoke test written: smoke_live.py (four profiles incl. 0.5 Mbit/s advisory), live_urls.json (one list incl. CARTO/OSM tiles), README. Sandbox live run exits 2; self-test gives 6 fails and 2 passes with the right reasons on a local build.",
    "title": "Live smoke test: the grid layers really load on the deployed site, in a real browser with no mirror",
    "turns": 1,
-   "updated": "2026-12-06T17:28:06Z",
+   "updated": "2026-12-06T18:25:23Z",
    "used_by": [],
    "uses": [
     "SC-MASTER"

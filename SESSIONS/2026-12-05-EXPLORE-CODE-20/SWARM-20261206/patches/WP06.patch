@@ -1,0 +1,1645 @@
+From a1b9c33d2346092c9a281b951ac60dbf614b5bfd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:09:39 +0000
+Subject: [PATCH 1/4] Drone View live smoke test (WP06): smoke_live.py,
+ live_urls.json, README (work in progress)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/live/README.md      |  90 ++++
+ tools/explore/live/live_urls.json |  75 +++
+ tools/explore/live/smoke_live.py  | 770 ++++++++++++++++++++++++++++++
+ 3 files changed, 935 insertions(+)
+ create mode 100644 tools/explore/live/README.md
+ create mode 100644 tools/explore/live/live_urls.json
+ create mode 100644 tools/explore/live/smoke_live.py
+
+diff --git a/tools/explore/live/README.md b/tools/explore/live/README.md
+new file mode 100644
+index 0000000..d6a0ced
+--- /dev/null
++++ b/tools/explore/live/README.md
+@@ -0,0 +1,90 @@
++# Drone View live smoke test
++
++This folder answers one question with a machine result: **does the grid load on the live site?**
++
++- `live_urls.json`: the one list of data requests Drone View makes, the host order it tries for each, and minimum
++  bytes and feature counts. `smoke_live.py` uses it, and so do `check_hosts.py` (WP07) and the GridAtlas live probe (WP05).
++  To change a host or a file, change this list. Do not keep a copy anywhere else.
++- `smoke_live.py`: opens the deployed page in real browsers and checks that the grid layers really arrive.
++
++## What it does
++
++`python3 smoke_live.py --url LIVE` (LIVE = `https://code.globalgrid2050.com/explore-code/pilot/`) runs three
++profiles: Chromium desktop at 1366x768, Chromium phone (Pixel 7) and WebKit phone (iPhone, 390x844). There is
++**no route interception and no local mirror**. In each profile it:
++
++1. loads the page, waits for the app, and fails on any page error;
++2. logs every request to a data host in `live_urls.json`: URL asked, final URL after redirects, status,
++   `access-control-allow-origin`, bytes, feature count and time;
++3. opens GRID and SUBS from the bottom row (the result is recorded but not required, because button names change),
++   switches on 400, 275, 132 and 66 kV lines and substations, and flies to central London;
++4. reads the app's own layer state through one probe (`PROBE_JS` / `STATE_JS` / `ACT_JS` at the top of the
++   script, so a renamed `PILOT` field is a one-line fix). Every class needs a feature count at or above the floor,
++   and draw operations above zero;
++5. switches REPD on and searches for "Cleve Hill", then switches lightning on. It fails if any text on the page reads
++   "Load failed" or "could not load", if the lightning archive reports an error, or if a month file fails;
++6. records which host served each file: first choice (`gridatlas.globalgrid2050.com`), the pinned raw copy or
++   the old address. A file served by a fallback is a **PASS WITH WARNING**, printed loudly, because testers on
++   slow phones wait 8 s before the fallback starts;
++7. with `--expect-marker TEXT`, checks that the served `pilot.js` contains the marker for the pushed commit.
++
++A CORS refusal looks like a failed request with no status. The script reports it as "blocked by browser", never
++as zero. A count it could not read is reported as "unknown", never as zero.
++
++Output (in `--out`, default `live_smoke_out/`): `live_smoke.json` has one row per request (`requests`), one row
++per file in the list (`files`: served by, status, bytes, features, verdict, reason) and one row per grid layer
++(`layers`). There is also one screenshot per profile.
++
++| Exit | Meaning |
++|---|---|
++| 0 | PASS, or PASS WITH WARNING (a fallback host served a file) |
++| 1 | FAIL. Every failure has a reason in the output and in `live_smoke.json` |
++| 2 | COULD NOT RUN from this machine: the site or a data host is unreachable from the runner, or a browser engine is missing. **Exit 2 is never a pass.** |
++
++## Where it can run
++
++- **GitHub Actions**, through `.github/workflows/pilot-live-smoke.yml` (WP07). This run is the evidence that counts.
++- **Any laptop**:
++  ```
++  pip install playwright && playwright install chromium webkit
++  python3 tools/explore/live/smoke_live.py --url https://code.globalgrid2050.com/explore-code/pilot/
++  ```
++- **Not in the agent sandbox.** The sandbox proxy refuses the live hosts. There the script exits 2 with
++  "host not reachable from this machine". That result is not a pass and not a fail. It means the test was not run.
++
++## Honesty rules (QA.md section 2)
++
++A statement that the grid loads on LIVE counts only with one of these pieces of evidence, named in the report:
++
++1. A GitHub Actions run of this smoke test: run URL, commit, and the table of data requests with final host,
++   status, bytes and feature count. This is the only machine evidence that includes CORS.
++2. The owner's phone check from the go/no-go list, with the time.
++3. A WebFetch read-back of a live file, for the narrow claim "this text is in the served file" only. It does not
++   prove CORS, browser redirects, rendering or Safari, and it caches for 15 minutes.
++
++A local Playwright run with the mirror route is evidence about the code, never about the hosts. Call it a "local
++mirror" run. WebKit on Linux is not Safari on an iPhone, so the real-device matrix covers that gap. The data is
++illustrative public data, not live telemetry.
++
++## Self-test (no network)
++
++```
++python3 tools/explore/live/smoke_live.py --selftest --profiles chromium-desktop
++python3 tools/explore/live/smoke_live.py --selftest healthy,redirect,cors,timeout,http404,html,fallback --profiles chromium-desktop
++```
++
++The self-test builds the local site with `theme/inject.py` and serves it on 127.0.0.1. It answers the data
++hosts with Playwright routes, from the local GridAtlas clone (`GA_CLONE`, default `/home/claude/gridatlas`) and
++from synthetic lightning FIXTURE files. Each case puts one fault on every GridAtlas host:
++
++| Case | Fault | Expected |
++|---|---|---|
++| healthy | none | exit 0, served by first choice |
++| redirect | 301 to another origin, no allow-origin on the redirect | exit 1, "redirect across origins" |
++| cors | 200 without `access-control-allow-origin` | exit 1, "missing CORS header" |
++| timeout | connection timed out (stands in for a bad certificate, which a route cannot fake) | exit 1, "timeout" |
++| http404 | 404 page | exit 1, "HTTP 404" |
++| html | 200 with an HTML page instead of JSON | exit 1, "HTML returned for JSON" |
++| fallback | only the first choice times out | exit 0 with a loud WARNING, "served by fallback" |
++
++The self-test checks this script and the local build. It says nothing about the live hosts.
+diff --git a/tools/explore/live/live_urls.json b/tools/explore/live/live_urls.json
+new file mode 100644
+index 0000000..a2658de
+--- /dev/null
++++ b/tools/explore/live/live_urls.json
+@@ -0,0 +1,75 @@
++{
++  "schema": "drone-view.live-urls.v1",
++  "about": "The one list of data requests Drone View (cosmic tools/explore/theme) makes from the live site. Used by smoke_live.py (browser), check_hosts.py (WP07, no browser) and the GridAtlas live probe (WP05). Edit here, nowhere else.",
++  "written": "2026-12-06, from cosmic pkg/WP06 at 1c84d43 (PILOT.data in pilot.js; REL constants in pilot-grid.js, pilot-graph.js, pilot-subfind.js, pilot-vicinity.js, pilot-repd.js, pilot-lightning.js, pilot-ukpn.js)",
++  "page": {
++    "url": "https://code.globalgrid2050.com/explore-code/pilot/",
++    "origin": "https://code.globalgrid2050.com"
++  },
++  "hosts": {
++    "ga_new": "https://gridatlas.globalgrid2050.com/",
++    "ga_raw": "https://raw.githubusercontent.com/Ventusltd/gridatlas/main/",
++    "ga_old": "https://ventusltd.github.io/gridatlas/",
++    "lightning_raw": "https://raw.githubusercontent.com/Ventusltd/lightning/main/",
++    "ukpn_raw_pinned": "https://raw.githubusercontent.com/Ventusltd/data-grid-gb/2502549fed826106c70865047a540a170dd68919/",
++    "page": "(the page's own folder, same origin)"
++  },
++  "host_order": {
++    "gridatlas": ["ga_new", "ga_raw", "ga_old"],
++    "lightning": ["lightning_raw"],
++    "ukpn": ["ukpn_raw_pinned"],
++    "same_origin": ["page"]
++  },
++  "host_role": {
++    "ga_new": "first choice (GridAtlas domain, 8 s wait)",
++    "ga_raw": "fallback 1: pinned GitHub raw copy",
++    "ga_old": "fallback 2: old address (redirects cross-origin)",
++    "lightning_raw": "only host",
++    "ukpn_raw_pinned": "only host",
++    "page": "same origin"
++  },
++  "floors_rule": "min_features = 90 percent and min_bytes = 80 percent of the local clone figure, rounded down. Floors catch an error page, a truncated file or an empty layer; they are not exact counts. null means no floor known (reported as unknown, never as zero).",
++  "local_clone": {
++    "gridatlas": "/home/claude/gridatlas at 98b5004c (2026-12-06 02:18Z)",
++    "lightning": "/home/claude/ventusltd/lightning at 2882145"
++  },
++  "requests": [
++    {"id": "grid_400kv", "group": "gridatlas", "path": "atlas/releases/202608300453-atlas-v9/data/grid_400kv.geojson",
++     "layer": "400 kV lines", "app_key": "400", "first_visit": true, "needs": "GRID (on by default)", "required": true,
++     "count": "features", "local_features": 4106, "local_bytes": 1469778, "min_features": 3695, "min_bytes": 1175822},
++    {"id": "grid_275kv", "group": "gridatlas", "path": "atlas/releases/202608300453-atlas-v9/data/grid_275kv.geojson",
++     "layer": "275 kV lines", "app_key": "275", "first_visit": true, "needs": "GRID (on by default)", "required": true,
++     "count": "features", "local_features": 2935, "local_bytes": 1022297, "min_features": 2641, "min_bytes": 817837},
++    {"id": "grid_132kv", "group": "gridatlas", "path": "atlas/releases/202608300453-atlas-v9/data/grid_132kv.geojson",
++     "layer": "132 kV lines", "app_key": "132", "first_visit": false, "needs": "GRID: 132 kV switched on (off by default at 1c84d43)", "required": true,
++     "count": "features", "local_features": 6227, "local_bytes": 2835649, "min_features": 5604, "min_bytes": 2268519},
++    {"id": "grid_66kv", "group": "gridatlas", "path": "atlas/releases/202608300453-atlas-v9/data/grid_66kv.geojson",
++     "layer": "66 kV lines", "app_key": "66", "first_visit": false, "needs": "GRID: 66 kV switched on (off by default at 1c84d43)", "required": true,
++     "count": "features", "local_features": 1171, "local_bytes": 597394, "min_features": 1053, "min_bytes": 477915},
++    {"id": "grid_substations", "group": "gridatlas", "path": "atlas/releases/202608300453-atlas-v9/data/grid_substations.geojson",
++     "layer": "Substations 33 kV+", "app_key": "subs", "first_visit": true, "needs": "SUBS (on by default); also read by graph, subfind, vicinity and lightning through the same memoised URL", "required": true,
++     "count": "features", "local_features": 5800, "local_bytes": 1192748, "min_features": 5220, "min_bytes": 954198},
++    {"id": "repd_registry", "group": "gridatlas", "path": "data/repd_browser_registry_202611132345.json",
++     "layer": "REPD sites", "app_key": "repd", "first_visit": false, "needs": "REPD switched on", "required": true,
++     "count": "records", "local_features": 11329, "local_bytes": 9551352, "min_features": 10196, "min_bytes": 7641081},
++    {"id": "lightning_index", "group": "lightning", "path": "data/history/index.json",
++     "layer": "Lightning archive index", "app_key": "lightning", "first_visit": false, "needs": "Lightning switched on", "required": true,
++     "count": "days", "local_features": null, "local_bytes": null, "min_features": null, "min_bytes": 200,
++     "note": "not in the local lightning clone (older than the history folder); floor is a minimum for a real JSON index only"},
++    {"id": "lightning_month", "group": "lightning", "path_pattern": "data/history/grid/{YYYY-MM}.json",
++     "layer": "Lightning month grids", "app_key": "lightning", "first_visit": false, "needs": "Lightning switched on (one file per month with flashes in the window)", "required": true,
++     "count": "cells", "local_features": null, "local_bytes": null, "min_features": null, "min_bytes": null,
++     "note": "a month can honestly have few cells; a failed month counts as a fail, an empty one does not"},
++    {"id": "lightning_feed", "group": "lightning", "path": "data/uk_lightning.geojson",
++     "layer": "Live lightning feed", "app_key": "lightning", "first_visit": false, "needs": "Lightning point readout", "required": false,
++     "count": "features", "local_features": 62, "local_bytes": 33816, "min_features": null, "min_bytes": null,
++     "note": "zero flashes can be true; no floor"},
++    {"id": "graph", "group": "same_origin", "path": "graph.json",
++     "layer": "Grid Highway network graph", "app_key": "graph", "first_visit": true, "needs": "Highway / GO", "required": false,
++     "count": "nodes", "local_features": 2106, "local_bytes": 168741, "min_features": 1895, "min_bytes": 134992},
++    {"id": "ukpn_archive", "group": "ukpn", "path": "ukpn-secondary/ukpn-secondary-site-transformers.zip",
++     "layer": "UKPN secondaries", "app_key": "ukpn", "first_visit": false, "needs": "UKPN secondaries at close range", "required": false,
++     "count": null, "local_features": null, "local_bytes": null, "min_features": null, "min_bytes": null,
++     "note": "logged when requested; binary zip, no feature count here"}
++  ]
++}
+diff --git a/tools/explore/live/smoke_live.py b/tools/explore/live/smoke_live.py
+new file mode 100644
+index 0000000..b3c0fb9
+--- /dev/null
++++ b/tools/explore/live/smoke_live.py
+@@ -0,0 +1,770 @@
++#!/usr/bin/env python3
++"""Live smoke test for Drone View: do the grid layers really load on the deployed site?
++
++Opens the deployed page in real browsers with NO route interception and NO local mirror, in three profiles
++(Chromium desktop 1366x768, Chromium phone (Pixel 7), WebKit phone (iPhone, 390x844)), and records every request
++to a data host listed in live_urls.json: URL asked, final URL after redirects, status, access-control-allow-origin,
++bytes, feature count, time, and which host finally served it (first choice, raw copy or old address).
++
++Then it reads the app's own layer state through one small probe (PROBE_JS below; a PILOT rename is a one-line fix
++there): every voltage class and the substations have features above the floor and draw operations above zero,
++REPD loads and finds a known project, lightning loads without "could not load".
++
++Exit codes
++  0  PASS (possibly WITH WARNING: a file was served by a fallback host; printed loudly)
++  1  FAIL (a reason is printed and written for every failure)
++  2  COULD NOT RUN from this machine (site or a data host not reachable from the runner, or a browser engine
++     missing). Exit 2 is never a pass.
++
++Usage
++  python3 smoke_live.py --url https://code.globalgrid2050.com/explore-code/pilot/ [--expect-marker TEXT]
++  python3 smoke_live.py --selftest            # offline self-test: local build + routed fake hosts
++  python3 smoke_live.py --selftest healthy,redirect --profiles chromium-desktop
++
++Output (default ./live_smoke_out/): live_smoke.json, one screenshot per profile.
++Honesty: a self-test result is about this script and the local build only, never about the live hosts.
++"""
++from __future__ import annotations
++
++import argparse
++import datetime as dt
++import functools
++import http.server
++import importlib.util
++import json
++import os
++import re
++import shutil
++import socketserver
++import sys
++import tempfile
++import threading
++import time
++import urllib.error
++import urllib.request
++from pathlib import Path
++from urllib.parse import urlsplit
++
++HERE = Path(__file__).resolve().parent
++URLS_FILE = HERE / 'live_urls.json'
++THEME = Path(os.environ.get('SMOKE_THEME', str(HERE.parent / 'theme')))
++GA_CLONE = Path(os.environ.get('GA_CLONE', '/home/claude/gridatlas'))
++LIVE_DEFAULT = 'https://code.globalgrid2050.com/explore-code/pilot/'
++VERSION = '1'
++
++PASS, FAIL, CANNOT = 0, 1, 2
++
++LONDON = (51.5079, -0.0990)          # central London: dense grid, UKPN area
++KNOWN_REPD = 'Cleve Hill'            # a known operational REPD project (owner addendum 3)
++FAIL_TEXT = re.compile(r'load failed|could not load', re.I)
++
++PROFILES = {
++    'chromium-desktop': {'engine': 'chromium', 'device': None, 'viewport': (1366, 768)},
++    'chromium-phone': {'engine': 'chromium', 'device': 'Pixel 7', 'viewport': None},
++    'webkit-phone': {'engine': 'webkit', 'device': 'iPhone 13', 'viewport': (390, 844)},
++}
++
++# Network-level failures that mean "this runner cannot reach the host", not "the host is broken".
++RUNNER_BLOCK = re.compile(r'TUNNEL_CONNECTION_FAILED|PROXY|agent proxy|ERR_INTERNET_DISCONNECTED|Network is unreachable', re.I)
++
++# ---- the one probe into the app (all PILOT names live here) ----
++PROBE_JS = r"""
++() => {
++  const P = window.PILOT; if (!P || !P.layers) return { ok: false, why: 'window.PILOT missing' };
++  const L = id => P.layers().find(l => l.id === id) || null;
++  const api = id => { const l = L(id); return l && l._api ? l._api : null; };
++  if (!window.__smoke) {
++    const Q = window.__smoke = { ops: {}, colours: {}, cur: null };
++    const wrap = () => P.layers().forEach(l => {
++      if (!l.draw || l.__smw === l.draw) return;
++      const d = l.draw; l.draw = function () { const prev = Q.cur; Q.cur = l.id; try { return d.apply(this, arguments); } finally { Q.cur = prev; } };
++      l.__smw = l.draw; });
++    wrap(); setInterval(wrap, 400);
++    const C = CanvasRenderingContext2D.prototype;
++    for (const m of ['stroke', 'fill', 'fillRect', 'arc', 'drawImage', 'fillText']) {
++      const o = C[m]; C[m] = function () {
++        if (Q.cur) { Q.ops[Q.cur] = (Q.ops[Q.cur] || 0) + 1;
++          if (m === 'stroke' && Q.cur === 'grid') { const k = String(this.strokeStyle); Q.colours[k] = (Q.colours[k] || 0) + 1; } }
++        return o.apply(this, arguments); }; }
++  }
++  return { ok: true };
++}
++"""
++
++STATE_JS = r"""
++() => {
++  const P = window.PILOT; const L = id => (P && P.layers ? P.layers().find(l => l.id === id) : null) || null;
++  const g = L('grid'), r = L('repd'), lg = L('lightning'), Q = window.__smoke || { ops: {}, colours: {} };
++  const out = { grid: null, repd: null, lightning: null, ops: Q.ops, colours: Q.colours,
++                layers: P && P.layers ? P.layers().map(l => ({ id: l.id, title: String(l.title || ''), visible: l.visible !== false })) : [],
++                cam: P && P.camLL ? P.camLL() : null };
++  if (g && g._api && g._api.state) { out.grid = {}; for (const k of Object.keys(g._api.state)) { const s = g._api.state[k]; out.grid[k] = { state: s.state, count: s.count, err: s.err || '' }; } }
++  if (r && r._api) out.repd = { state: r._api.state(), count: r._api.count(), visible: r.visible !== false };
++  if (lg && lg._api && lg._api.S) { const S = lg._api.S; out.lightning = { on: !!S.on, busy: !!S.busy, err: S.err || null,
++      months: S.G ? S.G.months : null, loaded: S.G ? S.G.loaded : null, failed: S.G ? S.G.failed : null, flashes: S.G ? S.G.n : null,
++      fetches: (lg._api.stats && lg._api.stats.fetches || []).slice(-40) }; }
++  return out;
++}
++"""
++
++ACT_JS = {
++    'grid_all_on': "() => { const l = PILOT.layers().find(l => l.id === 'grid'); if (!l || !l._api) return false; ['400','275','132','66','subs'].forEach(k => l._api.setOn(k, true)); return true; }",
++    'fly_london': "([la, lo]) => { const p = PILOT.flyTo(la, lo, { instant: true, alt: 1200, dist: 2500 }); if (p && p.catch) p.catch(() => {}); return true; }",
++    'repd_on': "() => { const l = PILOT.layers().find(l => l.id === 'repd'); if (!l || !l._api) return false; PILOT.setLayerVisible('repd', true); l._api.load().catch(() => {}); return true; }",
++    'repd_search': "(q) => { const l = PILOT.layers().find(l => l.id === 'repd'); if (!l || !l._api || l._api.state() !== 'ready') return null; return l._api.search(q, 5).map(x => { const r = l._api.rec(x.i) || {}; return { name: r.name, ref: r.repd_ref, status: r.status, technology: r.technology }; }); }",
++    'lightning_on': "() => { const l = PILOT.layers().find(l => l.id === 'lightning'); if (!l || !l._api) return false; l._api.setOn(true); return true; }",
++    'ops_reset': "() => { if (window.__smoke) { window.__smoke.ops = {}; window.__smoke.colours = {}; } return true; }",
++    'fail_text': "(src) => { const rx = new RegExp(src, 'i'); const hits = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);"
++                 " while (w.nextNode()) { const t = w.currentNode.nodeValue; if (rx.test(t)) { const e = w.currentNode.parentElement; hits.push(((e && e.closest('[id],[class]') || {}).className || '') + ': ' + t.trim().slice(0, 160)); } } return hits.slice(0, 20); }",
++    'pilot_js': "() => { const s = [...document.scripts].map(s => s.src).find(u => /\\/pilot\\.js(\\?|$)/.test(u)); return s || null; }",
++}
++
++KV_COLOUR = {'400': '#4080ff', '275': '#ff4d4d', '132': '#33e666', '66': '#ffab2e'}
++
++
++def utc():
++    return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
++
++
++def load_urls(path=URLS_FILE):
++    d = json.loads(Path(path).read_text())
++    for r in d['requests']:
++        if 'path_pattern' in r:
++            rx = re.escape(r['path_pattern']).replace(re.escape('{YYYY-MM}'), r'\d{4}-\d{2}')
++            r['_rx'] = re.compile('^' + rx + '$')
++    return d
++
++
++def match_entry(urls, url, page_dir):
++    """(entry, host key, index in the host order) for a data request URL, or None."""
++    u = url.split('#', 1)[0].split('?', 1)[0]
++    for r in urls['requests']:
++        order = urls['host_order'][r['group']]
++        for i, hk in enumerate(order):
++            base = page_dir if hk == 'page' else urls['hosts'][hk]
++            if not u.startswith(base):
++                continue
++            rest = u[len(base):]
++            if ('path' in r and rest == r['path']) or ('_rx' in r and r['_rx'].match(rest)):
++                return r, hk, i
++    return None
++
++
++def data_host_prefixes(urls):
++    return [v for k, v in urls['hosts'].items() if k != 'page']
++
++
++def count_of(entry, body):
++    """feature count from the body; None (unknown) when it cannot be read; raises ValueError for non-JSON."""
++    kind = entry.get('count')
++    if not kind:
++        return None
++    head = body[:200].lstrip().lower()
++    if head.startswith(b'<!doctype') or head.startswith(b'<html') or head.startswith(b'<'):
++        raise ValueError('HTML returned for JSON')
++    d = json.loads(body)
++    v = d.get(kind) if isinstance(d, dict) else None
++    if kind == 'nodes' and v is None and isinstance(d, dict):
++        v = d.get('nodes')
++    return len(v) if isinstance(v, list) else None
++
++
++def reason_of(att):
++    """one short reason for a failed attempt, from what the browser saw."""
++    f = att.get('failure') or ''
++    st = att.get('status')
++    for hop in att.get('hops', []):
++        loc = hop.get('location')
++        if hop.get('status') and 300 <= hop['status'] < 400 and loc:
++            a, b = urlsplit(hop['url']), urlsplit(loc if '://' in loc else hop['url'])
++            if (a.scheme, a.netloc) != (b.scheme, b.netloc):
++                return f'redirect across origins ({a.netloc} -> {b.netloc})' + ('' if hop.get('acao') else ', no allow-origin on the redirect: blocked by browser')
++    if RUNNER_BLOCK.search(f):
++        return 'runner cannot reach host (' + f + ')'
++    if re.search(r'TIMED_OUT|timeout', f, re.I):
++        return 'timeout (' + f + ')'
++    if re.search(r'CERT|SSL', f, re.I):
++        return 'bad certificate (' + f + ')'
++    if re.search(r'NAME_NOT_RESOLVED|DNS', f, re.I):
++        return 'host name does not resolve (' + f + ')'
++    if f and st and 200 <= st < 300 and not att.get('acao'):
++        return 'missing CORS header: blocked by browser (status %d seen, no access-control-allow-origin)' % st
++    if f:
++        return 'blocked by browser, no readable status (' + f + ')'
++    if st and not 200 <= st < 300:
++        return 'HTTP %d' % st
++    if att.get('content_error'):
++        return att['content_error']
++    return ''
++
++
++# ---- network log ----
++class NetLog:
++    def __init__(self, urls, page_url, origin):
++        self.urls, self.origin = urls, origin
++        self.page_dir = page_url.split('#', 1)[0].split('?', 1)[0].rsplit('/', 1)[0] + '/'
++        self.prefixes = data_host_prefixes(urls)
++        self.reqs = []          # (request, t0)
++        self.t0 = time.time()
++        self.hop = {}           # id(request) -> response info of that hop
++
++    def wanted(self, url):
++        return any(url.startswith(p) for p in self.prefixes) or match_entry(self.urls, url, self.page_dir) is not None
++
++    def on_request(self, req):
++        if req.redirected_from is None and self.wanted(req.url):
++            self.reqs.append([req, time.time()])
++
++    def on_response(self, resp):
++        try:
++            h = resp.headers
++        except Exception:
++            h = {}
++        self.hop[id(resp.request)] = {'url': resp.url, 'status': resp.status, 'acao': h.get('access-control-allow-origin'),
++                                      'location': h.get('location'), 'content_type': h.get('content-type')}
++
++    def rows(self):
++        out = []
++        for req, t0 in self.reqs:
++            chain, r = [], req
++            while r is not None:          # follow redirects to the last request
++                chain.append(r)
++                r = r.redirected_to
++            last = chain[-1]
++            hops = [self.hop.get(id(x), {'url': x.url}) for x in chain]
++            info = hops[-1]
++            fail = last.failure
++            row = {'url': req.url, 'final_url': last.url, 'redirects': len(chain) - 1, 'hops': hops,
++                   'status': info.get('status'), 'acao': info.get('acao'), 'content_type': info.get('content_type'),
++                   'failure': fail, 'bytes': None, 'features': None, 'content_error': None,
++                   'ms': None, 't_start_s': round(t0 - self.t0, 2)}
++            try:
++                tm = last.timing
++                if tm and tm.get('responseEnd', -1) >= 0:
++                    row['ms'] = round(tm['responseEnd'])
++            except Exception:
++                pass
++            m = match_entry(self.urls, req.url, self.page_dir)
++            row['entry'], row['host'], row['host_index'] = (m[0]['id'], m[1], m[2]) if m else (None, urlsplit(req.url).netloc, None)
++            if not fail and row['status'] and 200 <= row['status'] < 300:
++                try:
++                    body = last.response().body()
++                    row['bytes'] = len(body)
++                    if m:
++                        try:
++                            row['features'] = count_of(m[0], body)
++                        except ValueError as e:
++                            row['content_error'] = str(e)
++                        except Exception:
++                            row['content_error'] = 'not valid JSON'
++                except Exception as e:
++                    row['body_note'] = 'body not readable after the run: ' + str(e)[:80]
++            cross = urlsplit(last.url).netloc != urlsplit(self.origin).netloc
++            row['readable'] = bool(not fail and row['status'] and 200 <= row['status'] < 300 and not row['content_error']
++                                   and (not cross or row['acao'] in ('*', self.origin)))
++            row['reason'] = '' if row['readable'] else reason_of(row)
++            out.append(row)
++        return out
++
++
++def file_rows(urls, reqs, flow_needs):
++    """one row per entry in live_urls.json: which host served it, or why not."""
++    out = []
++    for e in urls['requests']:
++        mine = [r for r in reqs if r['entry'] == e['id']]
++        order = urls['host_order'][e['group']]
++        good = [r for r in mine if r['readable']]
++        row = {'id': e['id'], 'layer': e['layer'], 'required': e['required'] and e.get('app_key') in flow_needs,
++               'requests': len(mine), 'attempts': [{'host': r['host'], 'status': r['status'], 'reason': r['reason'] or 'ok'} for r in mine]}
++        if good:
++            g = min(good, key=lambda r: r['host_index'])
++            served = order[g['host_index']]
++            row.update(served_by=served, served_role=urls['host_role'].get(served, served), final_url=g['final_url'], status=g['status'],
++                       acao=g['acao'], bytes=g['bytes'], features=g['features'])
++            probs = []
++            if e.get('min_bytes') and g['bytes'] is not None and g['bytes'] < e['min_bytes']:
++                probs.append('only %d bytes, floor %d' % (g['bytes'], e['min_bytes']))
++            if e.get('min_features') and g['features'] is not None and g['features'] < e['min_features']:
++                probs.append('only %d %s, floor %d' % (g['features'], e['count'], e['min_features']))
++            if probs:
++                row.update(verdict='FAIL', reason='; '.join(probs))
++            elif g['host_index'] > 0:
++                firsts = [r for r in mine if r['host_index'] == 0]
++                why = firsts[0]['reason'] if firsts else 'first choice never asked'
++                row.update(verdict='WARN', reason='served by fallback (%s); first choice: %s' % (served, why or 'unknown'))
++            else:
++                row.update(verdict='PASS', reason='served by first choice')
++        elif mine:
++            firsts = [r for r in mine if r['host_index'] == 0] or mine
++            row.update(served_by=None, verdict='FAIL' if row['required'] else 'NOT SERVED (optional)', reason='never ended in a readable 2xx; first choice: ' + (firsts[0]['reason'] or 'unknown'),
++                       features=None, bytes=None)
++        else:
++            row.update(served_by=None, features=None, bytes=None,
++                       verdict='FAIL' if row['required'] else 'NOT REQUESTED',
++                       reason='never requested by the page' if row['required'] else 'not asked in this flow (not counted)')
++        out.append(row)
++    return out
++
++
++# ---- one profile ----
++def run_profile(pw, name, url, urls, out_dir, args, routes=None):
++    spec = PROFILES[name]
++    res = {'profile': name, 'engine': spec['engine'], 'device': spec['device'], 'ran': False, 'could_not_run': None,
++           'page_errors': [], 'fails': [], 'warnings': [], 'steps': []}
++    bt = getattr(pw, spec['engine'])
++    kw = {}
++    if not routes and os.environ.get('HTTPS_PROXY') and not args.no_proxy:
++        kw['proxy'] = {'server': os.environ['HTTPS_PROXY'], 'bypass': '127.0.0.1,localhost'}
++    try:
++        browser = bt.launch(**kw)
++    except Exception as e:
++        exe = sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')) if spec['engine'] == 'chromium' else []
++        if not exe:
++            res['could_not_run'] = '%s engine not installed or will not start here: %s' % (spec['engine'], str(e).splitlines()[0][:160])
++            return res
++        browser = bt.launch(executable_path=str(exe[0]), **kw)
++    try:
++        ckw = dict(pw.devices[spec['device']]) if spec['device'] else {}
++        ckw.pop('default_browser_type', None)
++        if spec['viewport']:
++            ckw['viewport'] = {'width': spec['viewport'][0], 'height': spec['viewport'][1]}
++        ctx = browser.new_context(**ckw)
++        origin = '{0.scheme}://{0.netloc}'.format(urlsplit(url))
++        log = NetLog(urls, url, origin)
++        if routes:
++            routes(ctx)                    # self-test only: the live run never routes
++        pg = ctx.new_page()
++        pg.on('pageerror', lambda e: res['page_errors'].append(str(e)[:300]))
++        pg.on('request', log.on_request)
++        pg.on('response', log.on_response)
++        res['viewport'] = pg.viewport_size
++        t0 = time.time()
++        try:
++            resp = pg.goto(url, wait_until='load', timeout=60000)
++        except Exception as e:
++            msg = str(e).splitlines()[0][:200]
++            if RUNNER_BLOCK.search(msg) or re.search(r'NAME_NOT_RESOLVED|CONNECTION_REFUSED|ADDRESS_UNREACHABLE', msg):
++                res['could_not_run'] = 'page not reachable from this machine: ' + msg
++            else:
++                res['fails'].append('page did not load: ' + msg)
++            return res
++        res['ran'] = True
++        res['page_status'] = resp.status if resp else None
++        if resp and resp.status >= 400:
++            res['fails'].append('page answered HTTP %d' % resp.status)
++            return res
++        try:
++            pg.wait_for_function("window.PILOT && PILOT.modules && PILOT.modules().length >= 3 && PILOT.layers().some(l => l.id === 'grid')", timeout=45000)
++        except Exception:
++            res['fails'].append('app did not start within 45 s (no PILOT with a grid layer)')
++            shot(pg, out_dir, name, res)
++            return res
++        res['steps'].append('app ready after %.1f s' % (time.time() - t0))
++        pg.evaluate(PROBE_JS)
++
++        # the owner's path first: GRID and SUBS from the bottom row (recorded, never required: names change)
++        for cat in ('GRID', 'SUBS'):
++            res['steps'].append(open_category(pg, cat))
++
++        pg.evaluate(ACT_JS['grid_all_on'])
++        pg.evaluate(ACT_JS['fly_london'], list(LONDON))
++        st = wait_for(pg, lambda s: s['grid'] and all(v['state'] in ('ready', 'failed', 'offline') for v in s['grid'].values()), args.wait)
++        pg.wait_for_timeout(800)
++        pg.evaluate(ACT_JS['ops_reset'])
++        pg.wait_for_timeout(2000)
++        st = pg.evaluate(STATE_JS)
++        res['layers'] = layer_rows(urls, st, res)
++
++        # REPD: switch on, search a known project
++        if pg.evaluate(ACT_JS['repd_on']):
++            s2 = wait_for(pg, lambda s: s['repd'] and s['repd']['state'] in ('ready', 'failed'), args.wait_repd)
++            rp = (s2 or {}).get('repd') or {}
++            hits = pg.evaluate(ACT_JS['repd_search'], KNOWN_REPD) if rp.get('state') == 'ready' else None
++            res['repd'] = {'state': rp.get('state'), 'count': rp.get('count') if rp.get('state') == 'ready' else None,
++                           'search': KNOWN_REPD, 'hits': hits}
++            if rp.get('state') != 'ready':
++                res['fails'].append('REPD register did not load (state %s)' % rp.get('state'))
++            elif not hits:
++                res['fails'].append('REPD loaded but search for %r found nothing' % KNOWN_REPD)
++        else:
++            res['fails'].append('REPD layer or its API not found (probe needs a one-line fix?)')
++
++        # lightning: switch on, wait for the archive
++        if pg.evaluate(ACT_JS['lightning_on']):
++            s3 = wait_for(pg, lambda s: s['lightning'] and s['lightning']['on'] and not s['lightning']['busy'], args.wait)
++            lt = (s3 or {}).get('lightning') or {}
++            res['lightning'] = lt
++            if lt.get('busy') or lt.get('busy') is None:
++                res['fails'].append('lightning still loading after %d s' % args.wait)
++            if lt.get('err'):
++                res['fails'].append('lightning: ' + lt['err'])
++            if lt.get('failed'):
++                res['fails'].append('lightning: %d of %s month files failed' % (lt['failed'], lt.get('months')))
++        else:
++            res['fails'].append('lightning layer or its API not found (probe needs a one-line fix?)')
++
++        hits = pg.evaluate(ACT_JS['fail_text'], FAIL_TEXT.pattern)
++        if hits:
++            res['fails'].append('page shows a failure text: ' + ' | '.join(hits[:5]))
++        res['fail_text'] = hits
++        shot(pg, out_dir, name, res)
++
++        if args.expect_marker:
++            res['marker'] = marker(pg, args.expect_marker)
++            if not res['marker'].get('present'):
++                res['fails'].append('pilot.js marker %r not in the served file (%s)' % (args.expect_marker, res['marker'].get('note', '')))
++
++        pg.wait_for_timeout(500)
++        res['requests'] = log.rows()
++        res['files'] = file_rows(urls, res['requests'], {'400', '275', '132', '66', 'subs', 'repd', 'lightning'})
++        for f in res['files']:
++            if f['verdict'] == 'FAIL' and f['required']:
++                res['fails'].append('%s: %s' % (f['id'], f['reason']))
++            elif f['verdict'] == 'WARN':
++                res['warnings'].append('%s: %s' % (f['id'], f['reason']))
++        need = {f['id'] for f in res['files'] if f['required']}
++        blocked = sorted({r['host'] for r in res['requests'] if r['entry'] in need and r['reason'].startswith('runner cannot reach host')})
++        if blocked:
++            res['runner_blocked_hosts'] = blocked
++        if res['page_errors']:
++            res['fails'].append('page errors: ' + ' | '.join(res['page_errors'][:5]))
++        res['seconds'] = round(time.time() - t0, 1)
++        ctx.close()
++    finally:
++        browser.close()
++    return res
++
++
++def open_category(pg, cat):
++    try:
++        b = pg.get_by_role('button', name=re.compile(r'^\s*' + cat + r'\b', re.I))
++        if b.count() == 0:
++            return '%s button not found in the bottom row (layers switched on through the probe instead)' % cat
++        b.first.click(timeout=3000)
++        pg.wait_for_timeout(700)
++        pg.keyboard.press('Escape')
++        pg.wait_for_timeout(300)
++        return '%s opened and closed' % cat
++    except Exception as e:
++        return '%s could not be opened: %s' % (cat, str(e).splitlines()[0][:100])
++
++
++def wait_for(pg, cond, seconds):
++    end, st = time.time() + seconds, None
++    while time.time() < end:
++        st = pg.evaluate(STATE_JS)
++        try:
++            if cond(st):
++                return st
++        except Exception:
++            pass
++        pg.wait_for_timeout(500)
++    return st
++
++
++def layer_rows(urls, st, res):
++    """one row per grid layer from the app's own state: features above floor and draw operations above zero."""
++    rows = []
++    floors = {e['app_key']: e for e in urls['requests'] if e['group'] == 'gridatlas'}
++    g = st.get('grid') or {}
++    ops = st.get('ops') or {}
++    cols = {k.lower(): v for k, v in (st.get('colours') or {}).items()}
++    if not g:
++        res['fails'].append('grid layer state not readable (probe needs a one-line fix?)')
++    for k in ('400', '275', '132', '66', 'subs'):
++        e = floors.get(k, {})
++        s = g.get(k) or {}
++        layer_id = 'grid-subs' if k == 'subs' else 'grid'
++        n = s.get('count') if s.get('state') == 'ready' else None          # unknown, never zero
++        row = {'layer': e.get('layer', k), 'app_state': s.get('state'), 'features': n, 'floor': e.get('min_features'),
++               'draw_ops': ops.get(layer_id, 0), 'draw_ops_layer': layer_id,
++               'stroke_ops_in_class_colour': cols.get(KV_COLOUR[k]) if k in KV_COLOUR else None, 'error': s.get('err') or None}
++        why = []
++        if s.get('state') != 'ready':
++            why.append('app state %s%s' % (s.get('state'), (': ' + s['err']) if s.get('err') else ''))
++        elif e.get('min_features') and (n is None or n < e['min_features']):
++            why.append('%s features, floor %s' % (n, e['min_features']))
++        if not row['draw_ops']:
++            why.append('no draw operations on layer %s' % layer_id)
++        row['verdict'] = 'FAIL' if why else 'PASS'
++        row['reason'] = '; '.join(why)
++        if why:
++            res['fails'].append('%s: %s' % (row['layer'], row['reason']))
++        rows.append(row)
++    return rows
++
++
++def shot(pg, out_dir, name, res):
++    p = out_dir / ('screenshot-%s.png' % name)
++    try:
++        pg.screenshot(path=str(p))
++        res['screenshot'] = p.name
++    except Exception as e:
++        res['screenshot'] = None
++        res['screenshot_note'] = str(e)[:120]
++
++
++def marker(pg, text):
++    src = pg.evaluate(ACT_JS['pilot_js'])
++    if not src:
++        return {'present': False, 'note': 'no pilot.js script tag found'}
++    try:
++        r = pg.request.get(src, timeout=30000)
++        body = r.text()
++        return {'present': text in body, 'url': src, 'status': r.status, 'bytes': len(body)}
++    except Exception as e:
++        return {'present': False, 'url': src, 'note': str(e)[:160]}
++
++
++# ---- reachability pre-check (no browser) ----
++def precheck(url):
++    """None when the page answers at all; otherwise why this machine cannot reach it."""
++    req = urllib.request.Request(url, headers={'User-Agent': 'drone-view-live-smoke/' + VERSION})
++    try:
++        with urllib.request.urlopen(req, timeout=25) as r:
++            r.read(256)
++        return None
++    except urllib.error.HTTPError as e:
++        body = ''
++        try:
++            body = e.read(400).decode('utf-8', 'replace')
++        except Exception:
++            pass
++        if RUNNER_BLOCK.search(body) or RUNNER_BLOCK.search(str(e.headers or '')):
++            return 'HTTP %d from a proxy on this machine (%s)' % (e.code, body.strip()[:120])
++        return None              # the real site answered (even with an error): let the browser report it
++    except Exception as e:
++        return str(getattr(e, 'reason', e))[:200]
++
++
++# ---- verdict ----
++def verdict(profiles):
++    fails = [(p['profile'], f) for p in profiles for f in p['fails']]
++    warns = [(p['profile'], w) for p in profiles for w in p['warnings']]
++    cannot = [(p['profile'], p['could_not_run']) for p in profiles if p['could_not_run']]
++    cannot += [(p['profile'], 'runner cannot reach data host(s): ' + ', '.join(p['runner_blocked_hosts']))
++               for p in profiles if p.get('runner_blocked_hosts')]
++    if fails and not cannot:
++        return FAIL, 'FAIL', fails, warns, cannot
++    if fails and cannot:
++        real = [f for f in fails if not any(f[0] == c[0] for c in cannot)]
++        if real:
++            return FAIL, 'FAIL', fails, warns, cannot
++        return CANNOT, 'COULD NOT RUN', fails, warns, cannot
++    if cannot:
++        return CANNOT, 'COULD NOT RUN', fails, warns, cannot
++    return PASS, 'PASS WITH WARNING' if warns else 'PASS', fails, warns, cannot
++
++
++def report(doc):
++    print()
++    print('=' * 78)
++    print('Drone View live smoke: %s   (%s)' % (doc['verdict'], doc['mode']))
++    print('url: %s   at %s' % (doc['url'], doc['ended']))
++    for p in doc['profiles']:
++        print('-- %s (%s)%s' % (p['profile'], p['engine'], ': COULD NOT RUN: ' + p['could_not_run'] if p['could_not_run'] else ''))
++        for f in p.get('files', []):
++            if f['verdict'] == 'NOT REQUESTED':
++                continue
++            print('   %-18s %-5s host=%-15s status=%-4s bytes=%-9s features=%-6s %s' % (
++                f['id'], f['verdict'], f.get('served_by') or '-', f.get('status') or '-', f.get('bytes') if f.get('bytes') is not None else 'unknown',
++                f.get('features') if f.get('features') is not None else 'unknown', f['reason']))
++        for l in p.get('layers', []):
++            print('   layer %-18s %-4s features=%-6s ops=%-6s %s' % (l['layer'], l['verdict'], l['features'] if l['features'] is not None else 'unknown', l['draw_ops'], l['reason']))
++    if doc['warnings']:
++        print()
++        print('!' * 78)
++        print('WARNING: served by a fallback host. Testers on slow phones pay the 8 s first wait:')
++        for pr, w in doc['warnings']:
++            print('  [%s] %s' % (pr, w))
++        print('!' * 78)
++    for pr, f in doc['fails']:
++        print('FAIL [%s] %s' % (pr, f))
++    for pr, c in doc['could_not_run']:
++        print('COULD NOT RUN [%s] %s' % (pr, c))
++    print('exit %d  ->  %s' % (doc['exit_code'], os.path.join(doc['out_dir'], 'live_smoke.json')))
++    print('=' * 78)
++
++
++def run(url, profiles, out_dir, args, routes=None, mode='live', skip_precheck=False):
++    out_dir.mkdir(parents=True, exist_ok=True)
++    urls = load_urls(args.urls)
++    doc = {'schema': 'drone-view.live-smoke.v1', 'tool_version': VERSION, 'mode': mode, 'url': url, 'started': utc(),
++           'expect_marker': args.expect_marker, 'urls_file': str(args.urls), 'out_dir': str(out_dir),
++           'runner': {'github_run': os.environ.get('GITHUB_SERVER_URL', '') + '/' + os.environ.get('GITHUB_REPOSITORY', '') + '/actions/runs/' + os.environ['GITHUB_RUN_ID'] if os.environ.get('GITHUB_RUN_ID') else None,
++                      'commit': os.environ.get('GITHUB_SHA')},
++           'honesty': ('Real browsers against the deployed site and the real data hosts; no route interception, no local mirror. '
++                       'WebKit on Linux is not Safari on an iPhone.') if mode == 'live' else
++                      ('SELF-TEST: local build with routed fake data hosts (local mirror). Says nothing about the live hosts.'),
++           'profiles': []}
++    why = None if skip_precheck else precheck(url)
++    if why:
++        doc['profiles'] = [{'profile': p, 'engine': PROFILES[p]['engine'], 'ran': False, 'fails': [], 'warnings': [],
++                            'could_not_run': 'host not reachable from this machine: ' + why} for p in profiles]
++    else:
++        from playwright.sync_api import sync_playwright
++        with sync_playwright() as pw:
++            for p in profiles:
++                print('smoke: %s ...' % p, flush=True)
++                try:
++                    doc['profiles'].append(run_profile(pw, p, url, urls, out_dir, args, routes))
++                except Exception as e:
++                    doc['profiles'].append({'profile': p, 'engine': PROFILES[p]['engine'], 'ran': False, 'fails': ['smoke script error: ' + repr(e)[:300]],
++                                            'warnings': [], 'could_not_run': None})
++    code, word, fails, warns, cannot = verdict(doc['profiles'])
++    doc.update(ended=utc(), exit_code=code, verdict=word, fails=fails, warnings=warns, could_not_run=cannot)
++    (out_dir / 'live_smoke.json').write_text(json.dumps(doc, indent=1, default=str))
++    report(doc)
++    return doc
++
++
++# ---- self-test: local build + fake hosts through routes (the only part runnable in the agent sandbox) ----
++CASES = {
++    # case: (fault on the gridatlas hosts, expected exit, reason expected in the first-choice attempt)
++    'healthy': (None, PASS, 'served by first choice'),
++    'redirect': ('redirect', FAIL, 'redirect across origins'),
++    'cors': ('cors', FAIL, 'missing CORS header'),
++    'timeout': ('timeout', FAIL, 'timeout'),
++    'http404': ('http404', FAIL, 'HTTP 404'),
++    'html': ('html', FAIL, 'HTML returned for JSON'),
++    'fallback': ('first-only', PASS, 'served by fallback'),
++}
++SELFTEST_DEFAULT = ['healthy', 'redirect', 'cors', 'timeout']
++
++
++def serve_local():
++    spec = importlib.util.spec_from_file_location('inject', THEME / 'inject.py')
++    inj = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(inj)
++    tmp = Path(tempfile.mkdtemp(prefix='live-smoke-'))
++    vers = inj.copy_assets(tmp)
++    inj.sync_pilot(tmp, vers)
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++
++    class H(http.server.SimpleHTTPRequestHandler):
++        def log_message(self, *a):
++            pass
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(H, directory=str(tmp)))
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    return srv, tmp, 'http://127.0.0.1:%d/pilot/index.html' % srv.server_address[1]
++
++
++def fake_routes(urls, fault):
++    """routes for the self-test. FIXTURE lightning index/month are synthetic and labelled as such."""
++    hosts = urls['hosts']
++    ga = [hosts[k] for k in urls['host_order']['gridatlas']]
++    lt = hosts['lightning_raw']
++    today = dt.date.today()
++    idx = json.dumps({'schema': 'uk-lightning-history-index.v2', 'note': 'FIXTURE (smoke self-test), not real data',
++                      'generated_utc': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
++                      'cutoff_date_utc': (today - dt.timedelta(days=400)).isoformat(),
++                      'days': [{'date': today.replace(day=1).isoformat(), 'count': 1}] + [{'date': (today - dt.timedelta(days=i)).isoformat(), 'count': 0} for i in range(1, 60)]}).encode()
++    grid = json.dumps({'schema': 'uk-lightning-history-grid.v1', 'note': 'FIXTURE (smoke self-test), not real data', 'days': [], 'cells': []}).encode()
++
++    def ok(route, rel):
++        f = (GA_CLONE / rel).resolve()
++        if str(f).startswith(str(GA_CLONE.resolve())) and f.is_file():
++            route.fulfill(status=200, body=f.read_bytes(), headers={'content-type': 'application/json', 'access-control-allow-origin': '*'})
++        else:
++            route.fulfill(status=404, body='not in local clone', headers={'access-control-allow-origin': '*'})
++
++    def ga_handler(i):
++        def h(route):
++            u = route.request.url.split('?', 1)[0]
++            rel = u[len(ga[i]):]
++            f = fault if fault != 'first-only' else ('timeout' if i == 0 else None)
++            if f == 'redirect':
++                route.fulfill(status=301, headers={'location': ga[(i + 1) % len(ga)] + rel}, body='')
++            elif f == 'cors':
++                f2 = (GA_CLONE / rel)
++                route.fulfill(status=200, body=f2.read_bytes() if f2.is_file() else b'{}', headers={'content-type': 'application/json'})
++            elif f == 'timeout':
++                route.abort('timedout')
++            elif f == 'http404':
++                route.fulfill(status=404, body='<html>404</html>', headers={'content-type': 'text/html', 'access-control-allow-origin': '*'})
++            elif f == 'html':
++                route.fulfill(status=200, body='<!DOCTYPE html><html><body>Site not found</body></html>', headers={'content-type': 'text/html', 'access-control-allow-origin': '*'})
++            else:
++                ok(route, rel)
++        return h
++
++    def lt_handler(route):
++        u = route.request.url.split('?', 1)[0]
++        body = idx if u.endswith('history/index.json') else grid if '/history/grid/' in u else b'{"type":"FeatureCollection","features":[]}'
++        route.fulfill(status=200, body=body, headers={'content-type': 'application/json', 'access-control-allow-origin': '*'})
++
++    def install(ctx):
++        # everything off-machine that is not a data host fails fast (tiles, ticker, fonts): the self-test is offline
++        ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1|localhost).*'), lambda r: r.abort('blockedbyclient'))
++        ctx.route(lt + '**', lt_handler)
++        for i, base in enumerate(ga):
++            ctx.route(base + '**', ga_handler(i))
++    return install
++
++
++def selftest(cases, args):
++    urls = load_urls(args.urls)
++    srv, tmp, url = serve_local()
++    results = []
++    try:
++        for c in cases:
++            fault, want_code, want_reason = CASES[c]
++            out = Path(args.out) / ('selftest-' + c)
++            doc = run(url, args.profiles, out, args, routes=fake_routes(urls, fault), mode='selftest:' + c, skip_precheck=True)
++            texts = []
++            for p in doc['profiles']:
++                for f in p.get('files', []):
++                    if f['id'].startswith('grid_'):
++                        texts.append(f['reason'])
++            grid_reasons = ' | '.join(sorted(set(texts)))
++            good = doc['exit_code'] == want_code and want_reason.lower() in grid_reasons.lower()
++            if c == 'fallback':
++                good = good and bool(doc['warnings'])
++            results.append({'case': c, 'want_exit': want_code, 'got_exit': doc['exit_code'], 'want_reason': want_reason,
++                            'grid_file_reasons': grid_reasons, 'ok': good})
++    finally:
++        srv.shutdown()
++        shutil.rmtree(tmp, ignore_errors=True)
++    print()
++    print('SELF-TEST (local build, fake hosts; says nothing about the live hosts)')
++    for r in results:
++        print('  %-9s %s  exit %d (want %d)  reason: %s' % (r['case'], 'ok  ' if r['ok'] else 'BAD ', r['got_exit'], r['want_exit'], r['grid_file_reasons'][:150]))
++    Path(args.out).mkdir(parents=True, exist_ok=True)
++    (Path(args.out) / 'selftest.json').write_text(json.dumps({'at': utc(), 'cases': results}, indent=1))
++    return 0 if all(r['ok'] for r in results) else 1
++
++
++def main(argv=None):
++    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
++    ap.add_argument('--url', default=None, help='deployed Drone View page (LIVE = %s)' % LIVE_DEFAULT)
++    ap.add_argument('--profiles', default=','.join(PROFILES), help='comma list of: ' + ', '.join(PROFILES))
++    ap.add_argument('--expect-marker', default=None, help='text that must be in the served pilot.js (pushed commit marker)')
++    ap.add_argument('--out', default='live_smoke_out', help='output folder for live_smoke.json and screenshots')
++    ap.add_argument('--urls', default=str(URLS_FILE), help='the URL list (default: live_urls.json beside this script)')
++    ap.add_argument('--wait', type=int, default=100, help='seconds to wait for grid and lightning data (fallbacks take 8 s + 20 s + 20 s)')
++    ap.add_argument('--wait-repd', type=int, default=150, help='seconds to wait for the 9.5 MB REPD register')
++    ap.add_argument('--no-proxy', action='store_true', help='ignore HTTPS_PROXY for the browsers')
++    ap.add_argument('--selftest', nargs='?', const=','.join(SELFTEST_DEFAULT), default=None,
++                    help='offline self-test cases (default %s; also: %s)' % (','.join(SELFTEST_DEFAULT), ', '.join(c for c in CASES if c not in SELFTEST_DEFAULT)))
++    args = ap.parse_args(argv)
++    args.profiles = [p.strip() for p in args.profiles.split(',') if p.strip()]
++    bad = [p for p in args.profiles if p not in PROFILES]
++    if bad:
++        ap.error('unknown profile(s): ' + ', '.join(bad))
++    if args.selftest:
++        cases = [c.strip() for c in args.selftest.split(',') if c.strip()]
++        badc = [c for c in cases if c not in CASES]
++        if badc:
++            ap.error('unknown self-test case(s): ' + ', '.join(badc))
++        return selftest(cases, args)
++    url = args.url or LIVE_DEFAULT
++    if url.upper() == 'LIVE':
++        url = LIVE_DEFAULT
++    return run(url, args.profiles, Path(args.out), args)['exit_code']
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+-- 
+2.43.0
+
+
+From 40bf868ab78df49874742360b884fb9d0fb1659c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:12:08 +0000
+Subject: [PATCH 2/4] Live smoke (WP06): slow-network profile (0.5 Mbit/s,
+ advisory), CARTO and OSM tile hosts in live_urls.json, real HTTPS fake for
+ CORS/redirect/certificate self-test cases
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/live/README.md      |  33 +++++--
+ tools/explore/live/live_urls.json |  23 ++++-
+ tools/explore/live/smoke_live.py  | 156 +++++++++++++++++++++---------
+ 3 files changed, 157 insertions(+), 55 deletions(-)
+
+diff --git a/tools/explore/live/README.md b/tools/explore/live/README.md
+index d6a0ced..5f8fa1b 100644
+--- a/tools/explore/live/README.md
++++ b/tools/explore/live/README.md
+@@ -4,14 +4,25 @@ This folder answers one question with a machine result: **does the grid load on
+ 
+ - `live_urls.json`: the one list of data requests Drone View makes, the host order it tries for each, and minimum
+   bytes and feature counts. `smoke_live.py` uses it, and so do `check_hosts.py` (WP07) and the GridAtlas live probe (WP05).
+-  To change a host or a file, change this list. Do not keep a copy anywhere else.
++  To change a host or a file, change this list. Do not keep a copy anywhere else. It also lists the basemap tile
++  hosts: CARTO (`basemaps.cartocdn.com`, the MAP view, as in GridAtlas) and, for now, OpenStreetMap
++  (`tile.openstreetmap.org`, the old STREET view). The OpenStreetMap entry carries `retire_when`. When WP13
++  removes the street tiles (owner addendum 8), delete that entry, the `osm` group and the `osm_tiles` host.
++  Tile entries are optional (`required: false`): a missing basemap is reported, but it is not a grid failure.
+ - `smoke_live.py`: opens the deployed page in real browsers and checks that the grid layers really arrive.
+ 
+ ## What it does
+ 
+-`python3 smoke_live.py --url LIVE` (LIVE = `https://code.globalgrid2050.com/explore-code/pilot/`) runs three
+-profiles: Chromium desktop at 1366x768, Chromium phone (Pixel 7) and WebKit phone (iPhone, 390x844). There is
+-**no route interception and no local mirror**. In each profile it:
++`python3 smoke_live.py --url LIVE` (LIVE = `https://code.globalgrid2050.com/explore-code/pilot/`) runs four
++profiles: Chromium desktop at 1366x768, Chromium phone (Pixel 7), WebKit phone (iPhone, 390x844) and a slow
++Chromium phone (about 0.5 Mbit/s with 400 ms latency, emulated with Chromium's network conditions). There is
++**no route interception and no local mirror**.
++
++The slow phone checks the grid layers only, because the 9.5 MB REPD register alone would take minutes at that speed.
++It is **advisory**: its problems are printed as a loud SLOW NETWORK warning and stored in `advisory_fails`, and
++they do not fail the run unless you pass `--strict-slow`. At 0.5 Mbit/s the app's own timeouts (8 s for the first
++choice, then 30 s) are shorter than the time needed for a 1 to 3 MB grid file, so expect this profile to show
++what a tester on a weak signal sees. In each profile it:
+ 
+ 1. loads the page, waits for the app, and fails on any page error;
+ 2. logs every request to a data host in `live_urls.json`: URL asked, final URL after redirects, status,
+@@ -70,19 +81,23 @@ illustrative public data, not live telemetry.
+ 
+ ```
+ python3 tools/explore/live/smoke_live.py --selftest --profiles chromium-desktop
+-python3 tools/explore/live/smoke_live.py --selftest healthy,redirect,cors,timeout,http404,html,fallback --profiles chromium-desktop
++python3 tools/explore/live/smoke_live.py --selftest healthy,redirect,cors,cert,timeout,http404,html,fallback --profiles chromium-desktop
+ ```
+ 
+-The self-test builds the local site with `theme/inject.py` and serves it on 127.0.0.1. It answers the data
+-hosts with Playwright routes, from the local GridAtlas clone (`GA_CLONE`, default `/home/claude/gridatlas`) and
+-from synthetic lightning FIXTURE files. Each case puts one fault on every GridAtlas host:
++The self-test builds the local site with `theme/inject.py` and serves it on 127.0.0.1. Playwright adds an
++allow-origin header to every response it fulfils itself, so a plain route cannot fake a CORS fault. The GridAtlas
++hosts are therefore sent with `route.continue_(url=...)` to a real local HTTPS fake with a self-signed
++certificate (it needs `openssl`). The fake serves files from the local GridAtlas clone (`GA_CLONE`, default
++`/home/claude/gridatlas`), and the browser applies its own CORS, redirect and certificate rules to it. The
++lightning host gets synthetic FIXTURE files. Each case puts one fault on every GridAtlas host:
+ 
+ | Case | Fault | Expected |
+ |---|---|---|
+ | healthy | none | exit 0, served by first choice |
+ | redirect | 301 to another origin, no allow-origin on the redirect | exit 1, "redirect across origins" |
+ | cors | 200 without `access-control-allow-origin` | exit 1, "missing CORS header" |
+-| timeout | connection timed out (stands in for a bad certificate, which a route cannot fake) | exit 1, "timeout" |
++| cert | self-signed certificate on the fake host | exit 1, "bad certificate" |
++| timeout | connection timed out | exit 1, "timeout" |
+ | http404 | 404 page | exit 1, "HTTP 404" |
+ | html | 200 with an HTML page instead of JSON | exit 1, "HTML returned for JSON" |
+ | fallback | only the first choice times out | exit 0 with a loud WARNING, "served by fallback" |
+diff --git a/tools/explore/live/live_urls.json b/tools/explore/live/live_urls.json
+index a2658de..0e8fbde 100644
+--- a/tools/explore/live/live_urls.json
++++ b/tools/explore/live/live_urls.json
+@@ -12,13 +12,17 @@
+     "ga_old": "https://ventusltd.github.io/gridatlas/",
+     "lightning_raw": "https://raw.githubusercontent.com/Ventusltd/lightning/main/",
+     "ukpn_raw_pinned": "https://raw.githubusercontent.com/Ventusltd/data-grid-gb/2502549fed826106c70865047a540a170dd68919/",
++    "carto_tiles": "https://basemaps.cartocdn.com/",
++    "osm_tiles": "https://tile.openstreetmap.org/",
+     "page": "(the page's own folder, same origin)"
+   },
+   "host_order": {
+     "gridatlas": ["ga_new", "ga_raw", "ga_old"],
+     "lightning": ["lightning_raw"],
+     "ukpn": ["ukpn_raw_pinned"],
+-    "same_origin": ["page"]
++    "same_origin": ["page"],
++    "carto": ["carto_tiles"],
++    "osm": ["osm_tiles"]
+   },
+   "host_role": {
+     "ga_new": "first choice (GridAtlas domain, 8 s wait)",
+@@ -26,7 +30,9 @@
+     "ga_old": "fallback 2: old address (redirects cross-origin)",
+     "lightning_raw": "only host",
+     "ukpn_raw_pinned": "only host",
+-    "page": "same origin"
++    "page": "same origin",
++    "carto_tiles": "only host (MAP view basemap, CARTO as GridAtlas; owner addenda 6 and 8)",
++    "osm_tiles": "only host (old STREET view; to be removed with WP13)"
+   },
+   "floors_rule": "min_features = 90 percent and min_bytes = 80 percent of the local clone figure, rounded down. Floors catch an error page, a truncated file or an empty layer; they are not exact counts. null means no floor known (reported as unknown, never as zero).",
+   "local_clone": {
+@@ -67,6 +73,19 @@
+     {"id": "graph", "group": "same_origin", "path": "graph.json",
+      "layer": "Grid Highway network graph", "app_key": "graph", "first_visit": true, "needs": "Highway / GO", "required": false,
+      "count": "nodes", "local_features": 2106, "local_bytes": 168741, "min_features": 1895, "min_bytes": 134992},
++    {"id": "carto_dark_tile", "group": "carto", "path": "dark_all/10/511/340.png",
++     "layer": "MAP basemap: CARTO dark (sample tile over London, z10)", "app_key": "map", "first_visit": false, "needs": "VIEW > MAP", "required": false,
++     "count": null, "local_features": null, "local_bytes": null, "min_features": null, "min_bytes": 1000,
++     "note": "pilot-modes.js map url https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png at 1c84d43. GridAtlas (gridatlas@98b5004c) uses CARTO dark-matter as a GL style from the same CARTO service. Image tile: no feature count."},
++    {"id": "carto_tiles_any", "group": "carto", "path_pattern": "{style}/{z}/{x}/{y}.png",
++     "layer": "MAP basemap tiles (any CARTO style)", "app_key": "map", "first_visit": false, "needs": "VIEW > MAP", "required": false,
++     "count": null, "local_features": null, "local_bytes": null, "min_features": null, "min_bytes": null,
++     "note": "logging pattern for the browser smoke; check_hosts uses carto_dark_tile"},
++    {"id": "osm_tile", "group": "osm", "path": "10/511/340.png",
++     "layer": "old STREET basemap: OpenStreetMap standard (sample tile)", "app_key": "street", "first_visit": false, "needs": "VIEW > STREET (being removed)", "required": false,
++     "count": null, "local_features": null, "local_bytes": null, "min_features": null, "min_bytes": 1000,
++     "retire_when": "WP13 removes the street tiles (owner addendum 8): delete this entry, the osm group and the osm_tiles host",
++     "note": "pilot-modes.js street url and pilot-goto.js OSM at 1c84d43"},
+     {"id": "ukpn_archive", "group": "ukpn", "path": "ukpn-secondary/ukpn-secondary-site-transformers.zip",
+      "layer": "UKPN secondaries", "app_key": "ukpn", "first_visit": false, "needs": "UKPN secondaries at close range", "required": false,
+      "count": null, "local_features": null, "local_bytes": null, "min_features": null, "min_bytes": null,
+diff --git a/tools/explore/live/smoke_live.py b/tools/explore/live/smoke_live.py
+index b3c0fb9..42d137d 100644
+--- a/tools/explore/live/smoke_live.py
++++ b/tools/explore/live/smoke_live.py
+@@ -62,7 +62,13 @@ PROFILES = {
+     'chromium-desktop': {'engine': 'chromium', 'device': None, 'viewport': (1366, 768)},
+     'chromium-phone': {'engine': 'chromium', 'device': 'Pixel 7', 'viewport': None},
+     'webkit-phone': {'engine': 'webkit', 'device': 'iPhone 13', 'viewport': (390, 844)},
++    # a slow phone: about 0.5 Mbit/s down, 400 ms latency (Chromium network emulation). Grid only, no REPD or
++    # lightning (9.5 MB would take minutes). ADVISORY: its failures are reported loudly but do not fail the run
++    # unless --strict-slow, because the app's own 8 s / 30 s timeouts are the thing being measured.
++    'chromium-phone-slow': {'engine': 'chromium', 'device': 'Pixel 7', 'viewport': None, 'throttle_kbit': 500, 'latency_ms': 400,
++                            'grid_only': True, 'advisory': True},
+ }
++DEFAULT_PROFILES = ['chromium-desktop', 'chromium-phone', 'webkit-phone', 'chromium-phone-slow']
+ 
+ # Network-level failures that mean "this runner cannot reach the host", not "the host is broken".
+ RUNNER_BLOCK = re.compile(r'TUNNEL_CONNECTION_FAILED|PROXY|agent proxy|ERR_INTERNET_DISCONNECTED|Network is unreachable', re.I)
+@@ -131,6 +137,7 @@ def load_urls(path=URLS_FILE):
+     for r in d['requests']:
+         if 'path_pattern' in r:
+             rx = re.escape(r['path_pattern']).replace(re.escape('{YYYY-MM}'), r'\d{4}-\d{2}')
++            rx = re.sub(r'\\\{[A-Za-z_-]+\\\}', '[^/]+', rx)
+             r['_rx'] = re.compile('^' + rx + '$')
+     return d
+ 
+@@ -213,7 +220,7 @@ class NetLog:
+ 
+     def on_request(self, req):
+         if req.redirected_from is None and self.wanted(req.url):
+-            self.reqs.append([req, time.time()])
++            self.reqs.append([req, time.time(), req.url])
+ 
+     def on_response(self, resp):
+         try:
+@@ -225,16 +232,18 @@ class NetLog:
+ 
+     def rows(self):
+         out = []
+-        for req, t0 in self.reqs:
++        for req, t0, asked in self.reqs:
+             chain, r = [], req
+             while r is not None:          # follow redirects to the last request
+                 chain.append(r)
+                 r = r.redirected_to
+             last = chain[-1]
+-            hops = [self.hop.get(id(x), {'url': x.url}) for x in chain]
++            hops = [dict(self.hop.get(id(x), {'url': x.url})) for x in chain]
++            if hops and urlsplit(hops[0].get('url', '')).hostname != urlsplit(asked).hostname:
++                hops[0]['url'] = asked         # self-test only: the fake host stands in for the asked one
+             info = hops[-1]
+             fail = last.failure
+-            row = {'url': req.url, 'final_url': last.url, 'redirects': len(chain) - 1, 'hops': hops,
++            row = {'url': asked, 'final_url': last.url if len(chain) > 1 else asked, 'redirects': len(chain) - 1, 'hops': hops,
+                    'status': info.get('status'), 'acao': info.get('acao'), 'content_type': info.get('content_type'),
+                    'failure': fail, 'bytes': None, 'features': None, 'content_error': None,
+                    'ms': None, 't_start_s': round(t0 - self.t0, 2)}
+@@ -244,8 +253,8 @@ class NetLog:
+                     row['ms'] = round(tm['responseEnd'])
+             except Exception:
+                 pass
+-            m = match_entry(self.urls, req.url, self.page_dir)
+-            row['entry'], row['host'], row['host_index'] = (m[0]['id'], m[1], m[2]) if m else (None, urlsplit(req.url).netloc, None)
++            m = match_entry(self.urls, asked, self.page_dir)
++            row['entry'], row['host'], row['host_index'] = (m[0]['id'], m[1], m[2]) if m else (None, urlsplit(asked).netloc, None)
+             if not fail and row['status'] and 200 <= row['status'] < 300:
+                 try:
+                     body = last.response().body()
+@@ -259,7 +268,7 @@ class NetLog:
+                             row['content_error'] = 'not valid JSON'
+                 except Exception as e:
+                     row['body_note'] = 'body not readable after the run: ' + str(e)[:80]
+-            cross = urlsplit(last.url).netloc != urlsplit(self.origin).netloc
++            cross = urlsplit(row['final_url']).netloc != urlsplit(self.origin).netloc
+             row['readable'] = bool(not fail and row['status'] and 200 <= row['status'] < 300 and not row['content_error']
+                                    and (not cross or row['acao'] in ('*', self.origin)))
+             row['reason'] = '' if row['readable'] else reason_of(row)
+@@ -307,13 +316,15 @@ def file_rows(urls, reqs, flow_needs):
+ 
+ 
+ # ---- one profile ----
+-def run_profile(pw, name, url, urls, out_dir, args, routes=None):
++def run_profile(pw, name, url, urls, out_dir, args, fake=None):
+     spec = PROFILES[name]
+     res = {'profile': name, 'engine': spec['engine'], 'device': spec['device'], 'ran': False, 'could_not_run': None,
+-           'page_errors': [], 'fails': [], 'warnings': [], 'steps': []}
++           'page_errors': [], 'fails': [], 'warnings': [], 'steps': [], 'advisory': bool(spec.get('advisory')) and not args.strict_slow}
++    if spec.get('throttle_kbit'):
++        res['network'] = 'emulated %d kbit/s down and up, %d ms latency' % (spec['throttle_kbit'], spec['latency_ms'])
+     bt = getattr(pw, spec['engine'])
+     kw = {}
+-    if not routes and os.environ.get('HTTPS_PROXY') and not args.no_proxy:
++    if not fake and os.environ.get('HTTPS_PROXY') and not args.no_proxy:
+         kw['proxy'] = {'server': os.environ['HTTPS_PROXY'], 'bypass': '127.0.0.1,localhost'}
+     try:
+         browser = bt.launch(**kw)
+@@ -328,12 +339,20 @@ def run_profile(pw, name, url, urls, out_dir, args, routes=None):
+         ckw.pop('default_browser_type', None)
+         if spec['viewport']:
+             ckw['viewport'] = {'width': spec['viewport'][0], 'height': spec['viewport'][1]}
++        if fake:
++            ckw.update(fake.get('ctx', {}))
+         ctx = browser.new_context(**ckw)
+         origin = '{0.scheme}://{0.netloc}'.format(urlsplit(url))
+         log = NetLog(urls, url, origin)
+-        if routes:
+-            routes(ctx)                    # self-test only: the live run never routes
++        if fake:
++            fake['install'](ctx)           # self-test only: the live run never routes
+         pg = ctx.new_page()
++        if spec.get('throttle_kbit'):
++            cdp = ctx.new_cdp_session(pg)
++            bps = spec['throttle_kbit'] * 1000 / 8
++            cdp.send('Network.enable')
++            cdp.send('Network.emulateNetworkConditions', {'offline': False, 'latency': spec['latency_ms'],
++                                                          'downloadThroughput': bps, 'uploadThroughput': bps})
+         pg.on('pageerror', lambda e: res['page_errors'].append(str(e)[:300]))
+         pg.on('request', log.on_request)
+         pg.on('response', log.on_response)
+@@ -374,9 +393,12 @@ def run_profile(pw, name, url, urls, out_dir, args, routes=None):
+         pg.wait_for_timeout(2000)
+         st = pg.evaluate(STATE_JS)
+         res['layers'] = layer_rows(urls, st, res)
++        res['grid_seconds'] = round(time.time() - t0, 1)
+ 
+         # REPD: switch on, search a known project
+-        if pg.evaluate(ACT_JS['repd_on']):
++        if spec.get('grid_only'):
++            res['steps'].append('grid only on this profile: REPD and lightning not switched on')
++        elif pg.evaluate(ACT_JS['repd_on']):
+             s2 = wait_for(pg, lambda s: s['repd'] and s['repd']['state'] in ('ready', 'failed'), args.wait_repd)
+             rp = (s2 or {}).get('repd') or {}
+             hits = pg.evaluate(ACT_JS['repd_search'], KNOWN_REPD) if rp.get('state') == 'ready' else None
+@@ -390,7 +412,9 @@ def run_profile(pw, name, url, urls, out_dir, args, routes=None):
+             res['fails'].append('REPD layer or its API not found (probe needs a one-line fix?)')
+ 
+         # lightning: switch on, wait for the archive
+-        if pg.evaluate(ACT_JS['lightning_on']):
++        if spec.get('grid_only'):
++            pass
++        elif pg.evaluate(ACT_JS['lightning_on']):
+             s3 = wait_for(pg, lambda s: s['lightning'] and s['lightning']['on'] and not s['lightning']['busy'], args.wait)
+             lt = (s3 or {}).get('lightning') or {}
+             res['lightning'] = lt
+@@ -416,7 +440,7 @@ def run_profile(pw, name, url, urls, out_dir, args, routes=None):
+ 
+         pg.wait_for_timeout(500)
+         res['requests'] = log.rows()
+-        res['files'] = file_rows(urls, res['requests'], {'400', '275', '132', '66', 'subs', 'repd', 'lightning'})
++        res['files'] = file_rows(urls, res['requests'], {'400', '275', '132', '66', 'subs'} if spec.get('grid_only') else {'400', '275', '132', '66', 'subs', 'repd', 'lightning'})
+         for f in res['files']:
+             if f['verdict'] == 'FAIL' and f['required']:
+                 res['fails'].append('%s: %s' % (f['id'], f['reason']))
+@@ -430,6 +454,9 @@ def run_profile(pw, name, url, urls, out_dir, args, routes=None):
+             res['fails'].append('page errors: ' + ' | '.join(res['page_errors'][:5]))
+         res['seconds'] = round(time.time() - t0, 1)
+         ctx.close()
++        if res['advisory'] and res['fails']:
++            res['advisory_fails'], res['fails'] = res['fails'], []
++            res['warnings'].insert(0, 'SLOW NETWORK (%s): %d problem(s), advisory: %s' % (res.get('network'), len(res['advisory_fails']), res['advisory_fails'][0]))
+     finally:
+         browser.close()
+     return res
+@@ -562,7 +589,10 @@ def report(doc):
+     print('Drone View live smoke: %s   (%s)' % (doc['verdict'], doc['mode']))
+     print('url: %s   at %s' % (doc['url'], doc['ended']))
+     for p in doc['profiles']:
+-        print('-- %s (%s)%s' % (p['profile'], p['engine'], ': COULD NOT RUN: ' + p['could_not_run'] if p['could_not_run'] else ''))
++        print('-- %s (%s)%s%s' % (p['profile'], p['engine'], ': COULD NOT RUN: ' + p['could_not_run'] if p['could_not_run'] else '',
++                                 '  [advisory: slow network]' if p.get('advisory') else ''))
++        for f in p.get('advisory_fails', []):
++            print('   SLOW NETWORK (advisory): ' + f)
+         for f in p.get('files', []):
+             if f['verdict'] == 'NOT REQUESTED':
+                 continue
+@@ -574,7 +604,7 @@ def report(doc):
+     if doc['warnings']:
+         print()
+         print('!' * 78)
+-        print('WARNING: served by a fallback host. Testers on slow phones pay the 8 s first wait:')
++        print('WARNING (fallback host served a file, or the slow-network profile had problems; testers on slow phones pay the 8 s first wait):')
+         for pr, w in doc['warnings']:
+             print('  [%s] %s' % (pr, w))
+         print('!' * 78)
+@@ -586,7 +616,7 @@ def report(doc):
+     print('=' * 78)
+ 
+ 
+-def run(url, profiles, out_dir, args, routes=None, mode='live', skip_precheck=False):
++def run(url, profiles, out_dir, args, fake=None, mode='live', skip_precheck=False):
+     out_dir.mkdir(parents=True, exist_ok=True)
+     urls = load_urls(args.urls)
+     doc = {'schema': 'drone-view.live-smoke.v1', 'tool_version': VERSION, 'mode': mode, 'url': url, 'started': utc(),
+@@ -607,7 +637,7 @@ def run(url, profiles, out_dir, args, routes=None, mode='live', skip_precheck=Fa
+             for p in profiles:
+                 print('smoke: %s ...' % p, flush=True)
+                 try:
+-                    doc['profiles'].append(run_profile(pw, p, url, urls, out_dir, args, routes))
++                    doc['profiles'].append(run_profile(pw, p, url, urls, out_dir, args, fake))
+                 except Exception as e:
+                     doc['profiles'].append({'profile': p, 'engine': PROFILES[p]['engine'], 'ran': False, 'fails': ['smoke script error: ' + repr(e)[:300]],
+                                             'warnings': [], 'could_not_run': None})
+@@ -618,18 +648,22 @@ def run(url, profiles, out_dir, args, routes=None, mode='live', skip_precheck=Fa
+     return doc
+ 
+ 
+-# ---- self-test: local build + fake hosts through routes (the only part runnable in the agent sandbox) ----
++# ---- self-test: local build + fake hosts (the only part runnable in the agent sandbox) ----
++# Playwright adds an allow-origin header to every response it fulfils itself, so CORS, redirect and certificate
++# faults go to a real local HTTPS fake (self-signed) through route.continue_(url=...): there the browser applies
++# its own CORS, redirect and certificate rules to real response headers.
+ CASES = {
+-    # case: (fault on the gridatlas hosts, expected exit, reason expected in the first-choice attempt)
++    # case: (fault on every GridAtlas host, expected exit, reason expected for the grid files)
+     'healthy': (None, PASS, 'served by first choice'),
+     'redirect': ('redirect', FAIL, 'redirect across origins'),
+     'cors': ('cors', FAIL, 'missing CORS header'),
++    'cert': ('cert', FAIL, 'bad certificate'),
+     'timeout': ('timeout', FAIL, 'timeout'),
+     'http404': ('http404', FAIL, 'HTTP 404'),
+     'html': ('html', FAIL, 'HTML returned for JSON'),
+     'fallback': ('first-only', PASS, 'served by fallback'),
+ }
+-SELFTEST_DEFAULT = ['healthy', 'redirect', 'cors', 'timeout']
++SELFTEST_DEFAULT = ['healthy', 'redirect', 'cors', 'cert']
+ 
+ 
+ def serve_local():
+@@ -652,8 +686,50 @@ def serve_local():
+     return srv, tmp, 'http://127.0.0.1:%d/pilot/index.html' % srv.server_address[1]
+ 
+ 
+-def fake_routes(urls, fault):
+-    """routes for the self-test. FIXTURE lightning index/month are synthetic and labelled as such."""
++def serve_fake_https(urls, tmp):
++    """local HTTPS fake data host (self-signed). The mode and the asked URL arrive in request headers."""
++    import ssl
++    import subprocess
++    key, crt = tmp / 'fake-key.pem', tmp / 'fake-crt.pem'
++    subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', str(key), '-out', str(crt),
++                    '-days', '2', '-subj', '/CN=smoke-selftest-fake'], check=True, capture_output=True)
++    ga = [urls['hosts'][k] for k in urls['host_order']['gridatlas']]
++
++    class F(http.server.BaseHTTPRequestHandler):
++        def log_message(self, *a):
++            pass
++
++        def do_GET(self):
++            mode, asked = self.headers.get('x-smoke-mode', ''), self.headers.get('x-smoke-asked', '')
++            i = next((j for j, b in enumerate(ga) if asked.startswith(b)), 0)
++            rel = asked[len(ga[i]):].split('?', 1)[0]
++            if mode == 'redirect':      # cross-origin redirect with no allow-origin, like a bare Pages redirect
++                self.send_response(301)
++                self.send_header('Location', ga[(i + 1) % len(ga)] + rel)
++                self.send_header('Content-Length', '0')
++                self.end_headers()
++                return
++            f = (GA_CLONE / rel).resolve()
++            body = f.read_bytes() if str(f).startswith(str(GA_CLONE.resolve())) and f.is_file() else b'{}'
++            self.send_response(200)
++            self.send_header('Content-Type', 'application/json')
++            self.send_header('Content-Length', str(len(body)))
++            if mode != 'cors':
++                self.send_header('Access-Control-Allow-Origin', '*')
++            self.end_headers()
++            self.wfile.write(body)
++
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), F)
++    srv.daemon_threads = True
++    cx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
++    cx.load_cert_chain(str(crt), str(key))
++    srv.socket = cx.wrap_socket(srv.socket, server_side=True)
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    return srv, 'https://127.0.0.1:%d/' % srv.server_address[1]
++
++
++def fake_hosts(urls, fault, fake_base):
++    """routes for the self-test. The lightning index and month files are synthetic FIXTURES, labelled as such."""
+     hosts = urls['hosts']
+     ga = [hosts[k] for k in urls['host_order']['gridatlas']]
+     lt = hosts['lightning_raw']
+@@ -664,31 +740,19 @@ def fake_routes(urls, fault):
+                       'days': [{'date': today.replace(day=1).isoformat(), 'count': 1}] + [{'date': (today - dt.timedelta(days=i)).isoformat(), 'count': 0} for i in range(1, 60)]}).encode()
+     grid = json.dumps({'schema': 'uk-lightning-history-grid.v1', 'note': 'FIXTURE (smoke self-test), not real data', 'days': [], 'cells': []}).encode()
+ 
+-    def ok(route, rel):
+-        f = (GA_CLONE / rel).resolve()
+-        if str(f).startswith(str(GA_CLONE.resolve())) and f.is_file():
+-            route.fulfill(status=200, body=f.read_bytes(), headers={'content-type': 'application/json', 'access-control-allow-origin': '*'})
+-        else:
+-            route.fulfill(status=404, body='not in local clone', headers={'access-control-allow-origin': '*'})
+-
+     def ga_handler(i):
+         def h(route):
+-            u = route.request.url.split('?', 1)[0]
+-            rel = u[len(ga[i]):]
+             f = fault if fault != 'first-only' else ('timeout' if i == 0 else None)
+-            if f == 'redirect':
+-                route.fulfill(status=301, headers={'location': ga[(i + 1) % len(ga)] + rel}, body='')
+-            elif f == 'cors':
+-                f2 = (GA_CLONE / rel)
+-                route.fulfill(status=200, body=f2.read_bytes() if f2.is_file() else b'{}', headers={'content-type': 'application/json'})
+-            elif f == 'timeout':
++            if f == 'timeout':
+                 route.abort('timedout')
+             elif f == 'http404':
+                 route.fulfill(status=404, body='<html>404</html>', headers={'content-type': 'text/html', 'access-control-allow-origin': '*'})
+             elif f == 'html':
+                 route.fulfill(status=200, body='<!DOCTYPE html><html><body>Site not found</body></html>', headers={'content-type': 'text/html', 'access-control-allow-origin': '*'})
+-            else:
+-                ok(route, rel)
++            else:   # healthy, redirect, cors, cert: a real HTTPS response from the local fake
++                hd = dict(route.request.headers)
++                hd.update({'x-smoke-mode': f or 'ok', 'x-smoke-asked': route.request.url})
++                route.continue_(url=fake_base + 'f', headers=hd)
+         return h
+ 
+     def lt_handler(route):
+@@ -702,18 +766,20 @@ def fake_routes(urls, fault):
+         ctx.route(lt + '**', lt_handler)
+         for i, base in enumerate(ga):
+             ctx.route(base + '**', ga_handler(i))
+-    return install
++    # the certificate case is the only one where the browser must refuse the self-signed fake
++    return {'install': install, 'ctx': {'ignore_https_errors': fault != 'cert'}}
+ 
+ 
+ def selftest(cases, args):
+     urls = load_urls(args.urls)
+     srv, tmp, url = serve_local()
++    fsrv, fake_base = serve_fake_https(urls, tmp)
+     results = []
+     try:
+         for c in cases:
+             fault, want_code, want_reason = CASES[c]
+             out = Path(args.out) / ('selftest-' + c)
+-            doc = run(url, args.profiles, out, args, routes=fake_routes(urls, fault), mode='selftest:' + c, skip_precheck=True)
++            doc = run(url, args.profiles, out, args, fake=fake_hosts(urls, fault, fake_base), mode='selftest:' + c, skip_precheck=True)
+             texts = []
+             for p in doc['profiles']:
+                 for f in p.get('files', []):
+@@ -727,6 +793,7 @@ def selftest(cases, args):
+                             'grid_file_reasons': grid_reasons, 'ok': good})
+     finally:
+         srv.shutdown()
++        fsrv.shutdown()
+         shutil.rmtree(tmp, ignore_errors=True)
+     print()
+     print('SELF-TEST (local build, fake hosts; says nothing about the live hosts)')
+@@ -740,7 +807,8 @@ def selftest(cases, args):
+ def main(argv=None):
+     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+     ap.add_argument('--url', default=None, help='deployed Drone View page (LIVE = %s)' % LIVE_DEFAULT)
+-    ap.add_argument('--profiles', default=','.join(PROFILES), help='comma list of: ' + ', '.join(PROFILES))
++    ap.add_argument('--profiles', default=','.join(DEFAULT_PROFILES), help='comma list of: ' + ', '.join(PROFILES))
++    ap.add_argument('--strict-slow', action='store_true', help='failures on the slow-network profile fail the run')
+     ap.add_argument('--expect-marker', default=None, help='text that must be in the served pilot.js (pushed commit marker)')
+     ap.add_argument('--out', default='live_smoke_out', help='output folder for live_smoke.json and screenshots')
+     ap.add_argument('--urls', default=str(URLS_FILE), help='the URL list (default: live_urls.json beside this script)')
+-- 
+2.43.0
+
+
+From 0cd54626ce1ea8dd32077fdfe60f7bca16042fcf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:42:36 +0000
+Subject: [PATCH 3/4] Live smoke (WP06): read CORS refusals and redirects from
+ DevTools in Chromium; unique fake URLs in self-test
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/live/smoke_live.py | 55 +++++++++++++++++++++++++++++---
+ 1 file changed, 50 insertions(+), 5 deletions(-)
+
+diff --git a/tools/explore/live/smoke_live.py b/tools/explore/live/smoke_live.py
+index 42d137d..c199514 100644
+--- a/tools/explore/live/smoke_live.py
++++ b/tools/explore/live/smoke_live.py
+@@ -194,6 +194,9 @@ def reason_of(att):
+         return 'bad certificate (' + f + ')'
+     if re.search(r'NAME_NOT_RESOLVED|DNS', f, re.I):
+         return 'host name does not resolve (' + f + ')'
++    dv = att.get('devtools_failure') or {}
++    if dv.get('cors'):
++        return 'blocked by browser: CORS (%s)' % dv['cors'] + (', missing CORS header' if 'AllowOrigin' in dv['cors'] else '')
+     if f and st and 200 <= st < 300 and not att.get('acao'):
+         return 'missing CORS header: blocked by browser (status %d seen, no access-control-allow-origin)' % st
+     if f:
+@@ -214,6 +217,35 @@ class NetLog:
+         self.reqs = []          # (request, t0)
+         self.t0 = time.time()
+         self.hop = {}           # id(request) -> response info of that hop
++        self.cdp_url = {}       # Chromium only: CDP requestId -> url
++        self.cdp_hop = {}       # url -> redirect or response seen by DevTools (also for responses the page may not read)
++        self.cdp_fail = {}      # url -> loadingFailed (errorText, corsError, blockedReason)
++
++    def attach_cdp(self, cdp):
++        """Chromium: DevTools sees CORS-refused responses and redirects that Playwright reports only as a failure."""
++        def hd(h, k):
++            return next((v for kk, v in (h or {}).items() if kk.lower() == k), None)
++
++        def sent(e):
++            self.cdp_url[e['requestId']] = e['request']['url']
++            r = e.get('redirectResponse')
++            if r:
++                self.cdp_hop.setdefault(r['url'], {'url': r['url'], 'status': r['status'], 'acao': hd(r.get('headers'), 'access-control-allow-origin'),
++                                                   'location': hd(r.get('headers'), 'location'), 'via': 'devtools'})
++
++        def got(e):
++            r = e['response']
++            self.cdp_hop.setdefault(r['url'], {'url': r['url'], 'status': r['status'], 'acao': hd(r.get('headers'), 'access-control-allow-origin'),
++                                               'location': hd(r.get('headers'), 'location'), 'via': 'devtools'})
++
++        def failed(e):
++            u = self.cdp_url.get(e['requestId'])
++            if u:
++                self.cdp_fail[u] = {'error': e.get('errorText'), 'cors': (e.get('corsErrorStatus') or {}).get('corsError'),
++                                    'blocked': e.get('blockedReason')}
++        cdp.on('Network.requestWillBeSent', sent)
++        cdp.on('Network.responseReceived', got)
++        cdp.on('Network.loadingFailed', failed)
+ 
+     def wanted(self, url):
+         return any(url.startswith(p) for p in self.prefixes) or match_entry(self.urls, url, self.page_dir) is not None
+@@ -241,11 +273,21 @@ class NetLog:
+             hops = [dict(self.hop.get(id(x), {'url': x.url})) for x in chain]
+             if hops and urlsplit(hops[0].get('url', '')).hostname != urlsplit(asked).hostname:
+                 hops[0]['url'] = asked         # self-test only: the fake host stands in for the asked one
+-            info = hops[-1]
++            for x, hp in zip(chain, hops):     # fill hops Playwright did not report from DevTools
++                if hp.get('status') is None and x.url in self.cdp_hop:
++                    hp.update({k: v for k, v in self.cdp_hop[x.url].items() if k != 'url'})
++            if last.failure and last.url in self.cdp_hop and len(hops) == len(chain):
++                dv = self.cdp_hop[last.url]
++                if dv.get('location') and dv.get('status', 0) // 100 == 3:
++                    hops.append({'url': dv.get('location'), 'status': None, 'note': 'redirect target refused by the browser'})
++                    hops[-2].update({k: v for k, v in dv.items() if k != 'url'})
++                elif hops[-1].get('status') is None:
++                    hops[-1].update({k: v for k, v in dv.items() if k != 'url'})
++            info = hops[-1] if hops[-1].get('status') is not None or len(hops) == 1 else hops[-2]
+             fail = last.failure
+             row = {'url': asked, 'final_url': last.url if len(chain) > 1 else asked, 'redirects': len(chain) - 1, 'hops': hops,
+                    'status': info.get('status'), 'acao': info.get('acao'), 'content_type': info.get('content_type'),
+-                   'failure': fail, 'bytes': None, 'features': None, 'content_error': None,
++                   'failure': fail, 'devtools_failure': self.cdp_fail.get(last.url), 'bytes': None, 'features': None, 'content_error': None,
+                    'ms': None, 't_start_s': round(t0 - self.t0, 2)}
+             try:
+                 tm = last.timing
+@@ -347,10 +389,13 @@ def run_profile(pw, name, url, urls, out_dir, args, fake=None):
+         if fake:
+             fake['install'](ctx)           # self-test only: the live run never routes
+         pg = ctx.new_page()
+-        if spec.get('throttle_kbit'):
++        cdp = None
++        if spec['engine'] == 'chromium':
+             cdp = ctx.new_cdp_session(pg)
+-            bps = spec['throttle_kbit'] * 1000 / 8
++            log.attach_cdp(cdp)
+             cdp.send('Network.enable')
++        if spec.get('throttle_kbit'):
++            bps = spec['throttle_kbit'] * 1000 / 8
+             cdp.send('Network.emulateNetworkConditions', {'offline': False, 'latency': spec['latency_ms'],
+                                                           'downloadThroughput': bps, 'uploadThroughput': bps})
+         pg.on('pageerror', lambda e: res['page_errors'].append(str(e)[:300]))
+@@ -752,7 +797,7 @@ def fake_hosts(urls, fault, fake_base):
+             else:   # healthy, redirect, cors, cert: a real HTTPS response from the local fake
+                 hd = dict(route.request.headers)
+                 hd.update({'x-smoke-mode': f or 'ok', 'x-smoke-asked': route.request.url})
+-                route.continue_(url=fake_base + 'f', headers=hd)
++                route.continue_(url=fake_base + 'f/' + route.request.url.split('://', 1)[1], headers=hd)
+         return h
+ 
+     def lt_handler(route):
+-- 
+2.43.0
+
+
+From 17426583bdfc02424ec974e5254942d1bfc17d47 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 17:26:43 +0000
+Subject: [PATCH 4/4] Live smoke (WP06): read refused redirects and CORS errors
+ from DevTools extra info, keyed by the asked URL
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/live/smoke_live.py | 19 ++++++++++++++-----
+ 1 file changed, 14 insertions(+), 5 deletions(-)
+
+diff --git a/tools/explore/live/smoke_live.py b/tools/explore/live/smoke_live.py
+index c199514..a8deaad 100644
+--- a/tools/explore/live/smoke_live.py
++++ b/tools/explore/live/smoke_live.py
+@@ -245,7 +245,14 @@ class NetLog:
+                                     'blocked': e.get('blockedReason')}
+         cdp.on('Network.requestWillBeSent', sent)
+         cdp.on('Network.responseReceived', got)
++        def extra(e):           # raw status and headers, also for a redirect the browser refused to follow
++            u = self.cdp_url.get(e['requestId'])
++            if u and u not in self.cdp_hop:
++                h = e.get('headers')
++                self.cdp_hop[u] = {'url': u, 'status': e.get('statusCode'), 'acao': hd(h, 'access-control-allow-origin'),
++                                   'location': hd(h, 'location'), 'via': 'devtools'}
+         cdp.on('Network.loadingFailed', failed)
++        cdp.on('Network.responseReceivedExtraInfo', extra)
+ 
+     def wanted(self, url):
+         return any(url.startswith(p) for p in self.prefixes) or match_entry(self.urls, url, self.page_dir) is not None
+@@ -273,11 +280,13 @@ class NetLog:
+             hops = [dict(self.hop.get(id(x), {'url': x.url})) for x in chain]
+             if hops and urlsplit(hops[0].get('url', '')).hostname != urlsplit(asked).hostname:
+                 hops[0]['url'] = asked         # self-test only: the fake host stands in for the asked one
++            def dvt(table, x):   # DevTools keeps the URL the page asked for; a self-test route may rewrite x.url
++                return table.get(x.url) or (table.get(asked) if x is chain[0] else None)
+             for x, hp in zip(chain, hops):     # fill hops Playwright did not report from DevTools
+-                if hp.get('status') is None and x.url in self.cdp_hop:
+-                    hp.update({k: v for k, v in self.cdp_hop[x.url].items() if k != 'url'})
+-            if last.failure and last.url in self.cdp_hop and len(hops) == len(chain):
+-                dv = self.cdp_hop[last.url]
++                if hp.get('status') is None and dvt(self.cdp_hop, x):
++                    hp.update({k: v for k, v in dvt(self.cdp_hop, x).items() if k != 'url'})
++            if last.failure and dvt(self.cdp_hop, last) and len(hops) == len(chain):
++                dv = dvt(self.cdp_hop, last)
+                 if dv.get('location') and dv.get('status', 0) // 100 == 3:
+                     hops.append({'url': dv.get('location'), 'status': None, 'note': 'redirect target refused by the browser'})
+                     hops[-2].update({k: v for k, v in dv.items() if k != 'url'})
+@@ -287,7 +296,7 @@ class NetLog:
+             fail = last.failure
+             row = {'url': asked, 'final_url': last.url if len(chain) > 1 else asked, 'redirects': len(chain) - 1, 'hops': hops,
+                    'status': info.get('status'), 'acao': info.get('acao'), 'content_type': info.get('content_type'),
+-                   'failure': fail, 'devtools_failure': self.cdp_fail.get(last.url), 'bytes': None, 'features': None, 'content_error': None,
++                   'failure': fail, 'devtools_failure': self.cdp_fail.get(last.url) or self.cdp_fail.get(asked), 'bytes': None, 'features': None, 'content_error': None,
+                    'ms': None, 't_start_s': round(t0 - self.t0, 2)}
+             try:
+                 tm = last.timing
+-- 
+2.43.0
+
