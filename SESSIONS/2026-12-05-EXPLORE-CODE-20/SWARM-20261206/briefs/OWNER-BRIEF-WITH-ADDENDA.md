@@ -302,3 +302,9 @@ Coordinator: the owner is right; this is a visual regression the tests did not c
 "No apologies needed please apply fixes to drone view and grid explorer this is why we have git and version history protection see how we do that at gridatlas and protect it in the same way. I put my hand up I tried to brute force progress but you have all night and 20 opus agents you should get them to test in headless browsers mobile please"
 
 Coordinator: ordered as PROTECT-1 (orders/PROTECT-1.md), lane GV1, first at the next free slot; all testers use headless mobile browsers for pictures, touch and layout.
+
+## Addendum 52 (23:29, owner, verbatim)
+
+"I found the structural difference: GridAtlas uses an immutable application shell, SHA-256-verified cartridges and a separate release pointer. Drone View still rebuilds from main. The N4 pylon recovery exists in Neural Link but has not yet reached that branch. Divert all agents to this"
+
+Coordinator: everything now serves two aims, in this order. (A) Get the pylons (N4, with B14 to fit) live as fast as possible, inside a protected release. (B) Give Drone View GridAtlas's structure: an immutable shell, SHA-256-verified modules ("cartridges"), and a separate release pointer, so a release is published once, never rebuilt from main, and rolled back by moving the pointer. Lanes: Z1 ships 4b and then 4c (N4 + B14 + B06 + A6 on 4b, smallest set that brings the pylons and the sharp ground) while GV1 builds the structure; IG6 turns its fast path into "publish a generation, move the pointer"; I3 prepares 4c's branch; all testers verify the pylons and the protected build in headless mobile browsers. Builders not on this pause after their current step.
