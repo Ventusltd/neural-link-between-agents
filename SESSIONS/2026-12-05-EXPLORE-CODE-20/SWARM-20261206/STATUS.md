@@ -1,0 +1,49 @@
+# Drone View: where things stand
+
+Kept by I4. Updated 22:10Z, 6 December. Read top to bottom; each part is a few lines.
+
+## 1. Live now
+- The live Drone View is **version 3b**: letting go of the stick makes the aircraft hover. Pushed 19:58Z.
+- Checked by I4 at 22:08Z on the served file pilot-stick.js: it says stick version 3 with WP28, the settle speed 233, and "let go to hover". The train 4 file pilot-landmarks.js is not served yet (not found), as expected.
+- Not on the live site yet: the speed law that stops FAST running away, Fly here in about three seconds, arrival and inspection, landmarks, 132 and 66 kV from height.
+- Live GridAtlas is unchanged (generation 202611222343).
+
+## 2. Ships next
+- **Train 4 (the design freeze)**, by Z1. Candidate at 62cdb35. What it adds: the speed law (FAST no longer flies off or climbs by itself), Fly here in about three seconds, arrival and inspection beside the asset, landmarks with a tap that picks the substation under the finger, the build stamp, Next and Previous along the network, finding names as people type them, Back that never loses you, and no play layer on the Drone View page (no badges, streaks or praise).
+- Where it is: the browser gate has run; six reds were traced by I1 and the two real ones fixed (the card's close button covered after the place tour; the place tour pushed off a phone screen by Landmarks). Z1 is re-running the affected suites now. Then the manifest, the push, and I4's live check.
+- **Train 4b**, straight after: 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
+- How I4 will know each is live: train 4, the served landmarks file with the substation-first tap and the speed law in the core file; the build stamp in the page head; train 4b, the new one-share-for-every-voltage rule in the grid file.
+
+## 3. Ready and waiting (for train 5, assembled by I3 on branch train/5-pre)
+Order (I2's plan, now I3's): first B14 makes room under the 1.2 MB first-load limit (built: trial stack 1,145,869 bytes with ground, hand, 132 kV and pylons in), then the satellite ground (B06), height and the pinch (N2), the map's hand from high (A4), the hand and the frame (N5), the arrival height cap (V1's pair), megawatts not stated (D5), the UKPN back-off (D1), the secondaries (A7), Nearest grid at once (D2), the overview map on CARTO dark (D3), core hygiene last (B08).
+I3 has started: train/5-pre holds the 132 kV branch on top of the train 4 candidate.
+
+## 4. Being built now
+- A4b (double tap from high), A6b (ground to the horizon), A8b (the owner-rules test corrected), N6 (one-hand flying), B14 (first load), R2 (picture date, view in words), L01b (ci.sh fixes and folding the five vaccine pull requests into one).
+- Testers flying Drone View: F2 to F5 (own substation, Thorpe Marsh, Cleve Hill), T06 (finding by name).
+- SatNav study and steering compass: SN1 and SN3 at work, SN2, SN4, SN5 waiting.
+
+## 5. Only the owner can do
+1. **Vaccine pull requests on CVAA, 6 to 10** (or one fold of them that L01b is preparing). What they are: automatic checks that stop five kinds of swarm mistakes coming back. If yes: merge them on GitHub (or the fold when it appears). Recommended: yes; nothing waits on it.
+2. **GridAtlas draft pull request 174**: the "Open in Drone View (3D)" button on map cards, as a preview only; production unchanged. Recommended: look at the preview on the phone, then merge.
+3. **GridAtlas pull requests 171 then 172**: the loading fix for the custom domain. 171 adds a preview but also changes one workflow file, so it is yours to merge. 172 makes generation 202612061623 the live GridAtlas: only you can accept a live generation, after a look on a real phone, naming the generation.
+4. **The test on your phone** once train 4 is live: country to a site, letting go, FAST.
+5. Older questions still open (INDEX points 1, 8, 9, 11, 20): licence notices (d3 port, See Through's licence label, two NESO terms, Elexon), the ten well-known substations shown as hidden, and whether offshore platforms count as seen.
+Not yours any more: the held workflow files (addendum 34 lets Z1 commit them after train 4 is live and proven).
+
+## 6. Open faults, by name
+- FAST runs away and a held stick climbs: live today; fixed in train 4.
+- 132 and 66 kV missing from height: live today; fixed in train 4b.
+- A project with no stated size reads "0 MW" (1,126 pins): D5, train 5.
+- Projects under 5 MW vanish from 2,500 m up, which hides those of unknown size: R3, train 5 (needs B14 first).
+- An unknown voltage drawn as 33 kV in two functions (3D lines and dark effects in some files): D6 fixed two, D7 has the rest; D7 not started.
+- Things that cannot be seen still animate (dots on City Road's tunnels, dashes on straight-line estimates), a 220 kV site labelled 275 kV, no 220 kV row: D7, not started.
+- The first-load size is at its limit: B14, first in train 5.
+- The arrival sheet folds when a test places the camera by script (I1's R6): small, test and N3; open.
+- The owner-rules test still has a stale 66 kV probe in train 4 (H13): A8b has the fix on its branch, not in train 4; named in the manifest.
+- Two machine-timing reds in the gate (stick deceleration, zoom-out frame time) traced to load, not code; reruns pending.
+
+## 7. Gaps between lanes (nobody has them yet)
+- READY but in no train plan: the headless harness itself (A2), the hand-off both ways (A5), pylons along every line (N4, in B14's trial only), the pins from Pipeline News (R3), the plain-words top strip (R4), the pattern register (R5), the learner pieces (R1), G1's four fixes from the outside reviews, the swarm page (SUN-1), the journey tests (T01, T02) and the review tests (V1, V2, V3), the go/no-go checklist (WP30), the corrected rules (A8b) and D6. Told to the coordinator.
+- I2's two items, now owned: **A8** (the rules test, A8b) gives its probe layer a group and lets H36 find the sheet's fold in the inspection module: both on A8's branch, not READY; needed before B08 lands. **A2** reads the module order the new way once B08 lands: done in A2's harness, which is in no train.
+- R5's ruling (play layer off the Drone View page) is carried out in train 4 by Z1: closed.
