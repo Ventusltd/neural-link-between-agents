@@ -25,22 +25,21 @@ The lanes that own the lines decide through the coordinator. Nothing below is me
 - Also: N2's pilot.html.diff does not apply on the candidate (the style links share one line); use
   `python3 /tmp/vk/build/N2/HUNKS/apply_hot.py <tree>` as N2's README says. Clean in the trial.
 
-## Meeting 2: B06's ground renderer: no textual conflict, three shared functions to watch
-B06's hunk (cut on base/3's pilot.js, blob 1acfa41) does not apply with `git apply` on the candidate (context moved by
-B04, B09, WP28's (a), N1 and N2), and applies three-way with no conflict. Its 335 changed lines equal pkg/B06's own.
-Shared functions in the merged trial, each checked by reading the result:
-- cancelFlight(): B06 adds preDrop() (drop the arrival prefetch). N1's "a flight cut short stops in 0.6 s" is in its
-  speed path, not in this line. Both present.
-- flyStep() / flyTo(): B06 prefetches the arrival tiles from the flight's end point; WP28's (a) changes that end point
-  (hover 150 m beside the tapped point). B06 reads the end after (a) has set it, so the prefetch follows (a).
-- hud(): B06 makes AGL "unknown, never zero" per tile (groundKnownLL); N1 changes the strip's HOVER reading a few
-  lines below. Both present.
-- frame(): B06 adds the terrain re-ask under the camera right after demPause; N1's law and N2's rail are below it.
-Proof on the merged trial: test_pilot_tiles.py node part and test_pilot_static.py, 103 passed, 3 skipped; node --check;
-N1's and N2's node checks as above. Browser: test_pilot_tiles.py (B06 still owes its one comparison test), then
-test_pilot_stick.py, test_pilot_law.py, test_pilot_height.py, test_pilot_flyhere.py on the merged tree, because all
-four lanes edit frame() or flight.
-Proposed: no change to any side; merge order N1, N2, B06 as A1 planned.
+## Meeting 2: B06's ground renderer: no conflict, before or after N1 (corrected 20:50Z)
+- Fact: B06's hunk applies with plain `git apply` on 852a1ab (N1 in) and three-way on eacac89; B06 re-cut it on 852a1ab
+  (pkg/B06-recut b30258e). It touches none of N1's lines and none of N2's (N2's rail and pinch, base/3 911-924 / live
+  build, untouched; B06's one line in frame() sits after demPause). I1's forecast F3 (a conflict after N1) is not
+  reproduced; a likely cause is applying the hunk on a tree that already merged pkg/B06, whose own commits carry the
+  same 335 changed lines (merging pkg/B06 gives byte for byte the pilot.js the hunk gives). Take one or the other, never both.
+- Trial on A1's head 9bf1e0c (20:40Z): ci.sh --trial "0 (head) 9bf1e0c GREEN; 1 pkg/B06-recut 1308780 GREEN";
+  A2's harness --strict "6 files, 2 failed" with and without B06, the same failing checks (H13 132 kV at 35 km;
+  wide kinds 132 kV at 300 km dark view), both waiting for B11. Node: test_pilot_tiles.py + static 100 passed, 3 skipped;
+  N1's test_pilot_law.mjs 25 and test_pilot_law_page.mjs 10 pass with B06 in.
+- Coordinator's ruling (RELAY-2032): clean and green, so B06 goes in before N2, and N2 cuts on top. New order: N1 (in), B06, N2, B08 last.
+- Shared functions to watch in the browser (no text overlaps): cancelFlight() (B06 adds preDrop); flyStep()/flyTo()
+  (B06 prefetches from the end point WP28's (a) sets); hud() (B06's unknown ground per tile beside N1's HOVER strip);
+  frame() (B06's terrain re-ask after demPause, above N1's law and N2's rail). Suites: test_pilot_tiles.py,
+  test_pilot_stick.py, test_pilot_law.py, test_pilot_height.py, test_pilot_flyhere.py on the merged tree.
 
 ## Meeting 3: B04 against B09 (already resolved by A1)
 A1 kept B09's side in the places-failure handler (it calls B04's startAt when present). B06, N1 and N2 do not touch
@@ -69,3 +68,23 @@ the fixes above and the ratchet at that head's count. If B06 misses train 4, B08
 
 ## B01 against B02 (not pilot.js; found in the same trial)
 Resolved and handed over as t4/B01-recut (READY-FOR-A1.md).
+
+## The debt: pilot.js grows from 1,288 (train 3) to about 1,781 lines in train 4 (coordinator, INDEX.md point 29)
+Blocks that could leave the core for modules, least risk first (line numbers on 0cbe208 = head 9bf1e0c + B06, 1,692 lines):
+1. The speed law, `var LAW = (function () {...})()` to `PILOT.law = LAW` (1246-1282, about 37 lines). Pure, no state
+   of the core, already tested in node on its own (test_pilot_law.mjs). Move to pilot-law.js loaded before the core
+   reads it; frame() keeps the one call LAW.step(flyS, flyI). Lowest risk.
+2. The data door, `// ---- data (W01-S19)` to `PILOT.data = {...}` (788-907, about 120 lines): fetchAny, the host
+   order, retry, FAIL_TEXT. Self-contained behind PILOT.data; every module already goes through it. Must load first
+   (before any module fetches), so it becomes a script tag before pilot.js or an IIFE at the top of the same bundle.
+3. The places layer, pylons-real geometry (38-83), buildPlace (401-415), drawPlaces (1098-1182), about 150 lines:
+   B08's own plan (R6 item 4, pilot-places.js). Touches flyToPlace framing, nearest() and the card, so it needs one
+   owner and test_pilot_lines3d.py / the stray-line harness check as its proof.
+4. The ground renderer, terrain and tiles (118-340: demAt, tileWindow, prefetchArrival, the cache) and drawSat/drawGrid
+   (990-1097), plus groundDebug and PILOT.tiles (1575-1600), about 350 lines, most of it B06's. The largest saving and the
+   most coupled: frame(), flyStep(), cancelFlight() and hud() call into it, and B06's comparison test pins its pixels.
+   Do it as a lane of its own after train 4, with B06's test_pilot_tiles.py and A2's harness as the guard.
+5. The label pass (flushLabels, 1183-1245, about 60) and the panel dock (727-787, about 61): moderate, both
+   touched by many modules through PILOT APIs; later.
+Moving 1 to 3 is about 300 lines (back to about 1,480 after B08 lands); with 4, about 1,130. Each move lowers B08's
+ratchet in the same commit.
