@@ -1,0 +1,262 @@
+{
+ "what": "See Through model.js run unmodified over its 5,800 rows; counts of what it draws",
+ "attribution": "Substations, lines and outlines (c) OpenStreetMap contributors, ODbL 1.0, as published in GridAtlas atlas-v9 and globalgrid2050 repd_grid_atlasv7",
+ "note": "Illustrative public data, not live. A tower counted here is one the model draws, not one known to exist. Cable = the source way is tagged power=cable.",
+ "inputs": {
+  "kuiper-belt see-through/202611020012/descent.js": "5a81bceb9387a56535a99a5111be7c08ea1e4795",
+  "kuiper-belt see-through/202611020012/model.js": "f4f93e963bb6ff1c32550014ae210c9723a8fd50",
+  "kuiper-belt see-through/202611020012/pf.js": "786a9cafaacbcf51eb6ca7e0298d53aa41e63a83",
+  "kuiper-belt see-through/202611020012/grid-data.js": "07f62fc2a78b134a3f36b6d054c441a524b8111d",
+  "kuiper-belt see-through/202611020012/data/substations-footprints.odbl.json": "3ac172cd666de5b0bfc10adf3097998a73d25095",
+  "gridatlas atlas/releases/202608300453-atlas-v9/data/grid_400kv.geojson": "79a006469a93c5292dc629e5f0acdc1fd841adfa",
+  "globalgrid2050 repd_grid_atlasv7/data/grid_400kv.geojson": "41f1e35147445d6a41b8dbc761e57392951d5a93",
+  "gridatlas atlas/releases/202608300453-atlas-v9/data/grid_275kv.geojson": "156267fd6fb3175694de4bd74f6893fdae117294",
+  "globalgrid2050 repd_grid_atlasv7/data/grid_275kv.geojson": "e1c6ee484a53affbda562cd4e19d9d9f3d8212e2",
+  "gridatlas atlas/releases/202608300453-atlas-v9/data/grid_220kv.geojson": "6320cca1b4f448c73a3dd06094101258bb5c9042",
+  "globalgrid2050 repd_grid_atlasv7/data/grid_220kv.geojson": "66d14421c7c26e18cf7fc08175dac5797b534c99",
+  "gridatlas atlas/releases/202608300453-atlas-v9/data/grid_132kv.geojson": "5110929cb45de9e44a46d3ae4aa5bd2a4d67e111",
+  "globalgrid2050 repd_grid_atlasv7/data/grid_132kv.geojson": "fe7acd7b67ecd4be9d71e4da164e496e3b08b7c0",
+  "gridatlas atlas/releases/202608300453-atlas-v9/data/grid_66kv.geojson": "e8fec0419d5fde16fe4d88a59806607b57bfd558",
+  "globalgrid2050 repd_grid_atlasv7/data/grid_66kv.geojson": "29907a71c7a3a63586725986ad4887a3a5006e83"
+ },
+ "join": {
+  "66": {
+   "release": 1171,
+   "tagged": 1171,
+   "endpointMismatch": 0,
+   "joined": true,
+   "cables": 414,
+   "releaseVertices": 18341,
+   "cableVertices": 4741
+  },
+  "132": {
+   "release": 6227,
+   "tagged": 6227,
+   "endpointMismatch": 0,
+   "joined": true,
+   "cables": 1445,
+   "releaseVertices": 81327,
+   "cableVertices": 20922
+  },
+  "220": {
+   "release": 126,
+   "tagged": 126,
+   "endpointMismatch": 0,
+   "joined": true,
+   "cables": 74,
+   "releaseVertices": 1875,
+   "cableVertices": 1716
+  },
+  "275": {
+   "release": 2935,
+   "tagged": 2935,
+   "endpointMismatch": 0,
+   "joined": true,
+   "cables": 365,
+   "releaseVertices": 24856,
+   "cableVertices": 4797
+  },
+  "400": {
+   "release": 4106,
+   "tagged": 4106,
+   "endpointMismatch": 0,
+   "joined": true,
+   "cables": 415,
+   "releaseVertices": 37506,
+   "cableVertices": 4242
+  }
+ },
+ "totals": {
+  "n": 5800,
+  "failed": 0,
+  "fenceMapped": 5612,
+  "fenceEstimated": 188,
+  "voltageAssumed": 0,
+  "withLanding": 1835,
+  "withTower": 1821,
+  "landings": 4747,
+  "arms": 4374,
+  "armKm": 12032.6,
+  "towers": 56085,
+  "towersVertex": 52558,
+  "towersInfill": 3527,
+  "noLine": 3965,
+  "cable": {
+   "sitesWithCableLanding": 887,
+   "sitesWithTowerOnCable": 853,
+   "sitesAllLandingsCable": 458,
+   "landings": 1710,
+   "arms": 1567,
+   "towers": 20118,
+   "towersVertex": 17110,
+   "towersInfill": 3008
+  },
+  "byClass": {
+   "66": {
+    "towers": 8068,
+    "vertex": 7366,
+    "infill": 702
+   },
+   "132": {
+    "towers": 33824,
+    "vertex": 31687,
+    "infill": 2137
+   },
+   "220": {
+    "towers": 345,
+    "vertex": 223,
+    "infill": 122
+   },
+   "275": {
+    "towers": 6296,
+    "vertex": 5926,
+    "infill": 370
+   },
+   "400": {
+    "towers": 7552,
+    "vertex": 7356,
+    "infill": 196
+   }
+  },
+  "endSeconds": {
+   "min": 5.59,
+   "median": 5.59,
+   "max": 9.55
+  },
+  "check": {
+   "lineOnlyTowers": 35967,
+   "lineOnlyLandings": 3037,
+   "sitesNotAdditive": 0
+  },
+  "runMs": 32368
+ },
+ "london12km": {
+  "sites": 155,
+  "withTower": 77,
+  "withTowerOnCableWay": 77,
+  "towers": 2881,
+  "towersOnCableWays": 2851,
+  "top": [
+   {
+    "i": 303,
+    "name": "St John's Wood substation",
+    "volt": "400000;275000;132000;66000",
+    "kmFromCentralLondon": 3.7,
+    "towers": 186,
+    "towersOnCableWays": 186,
+    "landings": 14,
+    "cableLandings": 14
+   },
+   {
+    "i": 2115,
+    "name": "Wandsworth Grid Substation",
+    "volt": "132000;66000",
+    "kmFromCentralLondon": 6.9,
+    "towers": 171,
+    "towersOnCableWays": 171,
+    "landings": 6,
+    "cableLandings": 6
+   },
+   {
+    "i": 5046,
+    "name": "New Cross Substation",
+    "volt": "275000",
+    "kmFromCentralLondon": 5.4,
+    "towers": 157,
+    "towersOnCableWays": 157,
+    "landings": 9,
+    "cableLandings": 9
+   },
+   {
+    "i": 2204,
+    "name": "Hackney Substation",
+    "volt": "400000;275000;132000;66000",
+    "kmFromCentralLondon": 8.2,
+    "towers": 166,
+    "towersOnCableWays": 151,
+    "landings": 9,
+    "cableLandings": 8
+   },
+   {
+    "i": 5045,
+    "name": "Wimbledon Substation",
+    "volt": "400000",
+    "kmFromCentralLondon": 9.4,
+    "towers": 130,
+    "towersOnCableWays": 130,
+    "landings": 8,
+    "cableLandings": 8
+   },
+   {
+    "i": 2425,
+    "name": "City Road Substation",
+    "volt": "400000;132000;33000;11000",
+    "kmFromCentralLondon": 3.4,
+    "towers": 101,
+    "towersOnCableWays": 101,
+    "landings": 4,
+    "cableLandings": 4
+   },
+   {
+    "i": 602,
+    "name": "Kensal Green Substation",
+    "volt": "400000;132000;25000",
+    "kmFromCentralLondon": 7,
+    "towers": 98,
+    "towersOnCableWays": 98,
+    "landings": 3,
+    "cableLandings": 3
+   },
+   {
+    "i": 231,
+    "name": "Wimbledon Substation",
+    "volt": "275000",
+    "kmFromCentralLondon": 9.5,
+    "towers": 95,
+    "towersOnCableWays": 95,
+    "landings": 5,
+    "cableLandings": 5
+   },
+   {
+    "i": 5107,
+    "name": "Townmead Road Substation",
+    "volt": "66000",
+    "kmFromCentralLondon": 5.9,
+    "towers": 95,
+    "towersOnCableWays": 95,
+    "landings": 2,
+    "cableLandings": 2
+   },
+   {
+    "i": 208,
+    "name": "West Ham Substation",
+    "volt": "400000;132000",
+    "kmFromCentralLondon": 9,
+    "towers": 105,
+    "towersOnCableWays": 90,
+    "landings": 8,
+    "cableLandings": 7
+   },
+   {
+    "i": 2423,
+    "name": "New Cross Substation",
+    "volt": "400000",
+    "kmFromCentralLondon": 5.4,
+    "towers": 83,
+    "towersOnCableWays": 83,
+    "landings": 8,
+    "cableLandings": 8
+   },
+   {
+    "i": 5047,
+    "name": "New Cross GSP",
+    "volt": "33000",
+    "kmFromCentralLondon": 5.6,
+    "towers": 80,
+    "towersOnCableWays": 80,
+    "landings": 5,
+    "cableLandings": 5
+   }
+  ]
+ }
+}
