@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 22:10Z, 6 December. Read top to bottom; each part is a few lines.
+Kept by I4. Updated 22:22Z, 6 December. Read top to bottom; each part is a few lines.
 
 ## 1. Live now
 - The live Drone View is **version 3b**: letting go of the stick makes the aircraft hover. Pushed 19:58Z.
@@ -16,7 +16,7 @@ Kept by I4. Updated 22:10Z, 6 December. Read top to bottom; each part is a few l
 
 ## 3. Ready and waiting (for train 5, assembled by I3 on branch train/5-pre)
 Order (I2's plan, now I3's): first B14 makes room under the 1.2 MB first-load limit (built: trial stack 1,145,869 bytes with ground, hand, 132 kV and pylons in), then the satellite ground (B06), height and the pinch (N2), the map's hand from high (A4), the hand and the frame (N5), the arrival height cap (V1's pair), megawatts not stated (D5), the UKPN back-off (D1), the secondaries (A7), Nearest grid at once (D2), the overview map on CARTO dark (D3), core hygiene last (B08).
-I3 has started: train/5-pre holds the 132 kV branch on top of the train 4 candidate.
+I3 has started: train/5-pre holds the 132 kV branch on top of the train 4 candidate (1,237,630 bytes, over the limit until B14). Waiting for B14, A8b, A6 and D7 to be READY.
 
 ## 4. Being built now
 - A4b (double tap from high), A6b (ground to the horizon), A8b (the owner-rules test corrected), N6 (one-hand flying), B14 (first load), R2 (picture date, view in words), L01b (ci.sh fixes and folding the five vaccine pull requests into one).
@@ -44,6 +44,6 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 - Two machine-timing reds in the gate (stick deceleration, zoom-out frame time) traced to load, not code; reruns pending.
 
 ## 7. Gaps between lanes (nobody has them yet)
-- READY but in no train plan: the headless harness itself (A2), the hand-off both ways (A5), pylons along every line (N4, in B14's trial only), the pins from Pipeline News (R3), the plain-words top strip (R4), the pattern register (R5), the learner pieces (R1), G1's four fixes from the outside reviews, the swarm page (SUN-1), the journey tests (T01, T02) and the review tests (V1, V2, V3), the go/no-go checklist (WP30), the corrected rules (A8b) and D6. Told to the coordinator.
-- I2's two items, now owned: **A8** (the rules test, A8b) gives its probe layer a group and lets H36 find the sheet's fold in the inspection module: both on A8's branch, not READY; needed before B08 lands. **A2** reads the module order the new way once B08 lands: done in A2's harness, which is in no train.
+- I3's train 5 plan (22:12Z) now lists nearly every READY package (harness, hand-off, pylons, Pipeline News pins, top strip, pattern register, learner pieces, G1's fixes, the journey and review tests, A8b with D6, D7, B08 last). Still in no plan: **Nearest grid at once (D2)**, **the overview map on CARTO dark (D3)**, **A7's secondaries step**, and R2 once READY. I2's plan had all three. Told to the coordinator and I3.
+- I2's two items, now owned: **A8** (the rules test, A8b) gives its probe layer a group and lets H36 find the sheet's fold in the inspection module: both on A8's branch, not READY; I3 holds B08 until then. **A2** reads the module order the new way once B08 lands: done in A2's harness, which I3 takes as step 2.
 - R5's ruling (play layer off the Drone View page) is carried out in train 4 by Z1: closed.
