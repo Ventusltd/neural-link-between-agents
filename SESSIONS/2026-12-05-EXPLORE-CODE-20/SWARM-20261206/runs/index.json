@@ -21,13 +21,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 19,
+  "active": 18,
   "done": 39,
   "paused": 2,
   "queued": 38,
-  "ready": 24
+  "ready": 25
  },
- "generated": "2026-12-06T18:42:55Z",
+ "generated": "2026-12-06T18:43:02Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -786,11 +786,16 @@
    "c": 2,
    "cj": 3,
    "cluster": "integration",
-   "ended": null,
+   "ended": "2026-12-06T18:43:02Z",
    "id": "WP09",
    "k": 287977334,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP09.json",
    "lane": "INTEGRATION",
+   "lessons": [
+    "Only one integrator should fold a given package: WP01 and WP09 folded WP11, WP15, B03, WP13 and WP03 twice. Put the claim in QUEUE.tsv or a train manifest before folding.",
+    "Lane copies of tests outside the tree (e.g. /tmp/vk/hwy/ARRIVAL) go stale; gate.sh fell back to the old arrival test and showed a false red. Keep tests in the theme folder.",
+    "Tests write perf-results.jsonl into the tracked tree; restore it before you rebase a train."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -830,15 +835,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP09",
-   "report": null,
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP09.patch",
+   "product": {
+    "base": "1b975ca3888c95c172a166193172db8ee764a155",
+    "base_tag": "base/2",
+    "branch": "train/4",
+    "commits": 21,
+    "head": "f1628c0b0666cd27aca043d5a5dcad4cf70db630",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP09.md",
    "role": "integrator",
    "schema": "swarm-run.v1",
    "seq": 19,
    "started": "2026-12-06T15:37:00Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "Stage 2 default-view hunk (satellite near the camera, dark wire to the horizon) shipped by WP01 in base/2. Trains overtaken by WP01's own folds, so train/4 rebased onto wp01/train3 with test fixes for the view fold, a caption contrast fix and B02; WP01 has taken 5 of 7 commits.",
    "title": "Fold integrator: stage 2 default-view hunk, train 3, and the merge queue",
    "turns": 7,
-   "updated": "2026-12-06T18:24:04Z",
+   "updated": "2026-12-06T18:43:02Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
