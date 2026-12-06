@@ -20,12 +20,12 @@
   "studies": 4
  },
  "counts": {
-  "active": 20,
+  "active": 19,
   "done": 38,
   "queued": 38,
-  "ready": 19
+  "ready": 20
  },
- "generated": "2026-12-06T18:37:08Z",
+ "generated": "2026-12-06T18:37:10Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -3079,11 +3079,16 @@
    "c": 5,
    "cj": 3,
    "cluster": "qa",
-   "ended": null,
+   "ended": "2026-12-06T18:37:10Z",
    "id": "WP30",
    "k": 1404141058,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP30.json",
    "lane": "QA",
+   "lessons": [
+    "Name each test together with where it lives (live, train or package branch); a test only on a branch protects nothing live.",
+    "A last-seen column filled from the owner's recordings shows which rows are already known No before anyone picks up a phone.",
+    "Blank means unknown and blocks the release; mark example rows EXAMPLE and never write 0 for a number nobody measured."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -3103,15 +3108,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP30",
-   "report": null,
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP30.patch",
+   "product": {
+    "base": "1b975ca3888c95c172a166193172db8ee764a155",
+    "base_tag": "base/2",
+    "branch": "pkg/WP30",
+    "commits": 1,
+    "head": "462d2b52cf4171244d9a531def7aca120050ba2e",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP30.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 84,
    "started": "2026-12-06T18:31:51Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "Go or no-go checklist (44 yes-or-no rows, G1 side-by-side with GridAtlas first, owner complaints newest first) plus a nine-device matrix with the owner's iPhone first and a results file. 31 rows name an automated test (3 in the live tree), 13 are by hand only; one No or unknown stops a release.",
    "title": "Go or no-go checklist and the real-device matrix",
    "turns": 3,
-   "updated": "2026-12-06T18:35:23Z",
+   "updated": "2026-12-06T18:37:10Z",
    "used_by": [],
    "uses": [
     "SC-MASTER"
