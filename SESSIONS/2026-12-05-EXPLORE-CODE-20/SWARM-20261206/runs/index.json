@@ -20,12 +20,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 19,
+  "active": 17,
   "done": 38,
+  "paused": 2,
   "queued": 38,
   "ready": 20
  },
- "generated": "2026-12-06T18:37:10Z",
+ "generated": "2026-12-06T18:38:08Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -425,6 +426,11 @@
      "n": 9,
      "t": "2026-12-06T18:31:49Z",
      "text": "Coordinator: read orders/RELAY-1831.md (B09 READY at 117c2e2, for train 4)."
+    },
+    {
+     "n": 10,
+     "t": "2026-12-06T18:38:08Z",
+     "text": "Coordinator: read orders/RELAY-1838.md (WP28 READY; train 3b is the hover alone, the next push after train 3; A1 prepares 3b and train 4)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP01",
@@ -448,8 +454,8 @@
    "status": "active",
    "summary": "Push 2 shipped: cosmic main 1b975ca (ff from dd15421), base/2 tagged",
    "title": "Push holder: rebase the integration tree onto dd15421, ship stage 2 with the satellite-near default",
-   "turns": 10,
-   "updated": "2026-12-06T18:31:49Z",
+   "turns": 11,
+   "updated": "2026-12-06T18:38:08Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
@@ -3542,6 +3548,11 @@
      "n": 0,
      "t": "2026-12-06T18:27:02Z",
      "text": "K03 started: reading order, owner addenda 12-15 and 20-23, KUIPER-STUDY, K01, K02, SUN-1, LESSONS, INDEX. Left: measure the ledger and git history by script (no browser), design the report card and lesson lifecycle, write the report, finish."
+    },
+    {
+     "n": 1,
+     "t": "2026-12-06T18:38:08Z",
+     "text": "Coordinator: stopped on the Fable limit at about 18:31Z with work saved; paused until a slot frees (owner addendum 24)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K03",
@@ -3549,10 +3560,10 @@
    "schema": "swarm-run.v1",
    "seq": 97,
    "started": "2026-12-06T18:24:19Z",
-   "status": "active",
+   "status": "paused",
    "title": "Kuiper engineering: collective intelligence and the time-compression report card",
-   "turns": 1,
-   "updated": "2026-12-06T18:27:02Z",
+   "turns": 2,
+   "updated": "2026-12-06T18:38:08Z",
    "used_by": [
     "SUN-1"
    ],
@@ -3878,6 +3889,11 @@
      "n": 0,
      "t": "2026-12-06T18:26:47Z",
      "text": "K10 started: reading START/RULES, order, briefs, relays and K-reports; left: source public facts, write design to the path the order gives, finish record"
+    },
+    {
+     "n": 1,
+     "t": "2026-12-06T18:38:08Z",
+     "text": "Coordinator: stopped on the Fable limit at about 18:31Z with work saved; paused until a slot frees (owner addendum 24)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K10",
@@ -3885,10 +3901,10 @@
    "schema": "swarm-run.v1",
    "seq": 104,
    "started": "2026-12-06T18:24:17Z",
-   "status": "active",
+   "status": "paused",
    "title": "SCADA design: teaching the public and briefing government",
-   "turns": 1,
-   "updated": "2026-12-06T18:26:47Z",
+   "turns": 2,
+   "updated": "2026-12-06T18:38:08Z",
    "used_by": [],
    "uses": [
     "KUIPER-STUDY",
@@ -4168,6 +4184,11 @@
      "n": 2,
      "t": "2026-12-06T18:22:59Z",
      "text": "Coordinator: read orders/RELAY-1822.md (owner addenda 21 to 23: 132 kV at every height; the same test in GridAtlas)."
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T18:38:08Z",
+     "text": "Coordinator: resumed after the Fable limit; read orders/RELAY-1838.md."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N3",
@@ -4177,8 +4198,8 @@
    "started": "2026-12-06T18:01:37Z",
    "status": "active",
    "title": "Fluid controls: arrival and inspection, hover beside the asset",
-   "turns": 3,
-   "updated": "2026-12-06T18:22:59Z",
+   "turns": 4,
+   "updated": "2026-12-06T18:38:08Z",
    "used_by": [],
    "uses": [
     "K08",
@@ -4307,6 +4328,11 @@
      "n": 4,
      "t": "2026-12-06T18:31:21Z",
      "text": "Read: order with 1822Z section, addenda 9-23, relays 1812-1900, K01 K04 K06 K07 K08 K09, K05 notes, all seven contact sheets. Live check done once: gridatlas current.json = generation 202611222343, shell 202608300453-atlas-v9 (same as checkout); no further live fetches. Left: measure G1 bytes in both apps from files, window weights 5/10/20 km, engines, hand-over, report."
+    },
+    {
+     "n": 5,
+     "t": "2026-12-06T18:38:08Z",
+     "text": "Coordinator: resumed after the Fable limit; the owner approved your permission prompt."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/SURVEY-WINDOW.md",
@@ -4316,8 +4342,8 @@
    "started": "2026-12-06T18:24:11Z",
    "status": "active",
    "title": "Design: GridAtlas as the central navigation system, Drone View as the immersive survey of a local window",
-   "turns": 5,
-   "updated": "2026-12-06T18:31:21Z",
+   "turns": 6,
+   "updated": "2026-12-06T18:38:08Z",
    "used_by": [],
    "uses": [
     "K07",

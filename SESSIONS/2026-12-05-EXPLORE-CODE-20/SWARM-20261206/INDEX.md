@@ -39,3 +39,6 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
 
 13. From WP13: GridAtlas uses no light CARTO style anywhere (only dark_all and the dark-matter style). Drone View's Map offers "Light" as a dimmed comparison because the owner asked for options to compare (15:49); it is one constant in pilot-modes.js to delete if he does not want it.
 14. Coordinator's waiver (1824Z): WP28's release-means-hover may ship with two red no-browser key-listener checks (pilot-stick.js:319-320, capture-phase listeners for W and S); the waiver ends when pkg/N1 lands.
+
+15. "Approved" (owner, 18:32) is read as his answer to S1's permission prompt only. Pull request #172 (which would make 202612061623 GridAtlas's live generation) still waits for his acceptance naming the generation.
+16. Coordinator's ruling (1838Z): train 3b carries WP28's release-means-hover alone on a reduced gate (stick, keymap, zoomout, arrival, Fly here, owner rules), listed suite by suite in the manifest.
