@@ -1,0 +1,4 @@
+PERF READY 15:00Z (GOVERNOR-47)
+Drop-ins: pilot-budget.js, apply_perf.py (or perf-hooks.diff), test_pilot_hwy_perf.py
+Docs: BUDGET.md (numbers + results), REVIEW.md (lane fixes)
+Run: HWY_THEME=<theme> python3 -m pytest -q test_pilot_hwy_perf.py  (HWY_PERF_STRICT=0 on a loaded host)

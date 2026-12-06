@@ -1,0 +1,14 @@
+--- a/pilot-highway.js	2026-12-06 14:57:42.640008031 +0000
++++ b/pilot-highway.js	2026-12-06 14:57:42.770966004 +0000
+@@ -164,7 +164,10 @@
+         if (hit) cnt++;
+       });
+     });
+-    return { n: cnt, src: 'mapped line ends (' + kinds.join('/') + ' kV loaded)' };
++    // HONESTY: none found is unknown, never zero; with only some classes loaded the count is a lower bound
++    if (!cnt) return null;
++    var all = kinds.length === 4;
++    return { n: (all ? '' : 'at least ') + cnt, src: 'mapped line ends (' + kinds.join('/') + ' kV loaded)' };
+   }
+ 
+   // ---- S06 readouts (HUD details) + the permanent honesty line under the HUD strip

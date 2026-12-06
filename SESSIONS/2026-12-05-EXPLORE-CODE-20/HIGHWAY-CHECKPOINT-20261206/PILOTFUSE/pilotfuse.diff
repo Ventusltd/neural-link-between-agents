@@ -1,0 +1,832 @@
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/inject.py final4/theme/inject.py
+--- a/tools/explore/theme/inject.py	2026-12-06 15:08:43.503029358 +0000
++++ b/tools/explore/theme/inject.py	2026-12-06 15:08:51.545947428 +0000
+@@ -40,7 +40,7 @@
+ PILOT_PAGE = ('pilot.html', 'pilot/index.html')
+ # Pilot-200 modules (W10 CAPSTAN-41): every theme/pilot-<name>.js / .css is copied to pilot/ and tagged into the page
+ # at the markers below, in contract order (CONTRACT.md section 1: plain tags, no defer). Absent modules get no tag.
+-PILOT_MODULE_ORDER = ('budget', 'sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'zoomout', 'hyperjump', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
++PILOT_MODULE_ORDER = ('budget', 'sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'ticker', 'subfind', 'fuse', 'stick', 'opening', 'zoomout', 'hyperjump', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
+ PILOT_MODULE_RE = re.compile(r'^pilot-([a-z0-9]+)\.(js|css)$')
+ PILOT_CSS_MARK, PILOT_JS_MARK = '<!--pilot-module-css-->', '<!--pilot-module-js-->'
+ DRONE_ALIAS = ('drone/index.html', '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Drone View</title>'
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/pilot-fuse.js final4/theme/pilot-fuse.js
+--- a/tools/explore/theme/pilot-fuse.js	1970-01-01 01:00:00.000000000 +0100
++++ b/tools/explore/theme/pilot-fuse.js	2026-12-06 15:08:43.530898506 +0000
+@@ -0,0 +1,261 @@
++/* Pilot module "fuse" (TWINLINK-48, Grid Highway lane PILOTFUSE): GridAtlas 2D and Drone View 3D hand off to each other.
++   Licence: Apache-2.0 (Ventus Ltd). Built only against window.PILOT and the vendored shared core window.GRIDNAV
++   (gridnav-core.js, NAVIGATE-CONTRACT.md v1 sections 4 and 6); a small fallback keeps the same formulas if it is absent.
++
++   Shared hand-off URL (contract section 4; all optional except latitude + longitude):
++     latitude, longitude   WGS84 degrees of the VIEW CENTRE (what GridAtlas centres its map on)
++     zoom                  GridAtlas zoom 3..18; tied to a camera distance by GRIDNAV.zoomToAltitudeM (512 px tiles,
++                           60 deg vertical FOV, 844 px reference), so the same ground height is in view in both apps
++     alt                   Drone View camera distance to the view centre in metres (written by Drone View; wins over zoom)
++     node                  node id (sub:, ukpn:, line:, repd:, pt:) or name, as window.gridatlas.navigate takes it
++     repd_ref              the existing GridAtlas / Pipeline News REPD deep-link parameter
++     layers                'all' or exactly the layers to show: 400,275,132,66,subs,ukpn,repd
++     mode=highway          the Grid Highway view; source_app is read and ignored
++   Drone View: the core reads latitude/longitude (pilot.js pick: #at wins unless it is still the same place); this module
++   gives the camera (north-up unless bearing= is given, the point at the screen centre) and, once the start flight lands,
++   applies layers / mode and navigates to the node. GridAtlas: "Open in GridAtlas 2D" (GO sheet and every node card)
++   opens https://gridatlas.globalgrid2050.com/ with the same parameters in the same tab, so Back returns here.
++   Nothing here is live telemetry: it moves a camera between published, illustrative network data. Unknown stays unknown. */
++(function () {
++  'use strict';
++  if (typeof window === 'undefined' || !window.PILOT) return;
++  var P = window.PILOT, D = document, W = window;
++  P.module('fuse', { version: '1', owner: 'TWINLINK-48' });
++
++  var GA_HOME = 'https://gridatlas.globalgrid2050.com/';   // GridAtlas custom domain (CNAME on gridatlas main)
++  var R_M = 6378137, FOV = 60, VIEW_H = 844, Z_MIN = 3, Z_MAX = 18, ALT_MAX = 1000000;   // as gridnav-core.js
++  function camMax() { return +P.maxAlt > 0 ? +P.maxAlt : 6000; }   // the core flyTo ceiling (PILOT.maxAlt); stays centred when it caps
++  var PITCH = -0.9;               // hand-off look-down (rad), about 52 degrees: 3D, but the point stays centred
++  var LAYERS = ['400', '275', '132', '66', 'subs', 'ukpn', 'repd'];
++  var GRID_KEYS = ['400', '275', '132', '66', 'subs'];
++  var RE_ID = /^(sub|ukpn|line|repd|pt):[A-Za-z0-9._\-~,+]{1,160}$/;
++  function core() { return W.GRIDNAV && W.GRIDNAV.decodeParams ? W.GRIDNAV : null; }
++
++  // ---------------------------------------------------------------- zoom <-> camera distance (contract formula)
++  function zoomToDist(zoom, lat) {
++    var g = core(); if (g && g.zoomToAltitudeM) return g.zoomToAltitudeM(zoom, lat);
++    return 2 * Math.PI * R_M * Math.cos(lat * Math.PI / 180) / (512 * Math.pow(2, zoom)) * (VIEW_H / 2) / Math.tan(FOV / 2 * Math.PI / 180);
++  }
++  function distToZoom(r, lat) {
++    var g = core(); if (g && g.altitudeToZoom) return g.altitudeToZoom(r, lat);
++    var mpp = r * Math.tan(FOV / 2 * Math.PI / 180) / (VIEW_H / 2);
++    return Math.log(2 * Math.PI * R_M * Math.cos(lat * Math.PI / 180) / (512 * mpp)) / Math.LN2;
++  }
++  function viewFor(lat, r, pitchRad) {
++    var p = pitchRad == null ? PITCH : pitchRad;
++    return { r: r, alt: r * Math.sin(-p), dist: r * Math.cos(-p), pitch: p };
++  }
++
++  // ---------------------------------------------------------------- parameters
++  var startURL = String(P.startURL || location.href);
++  function rawParams(href) {
++    var o = {}, u;
++    try { u = new URL(href, location.href); } catch (e) { return o; }
++    var add = function (s) { new URLSearchParams(s).forEach(function (v, k) { if (!(k in o)) o[k] = v; }); };
++    add(u.search); add(u.hash.replace(/^#/, ''));
++    return o;
++  }
++  function num(v) { return v == null || String(v).trim() === '' ? NaN : +v; }
++  function okLL(la, lo) { return isFinite(la) && isFinite(lo) && Math.abs(la) <= 85 && Math.abs(lo) <= 180; }
++  function parseLayers(s) {   // contract names only ('all' or the seven); anything else is listed, never guessed
++    if (s == null) return null;
++    var on = {}, unknown = [];
++    if (String(s).trim() === 'all') { LAYERS.forEach(function (k) { on[k] = true; }); return { on: on, unknown: unknown }; }
++    String(s).split(',').forEach(function (t) { t = t.trim(); if (!t) return; if (LAYERS.indexOf(t) >= 0) on[t] = true; else unknown.push(t); });
++    return { on: on, unknown: unknown };
++  }
++  function parse(href) {
++    var o = rawParams(href || startURL), g = core(), d = g ? g.decodeParams(o) : null;
++    var la = d ? d.lat : num(o.latitude), lo = d ? d.lon : num(o.longitude);
++    var z = d ? d.zoom : num(o.zoom), al = num(o.alt);
++    if (!d && !(z >= Z_MIN && z <= Z_MAX)) z = NaN;
++    var at = la != null && okLL(la, lo) ? [la, lo] : null;
++    return {
++      at: at,
++      zoom: z != null && isFinite(z) ? z : null,
++      alt: al > 0 && al <= ALT_MAX ? al : null,   // only a written alt wins (decodeParams also derives one from zoom)
++      bearing: isFinite(num(o.bearing)) ? ((+o.bearing % 360) + 360) % 360 : null,
++      node: o.node ? String(o.node).replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 200) || null : null,
++      repd: o.repd_ref ? String(o.repd_ref).slice(0, 40) : null,
++      layers: parseLayers(o.layers),
++      highway: String(o.mode || '').toLowerCase() === 'highway',
++      label: o.project ? String(o.project).slice(0, 120) : null,
++      failures: d ? d.failures.slice() : []
++    };
++  }
++
++  // the camera options the core start flight uses for a hand-off (pilot.js begin calls this)
++  var hand = null;   // the hand-off view, so an untouched view hands back exactly the same zoom / alt
++  function flyOpts(base) {
++    var h = parse(); base = base || {};
++    if (!h.at) return base;
++    var r = h.alt != null ? h.alt : zoomToDist(h.zoom == null ? 12 : h.zoom, h.at[0]);
++    var v = viewFor(h.at[0], r), o = {};
++    for (var k in base) o[k] = base[k];
++    o.alt = v.alt; o.dist = v.dist; o.pitch = v.pitch; o.hdg = h.bearing == null ? 0 : h.bearing;   // north-up, as the 2D map
++    o.source = 'handoff'; o.label = h.label || h.node || '';
++    if (o.alt > camMax()) { o.alt = camMax(); o.dist = o.alt / Math.tan(-v.pitch); }
++    hand = { lat: h.at[0], lon: h.at[1], zoom: h.zoom, alt: h.alt };
++    return o;
++  }
++
++  // ---------------------------------------------------------------- the view now -> GridAtlas URL
++  function dist(a, b, c, d) { var g = P.estate && P.estate.geo; return g ? g.distM(a, b, c, d) : P.dist(a, b, c, d); }
++  function dest(lat, lon, brg, m) {   // great-circle destination on the 6378.137 km sphere (as pilot.js)
++    var R = Math.PI / 180, b = brg * R, dd = m / R_M, p1 = lat * R;
++    var p2 = Math.asin(Math.sin(p1) * Math.cos(dd) + Math.cos(p1) * Math.sin(dd) * Math.cos(b));
++    return [p2 / R, lon + Math.atan2(Math.sin(b) * Math.sin(dd) * Math.cos(p1), Math.cos(dd) - Math.sin(p1) * Math.sin(p2)) / R];
++  }
++  function viewState() {
++    var c = P.camLL ? P.camLL() : null;
++    if (!c || !isFinite(c.lat)) return null;
++    var agl = Math.max(1, c.agl), p = Math.min(-0.05, c.pitch), ahead = agl / Math.tan(-p), r = agl / Math.sin(-p);
++    if (ahead > 50 * agl || ahead > 200000) { ahead = 0; r = agl; }   // looking at the horizon: hand over the point below
++    var ctr = ahead ? dest(c.lat, c.lon, c.hdg, ahead) : [c.lat, c.lon];
++    var z = distToZoom(r, ctr[0]), alt = r;
++    if (hand && dist(ctr[0], ctr[1], hand.lat, hand.lon) < 25) {   // untouched since the hand-off: hand back the same view
++      if (hand.zoom != null) z = hand.zoom;
++      alt = hand.alt != null ? hand.alt : (hand.zoom != null ? zoomToDist(hand.zoom, hand.lat) : r);
++    }
++    return { lat: ctr[0], lon: ctr[1], zoom: Math.max(Z_MIN, Math.min(Z_MAX, z)), alt: Math.min(ALT_MAX, alt), bearing: c.hdg };
++  }
++  function layerState() {
++    var out = [], g = P.layer && P.layer('grid'), api = g && g._api, l;
++    if (api && api.on) GRID_KEYS.forEach(function (k) { if (api.on[k]) out.push(k); });
++    l = P.layer && P.layer('ukpn'); if (l && l.visible !== false) out.push('ukpn');
++    l = P.layer && P.layer('repd'); if (l && l.visible !== false) out.push('repd');
++    return out.length === LAYERS.length ? 'all' : out;
++  }
++  var hwyOn = null;   // from the Highway module's own 'highway:state'; null = no such module / not told yet
++  P.on('highway:state', function (s) { if (s && 'on' in s) hwyOn = !!s.on; });
++  function gaBase() {
++    var b = (P.data && P.data.GA) || GA_HOME;
++    return /^https:\/\//.test(b) ? b.replace(/\/?$/, '/') : GA_HOME;
++  }
++  function round(v, d) { var k = Math.pow(10, d); return Math.round(v * k) / k; }
++  // gridatlasURL({lat, lon, zoom, alt, node, layers: [...] | 'all', highway}) -> https://gridatlas.globalgrid2050.com/?...
++  // Same parameter order and rounding as GRIDNAV.handoffUrl('gridatlas', ...), which is used when it is loaded.
++  function gridatlasURL(s) {
++    s = s || {};
++    var v = (s.lat == null || s.lon == null || s.zoom == null) ? viewState() : null;
++    var lat = s.lat != null ? +s.lat : v && v.lat, lon = s.lon != null ? +s.lon : v && v.lon;
++    if (!okLL(lat, lon)) return '';
++    var st = { lat: lat, lon: lon, zoom: s.zoom != null ? +s.zoom : v ? v.zoom : null, alt: s.alt != null ? +s.alt : (s.zoom == null && v ? v.alt : null) };
++    if (s.node && RE_ID.test(String(s.node))) st.node = String(s.node);
++    var ls = s.layers || layerState();
++    if (ls === 'all' || (ls && ls.length)) st.layers = ls;
++    if (s.highway != null ? s.highway : hwyOn === true) st.mode = 'highway';
++    var g = core();
++    if (g && g.handoffUrl) { try { return g.handoffUrl('gridatlas', st, gaBase()); } catch (e) { /* own builder below */ } }
++    var q = [], put = function (k, val) { q.push(encodeURIComponent(k) + '=' + encodeURIComponent(val)); };
++    put('latitude', round(lat, 6)); put('longitude', round(lon, 6));
++    if (st.zoom != null && isFinite(st.zoom)) put('zoom', round(Math.min(Z_MAX, Math.max(Z_MIN, st.zoom)), 2));
++    if (st.alt != null && isFinite(st.alt) && st.alt > 0) put('alt', Math.round(Math.min(ALT_MAX, st.alt)));
++    if (st.node) put('node', st.node);
++    if (st.layers) put('layers', st.layers === 'all' ? 'all' : st.layers.join(','));
++    if (st.mode) put('mode', 'highway');
++    put('source_app', 'pilot');
++    return gaBase() + '?' + q.join('&');
++  }
++  // the contract node id for a card (section 3.3), or '' when this app cannot name it honestly
++  function slug(t) { var g = core(); return g && g.slug ? g.slug(t) : String(t || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120); }
++  function nodeIdOf(o) {
++    if (o.id != null && RE_ID.test(String(o.id))) return String(o.id);
++    var cap = String(o.cap || ''), t = String(o.title || '').trim();
++    if (!t) return '';
++    if (/UKPN/i.test(cap)) return RE_ID.test('ukpn:' + t) ? 'ukpn:' + t : '';
++    if (/SUBSTATION/i.test(cap) && !/unnamed/i.test(t)) { var s = slug(t); return s ? 'sub:' + s : ''; }
++    return '';
++  }
++
++  // ---------------------------------------------------------------- applying the hand-off (layers, mode, node)
++  function setLayers(L) {
++    if (!L) return;
++    var g = {}; GRID_KEYS.forEach(function (k) { g[k] = !!L.on[k]; });
++    P.emit('grid:set', { on: g, persist: false });
++    P.emit('ukpn:set', { on: !!L.on.ukpn });
++    P.emit('repd:set', { on: !!L.on.repd });
++    if (L.unknown.length) P.note('GridAtlas layer' + (L.unknown.length > 1 ? 's' : '') + ' not in Drone View: ' + L.unknown.slice(0, 4).join(', ') + '.', 6000);
++  }
++  function hasModule(n) { try { return (P.modules() || []).some(function (m) { return m.name === n; }); } catch (e) { return false; } }
++  function setHighway() {
++    if (hasModule('highway')) { P.emit('highway:set', { on: true, source: 'handoff' }); return; }
++    P.emit('dark:set', { on: true, ground: 'wire' });   // a build without the Highway module: the closest view it has
++  }
++  function localNode(h) {
++    var n = h.node || '', m = /^repd:(.+)$/i.exec(n);
++    if (h.repd || m) { P.emit('repd:show', { ref: h.repd || m[1], instant: true }); return; }
++    if (h.at && n) {   // a node this build cannot resolve: say so at its coordinate, never invent its details
++      P.card({ cap: 'FROM GRIDATLAS', title: n, lat: h.at[0], lon: h.at[1],
++        html: '<p>Opened at the place GridAtlas sent. Node details are in GridAtlas. Illustrative network model from public data; not live.</p>' });
++    }
++  }
++  function applyNode(h) {
++    if (!h.node && !h.repd) return;
++    var api = W.gridatlas && typeof W.gridatlas.navigate === 'function' ? W.gridatlas : null;
++    var target = h.node || (h.repd ? 'repd:' + h.repd : null);
++    if (api && target) {
++      var p; try { p = api.navigate(target, { speed: 'hyper', source: 'handoff', updateUrl: true }); } catch (e) { p = Promise.reject(e); }
++      Promise.resolve(p).catch(function (e) { if (!(e && e.code === 'ABORTED')) localNode(h); });   // the user took over: leave it
++      return;
++    }
++    localNode(h);
++  }
++  var applied = false;
++  function apply() {
++    if (applied) return; applied = true;
++    var h = parse();
++    if (h.highway && !h.layers) h.layers = parseLayers('all');   // Highway default: all grid layers
++    setLayers(h.layers);
++    if (h.highway) setHighway();
++    applyNode(h);
++    P.emit('fuse:applied', { handoff: h });
++  }
++  // wait for the start flight to land at the hand-off place, so the node flight does not cut it short. Listening from
++  // load time: under reduced motion the start flight lands at once, before the ready callbacks run.
++  var landed = false, ready = false;
++  var offArrive = P.on('arrive', function (info) {
++    if (!info || info.source !== 'handoff') return;
++    offArrive(); landed = true; if (ready) apply();
++  });
++  P.ready(function () {
++    ready = true;
++    var h = parse();
++    if (!h.at && !h.node && !h.repd && !h.layers && !h.highway) return;
++    if (h.at && !hand) return;   // the start used #at (the view moved on since the hand-off): that later state wins
++    if (!h.at || landed) { apply(); return; }
++    setTimeout(apply, 15000);    // landing never reported (a touch took over the flight): apply anyway
++  });
++
++  // ---------------------------------------------------------------- "Open in GridAtlas 2D": GO sheet and node cards
++  var TXT = 'Open in GridAtlas 2D';
++  function refresh(a) { var u = gridatlasURL(a.__node || {}); if (u) a.href = u; }
++  function link(cls, kind) {
++    var a = D.createElement('a'); a.className = cls; a.setAttribute('data-p-fuse', kind);
++    a.href = gaBase();
++    ['click', 'focus', 'pointerdown'].forEach(function (t) { a.addEventListener(t, function () { refresh(a); }); });
++    return a;
++  }
++  function goRow() {
++    var sec = D.querySelector('[aria-labelledby="p-sheet-h-go"]');
++    if (!sec || sec.querySelector('[data-p-fuse="go"]')) return;
++    var a = link('p-sheet-row p-fuse-row', 'go');
++    a.innerHTML = '<span class="p-sheet-row-t">' + TXT + '<small>The same place, zoom and layers in GridAtlas</small></span><i aria-hidden="true">›</i>';
++    sec.appendChild(a); refresh(a);
++  }
++  P.on('card:show', function (d) {
++    if (!d || !d.el || !d.ext || !d.o) return;
++    var o = d.o, la = +o.lat, lo = +o.lon;
++    if (!okLL(la, lo) || d.el.querySelector('[data-p-fuse="card"]')) return;
++    var v = viewState(), z = Math.max(13, v && v.zoom != null ? v.zoom : 14);
++    var a = link('pbtn p-fuse-btn', 'card');
++    a.__node = { lat: la, lon: lo, zoom: z, node: nodeIdOf(o) || null };
++    a.textContent = TXT; refresh(a);
++    d.el.appendChild(a);
++  });
++  P.ready(goRow);
++  P.on('panel', function (p) { if (p && p.open) goRow(); });
++
++  P.fuse = { parse: parse, flyOpts: flyOpts, viewFor: viewFor, zoomToDist: zoomToDist, distToZoom: distToZoom, viewState: viewState,
++    gridatlasURL: gridatlasURL, nodeIdOf: nodeIdOf, parseLayers: parseLayers, LAYERS: LAYERS.slice(), GA_HOME: GA_HOME, apply: apply };
++})();
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/pilot-grid.js final4/theme/pilot-grid.js
+--- a/tools/explore/theme/pilot-grid.js	2026-12-06 15:08:43.497004924 +0000
++++ b/tools/explore/theme/pilot-grid.js	2026-12-06 15:08:43.531070153 +0000
+@@ -378,8 +378,8 @@
+         (s.state === 'failed' ? '<button type="button" class="p-grid-btn p-grid-retry" data-p-grid-retry="' + k + '">Retry</button>' : '') + '</li>';
+     }).join('');
+   }
+-  function setOn(k, val) {
+-    on[k] = val; save();
++  function setOn(k, val, keep) {   // keep: a hand-off link shows its layers without changing the saved choice
++    on[k] = val; if (!keep) save();
+     if (val) load(k).catch(function () { /* note shown */ });
+     var anyLine = ['400', '275', '132', '66'].some(function (x) { return on[x]; });
+     if (P.setLayerVisible) { P.setLayerVisible('grid', anyLine); P.setLayerVisible('grid-subs', !!on.subs); }
+@@ -496,6 +496,10 @@
+   }
+ 
+   // ---- events for other modules (W07 vicinity, W09 nav): no extra globals
++  P.on('grid:set', function (d) {   // PILOTFUSE: { on: { '400': true, ..., subs: false }, persist: false }
++    if (!d || !d.on) return;
++    ORDER.forEach(function (k) { if (k in d.on && !!d.on[k] !== !!on[k]) setOn(k, !!d.on[k], d.persist === false); });
++  });
+   P.on('grid:query', function (d) {
+     if (!d || typeof d.reply !== 'function') return;
+     // query contract v2: optional radius in metres (d.radiusM / d.maxM); failures reply with meta.state 'error'
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/pilot-nav.js final4/theme/pilot-nav.js
+--- a/tools/explore/theme/pilot-nav.js	2026-12-06 15:08:43.497430211 +0000
++++ b/tools/explore/theme/pilot-nav.js	2026-12-06 15:08:43.532258081 +0000
+@@ -497,7 +497,9 @@
+   function boot() {
+     renderPanel();
+     var d = null;
+-    try { var p = parseDestination(location.search); if (p) d = { lat: p.coordinates[1], lon: p.coordinates[0], name: p.name, source: p.asset && p.asset.source, id: p.asset && p.asset.id }; }
++    // a GridAtlas hand-off (PILOTFUSE, pilot-fuse.js) shares latitude/longitude/mode with this contract: not a SatNav link
++    var handoff = /[?&](zoom|alt|node|layers|source_app)=|[?&]mode=highway(&|$)/.test(location.search);
++    try { var p = handoff ? null : parseDestination(location.search); if (p) d = { lat: p.coordinates[1], lon: p.coordinates[0], name: p.name, source: p.asset && p.asset.source, id: p.asset && p.asset.id }; }
+     catch (e) { note('SatNav link not used: ' + e.message); }
+     if (!d && PILOT.hash) { var h = PILOT.hash('nav'); if (h) { var a = String(h).split(','); if (a.length >= 2) d = { lat: +a[0], lon: +a[1], name: a.slice(2).join(',') || '' }; } }
+     if (d) to(d);   // a SatNav link opens the panel with its route
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/pilot-opening.js final4/theme/pilot-opening.js
+--- a/tools/explore/theme/pilot-opening.js	2026-12-06 15:08:43.497503843 +0000
++++ b/tools/explore/theme/pilot-opening.js	2026-12-06 15:08:43.532683440 +0000
+@@ -30,7 +30,7 @@
+   // the other suites measure speed, layout and pixels from a standing start)
+   var auto = false; try { auto = !!W.navigator.webdriver && W.localStorage.getItem('p-opening') !== '1'; } catch (e) {}
+   var force = /&opening=1(&|$)/.test(q), off = /&opening=0(&|$)/.test(q);
+-  var deep = /&(at|place|file|sec|nav|subfind|lgp|q)=/.test(q);
++  var deep = /&(at|place|file|sec|nav|subfind|lgp|q|zoom|alt|node|layers|source_app|repd_ref)=/.test(q);   // + GridAtlas hand-off (PILOTFUSE)
+   var seen = false; try { seen = W.sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+   var st = { on: false, ended: false, cap: null, theta: 0, c: null, name: '', kv: '', why: off ? 'off' : deep ? 'deep link' : seen && !force ? 'seen' : auto && !force ? 'automation' : '' };
+ 
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/pilot-repd.js final4/theme/pilot-repd.js
+--- a/tools/explore/theme/pilot-repd.js	2026-12-06 15:08:43.497775042 +0000
++++ b/tools/explore/theme/pilot-repd.js	2026-12-06 15:08:43.532965877 +0000
+@@ -445,6 +445,7 @@
+     var got = nearest(+q.lat, +q.lon, n, rM, !!q.all);
+     q.reply(got.map(brief), { loaded: true, state: 'ok', count: N, capped: got.length >= n, radiusM: rM, credit: layer.credit });
+   });
++  P.on('repd:set', function (d) { if (d && 'on' in d && !!d.on !== !!layer.visible) setVisible(!!d.on); });   // PILOTFUSE hand-off layers
+   P.on('repd:show', function (q) {
+     var ref = q && String(q.ref); if (!ref) return;
+     ensure().then(function () { var i = byRef[ref]; if (i == null) P.note('REPD ref ' + ref + ' is not in the register.', 3500); else show(i, !!q.instant); }, function () {});
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/pilot-sheet.css final4/theme/pilot-sheet.css
+--- a/tools/explore/theme/pilot-sheet.css	2026-12-06 15:08:43.497816057 +0000
++++ b/tools/explore/theme/pilot-sheet.css	2026-12-06 15:08:43.533837172 +0000
+@@ -105,3 +105,7 @@
+ .p-sheet-kl { margin: 6px 0; display: grid; gap: 2px; font-size: 12px; }
+ .p-sheet-kl div { display: flex; gap: 10px; min-height: 28px; align-items: baseline; border-bottom: 1px solid var(--ga-rule); padding: 4px 6px; }
+ .p-sheet-kl dt { flex: 0 0 96px; color: var(--ga-cyan); } .p-sheet-kl dd { margin: 0; color: var(--ga-text); }
++
++/* PILOTFUSE: "Open in GridAtlas 2D" is a link styled as the row / card button it sits with */
++a.p-sheet-row, a.p-fuse-btn { text-decoration: none; color: inherit; }
++.p-fuse-btn { display: inline-block; margin: 6px 0 0 6px; }
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/pilot-subfind.js final4/theme/pilot-subfind.js
+--- a/tools/explore/theme/pilot-subfind.js	2026-12-06 15:08:43.497996043 +0000
++++ b/tools/explore/theme/pilot-subfind.js	2026-12-06 15:08:43.534221347 +0000
+@@ -13,6 +13,7 @@
+      voltagesKv (Ventus Grid Engine), nearest.normalise (the GridAtlas substation-name key), STRAIGHT_LINE_CAVEAT.
+    - "Open in GridAtlas": the Pipeline News MAP link format, buildAtlasV9DeepLink
+      (pipelinenews@ce0a1a16f0e1 .../202609040044-atlas-pointer-deep-link.mjs: receiver https://ventusltd.github.io/gridatlas/atlas/,
++     now on the GridAtlas custom domain https://gridatlas.globalgrid2050.com/atlas/ (gridatlas CNAME; the old address redirects there),
+      parameter order repd_ref, project, technology, capacity_mw, latitude, longitude, zoom=12). A substation has no
+      repd_ref, technology or capacity, so those are left out (never invented); GridAtlas measures a link with usable
+      coordinates first (gridatlas atlas/modules/202611222130-sld-without-layout.js deepLinkPlan: MEASURE_LINK_FIRST).
+@@ -28,7 +29,10 @@
+   var KV_COL = { 400: '#4080ff', 275: '#ff4d4d', 132: '#33e666', 66: '#ffab2e', 33: '#d9d9d9', u: '#8a93a3', ukpn: '#35e6bb' };
+   var RADII = [5, 10, 25];
+   var LIMIT = 20, NAMED_MAX = 8, UKPN_N = 200, UKPN_DEFAULT_KM = 10, RKEY = 'p-subfind-recent';
+-  var RECEIVER = 'https://ventusltd.github.io/gridatlas/atlas/';
++  var RECEIVER = 'https://gridatlas.globalgrid2050.com/atlas/', RECEIVER_FALLBACK = 'https://ventusltd.github.io/gridatlas/atlas/';
++  function receiver() {   // the custom domain; the GitHub Pages address only if PILOT.data.GA was set back to it
++    var g = P.data && P.data.GA; return g && g.indexOf('https://ventusltd.github.io/gridatlas/') === 0 ? RECEIVER_FALLBACK : RECEIVER;
++  }
+   var REL = 'atlas/releases/202608300453-atlas-v9/data/', SUBS_FILE = 'grid_substations.geojson';
+   var SUBS_CREDIT = 'Substations: Data © OpenStreetMap contributors (ODbL), via GridAtlas atlas-v9';
+   var LEAD = 'Screening only: straight-line distance, not a road or cable route, not a connection offer, not capacity.';
+@@ -65,7 +69,7 @@
+   // ---------------------------------------------------------------- GridAtlas link (Pipeline News MAP format, see header)
+   function atlasLink(r) {
+     if (!okLL(r.lat, r.lon)) return '';
+-    var u = new URL(RECEIVER);
++    var u = new URL(receiver());
+     var name = String(r.name || '').replace(/\s+/g, ' ').trim();
+     if (name && !/[\u0000-\u001f\u007f]/.test(name)) u.searchParams.set('project', name);
+     u.searchParams.set('latitude', String(r.lat));
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/pilot-ukpn.js final4/theme/pilot-ukpn.js
+--- a/tools/explore/theme/pilot-ukpn.js	2026-12-06 15:08:43.498169042 +0000
++++ b/tools/explore/theme/pilot-ukpn.js	2026-12-06 15:08:43.534595973 +0000
+@@ -501,6 +501,12 @@
+   }
+   if (P.on) {
+     // Other modules (vicinity, nav) ask for nearest secondaries without touching our internals.
++    P.on('ukpn:set', function (d) {   // PILOTFUSE hand-off layers; the panel's "On map" button follows the layer
++      if (!d || !('on' in d)) return; var v = !!d.on;
++      if (P.setLayerVisible) P.setLayerVisible('ukpn', v); else layer.visible = v;
++      Array.prototype.forEach.call(D.querySelectorAll('.p-ukpn-acts [aria-pressed]'), function (b) { b.setAttribute('aria-pressed', v ? 'true' : 'false'); });
++      if (v) load().catch(function () {});
++    });
+     P.on('ukpn:query', function (q) {
+       if (!q || typeof q.reply !== 'function') return;
+       // query contract v2: radius in metres as q.radiusM (q.maxM accepted); failures reply with meta.state 'error'
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/pilot.html final4/theme/pilot.html
+--- a/tools/explore/theme/pilot.html	2026-12-06 15:08:43.502671954 +0000
++++ b/tools/explore/theme/pilot.html	2026-12-06 15:08:43.534822248 +0000
+@@ -61,6 +61,7 @@
+ <script src="pilot-darkfx.js"></script>
+ <script src="pilot-ticker.js"></script>
+ <script src="pilot-subfind.js"></script>
++<script src="pilot-fuse.js"></script>
+ <script src="pilot-stick.js"></script>
+ <script src="pilot-opening.js"></script>
+ <script src="pilot-zoomout.js"></script>
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/pilot.js final4/theme/pilot.js
+--- a/tools/explore/theme/pilot.js	2026-12-06 15:08:43.502878907 +0000
++++ b/tools/explore/theme/pilot.js	2026-12-06 15:08:43.535052785 +0000
+@@ -459,6 +459,7 @@
+       b.addEventListener('click', function () { flyTo(+o.lat, +o.lon, { dist: 600, label: o.title, source: 'card', id: o.id }); });
+       x.appendChild(b);
+     }
++    PILOT.emit('card:show', { el: x, o: o, ext: !internal });   // PILOTFUSE: modules add their own card actions here
+     return el;
+   }
+   PILOT.card = function (o) { return showCard(o || null, false); };
+@@ -608,9 +609,17 @@
+     if (o.cache !== false) { memo[key] = p; p.catch(function () { if (memo[key] === p) delete memo[key]; }); }
+     return p;
+   }
+-  PILOT.data = { GA: 'https://ventusltd.github.io/gridatlas/',
+-    fetchJSON: function (url, o) { return fetchAny(url, o, 'json'); },
+-    fetchText: function (url, o) { return fetchAny(url, o, 'text'); } };
++  // GridAtlas published data (PILOTFUSE): the custom domain first; a failed request is tried once more on the
++  // GitHub Pages address it moved from (same files, same paths), so a domain or certificate fault never blanks a layer.
++  function fetchGA(url, o, kind) {
++    var d = PILOT.data, p = fetchAny(url, o, kind), s = String(url);
++    if (!d.GA_FALLBACK || d.GA === d.GA_FALLBACK || s.indexOf(d.GA) !== 0) return p;
++    var alt = d.GA_FALLBACK + s.slice(d.GA.length);
++    return p.catch(function (e) { if (NO_NET) throw e; d.gaFallbacks = (d.gaFallbacks || 0) + 1; return fetchAny(alt, o, kind); });
++  }
++  PILOT.data = { GA: 'https://gridatlas.globalgrid2050.com/', GA_FALLBACK: 'https://ventusltd.github.io/gridatlas/', gaFallbacks: null,
++    fetchJSON: function (url, o) { return fetchGA(url, o, 'json'); },
++    fetchText: function (url, o) { return fetchGA(url, o, 'text'); } };
+ 
+   // ---- URL hash state (keeps every module's keys)
+   function hashPairs() { return location.hash.replace(/^#/, '').split('&').filter(Boolean).map(function (kv) { var i = kv.indexOf('='); return i < 0 ? [kv, ''] : [kv.slice(0, i), kv.slice(i + 1)]; }); }
+@@ -1152,9 +1161,22 @@
+     if (o.at == null) return null; var a = o.at.split(',').map(Number);
+     return a.length >= 2 && isFinite(a[0]) && isFinite(a[1]) && Math.abs(a[0]) <= 85 && Math.abs(a[1]) <= 180 ? a : null;
+   }
++  // GridAtlas hand-off (PILOTFUSE): ?latitude=&longitude=[&zoom=] is the view centre GridAtlas shows; PILOT.fuse sets the camera
++  // A bare ?latitude=&longitude= stays a SatNav destination link (pilot-nav.js); a hand-off also carries one of these.
++  function handoffParam(o) {
++    if (o.latitude == null || o.longitude == null || o.latitude === '' || o.longitude === '') return null;
++    if (!['zoom', 'alt', 'node', 'layers', 'source_app'].some(function (k) { return o[k] != null; }) && o.mode !== 'highway') return null;
++    var la = +o.latitude, lo = +o.longitude;
++    return isFinite(la) && isFinite(lo) && Math.abs(la) <= 85 && Math.abs(lo) <= 180 ? [la, lo] : null;
++  }
++  function startAt(o) {   // #at wins (where the flight went since), unless it is still the hand-off place
++    var at = atParam(o), ho = handoffParam(o);
++    if (ho && (!at || (at[0].toFixed(5) === ho[0].toFixed(5) && at[1].toFixed(5) === ho[1].toFixed(5)))) return { at: ho, handoff: true };
++    return at ? { at: at } : null;
++  }
+   function pick() {
+     var o = params(), pl = DATA.places, match = function (fn) { for (var i = 0; i < pl.length; i++) if (pl[i].files.some(fn)) return i; return -1; };
+-    var at = atParam(o); if (at) return { at: at };
++    var st = startAt(o); if (st) return st;
+     if (o.place != null && +o.place >= 0 && +o.place < pl.length) return { i: +o.place };
+     if (o.file != null) { var i = match(function (f) { return f.id === +o.file; }); if (i >= 0) return { i: i }; i = -1; }
+     if (o.sec != null) {
+@@ -1167,8 +1189,14 @@
+     return { i: 0 };
+   }
+   function begin(s) {
++    // a hand-off needs pilot-fuse.js for its camera; places.json can land before the later module scripts have run
++    if (s.handoff && !PILOT.fuse && D.readyState === 'loading') { D.addEventListener('DOMContentLoaded', function () { begin(s); }, { once: true }); return; }
+     if (s.note) PILOT.note(s.note, 7000);
+-    if (s.at) { setOrigin(s.at[0], s.at[1]); flyTo(s.at[0], s.at[1], { alt: s.at[2], source: 'url', _swoop: true }); }
++    if (s.at) {
++      var fo = { alt: s.at[2], source: 'url', _swoop: true };
++      if (s.handoff && PILOT.fuse && PILOT.fuse.flyOpts) { try { fo = PILOT.fuse.flyOpts(fo); } catch (e) { warnOnce('fuse', e); } }
++      setOrigin(s.at[0], s.at[1]); flyTo(s.at[0], s.at[1], fo);
++    }
+     else flyToPlace(s.i, false, true);
+     D.body.classList.add('ready');
+     W.__pilot = { cam: cam, flyTo: function (i, instant) { return flyToPlace(i, instant); }, idx: function () { return idx; }, place: function () { return P; }, sat: function () { return satOK; }, towers: function () { return towers.length; } };
+@@ -1191,8 +1219,8 @@
+     if (!d.places || !d.places.length) throw new Error('no places');
+     DATA = d; begin(pick());
+   }).catch(function (e) {
+-    var at = atParam(params());
+-    PILOT.note('Pilot could not load its places (' + e.message + ').' + (at ? '' : ''), 9000);
+-    if (at && !isReady) begin({ at: at });
++    var st = startAt(params());
++    PILOT.note('Pilot could not load its places (' + e.message + ').', 9000);
++    if (st && !isReady) begin(st);
+   });
+ })();
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/test_ide.py final4/theme/test_ide.py
+--- a/tools/explore/theme/test_ide.py	2026-12-06 15:08:43.499234400 +0000
++++ b/tools/explore/theme/test_ide.py	2026-12-06 15:08:43.535375725 +0000
+@@ -85,7 +85,8 @@
+     assert not re.search(r'<(script|link)[^>]+(src|href)="https?://', html), 'no external scripts/styles'
+     hosts = set(re.findall(r'https://([a-z0-9.-]+)/', PILOT_JS.read_text()))
+     # imagery + terrain, plus GridAtlas published data (PILOT.data.GA, Pilot-200 CONTRACT.md section 9)
+-    assert {'server.arcgisonline.com', 's3.amazonaws.com'} <= hosts <= {'server.arcgisonline.com', 's3.amazonaws.com', 'ventusltd.github.io'}
++    # GridAtlas: custom domain first, GitHub Pages address kept as the fallback (PILOTFUSE)
++    assert {'server.arcgisonline.com', 's3.amazonaws.com'} <= hosts <= {'server.arcgisonline.com', 's3.amazonaws.com', 'ventusltd.github.io', 'gridatlas.globalgrid2050.com'}
+     if HOSTS_MD.exists():
+         md = HOSTS_MD.read_text()
+         for h in hosts & {'server.arcgisonline.com', 's3.amazonaws.com'}:   # newer hosts: test_pilot_static.ALLOWED_HOSTS
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/test_pilot_fuse.py final4/theme/test_pilot_fuse.py
+--- a/tools/explore/theme/test_pilot_fuse.py	1970-01-01 01:00:00.000000000 +0100
++++ b/tools/explore/theme/test_pilot_fuse.py	2026-12-06 15:10:04.237500703 +0000
+@@ -0,0 +1,288 @@
++"""Browser tests for the GridAtlas <-> Drone View hand-off (theme/pilot-fuse.js, TWINLINK-48, Grid Highway lane PILOTFUSE).
++
++Builds pilot/ the way inject.py publishes it into a temp site and serves it on 127.0.0.1. Grid files are SYNTHETIC
++fixtures served through the ?ga= localhost override; every other external host is aborted (or answered by a route
++in the fallback test), so nothing leaves the machine. Covers: a GridAtlas hand-off URL opens at that view centre and
++zoom (north-up), applies exactly the listed layers without overwriting the saved choice, mode=highway, node= through
++window.gridatlas.navigate and without it, #at precedence, the opening orbit staying away, "Open in GridAtlas 2D" in the
++GO sheet and on a node card (custom domain, same parameters, untouched view hands back the same zoom), the zoom maths
++round trip, and the PILOT.data.GA custom-domain fetch with its GitHub Pages fallback.
++Skips without Playwright/Chromium. Run: python3 -m pytest -q theme/test_pilot_fuse.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, json, shutil, socketserver, tempfile, threading
++from pathlib import Path
++from urllib.parse import urlparse, parse_qs
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++GA = 'https://gridatlas.globalgrid2050.com/'
++GA_OLD = 'https://ventusltd.github.io/gridatlas/'
++LAT, LON = 52.73, 0.20   # a fixture point (Walpole area); names below are invented
++
++
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++pytestmark = pytest.mark.skipif(CH is None or not (HERE / 'pilot-fuse.js').is_file(), reason='Playwright or pilot-fuse.js unavailable')
++
++FC = lambda feats: json.dumps({'type': 'FeatureCollection', 'features': feats})
++SUBS = [{'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [LON, LAT]},
++         'properties': {'name': 'Fixture 400kV Substation', 'voltage': '400000;132000', 'operator': 'Fixture Grid'}}]
++LINE = [{'type': 'Feature', 'geometry': {'type': 'LineString', 'coordinates': [[LON - 0.05, LAT], [LON + 0.05, LAT]]},
++         'properties': {'name': 'Fixture line', 'voltage': '400000'}}]
++
++
++@pytest.fixture(scope='module')
++def served():
++    spec = importlib.util.spec_from_file_location('inject', HERE / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-fuse-test-'))
++    vers = inj.copy_assets(tmp)
++    inj.sync_pilot(tmp, vers)
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++    fx = tmp / 'fx'; fx.mkdir()
++    (fx / 'grid_substations.geojson').write_text(FC(SUBS))
++    for k in ('400', '275', '132', '66'):
++        (fx / f'grid_{k}kv.geojson').write_text(FC(LINE if k == '400' else []))
++    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp))
++    handler.log_message = lambda *a, **k: None
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler)
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    yield f'http://127.0.0.1:{srv.server_address[1]}/pilot/index.html'
++    srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++def _open(browser, url, query='', hash_='', w=390, h=844, reduced=True, ga='/fx/', init='', routes=None):
++    ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, is_mobile=w < 900,
++                              reduced_motion='reduce' if reduced else 'no-preference')
++    if init:
++        ctx.add_init_script(init)
++    pg = ctx.new_page(); errs, hits = [], []
++    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++
++    def router(route):
++        u = route.request.url
++        if u.startswith('http://127.0.0.1'):
++            return route.continue_()
++        hits.append(u)
++        if routes:
++            r = routes(u)
++            if r is not None:
++                return route.fulfill(**r) if r else route.abort()
++        return route.abort()
++    pg.route('**/*', router)
++    q = query + (('&' if query else '?') + 'ga=' + ga if ga else '')
++    pg.goto(url + q + hash_, wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.fuse && document.body.classList.contains("ready")', timeout=20000)
++    return ctx, pg, errs, hits
++
++
++def _applied(pg):
++    pg.wait_for_function('window.__fuseDone', timeout=20000)
++
++
++# fuse:applied can fire inside the ready callbacks; record it from as early as the core exists
++EARLY = ('(function () { var t = setInterval(function () { if (window.PILOT && PILOT.on) { clearInterval(t);'
++         ' PILOT.on("fuse:applied", function (d) { window.__fuseDone = d; }); } }, 0); })();')
++
++
++def test_zoom_maths_round_trip(served, browser):
++    ctx, pg, errs, _ = _open(browser, served)
++    try:
++        # the contract tie (GRIDNAV.zoomToAltitudeM) is used when the vendored core is loaded, and round-trips
++        r = pg.evaluate('''() => [50, 52.73, 58.5].flatMap(lat => [3, 6, 9, 12, 15, 18].map(z => {
++            const d = PILOT.fuse.zoomToDist(z, lat), v = PILOT.fuse.viewFor(lat, d);
++            return [lat, z, PILOT.fuse.distToZoom(d, lat), d, window.GRIDNAV ? GRIDNAV.zoomToAltitudeM(z, lat) : d, v.alt, v.dist, v.pitch]; }))''')
++        for lat, z, back, d, core, alt, dist, pitch in r:
++            assert abs(back - z) < 1e-9 and abs(d - core) < 1e-6, (lat, z, back, d, core)
++            assert alt > 0 and dist > 0 and -1.45 <= pitch <= -0.2 and abs((alt * alt + dist * dist) ** 0.5 - d) < 1e-6
++        a, b = pg.evaluate('[PILOT.fuse.zoomToDist(12, 52), PILOT.fuse.zoomToDist(13, 52)]')
++        assert abs(a / b - 2) < 1e-9                                   # one zoom step halves the distance
++        L = pg.evaluate('PILOT.fuse.parseLayers("400, 275,subs,ukpn,bogus")')
++        assert L['on'] == {'400': True, '275': True, 'subs': True, 'ukpn': True} and L['unknown'] == ['bogus'], L
++        assert pg.evaluate('PILOT.fuse.parseLayers("all").on') == {k: True for k in ('400', '275', '132', '66', 'subs', 'ukpn', 'repd')}
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_handoff_opens_at_view_centre_with_exact_layers(served, browser):
++    q = f'?latitude={LAT}&longitude={LON}&zoom=12&layers=400,ukpn&mode=highway'
++    ctx, pg, errs, _ = _open(browser, served, q, init=EARLY)
++    try:
++        _applied(pg)
++        v = pg.evaluate('PILOT.fuse.viewState()')
++        d = pg.evaluate(f'PILOT.dist({LAT}, {LON}, {v["lat"]}, {v["lon"]})')
++        assert d < 30, (v, d)                                          # the view centre is the hand-off point
++        assert v['zoom'] == 12, v                                      # untouched view: same zoom back
++        c = pg.evaluate('PILOT.camLL()')
++        assert c['lat'] < LAT and (c['hdg'] < 1 or c['hdg'] > 359), c   # north-up, camera south of the point, as the 2D map
++        on = pg.evaluate('PILOT.layer("grid")._api.on')
++        assert on == {'400': True, '275': False, '132': False, '66': False, 'subs': False}, on   # exactly the layers listed
++        assert pg.evaluate('PILOT.layer("ukpn").visible') is True
++        assert pg.evaluate('PILOT.layer("repd").visible') is False
++        assert pg.evaluate('localStorage.getItem("p-grid-on")') is None   # a link never overwrites the saved choice
++        if pg.evaluate('PILOT.modules().some(m => m.name === "highway")'):
++            assert 'mode=highway' in pg.evaluate('PILOT.fuse.gridatlasURL()')   # Highway on, and it hands back as such
++        else:   # a build without the Highway module: the dark grid with the wireframe ground
++            dk = pg.evaluate('new Promise(r => PILOT.emit("dark:debug", { reply: r }))')
++            assert dk['on'] is True and dk['ground'] == 'wire', dk
++        assert pg.locator('#p-open-cap').count() == 0                      # the opening orbit stays away from a hand-off
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_open_in_gridatlas_2d_go_row_and_node_card(served, browser):
++    q = f'?latitude={LAT}&longitude={LON}&zoom=11.5&layers=400,132,subs'
++    ctx, pg, errs, _ = _open(browser, served, q, init=EARLY)
++    try:
++        _applied(pg)
++        pg.click('#p-cat-go')
++        a = pg.locator('[data-p-fuse="go"]')
++        assert a.is_visible() and 'Open in GridAtlas 2D' in a.inner_text()
++        box = a.bounding_box(); assert box['height'] >= 44, box          # mobile target
++        a.focus()
++        href = a.get_attribute('href'); u = urlparse(href); p = parse_qs(u.query)
++        assert href.startswith(GA + '?'), href                       # GridAtlas custom domain root (contract section 6)
++        assert abs(float(p['latitude'][0]) - LAT) < 3e-4 and abs(float(p['longitude'][0]) - LON) < 5e-4, p
++        assert p['zoom'] == ['11.5'] and p['layers'] == ['400,132,subs'] and p['source_app'] == ['pilot'], p
++        assert float(p['alt'][0]) > 0, p
++        if pg.evaluate('!!window.GRIDNAV'):                            # decodes cleanly with the shared core
++            dec = pg.evaluate('h => GRIDNAV.decodeParams(new URL(h).search)', href)
++            assert dec['failures'] == [] and dec['zoom'] == 11.5 and dec['layers'] == ['400', '132', 'subs'], dec
++        # a node card carries the node's own place and name
++        pg.evaluate(f'PILOT.card({{ title: "Fixture 400kV Substation", cap: "SUBSTATION", lat: {LAT}, lon: {LON} }})')
++        b = pg.locator('#card [data-p-fuse="card"]')
++        assert b.count() == 1 and b.inner_text() == 'Open in GridAtlas 2D'
++        p2 = parse_qs(urlparse(b.get_attribute('href')).query)
++        assert p2['node'] == ['sub:fixture-400kv-substation'] and float(p2['latitude'][0]) == LAT and float(p2['zoom'][0]) >= 13, p2
++        assert pg.evaluate('PILOT.fuse.nodeIdOf({ title: "UKPN-123", cap: "UKPN SECONDARY SUBSTATION" })') == 'ukpn:UKPN-123'
++        assert pg.evaluate('PILOT.fuse.nodeIdOf({ title: "A headline", cap: "PIPELINE NEWS HEADLINE" })') == ''   # never invented
++        assert pg.evaluate('PILOT.fuse.gridatlasURL({ lat: 51.5, lon: -2, zoom: 3, layers: ["repd"], node: "sub:x-400", highway: true })') == \
++            GA + '?latitude=51.5&longitude=-2&zoom=3&node=sub%3Ax-400&layers=repd&mode=highway&source_app=pilot'
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_node_goes_through_gridatlas_navigate_when_present(served, browser):
++    # record the call whoever installs navigate (pilot-hyperjump.js owns it in this build), then answer as a stub
++    stub = EARLY + ('(function () { var ga = {}, nav = null; Object.defineProperty(ga, "navigate", { configurable: true, enumerable: true,'
++                    ' get: function () { return function (t, o) { window.__nav = [t, o]; return Promise.resolve({ id: t }); }; },'
++                    ' set: function (f) { nav = f; } }); window.gridatlas = ga; })();')
++    q = f'?latitude={LAT}&longitude={LON}&zoom=13&node=sub:fixture-400kv-substation'
++    ctx, pg, errs, _ = _open(browser, served, q, init=stub)
++    try:
++        _applied(pg)
++        nav = pg.evaluate('window.__nav')
++        assert nav[0] == 'sub:fixture-400kv-substation' and nav[1]['speed'] == 'hyper' and nav[1]['source'] == 'handoff', nav
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_node_without_navigate_api_full_motion(served, browser):
++    q = f'?latitude={LAT}&longitude={LON}&zoom=13&node=sub:unknown-node-x'
++    ctx, pg, errs, _ = _open(browser, served, q, reduced=False, init=EARLY)
++    try:
++        _applied(pg)                                                   # after the start flight lands
++        # window.gridatlas.navigate (pilot-hyperjump.js) rejects UNKNOWN_TARGET asynchronously; then the honest card
++        pg.wait_for_function('document.querySelector("#card .cap").innerText.indexOf("FROM GRIDATLAS") >= 0', timeout=15000)
++        assert pg.inner_text('#c-name') == 'sub:unknown-node-x'
++        assert 'FROM GRIDATLAS' in pg.inner_text('#card .cap')
++        txt = pg.inner_text('#card')
++        assert 'not live' in txt and 'Open in GridAtlas 2D' in txt, txt
++        v = pg.evaluate('PILOT.fuse.viewState()')
++        assert pg.evaluate(f'PILOT.dist({LAT}, {LON}, {v["lat"]}, {v["lon"]})') < 30, v
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_at_hash_wins_when_the_view_moved_on(served, browser):
++    q = f'?latitude={LAT}&longitude={LON}&zoom=12&layers=repd'
++    ctx, pg, errs, _ = _open(browser, served, q, hash_='#at=51.50000,-0.12500', init=EARLY)
++    try:
++        pg.wait_for_timeout(600)
++        c = pg.evaluate('PILOT.fuse.viewState()')
++        assert abs(c['lat'] - 51.5) < 0.05, c                         # where the flight went since, not the hand-off
++        assert pg.evaluate('window.__fuseDone') is None                # layers / node of the old hand-off not re-applied
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_data_base_is_custom_domain_with_github_pages_fallback(served, browser):
++    def routes(u):
++        if u.startswith(GA):
++            return {}                                                  # custom domain unreachable: abort
++        if u.startswith(GA_OLD + 'probe.json'):
++            return {'status': 200, 'content_type': 'application/json', 'headers': {'access-control-allow-origin': '*'}, 'body': '{"ok":1}'}
++        return None
++    ctx, pg, errs, hits = _open(browser, served, routes=routes)
++    try:
++        assert pg.evaluate('PILOT.data.GA') == GA and pg.evaluate('PILOT.data.GA_FALLBACK') == GA_OLD
++        r = pg.evaluate('PILOT.data.fetchJSON(PILOT.data.GA + "probe.json", { cache: false })')
++        assert r == {'ok': 1}
++        assert pg.evaluate('PILOT.data.gaFallbacks') == 1
++        assert hits.index(GA + 'probe.json') < hits.index(GA_OLD + 'probe.json'), hits   # custom domain first
++        # a URL outside the GridAtlas base never takes the fallback
++        e = pg.evaluate('PILOT.data.fetchJSON("https://example.invalid/x.json", { cache: false }).then(() => "ok", e => "err")')
++        assert e == 'err' and pg.evaluate('PILOT.data.gaFallbacks') == 1
++    finally:
++        ctx.close()
++
++
++def test_round_trip_keeps_zoom_and_alt_beyond_the_camera_ceiling(served, browser):
++    # a far view (whole-region zoom): the camera caps at the core ceiling but stays centred, and an untouched view
++    # hands back exactly the zoom and alt it was given (contract: round trip lands within 1 m and the same zoom/alt)
++    q = f'?latitude={LAT}&longitude={LON}&zoom=7&alt=150000&source_app=gridatlas'
++    ctx, pg, errs, _ = _open(browser, served, q, init=EARLY)
++    try:
++        _applied(pg)
++        v = pg.evaluate('PILOT.fuse.viewState()')
++        assert pg.evaluate(f'PILOT.dist({LAT}, {LON}, {v["lat"]}, {v["lon"]})') < 30, v
++        p = parse_qs(urlparse(pg.evaluate('PILOT.fuse.gridatlasURL()')).query)
++        assert p['zoom'] == ['7'] and p['alt'] == ['150000'], p
++        assert abs(float(p['latitude'][0]) - LAT) < 1e-5 and abs(float(p['longitude'][0]) - LON) < 1e-5, p   # about 1 m
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_bare_latitude_longitude_stays_a_satnav_link(served, browser):
++    # pilot-nav.js owns ?latitude=&longitude=[&mode=compass] (SatNav destination); only a link with a hand-off key
++    # (zoom, alt, node, layers, source_app or mode=highway) is a GridAtlas hand-off
++    ctx, pg, errs, _ = _open(browser, served, f'?latitude={LAT}&longitude={LON}&name=Fixture', init=EARLY)
++    try:
++        pg.wait_for_timeout(800)
++        assert pg.evaluate('window.__fuseDone') is None
++        assert pg.evaluate('PILOT.openPanelName()') == 'nav', 'SatNav link no longer opens its route'
++        assert not errs, errs
++    finally:
++        ctx.close()
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/test_pilot_static.py final4/theme/test_pilot_static.py
+--- a/tools/explore/theme/test_pilot_static.py	2026-12-06 15:08:43.500689571 +0000
++++ b/tools/explore/theme/test_pilot_static.py	2026-12-06 15:08:43.535682678 +0000
+@@ -27,7 +27,8 @@
+     'nominatim.openstreetmap.org': 'address search (GridAtlas geocoder lane 2)',
+     'tile.openstreetmap.org': 'OpenStreetMap standard tiles (overview / MAP)',
+     'www.openstreetmap.org': 'OpenStreetMap copyright link (attribution)',
+-    'ventusltd.github.io': 'GridAtlas published data (photon rule: stream, never copy)',
++    'ventusltd.github.io': 'GridAtlas published data (photon rule: stream, never copy); fallback address since the custom domain',
++    'gridatlas.globalgrid2050.com': 'GridAtlas custom domain: published data (PILOT.data.GA) and the Open in GridAtlas links',
+     'raw.githubusercontent.com': 'estate published data files',
+     'basemaps.cartocdn.com': 'CARTO basemap (MAP mode, as GridAtlas uses)',
+     'router.project-osrm.org': 'OSRM public router (SatNav road routing, as the simulator uses)',
+@@ -180,7 +181,7 @@
+         assert re.search(r'postcodes\.io|Ordnance Survey|ONS', blob.replace('https://api.postcodes.io', ''))
+     for p in MOD_JS:
+         js = p.read_text()
+-        if 'addLayer(' in js and re.search(r'data\.GA\b|ventusltd\.github\.io/gridatlas', js):
++        if 'addLayer(' in js and re.search(r'data\.GA\b|ventusltd\.github\.io/gridatlas|gridatlas\.globalgrid2050\.com', js):
+             assert re.search(r'credit\s*:', js), f'{p.name}: data layers must set credit (as GridAtlas gives it)'
+ 
+ 
+diff -ruN -x __pycache__ -x .pytest_cache base4/theme/test_pilot_subfind.py final4/theme/test_pilot_subfind.py
+--- a/tools/explore/theme/test_pilot_subfind.py	2026-12-06 15:08:43.500873410 +0000
++++ b/tools/explore/theme/test_pilot_subfind.py	2026-12-06 15:08:43.535840949 +0000
+@@ -19,7 +19,7 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ SHOTS = Path(os.environ.get('PILOT_SHOTS', '/tmp/vk/pilot200/shots'))
+-RECEIVER = 'https://ventusltd.github.io/gridatlas/atlas/'
++RECEIVER = 'https://gridatlas.globalgrid2050.com/atlas/'   # GridAtlas custom domain (PILOTFUSE); fallback in pilot-subfind.js
+ # Search point for the mocked postcode: exactly representable, so the two tie fixtures are exactly equidistant.
+ PC_LAT, PC_LON = 51.5, -0.125
+ 

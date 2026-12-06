@@ -1,0 +1,27 @@
+LINES3D (CATENARY-58) READY, v2 (overhead/cable classification), 15:20Z.
+Base: /tmp/vk/hwy/wt at 31af584 (which already contains LINES3D v1) PLUS the lead's uncommitted working-tree changes (pilot-grid.js budget hooks etc.).
+Apply from the wt root:  git apply /tmp/vk/hwy/LINES3D/lines3d.diff     (git apply --check passes against the wt as it is now)
+  touches: pilot-lines3d.js (classification + inline PLACE-INDEX + card source), pilot-grid.js (+3 lines: feature number and release flag go to classify),
+           new pilot_lines3d_place.py (builder/checker for the index), test_pilot_lines3d.py (11 tests).
+  lines3d-v1-integrated.diff / darkfx-align-v1-integrated.diff: the earlier diffs, already in 31af584. Kept only for reference.
+Test (only this file): python3 -m pytest -q tools/explore/theme/test_pilot_lines3d.py  -> 11 passed (in a copy of the current wt plus this diff)
+
+FINDING (owner request 14:56): overlay.html has NO overhead/cable code.
+  Ventusltd/globalgrid2050@bec6cdd6af5a energy-transition-simulator/202609282123/overlay.html (blob 0790df60280d) is the only commit to touch it (e731aef).
+  No "cable"/"underground"/"overhead"/"location" anywhere in it, in its history, or in its mods (pylons-real.js puts a pylon on every line and never reads properties).
+  It loads the same tag-stripped atlas-v9 files as Drone View. globalgrid2050.com is served from this repo (CNAME). The live host is blocked from this sandbox, so the live copy could not be compared byte for byte.
+WHERE THE CLASSIFICATION ACTUALLY IS: the GridAtlas v7 grid files in the same repo.
+  Ventusltd/globalgrid2050@bec6cdd6af5aa0fa7a8c7abaf3a1f57dfbe851bc repd_grid_atlasv7/data/grid_{66,132,275,400}kv.geojson
+    blobs 29907a71 / fe7acd7b / e1c6ee48 / 41f1e351 (last changed in e731aef). Each feature keeps its full OSM tags.
+  Rule, from repd_grid_atlasv7/scripts/fetch_grid_datav6.py (blob 4daf5322), lines 13-14: way["power"="line"] / way["power"="cable"].
+    So: cable <=> properties.power == 'cable', overhead <=> 'line'. Every feature is one or the other.
+  v9 (gridatlas atlas-v9, blobs e8fec041 / 5110929c / 156267fd / 79a00646) holds the SAME features in the SAME order: equal counts (1171/6227/2935/4106),
+    voltage+name equal on every feature, end points within 0.002 degrees (v9 coordinates are rounded/simplified), with the tags stripped.
+  Cables: 66 kV 414, 132 kV 1,445, 275 kV 365, 400 kV 415.
+  Edge cases follow the power tag, verbatim: 16 power=line+location=underground count as overhead; 63 power=cable+location=overground/overhead/surface/bridge count as cable.
+Photon rule: no geometry is copied. pilot-lines3d.js carries only the cable feature numbers as hex ranges (~5 KB, PLACE-INDEX block, with repo@sha/path/blob per file).
+  It is generated and checked by pilot_lines3d_place.py (--check rebuilds from both clones; one test runs it when the clones exist).
+  The index is applied only to the atlas-v9 release URLs (no ?ga=) and only when the feature count matches. Any other file uses its own tags; untagged stays "not recorded".
+Card now names the source, e.g. "Underground or subsea cable (OpenStreetMap power=cable, from GridAtlas v7 repd_grid_atlasv7/data/grid_132kv.geojson (Ventusltd/globalgrid2050@bec6cdd)): drawn dashed at ground level."
+Shot with the real release data (offline, served from the clone): /tmp/vk/hwy/LINES3D/shots/lines3d-release-390x844.png
+Suggest (lead's file): one LICENSE-MANIFEST.md line for the derived index (OSM ODbL via GridAtlas v7, cable feature numbers only).

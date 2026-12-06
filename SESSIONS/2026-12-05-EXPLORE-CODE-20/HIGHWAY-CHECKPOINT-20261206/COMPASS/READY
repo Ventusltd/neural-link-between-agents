@@ -1,0 +1,16 @@
+COMPASS (BEARING-29) READY for HWY-LEAD. Own test: 4 passed (python3 -m pytest -q test_pilot_compass.py, ~20 s).
+Drop-in (no core diff needed): copy into tools/explore/theme/
+  pilot-compass.js   generated, 61 KB (GridAtlas SatNav code vendored verbatim + Drone View glue)
+  pilot-compass.css
+  pilot_compass.py   builder; reads pinned blobs from /home/claude/gridatlas @ c7c463a2 (PR #168 head); --check for staleness
+  compass-glue.js    glue template the builder reads (keep next to pilot_compass.py)
+  test_pilot_compass.py
+  LICENSE-MANIFEST.rows.md -> append its table rows to theme/LICENSE-MANIFEST.md (12 rows, repo@commit, path, blob)
+inject.py picks up pilot-compass.js/.css automatically (order vs pilot-estate.js does not matter: PILOT.geo is looked up lazily).
+What it does: canvas heading-up tape in the existing .tape box (#h-tape kept but hidden), N in red, magenta bearing bug to the
+last navigate/jump/flyTo target (edge chevron when behind); HUD details rows TARGET (name, bearing true, distance, Ahead/Left/
+Right/Behind via SatNav relativeGuidance+stableLabel) and YOU; GO sheet section "You are here": My location / Following GPS /
+Resume follow, Stop, Compass. GPS and compass ask permission only on tap; denied/unavailable => "Location unknown".
+Follow = flight to the fix, then PILOT.steer chase; any user input or another jump pauses it ("Resume follow").
+SatNav has no north-up/heading-up toggle, so none was invented: the 3D view and tape are heading-up.
+API: PILOT.compass {target,setTarget,clearTarget,guide,locate,stopLocation,fix,following,deviceHeading,status,tapeMarks,satnav}.

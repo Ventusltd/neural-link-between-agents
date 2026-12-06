@@ -1,0 +1,540 @@
+diff -ruN '--exclude=__pycache__' base/tools/explore/theme/inject.py work/tools/explore/theme/inject.py
+--- a/tools/explore/theme/inject.py	2026-12-06 14:30:02.000000000 +0000
++++ b/tools/explore/theme/inject.py	2026-12-06 14:52:18.558979034 +0000
+@@ -37,7 +37,7 @@
+ PILOT_PAGE = ('pilot.html', 'pilot/index.html')
+ # Pilot-200 modules (W10 CAPSTAN-41): every theme/pilot-<name>.js / .css is copied to pilot/ and tagged into the page
+ # at the markers below, in contract order (CONTRACT.md section 1: plain tags, no defer). Absent modules get no tag.
+-PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
++PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'jump', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
+ PILOT_MODULE_RE = re.compile(r'^pilot-([a-z0-9]+)\.(js|css)$')
+ PILOT_CSS_MARK, PILOT_JS_MARK = '<!--pilot-module-css-->', '<!--pilot-module-js-->'
+ DRONE_ALIAS = ('drone/index.html', '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Drone View</title>'
+diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.css work/tools/explore/theme/pilot-jump.css
+--- a/tools/explore/theme/pilot-jump.css	1970-01-01 01:00:00.000000000 +0100
++++ b/tools/explore/theme/pilot-jump.css	2026-12-06 14:52:04.656389175 +0000
+@@ -0,0 +1,43 @@
++/* Drone View "Jump to node" (Grid Highway lane JUMPUI). See pilot-jump.js.
++   Suggestions and recent jumps sit inside the GO sheet with the sheet's GridAtlas row look (44 px rows, mono type).
++   The Highway PREV / NEXT buttons reuse the see-through stick buttons (#p-bl .p-stick-btn: thin ring, no fill) and join
++   the right-hand thumb cluster; they are hidden outside Highway mode. Apache-2.0. */
++.p-jump-list { list-style: none; margin: 4px 0 0; padding: 0; max-height: min(44dvh, 360px); overflow: auto; overscroll-behavior: contain;
++  border: 1px solid var(--ga-edge, #2a3a40); border-radius: 4px; background: rgba(5, 8, 10, .96); }
++.p-jump-list[hidden], .p-jump-status[hidden], .p-jump-recent[hidden] { display: none; }
++.p-jump-opt, .p-jump-ritem { display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 6px 10px; cursor: pointer;
++  font: 12px/1.3 var(--ga-mono, ui-monospace, Menlo, Consolas, monospace); color: var(--ga-text, #e6edf0); }
++.p-jump-opt + .p-jump-opt { border-top: 1px solid var(--ga-rule, rgba(255, 255, 255, .08)); }
++.p-jump-opt[aria-selected="true"], .p-jump-opt:hover { background: var(--ga-hover, rgba(79, 215, 238, .14)); color: #fff; }
++.p-jump-opt[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--ga-cyan, #4fd7ee); }
++.p-jump-opt[aria-disabled="true"] { cursor: default; color: var(--ga-group, #8fb3bb); }
++.p-jump-opt[data-kind="more"] .p-jump-t { color: var(--ga-cyan, #4fd7ee); }
++.p-jump-k { flex: 0 0 34px; font: 600 9px/1 var(--ga-mono, ui-monospace, monospace); letter-spacing: .06em; text-align: center; padding: 3px 0; border-radius: 3px;
++  color: var(--ga-group, #8fb3bb); border: 1px solid currentColor; opacity: .85; }
++.p-jump-opt[data-kind="substation"] .p-jump-k { color: var(--ga-cyan, #4fd7ee); }
++.p-jump-opt[data-kind="repd"] .p-jump-k { color: #9be37f; }
++.p-jump-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.p-jump-t small { display: block; margin-top: 2px; font-size: 10px; color: var(--ga-group, #8fb3bb); overflow: hidden; text-overflow: ellipsis; }
++.p-jump-status { margin: 6px 2px 0; font-size: 11px; line-height: 1.35; color: var(--ga-group, #8fb3bb); }
++.p-jump-recent { margin: 6px 0 0; }
++.p-jump-recent-hd { display: flex; align-items: center; justify-content: space-between; }
++.p-jump-h { margin: 0; padding: 4px 8px 2px; font: 600 10px/1.3 var(--ga-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--ga-group, #8fb3bb); }
++.p-jump-clear { min-height: 44px; min-width: 44px; padding: 0 10px; background: none; border: 0; cursor: pointer; color: var(--ga-group, #8fb3bb);
++  font: 11px var(--ga-mono, ui-monospace, monospace); text-decoration: underline; }
++.p-jump-rl { list-style: none; margin: 0; padding: 0; }
++.p-jump-ritem { width: 100%; border: 0; border-radius: 2px; background: transparent; text-align: left; margin: 0 0 2px; }
++.p-jump-ritem:hover { background: var(--ga-hover, rgba(79, 215, 238, .14)); color: #fff; }
++.p-jump-ritem:focus-visible, .p-jump-clear:focus-visible { outline: 2px solid var(--ga-ring-in, #fff); outline-offset: -4px; box-shadow: inset 0 0 0 2px var(--ga-ring-out, #000), inset 0 0 0 6px var(--ga-ring-out, #000); }
++
++/* ---- Highway PREV / NEXT: see-through, in the right-hand cluster (#p-stick-r) */
++.p-jump-steps[hidden] { display: none !important; }
++#p-bl .p-jump-step::after, .p-jump-float .p-jump-step::after { content: attr(data-label); }
++#p-bl .p-jump-step[aria-busy="true"], .p-jump-steps[aria-busy="true"] .p-jump-step { opacity: .6; }
++/* without the stick module: a fixed column on the right, same see-through look */
++.p-jump-float { position: fixed; z-index: 6; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(150px + env(safe-area-inset-bottom, 0px));
++  display: flex; flex-direction: column; gap: 4px; }
++.p-jump-float .p-jump-step { width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer; background: none; color: #fff;
++  font: bold 10px/1 ui-monospace, Menlo, Consolas, monospace; text-shadow: 0 0 2px #000, 0 1px 2px #000;
++  border: 1px solid rgba(255, 255, 255, .42); box-shadow: 0 0 0 1px rgba(0, 0, 0, .28); }
++.p-jump-float .p-jump-step:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(0, 0, 0, .9); }
++@media (prefers-reduced-motion: reduce) { .p-jump-opt, .p-jump-ritem, .p-jump-step { transition: none !important; } }
+diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-jump.js work/tools/explore/theme/pilot-jump.js
+--- a/tools/explore/theme/pilot-jump.js	1970-01-01 01:00:00.000000000 +0100
++++ b/tools/explore/theme/pilot-jump.js	2026-12-06 14:54:18.833417239 +0000
+@@ -0,0 +1,390 @@
++/* Drone View "Jump to node" (Grid Highway lane JUMPUI). The GO sheet's one search field becomes a type-ahead over grid
++   nodes: substation names and ids (the GridAtlas atlas-v9 substations file Find substations already reads), REPD sites
++   (the REPD register, searched only once it is loaded or when asked), postcodes, coordinates and OS grid references.
++   Picking a suggestion calls the shared developer API window.gridatlas.navigate(target, { speed: 'hyper' }) (Grid Highway
++   brief: same contract in GridAtlas 2D and Drone View 3D). A short "Recent jumps" list lives in the same GO sheet.
++   In Highway mode only, two see-through PREV / NEXT buttons join the right-hand thumb cluster (#p-stick-r) and step to
++   the previous / next connected node along the network. No new permanent buttons: the bottom row stays GO | VIEW | SUBS
++   | GRID | MORE, and the step buttons are hidden outside Highway mode.
++
++   Hooks it reads (all feature-detected, fail soft):
++   - window.gridatlas.navigate(target, opts) -> Promise(node record). Without it: PILOT.flyTo (fast arc) for a resolved
++     point, PILOT.goto.search for a postcode, and a plain note that hyper jump is not loaded.
++   - window.gridatlas.suggest(q, { limit }) -> Promise([record]) if the navigate lane offers one (merged first).
++   - step: window.gridatlas.next/prev(opts), .step(dir, opts), .neighbour(dir, opts), or PILOT.hyperjump.next/prev/step.
++   - Highway mode: body class p-highway / p-hwy / p-mode-highway, PILOT.highway.on (boolean or function), or the events
++     'highway' / 'highway:mode' / 'mode' ({ on } or { mode: 'highway' }).
++   - substations: PILOT.subfind.all() (memoised file read); REPD: the 'repd:find' event ({ q, n, load, reply }).
++   - the sheet: P.sheet.mountSearch() gives the GO form; the 'sheet:go' event lets this module take a GO submit.
++   Honesty: an illustrative network model from public data; not live, not a connection study. Voltage "unknown", never 0.
++   Recent jumps stay in this browser only (localStorage). Apache-2.0. */
++(function () {
++  'use strict';
++  var W = window, D = document, P = W.PILOT;
++  if (!P) return;
++  if (P.module) P.module('jump', { version: '1', owner: 'JUMPUI' });
++  var esc = P.esc || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
++  var RKEY = 'pilot.jump.recent.v1', RMAX = 6, LIMIT = 8, SUBS_MAX = 5, REPD_MAX = 3;
++  var OPTS = { speed: 'hyper', via: 'arc' };
++
++  // ------------------------------------------------------------ hooks
++  function api() { var g = W.gridatlas; return g && typeof g.navigate === 'function' ? g : null; }
++  function stepFn() {
++    var g = W.gridatlas || {}, h = P.hyperjump || {};
++    if (typeof g.next === 'function' && typeof g.prev === 'function') return function (d, o) { return g[d > 0 ? 'next' : 'prev'](o); };
++    if (typeof g.step === 'function') return function (d, o) { return g.step(d, o); };
++    if (typeof g.neighbour === 'function') return function (d, o) { return g.neighbour(d, o); };
++    if (typeof h.next === 'function' && typeof h.prev === 'function') return function (d, o) { return h[d > 0 ? 'next' : 'prev'](o); };
++    if (typeof h.step === 'function') return function (d, o) { return h.step(d, o); };
++    return null;
++  }
++  var hwyEvt = null;   // last mode reported by an event (null = none heard)
++  function highwayOn() {
++    var b = D.body; if (!b) return false;
++    if (b.classList.contains('p-highway') || b.classList.contains('p-hwy') || b.classList.contains('p-mode-highway')) return true;
++    var h = P.highway;
++    if (h) {
++      try {
++        if (typeof h.on === 'function' && h.on.length === 0) return !!h.on();
++        if (typeof h.on === 'boolean') return h.on;
++        if (typeof h.active === 'boolean') return h.active;
++        if (typeof h.state === 'function') { var s = h.state(); if (s && typeof s.on === 'boolean') return s.on; }
++      } catch (e) { /* fall through */ }
++    }
++    return hwyEvt === true;
++  }
++
++  // ------------------------------------------------------------ small helpers
++  function okLL(la, lo) { return isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 && !(Math.abs(la) < 1e-9 && Math.abs(lo) < 1e-9); }
++  function norm(s) { return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9:.,-]+/g, ' ').trim(); }
++  function kvText(kvs) {
++    if (!kvs || !kvs.length) return 'kV unknown';
++    return kvs.slice(0, 3).map(function (k) { return k >= 1 ? String(+k.toFixed(1)) : String(+k.toFixed(3)); }).join(' / ') + ' kV';
++  }
++  function fmtD(m) { return !isFinite(m) ? '' : m < 1000 ? Math.round(m) + ' m' : m < 10000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 1000) + ' km'; }
++  function here() { try { var c = P.camLL && P.camLL(); return c && okLL(c.lat, c.lon) ? c : null; } catch (e) { return null; } }
++  function away(lat, lon) { var c = here(); return c && P.dist ? P.dist(c.lat, c.lon, lat, lon) : NaN; }
++  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
++  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
++
++  // ------------------------------------------------------------ sources
++  var subs = null, subsP = null, subsState = 'idle';
++  function loadSubs() {
++    if (subs || subsP) return subsP || Promise.resolve(subs);
++    if (!P.subfind || typeof P.subfind.all !== 'function') { subsState = 'missing'; return Promise.resolve(null); }
++    subsState = 'loading';
++    subsP = Promise.resolve().then(function () { return P.subfind.all(); }).then(function (list) {
++      subs = (Array.isArray(list) ? list : []).filter(function (s) { return s && okLL(+s.lat, +s.lon); }).map(function (s) {
++        return { s: s, n: norm(s.name), id: String(s.id || '').toLowerCase() };
++      });
++      subsState = 'ready'; subsP = null; return subs;
++    }, function () { subsState = 'failed'; subsP = null; return null; });
++    return subsP;
++  }
++  function subMatches(q) {
++    if (!subs) return [];
++    var n = norm(q); if (n.length < 2) return [];
++    var idq = String(q).trim().toLowerCase(), out = [];
++    for (var i = 0; i < subs.length; i++) {
++      var x = subs[i], sc = 0;
++      if (x.id && idq.length >= 4 && x.id.indexOf(idq) === 0) sc = 900;
++      else if (!x.s.named) continue;
++      else if (x.n === n) sc = 800;
++      else if (x.n.indexOf(n) === 0) sc = 600;
++      else if ((' ' + x.n).indexOf(' ' + n) >= 0) sc = 400;
++      else if (n.length >= 3 && x.n.indexOf(n) >= 0) sc = 200;
++      if (!sc) continue;
++      sc += (x.s.kvs && x.s.kvs.length ? Math.min(400, x.s.kvs[0]) / 10 : 0);   // bigger nodes first among equals
++      out.push({ sc: sc, s: x.s });
++    }
++    out.sort(function (a, b) { return b.sc - a.sc || String(a.s.name).localeCompare(String(b.s.name)); });
++    return out.slice(0, SUBS_MAX).map(function (o) {
++      var s = o.s, d = away(s.lat, s.lon);
++      return { kind: 'substation', label: s.name, sub: ['Substation', kvText(s.kvs), s.operator, fmtD(d)].filter(Boolean).join(' · '),
++        target: { id: s.id, name: s.name, kind: 'substation', lat: s.lat, lon: s.lon }, key: 's:' + s.id };
++    });
++  }
++  var repdState = 'idle';
++  function repdFind(q, loadIt) {
++    return new Promise(function (resolve) {
++      var got = [], meta = null, waiting = 0, sync = true, done = false;
++      function fin() { if (!done) { done = true; resolve({ list: got, meta: meta }); } }
++      P.emit('repd:find', { q: q, n: REPD_MAX, load: !!loadIt,
++        pending: function () { waiting++; },          // the register is loading: a reply comes later
++        reply: function (list, m) {
++          if (Array.isArray(list)) got = got.concat(list);
++          if (m && (!meta || m.loaded)) meta = m;
++          if (!sync) { waiting--; if (waiting <= 0) fin(); }
++        } });
++      sync = false;
++      if (!meta && !waiting) meta = { state: 'missing' };
++      if (!waiting) return fin();
++      setTimeout(fin, 95000);
++    }).then(function (r) {
++      repdState = r.meta ? r.meta.state || (r.meta.loaded ? 'ok' : 'notloaded') : 'missing';
++      var seen = {};
++      return r.list.filter(function (x) { if (!x) return false; var k = String(x.ref); if (seen[k] || !okLL(+x.lat, +x.lon)) return false; seen[k] = 1; return true; }).slice(0, REPD_MAX).map(function (x) {
++        var mw = x.mw == null || !isFinite(x.mw) ? 'MW unknown' : (+x.mw).toFixed(x.mw < 10 ? 1 : 0) + ' MW';
++        return { kind: 'repd', label: x.name || ('REPD ' + x.ref), sub: ['REPD site ' + x.ref, x.tech, mw, x.status, fmtD(away(+x.lat, +x.lon))].filter(Boolean).join(' · '),
++          target: { id: 'repd:' + x.ref, name: x.name, kind: 'repd', lat: +x.lat, lon: +x.lon }, key: 'r:' + x.ref };
++      });
++    });
++  }
++  function direct(q) {
++    var G = P.goto; if (!G || typeof G.classify !== 'function') return [];
++    var k; try { k = G.classify(q); } catch (e) { return []; }
++    if (!k || k.kind === 'empty' || k.kind === 'bad' || k.kind === 'place') return [];
++    if (k.kind === 'postcode' || k.kind === 'outcode') {
++      var pc = String(k.q).toUpperCase().replace(/\s+/g, '');
++      if (k.kind === 'postcode' && pc.length > 4) pc = pc.slice(0, -3) + ' ' + pc.slice(-3);   // "SW1A1AA" -> "SW1A 1AA"
++      return [{ kind: 'postcode', label: pc, sub: (k.kind === 'postcode' ? 'Postcode' : 'Postcode district') + ' · looked up on postcodes.io', target: pc, key: 'p:' + pc }];
++    }
++    var c = G.resolveCoord ? G.resolveCoord(k) : null;
++    if (!c || c.error || !okLL(c.lat, c.lon)) return [];
++    var isGr = k.kind === 'bng-ref' || k.kind === 'bng-en';
++    return [{ kind: isGr ? 'gridref' : 'coord', label: c.label, sub: (isGr ? 'OS grid reference · ' + c.lat.toFixed(5) + ', ' + c.lon.toFixed(5) : 'Coordinate (WGS84)') + (fmtD(away(c.lat, c.lon)) ? ' · ' + fmtD(away(c.lat, c.lon)) : ''),
++      target: { lat: c.lat, lon: c.lon, name: c.label, kind: isGr ? 'gridref' : 'coord' }, key: 'c:' + c.lat.toFixed(5) + ',' + c.lon.toFixed(5) }];
++  }
++  function external(q) {
++    var g = W.gridatlas; if (!g || typeof g.suggest !== 'function') return Promise.resolve([]);
++    return Promise.resolve().then(function () { return g.suggest(q, { limit: LIMIT }); }).then(function (list) {
++      return (Array.isArray(list) ? list : []).filter(function (r) { return r && (r.id || okLL(+r.lat, +r.lon)); }).map(function (r) {
++        return { kind: r.kind || 'node', label: r.name || r.label || String(r.id), sub: [r.kindLabel || r.kind || 'Node', r.kv ? r.kv + ' kV' : ''].filter(Boolean).join(' · '),
++          target: r.id != null ? r.id : { lat: +r.lat, lon: +r.lon, name: r.name }, key: 'x:' + (r.id != null ? r.id : r.lat + ',' + r.lon) };
++      });
++    }, function () { return []; });
++  }
++
++  // ------------------------------------------------------------ recent jumps (this browser only)
++  function recent() {
++    var a; try { a = JSON.parse(load(RKEY) || '[]'); } catch (e) { a = []; }
++    return (Array.isArray(a) ? a : []).filter(function (r) { return r && r.label && (r.target != null); }).slice(0, RMAX);
++  }
++  function remember(s, rec) {
++    var label = (rec && (rec.name || rec.label)) || s.label, kind = (rec && rec.kind) || s.kind;
++    var t = s.target;
++    if (rec && okLL(+rec.lat, +rec.lon) && typeof t !== 'object') t = { id: rec.id != null ? rec.id : t, name: label, kind: kind, lat: +rec.lat, lon: +rec.lon };
++    var item = { label: String(label), sub: s.sub || '', kind: kind, target: t, key: s.key || ('k:' + label), t: Date.now() };
++    var a = recent().filter(function (r) { return r.key !== item.key; });
++    a.unshift(item); store(RKEY, JSON.stringify(a.slice(0, RMAX)));
++    renderRecent();
++  }
++
++  // ------------------------------------------------------------ jump (the one call)
++  var busy = null;
++  function say(t) { if (ui.status) { ui.status.textContent = t || ''; ui.status.hidden = !t; } }
++  function fallback(s) {
++    var t = s.target;
++    if (t && typeof t === 'object' && okLL(+t.lat, +t.lon)) {
++      return P.flyTo(+t.lat, +t.lon, { fast: true, label: t.name || s.label, source: 'jump', id: t.id == null ? null : t.id }).then(function () { return t; });
++    }
++    if (P.goto && P.goto.search) return P.goto.search(String(typeof t === 'object' ? (t && t.name) || s.label : t)).then(function (r) {
++      var x = r && r.results && r.results[0]; if (!x) throw new Error(r && r.msg || 'no match');
++      return P.flyTo(x.lat, x.lon, { fast: true, label: x.label, source: 'jump' }).then(function () { return { name: x.label, kind: x.kind, lat: x.lat, lon: x.lon }; });
++    });
++    return Promise.reject(new Error('no position'));
++  }
++  function jump(s) {
++    if (!s) return Promise.resolve(null);
++    var g = api(), n = ++jumpN;
++    say('Jumping to ' + s.label + (g ? '' : ' (hyper jump not loaded here: normal fast flight)') + '…');
++    P.emit('jump:start', { label: s.label, kind: s.kind, target: s.target });
++    var p;
++    try { p = g ? Promise.resolve(g.navigate(s.target, { speed: OPTS.speed, via: OPTS.via, source: 'jump' })) : fallback(s); }
++    catch (e) { p = Promise.reject(e); }
++    busy = p;
++    return p.then(function (rec) {
++      if (n !== jumpN) return rec;
++      busy = null; remember(s, rec || null);
++      var nm = (rec && (rec.name || rec.label)) || s.label;
++      say('At ' + nm + '. Illustrative network model from public data; not live.');
++      P.emit('jump:arrive', { label: nm, record: rec || null });
++      return rec;
++    }, function (e) {
++      if (n !== jumpN) return null;
++      busy = null;
++      var why = String(e && e.message || e || '');
++      say(/cancel|abort/i.test(why) ? 'Jump stopped.' : 'Could not jump to ' + s.label + (why ? ' (' + why + ')' : '') + '.');
++      return null;
++    });
++  }
++  var jumpN = 0;
++
++  // ------------------------------------------------------------ GO sheet: combobox on the one search field
++  var ui = {};
++  function build() {
++    if (ui.q) return true;
++    var form = P.sheet && P.sheet.mountSearch ? P.sheet.mountSearch() : D.querySelector('[data-p-sheet-search]');
++    var q = form && form.querySelector('input[type=search], input');
++    if (!q) return false;
++    ui.form = form; ui.q = q;
++    var list = D.createElement('ul'); list.id = 'p-jump-list'; list.className = 'p-jump-list'; list.setAttribute('role', 'listbox');
++    list.setAttribute('aria-label', 'Jump to a grid node'); list.hidden = true;
++    var status = D.createElement('p'); status.className = 'p-jump-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.hidden = true;
++    var rec = D.createElement('div'); rec.className = 'p-jump-recent'; rec.setAttribute('role', 'group'); rec.setAttribute('aria-labelledby', 'p-jump-recent-h'); rec.hidden = true;
++    rec.innerHTML = '<div class="p-jump-recent-hd"><h4 class="p-jump-h" id="p-jump-recent-h">Recent jumps</h4>' +
++      '<button type="button" class="p-jump-clear" data-p-jump-clear aria-label="Clear recent jumps">Clear</button></div><ol class="p-jump-rl"></ol>';
++    var row = form.querySelector('.p-sheet-search-row') || q.parentNode;
++    var host = form.querySelector('[data-p-sheet-host="jump"]');
++    row.parentNode.insertBefore(list, row.nextSibling);
++    list.parentNode.insertBefore(status, list.nextSibling);
++    (host || form).appendChild(rec);
++    ui.list = list; ui.status = status; ui.rec = rec;
++    q.setAttribute('role', 'combobox'); q.setAttribute('aria-autocomplete', 'list'); q.setAttribute('aria-expanded', 'false');
++    q.setAttribute('aria-controls', 'p-jump-list'); q.setAttribute('autocomplete', 'off');
++    q.addEventListener('focus', function () { loadSubs().then(function () { if (D.activeElement === q && q.value.trim()) update(); }); });
++    q.addEventListener('input', function () { clearTimeout(tq); tq = setTimeout(update, 120); });
++    q.addEventListener('keydown', onKey);
++    q.addEventListener('blur', function () { setTimeout(function () { if (!ui.list.contains(D.activeElement)) closeList(); }, 150); });
++    // Escape with the list open closes only the list (before the sheet's own Escape handler, which steps back)
++    D.addEventListener('keydown', function (e) {
++      if (e.key === 'Escape' && e.target === q && !ui.list.hidden) { e.preventDefault(); e.stopPropagation(); closeList(); }
++    }, true);
++    list.addEventListener('mousedown', function (e) { e.preventDefault(); });   // keep focus in the field
++    list.addEventListener('click', function (e) {
++      var li = e.target.closest ? e.target.closest('[role=option]') : null; if (!li) return;
++      choose(+li.getAttribute('data-i'));
++    });
++    rec.addEventListener('click', function (e) {
++      var c = e.target.closest ? e.target.closest('[data-p-jump-clear]') : null;
++      if (c) { store(RKEY, null); renderRecent(); say(''); return; }
++      var b = e.target.closest ? e.target.closest('[data-p-jump-r]') : null; if (!b) return;
++      var r = recent()[+b.getAttribute('data-p-jump-r')]; if (r) jump({ label: r.label, sub: r.sub, kind: r.kind, target: r.target, key: r.key });
++    });
++    P.on('sheet:go', function (ev) {      // the GO button / Enter: a highlighted or exact suggestion jumps; else the old search
++      if (!ev || ev.handled) return;
++      var s = active >= 0 ? sugg[active] : pickExact(ev.q);
++      if (s) { ev.handled = true; closeList(); jump(s); }
++    });
++    renderRecent();
++    return true;
++  }
++  var tq = 0, sugg = [], active = -1, seq = 0, lastQ = '';
++  function pickExact(t) {
++    t = String(t || '').trim(); if (!t) return null;
++    var d = direct(t); if (d.length) return d[0];
++    if (t !== lastQ) return null;
++    var n = norm(t);
++    return sugg.filter(function (s) { return s.kind !== 'more' && norm(s.label) === n; })[0] || null;
++  }
++  function update() {
++    var t = ui.q.value.trim(), my = ++seq; lastQ = t;
++    if (t.length < 2) { sugg = []; draw(); return; }
++    var first = direct(t).concat(subMatches(t));
++    sugg = first; draw();
++    Promise.all([external(t), repdFind(t, false)]).then(function (r) {
++      if (my !== seq) return;
++      var seen = {}, all = r[0].concat(first, r[1]).filter(function (s) { if (seen[s.key]) return false; seen[s.key] = 1; return true; }).slice(0, LIMIT);
++      if (repdState === 'notloaded' && /[a-z]{3}/i.test(t)) all.push({ kind: 'more', label: 'Search REPD sites too', sub: 'Loads the REPD register once (about 11,000 sites)', key: 'more:repd' });
++      if (subsState === 'loading') all.push({ kind: 'wait', label: 'Loading substations…', sub: '', key: 'wait:subs' });
++      sugg = all; draw();
++    });
++  }
++  function draw() {
++    var L = ui.list; active = Math.min(active, sugg.length - 1);
++    if (!sugg.length || (D.activeElement !== ui.q && !L.contains(D.activeElement))) { closeList(); return; }
++    L.innerHTML = sugg.map(function (s, i) {
++      return '<li role="option" id="p-jump-o' + i + '" data-i="' + i + '" data-kind="' + esc(s.kind) + '" class="p-jump-opt" aria-selected="' + (i === active) + '"' +
++        (s.kind === 'wait' ? ' aria-disabled="true"' : '') + '><span class="p-jump-k" aria-hidden="true">' + esc(KIND[s.kind] || 'NODE') + '</span>' +
++        '<span class="p-jump-t">' + esc(s.label) + (s.sub ? '<small>' + esc(s.sub) + '</small>' : '') + '</span></li>';
++    }).join('');
++    L.hidden = false; ui.q.setAttribute('aria-expanded', 'true');
++    if (active >= 0) ui.q.setAttribute('aria-activedescendant', 'p-jump-o' + active); else ui.q.removeAttribute('aria-activedescendant');
++  }
++  var KIND = { substation: 'SUB', repd: 'REPD', postcode: 'PC', coord: 'LL', gridref: 'OS', node: 'NODE', more: '+', wait: '…' };
++  function closeList() { if (!ui.list) return; ui.list.hidden = true; active = -1; ui.q.setAttribute('aria-expanded', 'false'); ui.q.removeAttribute('aria-activedescendant'); }
++  function onKey(e) {
++    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
++      if (!sugg.length) return;
++      e.preventDefault();
++      if (ui.list.hidden) draw();
++      active = e.key === 'ArrowDown' ? (active + 1) % sugg.length : (active <= 0 ? sugg.length - 1 : active - 1);
++      draw();
++      var o = D.getElementById('p-jump-o' + active); if (o && o.scrollIntoView) o.scrollIntoView({ block: 'nearest' });
++    } else if (e.key === 'Enter' && active >= 0 && !ui.list.hidden) {
++      e.preventDefault(); choose(active);
++    }
++  }
++  function choose(i) {
++    var s = sugg[i]; if (!s || s.kind === 'wait') return;
++    if (s.kind === 'more') {
++      say('Loading the REPD register…');
++      repdFind(ui.q.value.trim(), true).then(function (list) {
++        say(list.length ? '' : (repdState === 'ok' ? 'No REPD site matches.' : 'The REPD register could not be loaded.'));
++        sugg = sugg.filter(function (x) { return x.kind !== 'more'; }).concat(list).slice(0, LIMIT + REPD_MAX); active = -1; draw();
++      });
++      return;
++    }
++    closeList(); jump(s);
++  }
++  function renderRecent() {
++    if (!ui.rec) return;
++    var a = recent(), ol = ui.rec.querySelector('ol');
++    ol.innerHTML = a.map(function (r, i) {
++      return '<li><button type="button" class="p-jump-ritem" data-p-jump-r="' + i + '"><span class="p-jump-k" aria-hidden="true">' + esc(KIND[r.kind] || 'NODE') + '</span>' +
++        '<span class="p-jump-t">' + esc(r.label) + '</span></button></li>';
++    }).join('');
++    ui.rec.hidden = !a.length;
++  }
++
++  // ------------------------------------------------------------ Highway mode: PREV / NEXT in the right-hand cluster
++  var stepBox = null, stepBtns = {};
++  function buildSteps() {
++    var host = D.getElementById('p-stick-r'), fresh = !stepBox;
++    if (!stepBox) {
++      stepBox = D.createElement('div'); stepBox.className = 'p-stick-col p-jump-steps'; stepBox.setAttribute('role', 'group');
++      stepBox.setAttribute('aria-label', 'Highway: step along the network'); stepBox.hidden = true;
++      [['prev', -1, 'PREV', 'Previous connected node along the network'], ['next', 1, 'NEXT', 'Next connected node along the network']].forEach(function (r) {
++        var b = D.createElement('button'); b.type = 'button'; b.id = 'p-jump-' + r[0]; b.className = 'p-stick-btn p-jump-step';
++        b.setAttribute('data-dir', String(r[1])); b.setAttribute('data-label', r[2]); b.setAttribute('aria-label', r[3]); b.title = r[3];
++        b.addEventListener('click', function () { step(r[1]); });
++        stepBtns[r[0]] = b;
++      });
++      stepBox.appendChild(stepBtns.next); stepBox.appendChild(stepBtns.prev);   // NEXT on top, as forward sits above back
++    }
++    if (host) { if (stepBox.parentNode !== host) host.insertBefore(stepBox, host.firstChild); stepBox.classList.remove('p-jump-float'); }
++    else if (fresh || !stepBox.parentNode) { stepBox.classList.add('p-jump-float'); D.body.appendChild(stepBox); }
++    syncSteps();
++  }
++  function syncSteps() {
++    if (!stepBox) return;
++    if (!stepBox.parentNode || (stepBox.classList.contains('p-jump-float') && D.getElementById('p-stick-r'))) { buildSteps(); return; }
++    var on = highwayOn() && !!stepFn();
++    if (stepBox.hidden === on) { stepBox.hidden = !on; D.body.classList.toggle('p-jump-hwy', on); if (P.keys && P.keys.sync) P.keys.sync(); }
++  }
++  var stepping = false;
++  function step(dir) {
++    var f = stepFn(); if (!f || stepping) return Promise.resolve(null);
++    stepping = true; stepBox.setAttribute('aria-busy', 'true');
++    var p; try { p = Promise.resolve(f(dir, { speed: OPTS.speed, via: 'network', source: 'jump' })); } catch (e) { p = Promise.reject(e); }
++    return p.then(function (rec) {
++      if (rec && (rec.name || rec.label)) remember({ label: rec.name || rec.label, kind: rec.kind || 'node', target: rec.id != null ? rec.id : { lat: +rec.lat, lon: +rec.lon, name: rec.name }, key: 'x:' + (rec.id != null ? rec.id : rec.lat + ',' + rec.lon) }, rec);
++      return rec;
++    }, function (e) { if (P.note && !/cancel|abort/i.test(String(e && e.message || e))) P.note('No connected node that way (' + String(e && e.message || e) + ').', 3000); return null; })
++      .then(function (r) { stepping = false; stepBox.removeAttribute('aria-busy'); return r; });
++  }
++  ['highway', 'highway:mode', 'mode'].forEach(function (ev) {
++    P.on(ev, function (d) {
++      if (d && typeof d.on === 'boolean') hwyEvt = d.on;
++      else if (d && typeof d.mode === 'string') hwyEvt = d.mode === 'highway';
++      syncSteps();
++    });
++  });
++  if (W.MutationObserver) new MutationObserver(syncSteps).observe(D.body, { attributes: true, attributeFilter: ['class'] });
++
++  // ------------------------------------------------------------ key: / opens GO with the field focused
++  if (P.key) P.key('/', 'jump to node', function () {
++    if (P.sheet && P.sheet.open) P.sheet.open('go');
++    setTimeout(function () { if (ui.q) { try { ui.q.focus({ preventScroll: true }); } catch (e) { ui.q.focus(); } } }, 0);
++  }, { owner: 'jump', caps: '/' });
++
++  // ------------------------------------------------------------ boot (after the sheet and the stick have built)
++  function boot() { build(); buildSteps(); }
++  boot();
++  if (P.ready) P.ready(function () { setTimeout(boot, 0); });
++  W.addEventListener('load', function () { setTimeout(boot, 0); });
++
++  P.jump = { version: '1', jump: jump, step: step, suggest: function (q) { ui.q && (ui.q.value = q); update(); return sugg; },
++    recent: recent, remember: remember, highway: highwayOn, sync: syncSteps, opts: OPTS,
++    state: function () { return { subs: subsState, repd: repdState, busy: !!busy, steps: !!stepBox && !stepBox.hidden, api: !!api(), stepApi: !!stepFn() }; } };
++})();
+diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-repd.js work/tools/explore/theme/pilot-repd.js
+--- a/tools/explore/theme/pilot-repd.js	2026-12-06 14:30:02.000000000 +0000
++++ b/tools/explore/theme/pilot-repd.js	2026-12-06 14:52:28.551046926 +0000
+@@ -445,6 +445,17 @@
+     var got = nearest(+q.lat, +q.lon, n, rM, !!q.all);
+     q.reply(got.map(brief), { loaded: true, state: 'ok', count: N, capped: got.length >= n, radiusM: rM, credit: layer.credit });
+   });
++  // Grid Highway JUMPUI: name / REPD ID / postcode search for the GO type-ahead, ranked as the panel search (all statuses).
++  // Never loads the register unless q.load is true; replies { state: 'notloaded' } instead.
++  P.on('repd:find', function (q) {
++    if (!q || typeof q.reply !== 'function') return;
++    var n = Math.min(+q.n || 5, 20);
++    var go = function () { var got = search(String(q.q || ''), n, true); q.reply(got.map(function (m) { return brief({ i: m.i, d: null }); }), { loaded: true, state: 'ok', count: N, credit: layer.credit }); };
++    if (state === 'ready') { go(); return; }
++    if (!q.load) { q.reply([], { loaded: false, state: state === 'failed' ? 'error' : 'notloaded', error: err || '' }); return; }
++    if (typeof q.pending === 'function') q.pending();
++    ensure().then(go, function () { q.reply([], { loaded: false, state: 'error', error: err || 'REPD register failed to load' }); });
++  });
+   P.on('repd:show', function (q) {
+     var ref = q && String(q.ref); if (!ref) return;
+     ensure().then(function () { var i = byRef[ref]; if (i == null) P.note('REPD ref ' + ref + ' is not in the register.', 3500); else show(i, !!q.instant); }, function () {});
+diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-sheet.js work/tools/explore/theme/pilot-sheet.js
+--- a/tools/explore/theme/pilot-sheet.js	2026-12-06 14:30:02.000000000 +0000
++++ b/tools/explore/theme/pilot-sheet.js	2026-12-06 14:52:18.556197274 +0000
+@@ -24,7 +24,7 @@
+   if (P.module) P.module('sheet', { version: '1', owner: 'GANGWAY-46' });
+   var esc = P.esc;
+   var MENU = 'menu', MENU_TITLE = 'MENU';
+-  var CATS = [['go', 'GO', 'Search, places and SatNav'], ['view', 'VIEW', 'Base map and dark grid'], ['subs', 'SUBS', 'Find substations and UKPN secondaries'],
++  var CATS = [['go', 'GO', 'Search, jump to a grid node, places and SatNav'], ['view', 'VIEW', 'Base map and dark grid'], ['subs', 'SUBS', 'Find substations and UKPN secondaries'],
+     ['grid', 'GRID', 'Grid lines, REPD sites, vicinity and lightning'], ['more', 'MORE', 'News, credits and about']];
+   var cat = 'go';
+   // groups of the home view, in order. Panels not named here and not hidden go under "More".
+@@ -46,12 +46,13 @@
+   // (GridAtlas mobile: SATNAV | GRID | SUBS | LAYERS). A category button opens the one sheet showing only its groups.
+   home.innerHTML =
+     '<form class="p-sheet-search p-sheet-grp" data-p-sheet-cat="go" data-p-zone="search" role="search" autocomplete="off" data-p-sheet-search>' +
+-      '<label class="p-sheet-sr" for="p-sheet-q">Go to a place, postcode, coordinate or grid reference, or find substations near it</label>' +
++      '<label class="p-sheet-sr" for="p-sheet-q">Jump to a substation or REPD site, or go to a place, postcode, coordinate or grid reference, or find substations near it</label>' +
+       '<div class="p-sheet-search-row"><input id="p-sheet-q" class="p-sheet-q" type="search" enterkeyhint="go" spellcheck="false" autocapitalize="off" ' +
+-        'placeholder="Place, postcode, grid ref or substation">' +
++        'placeholder="Substation, REPD site, postcode, grid ref">' +
+       '<button type="submit" class="p-sheet-btn p-sheet-go" aria-label="Go: fly to this place">GO</button>' +
+       '<button type="button" class="p-sheet-btn p-sheet-subs" data-p-sheet-subs aria-label="Find substations near this place, or near the view if empty">SUBS</button></div>' +
+       '<div class="p-sheet-goto-host" data-p-sheet-host="goto"></div>' +
++      '<div class="p-sheet-jump-host" data-p-sheet-host="jump"></div>' +   // Grid Highway JUMPUI: recent jumps
+     '</form>' +
+     '<section class="p-sheet-grp" data-p-sheet-cat="go" aria-labelledby="p-sheet-h-go"><h3 class="p-sheet-h" id="p-sheet-h-go">Go to</h3>' +
+       '<button type="button" class="p-sheet-row" data-p-panel="goto"><span class="p-sheet-row-t">Recent and where am I<small>Search history, coordinates and OS grid reference of the view</small></span><i aria-hidden="true">›</i></button>' +
+@@ -262,6 +263,7 @@
+   form.addEventListener('submit', function (e) {
+     e.preventDefault();
+     var t = q.value.trim(); if (!t) { q.focus(); return; }
++    var ev = { q: t, handled: false }; P.emit('sheet:go', ev); if (ev.handled) return;   // Grid Highway JUMPUI: a node suggestion jumps
+     var gq = D.getElementById('p-goto-q'), gf = gq && gq.form;
+     if (gq && gf && has('goto')) {
+       gq.value = t; cameFromMenu = true; P.openPanel('goto');
+diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot-subfind.js work/tools/explore/theme/pilot-subfind.js
+--- a/tools/explore/theme/pilot-subfind.js	2026-12-06 14:30:02.000000000 +0000
++++ b/tools/explore/theme/pilot-subfind.js	2026-12-06 14:52:18.557489571 +0000
+@@ -455,5 +455,6 @@
+   if (P.ready) P.ready(start); else start();
+ 
+   // test hooks and a small API (through PILOT only)
+-  P.subfind = { version: '1', run: run, open: openFind, state: function () { return S; }, atlasLink: atlasLink, compass: compass, level: level, layer: layer };
++  P.subfind = { version: '1', run: run, open: openFind, all: gridAll,   // all: the located list, memoised (Grid Highway JUMPUI type-ahead)
++    state: function () { return S; }, atlasLink: atlasLink, compass: compass, level: level, layer: layer };
+ })();
+diff -ruN '--exclude=__pycache__' base/tools/explore/theme/pilot.html work/tools/explore/theme/pilot.html
+--- a/tools/explore/theme/pilot.html	2026-12-06 14:30:02.000000000 +0000
++++ b/tools/explore/theme/pilot.html	2026-12-06 14:52:18.558693281 +0000
+@@ -2,7 +2,7 @@
+ <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Drone View"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+ <title>Drone View — fly over Britain's electricity grid — GlobalGrid2050 Explore Code</title>
+ <meta name="description" content="Fly over Britain's electricity grid in 3D: real substations, pylons and 400 kV, 275 kV and 132 kV lines from OpenStreetMap, and the places this site's code is about.">
+-<link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-legible.css"></head><body data-pl-nohud>
++<link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-jump.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-legible.css"></head><body data-pl-nohud>
+ <canvas id="pv" aria-label="Flight view over the selected place" role="img"></canvas>
+ <header id="hud" aria-live="off" data-p-zone="bar">
+   <div class="hud-strip">
+@@ -57,5 +57,6 @@
+ <script src="pilot-ticker.js"></script>
+ <script src="pilot-subfind.js"></script>
+ <script src="pilot-stick.js"></script>
++<script src="pilot-jump.js"></script>
+ <script src="pilot-opening.js"></script>
+ </body></html>

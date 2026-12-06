@@ -1,0 +1,21 @@
+GRAPH lane (SPANWISE-52) READY 2026-12-06
+
+Files (drop-ins for tools/explore/theme/ in the lead tree):
+  pilot-graph.js      loader module -> PILOT.graph (copy to theme/)
+  pilot-graph.json    derived graph, 169 KB raw / 56 KB gzip (copy to theme/; served as pilot/graph.json)
+  integrate.diff      inject.py (PILOT_FILES + 'graph' after 'grid' in PILOT_MODULE_ORDER) + pilot.html script tag; made against wt at 14:54Z
+  build_graph.py      rebuild: python3 -I build_graph.py --src <GridAtlas release dir or URL> --out pilot-graph.json
+  test_pilot_graph.py run only this: python3 -m pytest -q test_pilot_graph.py  (8 passed; node harness, no browser/network)
+                      after copying, run it with GRAPH_DIR=<theme dir> (it reads pilot-graph.js/.json from there)
+
+Source: GridAtlas atlas-v9 (202608300453) grid_substations / grid_400kv / grid_275kv / grid_132kv; sha256 of each recorded
+in pilot-graph.json src.sha256 and checked against the release sha256sums.txt; gridatlas commit 9d855697c18b00d1f5314476dc6e4814467992c8.
+Line geometry and the full substation list are NOT committed; the loader joins unconnected substations from the streamed
+GA file (same URL and P.data.fetchJSON memo as pilot-grid.js, so no second download), as conn:'unknown'.
+
+API: PILOT.graph.{nodes, load(o), get, neighbours(id), nearest(lat,lon,o), path(a,b,o), find, record, byId, byName, stats, why}
+  path() = Dijkstra on mapped line length; o.kv=400 restricts to 400 kV edges; null + graph.why when no route is known.
+  neighbours() returns null (unknown) for substations with no inferred link: never [] (CONTRACT 3.2).
+  record()/byId()/byName() give CONTRACT 3.2 records with ids sub:<slug(name)>-<kv> (~N on name clashes), sub:ga-N unnamed,
+  pt:lat,lon for inferred junctions. GridAtlas side must use the same rule for ids to match across apps.
+  Lazy: nothing is fetched until load() is called (the 'network' route / step should call PILOT.graph.load() first).

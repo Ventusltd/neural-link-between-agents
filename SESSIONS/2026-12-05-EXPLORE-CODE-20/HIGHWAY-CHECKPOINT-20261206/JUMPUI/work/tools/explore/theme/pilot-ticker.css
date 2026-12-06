@@ -1,0 +1,59 @@
+/* Pilot module: Pipeline News ticker (MARQUEE-53). Palette from Pipeline News V9.40/V9.41: crisp red #f33 on solid black,
+   border #333, muted #aeb2b8 (automation/ticker_neon_ui/20261117-v940 + ticker_crisp_ui/20261117-v941). */
+/* Edge strip (owner rule, UI2 FULLSCREEN, EDGEWISE-12): one thin screen-wide band on the bottom edge, straight above the
+   attribution line (#credit, var(--p-credit-h) tall, the very bottom line) and the home bar. Headlines only, each a link.
+   It fills the --p-edge band that pilot-sheet.css reserves under the category row (--p-row-b). The band is 44 px so every
+   headline is a 44 px tap target, but only its lowest 24 px is drawn; the top 20 px is see-through and lets map drags
+   through between headlines (pointer-events only on the links). --p-row-b is re-declared on body because a custom
+   property is resolved where it is declared: the :root copy would not see body's --p-edge. The class is p-news-on, not
+   p-ticker-*, so QA's [class*=ticker] selector matches only the strip. With the strip off (hidden, offline, failed) the
+   band closes to 0 and the row drops back down. */
+body { --p-edge: 0px; --p-row-b: calc(var(--p-edge) + var(--p-credit-h, 14px) + 6px + env(safe-area-inset-bottom, 0px)); }
+body.p-news-on { --p-edge: 44px; }
+#p-ticker-edge { --p-ticker-red: #f33; --p-tk-band: 24px; position: fixed; z-index: 6; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--p-credit-h, 14px));
+  height: var(--p-edge, 44px); max-width: none; margin: 0; box-sizing: border-box; overflow: hidden; pointer-events: none;
+  background: linear-gradient(to bottom, transparent calc(100% - var(--p-tk-band) - 1px), #333 calc(100% - var(--p-tk-band) - 1px), #333 calc(100% - var(--p-tk-band)), rgba(0, 0, 0, .78) calc(100% - var(--p-tk-band)));
+  color: var(--p-ticker-red); font: 11px ui-monospace, Menlo, Consolas, monospace; }
+.p-ticker-vp { height: 100%; overflow: hidden; position: relative; pointer-events: none; scrollbar-width: none; }
+.p-ticker-vp::-webkit-scrollbar { display: none; }
+.p-ticker-track { display: flex; width: max-content; height: 100%; will-change: transform; animation: p-ticker-flow var(--p-ticker-dur, 120s) linear infinite; }
+.p-ticker-list { display: flex; flex: none; gap: 28px; list-style: none; margin: 0; padding: 0 calc(28px + env(safe-area-inset-right, 0px)) 0 calc(10px + env(safe-area-inset-left, 0px)); }
+.p-ticker-list > li { display: flex; margin: 0; }
+.p-ticker-item { display: inline-flex; align-items: flex-end; box-sizing: border-box; height: var(--p-edge, 44px); padding: 0 2px; white-space: nowrap; color: var(--p-ticker-red);
+  text-decoration: none; line-height: var(--p-tk-band); pointer-events: auto; cursor: pointer; }
+a.p-ticker-item:hover .p-ticker-t, a.p-ticker-item:focus-visible .p-ticker-t { text-decoration: underline; }
+.p-ticker-t { font-weight: 700; }
+.p-ticker-copy .p-ticker-item { pointer-events: none; }
+.p-ticker-copy { pointer-events: none; user-select: none; -webkit-user-select: none; }
+.p-ticker[data-motion="held"] .p-ticker-track { animation-play-state: paused; }
+.p-ticker[data-motion="static"] .p-ticker-track { animation: none; transform: none; will-change: auto; }
+.p-ticker[data-motion="static"] .p-ticker-copy { display: none; }
+.p-ticker[data-motion="static"] .p-ticker-vp { overflow-x: auto; overscroll-behavior-x: contain; }
+.p-ticker :focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+@keyframes p-ticker-flow { to { transform: translateX(calc(-1 * var(--p-ticker-w, 50%))); } }
+@media (hover: hover) { .p-ticker:hover .p-ticker-track { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) {
+  .p-ticker .p-ticker-track { animation: none !important; transform: none !important; }
+  .p-ticker .p-ticker-copy { display: none; }
+  .p-ticker .p-ticker-vp { overflow-x: auto; }
+}
+.p-ticker-unk { color: #ffae00; }
+.p-ticker-near { color: #000; background: #f33; border-color: #f33; }
+/* card + panel */
+.p-ticker-cmeta { color: #aeb2b8; font-size: 11px; }
+.p-ticker-cnote { color: #aeb2b8; font-size: 11px; }
+.p-ticker-cnear { color: #f33; }
+.p-ticker-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.p-ticker-link { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-ticker-panel .p-ticker-pstat { color: #fff; }
+.p-ticker-panel .p-ticker-pstat:not([data-state="live"]) { color: #ffae00; }
+.p-ticker-plist { margin: 6px 0; padding-left: 22px; }
+.p-ticker-plist li { margin: 0 0 8px; overflow-wrap: anywhere; }
+.p-ticker-plist a { color: #f33; display: inline-flex; align-items: center; min-height: 44px; }
+.p-ticker-panel b.p-ticker-near { font-size: 9px; padding: 0 3px; border-radius: 2px; }
+.p-ticker-plist .p-ticker-more { margin-left: 6px; min-height: 44px; vertical-align: middle; }
+/* Drone View UI v2 (UI2-LEAD, QA): the drawn 24 px strip is glass like the HUD (35 % with the shared halo on the text);
+   the top 20 px of the 44 px tap band stays fully transparent */
+#p-ticker-edge { background: linear-gradient(to bottom, transparent calc(100% - var(--p-tk-band) - 1px), rgba(255, 255, 255, .14) calc(100% - var(--p-tk-band) - 1px),
+  rgba(255, 255, 255, .14) calc(100% - var(--p-tk-band)), rgba(4, 10, 13, .35) calc(100% - var(--p-tk-band))); }
+#p-ticker-edge .p-ticker-item { text-shadow: var(--ga-halo); }

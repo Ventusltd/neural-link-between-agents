@@ -1,0 +1,10 @@
+--- a/tools/explore/theme/inject.py
++++ b/tools/explore/theme/inject.py
+@@ -32,6 +32,7 @@
+ PILOT_FILES = (('pilot.css', 'pilot/pilot.css'), ('pilot.js', 'pilot/pilot.js'), ('pilot-places.json', 'pilot/places.json'),
+                ('pilot-graph.json', 'pilot/graph.json'),   # Grid Highway network graph (derived cache; build_graph.py)
+                ('gridnav-core.js', 'pilot/gridnav-core.js'),   # Grid Highway: shared navigate core, vendored verbatim (NAVIGATE-CONTRACT.md)
++               ('sw.js', 'pilot/sw.js'),   # Grid Highway OFFLINE: scoped service worker (explore-code/pilot/ only), registered on request by pilot-offline.js
+                ('pilot.webmanifest', 'pilot/manifest.webmanifest'),   # Drone View UI v2: home-screen launches run full screen
+                # home-screen icons (FIRSTSCREEN lane): apple-touch-icon for iOS, 192/512 + maskable for the manifest
+                ('pilot-icon-180.png', 'pilot/apple-touch-icon.png'), ('pilot-icon-192.png', 'pilot/icon-192.png'),

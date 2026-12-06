@@ -1,0 +1,865 @@
+diff -ruN base/tools/explore/theme/inject.py work/tools/explore/theme/inject.py
+--- a/tools/explore/theme/inject.py	2026-12-06 15:05:25.000000000 +0000
++++ b/tools/explore/theme/inject.py	2026-12-06 15:07:13.973055135 +0000
+@@ -39,7 +39,7 @@
+ PILOT_PAGE = ('pilot.html', 'pilot/index.html')
+ # Pilot-200 modules (W10 CAPSTAN-41): every theme/pilot-<name>.js / .css is copied to pilot/ and tagged into the page
+ # at the markers below, in contract order (CONTRACT.md section 1: plain tags, no defer). Absent modules get no tag.
+-PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
++PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'highway', 'ticker', 'subfind', 'stick', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
+ PILOT_MODULE_RE = re.compile(r'^pilot-([a-z0-9]+)\.(js|css)$')
+ PILOT_CSS_MARK, PILOT_JS_MARK = '<!--pilot-module-css-->', '<!--pilot-module-js-->'
+ DRONE_ALIAS = ('drone/index.html', '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Drone View</title>'
+diff -ruN base/tools/explore/theme/pilot-dark.js work/tools/explore/theme/pilot-dark.js
+--- a/tools/explore/theme/pilot-dark.js	2026-12-06 15:05:25.000000000 +0000
++++ b/tools/explore/theme/pilot-dark.js	2026-12-06 15:07:13.972383522 +0000
+@@ -113,7 +113,7 @@
+ 
+   // ---- S03 state
+   var S = {
+-    on: false, km: 2, ground: 'dim', fx: null,
++    on: false, km: 2, ground: 'dim', fx: null, mask: true, quiet: false,   // mask/quiet: set by Grid Highway (pilot-highway.js)
+     c: { lat: 0, lon: 0 }, R: 2000, lastState: null, near: null, nearT: 0, haloT: 0, focusT: 0,
+     halos: { subs: [], ukpn: [], repd: [] }, gridOn: null, gridOnT: 0, msGround: 0, msGrid: 0, msMask: 0
+   };
+@@ -423,7 +423,7 @@
+     renderStatus();
+   }
+   function renderStatus() {
+-    if (!S.on) { P.hud('status:dark', null); return; }
++    if (!S.on || S.quiet) { P.hud('status:dark', null); return; }
+     var n = S.near, auto = S.R > S.km * 1000 + 1;
+     var focus = 'Focus ' + S.km + ' km' + (auto ? ' (auto ' + fmtD(S.R) + ')' : '');
+     var near = '—';
+@@ -453,6 +453,7 @@
+     S.on = on;
+     if (on) { LINE_KINDS.forEach(function (k) { if (ready[k]) ingest(k); }); if (P.camLL) { var c = P.camLL(); S.R = effR(c); S.c = focusCentre(c, S.R); } S.haloT = S.nearT = S.focusT = 0; }
+     LAYERS.forEach(function (l) { l.visible = on; });
++    maskLayer.visible = on && S.mask;   // Grid Highway turns the focus vignette off: never a tiny square
+     if (P.setLayerVisible) P.setLayerVisible('dark-ground', on);   // core refreshes credits
+     D.documentElement.classList.toggle('p-dark-on', on);
+     if (!on) { S.near = null; lastFocus = null; }
+@@ -464,12 +465,14 @@
+     if (!d) return;
+     if (d.km != null) setRadius(+d.km);
+     if (d.ground) setGround(d.ground);
++    if (d.mask != null) { S.mask = !!d.mask; maskLayer.visible = S.on && S.mask; }
++    if (d.quiet != null) { S.quiet = !!d.quiet; renderStatus(); }
+     if (d.on != null) set(!!d.on);
+   });
+   P.key('k', 'dark grid', function () { set(!S.on); }, { owner: 'dark', el: '.p-dark-btn' });
+   // test hook (QA): numbers only, no internals to mutate
+   P.on('dark:debug', function (q) {
+-    if (q && typeof q.reply === 'function') q.reply({ on: S.on, km: S.km, R: S.R, ground: S.ground, c: S.c, near: S.near,
++    if (q && typeof q.reply === 'function') q.reply({ on: S.on, km: S.km, R: S.R, ground: S.ground, mask: S.mask, quiet: S.quiet, c: S.c, near: S.near,
+       lines: Object.keys(LN).filter(function (k) { return LN[k] && LN[k].n; }).map(function (k) { return [k, LN[k].n]; }),
+       halos: { subs: S.halos.subs.length, ukpn: S.halos.ukpn.length, repd: S.halos.repd.length },
+       ms: { ground: +S.msGround.toFixed(2), grid: +S.msGrid.toFixed(2), mask: +S.msMask.toFixed(2) } });
+diff -ruN base/tools/explore/theme/pilot-highway.css work/tools/explore/theme/pilot-highway.css
+--- /dev/null
++++ b/tools/explore/theme/pilot-highway.css	2026-12-06 15:07:13.964822725 +0000
+@@ -0,0 +1,33 @@
++/* Pilot module "highway" (HWY DARKSCADA / PYLON-52): Grid Highway styling. GridAtlas SCADA palette (values from
++   Ventusltd/gridatlas atlas/releases/202608300453-atlas-v9/ventusv8.css: #000 page, #0b0e14 map, #050505 panel,
++   #00ffff readouts, #66ccff key titles, 'Courier New' monospace). Only active under html.p-highway-on. */
++html.p-highway-on, html.p-highway-on body { background: #000; }
++html.p-highway-on #pv { background: #0b0e14; }
++
++/* HUD strip: the same see-through glass, SCADA cyan monospace readouts */
++html.p-highway-on #hud .ro, html.p-highway-on #hud #h-tape { font-family: 'Courier New', ui-monospace, monospace; color: #00ffff; }
++html.p-highway-on #hud .rt { color: #66ccff; }
++
++/* the permanent honesty line under the HUD strip: thin, see-through, never takes taps */
++.p-highway-tag { margin: 2px auto 0; padding: 0 8px; max-width: 100%; box-sizing: border-box; text-align: center;
++  font: 600 10px/1.3 'Courier New', ui-monospace, monospace; letter-spacing: .3px; color: rgba(0, 255, 255, .82);
++  text-shadow: 0 0 3px #000, 0 0 6px #000; pointer-events: none; white-space: normal; text-wrap: balance; }   /* wraps on phones: never cut the words 'not live' */
++.p-highway-tag[hidden] { display: none; }
++
++/* SCADA readout in the HUD details (#hud-x status slot) */
++#hud-x .p-hud-status .p-hud-sub[data-key="highway"] { order: 0; }
++.p-highway-scada { font-family: 'Courier New', ui-monospace, monospace; color: #00ffff; background: rgba(5, 5, 5, .55);
++  border: 1px solid #444; border-radius: 6px; padding: 6px 8px; text-align: left; }
++.p-highway-h { margin: 0 0 4px; padding-bottom: 4px; border-bottom: 1px solid #222; font: 800 10px/1.2 -apple-system, system-ui, sans-serif;
++  letter-spacing: 2px; text-transform: uppercase; color: #fff; }
++.p-highway-dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12px; }
++.p-highway-dl > div { display: contents; }
++.p-highway-dl dt { color: #66ccff; font-weight: 700; font-size: 10px; letter-spacing: 1px; align-self: center; }
++.p-highway-dl dd { margin: 0; color: #00ffff; overflow-wrap: anywhere; }
++.p-highway-dl small { color: #7a9aa6; font-size: 10px; }
++.p-highway-sw { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; box-shadow: 0 0 5px currentColor; }
++.p-highway-note { margin: 5px 0 0; font-size: 10px; line-height: 1.3; color: #9fb8c0; }
++
++/* the VIEW switch row: GridAtlas checkbox accent when on */
++.p-highway-btn[aria-checked="true"] .p-sheet-row-t { color: #00ffff; }
++@media (prefers-reduced-motion: reduce) { .p-highway-tag, .p-highway-scada { transition: none; } }
+diff -ruN base/tools/explore/theme/pilot-highway.js work/tools/explore/theme/pilot-highway.js
+--- /dev/null
++++ b/tools/explore/theme/pilot-highway.js	2026-12-06 15:07:13.964588557 +0000
+@@ -0,0 +1,374 @@
++/* Pilot module "highway" (HWY lane DARKSCADA / PYLON-52): the Grid Highway visual mode of Drone View.
++   DEFAULT view (owner addendum 1); one switch (VIEW > Grid Highway, key Y; URL ?mode=highway / #hwy=1, off: hwy=0) gives a dark,
++   GridAtlas-style view of the whole grid and SCADA-style readouts for the node in focus. It builds only on other
++   modules through the PILOT contract v1 and their own controls; it owns no data and fetches nothing.
++   - Layers on: 400 / 275 / 132 / 66 kV lines and substations (pilot-grid, via its own setOn), UKPN secondaries
++     (pilot-ukpn; that module itself draws them only at close range), REPD sites (pilot-repd, via its own switch).
++     The user's previous choices are remembered and put back when Grid Highway is switched off.
++   - Glow: pilot-dark (ground 'wire', focus 10 km, focus vignette OFF so you are never in a tiny square) and
++     pilot-darkfx (bloom, decorative dashes, pulse) are reused through their events ('dark:set'); nothing redrawn.
++   - Palette: GridAtlas line colours by voltage (pinned below), GridAtlas SCADA readout style (black, #00ffff,
++     Courier New). Node beacons: a light column on each substation, height and colour by voltage class; the focused
++     node gets a tall cyan column and a ring.
++   - Horizon (fallback only, when pilot-horizon.js is absent): a faint flat wireframe from the edge of the draped DARK wireframe out to the horizon (with the
++     Earth's drop, R_ATLAS), so the ground never ends at a square. National view: 400 / 275 kV (transmission only)
++     drawn in the GridAtlas colours from the grid module's coarse geometry above 10 km.
++   - Readouts (in the existing HUD details, #hud-x status slot): ID, NAME, kV, LINKS, DIST of the focused node.
++     The focus is the node a navigate call / tap / pick chose, else the nearest substation (labelled "nearest").
++     LINKS = PILOT.graph neighbours when that module is loaded, else mapped line ends that snap to the substation
++     (OSM geometry; network adjacency only). DIST = straight line from the camera (PILOT.dist, R_ATLAS 6378.137 km).
++     Anything missing reads "unknown", never zero.
++   - HONESTY: "SCADA" here is SCADA-style navigation and readouts, NOT operational telemetry. A permanent line under
++     the HUD strip says "Illustrative network model from public data · not live"; the details add "not a connection
++     study". No flows, loads, ratings or states are shown or implied.
++   Events: in  'highway:set' {on}, 'highway:focus' node|null (navigate lanes: emit on arrival), 'pick',
++               'grid:select', 'ukpn:select', 'dark:state';  out 'highway:state' {on, focus}.
++   Handle: PILOT.highway = { on(), set(on), focus(node), state() } (namespaced, no window globals).
++   Provenance: line colours Ventusltd/gridatlas atlas/releases/202608300453-atlas-v9/index.html lines 144-150
++     (sha256 87a3aaf463843ce33ed5c151096395715cbc80f2575bcb7208f271e94d2ec467), the same values pilot-dark.js pins;
++     readout style atlas/releases/202608300453-atlas-v9/ventusv8.css lines 1, 9, 12-19, 22
++     (sha256 1d4be1b676666192183e772562f8cb7ee91e0c6e2ee8919f5f9d6d257f59a8b4). Values only, no code copied. */
++(function () {
++  'use strict';
++  if (!window.PILOT) return;
++  var P = window.PILOT, D = document, W = window;
++  P.module('highway', { version: '1', owner: 'HWY DARKSCADA / PYLON-52' });
++
++  // ---- S01 GridAtlas palette (pinned above)
++  var KV = { '400': '#0054ff', '275': '#ff0000', '220': '#ff9900', '132': '#00cc00', '66': '#b200ff' };
++  var UKPN_COL = '#ff00ff', SUB_COL = '#ffffff', CYAN = '#00ffff';
++  var TAG = 'Illustrative network model from public data · not live';
++  var NOTE = 'SCADA-style readouts, not operational telemetry · not a connection study · unknown, never zero';
++  var R_ATLAS = 6378137;
++  function clsOf(kv) { kv = +kv || 0; if (kv > 1000) kv /= 1000; return kv >= 400 ? 400 : kv >= 275 ? 275 : kv >= 220 ? 220 : kv >= 132 ? 132 : kv >= 66 ? 66 : kv > 0 ? 33 : 0; }
++  function colOf(kv) { var c = clsOf(kv); return KV[String(c)] || (c ? SUB_COL : SUB_COL); }
++  var esc = P.esc || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
++  function reduced() { return !!(P.reduced || (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches)); }
++
++  // ---- S02 state
++  var S = { on: false, prev: null, focus: null, auto: null, subs: [], subsT: 0, autoT: 0, hudT: 0, hudHtml: '', dark: null, links: {} };
++  // Owner addendum 1 (2026-12-06 14:50): Grid Highway is the DEFAULT Drone View. It starts on unless the URL says
++  // otherwise (?hwy=0 / #hwy=0, or an explicit base view ?view=sat|map|street or ?mode=... / #mode=...) or the user switched it off
++  // last time (localStorage 'p-highway' = '0'). Picking MAP / SAT / STREET in VIEW leaves Grid Highway so that view shows.
++  var URLS = location.search + location.hash;
++  var URL_ON = /[?&#]mode=highway(?:[&#]|$)/.test(URLS) || /[?#&]hwy=1(?:[&#]|$)/.test(URLS);
++  var URL_OFF = /[?#&]hwy=0(?:[&#]|$)/.test(URLS) || /[?&#](?:mode|view)=(?:map|sat|street)(?:[&#]|$)/.test(URLS);
++  function stored() { try { return localStorage.getItem('p-highway'); } catch (e) { return null; } }
++  function store(on) { try { localStorage.setItem('p-highway', on ? '1' : '0'); } catch (e) { /* private mode */ } }
++  var START_ON = URL_ON || (!URL_OFF && stored() !== '0');
++
++  function gridApi() { var l = P.layer && P.layer('grid'); return l && l._api ? l._api : null; }
++  function layerVis(id) { var l = P.layer && P.layer(id); return l ? l.visible !== false : null; }
++  function darkInfo(cb) { var got = null; try { P.emit('dark:debug', { reply: function (d) { got = d; } }); } catch (e) { /* none */ } cb(got); }
++
++  // ---- S03 switch all grid layers on (each module's own control), remember and restore the user's choices
++  var GRID_KINDS = ['400', '275', '132', '66', 'subs'];
++  function allLayersOn() {
++    var api = gridApi(), prev = { grid: null, ukpn: layerVis('ukpn'), repd: layerVis('repd'), dark: null };
++    if (api && api.on && api.setOn) {
++      prev.grid = {}; GRID_KINDS.forEach(function (k) { prev.grid[k] = !!api.on[k]; });
++      GRID_KINDS.forEach(function (k) { if (!api.on[k]) api.setOn(k, true); });
++    }
++    if (prev.ukpn === false) setUkpn(true);
++    if (prev.repd === false) setRepd(true);
++    darkInfo(function (d) { prev.dark = d ? { on: !!d.on, km: d.km, ground: d.ground } : null; });
++    P.emit('dark:set', { mask: false, quiet: true, ground: 'wire', km: 10, on: true });
++    return prev;
++  }
++  function restore(prev) {
++    if (!prev) return;
++    var api = gridApi();
++    if (api && api.setOn && prev.grid) GRID_KINDS.forEach(function (k) { if (!!api.on[k] !== prev.grid[k]) api.setOn(k, prev.grid[k]); });
++    if (prev.ukpn === false) setUkpn(false);
++    if (prev.repd === false) setRepd(false);
++    var d = prev.dark || { on: false, km: 2, ground: 'dim' };
++    P.emit('dark:set', { mask: true, quiet: false, km: d.km, ground: d.ground, on: d.on });
++  }
++  function setUkpn(on) {
++    if (P.setLayerVisible) P.setLayerVisible('ukpn', on);
++    var own = D.querySelector('.p-ukpn-acts [aria-pressed]'); if (own) own.setAttribute('aria-pressed', on ? 'true' : 'false');
++  }
++  function setRepd(on) {
++    var cb = D.querySelector('.p-repd-tog input[type=checkbox]');
++    if (cb) { if (cb.checked !== on) cb.click(); } else if (P.setLayerVisible) P.setLayerVisible('repd', on);
++  }
++
++  // ---- S04 node focus: navigate / tap / pick, else the nearest substation
++  function normNode(n, how) {
++    if (!n || !isFinite(+n.lat) || !isFinite(+n.lon)) return null;
++    return { id: n.id != null ? String(n.id) : null, name: n.name || n.title || null, kv: n.kv != null ? n.kv : n.voltage_kv,
++      voltage: n.voltage || null, lat: +n.lat, lon: +n.lon, kind: n.kind || n.type || null, how: how || 'selected',
++      connections: n.connections != null ? n.connections : n.degree != null ? n.degree : n.neighbours || n.neighbors || null };
++  }
++  function setFocus(n, how) {
++    S.focus = normNode(n, how);
++    if (S.focus && !S.focus.id) S.focus.id = idFor(S.focus);
++    S.hudT = 0; emitState();
++  }
++  function idFor(n) {   // a stable display id: the grid layer's own index when the point is one of its substations
++    var G = P.graph;   // pilot-graph.js ids (gridatlas.navigate nid) first, so both apps name the node the same way
++    if (G && typeof G.nearest === 'function') {
++      try { var r = G.nearest(n.lat, n.lon); if (r && r.node && r.km != null && r.km < 0.03) return String(r.node.nid || r.node.id); } catch (e0) { /* fall through */ }
++    }
++    var api = gridApi(), sb = api && api.subs && api.subs(), e = sb && api.endSub ? api.endSub(n.lat, n.lon) : null;
++    if (e && e.d < 30) return 'grid-sub-' + e.i;
++    return 'pt:' + n.lat.toFixed(5) + ',' + n.lon.toFixed(5);
++  }
++  P.on('highway:focus', function (n) { setFocus(n, 'selected'); });
++  P.on('pick', function (d) {
++    var it = d && d.item; if (!it || !S.on) return;
++    var kind = /^grid-sub-/.test(it.id) ? 'substation' : /^repd:/.test(it.id) ? 'REPD site' : /^grid-\d+-/.test(it.id) ? 'line' : d.layer === 'ukpn' ? 'UKPN secondary' : null;
++    if (!kind) return;
++    var kvm = /^(\d+) kV/.exec(it.cap || '') || /(\d+) kV/.exec(it.cap || '');
++    setFocus({ id: it.id, name: it.title, lat: it.lat, lon: it.lon, kind: kind, kv: kvm ? +kvm[1] : null }, 'selected');
++  });
++  P.on('grid:select', function (d) { if (S.on && d && (!S.focus || S.focus.name !== d.name)) setFocus({ name: d.name, kv: d.kv, lat: d.lat, lon: d.lon, kind: 'substation' }, 'selected'); });
++  P.on('ukpn:select', function (d) { if (S.on && d) setFocus({ id: 'ukpn:' + d.id, name: 'UKPN secondary ' + (d.id || ''), kv: d.voltage, lat: d.lat, lon: d.lon, kind: 'UKPN secondary' }, 'selected'); });
++  P.on('dark:state', function (d) { S.dark = d || null; });
++
++  function refreshAuto(c) {
++    var done = false;
++    try {
++      P.emit('grid:query', { lat: c.lat, lon: c.lon, n: 1, reply: function (l) {
++        if (done) return; done = true; var o = l && l[0];
++        S.auto = o ? normNode({ name: o.name, kv: o.kv, voltage: o.voltage, lat: o.lat, lon: o.lon, kind: 'substation' }, 'nearest') : null;
++        if (S.auto) S.auto.id = idFor(S.auto);
++      } });
++    } catch (e) { /* grid module missing: no auto focus */ }
++  }
++  function refreshSubs(c) {
++    var rM = Math.max(3000, Math.min(60000, (c.agl || 0) * 8)), done = false;
++    try {
++      P.emit('grid:query', { lat: c.lat, lon: c.lon, n: 140, radiusM: rM, reply: function (l) {
++        if (done) return; done = true; S.subs = (l || []).map(function (o) { return { lat: o.lat, lon: o.lon, kv: o.kv, name: o.name }; });
++      } });
++    } catch (e) { S.subs = []; }
++  }
++
++  // ---- S05 LINKS: graph module first, else mapped line ends snapping to the substation (pilot-grid geometry)
++  function linksOf(n) {
++    if (!n) return null;
++    var c = n.connections;
++    if (typeof c === 'number' && isFinite(c)) return { n: c, src: 'network model' };
++    if (Array.isArray(c)) return { n: c.length, src: 'network model' };
++    var G = P.graph;
++    if (G && typeof G.neighbours === 'function' && n.id) {
++      try {
++        var nb = G.neighbours(n.id); if (Array.isArray(nb)) return { n: nb.length, src: 'network model' };
++        if (G.get && G.get(n.id)) return { n: null, src: 'no link inferred in the network model' };   // unknown, never "none"
++      } catch (e) { /* fall through */ }
++    }
++    if (n.kind && n.kind !== 'substation') return null;
++    var key = n.id + '|' + loadedKinds().join(',');
++    if (S.links[key] !== undefined) return S.links[key];
++    return (S.links[key] = lineEnds(n));
++  }
++  function loadedKinds() { var api = gridApi(); return api && api.lines ? ['400', '275', '132', '66'].filter(function (k) { var L = api.lines(k); return L && L.lines; }) : []; }
++  function lineEnds(n) {
++    var api = gridApi(), kinds = loadedKinds(); if (!api || !api.endSub || !kinds.length) return null;
++    var me = api.endSub(n.lat, n.lon); if (!me || me.d > 60) return null;
++    var cnt = 0, box = 0.03;
++    kinds.forEach(function (k) {
++      var Lk = api.lines(k), ll = Lk.ll;
++      Lk.lines.forEach(function (L) {
++        var a = L.s * 2, b = (L.s + L.n - 1) * 2, hit = false;
++        [a, b].forEach(function (i) {
++          if (hit || Math.abs(ll[i] - n.lat) > box || Math.abs(ll[i + 1] - n.lon) > box * 1.7) return;
++          var e = api.endSub(ll[i], ll[i + 1]); if (e && e.i === me.i) hit = true;
++        });
++        if (hit) cnt++;
++      });
++    });
++    return { n: cnt, src: 'mapped line ends (' + kinds.join('/') + ' kV loaded)' };
++  }
++
++  // ---- S06 readouts (HUD details) + the permanent honesty line under the HUD strip
++  var HDG = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
++  function fmtD(m) { if (m == null || !isFinite(m)) return 'unknown'; return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : m < 100000 ? 1 : 0) + ' km'; }
++  function kvText(n) {
++    if (n.voltage) {
++      var vs = String(n.voltage).split(/[;,]/).map(function (x) { return parseFloat(x) / 1000; })   // OSM voltage is in volts.filter(function (x) { return x > 0; });
++      if (vs.length) return vs.sort(function (a, b) { return b - a; }).map(function (x) { return Math.round(x * 100) / 100; }).join(' / ') + ' kV';
++    }
++    var c = clsOf(n.kv); return c ? c + ' kV class' : 'unknown';
++  }
++  function readout() {
++    var n = S.focus || S.auto, c = P.camLL ? P.camLL() : null;
++    var rows, head = 'GRID HIGHWAY · FOCUS ' + (n ? (n.how === 'nearest' ? 'nearest node' : 'selected node') : 'none');
++    if (n) {
++      var d = c && P.dist ? P.dist(c.lat, c.lon, n.lat, n.lon) : null, br = c && P.bearing ? P.bearing(c.lat, c.lon, n.lat, n.lon) : null;
++      var lk = linksOf(n), sw = colOf(n.kv);
++      rows = [['ID', esc(n.id || 'unknown')], ['NAME', esc(n.name || 'unknown') + (n.kind && n.kind !== 'substation' ? ' <small>' + esc(n.kind) + '</small>' : '')],
++        ['kV', '<i class="p-highway-sw" style="background:' + sw + '"></i>' + esc(kvText(n))],
++        ['LINKS', lk ? (lk.n == null ? 'unknown' : lk.n ? esc(lk.n) : 'none found') + ' <small>' + esc(lk.src) + '</small>' : 'unknown'],
++        ['DIST', esc(fmtD(d)) + (d != null && br != null && d > 1 ? ' ' + HDG[Math.round(((br % 360) + 360) % 360 / 45) % 8] : '') + ' <small>straight line</small>']];
++    } else rows = [['ID', 'unknown'], ['NAME', 'unknown'], ['kV', 'unknown'], ['LINKS', 'unknown'], ['DIST', 'unknown']];
++    return '<div class="p-highway-scada" role="group" aria-label="Grid Highway readout"><p class="p-highway-h">' + esc(head) + '</p>' +
++      '<dl class="p-highway-dl">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd data-p-highway="' + r[0].toLowerCase() + '">' + r[1] + '</dd></div>'; }).join('') + '</dl>' +
++      '<p class="p-highway-note">' + esc(TAG) + ' · ' + esc(NOTE) + '</p></div>';
++  }
++  function renderHud(force) {
++    if (!S.on) { P.hud('status:highway', null); S.hudHtml = ''; return; }
++    var h = readout(); if (!force && h === S.hudHtml) return;
++    S.hudHtml = h; P.hud('status:highway', h);
++  }
++  var tag = null;
++  function renderTag() {
++    var hud = D.getElementById('hud'); if (!hud) return;
++    if (!tag) { tag = D.createElement('p'); tag.className = 'p-highway-tag'; tag.setAttribute('role', 'note'); tag.textContent = TAG; }
++    if (S.on && tag.parentNode !== hud) { var x = D.getElementById('hud-alert'); hud.insertBefore(tag, x || null); }
++    tag.hidden = !S.on;
++  }
++
++  // ---- S07 VIEW > Grid Highway switch (routed into the VIEW sheet by pilot-sheet; top HUD row without it)
++  function renderSwitch() {
++    var h = '<button type="button" class="p-sheet-row p-sheet-sw p-highway-btn" role="switch" aria-checked="' + S.on + '" data-p-highway-toggle aria-keyshortcuts="Y">' +
++      '<span class="p-sheet-row-t">Grid Highway<small>Dark SCADA-style view: every grid layer, glow by voltage, node beacons, readouts · not live</small></span>' +
++      '<i class="p-sheet-sw-k" aria-hidden="true"></i></button>';
++    var el = P.hud('top:highway', h);
++    if (el && !el.__pHwy) { el.__pHwy = 1; el.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-p-highway-toggle]')) userSet(!S.on); }); }
++  }
++
++  // ---- S08 layers: horizon wireframe (2), national transmission glow (32), node beacons (52)
++  function niceStep(m) { var p = Math.pow(10, Math.floor(Math.log(m) / Math.LN10)), f = m / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
++  var horizon = {
++    id: 'hwy-horizon', title: 'Grid Highway horizon wireframe', order: 2, visible: false,
++    draw: function (g, v) {
++      var hz = P.layer && P.layer('horizon'); if (hz && hz.visible !== false) return;   // pilot-horizon.js owns the horizon when loaded
++      var c = v.cam, agl = Math.max(0, c.agl || 0), z0 = (c.alt != null ? c.alt : 0) - agl;
++      var sp = niceStep(Math.max(400, agl * 1.2)), E = Math.min(600000, Math.max(40000, agl * 60)), n = Math.ceil(E / sp);
++      if (n > 16) { sp = niceStep(E / 16); n = Math.ceil(E / sp); }
++      var cxy = P.fromLatLon(c.lat, c.lon), cx = Math.round(cxy[0] / sp) * sp, cy = Math.round(cxy[1] / sp) * sp;
++      var dk = S.dark && S.dark.ground === 'wire' && S.dark.on ? S.dark : null, dc = dk ? P.fromLatLon(dk.lat, dk.lon) : null, dr2 = dk ? Math.pow(dk.radiusM * 1.25, 2) : -1;
++      var near = [], far = [], PIECES = 2;   // phone budget: about 4k short segments
++      function pt(x, y) { var dx = x - cxy[0], dy = y - cxy[1]; return v.projectXYZ(x, y, z0 - (dx * dx + dy * dy) / (2 * R_ATLAS)); }
++      for (var dir = 0; dir < 2; dir++) for (var i = -n; i <= n; i++) {
++        for (var j = -n; j < n; j++) {
++          for (var p = 0; p < PIECES; p++) {
++            var t0 = j * sp + p * sp / PIECES, t1 = t0 + sp / PIECES;
++            var x0 = dir ? cx + t0 : cx + i * sp, y0 = dir ? cy + i * sp : cy + t0, x1 = dir ? cx + t1 : x0, y1 = dir ? y0 : cy + t1;
++            var mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
++            if (dc && (mx - dc[0]) * (mx - dc[0]) + (my - dc[1]) * (my - dc[1]) < dr2) continue;   // the draped DARK wireframe is there
++            var a = pt(x0, y0), b = pt(x1, y1); if (!a || !b) continue;
++            if ((a.x < 0 && b.x < 0) || (a.x > v.w && b.x > v.w) || (a.y < 0 && b.y < 0) || (a.y > v.h && b.y > v.h)) continue;
++            var dd = Math.hypot(mx - cxy[0], my - cxy[1]); (dd < E * 0.35 ? near : far).push(a.x, a.y, b.x, b.y);
++          }
++        }
++      }
++      g.lineWidth = 1;
++      [[near, 'rgba(102,204,255,0.16)'], [far, 'rgba(102,204,255,0.08)']].forEach(function (q) {
++        var s = q[0]; if (!s.length) return; g.beginPath();
++        for (var k = 0; k < s.length; k += 4) { g.moveTo(s[k], s[k + 1]); g.lineTo(s[k + 2], s[k + 3]); }
++        g.strokeStyle = q[1]; g.stroke();
++      });
++    }
++  };
++  var NAT_MIN_AGL = 10000, NAT_CAP = 9000;   // core clamps flight to 14 km AGL today; the national zoom lane lifts it
++  var national = {
++    id: 'hwy-national', title: 'Grid Highway transmission network (400 / 275 kV)', order: 32, visible: false,
++    draw: function (g, v) {
++      if ((v.cam.agl || 0) < NAT_MIN_AGL) return;
++      var api = gridApi(); if (!api || !api.lines) return;
++      var b = v.bbox, used = 0; g.lineCap = 'round'; g.lineJoin = 'round';
++      ['275', '400'].forEach(function (k) {
++        var L = api.lines(k); if (!L || !L.cll) return;
++        var ll = L.cll, ok = L.cok, s = [];
++        for (var i = 0; i < ok.length && used < NAT_CAP; i++) {
++          if (!ok[i]) continue;
++          var la = ll[i * 2], lo = ll[i * 2 + 1], la2 = ll[i * 2 + 2], lo2 = ll[i * 2 + 3];
++          if (b && ((la < b.s && la2 < b.s) || (la > b.n && la2 > b.n) || (lo < b.w && lo2 < b.w) || (lo > b.e && lo2 > b.e))) continue;
++          var p = v.project(la, lo, null), q = v.project(la2, lo2, null); if (!p || !q) continue;
++          used++; s.push(p.x, p.y, q.x, q.y);
++        }
++        if (!s.length) return;
++        g.beginPath(); for (var j = 0; j < s.length; j += 4) { g.moveTo(s[j], s[j + 1]); g.lineTo(s[j + 2], s[j + 3]); }
++        var w = k === '400' ? 2.5 : 2.0; g.strokeStyle = KV[k];
++        g.globalAlpha = 0.12; g.lineWidth = w * 5; g.stroke();
++        g.globalAlpha = 0.3; g.lineWidth = w * 2.4; g.stroke();
++        g.globalAlpha = 1; g.lineWidth = w; g.stroke();
++      });
++      g.globalAlpha = 1; national._used = used;
++    }
++  };
++  var sprites = {};
++  function sprite(col) {
++    if (sprites[col]) return sprites[col];
++    var c = D.createElement('canvas'); c.width = c.height = 32;
++    var x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
++    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.2, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
++    x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return (sprites[col] = c);
++  }
++  var KV_H = { 400: 1, 275: 0.8, 220: 0.7, 132: 0.6, 66: 0.45, 33: 0.32, 0: 0.32 };
++  var beacons = {
++    id: 'hwy-beacons', title: 'Grid Highway node beacons', order: 52, visible: false,
++    draw: function (g, v, now) {
++      var c = v.cam, agl = Math.max(0, c.agl || 0), base = Math.max(40, Math.min(5000, agl * 0.14)), drawn = 0, max = (v.lod || 0) >= 2 ? 90 : 140;
++      var ph = reduced() ? 1 : 0.75 + 0.25 * Math.sin((now || 0) / 420);
++      g.lineCap = 'round';
++      for (var i = 0; i < S.subs.length && drawn < max; i++) {
++        var o = S.subs[i], cl = clsOf(o.kv), col = colOf(o.kv), z = P.ground(o.lat, o.lon), h = base * (KV_H[cl] || 0.32);
++        var a = v.project(o.lat, o.lon, z), t = v.project(o.lat, o.lon, z + h);
++        if (!a || !t || (a.x < -20 && t.x < -20) || (a.x > v.w + 20 && t.x > v.w + 20) || (t.y > v.h + 20) || (a.y < -20)) continue;
++        g.strokeStyle = col; g.globalAlpha = 0.18; g.lineWidth = 5; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(t.x, t.y); g.stroke();
++        g.globalAlpha = 0.9; g.lineWidth = 1.4; g.stroke();
++        var r = cl >= 275 ? 7 : cl >= 132 ? 5.5 : 4.5; g.globalAlpha = ph; g.drawImage(sprite(col), t.x - r, t.y - r, r * 2, r * 2);
++        drawn++;
++      }
++      g.globalAlpha = 1; beacons._drawn = drawn;
++      var n = S.focus || S.auto; if (!n) return;
++      var z0 = P.ground(n.lat, n.lon), hh = Math.max(120, base * 2.2), p0 = v.project(n.lat, n.lon, z0), p1 = v.project(n.lat, n.lon, z0 + hh);
++      if (!p0 || !p1) return;
++      g.strokeStyle = CYAN; g.globalAlpha = 0.22 * ph; g.lineWidth = 9; g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke();
++      g.globalAlpha = 1; g.lineWidth = 2; g.stroke();
++      var rr = Math.max(30, hh * 0.25), xy = P.fromLatLon(n.lat, n.lon); g.beginPath();
++      for (var k = 0; k <= 36; k++) { var an = k / 36 * Math.PI * 2, q = v.projectXYZ(xy[0] + Math.cos(an) * rr, xy[1] + Math.sin(an) * rr, z0); if (!q) { g.beginPath(); continue; } if (k) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y); }
++      g.globalAlpha = 0.7; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1;
++      if (P.label && n.name) P.label(n.name, p1.x, p1.y, { pri: 95, color: CYAN, r: 4, weight: 700, max: 36, group: 'highway', key: 'highway-focus' });
++    }
++  };
++  var LAYERS = [horizon, national, beacons];
++  LAYERS.forEach(function (l) { P.addLayer(l); });
++
++  P.onFrame(function () {
++    if (!S.on || !P.camLL) return;
++    var c = P.camLL(), now = performance.now();
++    if (now - S.subsT > 1000) { S.subsT = now; refreshSubs(c); }
++    if (now - S.autoT > 600) { S.autoT = now; refreshAuto(c); }
++    if (now - S.hudT > 250) { S.hudT = now; renderHud(false); }
++  });
++
++  // ---- S09 on / off, URL
++  function stripUrlMode() {
++    if (P.hash && P.hash('mode') === 'highway') P.hash('mode', null);
++    if (/[?&]mode=highway/.test(location.search)) {
++      var s = location.search.replace(/([?&])mode=highway(&|$)/, function (m, a, b) { return b ? a : ''; }).replace(/[?&]$/, '');
++      try { history.replaceState(null, '', location.pathname + s + location.hash); } catch (e) { /* ignore */ }
++    }
++  }
++  function emitState() { P.emit('highway:state', { on: S.on, focus: S.focus || S.auto || null }); }
++  function set(on) {
++    on = !!on; if (on === S.on) return;
++    S.on = on;
++    if (on) { S.prev = allLayersOn(); S.subsT = S.autoT = S.hudT = 0; if (P.hash) P.hash('hwy', null); }
++    else { restore(S.prev); S.prev = null; S.focus = null; S.auto = null; S.subs = []; if (P.hash) P.hash('hwy', '0'); stripUrlMode(); }
++    LAYERS.forEach(function (l) { l.visible = on; });
++    D.documentElement.classList.toggle('p-highway-on', on);
++    renderSwitch(); renderTag(); renderHud(true); emitState();
++  }
++  function userSet(on) { set(on); store(S.on); }
++  P.on('highway:set', function (d) { if (d && 'on' in d) userSet(!!d.on); });
++  // a base view chosen by the user (VIEW > MAP / SAT / STREET or key M) after start leaves Grid Highway
++  var readyT = 0, lastMode = null;
++  P.on('mode', function (d) {
++    var nm = d && d.name, was = lastMode; lastMode = nm;
++    if (S.on && readyT && performance.now() - readyT > 1500 && was && nm !== was) userSet(false);
++  });
++  try { P.key('y', 'grid highway', function () { userSet(!S.on); }, { owner: 'highway', el: '[data-p-highway-toggle]' }); } catch (e) { /* key taken: the switch still works */ }
++  P.highway = {
++    on: function () { return S.on; }, set: userSet,
++    focus: function (n) { setFocus(n, 'selected'); return S.focus; },
++    state: function () { return { on: S.on, focus: S.focus || S.auto || null, subs: S.subs.length, beacons: beacons._drawn || 0, national: national._used || 0, tag: TAG, palette: KV }; }
++  };
++  renderSwitch();
++  P.ready(function () { renderSwitch(); readyT = performance.now(); if (!lastMode && P.mode) lastMode = P.mode(); if (START_ON) setTimeout(function () { set(true); }, 0); });
++})();
+diff -ruN base/tools/explore/theme/pilot-sheet.js work/tools/explore/theme/pilot-sheet.js
+--- a/tools/explore/theme/pilot-sheet.js	2026-12-06 15:05:25.000000000 +0000
++++ b/tools/explore/theme/pilot-sheet.js	2026-12-06 15:07:13.972768222 +0000
+@@ -24,7 +24,7 @@
+   if (P.module) P.module('sheet', { version: '1', owner: 'GANGWAY-46' });
+   var esc = P.esc;
+   var MENU = 'menu', MENU_TITLE = 'MENU';
+-  var CATS = [['go', 'GO', 'Search, places and SatNav'], ['view', 'VIEW', 'Base map and dark grid'], ['subs', 'SUBS', 'Find substations and UKPN secondaries'],
++  var CATS = [['go', 'GO', 'Search, places and SatNav'], ['view', 'VIEW', 'Grid Highway, base map and dark grid'], ['subs', 'SUBS', 'Find substations and UKPN secondaries'],
+     ['grid', 'GRID', 'Grid lines, REPD sites, vicinity and lightning'], ['more', 'MORE', 'News, credits and about']];
+   var cat = 'go';
+   // groups of the home view, in order. Panels not named here and not hidden go under "More".
+@@ -59,6 +59,9 @@
+     '<section class="p-sheet-grp" data-p-sheet-cat="go" aria-labelledby="p-sheet-h-places"><h3 class="p-sheet-h" id="p-sheet-h-places">Place tour</h3>' +
+       '<button type="button" class="p-sheet-row" data-p-places><span class="p-sheet-row-t">Fly between places<small>Real places this site\'s code is about, each with links to its source files</small></span><i aria-hidden="true">›</i></button>' +
+       '<p class="p-sheet-place" data-p-sheet-place aria-live="polite"></p><div class="p-sheet-trio" data-p-sheet-host="places"></div></section>' +
++    // HWY lane DARKSCADA (PYLON-52): VIEW > Grid Highway (the default view), switch row from pilot-highway.js via hudRoute
++    '<section class="p-sheet-grp" data-p-sheet-cat="view" aria-labelledby="p-sheet-h-hwy"><h3 class="p-sheet-h" id="p-sheet-h-hwy">Grid Highway</h3>' +
++      '<div class="p-sheet-host" data-p-sheet-host="highway"></div></section>' +
+     '<section class="p-sheet-grp" data-p-sheet-cat="view" aria-labelledby="p-sheet-h-view"><h3 class="p-sheet-h" id="p-sheet-h-view">Base map</h3>' +
+       '<div class="p-sheet-host" data-p-sheet-host="modes"></div></section>' +
+     '<section class="p-sheet-grp" data-p-sheet-cat="view" aria-labelledby="p-sheet-h-dark"><h3 class="p-sheet-h" id="p-sheet-h-dark">Dark grid</h3>' +
+@@ -86,7 +89,8 @@
+ 
+   // HUD rows that become sheet content (View) or disappear because the sheet now does their job
+   P.hudRoute('top:modes', hostOf('modes'));     // MAP · SAT · STREET · RELIEF (+ © hidden: Credits row instead)
+-  P.hudRoute('top:dark', hostOf('dark'));       // DARK + 1/2/5/10 km · WIRE · FX
++  P.hudRoute('top:dark', hostOf('dark'));
++  P.hudRoute('top:highway', hostOf('highway'));   // Grid Highway switch (pilot-highway.js)       // DARK + 1/2/5/10 km · WIRE · FX
+ 
+   // ------------------------------------------------------------ the category row (Drone View UI v2)
+   var dock = D.createElement('nav'); dock.id = 'p-sheet-dock'; dock.setAttribute('data-p-zone', 'br'); dock.setAttribute('aria-label', 'Commands');
+diff -ruN base/tools/explore/theme/pilot.html work/tools/explore/theme/pilot.html
+--- a/tools/explore/theme/pilot.html	2026-12-06 15:05:25.000000000 +0000
++++ b/tools/explore/theme/pilot.html	2026-12-06 15:07:13.973249891 +0000
+@@ -2,7 +2,7 @@
+ <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Drone View"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+ <title>Drone View — fly over Britain's electricity grid — GlobalGrid2050 Explore Code</title>
+ <meta name="description" content="Fly over Britain's electricity grid in 3D: real substations, pylons and 400 kV, 275 kV and 132 kV lines from OpenStreetMap, and the places this site's code is about.">
+-<link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-legible.css"></head><body data-pl-nohud>
++<link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-highway.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-legible.css"></head><body data-pl-nohud>
+ <canvas id="pv" aria-label="Flight view over the selected place" role="img"></canvas>
+ <header id="hud" aria-live="off" data-p-zone="bar">
+   <div class="hud-strip">
+@@ -58,6 +58,7 @@
+ <script src="pilot-horizon.js"></script>
+ <script src="pilot-dark.js"></script>
+ <script src="pilot-darkfx.js"></script>
++<script src="pilot-highway.js"></script>
+ <script src="pilot-ticker.js"></script>
+ <script src="pilot-subfind.js"></script>
+ <script src="pilot-stick.js"></script>
+diff -ruN base/tools/explore/theme/test_pilot_highway.py work/tools/explore/theme/test_pilot_highway.py
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_highway.py	2026-12-06 15:09:24.296588499 +0000
+@@ -0,0 +1,337 @@
++"""Tests for the Grid Highway visual mode (theme/pilot-highway.js + pilot-highway.css; HWY DARKSCADA / PYLON-52).
++
++Static: contract shell, GridAtlas voltage colours pinned (and equal to pilot-dark.js), honesty wording, VIEW route in
++pilot-sheet.js, inject order and page tags, the pilot-dark mask/quiet hooks.
++Browser (Playwright, skipped without Chromium): builds pilot/ as inject.py publishes it, serves GridAtlas grid GeoJSON
++from a local checkout through the grid module's ?ga= override (every other host blocked), then checks ?mode=highway,
++VIEW > Grid Highway, key Y, all grid layers on and restored, DARK reused with no vignette, the not-live line, the
++SCADA readout (ID, NAME, kV, LINKS, DIST; unknown never zero), beacons, the national transmission view, 44 px and no
++sideways scroll at 390 px. Screenshots: $HWY_SHOTS (default /tmp/vk/hwy/DARKSCADA/shots).
++Run: python3 -m pytest -q tools/explore/theme/test_pilot_highway.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, os, re, shutil, socketserver, subprocess, tempfile, threading
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++JS = HERE / 'pilot-highway.js'
++CSS = HERE / 'pilot-highway.css'
++SHOTS = Path(os.environ.get('HWY_SHOTS', '/tmp/vk/hwy/DARKSCADA/shots'))
++GA = Path(os.environ.get('GRIDATLAS_DIR', '/home/claude/gridatlas'))
++GA_REL = GA / 'atlas/releases/202608300453-atlas-v9'
++ORIGIN = (51.5072, -0.1276)
++TAG = 'Illustrative network model from public data · not live'
++GA_COLS = {'400': '#0054ff', '275': '#ff0000', '220': '#ff9900', '132': '#00cc00', '66': '#b200ff'}
++
++
++def js():
++    return JS.read_text()
++
++
++# ---------------------------------------------------------------- static
++def test_module_shell():
++    s = re.sub(r'/\*.*?\*/', '', js(), flags=re.S).lstrip()
++    assert s.startswith('(function () {')
++    assert s.index('if (!window.PILOT) return;') < s.index("P.module('highway'")
++    assert 'document.write' not in s and 'eval(' not in s and not re.search(r'\bimport\s+[\w{]', s)
++    assert not re.search(r'window\.\w+\s*=', s), 'no globals'
++    assert 'fetch' not in s, 'owns no data: every layer comes from its own module'
++
++
++def test_js_parses():
++    if not shutil.which('node'):
++        pytest.skip('node not installed')
++    for f in (JS, HERE / 'pilot-dark.js', HERE / 'pilot-sheet.js'):
++        r = subprocess.run(['node', '--check', str(f)], capture_output=True, text=True)
++        assert r.returncode == 0, (f.name, r.stderr)
++
++
++def test_palette_is_gridatlas_and_matches_dark():
++    s = js()
++    for k, c in GA_COLS.items():
++        assert f"'{k}': '{c}'" in s, k
++    dark = (HERE / 'pilot-dark.js').read_text()
++    for k, c in GA_COLS.items():
++        assert re.search(rf"'{k}': \{{ col: '{c}'", dark), f'pilot-dark disagrees on {k}'
++    assert "UKPN_COL = '#ff00ff'" in s
++    idx = GA_REL / 'index.html'
++    if idx.is_file():
++        h = idx.read_text()
++        for k, c in GA_COLS.items():
++            assert re.search(rf'id: "{k}",\s+label: "{k}kV",\s+color: "{c}", type: "line"', h), k
++        assert re.search(r'id: "11kv",\s+label: "11kV \(UKPN\)", color: "#ff00ff"', h)
++    css = CSS.read_text()
++    for frag in ('#00ffff', '#66ccff', "'Courier New'", '#0b0e14'):
++        assert frag in css, frag
++
++
++def test_honesty_wording():
++    s = js()
++    assert f"TAG = '{TAG}'" in s
++    assert 'not a connection study' in s and 'unknown, never zero' in s and 'not operational telemetry' in s
++    low = re.sub(r'/\*.*?\*/', '', s, flags=re.S).lower()
++    for bad in ('real-time', 'realtime', 'live data', 'live feed', 'telemetry feed', 'power flow:', ' mw '):
++        assert bad not in low, bad
++    # the status slot flashes text matching core ALERT_RX: the readout must not trip it
++    rx = re.compile(r'unavailable|offline|could not|cannot|failed|error|not loaded', re.I)
++    assert not rx.search(TAG) and not rx.search(re.search(r"NOTE = '([^']*)'", s).group(1))
++    assert not re.search(r'\b(god|holy|divine|sacred|temple|heaven|prayer)\b', s + CSS.read_text(), re.I)
++
++
++def test_view_route_inject_order_and_page_tags():
++    sh = (HERE / 'pilot-sheet.js').read_text()
++    assert "P.hudRoute('top:highway', hostOf('highway'))" in sh
++    assert re.search(r'data-p-sheet-cat="view"[^>]*><h3[^>]*>Grid Highway</h3>', sh)
++    assert sh.index('p-sheet-h-hwy') < sh.index('p-sheet-h-view'), 'Grid Highway is the first VIEW group'
++    inj = (HERE / 'inject.py').read_text()
++    assert "'dark', 'darkfx', 'highway'," in inj
++    page = (HERE / 'pilot.html').read_text()
++    assert page.count('<script src="pilot-highway.js"></script>') == 1 and page.count('href="pilot-highway.css"') == 1
++    assert page.index('pilot-darkfx.js') < page.index('pilot-highway.js')
++
++
++def test_dark_hooks_for_highway():
++    d = (HERE / 'pilot-dark.js').read_text()
++    assert 'if (d.mask != null)' in d and 'if (d.quiet != null)' in d
++    assert 'maskLayer.visible = on && S.mask' in d and 'if (!S.on || S.quiet)' in d
++
++
++def test_css_prefixed():
++    css = re.sub(r'/\*.*?\*/', '', CSS.read_text(), flags=re.S)
++    core = {'hud', 'hud-x', 'pv', 'ro', 'rt', 'h-tape'}
++    for sel in re.findall(r'([^{}@;]+)\{', css):
++        for tok in re.findall(r'[.#]([a-zA-Z][\w-]*)', sel):
++            assert tok.startswith('p-') or tok in core, tok
++
++
++# ---------------------------------------------------------------- browser
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++browser_only = pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++
++
++@pytest.fixture(scope='module')
++def served():
++    spec = importlib.util.spec_from_file_location('inject', HERE / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-hwy-'))
++    vers = inj.copy_assets(tmp)
++    inj.sync_pilot(tmp, vers)
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++    ga = tmp / 'ga'
++    have_ga = (GA_REL / 'data' / 'grid_400kv.geojson').is_file()
++    if have_ga:   # real GridAtlas files served locally, never copied into cosmic
++        ga.mkdir()
++        for f in ('grid_400kv.geojson', 'grid_275kv.geojson', 'grid_132kv.geojson', 'grid_66kv.geojson', 'grid_substations.geojson'):
++            if (GA_REL / 'data' / f).is_file():
++                shutil.copyfile(GA_REL / 'data' / f, ga / f)
++
++    class Quiet(http.server.SimpleHTTPRequestHandler):
++        def log_message(self, *a, **k):
++            pass
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(tmp)))
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    base = f'http://127.0.0.1:{srv.server_address[1]}'
++    yield {'url': base + '/pilot/index.html', 'ga': base + '/ga/' if have_ga else None}
++    srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++USER_GRID = "{'400':true,'275':true,'132':false,'66':false,subs:true}"
++
++
++def _open(browser, served, w, h, query='', hash_=''):
++    ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, is_mobile=w < 900)
++    ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
++    ctx.add_init_script("try{if(!sessionStorage.getItem('hwy-seeded')){sessionStorage.setItem('hwy-seeded','1');"
++                        f"localStorage.setItem('p-grid-on',JSON.stringify({USER_GRID}))}}}}catch(e){{}}")
++    pg = ctx.new_page(); errs = []
++    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'net::ERR' not in m.text and 'Failed to load resource' not in m.text else None)
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    q = ('?ga=' + served['ga']) if served['ga'] else '?offline=1'
++    pg.goto(served['url'] + q + query + f'#at={ORIGIN[0]},{ORIGIN[1]},600' + hash_, wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.highway && PILOT.modules().some(m => m.name === "dark")', timeout=10000)
++    pg.wait_for_timeout(1500)
++    return ctx, pg, errs
++
++
++def _st(pg):
++    return pg.evaluate('''() => { const g = PILOT.layer('grid'), on = g && g._api ? Object.assign({}, g._api.on) : null;
++      let d = null; PILOT.emit('dark:debug', {reply: x => d = x});
++      return { hwy: PILOT.highway.state(), cls: document.documentElement.classList.contains('p-highway-on'), grid: on,
++               ukpn: PILOT.layer('ukpn') ? PILOT.layer('ukpn').visible !== false : null,
++               repd: PILOT.layer('repd') ? PILOT.layer('repd').visible !== false : null,
++               dark: d && { on: d.on, km: d.km, ground: d.ground, mask: d.mask, quiet: d.quiet },
++               mask: PILOT.layer('dark-mask').visible, hash: location.hash, search: location.search }; }''')
++
++
++def _readout(pg):
++    pg.evaluate('PILOT.hudDetails(true)')
++    pg.wait_for_function("document.querySelector('.p-highway-dl [data-p-highway=\"dist\"]')", timeout=5000)
++    return pg.evaluate('''() => Object.fromEntries([...document.querySelectorAll('.p-highway-dl dd')].map(d => [d.dataset.pHighway, d.textContent.trim()]))''')
++
++
++@browser_only
++@pytest.mark.parametrize('w,h', [(390, 844), (1366, 768)])
++def test_url_mode_layers_dark_tag_readout(served, browser, w, h):
++    SHOTS.mkdir(parents=True, exist_ok=True)
++    ctx, pg, errs = _open(browser, served, w, h, query='&mode=highway')
++    st = _st(pg)
++    assert st['hwy']['on'] and st['cls']
++    assert st['grid'] and all(st['grid'][k] for k in ('400', '275', '132', '66', 'subs')), st['grid']
++    assert st['ukpn'] is True and st['repd'] is True
++    assert st['dark'] == {'on': True, 'km': 10, 'ground': 'wire', 'mask': False, 'quiet': True}, st['dark']
++    assert st['mask'] is False, 'no focus vignette in Grid Highway'
++    assert 'hwy=' not in st['hash']
++    tag = pg.locator('.p-highway-tag')
++    assert tag.is_visible() and tag.inner_text().strip() == TAG
++    tb, hb = tag.bounding_box(), pg.locator('.hud-strip').bounding_box()
++    assert tb['y'] >= hb['y'] + hb['height'] - 2 and tb['y'] < 140, 'right under the HUD strip'
++    assert pg.evaluate("(() => { const t = document.querySelector('.p-highway-tag'); return t.scrollWidth <= t.clientWidth + 1; })()"), 'tag never cut'
++    assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
++    pg.wait_for_timeout(2500)
++    pg.screenshot(path=str(SHOTS / f'highway-street-{w}x{h}.png'))
++    r = _readout(pg)
++    assert set(r) == {'id', 'name', 'kv', 'links', 'dist'}
++    for k, v in r.items():
++        assert v, k
++        assert not re.fullmatch(r'0( m| km)?|0 kV.*|0', v), f'{k} reads zero: {v}'
++    assert 'straight line' in r['dist']
++    note = pg.locator('.p-highway-note').inner_text()
++    assert TAG in note and 'not a connection study' in note
++    if served['ga']:
++        pg.wait_for_function('PILOT.highway.state().subs > 0', timeout=20000)
++        assert r['id'] != 'unknown' and 'kV' in r['kv']
++        assert not re.search(r'\b(750|400000|11000) kV', r['kv']), r['kv']
++        pg.wait_for_timeout(800)
++        assert pg.evaluate('PILOT.highway.state().beacons') > 0
++    pg.screenshot(path=str(SHOTS / f'highway-readout-{w}x{h}.png'))
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_view_switch_key_and_restore(served, browser):
++    ctx, pg, errs = _open(browser, served, 390, 844, query='&hwy=0')
++    st0 = _st(pg)
++    assert not st0['hwy']['on'] and st0['grid'] == {'400': True, '275': True, '132': False, '66': False, 'subs': True}
++    pg.locator('[data-p-cat="view"]').click()
++    sw = pg.locator('[data-p-highway-toggle]')
++    sw.wait_for(state='visible', timeout=3000)
++    bb = sw.bounding_box(); assert bb['height'] >= 44
++    assert sw.get_attribute('role') == 'switch' and sw.get_attribute('aria-checked') == 'false'
++    assert pg.evaluate("document.querySelector('#p-sheet-h-hwy').closest('section').querySelector('[data-p-highway-toggle]') !== null")
++    sw.click()
++    st = _st(pg)
++    assert st['hwy']['on'] and all(st['grid'].values()) and st['repd'] and sw.get_attribute('aria-checked') == 'true'
++    sw.click()
++    st = _st(pg)
++    assert not st['hwy']['on'] and not st['cls']
++    assert st['grid'] == st0['grid'], 'user layer choices put back'
++    assert st['repd'] == st0['repd'] and st['ukpn'] == st0['ukpn']
++    assert st['dark']['on'] == st0['dark']['on'] and st['dark']['mask'] is True and st['dark']['quiet'] is False
++    assert 'hwy=0' in st['hash'] and not pg.locator('.p-highway-tag').is_visible()
++    assert pg.evaluate("localStorage.getItem('p-highway')") == '0'
++    # key Y (from the map, sheet closed)
++    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
++    pg.locator('#pv').focus() if pg.locator('#pv').count() else None
++    pg.keyboard.press('y')
++    assert _st(pg)['hwy']['on']
++    pg.keyboard.press('y')
++    assert not _st(pg)['hwy']['on']
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_focus_event_readout_and_url_strip(served, browser):
++    ctx, pg, errs = _open(browser, served, 1366, 768, hash_='&mode=highway')
++    assert _st(pg)['hwy']['on']
++    pg.wait_for_function('!PILOT.debug().flight', timeout=15000)   # opening swoop over: the camera holds still
++    pg.evaluate("PILOT.emit('highway:focus', {id: 'TEST-NODE-1', name: 'Test node <b>x</b>', kv: 275, lat: 51.52, lon: -0.10, connections: 3})")
++    pg.wait_for_timeout(500)
++    r = _readout(pg)
++    assert r['id'] == 'TEST-NODE-1' and r['name'] == 'Test node <b>x</b>', 'names escaped, shown as text'
++    assert r['kv'] == '275 kV class' and r['links'].startswith('3 ') and 'network model' in r['links']
++    m = re.match(r'([\d.]+) (m|km)', r['dist']); assert m, r['dist']
++    want = pg.evaluate('(() => { const c = PILOT.camLL(); return PILOT.dist(c.lat, c.lon, 51.52, -0.10); })()')
++    got = float(m.group(1)) * (1000 if m.group(2) == 'km' else 1)
++    assert abs(got - want) <= max(15, want * 0.01)
++    assert pg.evaluate("document.querySelector('.p-highway-scada').textContent.includes('selected node')")
++    # a node with nothing known reads unknown, never zero
++    pg.evaluate("PILOT.highway.focus({lat: 51.53, lon: -0.11, kind: 'REPD site'})")
++    pg.wait_for_timeout(400)
++    r = _readout(pg)
++    assert r['name'] == 'unknown REPD site' and r['kv'] == 'unknown' and r['links'] == 'unknown'
++    pg.evaluate("PILOT.emit('highway:set', {on: false})")
++    st = _st(pg)
++    assert 'mode=highway' not in st['hash'] and 'hwy=0' in st['hash']
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_default_view_and_opt_out(served, browser):
++    """Owner addendum 1: Grid Highway is the default Drone View; the user's off choice sticks; base views still work."""
++    ctx, pg, errs = _open(browser, served, 390, 844)
++    st = _st(pg)
++    assert st['hwy']['on'] and st['cls'] and pg.locator('.p-highway-tag').is_visible(), 'on with a plain URL'
++    pg.evaluate("PILOT.highway.set(false)")
++    assert pg.evaluate("localStorage.getItem('p-highway')") == '0'
++    pg.goto(pg.url.split('#')[0].replace('&hwy=0', '') + f'#at={ORIGIN[0]},{ORIGIN[1]},600', wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.highway', timeout=10000); pg.wait_for_timeout(1200)
++    assert not _st(pg)['hwy']['on'], 'off choice remembered'
++    pg.evaluate("PILOT.highway.set(true)"); pg.wait_for_timeout(1700)
++    # choosing another base view in VIEW leaves Grid Highway so that view shows
++    pg.evaluate("PILOT.setMode ? PILOT.setMode('map') : PILOT.emit('mode', {name: 'map'})")
++    pg.wait_for_timeout(300)
++    assert not _st(pg)['hwy']['on']
++    ctx.close()
++    ctx, pg, errs2 = _open(browser, served, 390, 844, hash_='&mode=sat')
++    assert not _st(pg)['hwy']['on'], 'explicit base view in the URL wins'
++    ctx.close()
++    ctx, pg, errs3 = _open(browser, served, 390, 844, query='&view=sat')
++    assert not _st(pg)['hwy']['on'], '?view=sat (HWY-LEAD note) opens satellite'
++    errs2 += errs3
++    assert not errs and not errs2, errs + errs2
++    ctx.close()
++
++
++@browser_only
++def test_national_transmission_view(served, browser):
++    if not served['ga']:
++        pytest.skip('GridAtlas checkout not present')
++    ctx, pg, errs = _open(browser, served, 1366, 768, query='&mode=highway')
++    pg.wait_for_function("(() => { const a = PILOT.layer('grid')._api; return a.lines('400') && a.lines('275'); })()", timeout=30000)
++    # core flyTo caps at 6 km and flight at 14 km AGL (the national zoom lane lifts that); climb to 13.5 km by hand
++    pg.evaluate('PILOT.flyTo(52.4, -1.5, {alt: 6000, pitch: -1.0, instant: true, source: "test"}).then(() => { PILOT.cam.z = PILOT.ground(52.4, -1.5) + 13500; })')
++    pg.wait_for_timeout(1500)
++    st = pg.evaluate('PILOT.highway.state()')
++    assert st['national'] > 50, st
++    pg.screenshot(path=str(SHOTS / 'highway-national-1366x768.png'))
++    assert not errs, errs
++    ctx.close()
++

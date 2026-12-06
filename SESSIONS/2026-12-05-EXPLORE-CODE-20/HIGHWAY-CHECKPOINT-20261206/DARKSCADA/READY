@@ -1,0 +1,11 @@
+DARKSCADA (PYLON-52) READY 2026-12-06
+Apply to the integration tree:  python3 /tmp/vk/hwy/DARKSCADA/apply_darkscada.py /tmp/vk/hwy/wt/tools/explore/theme
+  (idempotent string edits; checked against wt and origin/main 3d674be). Plain diff vs origin/main: darkscada.diff
+Test (own file only): python3 -m pytest -q tools/explore/theme/test_pilot_highway.py  -> 13 passed (origin/main+lane and wt copy+lane)
+Files: NEW pilot-highway.js, pilot-highway.css, test_pilot_highway.py; EDIT pilot-dark.js ('dark:set' {mask, quiet}),
+  pilot-sheet.js (VIEW > Grid Highway group + hudRoute 'top:highway'), inject.py (order: darkfx, highway), pilot.html (tags).
+Default ON (addendum 1). Off when: ?hwy=0/#hwy=0, ?view=|?mode=|#mode= map|sat|street, the user switched it off last time
+  (localStorage p-highway=0), or the user picks another base view in VIEW. Forced on: ?mode=highway, #hwy=1. Key Y. Never loads LiDAR.
+Hooks for other lanes: P.emit('highway:focus', nodeRecord) on navigate arrival (or P.highway.focus(n)); listen 'highway:state'.
+  Uses PILOT.graph nearest()/neighbours()/get() for ID and LINKS when loaded; its hwy-horizon layer stands down when pilot-horizon.js ('horizon') is there.
+Shots: /tmp/vk/hwy/DARKSCADA/shots/

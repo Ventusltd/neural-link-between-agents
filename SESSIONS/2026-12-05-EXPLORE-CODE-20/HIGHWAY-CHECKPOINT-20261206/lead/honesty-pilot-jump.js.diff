@@ -1,0 +1,17 @@
+--- a2/pilot-jump.js	2026-12-06 14:58:09.134526414 +0000
++++ b2/pilot-jump.js	2026-12-06 14:58:09.195659557 +0000
+@@ -395,7 +395,13 @@
+       if (rec && (rec.name || rec.label)) remember({ label: rec.name || rec.label, kind: rec.kind || 'node', target: rec.id != null && NODE_ID.test(String(rec.id)) ? rec.id : { lat: +rec.lat, lon: +rec.lon, name: rec.name }, key: 'x:' + (rec.id != null ? rec.id : rec.lat + ',' + rec.lon) }, rec);
+       syncSteps();
+       return rec;
+-    }, function (e) { if (P.note && !/cancel|abort/i.test(String(e && e.message || e))) P.note('No connected node that way (' + String(e && e.message || e) + ').', 3000); return null; })
++    }, function (e) {
++      // HONESTY: a failed step is "unknown", never "no connection"; ABORTED is silent; loading is not absence
++      var code = e && e.code, msg = String(e && e.message || e);
++      if (P.note && code !== 'ABORTED' && !/cancel|abort/i.test(msg))
++        P.note(code === 'NOT_READY' ? 'Network still loading.' : code === 'UNAVAILABLE' ? 'Lookup unavailable right now (unknown, not absent).'
++          : 'No next node known that way in this public-data model (' + msg + ').', 3000);
++      return null; })
+       .then(function (r) { stepping = false; stepBox.removeAttribute('aria-busy'); return r; });
+   }
+   ['highway', 'highway:mode', 'mode'].forEach(function (ev) {

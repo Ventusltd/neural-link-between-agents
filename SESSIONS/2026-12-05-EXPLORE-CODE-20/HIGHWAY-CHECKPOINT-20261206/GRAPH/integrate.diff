@@ -1,0 +1,29 @@
+--- a/tools/explore/theme/inject.py	2026-12-06 14:54:35.526163442 +0000
++++ b/tools/explore/theme/inject.py	2026-12-06 14:54:35.573021655 +0000
+@@ -30,6 +30,7 @@
+ IDE_GLOB = re.compile(r'^s/[^/]+\.html$')  # pages that also get the IDE layer (owned by bonus agent B)
+ # The Pilot page (owned by bonus agent B, HOTBAR-36): byte copies when the sources exist.
+ PILOT_FILES = (('pilot.css', 'pilot/pilot.css'), ('pilot.js', 'pilot/pilot.js'), ('pilot-places.json', 'pilot/places.json'),
++               ('pilot-graph.json', 'pilot/graph.json'),   # Grid Highway network graph (derived cache; build_graph.py)
+                ('gridnav-core.js', 'pilot/gridnav-core.js'),   # Grid Highway: shared navigate core, vendored verbatim (NAVIGATE-CONTRACT.md)
+                ('pilot.webmanifest', 'pilot/manifest.webmanifest'),   # Drone View UI v2: home-screen launches run full screen
+                # home-screen icons (FIRSTSCREEN lane): apple-touch-icon for iOS, 192/512 + maskable for the manifest
+@@ -38,7 +39,7 @@
+ PILOT_PAGE = ('pilot.html', 'pilot/index.html')
+ # Pilot-200 modules (W10 CAPSTAN-41): every theme/pilot-<name>.js / .css is copied to pilot/ and tagged into the page
+ # at the markers below, in contract order (CONTRACT.md section 1: plain tags, no defer). Absent modules get no tag.
+-PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
++PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
+ PILOT_MODULE_RE = re.compile(r'^pilot-([a-z0-9]+)\.(js|css)$')
+ PILOT_CSS_MARK, PILOT_JS_MARK = '<!--pilot-module-css-->', '<!--pilot-module-js-->'
+ DRONE_ALIAS = ('drone/index.html', '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Drone View</title>'
+--- a/tools/explore/theme/pilot.html	2026-12-06 14:54:35.526253357 +0000
++++ b/tools/explore/theme/pilot.html	2026-12-06 14:54:35.573153404 +0000
+@@ -48,6 +48,7 @@
+ <script src="pilot-modes.js"></script>
+ <script src="pilot-ukpn.js"></script>
+ <script src="pilot-grid.js"></script>
++<script src="pilot-graph.js"></script>
+ <script src="pilot-lines3d.js"></script>
+ <script src="pilot-repd.js"></script>
+ <script src="pilot-vicinity.js"></script>

@@ -1,0 +1,7 @@
+READY 2026-12-06T15:11Z TWINLINK-48 lane PILOTFUSE
+Diff: /tmp/vk/hwy/PILOTFUSE/pilotfuse.diff (git apply -p1 in /tmp/vk/hwy/wt; checked against wt 31af584 + its uncommitted tree at 15:11Z)
+New: tools/explore/theme/pilot-fuse.js, test_pilot_fuse.py (9 Playwright tests, pass). Copies of both in this folder.
+Touches: pilot.js (GA domain + fallback fetch, hand-off start, card:show hook), pilot-grid/ukpn/repd.js (grid:set/ukpn:set/repd:set),
+  pilot-nav.js + pilot-opening.js (hand-off is not a SatNav link / no opening orbit), pilot-subfind.js (RECEIVER), inject.py (order: fuse after subfind),
+  pilot.html, pilot-sheet.css, test_ide.py, test_pilot_static.py, test_pilot_subfind.py.
+Pre-existing in wt, not from this lane: test_pilot_static fails for pilot-budget/compass/zoomout module shell + doi.org host.

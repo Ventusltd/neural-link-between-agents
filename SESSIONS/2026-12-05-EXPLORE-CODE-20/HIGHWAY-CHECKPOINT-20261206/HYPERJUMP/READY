@@ -1,0 +1,17 @@
+READY 2026-12-06 HYPERJUMP-42 lane HYPERJUMP (Grid Highway). Base: lead tree /tmp/vk/hwy/wt (with CONTRACT gridnav-core.js + GRAPH pilot-graph.js/json present).
+
+Files (drop-ins for tools/explore/theme/):
+  pilot-hyperjump.js       module: window.gridatlas (contract v1, app 'pilot') = PILOT.gridatlas; navigate/here/step/abort/handoff/on/off/core
+  integrate.diff           pilot.html tag (after pilot-opening.js; unranked so no inject.py change) + core-patch.diff
+  core-patch.diff          pilot.js flyTo: honours o.duration (s) and o.peak (m, capped PILOT.maxAlt || 12000); PILOT.flyCaps. 3 lines, no fork.
+  test_pilot_hyperjump.py  8 tests, run alone: python3 -m pytest -q test_pilot_hyperjump.py   (8 passed, ~80 s; dropin + integrated scratch copies, offline, real graph)
+
+Behaviour:
+  - arc flight via core PILOT.flyTo; timing GRIDNAV.flightDurationMs (hyper London-Glasgow 2.85 s, the contract number; brief said 3-4 s), peak GRIDNAV.arcPeakAltitudeM capped by core ceiling (set PILOT.maxAlt to go higher, e.g. 1e6 when the ZOOM/LOD lane allows)
+  - ease in/out + heading turn to course and to arrival heading (core arc); abort on touch of map/stick, keys, drag, wheel -> ABORTED, navigate:abort reason 'user'; superseded; opts.signal
+  - reduced motion: instant cut behind 0.22 s opacity fade, durationMs 0, async resolve
+  - via:'network': PILOT.graph.path, stops at substations (max 16), navigate:hop events; no path/graph -> arc + arrival.note 'network path unknown'
+  - step(+1/-1) contract 2.2 (bearing vs heading / reverse); keys '.'/'>' and ','/'<'; see-through prev/next pill #p-hj (44 px) only while on a network node, shows name + kV (or "kV unknown")
+  - updateUrl: replaceState latitude/longitude/zoom/alt/node, other query keys kept
+  - without PILOT.flyCaps (unpatched core) uses PILOT._timeScale for the flight only, restored after
+Notes for lead: #p-hj sits bottom-centre 112 px above the safe area; move it into GO/VIEW if JUMPUI prefers (P.hyperjump.controls). If another script already owns window.gridatlas with version != '1' this module leaves it alone; with version '1' it extends it (keeps an existing handoff/on).

@@ -1,0 +1,13 @@
+HORIZON-47 READY (HWY lane HORIZON)
+Diff: /tmp/vk/hwy/HORIZON/horizon.diff  (against /tmp/vk/hwy/wt working tree as of 14:58Z; apply: cd wt && git apply -p1 horizon.diff)
+  new  tools/explore/theme/pilot-horizon.js        wireframe ground to the horizon (layer 'horizon', order 3, coversGrid)
+  new  tools/explore/theme/test_pilot_horizon.py   9 tests (static, node pure helpers, Playwright 390x844 + 1366x768)
+  pilot.js        PILOT.litExtent() hook (this frame's drawn imagery tiles), drawGrid skips when a coversGrid layer is visible,
+                  FIX drawSky sign: hy = Ht/2 + tan(pitch)*F (was minus: sky was painted over the ground below the real horizon)
+  pilot-darkfx.js horizonY fallback: same sign fix
+  pilot-dark.js   WIRE ground keeps its dark fill but defers its small wire to the horizon layer when visible
+  inject.py / pilot.html  'horizon' after 'lidar' in module order, literal script tag
+Test: python3 -m pytest -q tools/explore/theme/test_pilot_horizon.py -> 9 passed (on wt + diff)
+Shots: /tmp/vk/hwy/HORIZON/shots/
+Notes for lead: core clamps cam.z at 14000 (frame) / 12000 (steer); horizon is tested to 1000 km in the pure plan only.
+Raise the clamp for ~1000 km and the wire follows (rings to the limb, max 18 rings). ?horizon=0 or PILOT.horizon.set(false) turns it off.

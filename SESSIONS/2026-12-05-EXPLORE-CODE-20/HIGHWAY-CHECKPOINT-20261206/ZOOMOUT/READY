@@ -1,0 +1,7 @@
+ZOOMOUT (APOGEE-71) READY 2026-12-06 ~15:05Z
+Deliverables (in /tmp/vk/hwy/ZOOMOUT/):
+- zoomout.diff: unified diff against the lead tree /tmp/vk/hwy/wt/tools/explore/theme as of 15:03Z (HORIZON, graph and lines3d already in it). Apply with: cd /tmp/vk/hwy/wt && patch -p1 < /tmp/vk/hwy/ZOOMOUT/zoomout.diff
+- apply_core.py <theme>: the same edits as anchored string replacements. Idempotent. Use it if the diff no longer applies because the tree moved.
+- pilot-zoomout.js / pilot-zoomout.css: the new module. test_pilot_zoomout.py: the test (7 tests). It ran 7/7 on the lead tree with the lane applied, in 127 s, using the real atlas-v9 GridAtlas files.
+Core: MAXALT 1,000 km (was 14 km; the steer cap was 12 km), lodOf 4 at 25 km and 5 at 150 km. From lod 4 only layers marked wide or coversGrid (horizon) draw, plus modes-fade, goto-mark and dark-ground; pick is gated the same way. Also: v.wide footprint bbox, flights with large height ratios move on a log scale, PILOT.zoomBy (pinch, Ctrl+wheel, - and =), the pitch eases down above 30 km, the view widens up to 28% above 100 km, and satellite and base maps go down to z5/z4.
+Not run: test_pilot_static and the other suites (rule: own test only).

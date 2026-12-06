@@ -1,0 +1,11 @@
+--- a2/pilot-hyperjump.js	2026-12-06 14:58:09.134487079 +0000
++++ b2/pilot-hyperjump.js	2026-12-06 14:58:09.195497654 +0000
+@@ -247,7 +247,7 @@
+   function next(opts) {
+     if (!graph()) { if (P.note) P.note('Network graph not loaded yet.', 2500); return rej(err('navigate: no network graph', 'no-graph')); }
+     var r = ranked();
+-    if (!r.length) { if (P.note) P.note('No connected node here.', 2500); return rej(err('navigate: no neighbour', 'no-neighbour')); }
++    if (!r.length) { if (P.note) P.note('Connections unknown here: no link inferred in this public-data model (unknown, not none).', 3000); return rej(err('navigate: no neighbour', 'no-neighbour')); }
+     if (!S.node) { var h = here(); if (h) S.node = rec(h); }
+     return navigate({ id: r[0].id }, opts || { speed: 'hyper' });
+   }

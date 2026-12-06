@@ -1,0 +1,19 @@
+--- a/tools/explore/theme/pilot.js	2026-12-06 14:49:04.754188902 +0000
++++ b/tools/explore/theme/pilot.js	2026-12-06 14:49:04.847966496 +0000
+@@ -290,6 +290,8 @@
+       flight.dyaw = turn(flight.from.yaw, end.yaw);
+       if (arc) { flight.s = 3 + 2.2 * Math.log(Math.max(1, dkm)) / Math.LN2; flight.peak = Math.min(12000, 400 + dkm * 60); flight.cy = PILOT.bearing(c.lat, c.lon, end.lat, end.lon) * RAD; }
+       else flight.s = o._swoop ? 3.2 : clamp(2.2 + dkm * 0.6, 2.2, 5);
++      if (o.duration != null && isFinite(o.duration)) flight.s = clamp(+o.duration, 0.3, 60);   // HYPERJUMP: caller-set flight time (seconds)
++      if (arc && o.peak != null && isFinite(o.peak)) flight.peak = clamp(+o.peak, 0, PILOT.maxAlt || 12000);   // HYPERJUMP: caller-set arc height (metres)
+       cam.speed = 0; cruise = 0;
+     });
+     p.catch(noop);
+@@ -324,6 +326,7 @@
+     return flyTo(P.lat, P.lon, { hdg: Math.atan2(dir[0], dir[1]) / RAD, dist: 800, alt: 230, pitch: -0.26, label: P.name, source: 'place', id: idx, instant: instant, _swoop: first });
+   }
+   PILOT.flyTo = flyTo;
++  PILOT.flyCaps = { duration: true, peak: true };   // flyTo honours o.duration and o.peak (HYPERJUMP)
+   PILOT.flyToPlace = function (i, opts) { return flyToPlace(+i || 0, opts && opts.instant); };
+   PILOT.places = function () { return DATA ? DATA.places : []; };
+   PILOT.stop = function () { cancelFlight('cancelled'); if (steerFn) { steerFn = null; PILOT.emit('steer:cancel', { reason: 'stop' }); } cam.speed = 0; cruise = 0; };

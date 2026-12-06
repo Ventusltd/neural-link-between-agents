@@ -1,0 +1,19 @@
+--- a/CONTRACT.md	2026-12-06 14:57:42.650497178 +0000
++++ b/CONTRACT.md	2026-12-06 14:57:42.771090038 +0000
+@@ -115,7 +115,7 @@
+   kv: 400 | null,                // highest voltage in kV; null = unknown. 0 or negative is coerced to null
+   lat: 51.56, lon: -2.47,        // WGS84 degrees, required
+   neighbours: ['sub:melksham-400'] | [] | null,  // connected node ids; null = unknown, [] = known to have none
+-  source: 'NESO/NGET ETYS 2024 (public)' | null  // provenance string for the readout
++  source: 'OpenStreetMap contributors (ODbL), via GridAtlas atlas-v9' | null  // provenance string for the readout (the data actually loaded)
+ }
+ ```
+ 
+@@ -155,6 +155,7 @@
+ 
+ | name | when | `detail` |
+ |---|---|---|
++| `ready` | once, when `window.gridatlas.navigate` is usable | `{ app, version }` |
+ | `navigate:start` | after resolution succeeds, before the camera moves | `{ seq, target, record, from: {lat, lon, alt|zoom}, via, speed, distanceKm, durationMs, source }` |
+ | `navigate:arrive` | camera at the target, before the Promise resolves | `{ seq, record, arrival, source }` |
+ | `navigate:abort` | superseded, user took control, or `signal` aborted | `{ seq, record, reason: 'superseded' \| 'user' \| 'signal', at: {lat, lon}, source }` |

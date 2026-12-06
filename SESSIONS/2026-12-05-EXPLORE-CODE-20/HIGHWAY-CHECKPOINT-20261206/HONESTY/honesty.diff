@@ -1,0 +1,62 @@
+--- a/pilot-darkfx.js	2026-12-06 14:57:42.638035979 +0000
++++ b/pilot-darkfx.js	2026-12-06 14:57:42.770733069 +0000
+@@ -47,7 +47,7 @@
+   var REDUCED = !!P.reduced;
+   var st = {
+     dark: false, glowByDark: false, userOn: true, quality: 1, fps: 60, fpsN: 0, ms: 0, frameMs: 0, lastFrame: -1, slow: 0, fast: 0,
+-    focus: null, pulse: null, flashes: null, flashSrc: 'none', cand: [], candT: 0, drawnBolts: 0, minBoltAgl: null,
++    focus: null, pulse: null, flashes: null, hwy: false, flashSrc: 'none', cand: [], candT: 0, drawnBolts: 0, minBoltAgl: null,
+     samples: [], bolts: 0, parts: {}, bloomKey: '', focusSerial: 0, stars: null, band: null, bloom: null, sprites: {}, proj: null, caption: ''
+   };
+   try { if (localStorage.getItem('p-darkfx-on') === '0') st.userOn = false; } catch (e) { /* private mode */ }
+@@ -260,7 +260,8 @@
+       CLASSES.forEach(function (c) { g.strokeStyle = rgba(COL[c], 0.95); g.lineWidth = c >= 275 ? 2.2 : 1.7; g.stroke(paths[c]); });
+       // 3) decorative flow: small dots drifting along each line in its mapped drawing order (never under reduced
+       //    motion). Speed and spacing are constants: they show nothing measured.
+-      if (!REDUCED && q >= 1) {
++      //    Off while Grid Highway is on: a SCADA-style view must not imply live power flow (HONESTY lane).
++      if (!REDUCED && q >= 1 && !st.hwy) {
+         var tot = 0; F.lines.forEach(function (L) { tot += L.len; });
+         var sp = Math.max(FLOW_SPACING_M, tot / FLOW_MAX_DOTS), off = (now / 1000) * FLOW_SPEED_M % sp, dot = dotSprite(), n = 0;
+         for (var i = 0; i < F.lines.length && n < FLOW_MAX_DOTS; i++) {
+@@ -462,6 +463,7 @@
+     st.flashes = d.on === false || !Array.isArray(d.lat) ? null : { lat: d.lat, lon: d.lon, t: d.t || [], id: d.id || [], n: Math.min(d.lat.length, (d.lon || []).length) };
+     st.candT = 0;
+   });
++  P.on('highway:state', function (d) { st.hwy = !!(d && d.on); });
+   P.on('darkfx:set', function (d) { if (d && 'on' in d) setUser(!!d.on); });
+   P.onFrame(function () { if (active()) status(false); });
+ 
+--- a/pilot-highway.js	2026-12-06 14:57:42.640008031 +0000
++++ b/pilot-highway.js	2026-12-06 14:57:42.770966004 +0000
+@@ -164,7 +164,10 @@
+         if (hit) cnt++;
+       });
+     });
+-    return { n: cnt, src: 'mapped line ends (' + kinds.join('/') + ' kV loaded)' };
++    // HONESTY: none found is unknown, never zero; with only some classes loaded the count is a lower bound
++    if (!cnt) return null;
++    var all = kinds.length === 4;
++    return { n: (all ? '' : 'at least ') + cnt, src: 'mapped line ends (' + kinds.join('/') + ' kV loaded)' };
+   }
+ 
+   // ---- S06 readouts (HUD details) + the permanent honesty line under the HUD strip
+--- a/CONTRACT.md	2026-12-06 14:57:42.650497178 +0000
++++ b/CONTRACT.md	2026-12-06 14:57:42.771090038 +0000
+@@ -115,7 +115,7 @@
+   kv: 400 | null,                // highest voltage in kV; null = unknown. 0 or negative is coerced to null
+   lat: 51.56, lon: -2.47,        // WGS84 degrees, required
+   neighbours: ['sub:melksham-400'] | [] | null,  // connected node ids; null = unknown, [] = known to have none
+-  source: 'NESO/NGET ETYS 2024 (public)' | null  // provenance string for the readout
++  source: 'OpenStreetMap contributors (ODbL), via GridAtlas atlas-v9' | null  // provenance string for the readout (the data actually loaded)
+ }
+ ```
+ 
+@@ -155,6 +155,7 @@
+ 
+ | name | when | `detail` |
+ |---|---|---|
++| `ready` | once, when `window.gridatlas.navigate` is usable | `{ app, version }` |
+ | `navigate:start` | after resolution succeeds, before the camera moves | `{ seq, target, record, from: {lat, lon, alt|zoom}, via, speed, distanceKm, durationMs, source }` |
+ | `navigate:arrive` | camera at the target, before the Promise resolves | `{ seq, record, arrival, source }` |
+ | `navigate:abort` | superseded, user took control, or `signal` aborted | `{ seq, record, reason: 'superseded' \| 'user' \| 'signal', at: {lat, lon}, source }` |

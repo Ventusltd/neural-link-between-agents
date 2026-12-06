@@ -1,0 +1,28 @@
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -264,9 +264,12 @@
+     o = o || {}; lat = +lat; lon = +lon;
+     if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180) { var bad = Promise.reject(new Error('flyTo: bad coordinate')); bad.catch(noop); return bad; }
+     cancelFlight('cancelled');
++    if (steerFn) { steerFn = null; PILOT.emit('steer:cancel', { reason: 'flyTo' }); }   // one camera owner: a flight ends a follow (SatNav) instead of it steering away on arrival
+     var c = camLL(), dkm = PILOT.dist(c.lat, c.lon, lat, lon) / 1000;
+     var sd = o.dist == null ? 800 : Math.max(0, +o.dist || 0), agl = clamp(o.alt == null ? 230 : +o.alt || 0, 15, 6000);
+     var hdg = o.hdg != null ? +o.hdg : (dkm > 0.05 ? PILOT.bearing(c.lat, c.lon, lat, lon) : c.hdg);
++    // facing the target from here: stand off at most half the way, so "Fly here" on a near point never ends behind the camera (flying backwards, away from it)
++    if (o.hdg == null && !o._swoop && dkm > 0.05) sd = Math.min(sd, dkm * 500);
+     var e = sd > 0 ? dest(lat, lon, hdg + 180, sd) : [lat, lon];
+     var pitch = clamp(o.pitch != null ? +o.pitch : (sd > 0 ? -Math.atan2(agl, sd) : -1.45), -1.45, 0.3);
+     var end = { lat: e[0], lon: e[1], agl: agl, z: groundLL(lat, lon) + agl, yaw: hdg * RAD, pitch: pitch, tlat: lat, tlon: lon };
+--- a/tools/explore/theme/pilot-stick.js
++++ b/tools/explore/theme/pilot-stick.js
+@@ -124,7 +124,9 @@
+ 
+   // ---- placement: sit 8 px above whatever is docked at the bottom under the control (category row, ticker, credit,
+   // card bar, old pad), so the module fits any layout lane; re-checked every 15 frames and on resize (a few rects).
+-  var DOCKS = '[data-p-dock], #p-sheet-dock, #p-cats, #p-catbar, #p-bottom, #p-tabs, #p-ticker-edge, #credit, #card, #pad, #keys, [data-p-zone="br"], .p-hud-bottom';
++  // Not .p-hud-bottom: the core already places that slot above the stick (layoutSlots), and both chasing each other
++  // made the tap chip and the stick jump about 200 px every half second on phones, so "Fly here" moved under the finger.
++  var DOCKS = '[data-p-dock], #p-sheet-dock, #p-cats, #p-catbar, #p-bottom, #p-tabs, #p-ticker-edge, #credit, #card, #pad, #keys, [data-p-zone="br"]';
+   var base = {};
+   function lift(node, key) {
+     var H = W.innerHeight;

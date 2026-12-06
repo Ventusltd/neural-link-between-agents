@@ -1,0 +1,10 @@
+READY 2026-12-06 GATLAS (PATHFINDER-52)
+PR: Ventusltd/gridatlas#169 (DRAFT) https://github.com/Ventusltd/gridatlas/pull/169
+Branch: preview/gridnav-navigate-gatlas @ 2544b594 (off origin/main 98b5004c); worktree /tmp/vk/hwy/GATLAS/wt
+Preview route (after owner merge + Pages): /gridatlas/atlas/v/202612061500/
+Core: atlas/modules/gridnav-core.js sha256 7d9e1862ec8e914c77dd72813dcb8e7d72ed1509be27b482ef3f84912f68f5d5 (verbatim)
+Ids: GRAPH rule (sub:<slug(name)>-<class>, ~N on id_clash, sub:ga-N unnamed, pt: junctions); graph pinned c87b8b41...
+Gates: loop lint PASS; state --stdout == STATE.md; preview proof PASS; core test PASS; browser conformance 27/27 PASS
+Test: GRIDNAV_LOCAL_VENDOR=/tmp/vk/pilotnav/m3/vendor-test/package/dist python3 tools/gridnav/gridnav-browser.py
+CROSSTEST: HWY_GA_PATH=atlas/v/202612061500/ (Drone View half skips until integrated)
+Production atlas/current.json, STATE.md untouched. Not merged.

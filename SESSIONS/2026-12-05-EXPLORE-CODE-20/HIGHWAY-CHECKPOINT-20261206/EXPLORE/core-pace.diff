@@ -1,0 +1,32 @@
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -876,7 +876,7 @@
+   // ---- frame loop
+   function frame(now) {
+     var raw = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; frameNo++;
+-    if (raw > 0) fps = fps * 0.95 + (1 / raw) * 0.05;
++    if (raw > 0 && !paceGap) fps = fps * 0.95 + (1 / raw) * 0.05;   // paced idle frames never lower the fps estimate (darkfx quality reads it)
+     var dt = Math.min(0.05, raw) * timeScale, agl0 = cam.z - ground(cam.x, cam.y);
+     demPause = agl0 > 3000 || imgPause;
+     if (flight) flyStep(raw * timeScale);
+@@ -919,8 +919,19 @@
+     drawLayers(now); drawStreaks(); hud();
+     if (frameNo % 30 === 0) layoutSlots();
+   }
++  // ---- idle pacing hook (HWY EXPLORE lane, after Kuiper's frame loop): PILOT.setPace(fn, count) where fn(now) returns
++  // the minimum ms between painted frames (0 = every frame); count(painted) is told what happened. No hook: unchanged.
++  var paceFn = null, paceCount = null, paceGap = 0, lastPaint = -1e9;
++  PILOT.setPace = function (fn, count) { paceFn = typeof fn === 'function' ? fn : null; paceCount = typeof count === 'function' ? count : null; paceGap = 0; };
++  PILOT.flying = function () { return !!(flight || steerFn); };
+   function step(now) {
+-    try { frame(now); } catch (e) { warnOnce('frame', e); }
++    var g = 0;
++    if (paceFn) { try { g = Math.max(0, Math.min(250, +paceFn(now) || 0)); } catch (e) { warnOnce('pace', e); g = 0; } }
++    if (!g || now - lastPaint >= g - 2) {
++      paceGap = g; lastPaint = now;
++      try { frame(now); } catch (e) { warnOnce('frame', e); }
++      if (paceCount) paceCount(true);
++    } else if (paceCount) paceCount(false);
+     if (!D.hidden) requestAnimationFrame(step); else paused = true;
+   }
+   var paused = false;

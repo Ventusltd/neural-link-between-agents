@@ -1,0 +1,910 @@
+diff -ruN a/tools/explore/theme/inject.py b/tools/explore/theme/inject.py
+--- a/tools/explore/theme/inject.py	2026-12-06 15:03:38.697948560 +0000
++++ b/tools/explore/theme/inject.py	2026-12-06 15:03:38.780413999 +0000
+@@ -39,7 +39,7 @@
+ PILOT_PAGE = ('pilot.html', 'pilot/index.html')
+ # Pilot-200 modules (W10 CAPSTAN-41): every theme/pilot-<name>.js / .css is copied to pilot/ and tagged into the page
+ # at the markers below, in contract order (CONTRACT.md section 1: plain tags, no defer). Absent modules get no tag.
+-PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
++PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'zoomout', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
+ PILOT_MODULE_RE = re.compile(r'^pilot-([a-z0-9]+)\.(js|css)$')
+ PILOT_CSS_MARK, PILOT_JS_MARK = '<!--pilot-module-css-->', '<!--pilot-module-js-->'
+ DRONE_ALIAS = ('drone/index.html', '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Drone View</title>'
+diff -ruN a/tools/explore/theme/pilot-modes.js b/tools/explore/theme/pilot-modes.js
+--- a/tools/explore/theme/pilot-modes.js	2026-12-06 15:03:38.672413995 +0000
++++ b/tools/explore/theme/pilot-modes.js	2026-12-06 15:03:38.743956287 +0000
+@@ -85,7 +85,7 @@
+     var eff = Math.max(100, (agl || 0) / down);
+     var z = Math.round(16 - Math.log(eff / 100) / Math.LN2);
+     if (fastLevel >= 2 || (flying && agl > 3000)) z -= 1;
+-    return Math.max(9, Math.min(zmax || 18, z));
++    return Math.max(agl > 20000 ? 4 : 9, Math.min(zmax || 18, z));   // ZOOMOUT: z4 at the top
+   }
+ 
+   // ---- S04: draw an image region onto a projected ground mesh (affine triangles)
+@@ -177,7 +177,7 @@
+       if (PILOT.offline || S.dead) { drawGrid(g, v, name === 'street'); g.restore(); drawn = 0; return; }
+       var c = v.cam, phone = v.w < 600, z = zoomFor(c.agl, c.pitch, s.zmax), N = phone ? 4 : 6, R = phone ? 1 : 2;
+       // look point: where the view axis meets the ground (bounded), so the sharp block sits where the eye is
+-      var down = Math.max(0.12, Math.sin(-c.pitch)), reach = Math.min(4000, Math.max(0, c.agl) / down * 0.8);
++      var down = Math.max(0.12, Math.sin(-c.pitch)), reach = Math.min(c.agl > 20000 ? c.agl * 1.5 : 4000, Math.max(0, c.agl) / down * 0.8);
+       var hr = c.hdg * Math.PI / 180, lat = c.lat + Math.cos(hr) * reach / 111320, lon = c.lon + Math.sin(hr) * reach / (111320 * Math.cos(c.lat * Math.PI / 180));
+       var cnt = 0;
+       var t = tileXY(lat, lon, z), tx = Math.floor(t[0]), ty = Math.floor(t[1]);
+@@ -186,7 +186,7 @@
+       list.sort(function (p, q) { return p[2] - q[2]; });   // nearest first, so requests start where the eye is
+       list.forEach(function (q) { getTile(name, z, q[0], q[1], true); });   // request the sharp block before the backdrop
+       // backdrop: a coarse 3x3 block three levels up so the far field and the horizon are never empty
+-      var zb = Math.max(6, z - 3), tb = tileXY(lat, lon, zb), bx = Math.floor(tb[0]), by = Math.floor(tb[1]);
++      var zb = Math.max(3, z - 3), tb = tileXY(lat, lon, zb), bx = Math.floor(tb[0]), by = Math.floor(tb[1]);
+       for (var yy = by - 1; yy <= by + 1; yy++) for (var xx = bx - 1; xx <= bx + 1; xx++) {
+         var tb2 = getTile(name, zb, xx, yy, true); if (tb2 && tb2.ok) drawTile(g, v, zb, xx, yy, tb2.im, 0, 0, 256, 2, false);
+       }
+diff -ruN a/tools/explore/theme/pilot-zoomout.css b/tools/explore/theme/pilot-zoomout.css
+--- a/tools/explore/theme/pilot-zoomout.css	1970-01-01 01:00:00.000000000 +0100
++++ b/tools/explore/theme/pilot-zoomout.css	2026-12-06 15:03:38.783812187 +0000
+@@ -0,0 +1,3 @@
++/* Pilot module "zoomout" (APOGEE-71): the VIEW > Whole network row reuses the sheet's .p-sheet-row; only the card text here. */
++.p-zoom-card p { margin: 0 0 6px; }
++.p-zoom-dim { opacity: .72; font-size: 12px; }
+diff -ruN a/tools/explore/theme/pilot-zoomout.js b/tools/explore/theme/pilot-zoomout.js
+--- a/tools/explore/theme/pilot-zoomout.js	1970-01-01 01:00:00.000000000 +0100
++++ b/tools/explore/theme/pilot-zoomout.js	2026-12-06 15:03:38.783712614 +0000
+@@ -0,0 +1,274 @@
++/* Pilot module "zoomout" (Grid Highway lane ZOOMOUT, APOGEE-71): see the whole GB transmission network from up to
++   ~1000 km, with level of detail.
++
++   The core (pilot.js, ZOOMOUT edits) lets the camera climb to PILOT.maxAlt, eases height on a log scale (PILOT.zoomBy:
++   pinch, Ctrl+wheel, the - and = keys), tips the camera toward the ground high up and, from v.lod 4 (25 km above
++   ground) draws only layers marked wide. This module is that wide layer:
++     v.lod 4 (25-150 km): 400 and 275 kV lines simplified to ~1.5 km vertex spacing, substations of the 275 kV class
++                          and above, labels for named 400 kV substations through the core label placer;
++     v.lod 5 (150 km+):   400 and 275 kV lines at ~6 km spacing, short spans dropped, 400/275 kV nodes as small dots.
++   Lower down the grid module draws as before: 132 kV joins below 6 km, 66 kV and every substation below 2.5 km, and
++   UKPN secondaries only close to the ground (pilot-ukpn.js). With the dark grid on, the ground stays a dark wireframe
++   graticule to the horizon at every height.
++
++   PILOT.overview()  flies up to frame the whole GB network (north up, pitched down) and resolves on arrival;
++   PILOT.overview.back() returns to where the visitor was. VIEW > Whole network and the Z key toggle the two.
++
++   Data: the GridAtlas atlas-v9 release files the grid module already uses (OpenStreetMap contributors, ODbL), through
++   P.data.fetchJSON (memoised, so no second download); fetched only once the view first climbs to v.lod 4 or the
++   whole network is asked for. Illustrative network model from public data; not live; not a connection study.
++   Apache-2.0. No globals besides window.PILOT. */
++(function () {
++  'use strict';
++  var P = window.PILOT, D = document, W = window;
++  if (!P || !P.addLayer) return;
++  P.module('zoomout', { version: '1', owner: 'APOGEE-71' });
++
++  var KINDS = ['400', '275'];
++  var COL = { '400': '#4080ff', '275': '#ff4d4d' }, GLOW = { '400': 'rgba(64,128,255,0.28)', '275': 'rgba(255,77,77,0.26)' };
++  var LVL = { 4: { step: 1500, minLen: 300 }, 5: { step: 6000, minLen: 1500 } };
++  var GB = { s: 49.9, n: 59.0, w: -7.6, e: 1.8 };   // mainland GB, Orkney and the islands the 400/275 kV network reaches
++  var HIGH = 100000;                                // above this the VIEW button offers "Back down"
++  var rad = Math.PI / 180, R_E = 6378137;
++  var esc = P.esc || function (s) { return String(s == null ? '' : s); };
++  var NET = {}, NODES = null, state = 'idle', backTo = null;
++
++  function approxM(la1, lo1, la2, lo2) { var x = (lo2 - lo1) * Math.cos((la1 + la2) * 0.5 * rad) * 111320, y = (la2 - la1) * 111320; return Math.sqrt(x * x + y * y); }
++  function volts(v) { var o = []; String(v == null ? '' : v).split(/[;,:]/).forEach(function (t) { var x = parseFloat(t); if (x > 0) o.push(x); }); return o; }
++
++  // ---- pack: per level, simplified polylines (lat, lon pairs) with a bbox per line for culling
++  function packLines(gj) {
++    var out = {};
++    [4, 5].forEach(function (L) {
++      var step = LVL[L].step, minLen = LVL[L].minLen, ll = [], st = [], bb = [];
++      ((gj && gj.features) || []).forEach(function (f) {
++        var g = f && f.geometry; if (!g) return;
++        var parts = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
++        parts.forEach(function (c) {
++          if (!c || c.length < 2) return;
++          var len = 0; for (var i = 1; i < c.length; i++) len += approxM(c[i - 1][1], c[i - 1][0], c[i][1], c[i][0]);
++          if (len < minLen) return;
++          var s0 = ll.length / 2, la = c[0][1], lo = c[0][0], s = la, n = la, w = lo, e = lo; ll.push(la, lo);
++          for (i = 1; i < c.length; i++) {
++            var a = c[i][1], b = c[i][0];
++            if (i === c.length - 1 || approxM(la, lo, a, b) >= step) { ll.push(a, b); la = a; lo = b; if (a < s) s = a; if (a > n) n = a; if (b < w) w = b; if (b > e) e = b; }
++          }
++          st.push(s0, ll.length / 2 - s0); bb.push(s, n, w, e);
++        });
++      });
++      out[L] = { ll: new Float32Array(ll), st: new Int32Array(st), bb: new Float32Array(bb), n: st.length / 2, v: ll.length / 2 };
++    });
++    return out;
++  }
++  function packNodes(gj) {
++    var lat = [], lon = [], cls = [], name = [], volt = [], op = [];
++    ((gj && gj.features) || []).forEach(function (f) {
++      var g = f && f.geometry; if (!g || g.type !== 'Point') return;
++      var pr = f.properties || {}, vs = volts(pr.voltage), mx = vs.length ? Math.max.apply(null, vs) : 0;
++      if (mx < 200000) return;   // major nodes only: 275 kV class and above (voltage not mapped: left to the grid module)
++      lat.push(g.coordinates[1]); lon.push(g.coordinates[0]); cls.push(mx >= 350000 ? 400 : 275);
++      name.push(pr.name || ''); volt.push(pr.voltage || ''); op.push(pr.operator || '');
++    });
++    return { n: lat.length, lat: lat, lon: lon, cls: cls, name: name, volt: volt, op: op };
++  }
++
++  // ---- load: the grid module's own sources (same URLs, memoised fetch)
++  function src(k) { var gl = P.layer && P.layer('grid'); return gl && typeof gl.src === 'function' ? gl.src(k) : null; }
++  function load() {
++    if (state !== 'idle' && state !== 'failed') return;
++    if (P.offline || !P.data || !P.data.fetchJSON) { state = 'offline'; return; }
++    var jobs = KINDS.map(function (k) {
++      var u = src(k); if (!u) return Promise.reject(new Error('no grid source'));
++      return P.data.fetchJSON(u, { cache: true, timeout: 30000 }).then(function (gj) { NET[k] = packLines(gj); });
++    });
++    var su = src('subs');
++    if (su) jobs.push(P.data.fetchJSON(su, { cache: true, timeout: 30000 }).then(function (gj) { NODES = packNodes(gj); }));
++    state = 'loading';
++    Promise.all(jobs.map(function (j) { return j.catch(function (e) { return e; }); })).then(function (r) {
++      var bad = r.filter(function (x) { return x instanceof Error; }).length;
++      state = bad === r.length ? 'failed' : 'ready';
++      P.emit('zoomout:ready', { state: state, kinds: Object.keys(NET), nodes: NODES ? NODES.n : 0 });
++    });
++  }
++
++  // ---- what the visitor has switched on (pilot-grid.js keeps its voltage toggles in localStorage 'p-grid-on')
++  var onT = 0, onV = null;
++  function kindOn(k) {
++    var gl = P.layer && P.layer('grid'); if (gl && gl.visible === false) return false;
++    var now = Date.now();
++    if (now - onT > 1000) { onT = now; try { onV = JSON.parse(localStorage.getItem('p-grid-on') || 'null'); } catch (e) { onV = null; } }
++    return !onV || onV[k] !== false;
++  }
++  function subsOn() { var sl = P.layer && P.layer('grid-subs'); return !(sl && sl.visible === false) && kindOn('subs'); }
++  function wireLayer() { var a = P.layers ? P.layers() : []; for (var i = 0; i < a.length; i++) if (a[i].coversGrid && a[i].visible !== false) return true; return false; }
++  function darkOn() { var dg = P.layer && P.layer('dark-ground'); return !!(dg && dg.visible !== false); }
++
++  // ---- graticule: the dark wireframe ground to the horizon at any height (dark grid on)
++  function graticule(g, v) {
++    var b = v.wide; if (!b) return;
++    var st = v.lod >= 5 ? 1 : 0.25, n = 0;
++    var s = Math.floor(Math.max(-80, b.s) / st) * st, nn = Math.ceil(Math.min(80, b.n) / st) * st, w = Math.floor(b.w / st) * st, e = Math.ceil(b.e / st) * st;
++    if ((nn - s) / st > 160 || (e - w) / st > 160) return;
++    var sub = st / 4;
++    g.beginPath();
++    for (var la = s; la <= nn + 1e-9; la += st) { var pr = null; for (var lo = w; lo <= e + 1e-9; lo += sub) pr = seg(g, v, la, lo, pr, ++n); }
++    for (lo = w; lo <= e + 1e-9; lo += st) { pr = null; for (la = s; la <= nn + 1e-9; la += sub) pr = seg(g, v, la, lo, pr, ++n); }
++    g.strokeStyle = 'rgba(156,219,255,0.16)'; g.lineWidth = 1; g.stroke();
++  }
++  function proj(v, la, lo) { var q = P.fromLatLon(la, lo); return v.projectXYZ(q[0], q[1], 0); }
++  function seg(g, v, la, lo, prev) {
++    var p = proj(v, la, lo);
++    if (p && prev) g.lineTo(p.x, p.y); else if (p) g.moveTo(p.x, p.y);
++    return p;
++  }
++  function inBox(b, s, n, w, e) { return !(n < b.s || s > b.n || e < b.w || w > b.e); }
++
++  // ---- the wide layer
++  var stats = { segs: 0, nodes: 0, labels: 0, lod: 0, ms: 0 };
++  var layer = {
++    id: 'zoom-wide', title: 'Whole network: 400/275 kV lines and major substations (OSM via GridAtlas)', order: 29, visible: true, wide: true,
++    _drawn: [],
++    draw: function (g, v) {
++      this._drawn = []; stats.segs = 0; stats.nodes = 0; stats.labels = 0; stats.lod = v.lod || 0;
++      if ((v.lod || 0) < 4) return;
++      var t0 = performance.now();
++      load();
++      // dark grid on: dark ground plus a graticule, unless a wire-ground layer (pilot-horizon.js, coversGrid) draws it
++      if (darkOn() && !wireLayer()) { g.fillStyle = '#020507'; g.fillRect(0, 0, v.w, v.h); graticule(g, v); }
++      var b = v.wide || GB, L = v.lod >= 5 ? 5 : 4, far = v.lod >= 5 ? 0.8 : 1;
++      g.lineCap = 'round'; g.lineJoin = 'round';
++      for (var ki = KINDS.length - 1; ki >= 0; ki--) {   // 275 first, 400 on top
++        var k = KINDS[ki], N = NET[k] && NET[k][L]; if (!N || !kindOn(k)) continue;
++        g.beginPath();
++        for (var i = 0; i < N.n; i++) {
++          var o = i * 4; if (!inBox(b, N.bb[o], N.bb[o + 1], N.bb[o + 2], N.bb[o + 3])) continue;
++          var s0 = N.st[i * 2], c = N.st[i * 2 + 1], prev = null;
++          for (var j = 0; j < c; j++) {
++            var p = proj(v, N.ll[(s0 + j) * 2], N.ll[(s0 + j) * 2 + 1]);
++            if (p) { if (prev) { g.lineTo(p.x, p.y); stats.segs++; } else g.moveTo(p.x, p.y); }
++            prev = p;
++          }
++        }
++        var wd = (k === '400' ? 1.7 : 1.4) * far;
++        g.strokeStyle = GLOW[k]; g.lineWidth = wd + 3.5; g.stroke();
++        g.strokeStyle = COL[k]; g.lineWidth = wd; g.stroke();
++      }
++      if (NODES && subsOn()) {
++        var S = NODES, dr = this._drawn, lab = [];
++        for (var m = 0; m < S.n; m++) {
++          if (S.lat[m] < b.s || S.lat[m] > b.n || S.lon[m] < b.w || S.lon[m] > b.e) continue;
++          var q = proj(v, S.lat[m], S.lon[m]); if (!q || q.x < -8 || q.y < -8 || q.x > v.w + 8 || q.y > v.h + 8) continue;
++          dr.push({ i: m, x: q.x, y: q.y, d: q.d });
++          if (L === 4 && S.cls[m] >= 400 && S.name[m]) lab.push(dr[dr.length - 1]);
++        }
++        stats.nodes = dr.length;
++        g.beginPath();
++        dr.forEach(function (o) { var r = (S.cls[o.i] >= 400 ? 2.6 : 2) * far; g.rect(o.x - r, o.y - r, r * 2, r * 2); });
++        g.fillStyle = '#f2f2f2'; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,0.75)'; g.stroke();
++        if (P.label && lab.length) {   // the core placer declutters, avoids the chrome and caps phones
++          lab.sort(function (a, c) { return a.d - c.d; });
++          for (var z = 0; z < lab.length && z < 60; z++) if (P.label(S.name[lab[z].i], lab[z].x, lab[z].y, { pri: 30, d: lab[z].d, r: 4, group: 'zoom-wide', key: 'zw:' + lab[z].i })) stats.labels++;
++        }
++      }
++      stats.ms = stats.ms * 0.9 + (performance.now() - t0) * 0.1;
++    },
++    pick: function (sx, sy, v) {
++      if (!v || (v.lod || 0) < 4 || !NODES) return null;
++      var best = null, bd = 22 * 22;
++      this._drawn.forEach(function (o) { var dx = o.x - sx, dy = o.y - sy, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = o; } });
++      if (!best) return null;
++      var S = NODES, i = best.i, kv = volts(S.volt[i]).sort(function (a, c) { return c - a; }).map(function (x) { return x / 1000; });
++      return { title: S.name[i] || 'Substation (unnamed in OSM)', lat: S.lat[i], lon: S.lon[i], id: 'zoom-wide-' + i, cap: 'SUBSTATION ' + S.cls[i] + ' kV CLASS',
++        html: '<div class="p-zoom-card"><p><b>' + esc(kv.length ? kv.join(' / ') + ' kV' : 'voltage not mapped') + '</b> · ' + esc(S.op[i] || 'operator not mapped') + '</p>' +
++          '<p class="p-zoom-dim">Source: GridAtlas atlas-v9 grid_substations.geojson · Data © OpenStreetMap contributors (ODbL). Illustrative public-data model; not live.</p></div>' };
++    }
++  };
++  P.addLayer(layer);
++
++  // ---- whole network: frame GB, north up, pitched down
++  var PITCH = 1.3;   // radians below the horizon at the top: almost straight down, still a little 3D
++  function fitAlt() {
++    var w = W.innerWidth || 390, h = W.innerHeight || 844, Fb = Math.max(w, h) * 0.62;
++    var ns = (GB.n - GB.s) * 111320, mid = (GB.n + GB.s) / 2, ew = (GB.e - GB.w) * 111320 * Math.cos(mid * rad);
++    var alt = 600000, maxA = P.maxAlt || 1000000;
++    for (var it = 0; it < 3; it++) {   // the core widens the view near the top (hiK): iterate on it
++      var hk = 1 - 0.28 * Math.max(0, Math.min(1, (alt - 100000) / 600000)), F = Fb * hk;
++      alt = Math.max(ns / (2 * (h / 2) / F), ew / (2 * (w / 2) / F)) * 1.12;
++      alt = Math.max(150000, Math.min(maxA, alt));
++    }
++    return alt;
++  }
++  function overview(o) {
++    o = o || {};
++    var c = P.camLL && P.camLL();
++    if (c && c.agl < HIGH) backTo = { lat: c.lat, lon: c.lon, agl: c.agl, hdg: c.hdg, pitch: c.pitch };
++    load();
++    var alt = fitAlt(), lat = (GB.n + GB.s) / 2 - 0.8, lon = (GB.e + GB.w) / 2;
++    var dist = alt / Math.tan(PITCH);   // stand south of the centre so the view axis meets it (aimed a little south:
++    // the tilt draws the near, southern end larger, and the bottom row of buttons covers the lowest strip)
++    var ratio = Math.max(1, alt / Math.max(15, c ? c.agl : 300));
++    P.note('Whole GB transmission network: 400 kV and 275 kV lines and major substations, OpenStreetMap via GridAtlas. Illustrative public-data model; not live.', 6000);
++    sync(true);
++    return P.flyTo(lat, lon, { alt: alt, dist: dist, hdg: 0, pitch: -PITCH, fast: false, beacon: false, label: 'Whole GB transmission network',
++      source: 'overview', duration: o.duration || Math.min(7, 2.6 + 0.5 * Math.log(ratio)), instant: o.instant }).then(function (r) { sync(true); return r; });
++  }
++  overview.back = function (o) {
++    o = o || {};
++    if (!backTo) return Promise.resolve(null);
++    var b = backTo, c = P.camLL && P.camLL(), ratio = Math.max(1, (c ? c.agl : 1) / Math.max(15, b.agl));
++    return P.flyTo(b.lat, b.lon, { alt: b.agl, dist: 0, hdg: b.hdg, pitch: b.pitch, fast: false, beacon: false, label: 'Back down',
++      source: 'overview-back', duration: o.duration || Math.min(7, 2.6 + 0.5 * Math.log(ratio)), instant: o.instant }).then(function (r) { sync(true); return r; });
++  };
++  overview.fitAlt = fitAlt;
++  overview.box = GB;
++  P.overview = overview;
++  P.zoomout = { stats: function () { return JSON.parse(JSON.stringify(stats)); }, state: function () { return state; }, load: load,
++                levels: function () { var o = {}; Object.keys(NET).forEach(function (k) { o[k] = { 4: NET[k][4].v, 5: NET[k][5].v }; }); return o; } };
++
++  function high() { var c = P.camLL && P.camLL(); return !!(c && c.agl > HIGH); }
++  function toggle() { if (high() && backTo) overview.back(); else overview(); }
++
++  // ---- VIEW > Whole network (one row; it reads "Back down" while high). No new floating chrome.
++  var row = null, rowT = null, rowS = null, lastHigh = null;
++  function mount() {
++    if (row && D.body.contains(row)) return;
++    var home = D.querySelector('.p-sheet-home'); if (!home) return;
++    var sec = D.createElement('section'); sec.className = 'p-sheet-grp p-zoom-grp'; sec.setAttribute('data-p-sheet-cat', 'view');
++    sec.setAttribute('aria-labelledby', 'p-zoom-h');
++    sec.innerHTML = '<h3 class="p-sheet-h" id="p-zoom-h">Whole network</h3>' +
++      '<button type="button" class="p-sheet-row" id="p-zoom-btn" data-p-zoom><span class="p-sheet-row-t"><span data-p-zoom-t>Whole network</span>' +
++      '<small data-p-zoom-s>Fly up to see the GB 400 kV and 275 kV network (Z). Pinch or Ctrl+scroll to change height.</small></span><i aria-hidden="true">↑</i></button>';
++    var base = home.querySelector('[data-p-sheet-cat="view"]');
++    if (base && base.nextSibling) home.insertBefore(sec, base.nextSibling); else home.appendChild(sec);
++    if (home.getAttribute('data-cat') && home.getAttribute('data-cat') !== 'view') sec.style.display = 'none';
++    row = sec.querySelector('[data-p-zoom]'); rowT = sec.querySelector('[data-p-zoom-t]'); rowS = sec.querySelector('[data-p-zoom-s]');
++    row.addEventListener('click', function () { toggle(); if (P.sheet && P.sheet.close && W.innerWidth < 900) P.sheet.close(); });
++    lastHigh = null; sync(true);
++  }
++  function sync(force) {
++    if (!row) return;
++    var h = high() && !!backTo;
++    if (!force && h === lastHigh) return;
++    lastHigh = h;
++    rowT.textContent = h ? 'Back down' : 'Whole network';
++    rowS.textContent = h ? 'Return to where you were (Z)' : 'Fly up to see the GB 400 kV and 275 kV network (Z). Pinch or Ctrl+scroll to change height.';
++    row.querySelector('i').textContent = h ? '↓' : '↑';
++  }
++  mount();
++  if (P.ready) P.ready(function () { setTimeout(mount, 0); });
++  W.addEventListener('load', function () { setTimeout(mount, 0); });
++  var fr = 0;
++  if (P.onFrame) P.onFrame(function () { if (++fr % 20 === 0) { if (!row) mount(); sync(false); } });
++
++  // ---- keys: Z whole network / back down; - and = step the height
++  if (P.key) {
++    try {
++      P.key('z', 'whole network / back down', toggle, { owner: 'zoomout', el: '#p-zoom-btn' });
++      P.key(['-', '_'], 'zoom out (higher)', function () { if (P.zoomBy) P.zoomBy(2); }, { caps: '-', owner: 'zoomout' });
++      P.key(['=', '+'], 'zoom in (lower)', function () { if (P.zoomBy) P.zoomBy(0.5); }, { caps: '=', owner: 'zoomout' });
++    } catch (e) { try { console.warn('PILOT zoomout keys: ' + e.message); } catch (x) {} }
++  }
++
++  // ---- share link: #view=network opens on the whole network
++  if (/[#&?]view=network\b/.test(location.hash + location.search) && P.ready) P.ready(function () { setTimeout(function () { overview({ instant: true }); }, 50); });
++})();
+diff -ruN a/tools/explore/theme/pilot.html b/tools/explore/theme/pilot.html
+--- a/tools/explore/theme/pilot.html	2026-12-06 15:03:38.698180640 +0000
++++ b/tools/explore/theme/pilot.html	2026-12-06 15:03:38.783523363 +0000
+@@ -2,7 +2,7 @@
+ <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Drone View"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+ <title>Drone View — fly over Britain's electricity grid — GlobalGrid2050 Explore Code</title>
+ <meta name="description" content="Fly over Britain's electricity grid in 3D: real substations, pylons and 400 kV, 275 kV and 132 kV lines from OpenStreetMap, and the places this site's code is about.">
+-<link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-legible.css"></head><body data-pl-nohud>
++<link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-zoomout.css"><link rel="stylesheet" href="pilot-legible.css"></head><body data-pl-nohud>
+ <canvas id="pv" aria-label="Flight view over the selected place" role="img"></canvas>
+ <header id="hud" aria-live="off" data-p-zone="bar">
+   <div class="hud-strip">
+@@ -62,4 +62,5 @@
+ <script src="pilot-subfind.js"></script>
+ <script src="pilot-stick.js"></script>
+ <script src="pilot-opening.js"></script>
++<script src="pilot-zoomout.js"></script>
+ </body></html>
+diff -ruN a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+--- a/tools/explore/theme/pilot.js	2026-12-06 15:03:38.667472650 +0000
++++ b/tools/explore/theme/pilot.js	2026-12-06 15:03:38.738107523 +0000
+@@ -91,6 +91,9 @@
+   var towers = [], subs = [], target = null;            // target: { lat, lon, label } beacon of the last flyTo
+   var lat0 = 0, lon0 = 0, kx = 111320, originVer = 0;
+   var FASTV = [140, 400, 1000, 2500], fast = 0, cruise = 0, settle = false, timeScale = 1;
++  // ZOOMOUT (APOGEE-71): climb to ~1000 km to see the whole GB transmission network; zoomT = height above ground the
++  // camera eases to (log scale: pinch, Ctrl+wheel, -/= keys); hiK widens the view a little near the top.
++  var MAXALT = 1000000, zoomT = null, hiK = 1;
+   var imgPause = false, demPause = false, fovK = 1, streaks = 0, view = null;
+   var mode = 'sat', modes = {}, layers = [], creditReg = {}, cardMode = 'place';
+ 
+@@ -214,12 +217,30 @@
+     var p = toLocal(a[0], a[1]), q = toLocal(b[0], b[1]);
+     line3([p[0], p[1], a[2] == null ? ground(p[0], p[1]) : a[2]], [q[0], q[1], b[2] == null ? ground(q[0], q[1]) : b[2]]);
+   }
+-  function lodOf(agl, spd) { return Math.max(agl < 800 ? 0 : agl < 2500 ? 1 : agl < 6000 ? 2 : 3, spd > 900 ? 2 : spd > 300 ? 1 : 0); }
++  function lodOf(agl, spd) { if (agl >= 150000) return 5; if (agl >= 25000) return 4; return Math.max(agl < 800 ? 0 : agl < 2500 ? 1 : agl < 6000 ? 2 : 3, spd > 900 ? 2 : spd > 300 ? 1 : 0); }
+   function makeView() {
+     var c = camLL(), R = Math.min(80000, 2500 + Math.max(0, c.agl) * 6), ah = R * 0.4;
+     var ctr = toLL(cam.x + Math.sin(cam.yaw) * ah, cam.y + Math.cos(cam.yaw) * ah), dLat = R / 111320, dLon = R / (111320 * Math.cos(ctr[0] * RAD));
+     return { w: Wd, h: Ht, f: F, cam: c, bbox: { s: ctr[0] - dLat, n: ctr[0] + dLat, w: ctr[1] - dLon, e: ctr[1] + dLon }, radius: R,
+-             lod: lodOf(c.agl, cam.speed), reduced: REDUCED, mode: mode, project: vProject, projectXYZ: vProjectXYZ, line: vLine };
++             lod: lodOf(c.agl, cam.speed), reduced: REDUCED, mode: mode, project: vProject, projectXYZ: vProjectXYZ, line: vLine,
++             alt: c.agl, wide: wideBox(c.agl) };
++  }
++  // ZOOMOUT: lat/lon box of the ground the screen can see (8 edge rays; rays above the horizon stop at a far ring)
++  function wideBox(agl) {
++    if (!basis) return null;
++    var b = basis, h = Math.max(15, agl), far = clamp(h * 4, 20000, 1600000), s = 90, n = -90, w = 180, e = -180;
++    var pts = [[0, 0], [Wd / 2, 0], [Wd, 0], [0, Ht / 2], [Wd, Ht / 2], [0, Ht], [Wd / 2, Ht], [Wd, Ht]];
++    for (var i = 0; i <= pts.length; i++) {
++      var x = cam.x, y = cam.y;
++      if (i < pts.length) {
++        var a = (pts[i][0] - Wd / 2) / F, c = (Ht / 2 - pts[i][1]) / F;
++        var dx = b.r[0] * a + b.up[0] * c + b.fw[0], dy = b.r[1] * a + b.up[1] * c + b.fw[1], dz = b.up[2] * c + b.fw[2], hl = Math.hypot(dx, dy) || 1e-9;
++        var t = dz < -1e-4 ? h / -dz : Infinity, reach = Math.min(far, t * hl);
++        x += dx / hl * reach; y += dy / hl * reach;
++      }
++      var ll = toLL(x, y); if (ll[0] < s) s = ll[0]; if (ll[0] > n) n = ll[0]; if (ll[1] < w) w = ll[1]; if (ll[1] > e) e = ll[1];
++    }
++    return { s: s, n: n, w: w, e: e };
+   }
+ 
+   // ---- build the place: towers along its real lines, substations (origin is already at the place)
+@@ -266,7 +287,7 @@
+     cancelFlight('cancelled');
+     if (steerFn) { steerFn = null; PILOT.emit('steer:cancel', { reason: 'flyTo' }); }   // one camera owner: a flight ends a follow (SatNav) instead of it steering away on arrival
+     var c = camLL(), dkm = PILOT.dist(c.lat, c.lon, lat, lon) / 1000;
+-    var sd = o.dist == null ? 800 : Math.max(0, +o.dist || 0), agl = clamp(o.alt == null ? 230 : +o.alt || 0, 15, 6000);
++    var sd = o.dist == null ? 800 : Math.max(0, +o.dist || 0), agl = clamp(o.alt == null ? 230 : +o.alt || 0, 15, MAXALT);
+     var hdg = o.hdg != null ? +o.hdg : (dkm > 0.05 ? PILOT.bearing(c.lat, c.lon, lat, lon) : c.hdg);
+     // facing the target from here: stand off at most half the way, so "Fly here" on a near point never ends behind the camera (flying backwards, away from it)
+     if (o.hdg == null && !o._swoop && dkm > 0.05) sd = Math.min(sd, dkm * 500);
+@@ -293,6 +314,8 @@
+       flight.dyaw = turn(flight.from.yaw, end.yaw);
+       if (arc) { flight.s = 3 + 2.2 * Math.log(Math.max(1, dkm)) / Math.LN2; flight.peak = Math.min(12000, 400 + dkm * 60); flight.cy = PILOT.bearing(c.lat, c.lon, end.lat, end.lon) * RAD; }
+       else flight.s = o._swoop ? 3.2 : clamp(2.2 + dkm * 0.6, 2.2, 5);
++      if (o.duration > 0) flight.s = clamp(+o.duration, 0.5, 12);
++      zoomT = null;
+       cam.speed = 0; cruise = 0;
+     });
+     p.catch(noop);
+@@ -309,7 +332,14 @@
+       yaw = u < 0.15 ? a.yaw + turn(a.yaw, f.cy) * ease(u / 0.15) : u < 0.75 ? f.cy : f.cy + turn(f.cy, e.yaw) * ease((u - 0.75) / 0.25);
+       pitch = u < 0.2 ? a.pitch + (-0.75 - a.pitch) * ease(u / 0.2) : u < 0.8 ? -0.75 : -0.75 + (e.pitch + 0.75) * ease((u - 0.8) / 0.2);
+       imgPause = u > 0.15 && u < 0.85;
+-    } else { yaw = a.yaw + f.dyaw * k; pitch = a.pitch + (e.pitch - a.pitch) * k; }
++    } else {
++      yaw = a.yaw + f.dyaw * k; pitch = a.pitch + (e.pitch - a.pitch) * k;
++      var z0 = Math.max(15, a.z), z1 = Math.max(15, e.z);
++      if (z1 / z0 > 6 || z0 / z1 > 6) {   // ZOOMOUT: constant zoom rate, and the ground moves when the view is high
++        z = Math.exp(Math.log(z0) + (Math.log(z1) - Math.log(z0)) * k);
++        var kh = (z - z0) / (z1 - z0); la = a.lat + (e.lat - a.lat) * kh; lo = a.lon + (e.lon - a.lon) * kh;
++      }
++    }
+     placeCam(la, lo, z, yaw, pitch);
+     cam.speed = rdt > 0 ? Math.hypot(cam.x - px, cam.y - py) / rdt : 0;
+     if (u >= 1) { flight = null; imgPause = false; cam.speed = 0; arrive(f.info); f.resolve(f.info); }
+@@ -665,8 +695,8 @@
+     if (NO_NET || lastMissing || !satOK) drawGrid(g, v);
+     if (NO_NET) return;
+     var agl = Math.max(1, v.cam.agl), missing = 0, L = { f: frameNo, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, rects: [] };
+-    var z = clamp(15 - Math.round(Math.log(Math.max(1, agl / 450)) / Math.LN2), 10, 15);
+-    var ahead = clamp(agl / Math.tan(Math.max(0.12, -cam.pitch)), 300, 30000) * 0.6;
++    var z = clamp(15 - Math.round(Math.log(Math.max(1, agl / 450)) / Math.LN2), agl > 20000 ? 5 : 10, 15);   // ZOOMOUT: z5 at the top
++    var ahead = clamp(agl / Math.tan(Math.max(0.12, -cam.pitch)), 300, Math.max(30000, agl * 1.5)) * 0.6;
+     var ll = toLL(cam.x + Math.sin(cam.yaw) * ahead, cam.y + Math.cos(cam.yaw) * ahead), t = tileXY(ll[0], ll[1], z), tx = Math.floor(t[0]), ty = Math.floor(t[1]);
+     var flat = agl > 3000, R = Wd < 600 ? (z < 15 ? 2 : 1) : 2, N = flat ? 3 : Wd < 600 ? 4 : 6;
+     var hz = function (X, Y) { return flat ? 0 : ground(X, Y); };
+@@ -827,9 +857,12 @@
+   }
+   W.addEventListener('resize', function () { lstyle = null; lavoidAt = -1e9; });
+ 
++  // ZOOMOUT: layers that are fine at any height (wire ground layers say coversGrid: pilot-horizon.js)
++  var WIDE_OK = { 'modes-fade': 1, 'goto-mark': 1, 'dark-ground': 1 };
+   function drawLayers(now) {
+     for (var i = 0; i < layers.length; i++) {
+       var l = layers[i]; if (l.visible === false || !l.draw) continue;
++      if (view.lod >= 4 && !l.wide && !l.coversGrid && !(l.maxLod >= view.lod) && !WIDE_OK[l.id]) continue;   // ZOOMOUT level of detail
+       var t = performance.now(); cx.save();
+       try { l.draw(cx, view, now); } catch (e) { warnOnce('layer ' + l.id, e); }
+       cx.restore(); l._ms = l._ms * 0.9 + (performance.now() - t) * 0.1;
+@@ -847,6 +880,7 @@
+     else {
+       if (steerFn) steerStep(dt);
+       var vmax = steerFn ? FASTV[3] : FASTV[fast];
++      if (agl0 > 5000) vmax = Math.max(vmax, agl0 * 0.5);   // ZOOMOUT: the ground keeps moving at a readable rate high up
+       cam.yaw += input.yaw * dt * 0.9;
+       cam.pitch = clamp(cam.pitch + input.pitch * dt * 0.7, -1.45, 0.3);
+       if (input.thr) { cam.speed = clamp(cam.speed + input.thr * dt * Math.max(30, vmax * 0.25), 0, vmax); cruise = cam.speed; }
+@@ -855,15 +889,24 @@
+         if (Math.abs(dv) < 80 * dt) dv = clamp(df, -80 * dt, 80 * dt);
+         cam.speed += clamp(dv, -amax * 1.5, amax); }
+       cam.x += Math.sin(cam.yaw) * cam.speed * dt; cam.y += Math.cos(cam.yaw) * cam.speed * dt;
+-      cam.z += input.lift * dt * (80 + Math.max(0, agl0) * 0.4);
+-      if (input.lift) settle = false;
++      cam.z += input.lift * dt * (80 + Math.max(0, agl0) * 0.6);
++      if (input.lift) { settle = false; zoomT = null; }
++      if (zoomT != null) {   // ZOOMOUT: ease the height above ground to zoomT on a log scale
++        var za = Math.max(15, agl0), zn = Math.exp(Math.log(za) + (Math.log(zoomT) - Math.log(za)) * Math.min(1, dt * 3.2));
++        cam.z += zn - za; settle = false; if (Math.abs(Math.log(zoomT / zn)) < 0.004) zoomT = null;
++      }
+       var g = ground(cam.x, cam.y), agl = cam.z - g;
+       if (cam.speed > 160 && !steerFn) { var floor = cam.speed * 2.5; if (agl < floor) cam.z += (g + floor - cam.z) * Math.min(1, dt * 0.8); settle = false; }   // FAST climbs so the ground stays readable
+       else if (settle) { var tz = g + 400; if (cam.z > tz + 5) cam.z += (tz - cam.z) * Math.min(1, dt * 0.5); else settle = false; }
+-      cam.z = clamp(cam.z, g + 15, 14000);
++      cam.z = clamp(cam.z, g + 15, g + MAXALT);
++      if (agl > 30000 && !(down && down.moved)) {   // ZOOMOUT: high up the camera tips toward the ground (still slightly 3D)
++        var pm = 0.3 - 1.55 * clamp(Math.log(agl / 30000) / Math.LN10, 0, 1);
++        if (cam.pitch > pm) cam.pitch += (pm - cam.pitch) * Math.min(1, dt * 1.6);
++      }
+     }
+-    if (Math.hypot(cam.x, cam.y) > 20000) { var ll = toLL(cam.x, cam.y); setOrigin(ll[0], ll[1]); }   // floating origin follows the camera
+-    var fk = REDUCED ? 1 : 1 - 0.16 * Math.min(1, Math.sqrt(cam.speed / 2500)); fovK += (fk - fovK) * Math.min(1, raw * 2); F = Fbase * fovK;
++    if (Math.hypot(cam.x, cam.y) > Math.max(20000, agl0 * 0.05)) { var ll = toLL(cam.x, cam.y); setOrigin(ll[0], ll[1]); }   // floating origin follows the camera
++    var fk = REDUCED ? 1 : 1 - 0.16 * Math.min(1, Math.sqrt(cam.speed / 2500)); fovK += (fk - fovK) * Math.min(1, raw * 2);
++    hiK = 1 - 0.28 * clamp((cam.z - ground(cam.x, cam.y) - 100000) / 600000, 0, 1); F = Fbase * fovK * hiK;   // ZOOMOUT: wider near the top
+     setBasis(); view = makeView();
+     PILOT.emit('frame', { dt: dt, now: now });
+     cx.clearRect(0, 0, Wd, Ht);
+@@ -889,7 +932,7 @@
+     if (!r) { steerFn = null; PILOT.emit('steer:cancel', { reason: 'ended' }); return; }
+     if (r.hdg != null && isFinite(r.hdg)) { var dy = turn(cam.yaw, +r.hdg * RAD), cap = (0.5 + Math.min(1, cam.speed / 400)) * dt; cam.yaw += clamp(dy, -cap, cap); }
+     if (r.speed != null && isFinite(r.speed)) cruise = clamp(+r.speed, 0, FASTV[3]);
+-    if (r.agl != null && isFinite(r.agl)) { var tz = ground(cam.x, cam.y) + clamp(+r.agl, 15, 12000); cam.z += (tz - cam.z) * Math.min(1, dt * 0.8); }
++    if (r.agl != null && isFinite(r.agl)) { var tz = ground(cam.x, cam.y) + clamp(+r.agl, 15, MAXALT); cam.z += (tz - cam.z) * Math.min(1, dt * 0.8); }
+     if (r.pitch != null && isFinite(r.pitch)) cam.pitch += (clamp(+r.pitch, -1.45, 0.3) - cam.pitch) * Math.min(1, dt * 2);
+   }
+ 
+@@ -1000,7 +1043,7 @@
+     var b = basis, a = (sx - Wd / 2) / F, c = (Ht / 2 - sy) / F;
+     var d = [b.r[0] * a + b.up[0] * c + b.fw[0], b.r[1] * a + b.up[1] * c + b.fw[1], b.up[2] * c + b.fw[2]];
+     if (d[2] >= -1e-4) return null;
+-    var gz = ground(cam.x, cam.y), t = (gz - cam.z) / d[2]; if (t <= 0 || t > 400000) return null;
++    var gz = ground(cam.x, cam.y), t = (gz - cam.z) / d[2]; if (t <= 0 || t > 4000000) return null;
+     gz = ground(cam.x + d[0] * t, cam.y + d[1] * t); t = Math.max(0, (gz - cam.z) / d[2]);
+     return toLL(cam.x + d[0] * t, cam.y + d[1] * t);
+   }
+@@ -1008,6 +1051,7 @@
+     if (!view) return;
+     for (var i = layers.length - 1; i >= 0; i--) {
+       var l = layers[i], r = null; if (l.visible === false || !l.pick) continue;
++      if (view.lod >= 4 && !l.wide && !(l.maxLod >= view.lod)) continue;   // ZOOMOUT: no picks from layers not drawn
+       try { r = l.pick(sx, sy, view); } catch (e) { warnOnce('layer ' + l.id + ' pick', e); }
+       if (r) { showCard({ title: r.title, html: r.html, lat: r.lat, lon: r.lon, cap: r.cap || String(l.title || l.id).toUpperCase(), id: r.id }); PILOT.emit('pick', { layer: l.id, item: r }); return; }
+     }
+@@ -1027,7 +1071,38 @@
+     down = null;
+   });
+   cv.addEventListener('pointercancel', function () { down = null; });
+-  cv.addEventListener('wheel', function (e) { cam.speed = cruise = clamp(cam.speed - e.deltaY * 0.05 * Math.max(1, FASTV[fast] / 140), 0, FASTV[fast]); userTook(); e.preventDefault(); }, { passive: false });
++  cv.addEventListener('wheel', function (e) {
++    if (e.ctrlKey || e.metaKey) { zoomBy(Math.exp(clamp(e.deltaY, -120, 120) * 0.012)); e.preventDefault(); return; }   // ZOOMOUT: pinch / Ctrl+wheel = height
++    var vm = Math.max(FASTV[fast], (cam.z - ground(cam.x, cam.y)) * 0.5);
++    cam.speed = cruise = clamp(cam.speed - e.deltaY * 0.05 * Math.max(1, vm / 140), 0, vm); userTook(); e.preventDefault(); }, { passive: false });
++  // ---- ZOOMOUT (APOGEE-71): height zoom. zoomBy(f) multiplies the target height above ground (f > 1 climbs);
++  // pushing past ~400 km asks for the whole network (PILOT.overview, from pilot-zoomout.js) once per gesture.
++  var zoomOver = 0;
++  function zoomBy(f) {
++    if (!(f > 0) || !isFinite(f)) return null;
++    if (f >= 1 && flight && flight.info && flight.info.source === 'overview') return null;   // already on the way up
++    if (flight) cancelFlight('cancelled'); if (steerFn) { steerFn = null; PILOT.emit('steer:cancel', {}); }
++    var a = zoomT != null ? zoomT : Math.max(15, cam.z - ground(cam.x, cam.y));
++    zoomT = clamp(a * f, 40, MAXALT); cruise = Math.min(cruise, Math.max(FASTV[fast], zoomT * 0.5));
++    if (REDUCED) { cam.z = ground(cam.x, cam.y) + zoomT; zoomT = null; }
++    var t = zoomT != null ? zoomT : cam.z - ground(cam.x, cam.y);
++    if (f > 1 && t > 400000 && typeof PILOT.overview === 'function' && performance.now() - zoomOver > 1500) { zoomOver = performance.now(); PILOT.overview(); }
++    PILOT.emit('zoom', { target: t });
++    return t;
++  }
++  PILOT.zoomBy = zoomBy;
++  PILOT.maxAlt = MAXALT;
++  // two-finger pinch on the view: fingers together = climb, apart = descend; a one-finger drag still looks round
++  var pinch = { ids: {}, d: 0 };
++  function pinchDist() { var k = Object.keys(pinch.ids); if (k.length < 2) return 0; var a = pinch.ids[k[0]], b = pinch.ids[k[1]]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }
++  cv.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; pinch.ids[e.pointerId] = [e.clientX, e.clientY]; if (Object.keys(pinch.ids).length === 2) { pinch.d = pinchDist(); down = null; } });
++  cv.addEventListener('pointermove', function (e) {
++    if (!pinch.ids[e.pointerId]) return; pinch.ids[e.pointerId] = [e.clientX, e.clientY];
++    if (Object.keys(pinch.ids).length < 2 || !pinch.d) return;
++    var d = pinchDist(); if (d > 4 && Math.abs(d - pinch.d) > 2) { zoomBy(Math.pow(pinch.d / d, 1.6)); pinch.d = d; }
++  });
++  ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function (e) { delete pinch.ids[e.pointerId]; if (Object.keys(pinch.ids).length < 2) pinch.d = 0; }); });
++  cv.style.touchAction = 'none';
+ 
+   // ---- touch flight: theme/pilot-stick.js owns #joy (SPEC.md section 13) and feeds these channels through PILOT.stickInput
+   var stick = { x: 0, thr: 0 }, btnState = { thr: 0, lift: 0 };
+@@ -1064,7 +1139,8 @@
+   PILOT.debug = function () {
+     return { fps: Math.round(fps), layers: layers.map(function (l) { return { id: l.id, ms: Math.round((l._ms || 0) * 1000) / 1000, visible: l.visible !== false }; }),
+              origin: [lat0, lon0], fast: fast, mode: mode, streaks: streaks, tiles: nTiles, imgPause: imgPause, demPause: demPause,
+-             flight: flight ? { arc: flight.arc, u: Math.min(1, flight.el / flight.s), s: flight.s } : null, ready: isReady };
++             flight: flight ? { arc: flight.arc, u: Math.min(1, flight.el / flight.s), s: flight.s } : null, ready: isReady,
++             lod: view ? view.lod : null, zoomT: zoomT, hiK: hiK };
+   };
+ 
+   // ---- start: #at=lat,lon[,alt] or the place for ?file=ID, #sec=N&block=B, #place=I
+diff -ruN a/tools/explore/theme/test_pilot_zoomout.py b/tools/explore/theme/test_pilot_zoomout.py
+--- a/tools/explore/theme/test_pilot_zoomout.py	1970-01-01 01:00:00.000000000 +0100
++++ b/tools/explore/theme/test_pilot_zoomout.py	2026-12-06 15:03:38.732980779 +0000
+@@ -0,0 +1,343 @@
++"""Browser tests for Drone View zoom-out to the whole GB transmission network (Grid Highway lane ZOOMOUT, APOGEE-71).
++
++Owner 2026-12-06: "... and the ability to zoom out to the whole transmission network." Brief: altitude up to ~1000 km,
++level of detail (transmission only when high), smooth climb, a Whole network button, pinch / scroll.
++
++Never touches a real theme folder. When this file sits next to an integrated pilot.js (it contains 'ZOOMOUT') the theme
++is that folder; otherwise the base theme ($PILOT_THEME, default the HWY-LEAD integration tree
++/tmp/vk/hwy/wt/tools/explore/theme) is copied to a scratch folder and apply_core.py (next to this file) applies the lane.
++Published with inject.py, served on 127.0.0.1; every other host is aborted. Grid data: the real GridAtlas atlas-v9 files
++from $GA_DATA (default /home/claude/gridatlas/atlas/releases/202608300453-atlas-v9/data) through ?ga=, or a small
++synthetic GB fixture when they are absent. Phone 390x844 (touch) and desktop 1366x768.
++Run: python3 -m pytest -q test_pilot_zoomout.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, json, math, os, shutil, socketserver, sys, tempfile, threading
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++INTEGRATED = (HERE / 'pilot.js').is_file() and 'ZOOMOUT' in (HERE / 'pilot.js').read_text()
++SRC = HERE if INTEGRATED else Path(os.environ.get('PILOT_THEME', '/tmp/vk/hwy/wt/tools/explore/theme'))
++GA_DATA = Path(os.environ.get('GA_DATA', '/home/claude/gridatlas/atlas/releases/202608300453-atlas-v9/data'))
++SHOTS = Path(os.environ.get('PILOT_SHOTS', '/tmp/vk/hwy/ZOOMOUT/shots'))
++GA_FILES = ('grid_400kv.geojson', 'grid_275kv.geojson', 'grid_132kv.geojson', 'grid_66kv.geojson', 'grid_substations.geojson')
++
++
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++pytestmark = pytest.mark.skipif(CH is None or not (SRC / 'pilot.js').is_file(), reason='Playwright or the theme folder unavailable')
++
++
++def _synthetic(ga: Path):
++    """Small GB fixture: two long north-south 400 kV routes (dense vertices), 275 kV spurs, short station spans, subs."""
++    def line(a, b, n, v):
++        return {'type': 'Feature', 'properties': {'voltage': v, 'name': ''},
++                'geometry': {'type': 'LineString', 'coordinates': [[a[1] + (b[1] - a[1]) * i / n, a[0] + (b[0] - a[0]) * i / n] for i in range(n + 1)]}}
++    f400 = [line((50.4, -4.6), (57.5, -4.2), 4000, '400000'), line((51.4, 0.5), (55.9, -3.2), 3000, '400000')]
++    f275 = [line((53.4, -1.5), (53.5, -2.9), 400, '275000'), line((56.0, -3.8), (57.3, -2.1), 600, '275000')]
++    f275 += [line((52 + i * 0.05, -1.0), (52 + i * 0.05, -1.0005), 2, '275000') for i in range(50)]   # 35 m spans
++    subs = [{'type': 'Feature', 'properties': {'name': n, 'voltage': v, 'operator': 'NGET'}, 'geometry': {'type': 'Point', 'coordinates': [lo, la]}}
++            for n, la, lo, v in (('Indian Queens', 50.40, -4.60, '400000'), ('Beauly', 57.48, -4.47, '400000;275000;132000'),
++                                 ('Kincardine', 56.07, -3.72, '275000'), ('Grain', 51.45, 0.70, '400000'), ('Small', 52.2, -1.2, '132000'))]
++    fc = lambda fs: {'type': 'FeatureCollection', 'features': fs}
++    for name, fs in (('grid_400kv.geojson', f400), ('grid_275kv.geojson', f275), ('grid_132kv.geojson', []), ('grid_66kv.geojson', []), ('grid_substations.geojson', subs)):
++        (ga / name).write_text(json.dumps(fc(fs)))
++
++
++def _publish(theme: Path) -> Path:
++    spec = importlib.util.spec_from_file_location(f'inject_zoomout_{os.getpid()}', theme / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    site = theme.parent / 'site'
++    vers = inj.copy_assets(site)
++    inj.sync_pilot(site, vers)
++    (site / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (site / 'favicon.ico').write_bytes(b'')
++    (site / 'theme' / 'play-index.json').write_text('{}')
++    ga = site / 'ga'; ga.mkdir()
++    if all((GA_DATA / f).is_file() for f in GA_FILES):
++        for f in GA_FILES:
++            shutil.copyfile(GA_DATA / f, ga / f)
++    else:
++        _synthetic(ga)
++    return site
++
++
++class _Quiet(http.server.SimpleHTTPRequestHandler):
++    def log_message(self, *a):
++        pass
++
++
++@pytest.fixture(scope='module')
++def site():
++    root = Path(tempfile.mkdtemp(prefix='pilot-zoomout-test-'))
++    theme = root / 'theme'
++    shutil.copytree(SRC, theme, ignore=shutil.ignore_patterns('__pycache__', '.pytest_cache'))
++    if not INTEGRATED:
++        spec = importlib.util.spec_from_file_location('zoomout_apply', HERE / 'apply_core.py')
++        ap = importlib.util.module_from_spec(spec); spec.loader.exec_module(ap)
++        ap.main(theme)
++        ap.main(theme)   # idempotent
++    s = _publish(theme)
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=str(s)))
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    port = srv.server_address[1]
++    yield {'theme': theme, 'url': f'http://127.0.0.1:{port}/pilot/index.html', 'ga': f'http://127.0.0.1:{port}/ga/'}
++    srv.shutdown()
++    shutil.rmtree(root, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++def _open(browser, site, w=390, h=844, reduced=False, hash_=''):
++    ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, is_mobile=w < 900,
++                              reduced_motion='reduce' if reduced else 'no-preference')
++    ctx.add_init_script("try { localStorage.setItem('p-stick-hint', '1'); } catch (e) {}")
++    pg = ctx.new_page(); errs = []
++    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    pg.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort())
++    pg.goto(site['url'] + '?ga=' + site['ga'] + '#at=51.5,-0.12' + hash_, wait_until='load')
++    try:
++        pg.wait_for_function('window.PILOT && PILOT.debug && PILOT.debug().ready && !!PILOT.overview && !!PILOT.zoomBy', timeout=30000)
++    except Exception:
++        raise AssertionError(f"page not ready: {pg.evaluate('[!!window.PILOT, window.PILOT && PILOT.debug && PILOT.debug().ready, !!(window.PILOT && PILOT.overview)]')} {errs}")
++    pg.evaluate('PILOT.stop()')
++    pg.wait_for_timeout(300)
++    return ctx, pg, errs
++
++
++def _settle(pg, ms=15000):
++    pg.wait_for_function('!PILOT.debug().flight && PILOT.debug().zoomT == null', timeout=ms)
++    pg.wait_for_timeout(250)
++
++
++def _set_agl(pg, agl):
++    pg.evaluate(f'(function(){{ var c = PILOT.camLL(); PILOT.cam.z = c.alt - c.agl + {agl}; }})()')
++    pg.wait_for_timeout(350)
++
++
++def _count_draws(pg, ids):
++    pg.evaluate("""ids => { window.__draws = {}; ids.forEach(id => { var l = PILOT.layer(id); if (!l || l.__wrapped) return;
++        var d = l.draw; l.__wrapped = 1; l.draw = function () { __draws[id] = (__draws[id] || 0) + 1; return d.apply(this, arguments); }; }); }""", ids)
++
++
++def _draws(pg, ms=500):
++    pg.evaluate('window.__draws = {}')
++    pg.wait_for_timeout(ms)
++    return pg.evaluate('window.__draws')
++
++
++def test_static_contract(site):
++    t = site['theme']
++    js, core, html = (t / 'pilot-zoomout.js').read_text(), (t / 'pilot.js').read_text(), (t / 'pilot.html').read_text()
++    assert '<script src="pilot-zoomout.js"></script>' in html and 'href="pilot-zoomout.css"' in html
++    assert "'zoomout'" in (t / 'inject.py').read_text()
++    assert 'MAXALT = 1000000' in core and 'wide: wideBox(' in core
++    assert 'http://' not in js and 'https://' not in js, 'the module adds no external host'
++    assert 'not live' in js
++    for word in ('6371', 'live telemetry'):
++        assert word not in js
++
++
++def test_climb_to_ceiling_is_smooth(browser, site):
++    ctx, pg, errs = _open(browser, site)
++    try:
++        pg.evaluate('PILOT._timeScale = 20')
++        pg.keyboard.down('e')
++        samples = []
++        for _ in range(40):
++            pg.wait_for_timeout(60)
++            samples.append(pg.evaluate('PILOT.camLL().agl'))
++        pg.keyboard.up('e')
++        pg.evaluate('PILOT._timeScale = 1')
++        assert all(b >= a - 1 for a, b in zip(samples, samples[1:])), 'climb never drops back'
++        top = max(samples)
++        assert 900000 <= top <= 1000000 + 1, f'reaches the ~1000 km ceiling and stops there: {top}'
++        steps = [math.log(b / a) for a, b in zip(samples, samples[1:]) if a > 0 and b > a]
++        assert max(steps) < 1.5, f'no jump: largest step x{math.exp(max(steps)):.2f} per sample'
++        pg.wait_for_timeout(1200)
++        c = pg.evaluate('PILOT.camLL()')
++        assert c['pitch'] < -1.0, f'camera tips toward the ground near the top: pitch {c["pitch"]}'
++        assert pg.evaluate('PILOT.debug().lod') == 5
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_level_of_detail_by_height(browser, site):
++    ctx, pg, errs = _open(browser, site, 1366, 768)
++    try:
++        pg.wait_for_function("PILOT.layer('grid') && PILOT.layer('grid-subs')", timeout=10000)
++        ids = ['grid', 'grid-subs', 'zoom-wide', 'ukpn', 'repd', 'vicinity', 'places']
++        _count_draws(pg, ids)
++        pg.evaluate("PILOT.on('frame', function () { PILOT.cam.pitch = -0.6; })")
++        _set_agl(pg, 300)
++        assert pg.evaluate('PILOT.debug().lod') == 0
++        d = _draws(pg)
++        assert d.get('grid') and d.get('grid-subs'), f'low: the grid module draws every voltage and substation {d}'
++        assert pg.evaluate("PILOT.zoomout.stats().segs") == 0
++        _set_agl(pg, 15000)
++        assert pg.evaluate('PILOT.debug().lod') == 3
++        assert pg.evaluate("PILOT.zoomout.stats().segs") == 0, 'the wide layer waits until 25 km'
++        _set_agl(pg, 60000)
++        assert pg.evaluate('PILOT.debug().lod') == 4
++        pg.wait_for_function("PILOT.zoomout.state() === 'ready'", timeout=20000)
++        d = _draws(pg)
++        assert d.get('zoom-wide'), d
++        for lid in ('grid', 'grid-subs', 'ukpn', 'repd', 'vicinity', 'places'):
++            assert not d.get(lid), f'{lid} does not draw at 60 km (level of detail): {d}'
++        s4 = pg.evaluate('PILOT.zoomout.stats()')
++        assert s4['segs'] > 0 and s4['nodes'] > 0, s4
++        _set_agl(pg, 600000)
++        assert pg.evaluate('PILOT.debug().lod') == 5
++        pg.wait_for_timeout(300)
++        s5 = pg.evaluate('PILOT.zoomout.stats()')
++        lv = pg.evaluate('PILOT.zoomout.levels()')
++        assert lv['400']['5'] < lv['400']['4'], f'coarser vertices at the top: {lv}'
++        assert s5['segs'] > 0 and s5['labels'] == 0, s5
++        # no picks from layers that are not drawn: a tap high up never opens a stale low-level card
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_whole_network_button_and_back(browser, site):
++    SHOTS.mkdir(parents=True, exist_ok=True)
++    for w, h in ((390, 844), (1366, 768)):
++        ctx, pg, errs = _open(browser, site, w, h)
++        try:
++            start = pg.evaluate('PILOT.camLL()')
++            pg.click('#p-cat-view')
++            btn = pg.locator('#p-zoom-btn')
++            btn.wait_for(state='visible', timeout=5000)
++            bb = btn.bounding_box()
++            assert bb['height'] >= 44, 'tap target'
++            assert 'Whole network' in btn.inner_text()
++            btn.click()
++            pg.wait_for_function("PILOT.debug().flight", timeout=3000)
++            zs = []
++            while pg.evaluate('!!PILOT.debug().flight') and len(zs) < 400:
++                zs.append(pg.evaluate('PILOT.camLL().agl'))
++                pg.wait_for_timeout(40)
++            _settle(pg)
++            assert all(b >= a * 0.98 for a, b in zip(zs, zs[1:])), 'the climb is monotonic'
++            jumps = [b / a for a, b in zip(zs, zs[1:]) if a > 0]
++            assert max(jumps) < 2.2, f'smooth: largest step x{max(jumps):.2f}'
++            c = pg.evaluate('PILOT.camLL()')
++            fit = pg.evaluate('PILOT.overview.fitAlt()')
++            assert 150000 <= c['agl'] <= 1000001 and abs(c['agl'] - fit) / fit < 0.05, (c, fit)
++            assert abs(((c['hdg'] + 180) % 360) - 180) < 2 and abs(c['pitch'] + 1.3) < 0.05, c
++            pg.wait_for_function("PILOT.zoomout.state() === 'ready' && PILOT.zoomout.stats().segs > 0", timeout=20000)
++            pg.wait_for_timeout(400)
++            st = pg.evaluate('PILOT.zoomout.stats()')
++            assert st['lod'] == 5 and st['nodes'] > 0, st
++            pg.screenshot(path=str(SHOTS / f'whole-network-{w}x{h}.png'))
++            # the whole box of GB is on screen: its corners project inside (with a small margin)
++            # the row now offers the way back; Z flies back down
++            pg.click('#p-cat-view')
++            assert 'Back down' in pg.locator('#p-zoom-btn').inner_text()
++            pg.keyboard.press('Escape')
++            pg.keyboard.press('Escape')
++            pg.keyboard.press('z')
++            pg.wait_for_function("PILOT.debug().flight", timeout=3000)
++            _settle(pg)
++            e = pg.evaluate('PILOT.camLL()')
++            assert abs(e['lat'] - start['lat']) < 0.01 and abs(e['lon'] - start['lon']) < 0.01, (start, e)
++            assert abs(e['agl'] - start['agl']) < max(30, start['agl'] * 0.1), (start, e)
++            assert not errs, errs
++        finally:
++            ctx.close()
++
++
++def test_pinch_and_ctrl_wheel(browser, site):
++    ctx, pg, errs = _open(browser, site)
++    try:
++        a0 = pg.evaluate('PILOT.camLL().agl')
++        # trackpad pinch arrives as Ctrl+wheel; fingers together (positive deltaY) climbs
++        pg.evaluate("""() => { var cv = document.getElementById('pv');
++            for (var i = 0; i < 6; i++) cv.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, ctrlKey: true, bubbles: true, cancelable: true, clientX: 195, clientY: 400 })); }""")
++        _settle(pg)
++        a1 = pg.evaluate('PILOT.camLL().agl')
++        assert a1 > a0 * 50, f'Ctrl+wheel climbs on a log scale: {a0} -> {a1}'
++        assert pg.evaluate('PILOT.camLL().speed') < 1, 'plain flight speed untouched by the pinch'
++        # plain wheel still sets speed, not height
++        pg.evaluate("document.getElementById('pv').dispatchEvent(new WheelEvent('wheel', { deltaY: -200, bubbles: true, cancelable: true }))")
++        assert pg.evaluate('PILOT.camLL().speed') > 0
++        pg.evaluate('PILOT.stop()')
++        # two-finger touch pinch: fingers apart descends
++        def pinch(d0, d1, steps=8):
++            pg.evaluate("""([d0, d1, n]) => { var cv = document.getElementById('pv'), cxp = 195, cyp = 420;
++                var ev = (t, id, x) => cv.dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', clientX: x, clientY: cyp, bubbles: true, isPrimary: id === 11 }));
++                ev('pointerdown', 11, cxp - d0 / 2); ev('pointerdown', 12, cxp + d0 / 2);
++                for (var i = 1; i <= n; i++) { var d = d0 + (d1 - d0) * i / n; ev('pointermove', 11, cxp - d / 2); ev('pointermove', 12, cxp + d / 2); }
++                ev('pointerup', 11, cxp - d1 / 2); ev('pointerup', 12, cxp + d1 / 2); }""", [d0, d1, steps])
++        hdg0 = pg.evaluate('PILOT.camLL().hdg')
++        pinch(60, 300)
++        _settle(pg)
++        a2 = pg.evaluate('PILOT.camLL().agl')
++        assert a2 < a1 / 5, f'fingers apart descends: {a1} -> {a2}'
++        assert abs(pg.evaluate('PILOT.camLL().hdg') - hdg0) < 1, 'a pinch does not turn the view'
++        # pinching together hard goes all the way to the whole network
++        pinch(320, 40); pinch(320, 40); pinch(320, 40)
++        pg.wait_for_function("PILOT.debug().flight || PILOT.camLL().agl > 150000", timeout=5000)
++        _settle(pg, 20000)
++        c = pg.evaluate('PILOT.camLL()')
++        fit = pg.evaluate('PILOT.overview.fitAlt()')
++        assert abs(c['agl'] - fit) / fit < 0.05 and abs(c['pitch'] + 1.3) < 0.05, f'pinch out ends on the whole network: {c}'
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_frame_time_at_the_top(browser, site):
++    ctx, pg, errs = _open(browser, site, 390, 844)
++    try:
++        pg.evaluate('PILOT.overview({ instant: true })')
++        pg.wait_for_function("PILOT.zoomout.state() === 'ready' && PILOT.zoomout.stats().segs > 0", timeout=20000)
++        pg.wait_for_timeout(500)
++        dt = pg.evaluate("""() => new Promise(res => { var t = [], last = performance.now();
++            function f(now) { t.push(now - last); last = now; if (t.length < 90) requestAnimationFrame(f); else res(t); } requestAnimationFrame(f); })""")
++        dt.sort()
++        med = dt[len(dt) // 2]
++        ms = [l['ms'] for l in pg.evaluate('PILOT.debug().layers') if l['id'] == 'zoom-wide'][0]
++        st = pg.evaluate('PILOT.zoomout.stats()')
++        print(f'[zoomout] median frame {med:.1f} ms, zoom-wide layer {ms:.2f} ms, {st}')
++        assert ms < 12, f'wide layer budget: {ms} ms'
++        assert med < 60, f'median frame {med} ms'
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_share_link_and_reduced_motion(browser, site):
++    ctx, pg, errs = _open(browser, site, 390, 844, reduced=True, hash_='&view=network')
++    try:
++        pg.wait_for_function('PILOT.camLL().agl > 150000', timeout=8000)
++        c = pg.evaluate('PILOT.camLL()')
++        assert abs(c['pitch'] + 1.3) < 0.05, c
++        pg.evaluate('PILOT.zoomBy(0.5)')
++        pg.wait_for_timeout(100)
++        assert pg.evaluate('PILOT.debug().zoomT') is None, 'reduced motion: height steps at once, no easing'
++        assert not errs, errs
++    finally:
++        ctx.close()

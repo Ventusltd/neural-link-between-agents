@@ -1,0 +1,623 @@
+diff --git a/tools/explore/theme/inject.py b/tools/explore/theme/inject.py
+index 795e9dd..b05c8f9 100644
+--- a/tools/explore/theme/inject.py
++++ b/tools/explore/theme/inject.py
+@@ -38,7 +38,7 @@ PILOT_FILES = (('pilot.css', 'pilot/pilot.css'), ('pilot.js', 'pilot/pilot.js'),
+ PILOT_PAGE = ('pilot.html', 'pilot/index.html')
+ # Pilot-200 modules (W10 CAPSTAN-41): every theme/pilot-<name>.js / .css is copied to pilot/ and tagged into the page
+ # at the markers below, in contract order (CONTRACT.md section 1: plain tags, no defer). Absent modules get no tag.
+-PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
++PILOT_MODULE_ORDER = ('sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'dark', 'darkfx', 'ticker', 'subfind', 'stick', 'opening', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
+ PILOT_MODULE_RE = re.compile(r'^pilot-([a-z0-9]+)\.(js|css)$')
+ PILOT_CSS_MARK, PILOT_JS_MARK = '<!--pilot-module-css-->', '<!--pilot-module-js-->'
+ DRONE_ALIAS = ('drone/index.html', '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Drone View</title>'
+diff --git a/tools/explore/theme/pilot-grid.js b/tools/explore/theme/pilot-grid.js
+index b9c187f..0c8820e 100644
+--- a/tools/explore/theme/pilot-grid.js
++++ b/tools/explore/theme/pilot-grid.js
+@@ -6,7 +6,8 @@
+      grid_400kv.geojson  4,106 lines   grid_275kv.geojson 2,935 lines   grid_132kv.geojson 6,227 lines
+      grid_66kv.geojson   1,171 lines   grid_substations.geojson 5,800 points (name, operator, voltage)
+    Each file is fetched only when its layer is switched on, after the page has painted.
+-   Lines are drawn on the ground along their mapped vertices; nothing here invents a location.
++   Lines are drawn along their mapped vertices; nothing here invents a location. With pilot-lines3d.js (LINES3D) on,
++   overhead lines are lifted to an illustrative conductor height for their class (implied towers, approximate sag).
+    Built against /tmp/vk/pilot200/CONTRACT.md v1 (window.PILOT). No globals besides window.PILOT. */
+ (function () {
+   'use strict';
+@@ -90,7 +91,8 @@
+       var parts = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+       parts.forEach(function (c) {
+         if (!c || c.length < 2) return;
+-        var L = { name: pr.name || '', op: pr.operator || '', v: pr.voltage || '', kind: kind, s: at, n: c.length, cs: cll.length / 2, cn: 0 };
++        var L = { name: pr.name || '', op: pr.operator || '', v: pr.voltage || '', kind: kind, s: at, n: c.length, cs: cll.length / 2, cn: 0,
++                  pl: P.lines3d ? P.lines3d.placement(pr) : 0 };   // LINES3D: 0 not recorded, 1 overhead, 2 cable (explicit tags only)
+         var li = lines.length; lines.push(L);
+         for (var i = 0; i < c.length; i++) {
+           ll[at * 2] = c[i][1]; ll[at * 2 + 1] = c[i][0];
+@@ -114,7 +116,9 @@
+     var segOK = new Uint8Array(at); lines.forEach(function (L) { for (var i = L.s; i < L.s + L.n - 1; i++) segOK[i] = 1; });
+     var cOK = new Uint8Array(cll.length / 2); cseg.forEach(function (x, i) { if (x) cOK[i] = 1; });
+     var owner = new Int32Array(at); lines.forEach(function (L, li) { for (var i = L.s; i < L.s + L.n; i++) owner[i] = li; });
+-    LN[kind] = { lines: lines, ll: ll, ok: segOK, owner: owner, fine: fine,
++    var cowner = new Int32Array(cll.length / 2); lines.forEach(function (L, li) { for (var i = L.cs; i < L.cs + L.cn; i++) cowner[i] = li; });
++    var place = new Uint8Array(lines.length); lines.forEach(function (L, li) { place[li] = L.pl; });
++    LN[kind] = { lines: lines, ll: ll, ok: segOK, owner: owner, cowner: cowner, place: place, fine: fine,
+                  cll: new Float32Array(cll), cok: cOK, coarse: coarse, stamp: new Uint32Array(at), cstamp: new Uint32Array(cll.length / 2) };
+     return lines.length;
+   }
+@@ -173,7 +177,7 @@
+   var lineLayer = {
+     id: 'grid', title: 'Grid lines 400/275/132/66 kV (OSM via GridAtlas)', order: 30, visible: true, credit: CREDIT,
+     src: src, _segs: new Float32Array(SEG_CAP[0] * 4), _segLine: [], _nseg: 0, _drawnSegs: 0,
+-    draw: function (g, v) {
++    draw: function (g, v, now) {
+       frame++; this._nseg = 0; this._segLine.length = 0; this._drawnSegs = 0;
+       var b = clampBox(v); if (!b) return;
+       var lod = v.lod || 0, cap = SEG_CAP[Math.min(3, lod)], useCoarse = lod >= 2, self = this, total = 0;
+@@ -186,8 +190,15 @@
+         cellsOf(b, function (key) { var a = idx.get(key); if (!a) return; for (var i = 0; i < a.length; i++) { var s = a[i]; if (stp[s] !== frame && ok[s]) { stp[s] = frame; segs.push(s); } } });
+         if (total + segs.length > cap) segs.length = Math.max(0, cap - total);
+         total += segs.length;
+-        // dark casing for contrast on imagery, then the voltage colour
+         var pts = [];
++        // LINES3D: overhead at an illustrative conductor height with sag between implied towers, cables dashed at
++        // ground, widths by depth; chords come back for taps. Without the module the lines stay on the ground.
++        var L3 = P.lines3d && P.lines3d.active() ? P.lines3d : null;
++        if (L3) {
++          var own = useCoarse ? Lk.cowner : Lk.owner, plc = Lk.place;
++          L3.strokeKind(g, v, k, segs, ll, function (s) { return plc[own[s]]; }, K[k].col, function (x1, y1, x2, y2, s) { pts.push(x1, y1, x2, y2, s); }, now);
++        } else {
++        // dark casing for contrast on imagery, then the voltage colour
+         g.beginPath();
+         for (var i = 0; i < segs.length; i++) {
+           var s = segs[i], a = v.project(ll[s * 2], ll[s * 2 + 1], null), c = v.project(ll[s * 2 + 2], ll[s * 2 + 3], null);
+@@ -199,11 +210,12 @@
+         var wd = k === '400' ? 2.6 : k === '275' ? 2.3 : k === '132' ? 1.8 : 1.5;
+         g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = wd + 2.2; g.stroke();
+         g.strokeStyle = K[k].col; g.lineWidth = wd; g.stroke();
++        }
+         self._drawnSegs += pts.length / 5;
+         for (var j = 0; j < pts.length; j += 5) {
+           if (self._nseg >= self._segs.length / 4) break;
+           var n = self._nseg++; self._segs[n * 4] = pts[j]; self._segs[n * 4 + 1] = pts[j + 1]; self._segs[n * 4 + 2] = pts[j + 2]; self._segs[n * 4 + 3] = pts[j + 3];
+-          self._segLine[n] = useCoarse ? coarseOwner(k, pts[j + 4]) : Lk.owner[pts[j + 4]];
++          self._segLine[n] = useCoarse ? Lk.cowner[pts[j + 4]] : Lk.owner[pts[j + 4]];
+           self._segKind = self._segKind || []; self._segKind[n] = k;
+         }
+       });
+@@ -221,11 +233,6 @@
+       return lineCard(this._segKind[best], this._segLine[best]);
+     }
+   };
+-  function coarseOwner(k, ci) {   // coarse vertex -> line index (lines keep cs/cn ranges in order)
+-    var L = LN[k].lines, lo = 0, hi = L.length - 1;
+-    while (lo < hi) { var m = (lo + hi + 1) >> 1; if (L[m].cs <= ci) lo = m; else hi = m - 1; }
+-    return lo;
+-  }
+ 
+   // ---- S07 substation layer
+   var subLayer = {
+@@ -242,7 +249,7 @@
+         for (var i = 0; i < a.length; i++) {
+           var s = a[i]; if (S.cls[s] < minC) continue;
+           var p = v.project(S.lat[s], S.lon[s], null); if (!p || p.x < -20 || p.y < -20 || p.x > v.w + 20 || p.y > v.h + 20) continue;
+-          dr.push({ i: s, x: p.x, y: p.y, d: p.d });
++          dr.push({ i: s, x: p.x, y: p.y, d: p.d, c: S.cls[s], la: S.lat[s], lo: S.lon[s] });   // c/la/lo: LINES3D beacons
+         }
+       });
+       if (dr.length > 3000) { dr.sort(function (a, c) { return S.cls[c.i] - S.cls[a.i] || a.d - c.d; }); dr.length = 3000; }
+@@ -317,6 +324,7 @@
+       title: L.name || (kind + ' kV line (unnamed in OSM)'), lat: mid.lat, lon: mid.lon, id: 'grid-' + kind + '-' + li, cap: kind + ' kV LINE',
+       html: '<div class="p-grid-card"><p><b>' + esc(kvText(L.v)) + '</b>' + (L.op ? ' · ' + esc(L.op) : ' · operator not mapped') + '</p>' +
+         '<p class="p-grid-dim">This mapped section: ' + fmtD(len) + ', ' + L.n + ' vertices</p>' +
++        (P.lines3d && P.lines3d.active() ? '<p class="p-grid-dim" data-p-lines3d-note="1">' + esc(P.lines3d.cardNote(kvc, L.pl || 0)) + '</p>' : '') +
+         flyBtn(mid.lat, mid.lon, L.name || kind + ' kV line', kvc, ',' + Math.round(hdg)) +
+         '<ul class="p-grid-ends">' + endsHtml + '</ul>' + srcLine(kind) + '</div>'
+     };
+diff --git a/tools/explore/theme/pilot-lines3d.js b/tools/explore/theme/pilot-lines3d.js
+new file mode 100644
+index 0000000..01784d0
+--- /dev/null
++++ b/tools/explore/theme/pilot-lines3d.js
+@@ -0,0 +1,224 @@
++/* Pilot module "lines3d" (Grid Highway lane LINES3D, CATENARY-58): the grid in three dimensions.
++     - overhead lines drawn at a typical conductor height for their voltage, with an approximate catenary sag
++       (parabola) between towers. Towers are IMPLIED: every mapped vertex plus one per typical span along a long
++       mapped segment. Heights, spans and sags are ILLUSTRATIVE class values, not surveyed tower positions.
++     - underground or subsea cables (only where the data says so) drawn dashed at ground level.
++       The GridAtlas atlas-v9 line files carry no line/cable tag, so placement there is "not recorded": such
++       sections are drawn raised by default (most GB 275/400 kV is overhead) and the card says it is not recorded.
++     - line widths scaled by depth (near thick, far thin) in a few bands, so a frame stays a few strokes per voltage.
++     - substation beacons: vertical light columns, height and width by voltage class (not capacity, not load).
++   Cheap on phones: a per-frame budget of projected points (phone 2,400, desktop 7,000), sag drawn only where it
++   would be at least ~1 px on screen, implied tower ticks only when near, a beacon cap (phone 120, desktop 360).
++   Over budget everything degrades to straight raised chords, never to nothing.
++   API (window.PILOT.lines3d): on(), set(on), active(), placement(props), geo(kv), altAt(kv, lat, lon, place),
++   strokeKind(...) (used by pilot-grid.js), cardNote(kv, place), stats(). Events: in 'lines3d:set' {on};
++   out 'lines3d:state' {on}. No globals besides window.PILOT. */
++(function () {
++  'use strict';
++  if (!window.PILOT) return;
++  var P = window.PILOT, D = document;
++  P.module('lines3d', { version: '1', owner: 'LINES3D' });
++
++  // Illustrative class geometry. H = conductor attachment height above ground (m) at a tower, from the owner's
++  // pylons-real.js tower shapes in pilot.js (middle cross-arm height minus insulator: 400 kV 0.77 x 50 - 4.5 = 34 m,
++  // 275 kV 0.77 x 46 - 3.4 = 32 m, 132 kV 0.76 x 27 - 1.8 = 19 m); 66 kV and 33 kV are typical small lattice / pole
++  // values. span = typical tower spacing (m); a = catenary parameter (m), sag at mid-span = span^2 / (8 a).
++  var GEO = {
++    400: { H: 34, top: 50, span: 360, a: 1500, w: 2.6 },
++    275: { H: 32, top: 46, span: 340, a: 1400, w: 2.3 },
++    132: { H: 19, top: 27, span: 280, a: 1100, w: 1.8 },
++    66: { H: 12, top: 16, span: 180, a: 800, w: 1.5 },
++    33: { H: 9, top: 11, span: 120, a: 600, w: 1.3 }
++  };
++  Object.keys(GEO).forEach(function (k) { var g = GEO[k]; g.sag = g.span * g.span / (8 * g.a); });
++  var COL = { 400: '#4080ff', 275: '#ff4d4d', 132: '#33e666', 66: '#ffab2e', 33: '#d9d9d9' };
++  // beacon column height (m) and core width (px) by class; scaled with height above ground so it stays visible
++  var BEACON = { 400: { h: 260, w: 4.2 }, 275: { h: 200, w: 3.6 }, 132: { h: 130, w: 2.8 }, 66: { h: 80, w: 2.2 }, 33: { h: 45, w: 1.6 } };
++  // depth bands for line width: [max distance m, width factor]
++  var BANDS = [[1200, 1.6], [5000, 1.0], [20000, 0.7], [Infinity, 0.5]];
++  var PT_BUDGET = { phone: 2400, desk: 7000 }, BEACON_CAP = { phone: 120, desk: 360 }, TOWER_CAP = { phone: 80, desk: 240 };
++  var PLACE = { unknown: 0, overhead: 1, cable: 2 }, PLACE_NAME = ['unknown', 'overhead', 'cable'];
++  var rad = Math.PI / 180;
++
++  var st = { on: true, unknownRaised: true, stats: null };
++  try { if (localStorage.getItem('p-lines3d-on') === '0') st.on = false; } catch (e) { /* private mode */ }
++
++  function cls(kv) { kv = +kv || 0; if (kv > 1000) kv /= 1000; return kv >= 350 ? 400 : kv >= 200 ? 275 : kv >= 100 ? 132 : kv >= 50 ? 66 : 33; }
++  function geo(kv) { return GEO[cls(kv)]; }
++  function phone(v) { return Math.min(v.w, v.h) < 600; }
++  function band(d) { for (var i = 0; i < BANDS.length; i++) if (d < BANDS[i][0]) return i; return BANDS.length - 1; }
++  function approxM(la1, lo1, la2, lo2) { var x = (lo2 - lo1) * Math.cos((la1 + la2) * 0.5 * rad) * 111320, y = (la2 - la1) * 111320; return Math.sqrt(x * x + y * y); }
++  function gnd(lat, lon) { try { return P.ground ? P.ground(lat, lon) || 0 : 0; } catch (e) { return 0; } }
++
++  // OSM-style tags -> 0 unknown, 1 overhead, 2 cable. Only explicit tags count; a name is never used as evidence.
++  function placement(pr) {
++    pr = pr || {};
++    var pw = String(pr.power || '').toLowerCase(), loc = String(pr.location || '').toLowerCase(), c = String(pr.cable || pr.line || '').toLowerCase();
++    if (pw === 'cable' || /^(underground|underwater|subsea|submarine)$/.test(loc) || c === 'cable' || c === 'underground') return PLACE.cable;
++    if (pw === 'line' || pw === 'minor_line' || loc === 'overhead' || loc === 'overground' || c === 'overhead') return PLACE.overhead;
++    return PLACE.unknown;
++  }
++  function raised(place) { return place === PLACE.overhead || (place === PLACE.unknown && st.unknownRaised); }
++  // absolute altitude of the mean conductor (attachment minus two thirds of the sag) at a point; ground for cables
++  function altAt(kv, lat, lon, place) {
++    var g = gnd(lat, lon); if (!st.on || !raised(place == null ? PLACE.unknown : place)) return g;
++    var G = geo(kv); return g + G.H - G.sag * 2 / 3;
++  }
++
++  // ---- the line stroke used by pilot-grid.js for one voltage, one frame.
++  // segs: segment start indices into ll (Float32Array [lat, lon, ...]); placeOf(s) -> 0/1/2; col: colour;
++  // onPick(x1, y1, x2, y2, s): screen chord of every drawn segment (for taps); budget: shared frame state.
++  function newFrame(v) {
++    var ph = phone(v);
++    return { pts: 0, budget: ph ? PT_BUDGET.phone : PT_BUDGET.desk, towers: 0, towerCap: ph ? TOWER_CAP.phone : TOWER_CAP.desk,
++             segs: 0, cable: 0, raised: 0, clipped: 0, sagged: 0, beacons: 0, phone: ph };
++  }
++  var fr = null, frStamp = -1;
++  function frame(v, now) { if (!fr || frStamp !== now) { fr = newFrame(v); frStamp = now; st.stats = fr; } return fr; }
++
++  function strokeKind(g, v, kind, segs, ll, placeOf, col, onPick, now) {
++    var F = frame(v, now), kv = cls(kind), G = GEO[kv], f = v.f || Math.max(v.w, v.h) * 0.62;
++    var paths = BANDS.map(function () { return new Path2D(); }), cab = BANDS.map(function () { return new Path2D(); }), towers = new Path2D();
++    var clipped = [], used = [0, 0, 0, 0], ucab = [0, 0, 0, 0];
++    for (var i = 0; i < segs.length; i++) {
++      var s = segs[i], la1 = ll[s * 2], lo1 = ll[s * 2 + 1], la2 = ll[s * 2 + 2], lo2 = ll[s * 2 + 3];
++      var pl = placeOf ? placeOf(s) : PLACE.unknown, up = raised(pl);
++      var g1 = gnd(la1, lo1), g2 = gnd(la2, lo2), h = up ? G.H : 0;
++      var A = v.project(la1, lo1, g1 + h), B = v.project(la2, lo2, g2 + h);
++      if (!A || !B) { if (A || B) clipped.push([la1, lo1, g1 + h, la2, lo2, g2 + h, up]); continue; }
++      if ((A.x < -50 && B.x < -50) || (A.y < -50 && B.y < -50) || (A.x > v.w + 50 && B.x > v.w + 50) || (A.y > v.h + 50 && B.y > v.h + 50)) continue;
++      var d = Math.min(A.d, B.d), bi = band(d);
++      F.segs++;
++      if (!up) {   // cable (or unknown drawn at ground when asked): straight, dashed, at ground level
++        cab[bi].moveTo(A.x, A.y); cab[bi].lineTo(B.x, B.y); ucab[bi]++; F.cable++;
++        if (onPick) onPick(A.x, A.y, B.x, B.y, s);
++        continue;
++      }
++      F.raised++;
++      var P0 = paths[bi]; used[bi]++;
++      var len = approxM(la1, lo1, la2, lo2), n = Math.max(1, Math.round(len / G.span));
++      var sagPx = G.sag * f / Math.max(1, d);           // how big the sag would be on screen
++      var k = sagPx < 0.8 ? 0 : sagPx < 3 ? 2 : sagPx < 10 ? 4 : 8;
++      if (n * k > 96) k = Math.max(0, Math.floor(96 / n));
++      if (k && F.pts + n * k > F.budget) k = 0;         // over budget: straight chord at conductor height
++      P0.moveTo(A.x, A.y);
++      if (!k) P0.lineTo(B.x, B.y);
++      else {
++        F.sagged++;
++        var last = A;
++        for (var t = 0; t < n; t++) {                     // span t between implied towers t and t+1
++          for (var j = 1; j <= k; j++) {
++            var u = (t + j / k) / n, w = j / k, la = la1 + (la2 - la1) * u, lo = lo1 + (lo2 - lo1) * u;
++            var z = g1 + (g2 - g1) * u + G.H - 4 * G.sag * w * (1 - w);
++            var q = j === k && t === n - 1 ? B : v.project(la, lo, z); F.pts++;
++            if (!q) { last = null; continue; }
++            if (last) P0.lineTo(q.x, q.y); else P0.moveTo(q.x, q.y);
++            last = q;
++          }
++        }
++      }
++      // implied tower ticks (faint verticals) only when a tower would stand at least ~8 px tall
++      if (F.towers < F.towerCap && G.top * f / Math.max(1, d) > 8) {
++        for (var m = 0; m <= n && F.towers < F.towerCap; m++) {
++          var um = m / n, lam = la1 + (la2 - la1) * um, lom = lo1 + (lo2 - lo1) * um, gm = g1 + (g2 - g1) * um;
++          var b0 = v.project(lam, lom, gm), b1 = v.project(lam, lom, gm + G.top);
++          if (b0 && b1) { towers.moveTo(b0.x, b0.y); towers.lineTo(b1.x, b1.y); F.towers++; }
++        }
++      }
++      if (onPick) onPick(A.x, A.y, B.x, B.y, s);
++    }
++    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
++    if (F.towers) { g.strokeStyle = 'rgba(205,215,228,0.35)'; g.lineWidth = 1; g.stroke(towers); }
++    for (var b = 0; b < BANDS.length; b++) {
++      var wd = G.w * BANDS[b][1];
++      if (used[b]) {
++        g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = wd + 2; g.stroke(paths[b]);
++        g.strokeStyle = col; g.lineWidth = wd; g.stroke(paths[b]);
++      }
++      if (ucab[b]) {
++        g.setLineDash([Math.max(3, 7 * BANDS[b][1]), Math.max(3, 5 * BANDS[b][1])]);
++        g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = wd + 1.6; g.stroke(cab[b]);
++        g.strokeStyle = col; g.lineWidth = Math.max(1, wd * 0.85); g.stroke(cab[b]);
++        g.setLineDash([]);
++      }
++    }
++    if (clipped.length && v.line) {   // segments crossing the near plane: the core clips them (nearest band)
++      F.clipped += clipped.length;
++      [true, false].forEach(function (upGroup) {
++        var any = false; g.beginPath();
++        clipped.forEach(function (c) { if (c[6] === upGroup) { v.line([c[0], c[1], c[2]], [c[3], c[4], c[5]]); any = true; } });
++        if (!any) return;
++        if (!upGroup) g.setLineDash([11, 8]);   // cables stay dashed right up to the camera
++        g.strokeStyle = col; g.lineWidth = G.w * BANDS[0][1]; g.stroke(); g.setLineDash([]);
++      });
++    }
++    g.restore();
++    return F;
++  }
++
++  // ---- beacons: vertical light columns at drawn substations (reads what the grid substation layer drew this frame)
++  var beaconLayer = { id: 'lines3d-beacons', title: 'Substation beacons (column height = voltage class, not capacity or load)', order: 52, visible: true,
++    _n: 0,
++    draw: function (g, v, now) {
++      this._n = 0;
++      if (!st.on) return;
++      var sl = P.layer && P.layer('grid-subs'); if (!sl || !sl.visible || !sl._drawn || !sl._drawn.length) return;
++      var F = frame(v, now), cap = F.phone ? BEACON_CAP.phone : BEACON_CAP.desk;
++      var list = sl._drawn.filter(function (o) { return o.c && o.la != null; });
++      if (list.length > cap) { list.sort(function (a, b) { return b.c - a.c || a.d - b.d; }); list = list.slice(0, cap); }
++      var agl = Math.max(1, (v.cam && v.cam.agl) || 1), grow = Math.min(60, Math.max(1, agl / 1200));
++      var paths = {};   // class + near/far -> [halo, core, tip]
++      for (var i = 0; i < list.length; i++) {
++        var o = list[i], B = BEACON[cls(o.c)], gz = gnd(o.la, o.lo), H = B.h * grow;
++        var mid = v.project(o.la, o.lo, gz + H * 0.55), top = v.project(o.la, o.lo, gz + H);
++        if (!mid || !top) continue;
++        var key = cls(o.c) + (o.d > 15000 ? 'f' : 'n'), p = paths[key] || (paths[key] = [new Path2D(), new Path2D(), new Path2D()]);
++        p[0].moveTo(o.x, o.y); p[0].lineTo(top.x, top.y);       // soft halo, full height
++        p[1].moveTo(o.x, o.y); p[1].lineTo(mid.x, mid.y);       // bright lower core
++        p[2].moveTo(mid.x, mid.y); p[2].lineTo(top.x, top.y);   // fading upper core
++        this._n++;
++      }
++      F.beacons = this._n;
++      if (!this._n) return;
++      g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
++      Object.keys(paths).forEach(function (key) {
++        var c = +key.slice(0, -1), far = key.slice(-1) === 'f', w = BEACON[c].w * (far ? 0.6 : 1), p = paths[key];
++        g.strokeStyle = rgba(COL[c], 0.16); g.lineWidth = w * 3.2; g.stroke(p[0]);
++        g.strokeStyle = rgba(COL[c], 0.85); g.lineWidth = w; g.stroke(p[1]);
++        g.strokeStyle = rgba(COL[c], 0.4); g.lineWidth = w * 0.8; g.stroke(p[2]);
++      });
++      g.restore();
++    } };
++  function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
++
++  function cardNote(kv, place) {
++    var G = geo(kv), c = cls(kv);
++    var where = place === PLACE.cable ? 'Underground or subsea cable (as tagged in the source): drawn dashed at ground level.' :
++      place === PLACE.overhead ? 'Overhead line (as tagged in the source).' :
++      'Overhead or cable: not recorded in this release' + (st.unknownRaised ? '; drawn raised.' : '; drawn at ground.');
++    var h = place === PLACE.cable || (place !== PLACE.overhead && !st.unknownRaised) ? '' :
++      ' Height (' + G.H + ' m at implied towers every ~' + G.span + ' m, sag ~' + Math.round(G.sag) + ' m) is an illustrative ' + c + ' kV class value, not surveyed.';
++    return where + h;
++  }
++
++  function set(on) {
++    st.on = !!on;
++    try { localStorage.setItem('p-lines3d-on', st.on ? '1' : '0'); } catch (e) { /* ignore */ }
++    if (P.setLayerVisible) P.setLayerVisible('lines3d-beacons', st.on);
++    if (!st.on) beaconLayer._n = 0;
++    P.emit('lines3d:state', { on: st.on });
++    return st.on;
++  }
++  P.on('lines3d:set', function (d) { set(!(d && d.on === false)); });
++
++  P.lines3d = {
++    on: function () { return st.on; }, set: set, active: function () { return st.on; },
++    unknownRaised: function (x) { if (x != null) st.unknownRaised = !!x; return st.unknownRaised; },
++    placement: placement, PLACE: PLACE, placeName: function (p) { return PLACE_NAME[p] || 'unknown'; },
++    geo: function (kv) { var g = geo(kv); return { H: g.H, top: g.top, span: g.span, sag: g.sag, w: g.w }; },
++    altAt: altAt, strokeKind: strokeKind, cardNote: cardNote, band: band,
++    beacon: function (kv) { var b = BEACON[cls(kv)]; return { h: b.h, w: b.w }; },
++    stats: function () { return st.stats ? JSON.parse(JSON.stringify(st.stats)) : null; }
++  };
++  if (P.addLayer) { P.addLayer(beaconLayer); P.setLayerVisible && P.setLayerVisible('lines3d-beacons', st.on); }
++})();
+diff --git a/tools/explore/theme/pilot.html b/tools/explore/theme/pilot.html
+index 3e05d04..fdc4507 100644
+--- a/tools/explore/theme/pilot.html
++++ b/tools/explore/theme/pilot.html
+@@ -48,6 +48,7 @@
+ <script src="pilot-modes.js"></script>
+ <script src="pilot-ukpn.js"></script>
+ <script src="pilot-grid.js"></script>
++<script src="pilot-lines3d.js"></script>
+ <script src="pilot-repd.js"></script>
+ <script src="pilot-vicinity.js"></script>
+ <script src="pilot-lightning.js"></script>
+diff --git a/tools/explore/theme/test_pilot_lines3d.py b/tools/explore/theme/test_pilot_lines3d.py
+new file mode 100644
+index 0000000..775668a
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_lines3d.py
+@@ -0,0 +1,258 @@
++"""Tests for the Drone View 3D grid lines module, theme/pilot-lines3d.js (Grid Highway lane LINES3D, CATENARY-58).
++
++Static checks (module shell, honesty wording, pilot-grid.js hooks, inject order) and Playwright checks at 390x844
++and 1366x768. The grid lines and substations are a SYNTHETIC TEST FIXTURE (made-up names and coordinates round
++Cambridge, not real data) served through the grid layer's ?ga= localhost override; every external host is aborted.
++
++Covers: conductor height and catenary sag by class (the projected altitudes stay between attachment height and
++attachment minus sag), cables only from explicit tags and drawn at ground level, unknown placement drawn raised and
++labelled "not recorded", depth bands, the per-frame point budget on a phone (no sag when over budget, never nothing),
++sag skipped where it would be under 1 px, beacon heights by class and the beacon cap, the off switch, and a frame
++cost bound. Screenshots: $LINES3D_SHOTS (default /tmp/vk/hwy/LINES3D/shots).
++Run: python3 -m pytest -q tools/explore/theme/test_pilot_lines3d.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, json, os, re, shutil, socketserver, tempfile, threading
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++JS = HERE / 'pilot-lines3d.js'
++GRID = HERE / 'pilot-grid.js'
++SHOTS = Path(os.environ.get('LINES3D_SHOTS', '/tmp/vk/hwy/LINES3D/shots'))
++ORIGIN = (52.2053, 0.1218)
++
++
++def _code(p=JS):
++    return re.sub(r'/\*.*?\*/', '', p.read_text(encoding='utf-8'), flags=re.S)
++
++
++# ---------------------------------------------------------------- static
++def test_module_shell_and_no_data_fetch():
++    js = _code().lstrip()
++    assert js.startswith('(function () {')
++    assert js.index('if (!window.PILOT) return;') < js.index("P.module('lines3d'")
++    assert not re.search(r'\bfetch\(|fetchJSON|XMLHttpRequest|eval\(|document\.write', js), 'draws only what pilot-grid.js holds'
++    assert 'shadowBlur' not in js and 'filter =' not in js, 'no blur or filters (slow on phones)'
++    assert re.search(r"id: 'lines3d-beacons'[^}]*?order: 52\b", js, re.S)
++
++
++def test_honesty_wording():
++    s = JS.read_text(encoding='utf-8')
++    for t in ('not surveyed', 'not recorded in this release', 'not capacity or load', 'illustrative', 'IMPLIED'):
++        assert t in s, t
++    assert 'a name is never used as evidence' in s
++    assert not re.search(r'\blive\b|\breal-time\b|telemetry', _code(), re.I)
++
++
++def test_grid_hooks_and_inject_order():
++    g = _code(GRID)
++    assert 'P.lines3d.placement(pr)' in g and 'L3.strokeKind(' in g and 'cardNote(' in g
++    assert 'c: S.cls[s], la: S.lat[s], lo: S.lon[s]' in g
++    assert 'coarseOwner' not in g, 'coarse owner is precomputed (cowner)'
++    spec = importlib.util.spec_from_file_location('inject', HERE / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    o = list(inj.PILOT_MODULE_ORDER)
++    assert o.index('grid') < o.index('lines3d') < o.index('darkfx')
++    assert (HERE / 'pilot.html').read_text().count('<script src="pilot-lines3d.js"></script>') == 1
++
++
++# ---------------------------------------------------------------- browser
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++needs_browser = pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++
++
++def line(name, kv, coords, **tags):
++    pr = {'name': name, 'voltage': str(kv * 1000)}; pr.update(tags)
++    return {'type': 'Feature', 'geometry': {'type': 'LineString', 'coordinates': [[lo, la] for la, lo in coords]}, 'properties': pr}
++
++
++def sub(name, kv, la, lo):
++    return {'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [lo, la]}, 'properties': {'name': name, 'voltage': str(kv * 1000)}}
++
++
++LA, LO = ORIGIN
++# Synthetic fixture (test only): invented names and geometry.
++FX = {
++    'grid_400kv.geojson': [line('Fixture 400 East', 400, [(LA - 0.02, LO + 0.004), (LA, LO + 0.004), (LA + 0.02, LO + 0.004)])],
++    'grid_275kv.geojson': [line('Fixture 275 cable', 275, [(LA - 0.02, LO - 0.004), (LA + 0.02, LO - 0.004)], location='underground')],
++    'grid_132kv.geojson': [line('Fixture 132 overhead', 132, [(LA + 0.002, LO - 0.03), (LA + 0.002, LO + 0.03)], power='line')],
++    'grid_66kv.geojson': [line('Fixture 66 cable', 66, [(LA - 0.004, LO - 0.02), (LA - 0.004, LO + 0.02)], power='cable')],
++    'grid_substations.geojson': [sub('Fixture 400 Sub', 400, LA + 0.006, LO + 0.004), sub('Fixture 132 Sub', 132, LA + 0.002, LO + 0.01),
++                                 sub('Fixture 33 Sub', 33, LA - 0.004, LO)],
++}
++
++
++@pytest.fixture(scope='module')
++def served():
++    spec = importlib.util.spec_from_file_location('inject', HERE / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-lines3d-test-'))
++    vers = inj.copy_assets(tmp)
++    inj.sync_pilot(tmp, vers)
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++    (tmp / 'fx').mkdir()
++    for n, fs in FX.items():
++        (tmp / 'fx' / n).write_text(json.dumps({'type': 'FeatureCollection', 'features': fs}))
++    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp))
++    handler.log_message = lambda *a, **k: None
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler)
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    yield f'http://127.0.0.1:{srv.server_address[1]}/pilot/index.html'
++    srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    if CH is None:
++        pytest.skip('Playwright unavailable')
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++def _open(browser, url, w=390, h=844):
++    ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, is_mobile=w < 900, reduced_motion='reduce')
++    pg = ctx.new_page(); errs = []
++    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    pg.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort())
++    pg.add_init_script("try { localStorage.setItem('p-grid-on', JSON.stringify({'400': true, '275': true, '132': true, '66': true, subs: true})); } catch (e) {}")
++    pg.goto(url + '?ga=/fx/', wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.lines3d && PILOT.layer("grid") && PILOT.layer("grid")._api', timeout=15000)
++    pg.evaluate("Promise.all(['400','275','132','66','subs'].map(k => PILOT.layer('grid')._api.load(k)))")
++    return ctx, pg, errs
++
++
++def _frames(pg, n=6):
++    pg.evaluate(f"new Promise(r => {{ let k = {n}; const f = () => (--k > 0 ? requestAnimationFrame(f) : r()); requestAnimationFrame(f); }})")
++
++
++# A fake view that records the altitude asked for each projected point: tests the geometry without a camera.
++FAKE = r"""
++(args) => {
++  const L3 = PILOT.lines3d, rec = [], N = args.n || 1, dist = args.dist, w = args.w, h = args.h;
++  const v = { w, h, f: Math.max(w, h) * 0.62, cam: { agl: 300 }, lod: 0,
++    project: (la, lo, alt) => { rec.push(alt); return { x: w / 2 + (lo - 0.1) * 2e4, y: h / 2 - (la - 52) * 2e4 - alt, d: dist }; },
++    line: () => {} };
++  const ll = new Float32Array(N * 4), segs = [];
++  for (let i = 0; i < N; i++) { ll.set([52 + i * 1e-7, 0.1, 52 + i * 1e-7 + args.dlat, 0.1], i * 4); segs.push(i * 2); }
++  const c = new OffscreenCanvas(w, h).getContext('2d'), picks = [];
++  const t0 = performance.now();
++  const F = L3.strokeKind(c, v, args.kv, segs, ll, () => args.place, '#4080ff', (a, b, c2, d, s) => picks.push(s), 'fake' + Math.random());
++  const G = L3.geo(args.kv), cond = rec.filter(a => a !== 0 && a !== G.top), towers = rec.length - cond.length;   // tower ticks ask ground and top
++  const use = cond.length ? cond : rec;
++  return { ms: performance.now() - t0, min: Math.min(...use), max: Math.max(...use), n: cond.length, towerPts: towers, towers: F.towers, picks: picks.length,
++           pts: F.pts, budget: F.budget, sagged: F.sagged, cable: F.cable, raised: F.raised, geo: L3.geo(args.kv) };
++}
++"""
++
++
++@needs_browser
++def test_catenary_heights_and_sag(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    try:
++        for kv in (400, 275, 132, 66):
++            r = pg.evaluate(FAKE, {'kv': str(kv), 'place': 1, 'dist': 400, 'w': 390, 'h': 844, 'dlat': 0.009})  # ~1 km: 3 spans
++            G = r['geo']
++            assert abs(r['max'] - G['H']) < 1e-6, (kv, r)            # ground is 0 offline: attachment height at towers
++            assert G['H'] - G['sag'] - 0.01 <= r['min'] < G['H'] - 0.5 * G['sag'], (kv, r)   # dips by about the sag
++            assert r['sagged'] == 1 and r['picks'] == 1 and r['raised'] == 1 and r['towers'] >= 2   # implied towers when near
++        g4, g1 = pg.evaluate("[PILOT.lines3d.geo(400), PILOT.lines3d.geo(132)]")
++        assert g4['H'] > g1['H'] > 0 and 8 < g4['sag'] < 14
++        # far away the sag would be under a pixel: straight chord, no sub-points
++        r = pg.evaluate(FAKE, {'kv': '400', 'place': 1, 'dist': 60000, 'w': 390, 'h': 844, 'dlat': 0.009})
++        assert r['sagged'] == 0 and r['n'] == 2 and r['towers'] == 0 and r['min'] == r['max'] == r['geo']['H']
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++@needs_browser
++def test_cables_at_ground_and_placement_tags(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    try:
++        r = pg.evaluate(FAKE, {'kv': '275', 'place': 2, 'dist': 400, 'w': 390, 'h': 844, 'dlat': 0.009})
++        assert r['max'] == 0 and r['min'] == 0 and r['cable'] == 1 and r['raised'] == 0
++        pl = pg.evaluate("""[{power: 'cable'}, {location: 'underground'}, {location: 'underwater'}, {power: 'line'}, {location: 'overhead'},
++                             {}, {name: 'Big cable tunnel'}, {voltage: '400000'}].map(p => PILOT.lines3d.placement(p))""")
++        assert pl == [2, 2, 2, 1, 1, 0, 0, 0]
++        # unknown drawn raised by default, at ground when asked
++        r = pg.evaluate(FAKE, {'kv': '132', 'place': 0, 'dist': 400, 'w': 390, 'h': 844, 'dlat': 0.009})
++        assert r['raised'] == 1
++        pg.evaluate("PILOT.lines3d.unknownRaised(false)")
++        r = pg.evaluate(FAKE, {'kv': '132', 'place': 0, 'dist': 400, 'w': 390, 'h': 844, 'dlat': 0.009})
++        assert r['cable'] == 1 and r['max'] == 0
++        pg.evaluate("PILOT.lines3d.unknownRaised(true)")
++        # packed placement and card wording from the fixture
++        notes = pg.evaluate("""(() => { const a = PILOT.layer('grid')._api, out = {};
++            for (const k of ['400', '275', '132', '66']) { const c = a.lineCard(k, 0); const m = /data-p-lines3d-note="1">([^<]*)</.exec(c.html); out[k] = [a.lines(k).place[0], m && m[1]]; }
++            return out; })()""")
++        assert notes['400'][0] == 0 and 'not recorded in this release' in notes['400'][1] and 'not surveyed' in notes['400'][1]
++        assert notes['275'][0] == 2 and 'dashed at ground level' in notes['275'][1] and 'm at implied towers' not in notes['275'][1]
++        assert notes['132'][0] == 1 and 'Overhead line (as tagged' in notes['132'][1] and '19 m at implied towers' in notes['132'][1]
++        assert notes['66'][0] == 2
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++@needs_browser
++def test_phone_budget_and_cost(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    try:
++        # 3,000 near segments of ~1 km each on a phone: sag sub-points stop at the budget, every segment still drawn
++        r = pg.evaluate(FAKE, {'kv': '400', 'place': 1, 'dist': 300, 'w': 390, 'h': 844, 'dlat': 0.009, 'n': 3000})
++        assert r['budget'] == 2400 and r['pts'] <= r['budget'] and r['raised'] == 3000 and r['picks'] == 3000
++        assert 0 < r['sagged'] < 3000
++        assert r['ms'] < 60, r['ms']   # loose: the machine is shared; typical is a few ms
++        r = pg.evaluate(FAKE, {'kv': '400', 'place': 1, 'dist': 300, 'w': 1366, 'h': 768, 'dlat': 0.009, 'n': 3000})
++        assert r['budget'] == 7000 and r['pts'] <= 7000
++        assert pg.evaluate("[0, 1199, 1200, 4999, 5000, 19999, 20000, 1e6].map(PILOT.lines3d.band)") == [0, 0, 1, 1, 2, 2, 3, 3]
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++@needs_browser
++@pytest.mark.parametrize('w,h', [(390, 844), (1366, 768)])
++def test_live_frame_beacons_and_off_switch(served, browser, w, h):
++    ctx, pg, errs = _open(browser, served, w, h)
++    try:
++        pg.evaluate(f"PILOT.flyTo({LA}, {LO}, {{alt: 260, dist: 1400, hdg: 0, pitch: -0.25, instant: true, beacon: false}}).catch(() => 0)")
++        _frames(pg, 10)
++        s = pg.evaluate("PILOT.lines3d.stats()")
++        assert s and s['raised'] >= 1 and s['cable'] >= 1 and s['pts'] <= s['budget'], s
++        assert 1 <= s['beacons'] <= (120 if w < 600 else 360), s
++        b4, b1, b0 = pg.evaluate("[PILOT.lines3d.beacon(400), PILOT.lines3d.beacon(132), PILOT.lines3d.beacon(33)]")
++        assert b4['h'] > b1['h'] > b0['h'] and b4['w'] > b1['w'] > b0['w']
++        assert pg.evaluate("PILOT.layer('grid')._nseg") >= 2   # chords recorded for taps
++        SHOTS.mkdir(parents=True, exist_ok=True)
++        pg.screenshot(path=str(SHOTS / f'lines3d-{w}x{h}.png'))
++        pg.evaluate("PILOT.emit('lines3d:set', {on: false})")
++        _frames(pg, 4)
++        assert pg.evaluate("PILOT.lines3d.on()") is False and pg.evaluate("PILOT.layer('lines3d-beacons').visible") is False
++        assert pg.evaluate("PILOT.layer('lines3d-beacons')._n") == 0
++        assert pg.evaluate("PILOT.layer('grid')._nseg") >= 2   # ground lines still draw
++        pg.screenshot(path=str(SHOTS / f'lines3d-off-{w}x{h}.png'))
++        pg.evaluate("PILOT.lines3d.set(true)")
++        assert not errs, errs
++    finally:
++        ctx.close()

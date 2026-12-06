@@ -1,0 +1,46 @@
+/* Drone View "Jump to node" (Grid Highway lane JUMPUI). See pilot-jump.js.
+   Suggestions and recent jumps sit inside the GO sheet with the sheet's GridAtlas row look (44 px rows, mono type).
+   The Highway PREV / NEXT buttons reuse the see-through stick buttons (#p-bl .p-stick-btn: thin ring, no fill) and join
+   the right-hand thumb cluster; they are hidden outside Highway mode. Apache-2.0. */
+.p-jump-list { list-style: none; margin: 4px 0 0; padding: 0; max-height: min(44dvh, 360px); overflow: auto; overscroll-behavior: contain;
+  border: 1px solid var(--ga-edge, #2a3a40); border-radius: 4px; background: rgba(5, 8, 10, .96); }
+.p-jump-list[hidden], .p-jump-status[hidden], .p-jump-recent[hidden] { display: none; }
+.p-jump-opt, .p-jump-ritem { display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 6px 10px; cursor: pointer;
+  font: 12px/1.3 var(--ga-mono, ui-monospace, Menlo, Consolas, monospace); color: var(--ga-text, #e6edf0); }
+.p-jump-opt + .p-jump-opt { border-top: 1px solid var(--ga-rule, rgba(255, 255, 255, .08)); }
+.p-jump-opt[aria-selected="true"], .p-jump-opt:hover { background: var(--ga-hover, rgba(79, 215, 238, .14)); color: #fff; }
+.p-jump-opt[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--ga-cyan, #4fd7ee); }
+.p-jump-opt[aria-disabled="true"] { cursor: default; color: var(--ga-group, #8fb3bb); }
+.p-jump-opt[data-kind="more"] .p-jump-t { color: var(--ga-cyan, #4fd7ee); }
+.p-jump-k { flex: 0 0 34px; font: 600 9px/1 var(--ga-mono, ui-monospace, monospace); letter-spacing: .06em; text-align: center; padding: 3px 0; border-radius: 3px;
+  color: var(--ga-group, #8fb3bb); border: 1px solid currentColor; opacity: .85; }
+.p-jump-opt[data-kind="substation"] .p-jump-k { color: var(--ga-cyan, #4fd7ee); }
+.p-jump-opt[data-kind="repd"] .p-jump-k { color: #9be37f; }
+.p-jump-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-jump-t small { display: block; margin-top: 2px; font-size: 10px; color: var(--ga-group, #8fb3bb); overflow: hidden; text-overflow: ellipsis; }
+.p-jump-status { margin: 6px 2px 0; font-size: 11px; line-height: 1.35; color: var(--ga-group, #8fb3bb); }
+.p-jump-recent { margin: 6px 0 0; }
+.p-jump-recent-hd { display: flex; align-items: center; justify-content: space-between; }
+.p-jump-h { margin: 0; padding: 4px 8px 2px; font: 600 10px/1.3 var(--ga-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--ga-group, #8fb3bb); }
+.p-jump-clear { min-height: 44px; min-width: 44px; padding: 0 10px; background: none; border: 0; cursor: pointer; color: var(--ga-group, #8fb3bb);
+  font: 11px var(--ga-mono, ui-monospace, monospace); text-decoration: underline; }
+.p-jump-rl { list-style: none; margin: 0; padding: 0; }
+.p-jump-ritem { width: 100%; border: 0; border-radius: 2px; background: transparent; text-align: left; margin: 0 0 2px; }
+.p-jump-ritem:hover { background: var(--ga-hover, rgba(79, 215, 238, .14)); color: #fff; }
+.p-jump-ritem:focus-visible, .p-jump-clear:focus-visible { outline: 2px solid var(--ga-ring-in, #fff); outline-offset: -4px; box-shadow: inset 0 0 0 2px var(--ga-ring-out, #000), inset 0 0 0 6px var(--ga-ring-out, #000); }
+
+/* ---- Highway PREV / NEXT: see-through, in the right-hand cluster (#p-stick-r) */
+.p-jump-steps[hidden] { display: none !important; }
+#p-bl .p-jump-step::after, .p-jump-float .p-jump-step::after { content: attr(data-label); }
+#p-bl .p-jump-step[aria-busy="true"], .p-jump-steps[aria-busy="true"] .p-jump-step { opacity: .6; }
+/* one set of step controls: HYPERJUMP's bottom-centre pill (#p-hj, inline styles) gives way to these */
+body.p-jump-steps-on #p-hj { display: none !important; }
+#p-bl .p-jump-step[aria-disabled="true"] { opacity: .45; }
+/* without the stick module: a fixed column on the right, same see-through look */
+.p-jump-float { position: fixed; z-index: 6; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: 4px; }
+.p-jump-float .p-jump-step { width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer; background: none; color: #fff;
+  font: bold 10px/1 ui-monospace, Menlo, Consolas, monospace; text-shadow: 0 0 2px #000, 0 1px 2px #000;
+  border: 1px solid rgba(255, 255, 255, .42); box-shadow: 0 0 0 1px rgba(0, 0, 0, .28); }
+.p-jump-float .p-jump-step:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(0, 0, 0, .9); }
+@media (prefers-reduced-motion: reduce) { .p-jump-opt, .p-jump-ritem, .p-jump-step { transition: none !important; } }
