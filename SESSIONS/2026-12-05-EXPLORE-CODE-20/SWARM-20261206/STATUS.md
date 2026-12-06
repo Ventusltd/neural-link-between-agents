@@ -51,7 +51,7 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 - Two machine-timing reds in the gate (stick deceleration, zoom-out frame time) traced to load, not code; reruns pending.
 
 ## 7. Gaps between lanes
-- GridAtlas school: 7 of 19 lessons in (S1, S2, S3, S5, S10, S14, S19). GRIDATLAS-WAY.md first cut is filed, with nine rules, each with its check and whether Drone View keeps it today; H1 and H2 are checking it. The way in for future agents is school/README.md.
+- GridAtlas school: 7 of 19 lessons in (S1, S2, S3, S5, S10, S14, S19). GRIDATLAS-WAY.md second cut is filed after H1 and H2 checked the first: twelve rules, each with a line for the owner, its check and whether Drone View keeps it today. Rule 1: nothing he has is lost without his say-so. The way in for future agents is school/README.md.
 - None open at 23:20Z. D2, D3 and A7's secondaries step, missing from train 5's plan earlier, are now in it (D2 and D3 merged). Train 4's manifest is filed and matches the live site. I2's items for A8 (the probe layer's group; H36 finding the fold in the inspection module) are in train 5 with A8b's corrected rules test. Its item for A2 (reading the module order the new way) came in with A2's harness. R5's ruling (no play layer on Drone View) is live in version 4.
 - To watch: I3's written plan lags its branch (the branch has about 30 merges; the table still says "planned" for most). The branch is the truth.
 
