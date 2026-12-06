@@ -1,8 +1,13 @@
 {
  "cluster": "accelerate",
- "ended": null,
+ "ended": "2026-12-06T20:54:25Z",
  "id": "A2",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/A2.json",
+ "lessons": [
+  "Ask 'what is drawn' on the headless harness first (node /tmp/vk/build/A2/headless/run.mjs, how-to reports/A2-work/README.md); name the layer as well as the colour, because substation squares, beacons and data pins share the voltage hues.",
+  "A pixel count in a hue window also counts blends and other layers' pins: before a browser run is spent on it, check on the harness whether any layer makes a call in that hue (B11's 66 kV residue was 1,957 px with no call in either engine).",
+  "Do not assert the order of panels or of layers with the same order value, nor state keyed to elapsed time: in a browser an answer can arrive between two scripts, and its own two runs differed. A harness check allows by name only a warning its own probe causes."
+ ],
  "model": "fable",
  "notes": [
   {
@@ -53,11 +58,23 @@
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A2",
  "owns": "headless/",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/A2.patch",
+ "product": {
+  "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+  "base_tag": "base/3b",
+  "branch": "pkg/A2",
+  "commits": 6,
+  "head": "c1352c09d86e1e3ebc3952b710dab742721953d2",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/A2.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 118,
  "started": "2026-12-06T18:38:44Z",
- "status": "active",
+ "status": "ready",
+ "summary": "Drone View's own modules now run in node with a recording 2D context: five browser assertions ported, 10 s of processor time for all six files, no browser and no slot. The one browser run agrees on 88 of 88 must-match comparisons, with 12 differences told apart by reason (pixels, layout, timing).",
  "title": "Headless draw harness: Drone View's drawing checked in node, without a browser",
- "updated": "2026-12-06T20:47:54Z"
+ "updated": "2026-12-06T20:54:25Z"
 }
