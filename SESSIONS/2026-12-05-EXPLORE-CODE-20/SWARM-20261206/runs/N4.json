@@ -10,6 +10,11 @@
    "n": 0,
    "t": "2026-12-06T18:00:00Z",
    "text": "Started: reading order FLUID-5 N4, addenda 5/16-19, RELAY-1900, SEETHROUGH-STUDY; next: diagnose where towers are drawn in the live build (1b975ca) and why none at Abham; then build pilot-pylons.js in its own worktree"
+  },
+  {
+   "n": 1,
+   "t": "2026-12-06T18:15:53Z",
+   "text": "DIAGNOSIS (live 1b975ca), three measured findings; build next. (1) Lattice towers exist only in the tour-place layer: pilot.js buildPlace :248-274 (towers of ONE tour place, 220 nearest, 400/275/132 kV, vertex + infill), drawPlaces :741-768 (rise over 2.2 s from 'built' :742, set only in buildPlace :272, called only by flyToPlace :352; drawn only within 7 km :746). Abham is 119 km from the nearest of the 125 tour places and was reached by GRID Find -> flyTo, so the array still held London's towe"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N4",
@@ -19,7 +24,7 @@
  "started": "2026-12-06T17:58:35Z",
  "status": "active",
  "title": "Fluid controls: pylons and substations that rise",
- "updated": "2026-12-06T18:00:00Z",
+ "updated": "2026-12-06T18:15:53Z",
  "uses": [
   "WP15B",
   "SEETHROUGH-STUDY",
