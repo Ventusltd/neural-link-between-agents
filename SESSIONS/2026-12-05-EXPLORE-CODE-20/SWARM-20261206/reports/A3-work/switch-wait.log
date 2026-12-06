@@ -1,0 +1,21 @@
+2026-12-06T19:34:33Z waiting for /tmp/vk/build/A1/3b/READY (or /tmp/vk/build/A3/work/SWITCH-NOW), then for no gate in flight
+2026-12-06T19:53:45Z condition met: 3b READY exists; now waiting for no gate in flight
+2026-12-06T19:53:45Z SWITCHED
+switched to new at 2026-12-06T19:53:45Z: brun.sh -> brun-ticket.sh; gate.sh -> gate-ticket.sh
+in flight at the switch:
+  the browser lock is held (N1 pid=14345 since 19:53:18Z cmd: python3 -m pytest -q -x -p no:cacheprovider -rf --tb=sho)
+  10 waiting on the browser lock
+  11 brun.sh process(es) alive (running or waiting)
+browser slot at 2026-12-06T19:53:45Z  (gates first: yes; budget 3 runs an id)
+  lock: N1 pid=14345 since 19:53:18Z cmd: python3 -m pytest -q -x -p no:cacheprovider -rf --tb=short tools/explore/theme/test_pilot_law.py
+  waiting on the lock outside the tickets: pid 1012  bash /tmp/vk/build/bin/brun.sh A8 python3 -m pytest -q -p no:cacheprovider -rxfs tools/explore/theme/test_highway_rules.py
+  waiting on the lock outside the tickets: pid 1015  bash /tmp/vk/build/bin/brun.sh D1 python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_pilot_browser.py::test_vicinity_query_co
+  waiting on the lock outside the tickets: pid 1018  bash /tmp/vk/build/bin/brun.sh N2 python3 -m pytest -q -x -p no:cacheprovider -rf tools/explore/theme/test_pilot_height.py
+  waiting on the lock outside the tickets: pid 1250  bash /tmp/vk/build/bin/brun.sh I1 python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_zoomout.py tools/explore/theme/
+  waiting on the lock outside the tickets: pid 1254  bash /tmp/vk/build/bin/brun.sh B06 python3 -m pytest -q -p no:cacheprovider -rf tools/explore/theme/test_pilot_tiles.py::test_browser_ground
+  waiting on the lock outside the tickets: pid 1267  bash /tmp/vk/build/bin/brun.sh A6 python3 -m pytest -q -p no:cacheprovider -rA --tb=short tools/explore/theme/test_pilot_horizon.py
+  waiting on the lock outside the tickets: pid 1308  bash /tmp/vk/build/bin/brun.sh N3 python3 -m pytest -q -s -p no:cacheprovider -rf --tb=short tools/explore/theme/test_pilot_inspect.py::test
+  waiting on the lock outside the tickets: pid 1314  bash /tmp/vk/build/bin/brun.sh A7 /tmp/vk/build/A7/perf-both.sh
+  waiting on the lock outside the tickets: pid 1329  bash /tmp/vk/build/bin/brun.sh A2 python3 tools/explore/theme/headless/twins_browser.py --out /tmp/vk/build/A2/twins-browser.json
+  waiting on the lock outside the tickets: pid 1355  bash /tmp/vk/build/bin/brun.sh D3 python3 -m pytest -q --tb=short -p no:cacheprovider -W ignore::DeprecationWarning tools/explore/theme/test
+  a builder who asks now: 0 in front, expected wait about 0:00
