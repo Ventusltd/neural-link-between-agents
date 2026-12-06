@@ -22,13 +22,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 19,
+  "active": 18,
   "done": 40,
   "paused": 2,
   "queued": 38,
-  "ready": 26
+  "ready": 27
  },
- "generated": "2026-12-06T19:26:56Z",
+ "generated": "2026-12-06T19:27:03Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -367,7 +367,10 @@
    "c": 2,
    "cj": 0,
    "cluster": "integration",
-   "ended": null,
+   "earlier_reports": [
+    "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP01.md"
+   ],
+   "ended": "2026-12-06T19:27:03Z",
    "id": "WP01",
    "k": 635619629,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP01.json",
@@ -375,7 +378,10 @@
    "lessons": [
     "Run every suite on the final tree after any hunk lands; a gate run on a moving worktree is not evidence.",
     "git add -A in the theme folder picks up test outputs (perf-results.jsonl); check git show --stat before committing.",
-    "Lane tests pass on their lane tree but fail on the rebased tree (navigate made depart async; dd15421 added a host test_ide never learnt): budget the gate for fixes, not just runs."
+    "Lane tests pass on their lane tree but fail on the rebased tree (navigate made depart async; dd15421 added a host test_ide never learnt): budget the gate for fixes, not just runs.",
+    "Fold in a separate worktree while a gate runs; never edit the tree under test.",
+    "View-fold packages break other lanes' tests: ask the fold integrator for the test updates before gating.",
+    "Pins move (raw sha): grep tests for old URLs when a host hunk lands."
    ],
    "model": "opus",
    "notes": [
@@ -467,15 +473,15 @@
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP01",
    "product": {
-    "base": "1b975ca3888c95c172a166193172db8ee764a155",
-    "base_tag": "base/2",
+    "base": "0be4eeb04e58141011479d0314a691b279feff83",
+    "base_tag": "base/3",
     "branch": "hwy-integration",
     "commits": null,
-    "head": "1b975ca3888c95c172a166193172db8ee764a155",
+    "head": "0be4eeb04e58141011479d0314a691b279feff83",
     "repo": "Ventusltd/cosmic",
     "uncommitted_files": 0
    },
-   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP01.md",
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP01-r2.md",
    "resumed": [
     "2026-12-06T17:34:13Z"
    ],
@@ -483,11 +489,11 @@
    "schema": "swarm-run.v1",
    "seq": 11,
    "started": "2026-12-06T15:37:00Z",
-   "status": "active",
-   "summary": "Push 2 shipped: cosmic main 1b975ca (ff from dd15421), base/2 tagged",
+   "status": "ready",
+   "summary": "Push 3 shipped: cosmic main 0be4eeb, base/3; 3b (hover) next",
    "title": "Push holder: rebase the integration tree onto dd15421, ship stage 2 with the satellite-near default",
    "turns": 17,
-   "updated": "2026-12-06T19:26:46Z",
+   "updated": "2026-12-06T19:27:03Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
