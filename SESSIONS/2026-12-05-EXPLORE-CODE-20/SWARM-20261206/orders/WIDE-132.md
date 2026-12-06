@@ -25,3 +25,7 @@ Why: owner addendum 21 (../briefs/OWNER-BRIEF-WITH-ADDENDA.md), with addenda 22 
 
 ## Base and delivery
 Worktree /tmp/vk/build/wt/B11, branch pkg/B11, cut from the train 3 tree's head (git -C /tmp/vk/hwy/wt rev-parse HEAD), because takeThin lives there and not on base/2. pkg/B04 (7c4c027) changes other parts of pilot-zoomout.js (Back down, the address): keep your diff to the kinds, the packing and the draw loop, try a merge against pkg/B04 before READY and say in READY whether it is clean. Only WP01 pushes. For the first train after you are READY.
+
+
+## Added 1828Z: this order takes the line part of WP19
+The execution scope already holds a package for this, never started: WP19 "Whole network from height: 132 and 66 kV and all substations aggregated, coastline wire" (/tmp/vk/scope/PACKAGES.json, id WP19; it depends on WP14 and WP15 and names pilot-zoomout.js). B11: read WP19's prompt there before you build, and take from it what it says about 132 and 66 kV lines from height. Build the lines only. The aggregated substations and the coastline wire stay with WP19, which will start from your branch.
