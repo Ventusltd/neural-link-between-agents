@@ -24,3 +24,5 @@ TF17 Screen readers, text size, contrast, plain words
 TF18 Phone sizes and landscape at 20 and uneven frame rates
 TF19 Planning: 1,000 and 10,000 acres, charging clusters
 TF20 Honesty sweep: unknown never zero, not live, neutral tone
+
+Addendum 49 (22:57, owner, verbatim): "Out of the 20 testers have 5 of them as your helpers so work doesn't lose context". TF1, TF3, TF8, TF15 and TF20 are also context helpers: each keeps SW/context/<area>.md true for its area (the journey from country to site; studying any spot; finding; GridAtlas and Drone View together; honesty and tone): what works, what is broken, which lane owns it, what changed tonight; and sends the coordinator a three-line summary each hour. They launch first among the testers, after H2.

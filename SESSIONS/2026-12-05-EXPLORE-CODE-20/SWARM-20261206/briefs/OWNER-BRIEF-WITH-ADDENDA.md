@@ -282,3 +282,9 @@ Coordinator: two Opus helpers, H1 (why: intent and creative focus) and H2 (what 
 "And have 20 agents queue who test the app all night and apply any bug fixes so we can have have proper futuristic navigation grid app in order to survey land and grid with ease and also to study any spot on the map"
 
 Coordinator: ordered as TESTFIX-20 (orders/TESTFIX-20.md), run in waves within the twenty-agent limit.
+
+## Addendum 49 (22:57, owner, verbatim)
+
+"Out of the 20 testers have 5 of them as your helpers so work doesn't lose context"
+
+Coordinator: in TESTFIX-20, TF1, TF3, TF8, TF15 and TF20 also keep context files and report hourly.
