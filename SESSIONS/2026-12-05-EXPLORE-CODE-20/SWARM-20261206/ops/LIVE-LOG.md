@@ -39,3 +39,13 @@ Limits that hold for every line below:
 - Known and shipped as recorded in the manifest: the place card still says "Towers: assumed at mapped vertices, infill and shape estimated." (rule H18; replaced by WP15B's hunk in train 4).
 - Read by the coordinator through its page fetch tool; the page's tags for pilot-highway.js and pilot-back.js were not read separately (script tags do not come through that tool); pilot-view.js is the marker that the train's page is the one served.
 Verdict: train 3 is live.
+
+## 20:03Z read-back of train 3 (cosmic main 0be4eeb, pushed 19:26Z), by L02 push2proof
+- Deploy: explore-code run 47691465605 completed, success, created 19:26:34Z, done 19:43:59Z (17.4 min); github-pages deployment 8331534905 success at 19:43:59Z, the newest.
+- Built (machine, 20:03Z): artifact 16006490060, 84420890 bytes, sha256:7e688c9bf847...; artifact bytes not readable here (blob host refused). From the run's own log: checkout of 0be4eeb, inject.py ok, 5824 files in the artifact list, 62 under pilot/.
+- Markers (ops/live/markers/3.json; files from the artifact list, strings and page tags from the rebuild of the Pilot folder at this sha (same inject.py)): 27 of 27 checks pass.
+- Page tags: 32 scripts and 23 style sheets (page_tags.txt in the work folder); the train's own: pilot-view.js, pilot-highway.js, pilot-back.js, pilot.js, gridnav-core.js.
+- Build warnings: Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to  | extras: periodic: looks like copied code/text (photon rule): furnace/receipts.json:/elemen.
+- Served: read by the coordinator at 19:48Z (section above): pilot-view.js served with its WP13 first line, pilot.js pinned to gridatlas 98b5004c with no tile.openstreetmap.org, pilot-modes.js on CARTO dark_all; the same three addresses this tool lists.
+- Not checked here: anything in a real browser (the owner's phone is the real test).
+Verdict: train 3 is live. This section is L02's worked example of push2proof on train 3; it repeats the 19:48Z verdict by machine for the build side.
