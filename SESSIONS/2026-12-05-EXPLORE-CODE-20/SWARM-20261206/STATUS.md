@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 23:05Z, 6 December. Read top to bottom; each part is a few lines.
+Kept by I4. Updated 23:16Z, 6 December. Read top to bottom; each part is a few lines.
 
 ## 1. Live now
 - The live Drone View is **version 4 (the design freeze)**. Pushed 22:42Z, live 23:00Z.
@@ -44,7 +44,7 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 
 ## 7. Gaps between lanes (nobody has them yet)
 - I3's train 5 plan (22:12Z) now lists nearly every READY package (harness, hand-off, pylons, Pipeline News pins, top strip, pattern register, learner pieces, G1's fixes, the journey and review tests, A8b with D6, D7, B08 last). Still in no plan: **Nearest grid at once (D2)**, **the overview map on CARTO dark (D3)**, **A7's secondaries step**, and R2 once READY. I2's plan had all three. Told to the coordinator and I3.
-- Train 4's manifest is not yet filed in the record's trains folder; Z1's draft is on the machine. Told to the coordinator.
+- Train 4's manifest is now filed (trains/4.md) and matches what is live: closed.
 - I2's two items, now owned: **A8** (the rules test, A8b) gives its probe layer a group and lets H36 find the sheet's fold in the inspection module: both on A8's branch, not READY; I3 holds B08 until then. **A2** reads the module order the new way once B08 lands: done in A2's harness, which I3 takes as step 2.
 - R5's ruling (play layer off the Drone View page) is carried out in train 4 by Z1: closed.
 
