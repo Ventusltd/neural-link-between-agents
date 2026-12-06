@@ -70,3 +70,8 @@ Verdict: train 3b is live. Known and shipped as recorded in ../trains/3b.md: a t
 Verdict: Train 4 (Drone View 4, the design freeze) is live. Known and shipped as in ../trains/4.md: 132 and 66 kV above 25 km (train 4b next), H13 unknown voltage drawn as 33 kV (D6 next, with A8b's corrected rules verdict), landmarks out (train 5).
 23:00Z Drone View train 4 live (cosmic ac0be44; deploy run 47711739419; read back by I4 and Z1).
 23:22Z CVAA PR 11 (the fold of the ten vaccines) merged by the coordinator on delegated authority: merge commit e6d06785; PRs 6 to 10 closed as superseded. Known: CVAA reports 7 findings on itself (3 on the owner's diary, 4 monotonic-generation findings from C1's and C5's timestamps; not rewritten, no history rewrites). Way back: revert e6d06785.
+
+## 23:41Z read-back of train ? (cosmic main d2988c0, pushed 23:23:12Z), by L02 push2proof
+- Deploy: explore-code run 47715907708 completed, success, created 23:23:15Z, done 23:41:10Z (17.9 min); github-pages deployment 8334663829 success at 23:41:10Z, the newest.
+- Not checked here: anything in a real browser (the owner's phone is the real test).
+Verdict: Train 4b (132 kV now) is live: cosmic d2988c0. Known and shipped as in ../trains/4b.md and ../trains/4.md.
