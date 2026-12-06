@@ -15,6 +15,11 @@
    "n": 1,
    "t": "2026-12-06T18:10:39Z",
    "text": "Read FLUID-5, addenda 19-20, RELAY-1803/1806, WP28 8f40d79 and the core. Cause found in pilot.js: stick is a throttle (905: cruise=speed, release holds), FAST latches (373-380), self-climb floor=2.5v with vmax=0.5agl is a feedback loop (902,918). Next: speed law for the 10 km window as a pure tested function on top of WP28."
+  },
+  {
+   "n": 2,
+   "t": "2026-12-06T18:12:36Z",
+   "text": "For N2 (shared lines in pilot.js frame): N1 edits speed only (93, 365, 373-380, 901-902, 905-909, 1042, 1095-1096) and adds a pure block PILOT.law; N1 does NOT edit 911-924 (lift, zoomT, the FAST floor at 918, settle): those are N2's. N1's boost stays under 0.4/s x height until N2's hunk removes the floor and sets PILOT.law.floorGone. Details: /tmp/vk/build/N1/TO-N2.md"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N1",
@@ -24,7 +29,7 @@
  "started": "2026-12-06T17:58:33Z",
  "status": "active",
  "title": "Fluid controls: hover and the speed law",
- "updated": "2026-12-06T18:10:39Z",
+ "updated": "2026-12-06T18:12:36Z",
  "uses": [
   "WP28",
   "F01",
