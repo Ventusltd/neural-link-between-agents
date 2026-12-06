@@ -1,0 +1,250 @@
+From e1947b1eca8a1e1eb93914adc31ae87a437beb87 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 21:19:10 +0000
+Subject: [PATCH] T02: journey test for stopping (headless): let go at six
+ heights and three speeds, FAST tap/hold/release, a touch during Fly here; 60,
+ 20 and uneven frames; expected failures named by package from the tree
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/journeys/stopping.mjs      | 227 ++++++++++++++++++
+ 1 file changed, 227 insertions(+)
+ create mode 100644 tools/explore/theme/headless/journeys/stopping.mjs
+
+diff --git a/tools/explore/theme/headless/journeys/stopping.mjs b/tools/explore/theme/headless/journeys/stopping.mjs
+new file mode 100644
+index 0000000..0fb7350
+--- /dev/null
++++ b/tools/explore/theme/headless/journeys/stopping.mjs
+@@ -0,0 +1,227 @@
++// Journey T02, stopping (orders/CICD-18.md; owner, recording C: "Can't stop"; addenda 9, 19, 20; RELAY-2040 section 5).
++// The rule held here: let go and the aircraft stops and holds its place and its height, at every height and every speed,
++// with FAST too; a touch during a Fly here flight ends it in a hover. Tested on the whole page in node, no browser.
++//
++//   node tools/explore/theme/headless/journeys/stopping.mjs [theme folder] [--fps=60|20|uneven] [--with-v1]
++//   (or PILOT_THEME=<tree>/tools/explore/theme; STOP_FPS=60|20|uneven; STOP_OUT=<file.json> writes every number)
++//
++// Harness: lane A2's (pilot-headless.mjs, check.mjs), found at $PILOT_HEADLESS, the tree's own headless folder, or
++// /tmp/vk/build/A2/headless. --with-v1 also imports review V1's test_controls_meeting.mjs (where the four control lanes
++// meet) from the tree, $V1_MEETING or V1's worktree, and runs it on the same theme after these checks.
++//
++// Expected, not failed: a check whose package is not in the tree reads xfail and names that package. Whether a package
++// is "built" is read from the tree's files before any page is opened, never from a result:
++//   WP28  release means hover          pilot-stick.js has COAST_S (the coast and settle)
++//   N1    the speed law, FAST held     pilot.js assigns PILOT.law
++//   N2    height (no FAST floor)       pilot-height.js, or pilot.js has liftRate
++// HEADLESS_STRICT=1 turns every xfail into a failure (a release gate).
++//
++// Frames (RELAY-2040): the owner's phone draws 54 to 60 pictures a second low down and 22 to 35 high up; the test host
++// 15 under load. --fps=60 (default), 20, or uneven (16 to 70 ms apart). Every bound is in seconds of page time, which
++// is what the person feels; one frame gap of slack is allowed where a bound is crossed inside the frame that ends it.
++// Input is a person's: pointer events on the stick's disc, the rail and FAST and on the view, through the page's own
++// listeners, with the stick's boxes declared where pilot-stick.css puts them on a 390 x 844 phone (as review V1 does).
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const argv = process.argv.slice(2), flag = n => argv.find(a => a.startsWith('--' + n));
++const theme = path.resolve(argv.find(a => !a.startsWith('--')) || process.env.PILOT_THEME || path.join(here, '..', '..'));
++const H = [process.env.PILOT_HEADLESS, path.join(theme, 'headless'), path.join(here, '..'), '/tmp/vk/build/A2/headless']
++  .filter(Boolean).find(d => fs.existsSync(path.join(d, 'pilot-headless.mjs')));
++if (!H) { console.log('stopping.mjs: skipped, the headless harness (lane A2) is not on this machine'); process.exit(0); }
++const { openPage } = await import(pathToFileURL(path.join(H, 'pilot-headless.mjs')).href);
++const { suite, assert } = await import(pathToFileURL(path.join(H, 'check.mjs')).href);
++
++// ---- what the tree has built, from its files
++const src = f => { try { return fs.readFileSync(path.join(theme, f), 'utf8'); } catch (e) { return ''; } };
++const BUILT = {
++  WP28: /\bCOAST_S\b/.test(src('pilot-stick.js')),
++  N1: /PILOT\.law\s*=/.test(src('pilot.js')),
++  N2: fs.existsSync(path.join(theme, 'pilot-height.js')) || /liftRate/.test(src('pilot.js')),
++};
++const NAME = { WP28: 'WP28, release means hover', N1: 'N1, the speed law and FAST held', N2: 'N2, height' };
++const needs = (...pk) => { const miss = pk.filter(p => !BUILT[p]); return miss.length ? { unless: 'expected: not in this tree: ' + miss.map(p => NAME[p]).join(' and ') } : {}; };
++
++const FPS = String((flag('fps') || '').split('=')[1] || process.env.STOP_FPS || '60');
++const GAPS = FPS === 'uneven' ? [16.7, 33.3, 16.7, 70, 25, 50, 16.7, 45] : [1000 / (+FPS || 60)];
++const GAP = Math.max(...GAPS) / 1000;
++
++const t = suite(`stopping at ${FPS === 'uneven' ? 'uneven 16 to 70 ms' : FPS + ' fps'} frames`);
++const page = openPage({ theme, reducedMotion: false, url: '?offline=1' });
++t.note('theme ' + theme);
++t.note('built in this tree (read from its files): ' + Object.entries(BUILT).map(([k, v]) => k + (v ? ' yes' : ' no')).join(', '));
++
++// a check that never stops the run: every number is reported, the exit code counts the failures
++let failed = 0; const rows = [];
++const check = (what, fn, opts = {}, row = null) => {
++  if (row) rows.push({ what, ...row, expected: !!opts.unless });
++  try { t.ok(what, fn, opts); if (row) row.verdict = opts.unless ? 'ok-or-xfail' : 'ok'; }
++  catch (e) { failed++; if (row) row.verdict = 'FAIL'; console.log('       ' + String(e.message).split('\n')[0]); }
++};
++
++// ---- the page's clock, a frame at a time at the chosen pacing
++// coreMs is the core's own clock, which counts a frame longer than 50 ms as 50 ms (pilot.js frame(): dt = min(0.05, raw))
++let gi = 0, coreMs = 0;
++const fr = (n = 1) => { for (let i = 0; i < n; i++) { const g = GAPS[gi++ % GAPS.length]; if (g > 17) page.sleep(g - 1000 / 60); page.frames(1); coreMs += Math.min(50, g); } return page; };
++const runMs = ms => { const end = page.now + ms; while (page.now < end) fr(1); return page; };
++
++// ---- the stick's boxes on a 390 x 844 phone (pilot-stick.css: the command row's top at 756 px, the stick 8 px above it)
++page.rect('#p-bl .p-stick-disc', [10, 628, 120, 120]).rect('#joy-rail', [336, 618, 44, 120]).rect('#p-fast', [286, 656, 44, 44]);
++const DISC = [70, 688], RAIL = [358, 678], FASTP = [308, 678], ID = { disc: 21, rail: 22, fast: 23, view: 24 };
++const P = (on, type, xy, id) => page.pointer(type, xy[0], xy[1], { on, id });
++const stick = (fwd, side = 0) => { P('#p-bl .p-stick-disc', 'pointerdown', DISC, ID.disc); P('#p-bl .p-stick-disc', 'pointermove', [DISC[0] + 60 * side, DISC[1] - 60 * fwd], ID.disc); };
++const letStick = () => P('#p-bl .p-stick-disc', 'pointerup', DISC, ID.disc);
++const fastClick = () => page.eval(() => { var b = document.getElementById('p-fast'); b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return 1; });
++const fastDown = () => P('#p-fast', 'pointerdown', FASTP, ID.fast);
++const fastUp = () => { P('#p-fast', 'pointerup', FASTP, ID.fast); fastClick(); };   // a browser fires click after the lift
++const fastTap = () => { fastDown(); fr(3); fastUp(); };
++// FAST as the person uses it on this tree: held (N1) or, on a tree where it is a toggle, tapped on and left on
++const fastOn = () => { if (BUILT.N1) fastDown(); else fastTap(); };
++const fastOffIfToggle = () => { if (BUILT.N1) fastUp(); };   // a toggle stays on when he lets go of the glass
++
++const st = () => page.eval(() => { var c = PILOT.camLL(), d = PILOT.debug(), e = document.getElementById('h-spd');
++  return { lat: c.lat, lon: c.lon, agl: c.agl, hdg: c.hdg, speed: PILOT.cam.speed, flight: !!d.flight, strip: e ? e.textContent : '',
++    fast: PILOT.fast ? PILOT.fast() : 0, cap: PILOT.law ? PILOT.law.cap(c.agl, false, false) : null }; });
++const dist = (a, b) => page.eval((a, b) => PILOT.dist(a.lat, a.lon, b.lat, b.lon), a, b);
++const r1 = v => Math.round(v * 10) / 10, kmh = v => Math.round(v * 3.6);
++const fmtM = m => m >= 10000 ? Math.round(m / 1000) + ' km' : m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
++
++// a hover at a pose; the opening's circling can take the first pose of a page, so pose again until the height is right
++const hoverAt = (agl, hdg = 0, lat = 52.2, lon = -1.2) => {
++  const pitch = agl > 25000 ? -1.2 : -0.35;
++  for (let i = 0; i < 4; i++) {
++    page.pose({ lat, lon, agl, hdg, pitch, frames: 30 }); page.eval(() => { PILOT.stop(); return 1; }); fr(10);
++    const s = st(); if (Math.abs(s.agl - agl) < 0.02 * agl + 1 && s.speed < 0.05) return s;
++    if (process.env.STOP_DEBUG) console.log("  debug hoverAt", agl, JSON.stringify(s));
++  }
++  throw new Error('could not hover at ' + agl + ' m');
++};
++// seconds from now until the speed is under 0.05 m/s (Infinity if not within max): page seconds, what the person feels;
++// untilStill.core holds the same on the core's clock, where the packages state their bounds
++const untilStill = (max) => { const t0 = page.now, c0 = coreMs; untilStill.core = Infinity; while (page.now - t0 < max * 1000) { fr(1); if (st().speed < 0.05) { untilStill.core = (coreMs - c0) / 1000; return (page.now - t0) / 1000; } } return Infinity; };
++
++// Two bounds on a stop. The packages' own claim, on the core's clock: WP28 COAST_S + SETTLE_MAX_S = 1.3 s (N1: under a
++// second from the speeds its law allows). The person's, on the page's clock: 1.5 s, the bound V1 and N1 set for a hover
++// after a touch. They differ only where frames are longer than 50 ms, which the core counts as 50 ms (it slows the clock
++// rather than jump), so on a phone drawing 16 to 70 ms frames a 1.3 s stop takes about 1.4 s of real time.
++const STOP_S = 1.35, FEEL_S = 1.5;
++const stopOk = secs => { assert.ok(untilStill.core <= STOP_S + Math.min(0.05, GAP), 'still within ' + STOP_S + ' s on the core\'s clock, was ' + r1(untilStill.core));
++  assert.ok(secs <= FEEL_S + GAP, 'still within ' + FEEL_S + ' s of real time, was ' + r1(secs)); };
++const said = secs => secs === Infinity ? 'more than 6' : r1(secs) + (Math.abs(untilStill.core - secs) > 0.04 ? ' (' + r1(untilStill.core) + ' on the core\'s clock)' : '');
++const holdTol = agl => Math.max(1, 0.0005 * agl);   // height held: 1 m, or 0.05 % far up (cam.z is a float of the core)
++
++// ================================================================ 1. let go at every height and speed
++// slow: two fifths of the stick's travel (a fifth is inside the dead zone low down); cruise: the stick full forward; FAST: FAST (held where it is held, tapped on where it is
++// a toggle) and the stick full forward. Each pushed for 4 s from a hover, then the thumb is lifted.
++const HEIGHTS = [50, 300, 2400, 13000, 60000, 300000];
++const SPEEDS = { slow: 0.4, cruise: 1, FAST: 1 };
++for (const agl of HEIGHTS) for (const [name, f] of Object.entries(SPEEDS)) {
++  const s0 = hoverAt(agl);
++  if (name === 'FAST') fastOn();
++  stick(f); runMs(4000);
++  const s1 = st(); letStick(); fastOffIfToggle();
++  const secs = untilStill(6), coreS = untilStill.core, saidS = said(secs); let lo = s1.agl, hi = s1.agl;
++  const s2 = st(); const t2 = page.now; while (page.now - t2 < 2000) { fr(1); const s = st(); lo = Math.min(lo, s.agl); hi = Math.max(hi, s.agl); }
++  const s3 = st(), drift = dist(s1, s2), after = dist(s2, s3), dh = Math.max(hi - s1.agl, s1.agl - lo);
++  const flew = s1.speed > 0.05;
++  const row = { journey: 'release', agl, speed: name, kmh: kmh(s1.speed), stop_s: secs === Infinity ? null : r1(secs), core_s: coreS === Infinity ? null : r1(coreS), drift_m: r1(drift), height_moved_m: r1(dh), after_m: r1(after), strip: s3.strip, fast: s3.fast };
++  const pk = name === 'FAST' ? (BUILT.N1 ? ['WP28', 'N1'] : ['WP28']) : ['WP28'];
++  check(`let go at ${fmtM(agl)}, ${name} (${kmh(s1.speed)} km/h): still in ${saidS} s, drifted ${fmtM(drift)}, then ${r1(after)} m in 2 s${s3.fast ? ', FAST still ' + s3.fast : ''}`, () => {
++    assert.ok(flew, 'the stick flew');
++    untilStill.core = coreS; stopOk(secs);
++    assert.ok(drift <= s1.speed * 1.0 + 1, 'drifted no more than one second of travel at the speed let go (' + Math.round(s1.speed) + ' m)');
++    assert.ok(after < 0.5 && s3.speed === 0, 'then holds its place');
++  }, needs(...pk), row);
++  // height: the stick never asks for height. The old core lifts the aircraft whenever the speed is over 160 m/s (its FAST
++  // floor, 2.5 s of travel); N1's law keeps every speed the stick can reach, FAST or not, under that floor (pilot.js, the
++  // LAW block: "no speed the stick can reach lifts the aircraft"), and N2 deletes the floor. So the check is N1's.
++  check(`  and the height at ${fmtM(agl)}, ${name}: moved ${r1(dh)} m (${r1(lo)} to ${r1(hi)} m above ground)`, () => {
++    assert.ok(dh <= holdTol(agl), 'height held within ' + r1(holdTol(agl)) + ' m');
++  }, needs('N1'), { journey: 'height', agl, speed: name, height_moved_m: r1(dh) });
++  PILOT_RESET();   // a FAST toggle left on is switched off before the next case (by the API, not as a person's tap)
++}
++// FAST off between cases. The core's setFast(0) above 1,500 m starts its old sink to 400 m (pilot.js "settle"), so a level
++// left on is switched off from a low hover, where that sink ends at once; a held FAST is simply let go.
++function PILOT_RESET() {
++  if (page.eval(() => PILOT.fast ? PILOT.fast() : 0)) { page.pose({ lat: 52.2, lon: -1.2, agl: 300, pitch: -0.35, frames: 5 }); page.eval(() => { PILOT.setFast(0); PILOT.stop(); return 1; }); fr(5); }
++  page.eval(() => { if (PILOT.boost) PILOT.boost(false); PILOT.stop(); return 1; }); fr(2);
++}
++
++// recording C: he let go while turning at 321 m, and the speed held through 236 degrees of turn
++{ const s0 = hoverAt(321); stick(1, 0.4); runMs(4000); const s1 = st(); letStick();
++  const secs = untilStill(6), saidS = said(secs); const s2 = st(); runMs(2000); const s3 = st();
++  check(`recording C: let go mid-turn at 321 m (${kmh(s1.speed)} km/h): still in ${saidS} s, drifted ${fmtM(dist(s1, s2))}, height moved ${r1(s3.agl - s1.agl)} m`, () => {
++    stopOk(secs); assert.ok(Math.abs(s3.agl - s1.agl) <= 1); assert.ok(dist(s2, s3) < 0.5);
++  }, needs('WP28'), { journey: 'recording C', agl: 321, kmh: kmh(s1.speed), stop_s: secs === Infinity ? null : r1(secs) }); }
++
++// ================================================================ 2. FAST: a tap, a hold, a release
++// The owner's rule (addendum 19, N1): FAST is held while flying; it flies nothing by itself and never latches.
++{ const s0 = hoverAt(300); fastTap(); runMs(4000); const s1 = st(); const moved = dist(s0, s1);
++  check(`a tap on FAST in a hover at 300 m: 4 s later ${kmh(s1.speed)} km/h, ${fmtM(moved)} away, height moved ${r1(s1.agl - s0.agl)} m${s1.fast ? ', FAST left on ' + s1.fast : ''}`, () => {
++    assert.ok(s1.speed < 0.05, 'nothing moves'); assert.ok(moved < 0.5); assert.ok(Math.abs(s1.agl - s0.agl) < 0.5); assert.ok(!s1.fast, 'nothing latched');
++  }, needs('N1'), { journey: 'FAST tap', agl: 300, kmh: kmh(s1.speed), moved_m: r1(moved) });
++  PILOT_RESET(); }
++{ const s0 = hoverAt(300); fastDown(); runMs(3000); const s1 = st(); fastUp(); runMs(1000); const s2 = st();
++  check(`FAST held alone for 3 s at 300 m: ${kmh(s1.speed)} km/h, then let go: ${kmh(s2.speed)} km/h, ${fmtM(dist(s0, s2))} away`, () => {
++    assert.ok(s1.speed < 0.05 && s2.speed < 0.05); assert.ok(dist(s0, s2) < 0.5);
++  }, needs('N1'), { journey: 'FAST hold alone', agl: 300, kmh: kmh(s1.speed) });
++  PILOT_RESET(); }
++// FAST let go while the stick is still pushed: back to the plain top speed, then let go of the stick: a hover
++for (const agl of [300, 13000]) {
++  const s0 = hoverAt(agl); fastDown(); stick(1); runMs(3000); const s1 = st(); fastUp(); runMs(1200); const s2 = st();
++  letStick(); const secs = untilStill(6), saidS = said(secs); const s3 = st(); runMs(1000); const s4 = st();
++  check(`FAST held with the stick at ${fmtM(agl)} (${kmh(s1.speed)} km/h), FAST let go: ${kmh(s2.speed)} km/h 1.2 s later; stick let go: still in ${saidS} s, height moved ${r1(s4.agl - s0.agl)} m`, () => {
++    assert.ok(s1.cap != null && s1.speed > s1.cap * 1.2, 'FAST flew above the plain top speed');
++    assert.ok(s2.speed <= s2.cap * 1.02, 'back to the plain top speed within 1.2 s');
++    stopOk(secs); assert.ok(Math.abs(s4.agl - s0.agl) <= holdTol(agl)); assert.ok(dist(s3, s4) < 0.5);
++  }, needs('N1', 'WP28'), { journey: 'FAST release', agl, kmh: kmh(s1.speed), stop_s: secs === Infinity ? null : r1(secs) });
++  PILOT_RESET();
++}
++
++// FAST off after a stop, 13 km up: where FAST is a toggle he taps it off (and the core's old sink to 400 m wakes); where it
++// is held he has already let it go. Either way the height must not move by itself.
++{ const s0 = hoverAt(13000); fastOn(); stick(1); runMs(3000); letStick(); fastOffIfToggle(); untilStill(6); const s1 = st();
++  if (!BUILT.N1) fastTap(); runMs(3000); const s2 = st();
++  check(`FAST off after a stop at 13 km (${BUILT.N1 ? 'held, let go' : 'a toggle, tapped off'}): 3 s later the height moved ${r1(s2.agl - s1.agl)} m, ${fmtM(dist(s1, s2))} away`, () => {
++    assert.ok(Math.abs(s2.agl - s1.agl) <= holdTol(13000), 'height held'); assert.ok(dist(s1, s2) < 0.5, 'place held');
++  }, needs('N1'), { journey: 'FAST off high', agl: 13000, height_moved_m: r1(s2.agl - s1.agl) });
++  PILOT_RESET(); }
++
++// ================================================================ 3. a touch during a Fly here flight
++// A flight from a card's Fly here, 70 km away, touched 1.5 s in. Any touch of the stick, FAST or the view ends it (the core's
++// userTook, in every tree); each leaves a hover within 1.5 s and then holds place and height. The hover after the touch is
++// N1's: its law cuts "a speed no stick could have reached (a flight cut short by a touch)" and eases it to zero. A touch of
++// the disc that does not leave its dead zone is what a thumb put down to stop does, so it gets no settle of WP28's own.
++const TOUCH = {
++  stick: { pk: ['N1'], go: () => { stick(0.05); fr(2); letStick(); } },
++  FAST: { pk: ['N1'], go: () => fastTap() },
++  drag: { pk: ['N1'], go: () => { P('#pv', 'pointerdown', [200, 400], ID.view); for (let i = 1; i <= 6; i++) { P('#pv', 'pointermove', [200 + 8 * i, 400], ID.view); fr(1); } P('#pv', 'pointerup', [248, 400], ID.view); } },
++};
++for (const from of [300, 13000]) for (const [name, T] of Object.entries(TOUCH)) {
++  hoverAt(from);
++  page.eval(() => { var c = PILOT.camLL(); PILOT.flyTo(c.lat + 0.45, c.lon + 0.6, { source: 'card', label: 'T02 stopping' }).catch(function () {}); return 1; });
++  runMs(1500); const s0 = st(); T.go(); const s1 = st();
++  const secs = s1.flight ? Infinity : untilStill(6), saidS = said(secs); const s2 = st(); runMs(2000); const s3 = st();
++  check(`a touch of ${name} during Fly here from ${fmtM(from)} (${kmh(s0.speed)} km/h at ${fmtM(s0.agl)}): ${s1.flight ? 'flight goes on' : 'flight ended'}, still in ${saidS} s, drifted ${fmtM(dist(s1, s2))}, then height moved ${r1(s3.agl - s2.agl)} m`, () => {
++    assert.ok(s0.flight, 'the flight was under way'); assert.ok(!s1.flight, 'the touch ended it');
++    assert.ok(secs <= 1.5 + GAP, 'a hover within 1.5 s'); assert.ok(Math.abs(s3.agl - s2.agl) <= holdTol(s3.agl), 'then the height is held'); assert.ok(dist(s2, s3) < 0.5 && s3.speed === 0, 'and the place');
++  }, needs(...T.pk), { journey: 'touch in flight', agl: from, speed: name, kmh: kmh(s0.speed), stop_s: secs === Infinity ? null : r1(secs), drift_m: r1(dist(s1, s2)) });
++  PILOT_RESET();
++}
++
++if (process.env.STOP_OUT) fs.writeFileSync(process.env.STOP_OUT, JSON.stringify({ theme, fps: FPS, built: BUILT, failed, rows }, null, 1));
++await t.done(page);
++
++// review V1's meeting of the four control lanes, imported (not copied) and run on the same theme
++if (argv.includes('--with-v1')) {
++  const v1 = [process.env.V1_MEETING, path.join(theme, 'headless', 'reviews', 'test_controls_meeting.mjs'),
++    '/tmp/vk/build/wt/V1/tools/explore/theme/headless/reviews/test_controls_meeting.mjs'].filter(Boolean).find(f => fs.existsSync(f));
++  if (!v1) console.log('  skip --with-v1: review V1\'s test_controls_meeting.mjs is not on this machine');
++  else {
++    process.env.PILOT_THEME = theme; process.env.CONTROLS_FPS = FPS; process.argv[2] = theme;
++    try { await import(pathToFileURL(v1).href); } catch (e) { failed++; console.log('  FAIL review V1 meeting: ' + String(e.message).split('\n')[0]); }
++  }
++}
++if (failed) { console.log(`stopping: ${failed} failed`); process.exit(1); }
+-- 
+2.43.0
+
