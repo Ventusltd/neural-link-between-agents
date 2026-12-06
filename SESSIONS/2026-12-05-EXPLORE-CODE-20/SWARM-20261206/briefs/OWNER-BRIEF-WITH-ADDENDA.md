@@ -228,3 +228,9 @@ Coordinator: standing rule from now: no badges, streaks, points, rewards, toasts
 "As well streak and all of that keep it neutral and large infrastructure government level focus"
 
 Coordinator: streaks, visit counts used as rewards, and all game devices go with the badges (addendum 38). Tone: neutral, the register of national infrastructure and government planning; plain facts, sources and dates; no hype, no casual or playful wording, no emoji in the product. Writing and features are judged against this (V-lanes and the pattern register).
+
+## Addendum 40 (21:56, owner, verbatim)
+
+"For examples the chess game is in good taste"
+
+Coordinator: the line is drawn between reward devices and considered play. Out: badges, streaks, points, praise toasts, anything built to pull a person back. In: considered, quiet play of skill and understanding in the manner of Explore Code's chess (tools/explore/chess), which stays untouched. Removing play.js's badges and streaks must not touch the chess game.
