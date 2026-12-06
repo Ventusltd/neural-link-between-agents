@@ -25,6 +25,7 @@ One browser at a time, always through the lock:
 
 Another tree: put `PILOT_THEME=<tree>/tools/explore/theme` in front. The default is `wt/`, a read-only worktree of
 cosmic origin/main (dd15421). `wt-base1/` is tag base/1 (1c84d43), the tree the builders start from.
+Your own screenshots folder: put `PILOT_SHOTS=/tmp/vk/fly/<ID>` in front; the default is `shots/` here.
 
 A flight of your own, about ten lines:
 
@@ -52,4 +53,7 @@ A flight of your own, about ten lines:
 - The queue for the browser lock was 5 to 15 minutes per turn on 6 December. Write the whole turn as one script, wrap
   each step in try/except with a screenshot, and check the syntax with `python3 -m py_compile` before you queue.
 
-Logs of every turn: `/tmp/vk/build/<ID>/runs/`. Findings of this lane: `REVIEW.md` beside this file.
+Logs of every turn: `/tmp/vk/build/<ID>/runs/`. Findings of this lane: `REVIEW.md` beside this file (in the ledger:
+`reports/T1.md`). The scripts are also kept in the Neural Link ledger under `ops/phone-harness/bin/`, so the harness
+can be rebuilt on another machine: copy them into a `bin/` folder, add a worktree of the tree to test as `wt/`, and
+change the `T1 = Path(...)` line in `drv.py` and the `sys.path.insert` line at the top of each script.
