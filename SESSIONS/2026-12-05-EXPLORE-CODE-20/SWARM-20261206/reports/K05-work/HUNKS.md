@@ -1,7 +1,8 @@
-# K05 hunk notes: even level of detail, the survey window first
+# K05 hunk notes: every switched-on voltage at every height; the survey window first
 
 For builders: where each change goes, what replaces what, and the test. A specification, not a patch. The reasons and
-the numbers are in the report (reports/K05.md) and in `results.txt` beside this file.
+the numbers are in the report (reports/K05.md) and in `results.txt` beside this file. Order of work: H1; then H3's
+lines with B11's stop-gap (orders/WIDE-132.md); then H2 and the rest of H3; then H4.
 
 Keys: B = cosmic@5a8ffe15 tools/explore/theme/pilot-budget.js (WP14, budget v2). G = cosmic@f55b395 .../pilot-grid.js and
 .../pilot-lines3d.js (WP15). U = cosmic@1b975ca3 .../pilot-ukpn.js. Z = cosmic@1b975ca3 .../pilot-zoomout.js.
@@ -12,7 +13,8 @@ C = cosmic@1b975ca3 .../pilot.js. KB = kuiper-belt@2bc002f1 index.html (Apache-2
 1. A cap is charged to what is on screen, never to a data box or to a disc round the camera.
 2. If it still binds, an item is drawn when `rank(k) < T`: `rank` is the law on the item's permanent ordinal `k`, `T` is
    read from this frame's candidates so the count can never pass the cap, and each voltage class on screen keeps one.
-3. A line is thinned along itself and its voltages share one ratio; no voltage waits behind another.
+3. Lines: one ratio for every voltage, and coarser geometry before any gap (mapped vertices, the 450 m copy, grids
+   of 1 to 20 km); no voltage waits behind another.
 
 ## H1. The law and the cut: B (owner WP14)
 
@@ -64,12 +66,14 @@ pitch 28 degrees down, `stats().even.ukpn.drawn` equals `.on`; with `PILOT.budge
 screen, drawn is at or under the cap and every one-km cell that holds a site keeps one; at Thorpe Marsh (53.5886,
 -1.0906) the readout says "unknown (no source registered for this area)", never 0.
 
-## H3. Lines, markers and beacons: G (owner WP15; the hunk travels with WP19's)
+## H3. Lines, markers and beacons: G (owner WP15; the lines hunk rides with B11's)
 
-Lines, G:193-200.
+Lines, G:193-200. The first bullet must ride with B11's hunk for this file (orders/WIDE-132.md, Build 3). Without it
+the pool grants 132 kV nothing at 13 km at B11's own test point, 52.5, -1.5, and over London, whichever way the camera
+looks: 400 and 275 kV hold 3,559 segments or more in the data box against a pool of 3,000 (wide132_check.py).
 - Gather as today. Then keep a segment only if one end is on screen, by a flat-ground test from the view alone
   (`v.cam` latitude, longitude, height, heading and pitch; `v.f`, `v.w`, `v.h`; the 50 px margin of G:214): no call to
-  `v.project`.
+  `v.project`. This is the step B11 needs.
 - `grants = P.budget.takeEven('grid', {kind: count on screen})` for all four voltages the user has on, then stroke.
 - If a grant is short: use the 450 m copy for that frame (the module's own, G:105-115); if it is still short, keep
   segment `s` when `rank(s) < T` or `s` is the first of its line on screen, and draw each kept vertex to the next kept
@@ -85,22 +89,31 @@ Labels, G:272-276: the distance window stays. Priority becomes `40 + 0.45` for t
 window (highest voltage first by a small term) and `40 + 0.4 x (1 - rank / 2^32)` for the rest, in place of
 `40 + class / 100`. The core's hold on last frame's labels (C:849, +0.5) still wins, so names do not flicker.
 
-Test (browser, real data, `PILOT.layer('grid')` reporting on screen and drawn for each voltage): at central London and
-at Thorpe Marsh, 2,400 m, heading 0, pitch 28 degrees down, all four voltages on, at quality 1 and 3: segments
-charged are at or under segments on screen; every voltage on screen has segments drawn; drawn equals on screen while
-on screen is under the pool. At Croydon (51.3762, -0.0982) at 1,000 m every substation on screen has a marker. With
+Test (browser, real data, `PILOT.layer('grid')` reporting on screen and drawn for each voltage): at 13 km over
+52.5, -1.5 and over London, and at 2,400 m over central London and Thorpe Marsh, heading 0, pitch 28 degrees down, all
+four voltages on, at quality 1 and 3: segments charged are at or under segments on screen; there is ink in the colour
+of every switched-on voltage that is on screen; drawn equals on screen while on screen is under the pool. At Croydon (51.3762, -0.0982) at 1,000 m every substation on screen has a marker. With
 the pool forced to half of what is on screen, every voltage on screen is still drawn and each grant is within one
 segment of the common ratio.
 
-## H4. Only if the whole country stays flown in Drone View: Z (owner WP19)
+## H4. From 25 km, the grid by the pool: Z (B11 first, then this; owner WP19)
 
-Owner addendum 20 gives travel to GridAtlas, so this is not packaged. If WP19's view is kept, measure.py M3b and M7 are
-its acceptance, in place of "fill the cap 400 kV first" and "the 400 kV count unchanged when the pool is halved":
-- Lines, Z:141-156: `takeEven` over all four voltages; if the grant is short, step every voltage to the next coarser
-  grid of 1, 1.4, 2.5, 3.5, 5, 7, 10, 14, 20 km (`P.budget.snap`, cached for each voltage and grid) and thin by rank
-  only for the frame in between. Whole network on screen: at the second quality step 275 kV has 386 of 885 segments
-  and 66 kV none as scoped; on the 7 km grid, with 132 and 66 kV on 14 km, all four are complete. In a jump 275 kV has
-  11 of 885 as scoped.
+Owner addendum 21: a voltage that is switched on is drawn at every height. B11 (orders/WIDE-132.md, Build 1) adds 132
+and 66 kV to the wide layer through `takeThin`; that is on this path and comes first. This hunk follows it and replaces
+three lines of scope: "a spent pool drops 66 kV first, then 132", "fill the cap 400 kV first" and "the 400 kV count
+unchanged when the pool is halved". measure.py M3b and M7 and wide132_check.py are its acceptance.
+- Lines, Z:141-156: count the segments on screen of every switched-on voltage on the current grid; `takeEven`; if a
+  grant is short, step every voltage to the next coarser grid of 1, 1.4, 2.5, 3.5, 5, 7, 10, 14, 20 km
+  (`P.budget.snap`, cached for each voltage and grid; thin strokes two steps coarser than full strokes, as the budget's
+  5 and 10 km) and thin by rank only for the frame in between; step finer again when the finer grid has fitted with a
+  tenth to spare for 30 frames. Whole network on screen, pool charged 400 kV first as scoped: at the second quality
+  step 275 kV has 386 of 885 segments and 66 kV none, and in a jump 275 kV has 11 of 885. On the 7 km grid, with 132
+  and 66 kV on 14 km, all four are whole at the second step; on 10 and 20 km at the lowest step and in a jump (in a
+  jump at the lowest step, 97% of each on the 20 km grid, by rank).
 - Markers, Z:69 and Z:157-168: all classes, under the cut with the class floor. Caps of 250, 150 and 80 over 5,800 hold
   13/10/41/12/169, 7/4/25/5/101 and 1/3/13/3/54 by class (400 to 33 kV); class first holds 400 kV only.
 - Labels, Z:163 and Z:170: lowest rank first after one for each class, not nearest first among 400 kV.
+
+Test: B11's `test_pilot_wide_kinds.py` (ink, not counters) at 300 km and at the whole-network view, repeated with
+`PILOT.budget.quality(2)`, `quality(3)` and during a jump: ink in the colour of every switched-on voltage each time.
+In node: the grid chosen fits the allowance at each step; no voltage's grant is 0.
