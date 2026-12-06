@@ -332,3 +332,9 @@ Coordinator: orders/ENGINE-1.md. One engine, grid-engine.mjs, gathering the exis
 Asked: "Do you allow pushes of workflow files to cosmic tonight?" Owner chose: "Yes, allow workflow pushes (Recommended)".
 
 Coordinator: Z1 pushes, in order: IG5 browser workflow (7fde555); IG6 (6a74b2e) with pilot-live.json pinning the generation of live 4b (d2988c0); then 4c as a preview generation. If a tool still refuses, report it; do not work around.
+
+## Addendum 57 (23:50, owner, verbatim)
+
+"USE LiDAR to model every major substation and then draw it and use python to do it and put the data in data grid gb data repo of its too large but use it for drone view / LiDAR will give you accurate 3D models?"
+
+Coordinator: orders/LIDAR-1.md. ENGINE-1 also gets a note: check Ventusltd/ventus-grid-engine before writing anything, so there is no second engine.
