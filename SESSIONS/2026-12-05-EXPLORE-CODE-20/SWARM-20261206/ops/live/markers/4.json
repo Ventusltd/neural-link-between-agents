@@ -1,0 +1,81 @@
+{
+  "schema": "push2proof.markers.v1",
+  "train": "4",
+  "about": "Markers of train 4, Drone View 4 (design freeze), cosmic d60192d..head, from trains/4.md. New modules inspect (N3) and stamp (B09); N1's speed law in pilot.js; no play layer and no landmarks on the pilot page. Paths are relative to https://code.globalgrid2050.com/explore-code/.",
+  "files_present": [
+    "pilot/pilot-inspect.js",
+    "pilot/pilot-inspect.css",
+    "pilot/pilot-stamp.js",
+    "pilot/pilot.js",
+    "pilot/index.html",
+    "pilot/build.json"
+  ],
+  "files_absent": [
+    "pilot/pilot-landmarks.js"
+  ],
+  "strings": [
+    {
+      "file": "pilot/pilot-inspect.js",
+      "present": [
+        "P.module('inspect', { version: '1', owner: 'N3' })"
+      ],
+      "absent": []
+    },
+    {
+      "file": "pilot/pilot-stamp.js",
+      "present": [
+        "P.module('stamp', { version: '1', owner: 'B09' })"
+      ],
+      "absent": []
+    },
+    {
+      "file": "pilot/pilot.js",
+      "present": [
+        "PILOT.law = LAW;"
+      ],
+      "absent": []
+    },
+    {
+      "file": "pilot/index.html",
+      "present": [
+        "pilot-landmarks.js"
+      ],
+      "absent": [
+        "data-ec-theme=\"play\""
+      ]
+    },
+    {
+      "file": "pilot/index.html",
+      "present": [
+        "pilot-inspect.js",
+        "pilot-stamp.js"
+      ],
+      "absent": [
+        "data-ec-theme=\"play\"",
+        "pilot-landmarks.js"
+      ]
+    }
+  ],
+  "page_tags": [
+    "pilot-inspect.js",
+    "pilot-stamp.js",
+    "pilot-stick.js",
+    "pilot.js"
+  ],
+  "coordinator": [
+    {
+      "file": "pilot/pilot-inspect.js",
+      "present": [
+        "owner: 'N3'"
+      ],
+      "why": "N3 arrival and inspection, new in train 4"
+    },
+    {
+      "file": "pilot/pilot.js",
+      "present": [
+        "PILOT.law = LAW;"
+      ],
+      "why": "N1's speed law, new in train 4"
+    }
+  ]
+}
