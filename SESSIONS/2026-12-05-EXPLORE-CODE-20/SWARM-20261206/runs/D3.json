@@ -1,8 +1,11 @@
 {
  "cluster": "defects",
- "ended": null,
+ "ended": "2026-12-06T20:49:52Z",
  "id": "D3",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/D3.json",
+ "lessons": [
+  "When a dialog sits over a live map, a network listener sees both: measure the dialog's own elements (img src), not every request in the window."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -18,11 +21,23 @@
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/RELAY-1939.md#D3",
  "owns": "pilot-goto.js",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/D3.patch",
+ "product": {
+  "base": "0be4eeb04e58141011479d0314a691b279feff83",
+  "base_tag": "base/3",
+  "branch": "pkg/D3",
+  "commits": 3,
+  "head": "c42137a6cf964e3b7ec6a54c2c58595207e9b3ce",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/D3.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 125,
  "started": "2026-12-06T19:39:52Z",
- "status": "active",
+ "status": "ready",
+ "summary": "GO's overview map now uses the Map view's CARTO dark tiles and credit (as GridAtlas) with a dark attribution bar; no module uses OpenStreetMap standard tiles; WP06 hunk drops the OSM tile host. Browser run 2: 2 passed (run 1's red was the test counting the main view's requests).",
  "title": "Defect: the Go to overview map uses CARTO dark, not light OpenStreetMap",
- "updated": "2026-12-06T20:18:02Z"
+ "updated": "2026-12-06T20:49:52Z"
 }

@@ -1,0 +1,212 @@
+From 1423df9a1f16ac78c22da1207c93bbf4d86a1153 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:42:18 +0000
+Subject: [PATCH 1/3] Drone View GO overview map: CARTO dark tiles and credit
+ as GridAtlas (no OpenStreetMap standard tiles), dark attribution bar (D3)
+
+RELAY-1939 ruling 3.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-goto.css       |  7 ++++---
+ tools/explore/theme/pilot-goto.js        | 14 +++++++++-----
+ tools/explore/theme/test_pilot_static.py |  1 -
+ tools/explore/theme/test_pilot_view.py   | 13 +++++++++++++
+ 4 files changed, 26 insertions(+), 9 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-goto.css b/tools/explore/theme/pilot-goto.css
+index f6d11e3..098f1b0 100644
+--- a/tools/explore/theme/pilot-goto.css
++++ b/tools/explore/theme/pilot-goto.css
+@@ -27,7 +27,7 @@
+ .p-goto-tiles { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
+ .p-goto-tile { position: absolute; left: 0; top: 0; width: 256px; height: 256px; user-select: none; -webkit-user-select: none; pointer-events: none; }
+ .p-goto-cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; }
+-.p-goto-cross::before, .p-goto-cross::after { content: ''; position: absolute; background: #000a; }
++.p-goto-cross::before, .p-goto-cross::after { content: ''; position: absolute; background: rgba(228, 247, 247, .8); box-shadow: 0 0 2px #000; }   /* light hairline: the map is dark (D3) */
+ .p-goto-cross::before { left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; } .p-goto-cross::after { top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; }
+ .p-goto-me { position: absolute; left: -9px; top: -9px; width: 0; height: 0; pointer-events: none; border: 9px solid transparent; border-bottom: 18px solid #ff2d95; border-top: 0; transform-origin: 9px 9px; filter: drop-shadow(0 0 2px #000); }
+ .p-goto-pin { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; box-sizing: border-box; border: 3px solid #00ffff; border-radius: 50%; background: #0008; pointer-events: none; box-shadow: 0 0 0 2px #000; }
+@@ -38,6 +38,7 @@
+ .p-goto-ovtxt { flex: 1 1 auto; min-width: 0; margin: 0; color: #fff; overflow-wrap: anywhere; }
+ .p-goto-ovfly[disabled] { opacity: .45; cursor: default; }
+ .p-goto-ovfly:not([disabled]) { color: #000; background: var(--acc, #00ffff); border-color: var(--acc, #00ffff); font-weight: 600; }
+-.p-goto-attr { position: absolute; right: 0; bottom: env(safe-area-inset-bottom, 0px); margin: 0; padding: 4px 8px; font-size: 11px; background: #fffd; color: #222; }
+-.p-goto-attr a { color: #0645ad; }
++/* D3: always dark (owner addendum 7): GridAtlas panel #050505 and readout colours, not a white bar */
++.p-goto-attr { position: absolute; right: 0; bottom: env(safe-area-inset-bottom, 0px); margin: 0; padding: 4px 8px; font-size: 10px; background: rgba(5, 5, 5, .86); color: #9fb8c0; border-top-left-radius: 6px; }
++.p-goto-attr a { color: #66ccff; }
+ @media (min-width: 900px) { .p-goto-ovinfo { left: auto; width: 460px; } }
+diff --git a/tools/explore/theme/pilot-goto.js b/tools/explore/theme/pilot-goto.js
+index cff0ebb..916679c 100644
+--- a/tools/explore/theme/pilot-goto.js
++++ b/tools/explore/theme/pilot-goto.js
+@@ -358,8 +358,11 @@
+     } });
+   }
+ 
+-  // ---------------------------------------------------------------- overview map picker (OSM raster tiles)
+-  var OSM = 'https://tile.openstreetmap.org/', ov = null;
++  // ---------------------------------------------------------------- overview map picker (CARTO dark raster tiles)
++  // D3 (owner rulings: CARTO not OSM colours, always dark): the same tiles and credit as Drone View's Map view
++  // (pilot-modes.js), exactly as GridAtlas draws its basemap: Ventusltd/gridatlas@9d855697c18b00d1f5314476dc6e4814467992c8
++  // atlas/labs/lightning-grid/map-view.mjs lines 28-31 (source 'carto-dark', credit '© OpenStreetMap contributors · © CARTO').
++  var TILES = 'https://basemaps.cartocdn.com/dark_all/', ov = null;
+   function lon2x(lon, z) { return (lon + 180) / 360 * 256 * Math.pow(2, z); }
+   function lat2y(lat, z) { var r = lat * RAD; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 256 * Math.pow(2, z); }
+   function x2lon(x, z) { return x / (256 * Math.pow(2, z)) * 360 - 180; }
+@@ -382,7 +385,8 @@
+     var fly = el('button', { type: 'button', class: 'pbtn p-goto-ovfly' }, 'Fly here'); fly.disabled = true;
+     info.appendChild(txt); info.appendChild(fly);
+     var attr = el('p', { class: 'p-goto-attr' });
+-    attr.appendChild(D.createTextNode('© ')); var al = el('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap contributors'); attr.appendChild(al);
++    attr.appendChild(D.createTextNode('© ')); attr.appendChild(el('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap contributors'));
++    attr.appendChild(D.createTextNode(' · © ')); attr.appendChild(el('a', { href: 'https://carto.com/attributions', target: '_blank', rel: 'noopener' }, 'CARTO'));
+     root.appendChild(tiles); root.appendChild(me); root.appendChild(pin); root.appendChild(cross); root.appendChild(bar); root.appendChild(info); root.appendChild(attr);
+     D.body.appendChild(root);
+     ov = { root: root, tiles: tiles, me: me, pin: pin, txt: txt, fly: fly, z: 7, cx: 0, cy: 0, sel: null, imgs: {}, opener: D.activeElement };
+@@ -441,7 +445,7 @@
+     for (var ty = y0; ty <= y1; ty++) for (var tx = x0; tx <= x1; tx++) {
+       var wx = ((tx % n) + n) % n, key = z + '/' + tx + '/' + ty; want[key] = 1;
+       var im = ov.imgs[key];
+-      if (!im) { im = el('img', { class: 'p-goto-tile', alt: '', draggable: 'false', decoding: 'async' }); im.src = OSM + z + '/' + wx + '/' + ty + '.png'; ov.tiles.appendChild(im); ov.imgs[key] = im; }
++      if (!im) { im = el('img', { class: 'p-goto-tile', alt: '', draggable: 'false', decoding: 'async' }); im.src = TILES + z + '/' + wx + '/' + ty + '.png'; ov.tiles.appendChild(im); ov.imgs[key] = im; }
+       im.style.transform = 'translate(' + Math.round(tx * 256 - ov.cx + w / 2) + 'px,' + Math.round(ty * 256 - ov.cy + h / 2) + 'px)';
+     }
+     Object.keys(ov.imgs).forEach(function (k) { if (!want[k]) { ov.imgs[k].remove(); delete ov.imgs[k]; } });
+@@ -478,7 +482,7 @@
+     buildPanel();
+     P.on('tap', onTap);
+     P.onFrame(hudTick);
+-    P.credit('goto', 'Go to search: postcodes.io (contains OS data © Crown copyright and database right; Royal Mail data © Royal Mail copyright and database right; ONS data, OGL v3) · Nominatim / OpenStreetMap (as GridAtlas) · overview map © OpenStreetMap contributors');
++    P.credit('goto', 'Go to search: postcodes.io (contains OS data © Crown copyright and database right; Royal Mail data © Royal Mail copyright and database right; ONS data, OGL v3) · Nominatim / OpenStreetMap (as GridAtlas) · overview map © OpenStreetMap contributors · © CARTO');
+     // keys through the core keymap (M belongs to modes: cycle views); the overview picker moved from M to O
+     var ovShut = function () { return !(ov && !ov.root.hidden); };
+     P.key('g', 'go to', openSearch, { owner: 'goto', when: ovShut, el: '[data-p-panel="goto"], #p-tab-goto' });
+diff --git a/tools/explore/theme/test_pilot_static.py b/tools/explore/theme/test_pilot_static.py
+index 3fba639..7a10c8d 100644
+--- a/tools/explore/theme/test_pilot_static.py
++++ b/tools/explore/theme/test_pilot_static.py
+@@ -26,7 +26,6 @@ ALLOWED_HOSTS = {
+     's3.amazonaws.com': 'AWS Terrain Tiles (elevation)',
+     'api.postcodes.io': 'postcode / place search (GridAtlas geocoder lane 1)',
+     'nominatim.openstreetmap.org': 'address search (GridAtlas geocoder lane 2)',
+-    'tile.openstreetmap.org': 'OpenStreetMap standard tiles (GO overview map only; no longer a Map style, owner addendum 8)',
+     'www.openstreetmap.org': 'OpenStreetMap copyright link (attribution)',
+     'ventusltd.github.io': 'GridAtlas published data (photon rule: stream, never copy)',
+     'gridatlas.globalgrid2050.com': 'GridAtlas on its own domain (same published data)',
+diff --git a/tools/explore/theme/test_pilot_view.py b/tools/explore/theme/test_pilot_view.py
+index bf66f8f..fa6bc21 100644
+--- a/tools/explore/theme/test_pilot_view.py
++++ b/tools/explore/theme/test_pilot_view.py
+@@ -90,6 +90,19 @@ def test_views_styles_and_sources():
+     assert 'gridatlas@9d855697c18b00d1f5314476dc6e4814467992c8' in css and '1d4be1b676666192183e772562f8cb7ee91e0c6e2ee8919f5f9d6d257f59a8b4' in css
+ 
+ 
++def test_no_openstreetmap_tiles_anywhere_and_overview_is_carto_dark():
++    """Owner addenda 7 and 8 (and RELAY-1939 ruling 3): no module draws OpenStreetMap standard tiles; GO's overview
++    map uses the Map view's CARTO dark tiles and credit, on dark chrome."""
++    for f in sorted(HERE.glob('pilot*.js')):
++        assert 'tile.openstreetmap.org' not in f.read_text(), f'{f.name} still uses OpenStreetMap standard tiles'
++    go = (HERE / 'pilot-goto.js').read_text()
++    assert "var TILES = 'https://basemaps.cartocdn.com/dark_all/'" in go and 'gridatlas@9d855697c18b00d1f5314476dc6e4814467992c8' in go
++    assert "'CARTO'" in go and 'overview map © OpenStreetMap contributors · © CARTO' in go
++    css = (HERE / 'pilot-goto.css').read_text()
++    attr = re.search(r'\.p-goto-attr \{([^}]*)\}', css).group(1)
++    assert 'background: rgba(5, 5, 5, .86)' in attr and '#fff' not in attr, 'the attribution bar is dark'
++
++
+ def test_wording():
+     s = src()
+     help_ = re.search(r"var HELP = ((?:'[^']*'\s*\+?\s*)+);", s).group(1)
+-- 
+2.43.0
+
+
+From e2e9090779c62600cd925f79a9dea3c574bca8b6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:42:30 +0000
+Subject: [PATCH 2/3] test: GO overview map is CARTO dark (D3)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_view.py | 29 ++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+
+diff --git a/tools/explore/theme/test_pilot_view.py b/tools/explore/theme/test_pilot_view.py
+index fa6bc21..109e210 100644
+--- a/tools/explore/theme/test_pilot_view.py
++++ b/tools/explore/theme/test_pilot_view.py
+@@ -424,3 +424,32 @@ def test_no_lidar_in_flight(served, browser):
+     assert lidar == [], lidar
+     assert not errs, errs
+     ctx.close()
++
++
++@browser_only
++@pytest.mark.skipif(not WHITE_PNG, reason='Pillow unavailable')
++def test_go_overview_map_is_carto_dark(served, browser):
++    """RELAY-1939 ruling 3: GO's overview map (key O) asks CARTO dark tiles only and keeps a dark attribution bar."""
++    from PIL import Image
++    SHOTS.mkdir(parents=True, exist_ok=True)
++    ctx, reqs = _ctx(browser, white_tiles=True)   # dark_all answered with CARTO dark's own colour
++    pg, errs = _page(ctx)
++    _go(pg, served)
++    pg.keyboard.press('Escape'); pg.locator('#pv').focus() if pg.locator('#pv').count() else None
++    n0 = len(reqs)
++    pg.keyboard.press('o')
++    pg.locator('.p-goto-ov').wait_for(state='visible', timeout=5000)
++    pg.wait_for_timeout(1200)
++    tiles = [u for u in reqs[n0:] if re.search(r'\.png(\?|$)', u)]
++    assert tiles and all('basemaps.cartocdn.com/dark_all/' in u for u in tiles), tiles[:6]
++    assert not any('openstreetmap.org' in u and 'www.openstreetmap.org' not in u for u in reqs), 'no OpenStreetMap tiles'
++    attr = pg.locator('.p-goto-attr')
++    assert 'OpenStreetMap contributors' in attr.inner_text() and 'CARTO' in attr.inner_text()
++    img = Image.open(io.BytesIO(pg.screenshot())).convert('RGB')
++    sx = img.width / 390
++    b = attr.bounding_box()
++    assert _lum(img, [b['x'] * sx, b['y'] * sx, (b['x'] + b['width']) * sx, (b['y'] + b['height']) * sx]) <= DARK_MAX, 'attribution bar dark'
++    assert _lum(img, [100 * sx, 300 * sx, 290 * sx, 500 * sx]) <= DARK_MAX, 'map area dark'
++    img.save(SHOTS / 'go-overview-390x844.png')
++    assert not errs, errs
++    ctx.close()
+-- 
+2.43.0
+
+
+From c42137a6cf964e3b7ec6a54c2c58595207e9b3ce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 20:17:51 +0000
+Subject: [PATCH 3/3] test: GO overview map check reads the overview's own
+ tiles, not the main view's requests (D3)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_view.py | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/test_pilot_view.py b/tools/explore/theme/test_pilot_view.py
+index 109e210..0f6218a 100644
+--- a/tools/explore/theme/test_pilot_view.py
++++ b/tools/explore/theme/test_pilot_view.py
+@@ -440,8 +440,12 @@ def test_go_overview_map_is_carto_dark(served, browser):
+     pg.keyboard.press('o')
+     pg.locator('.p-goto-ov').wait_for(state='visible', timeout=5000)
+     pg.wait_for_timeout(1200)
+-    tiles = [u for u in reqs[n0:] if re.search(r'\.png(\?|$)', u)]
+-    assert tiles and all('basemaps.cartocdn.com/dark_all/' in u for u in tiles), tiles[:6]
++    # the overview map's own tiles are its <img> elements (pilot-goto.js has one src: TILES + z/x/y.png); the network log
++    # also holds the main view's imagery and terrain, which keep loading under the dialog, so it is not the measure
++    own = pg.evaluate("[...document.querySelectorAll('.p-goto-ov .p-goto-tile')].map(i => i.src)")
++    assert own and all(u.startswith('https://basemaps.cartocdn.com/dark_all/') for u in own), own[:6]
++    others = sorted({re.sub(r'^(https?://[^/]+/).*', r'\1', u) for u in reqs[n0:] if re.search(r'\.png(\?|$)', u) and 'cartocdn' not in u})
++    print('other .png hosts while the overview was open (main view, not the overview map):', others)
+     assert not any('openstreetmap.org' in u and 'www.openstreetmap.org' not in u for u in reqs), 'no OpenStreetMap tiles'
+     attr = pg.locator('.p-goto-attr')
+     assert 'OpenStreetMap contributors' in attr.inner_text() and 'CARTO' in attr.inner_text()
+-- 
+2.43.0
+
