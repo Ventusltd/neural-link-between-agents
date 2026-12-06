@@ -75,3 +75,10 @@ Verdict: Train 4 (Drone View 4, the design freeze) is live. Known and shipped as
 - Deploy: explore-code run 47715907708 completed, success, created 23:23:15Z, done 23:41:10Z (17.9 min); github-pages deployment 8334663829 success at 23:41:10Z, the newest.
 - Not checked here: anything in a real browser (the owner's phone is the real test).
 Verdict: Train 4b (132 kV now) is live: cosmic d2988c0. Known and shipped as in ../trains/4b.md and ../trains/4.md.
+
+## 00:10Z 7 Dec: Grid Explorer fix live path (GE1)
+- globalgrid2050 #254 merged by GE1 (f8b040f8): new dated build energy-transition-simulator/202612062324 (data from gridatlas.globalgrid2050.com; plain error box). September and October untouched.
+- globalgrid2050-homepage #63 merged by GE1 (b02484f8): release ets-202612062324 promoted.
+- globalgrid2050 #255 merged by the coordinator (dafbee5a), merge commit, checks green, restore point homepage_v179.
+- Way back: revert dafbee5a (domain pin back to cba43d2 = homepage_v179); then revert b02484f8 (homepage) and f8b040f8 (build) if needed.
+- Open: #256 (identity of the new build onto #253's guard branch); #253 itself is the owner's draft, not merged. Not verified: WebKit, served-byte SHA (expected homepage.json 547eaea1...).
