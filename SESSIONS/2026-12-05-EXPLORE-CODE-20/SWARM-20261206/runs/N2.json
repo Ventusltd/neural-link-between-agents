@@ -10,6 +10,11 @@
    "n": 0,
    "t": "2026-12-06T18:02:40Z",
    "text": "N2 started: reading FLUID-5, addendum 19, RELAY-1803, ops rules, the contact sheets and the WP28/N1/B04/WP12B worktrees before any edit. Next: root cause of the unasked climb and the stuck-at-27,815 m in live 1b975ca, with file and line."
+  },
+  {
+   "n": 1,
+   "t": "2026-12-06T18:09:33Z",
+   "text": "Addendum 20 and RELAY-1806 read: height is designed for the survey window first (ground to a few km); leaving the window upward is a deliberate act, never a held stick, rail or FAST. Root cause found in live 1b975ca: pilot.js:918 FAST floor (floor = 2.5 x speed) with pilot.js:902 (vmax = 0.5 x height) is a loop of gain 1.25; recording A 51,107 m at 20,719 m/s = 2.47 x. Left: hunks, the way down, tests."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N2",
@@ -19,7 +24,7 @@
  "started": "2026-12-06T18:01:35Z",
  "status": "active",
  "title": "Fluid controls: height, up and down with ease",
- "updated": "2026-12-06T18:02:40Z",
+ "updated": "2026-12-06T18:09:33Z",
  "uses": [
   "WP28",
   "B04",
