@@ -216,3 +216,9 @@ Coordinator: ordered as SATNAV-5 (orders/SATNAV-5.md), S1 to S5, queued after F3
 "It's annoying because 132kV is not there I want the 132kV"
 
 Coordinator's ruling (reversible): 132 kV goes live as the very next push after train 4, as train 4b = t4/B11-whole (96f5fe9) alone. To fit, the first-load limit is raised temporarily from 1,200,000 to 1,250,000 bytes in that push only, with the reason written beside it; B14 brings the page back under 1,200,000 in the train after, and the limit returns to 1,200,000 then.
+
+## Addendum 38 (21:52, owner, verbatim)
+
+"The badge earned stuff is rage bait nonsense get rid of it and keep the app professional not social media casino pls"
+
+Coordinator: standing rule from now: no badges, streaks, points, rewards, toasts that praise, or anything built to pull a person back. Drone View drops the play layer in the release now being shipped (one line in inject.py); Explore Code's pages drop its badges and streak toasts in the push straight after. Progress, where kept at all, is a private record in plain words.
