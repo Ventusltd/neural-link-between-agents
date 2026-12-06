@@ -35,7 +35,7 @@
   "queued": 57,
   "ready": 46
  },
- "generated": "2026-12-06T21:41:51Z",
+ "generated": "2026-12-06T21:42:03Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -5314,6 +5314,11 @@
      "n": 13,
      "t": "2026-12-06T20:59:20Z",
      "text": "A4b (Opus) took over from the Fable run at its usage limit. Found on pkg/A4: 5d26c47 (core tells the hand f0 each frame; slow/uneven frames in node tests) and 2742228 (taps timed by clock, retried) committed, worktree clean. Left: verify on A2's harness and node at slow/uneven frames, check HUNKS on the candidate, ci.sh, browser run 2 (--failed), READY, report, finish."
+    },
+    {
+     "n": 14,
+     "t": "2026-12-06T21:42:03Z",
+     "text": "A4b: V1 finding 5 fixed on pkg/A4 fc5ebe4: the second tap of a double tap from high shuts the card the first tap opened; the test counts a pick as the core's tap. Candidate (train/4-pre 2f6d21a)+N2+A4 in node: page 51+42 checks green at 60 fps and slow uneven; V1 meeting test 29 passed 1 xfail (N2's) at 60, 20, uneven. Found: candidate+N2+A4 breaks the first-load code budget (1,216,525 > 1,200,000 bytes; candidate alone 1,183,283). Next: browser run 2, READY."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A4",
@@ -5324,8 +5329,8 @@
    "started": "2026-12-06T18:38:15Z",
    "status": "active",
    "title": "The map's hand from high: drag pans, pinch dives to the fingers",
-   "turns": 13,
-   "updated": "2026-12-06T20:59:20Z",
+   "turns": 14,
+   "updated": "2026-12-06T21:42:03Z",
    "used_by": []
   },
   {
