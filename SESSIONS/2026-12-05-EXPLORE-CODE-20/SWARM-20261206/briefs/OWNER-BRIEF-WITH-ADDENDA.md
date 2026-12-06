@@ -234,3 +234,9 @@ Coordinator: streaks, visit counts used as rewards, and all game devices go with
 "For examples the chess game is in good taste"
 
 Coordinator: the line is drawn between reward devices and considered play. Out: badges, streaks, points, praise toasts, anything built to pull a person back. In: considered, quiet play of skill and understanding in the manner of Explore Code's chess (tools/explore/chess), which stays untouched. Removing play.js's badges and streaks must not touch the chess game.
+
+## Addendum 41 (21:57, owner, verbatim, with a screenshot of live Drone View at 232 m over London: the joystick bottom-left; the forward arrow, FAST, stop and the height rail at the right edge)
+
+"Can we make the transparent controls to the middle of the screen like the joystick so it's naturally to human thumbs position?"
+
+Coordinator: ordered into N6 (one-hand flying, V1 finding 4), started now: the right-hand controls move in from the edge to where a right thumb rests, mirroring the joystick, measured at 390 by 844 and on larger phones; no new button; the screenshot shows register codes written as labels (LPN-S...), which N5 removes in the next version.
