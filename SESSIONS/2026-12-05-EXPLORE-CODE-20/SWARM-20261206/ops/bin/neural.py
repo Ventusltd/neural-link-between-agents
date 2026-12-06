@@ -272,7 +272,7 @@ def main(argv=None):
     s = sub.add_parser('finish'); s.add_argument('id'); s.add_argument('--report', required=True)
     s.add_argument('--wt'); s.add_argument('--status', default='ready', choices=STATUSES)
     s.add_argument('--summary'); s.add_argument('--lesson', action='append', default=[])
-    s = sub.add_parser('put'); s.add_argument('src'); s.add_argument('dest'); s.add_argument('-m', '--message')
+    s = sub.add_parser('put'); s.add_argument('src'); s.add_argument('dest'); s.add_argument('-m', '--message'); s.add_argument('--replace', action='store_true')
     s = sub.add_parser('run'); s.add_argument('id'); s.add_argument('fields', nargs='+')
     s = sub.add_parser('show'); s.add_argument('id', nargs='?')
     sub.add_parser('index')
@@ -301,6 +301,9 @@ def main(argv=None):
         elif a.cmd == 'put':
             if not os.path.isfile(a.src):
                 die('no such file: %s' % a.src)
+            dest_abs = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), a.dest)
+            if a.dest.startswith('orders/') and os.path.exists(dest_abs) and not getattr(a, 'replace', False):
+                die('refusing to overwrite an existing order: %s (vaccine order-never-overwritten; write a new file, or pass --replace for a deliberate revision and keep the old text under a new name)' % a.dest)
             with open(a.src, 'rb') as f:
                 paths.append(write(a.dest, screen_bytes(f.read(), a.src)))
             msg = a.message or ('Swarm: ' + a.dest)
