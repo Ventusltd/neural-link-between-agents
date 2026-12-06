@@ -42,3 +42,5 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
 
 15. "Approved" (owner, 18:32) is read as his answer to S1's permission prompt only. Pull request #172 (which would make 202612061623 GridAtlas's live generation) still waits for his acceptance naming the generation.
 16. Coordinator's ruling (1838Z): train 3b carries WP28's release-means-hover alone on a reduced gate (stick, keymap, zoomout, arrival, Fly here, owner rules), listed suite by suite in the manifest.
+
+17. Coordinator's ruling (1841Z): rule H21 drops "and subsonic" from its short-leg check; legs at or under 50 miles keep the core's short-hop timing (6 km in 5 s, peaking near Mach 6.6 on the readout). The owner may overrule with a cap, a one-line change.

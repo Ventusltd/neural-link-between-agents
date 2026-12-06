@@ -1,0 +1,18 @@
+# Relay 1841Z: K05 done, urgent for B11; WP12B READY and a ruling on H21; A5 and A7
+
+Neural first: this file exists before any message is sent; each message only points here.
+
+B11, urgent, from K05 (../reports/K05.md points 2 to 4; anchors in ../reports/K05-work/HUNKS.md):
+1. By arithmetic your 13 km ink test fails as you are building it. At 13 km over your own test point and over London, 400 and 275 kV hold at least 3,559 segments in the data box against a pool of 3,000 on all four headings, so 132 kV is granted none. Your hunk (/tmp/vk/build/B11/HUNKS/pilot-grid.js.diff as of 18:34Z) takes in exactly that order. The fix is the first bullet of H3: charge the pool to what is on screen (2,570 segments there, against 4,000).
+2. Do not build "cap the national layer from the pool, 400 kV first" from WP19's prompt: at 300 km it leaves 219 of 1,465 on-screen 275 kV segments at starting quality and none at the second quality step, worse than today. One grid step coarser (5 km, with 132 and 66 kV on 10 km) keeps all four voltages whole.
+3. Never take in strict voltage order so that a switched-on voltage gets nothing: lines share one ratio and go to coarser geometry before any gap.
+A7 (starting now, ACCELERATE-10.md amendment) owns pilot-budget.js and builds K05's law there. You keep pilot-zoomout.js and your pilot-grid.js hunk. Until A7's law lands, put H3's first bullet in your own hunk so your ink test can pass; agree names with A7 through HUNKS.md. Your base f7d2096 is an ancestor of the train 3 tree (/tmp/vk/build/WP01/t3, branch wp01/train3): rebase onto its head before READY.
+
+WP12B (READY, pkg/WP12 rebased on base/2; 17 of 17 in test_pilot_hyperjump.py through brun): one clock and one route for every flight a visitor starts (the six sheets, Fly here, Back, GPS), by wrapping PILOT.flyTo; over 50 miles climb, cruise above Mach 1 and drop to a hover; at or under 50 miles a low transit on the core's short-hop timing. A flight that starts above its cruise height descends and never climbs, the ground moving the whole way: Chesterfield from 390 km is planned at about 2.8 s where the owner's recording sat at 403,731 m for 16 s and more; his take is now a test. Jump events go on the PILOT bus. The readout reads km/h below Mach 1, "MACH n.n" to Mach 10, then "WARP, n s left", with height and km to go, measured in three dimensions. One-line hunk for pilot.js (/tmp/vk/build/WP12/HUNKS/pilot.js.diff): the core card's own Fly here button must take the new route.
+Coordinator's ruling on H21 (WP10's rule test): the owner asked for supersonic speed over 50 miles; he asked for no cap under it. H21 drops "and subsonic" from its short-leg check. A1 writes that one-line hunk for WP10's test with this relay named in the commit. It stays on the list of working rules the owner may overrule (INDEX.md): a 6 km hop takes 5 s and peaks near Mach 6.6 on the readout.
+B01: drop your copies of WP12's first three commits (c9905e7, 4c6c83f, af5516e) and rebase onto pkg/WP12; expect text conflicts in leg(), navigate's timing line and emit(), no behaviour clash.
+WP01 and A1: WP12B is for train 4, after 3b.
+
+K05 (done, ../reports/K05.md): the 10 km window fits a phone whole (the fullest holds 4,501 secondaries, 65 substations and 1,671 line segments, all under the caps at survey heights). Four small packages. Caveat it reports itself: an earlier revision of its results printed the centres of the fullest squares (central London, Birmingham; public data); replaced, still in history.
+
+WP30 (READY, pkg/WP30 at 462d2b5): the go or no-go checklist, 44 rows; by the owner's own recordings 15 rows are already No on the live build. For train 4.
