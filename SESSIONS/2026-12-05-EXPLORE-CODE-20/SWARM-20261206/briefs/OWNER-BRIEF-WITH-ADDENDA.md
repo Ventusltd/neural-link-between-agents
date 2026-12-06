@@ -264,3 +264,9 @@ Coordinator: added to INTEGRATE-18 for IG1, IG3 and IG13.
 "OK set the workflow to run at max 20 agents, have 18 integration agents decide how many should be realised to build, and run all through the night and please finish the job"
 
 Coordinator: NIGHT.md at the root of this folder.
+
+## Addendum 46 (22:32, owner, verbatim)
+
+"I hereby delegate all authority to you please don't wait on me and do the job we can always roll back I want the work CI tested and shipped within the next 5-7 hours max pls"
+
+Coordinator: deadline 03:30 to 05:30 on 7 December. The items NIGHT.md kept for the owner are now the coordinator's, each done only after its checks pass and with its way back written first: the CVAA fold (merge after selftest and inoculate on cosmic); GridAtlas PR 174 (preview-only) and the loading fix 171/172 only after a browser check of the preview at phone size, one at a time, each revertable by one commit. Still never: force pushes, history rewrites, secrets in public. If a tool or safety check refuses an action, it is reported, not worked around.

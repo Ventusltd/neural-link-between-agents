@@ -25,3 +25,6 @@ Owner, verbatim: "OK set the workflow to run at max 20 agents, have 18 integrati
 - The coordinator checks in on a schedule, reads STATUS.md and the ledger, launches the next lanes from the queues (INTEGRATE-18, SATNAV-5, CICD-18, B12, B13, takeovers), and keeps 20 busy.
 - Each push: manifest in trains/, ci.sh and the gate, push, prove live, log in ops/LIVE-LOG.md.
 - A lane that stops is taken over by Opus from its record.
+
+## Addendum 46 (22:32): authority delegated; deadline 03:30 to 05:30
+The owner delegated all authority: "do the job we can always roll back". The "stays the owner's" list above now belongs to the coordinator, done only after checks pass and with the way back written first. A refused action is reported, never worked around.
