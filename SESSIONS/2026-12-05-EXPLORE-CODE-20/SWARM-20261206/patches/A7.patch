@@ -1,0 +1,1703 @@
+From c0ee34c667fc7c066790ae75178a0e41ee055047 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:25:34 +0000
+Subject: [PATCH 1/3] Drone View level-of-detail law (A7, design K05): the
+ phone budget is charged to what is on screen
+
+Owner addenda 21 to 23: a voltage that is switched on must be drawn at every height. The line pool was charged for
+the whole data box (a median 14 percent of the charged segments are on screen), so at 13 km the 400 and 275 kV lines
+alone outgrew a pool of 3,000 and 132 kV was granted none. PILOT.budget now carries the law as plain functions of
+numbers and of the caller's own arrays, for the drawing modules to call:
+
+- rank(k), the estate's law on a permanent ordinal (kuiper-belt@2bc002f1 index.html:251, Apache-2.0); pick and
+  pickFloor (cut and cutFloor for the threshold itself): item k is drawn when rank(k) is under a threshold read from
+  that frame's candidates, so the count never passes the cap and every voltage class on screen keeps one.
+- screen, seen, seenSeg and their array forms: what is on screen by the core's own view arithmetic on flat ground,
+  with no projection call; the budget sets it at the start of every frame.
+- takeEven and takeEvenN: the pool and the thin reserve are one allowance shared at one ratio; a kind that wants never
+  gets 0 while any is left. take and takeThin are kept and still work after it.
+- fit, GRIDS, steady, thinRuns: coarser geometry before any gap, then thinning along the line with every run kept.
+- even, words, evenText and stats().even: a drop is said in words ("2,997 of 4,445 shown, evenly thinned").
+- subsMin is 33 in every tier (no module reads it; markers are cut by rank, never by class).
+
+Every name the modules already call is kept. No drawing module calls the law yet: builder B11 wires the lines, and
+the marker, beacon and secondaries hunks follow.
+
+test_pilot_even.py (node, the real GridAtlas release and UKPN archive, no browser) re-runs the design study's numbers
+under the cut as built: 13 km over 52.5, -1.5 and London on four headings (496/489/1019/566 segments on screen against
+2629/1424/5121/979 charged; before 132 kV 0 of 1,019, now all), 300 km (all four voltages whole on the 5 and 10 km
+grids), 2,400 m over central London, Thorpe Marsh at 66 kV, the survey window, the class floor. The forms the modules
+call allocate nothing (measured). test_pilot_hwy_perf.py accepts takeEven as the grid and wide layers' take.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/even_harness.js        | 542 +++++++++++++++++++++
+ tools/explore/theme/pilot-budget.js        | 313 +++++++++++-
+ tools/explore/theme/test_pilot_even.py     | 391 +++++++++++++++
+ tools/explore/theme/test_pilot_hwy_perf.py |  18 +-
+ 4 files changed, 1248 insertions(+), 16 deletions(-)
+ create mode 100644 tools/explore/theme/even_harness.js
+ create mode 100644 tools/explore/theme/test_pilot_even.py
+
+diff --git a/tools/explore/theme/even_harness.js b/tools/explore/theme/even_harness.js
+new file mode 100644
+index 0000000..a23469c
+--- /dev/null
++++ b/tools/explore/theme/even_harness.js
+@@ -0,0 +1,542 @@
++#!/usr/bin/env node
++/* even_harness.js: Drone View's level-of-detail law (pilot-budget.js: rank, cut, cutFloor, screen, seen, seenSeg,
++   takeEven, share, fit, thinRuns, even, words) run in node on the real files. No browser, no network, writes nothing.
++
++   Usage: node [--expose-gc] even_harness.js THEME_DIR GA_DATA_DIR [UKPN_ZIP] [--bench]
++     THEME_DIR    the folder that holds pilot-budget.js
++     GA_DATA_DIR  gridatlas atlas/releases/202608300453-atlas-v9/data (the files Drone View loads)
++     UKPN_ZIP     data-grid-gb ukpn-secondary/ukpn-secondary-site-transformers.zip (the archive Drone View loads)
++   Prints one JSON object; test_pilot_even.py asserts on it.
++
++   It re-runs design K05's numbers (Neural Link, swarm 2026-12-06, reports/K05.md and reports/K05-work/results.txt)
++   under the cut as built. The camera is K05's model of the core's own view (a 390 x 844 phone, focal length
++   0.62 x 844 px, 28 degrees down unless said, flat ground), now asked through PILOT.budget.screen / seen / seenSeg.
++   "On screen" is that model, not a browser run. Geometry is packed as pilot-grid.js packs it (mapped vertices and the
++   450 m copy, 0.1 degree cells), in double precision as K05 counted it.
++   Three states are counted for lines:
++     today   the train 3 tree as it stands: the grid module's own table of voltages by height, the pool charged for
++             the data box, 400 kV first
++     wired   the same with all four voltages asked from the budget's kinds and thin lists (builder B11's wiring before
++             the law; K05 calls it the stop-gap): still charged for the box, 400 kV first
++     law     this file's subject: charged for what is on screen, one ratio, coarser geometry before any gap */
++'use strict';
++const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
++const args = process.argv.slice(2).filter(a => !a.startsWith('--')), BENCH = process.argv.includes('--bench');
++const [THEME, REL, ZIP] = args;
++if (!THEME || !REL) { console.error('usage: node even_harness.js THEME_DIR GA_DATA_DIR [UKPN_ZIP] [--bench]'); process.exit(2); }
++
++// ---------------------------------------------------------------- the budget in a stub page (as test_pilot_hwy_perf.py)
++const H = { layers: [], on: {} };
++H.emit = (n, d) => (H.on[n] || []).forEach(f => f(d));
++H.frame = v => { H.emit('frame', { dt: 0.016 }); H.layers.forEach(l => l.draw && l.draw({}, v, 0)); };
++global.window = { PILOT: { module() {}, layers() { return H.layers; }, addLayer(l) { H.layers.push(l); return l; },
++  on(n, f) { (H.on[n] = H.on[n] || []).push(f); }, ready() {}, emit() {} }, innerWidth: 390, innerHeight: 844, devicePixelRatio: 3 };
++require(path.resolve(THEME, 'pilot-budget.js'));
++const B = window.PILOT.budget;
++
++const RAD = Math.PI / 180, SW = 390, SH = 844, FOCAL = 0.62 * Math.max(SW, SH), KINDS = ['400', '275', '132', '66'], CLASSES = [400, 275, 132, 66, 33];
++const approxM = (la1, lo1, la2, lo2) => Math.hypot((lo2 - lo1) * Math.cos((la1 + la2) * 0.5 * RAD) * 111320, (la2 - la1) * 111320);
++const lodOf = agl => agl >= 150000 ? 5 : agl >= 25000 ? 4 : agl < 800 ? 0 : agl < 2500 ? 1 : agl < 6000 ? 2 : 3;
++const sum = a => a.reduce((x, y) => x + y, 0);
++
++// ---------------------------------------------------------------- the view (K05 measure.py View; pilot.js makeView)
++// hdg in degrees (0, 90, 180, 270 use exact offsets as K05's four headings), pitch in radians, fk scales the focal length
++function view(lat, lon, agl, o) {
++  o = o || {};
++  const hdg = o.hdg || 0, R = Math.min(80000, 2500 + Math.max(0, agl) * 6);
++  const dy = hdg % 90 === 0 ? [1, 0, -1, 0][(hdg / 90) % 4] : Math.cos(hdg * RAD), dx = hdg % 90 === 0 ? [0, 1, 0, -1][(hdg / 90) % 4] : Math.sin(hdg * RAD);
++  const clat = lat + dy * R * 0.4 / 111320, clon = lon + dx * R * 0.4 / (111320 * Math.cos(lat * RAD));
++  const dlat = R / 111320, dlon = R / (111320 * Math.cos(clat * RAD)), dla = 0.9, dlo = 0.9 / Math.max(0.2, Math.cos(lat * RAD));
++  return { w: SW, h: SH, f: FOCAL * (o.fk || 1), lod: lodOf(agl), radius: R,
++    cam: { lat, lon, agl, hdg, pitch: o.pitch == null ? -28 * RAD : o.pitch },
++    box: [Math.max(clat - dlat, lat - dla), Math.min(clat + dlat, lat + dla), Math.max(clon - dlon, lon - dlo), Math.min(clon + dlon, lon + dlo)] };
++}
++const inBox = (v, la, lo) => v.box[0] <= la && la <= v.box[1] && v.box[2] <= lo && lo <= v.box[3];
++
++// ---------------------------------------------------------------- lines, packed as pilot-grid.js packLines
++function loadLines(kind) {
++  const feats = JSON.parse(fs.readFileSync(path.join(REL, 'grid_' + kind + 'kv.geojson'), 'utf8')).features;
++  const lat = [], lon = [], lines = [], clat = [], clon = [], clines = [], parts = [];
++  for (const f of feats) {
++    const g = f.geometry; if (!g) continue;
++    for (const c of g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : []) {
++      if (!c || c.length < 2) continue;
++      const s = lat.length; for (const p of c) { lat.push(p[1]); lon.push(p[0]); } lines.push([s, c.length]); parts.push(c);
++      const cs = clat.length; let la = c[0][1], lo = c[0][0]; clat.push(la); clon.push(lo);
++      for (let i = 1; i < c.length; i++) { const a = c[i][1], b = c[i][0]; if (i === c.length - 1 || approxM(la, lo, a, b) >= 450) { clat.push(a); clon.push(b); la = a; lo = b; } }
++      clines.push([cs, clat.length - cs]);
++    }
++  }
++  const pack = (la, lo, ln) => {
++    const owner = new Int32Array(la.length), idx = new Map(), key = (a, o) => Math.floor(a * 10) * 100000 + Math.floor(o * 10) + 50000;
++    const add = (k, i) => { const a = idx.get(k); if (a) a.push(i); else idx.set(k, [i]); };
++    ln.forEach(([s, n], li) => {
++      for (let i = s; i < s + n; i++) owner[i] = li;
++      for (let i = s; i < s + n - 1; i++) { const k1 = key(la[i], lo[i]), k2 = key(la[i + 1], lo[i + 1]); add(k1, i); if (k2 !== k1) add(k2, i); }
++    });
++    return { lat: Float64Array.from(la), lon: Float64Array.from(lo), lines: ln, owner, idx, stamp: new Uint32Array(la.length), segs: la.length - ln.length };
++  };
++  return { fine: pack(lat, lon, lines), coarse: pack(clat, clon, clines), parts, nlines: lines.length };
++}
++let stampNo = 0;
++// cellsOf(box): south to north, west to east; each segment once, in first-seen order (the order today's cut keeps)
++function segsIn(G, box) {
++  const out = []; stampNo++;
++  for (let a = Math.floor(box[0] * 10); a <= Math.floor(box[1] * 10); a++) for (let o = Math.floor(box[2] * 10); o <= Math.floor(box[3] * 10); o++) {
++    const arr = G.idx.get(a * 100000 + o + 50000); if (!arr) continue;
++    for (const s of arr) if (G.stamp[s] !== stampNo) { G.stamp[s] = stampNo; out.push(s); }
++  }
++  return out;
++}
++
++const L = {}; for (const k of KINDS) L[k] = loadLines(k);
++const geom = (k, lod) => lod >= 2 ? L[k].coarse : L[k].fine;
++
++// K05's count ("either end on screen", 50 px) and the count the modules charge and draw by (seenSeg: cannot be ruled out)
++const either = (G, s) => B.seen(G.lat[s], G.lon[s], 50) || B.seen(G.lat[s + 1], G.lon[s + 1], 50);
++const touch = (G, s) => B.seenSeg(G.lat[s], G.lon[s], G.lat[s + 1], G.lon[s + 1], 50);
++
++// one frame of the budget at this view and quality step; returns the caps
++function frame(v, q) { B.quality(q); H.frame(v); return B.caps(v); }
++
++// the three states for one view; `on` = voltages the visitor has switched on
++function lineStates(v, q, on) {
++  on = on || KINDS;
++  const lod = v.lod, c = frame(v, q), want = {}, seen = {}, scr = {}, tch = {};
++  for (const k of KINDS) {
++    const G = geom(k, lod); want[k] = on.includes(k) ? segsIn(G, v.box) : [];
++    seen[k] = new Set(); scr[k] = []; tch[k] = [];
++    for (const s of want[k]) { if (either(G, s)) { seen[k].add(s); scr[k].push(s); } if (touch(G, s)) tch[k].push(s); }
++  }
++  const shown = (k, g) => { let n = 0; for (let i = 0; i < g; i++) if (seen[k].has(want[k][i])) n++; return n; };
++  // today: pilot-grid.js as in the train 3 tree (lodKinds, SEG_CAP, P.budget.take per kind, 400 kV first)
++  const lodKinds = lod >= 3 ? ['400', '275'] : lod === 2 ? ['400', '275', '132'] : KINDS, SEG_CAP = [14000, 10000, 7000, 5000][Math.min(3, lod)];
++  let left = c.seg, total = 0; const today = {}, todayAsked = {};
++  for (const k of KINDS) {
++    todayAsked[k] = lodKinds.includes(k) && on.includes(k);
++    let g = 0;
++    if (todayAsked[k] && total < SEG_CAP) { g = want[k].length; if (total + g > SEG_CAP) g = Math.max(0, SEG_CAP - total); g = Math.min(g, left); left -= g; total += g; }
++    today[k] = shown(k, g);
++  }
++  // wired: all four from the budget's kinds and thin lists, charged for the box, 400 kV first (66 kV has the reserve from lod 2)
++  left = c.seg; const wired = {};
++  for (const k of KINDS) {
++    const w = want[k].length; let g;
++    if (k === '66' && lod >= 2) { const a = Math.min(w, c.thinSeg); g = a + Math.min(w - a, left); left -= g - a; } else { g = Math.min(w, left); left -= g; }
++    wired[k] = shown(k, g);
++  }
++  // law: charged for what is on screen, one ratio (K05's count, so its numbers can be read beside these)
++  frame(v, q);
++  const wants = {}; for (const k of KINDS) if (on.includes(k)) wants[k] = scr[k].length;
++  const g = B.takeEven('grid', wants, {});
++  // and with the count the modules draw by (a span crossing the screen with both ends off it is kept)
++  frame(v, q);
++  const wants2 = {}; for (const k of KINDS) if (on.includes(k)) wants2[k] = tch[k].length;
++  const g2 = B.takeEven('grid', wants2, {});
++  const row = a => KINDS.map(k => a[k] || 0);
++  return { lod, q, pool: c.seg, reserve: c.thinSeg, box: KINDS.map(k => want[k].length), onScreen: KINDS.map(k => scr[k].length),
++    today: row(today), todayAsked: KINDS.map(k => todayAsked[k]), wired: row(wired), law: row(g), ratio: g.ratio, short: g.short,
++    touch: KINDS.map(k => tch[k].length), lawTouch: row(g2), ratioTouch: g2.ratio, scr, tch };
++}
++// when the law's grant is short on the 450 m copy: what thinRuns leaves of each voltage (chords, runs kept, segments spanned)
++const CHORD = new Int32Array(16384);
++function thinDetail(r) {
++  return KINDS.map((k, i) => {
++    const G = geom(k, r.lod), segs = Int32Array.from(r.scr[k]).sort(), n = segs.length, grant = r.law[i];
++    if (!n) return { k, on: 0, grant: 0, chords: 0, runs: 0, runsDrawn: 0, covered: 0, maxSkip: 0 };
++    let runs = 0, ps = -2, po = -1; const runOf = new Map();
++    for (const s of segs) { if (s !== ps + 1 || G.owner[s] !== po) runs++; runOf.set(s, runs); ps = s; po = G.owner[s]; }
++    if (grant >= n) return { k, on: n, grant, chords: n, runs, runsDrawn: runs, covered: n, maxSkip: 0 };
++    const c = B.thinRuns(segs, n, grant, G.owner, CHORD), drawnRuns = new Set(); let covered = 0, maxSkip = 0;
++    for (let j = 0; j < c; j++) { drawnRuns.add(runOf.get(CHORD[j * 2])); covered += CHORD[j * 2 + 1] - CHORD[j * 2]; maxSkip = Math.max(maxSkip, CHORD[j * 2 + 1] - CHORD[j * 2] - 1); }
++    return { k, on: n, grant, chords: c, runs, runsDrawn: drawnRuns.size, covered, maxSkip };
++  });
++}
++const slim = r => { const o = Object.assign({}, r); if (r.short && r.lod >= 2) o.thin = thinDetail(r); delete o.scr; delete o.tch; return o; };
++
++const out = { node: process.version };
++
++// ---------------------------------------------------------------- M0 the law, M2 the cut (K05 results.txt)
++{
++  const sha = n => { const a = new Uint32Array(n); for (let i = 0; i < n; i++) a[i] = B.rank(i); return crypto.createHash('sha256').update(Buffer.from(a.buffer)).digest('hex').slice(0, 16); };
++  out.parity = { rank8: Array.from({ length: 8 }, (_, i) => B.rank(i)), r5799: B.rank(5799), r54557: B.rank(54557), sha5800: sha(5800), sha54558: sha(54558), cuts: {} };
++  for (const [n, caps] of [[5800, [80, 100, 150, 250, 300, 400, 500, 600, 2000]], [54558, [750, 1500, 3000, 4096, 6000, 8000, 10000, 12000, 15000, 16000, 20000]]]) {
++    const r = new Uint32Array(n); for (let i = 0; i < n; i++) r[i] = B.rank(i);
++    let prev = null, nested = true; const rows = [];
++    for (const cap of caps) {
++      const T = B.cut(n, cap, r), Tf = B.cut(n, cap, j => r[j]); let d = 0; const set = new Set();
++      for (let i = 0; i < n; i++) if (r[i] < T) { d++; set.add(i); }
++      if (prev) for (const i of prev) if (!set.has(i)) nested = false;
++      prev = set; rows.push([cap, d - cap, T === Tf, T % 4194304 === 0]);
++    }
++    out.parity.cuts[n] = { rows, nested };
++  }
++}
++
++// ---------------------------------------------------------------- line counts (M6 header)
++out.lines = {}; for (const k of KINDS) out.lines[k] = { lines: L[k].nlines, vertices: L[k].fine.lat.length, segs: L[k].fine.segs, coarse: L[k].coarse.segs };
++
++// ---------------------------------------------------------------- the owner's views (K05 section 2; wide132_check.py; window.py W6)
++const P525 = [52.5, -1.5], LONDON = [51.5074, -0.1278], THORPE = [53.5886, -1.0906];
++out.views = {};
++// 13 km over 52.5, -1.5 and over London, on four headings, at the starting quality and at the lowest
++out.views.km13 = [];
++for (const [name, p] of [['52.5, -1.5', P525], ['London', LONDON]]) for (const hdg of [0, 90, 180, 270]) for (const q of [1, 3])
++  out.views.km13.push(Object.assign({ name, hdg }, slim(lineStates(view(p[0], p[1], 13000, { hdg }), q))));
++// 2,400 m over central London with all four voltages on; Thorpe Marsh (66 kV) at 300, 1,000 and 2,400 m
++out.views.london2400 = [1, 3].map(q => slim(lineStates(view(LONDON[0], LONDON[1], 2400), q)));
++out.views.thorpe = [];
++for (const agl of [300, 1000, 2400]) for (const q of [1, 3]) out.views.thorpe.push(Object.assign({ agl }, slim(lineStates(view(THORPE[0], THORPE[1], agl), q))));
++// 132 kV switched on and the default pair (the owner's switch state in addendum 22): 13 km over London, looking north
++out.views.owner132 = [1, 3].map(q => slim(lineStates(view(LONDON[0], LONDON[1], 13311), q, ['400', '275', '132'])));
++
++// K05's 21 views (wide132_check.py first table) and 28 views (measure.py M6): how often a switched-on voltage on screen gets nothing
++{
++  const P7 = [['52.5, -1.5', 52.5, -1.5], ['London', 51.5074, -0.1278], ['Manchester', 53.4808, -2.2426], ['Glasgow', 55.8642, -4.2518], ['Cardiff', 51.4816, -3.1791], ['Norwich', 52.6309, 1.2974], ['Inverness', 57.4778, -4.2247]];
++  const miss = { today: { 1: 0, 3: 0 }, wired: { 1: 0, 3: 0 }, law: { 1: 0, 3: 0 }, lawTouch: { 1: 0, 3: 0 } }, rows = [];
++  for (const [name, la, lo] of P7) for (const agl of [4000, 13000, 24000]) for (const q of [1, 3]) {
++    const r = lineStates(view(la, lo, agl), q);
++    for (const st of ['today', 'wired', 'law']) if (KINDS.some((k, i) => r.onScreen[i] > 0 && r[st][i] === 0)) miss[st][q]++;
++    if (KINDS.some((k, i) => r.touch[i] > 0 && r.lawTouch[i] === 0)) miss.lawTouch[q]++;
++    rows.push(Object.assign({ name, agl }, slim(r)));
++  }
++  out.views21 = { n: P7.length * 3, miss, rows };
++  const P28 = [['London', 51.5074, -0.1278], ['Birmingham', 52.4862, -1.8904], ['Manchester', 53.4808, -2.2426], ['Glasgow', 55.8642, -4.2518], ['Norwich', 52.6309, 1.2974], ['Cardiff', 51.4816, -3.1791], ['Inverness', 57.4778, -4.2247]];
++  const st = { 1: { spent: 0, lost: 0, drop: 0, fit: 0, lawDrop: 0, lawLost: 0 }, 3: { spent: 0, lost: 0, drop: 0, fit: 0, lawDrop: 0, lawLost: 0 } }, share = []; let nv = 0;
++  for (const [name, la, lo] of P28) for (const agl of [300, 1500, 4000, 12000]) {
++    let counted = false;
++    for (const q of [1, 3]) {
++      const r = lineStates(view(la, lo, agl), q), W = sum(r.box), S = sum(r.onScreen);
++      if (!W) continue;
++      if (!counted) { nv++; share.push(S / W); counted = true; }
++      const s = st[q];
++      s.spent += W > r.pool + r.reserve; s.lost += sum(r.wired) < S; s.drop += KINDS.some((k, i) => r.onScreen[i] > 0 && r.wired[i] === 0); s.fit += S <= r.pool + r.reserve;
++      s.lawDrop += KINDS.some((k, i) => r.onScreen[i] > 0 && r.law[i] === 0); s.lawLost += sum(r.law) < S;
++    }
++  }
++  share.sort((a, b) => a - b);
++  out.views28 = { n: nv, q1: st[1], q3: st[3], shareMedian: share[Math.min(share.length - 1, Math.floor(share.length * 0.5))], shareMin: share[0], shareMax: share[share.length - 1] };
++}
++
++// ---------------------------------------------------------------- M6c a pool forced short: one ratio, thinned along the line
++// London and Birmingham at 12,000 m: pools of everything on screen, 800 and 400. Chords from thinRuns.
++out.thin = [];
++{
++  const chord = new Int32Array(8192);
++  for (const [name, la, lo] of [['London', 51.5074, -0.1278], ['Birmingham', 52.4862, -1.8904]]) {
++    const v = view(la, lo, 12000), r = lineStates(v, 1), S = sum(r.onScreen);
++    for (const pool of [S, 800, 400]) {
++      const wants = KINDS.map(k => r.scr[k].length), grants = new Int32Array(4), ratio = B.share(wants, 4, pool, grants), kinds = [];
++      let drawn = 0;
++      KINDS.forEach((k, i) => {
++        const G = L[k].coarse, segs = Int32Array.from(r.scr[k]).sort(), n = segs.length;
++        if (!n) { kinds.push({ k, on: 0 }); return; }
++        const lineSet = new Set(); let runs = 0, ps = -2, po = -1;
++        for (const s of segs) { lineSet.add(G.owner[s]); if (s !== ps + 1 || G.owner[s] !== po) runs++; ps = s; po = G.owner[s]; }
++        const c = grants[i] >= n ? n : B.thinRuns(segs, n, grants[i], G.owner, chord), kept = new Set();
++        let covered = 0, maxSkip = 0, whole = true;
++        if (grants[i] >= n) { for (const s of segs) kept.add(G.owner[s]); covered = n; }
++        else for (let j = 0; j < c; j++) { kept.add(G.owner[chord[j * 2]]); covered += chord[j * 2 + 1] - chord[j * 2]; maxSkip = Math.max(maxSkip, chord[j * 2 + 1] - chord[j * 2] - 1); if (G.owner[chord[j * 2]] !== G.owner[chord[j * 2 + 1]]) whole = false; }
++        drawn += c;
++        kinds.push({ k, on: n, grant: grants[i], chords: c, lines: lineSet.size, runs, linesDrawn: kept.size, covered, maxSkip, sameLine: whole });
++      });
++      out.thin.push({ name, pool, onScreen: S, ratio, drawn, kinds });
++    }
++  }
++}
++
++// ---------------------------------------------------------------- 300 km over 52.5, -1.5 (wide132_check.py last table)
++// camera as the core sets it there: pitched 1.25 rad down, focal length x (1 - 0.28 x (300 km - 100 km) / 600 km)
++{
++  const v = view(52.5, -1.5, 300000, { pitch: -1.25, fk: 1 - 0.28 * (300000 - 100000) / 600000 });
++  const SN = {}; for (const k of KINDS) { SN[k] = {}; for (const m of [2500, 5000, 7000, 10000, 14000, 20000]) SN[k][m] = B.snap(L[k].parts, m, { geojson: true }); }
++  out.snapAll = {}; for (const k of KINDS) { out.snapAll[k] = {}; for (const m of [2500, 5000, 7000, 10000, 14000, 20000]) out.snapAll[k][m] = SN[k][m].length / 4; }
++  const count = (a, f) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (f(a, i)) n++; return n; };
++  const eitherS = (a, i) => B.seen(a[i], a[i + 1], 50) || B.seen(a[i + 2], a[i + 3], 50), touchS = (a, i) => B.seenSeg(a[i], a[i + 1], a[i + 2], a[i + 3], 50);
++  // the ladder at this height: the budget's own grids first (2.5 km, 10 km), then coarser, thin strokes two steps coarser
++  const RUNGS = [[2500, 10000], [5000, 10000], [7000, 14000], [10000, 20000], [20000, 20000]];
++  out.km300 = { lod: v.lod, rungs: RUNGS, steps: [] };
++  for (const [q, label] of [[1, 'starting quality'], [2, 'second step'], [3, 'lowest quality']]) {
++    const c = frame(v, q), on = RUNGS.map(([mf, mt]) => [count(SN['400'][mf], eitherS), count(SN['275'][mf], eitherS), count(SN['132'][mt], eitherS), count(SN['66'][mt], eitherS)]);
++    const onT = RUNGS.map(([mf, mt]) => [count(SN['400'][mf], touchS), count(SN['275'][mf], touchS), count(SN['132'][mt], touchS), count(SN['66'][mt], touchS)]);
++    // wired, with the pool charged 400 kV first (what K05 warns against): 400 and 275 by take, 132 and 66 by takeThin
++    frame(v, q); const w0 = on[0], wired = [B.take('zoom-wide', w0[0]), B.take('zoom-wide', w0[1]), B.takeThin('zoom-thin-132', w0[2]), B.takeThin('zoom-thin-66', w0[3])];
++    // law: the finest rung on which all four fit, then one takeEven
++    frame(v, q); const rung = B.fit(on.map(sum), RUNGS.length, B.left()), g = B.takeEven('zoom-wide', { '400': on[rung][0], '275': on[rung][1], '132': on[rung][2], '66': on[rung][3] }, {});
++    frame(v, q); const rungT = B.fit(onT.map(sum), RUNGS.length, B.left()), gT = B.takeEven('zoom-wide', { '400': onT[rungT][0], '275': onT[rungT][1], '132': onT[rungT][2], '66': onT[rungT][3] }, {});
++    // and what one ratio gives if the geometry is NOT stepped (the frame in between)
++    frame(v, q); const g0 = B.takeEven('zoom-wide', { '400': w0[0], '275': w0[1], '132': w0[2], '66': w0[3] }, {});
++    out.km300.steps.push({ q, label, pool: c.seg, reserve: c.thinSeg, onScreen: on[0], wired, rung, grids: RUNGS[rung], law: KINDS.map(k => g[k]), lawOn: on[rung], ratio: g.ratio,
++      noStep: KINDS.map(k => g0[k]), noStepRatio: g0.ratio, touch: onT[0], rungTouch: rungT, lawTouch: KINDS.map(k => gT[k]), lawTouchOn: onT[rungT] });
++  }
++}
++
++// ---------------------------------------------------------------- substations: markers (M3, M3b), the class floor, M8
++{
++  const feats = JSON.parse(fs.readFileSync(path.join(REL, 'grid_substations.geojson'), 'utf8')).features.filter(f => f.geometry && f.geometry.type === 'Point');
++  const clsOf = v => { let mx = 0; for (const t of String(v || '').replace(/[,:]/g, ';').split(';')) { const x = Number(t.trim()); if (t.trim() && x === x) mx = Math.max(mx, x); } return mx >= 350000 ? 400 : mx >= 200000 ? 275 : mx >= 100000 ? 132 : mx >= 50000 ? 66 : 33; };
++  const N = feats.length, lat = new Float64Array(N), lon = new Float64Array(N), cls = new Int32Array(N), cix = new Int32Array(N);
++  feats.forEach((f, i) => { lat[i] = f.geometry.coordinates[1]; lon[i] = f.geometry.coordinates[0]; cls[i] = clsOf((f.properties || {}).voltage); cix[i] = CLASSES.indexOf(cls[i]); });
++  const byClass = idx => CLASSES.map(c => idx.filter(i => cls[i] === c).length);
++  out.subs = { n: N, classes: byClass(Array.from({ length: N }, (_, i) => i)), idsAreRows: feats.every((f, i) => f.id === 'grid_substations:' + i) };
++  const floor = new Int32Array(5);
++  // the law for markers: rank under the cut read from the candidates, with the class floor
++  const evenPoints = (cand, cap) => {
++    const T = B.cutFloor(cand.length, cap, j => B.rank(cand[j]), j => cix[cand[j]], floor), keep = [];
++    let floors = 0;
++    cand.forEach((i, j) => { if (B.rank(i) < T) keep.push(i); else if (floor[cix[i]] === j) { keep.push(i); floors++; } });
++    return { keep, floors };
++  };
++  const PLACES = [['London', 51.5074, -0.1278], ['Birmingham', 52.4862, -1.8904], ['Manchester', 53.4808, -2.2426], ['Glasgow', 55.8642, -4.2518], ['Norwich', 52.6309, 1.2974], ['Cardiff', 51.4816, -3.1791], ['Inverness', 57.4778, -4.2247]];
++  const NODES = [600, 500, 400, 300, 250, 150], SUBMIN = [33, 66, 132, 275];   // SUBMIN: pilot-grid.js subMinCls in the train 3 tree
++  let nv = 0, hidToday = 0, hidLaw = 0, over = 0; const rows = [];
++  for (const [name, la, lo] of PLACES) for (const agl of [300, 1500, 4000, 12000]) {
++    const v = view(la, lo, agl); frame(v, 1);
++    const cand = []; for (let i = 0; i < N; i++) if (inBox(v, lat[i], lon[i]) && B.seen(lat[i], lon[i], 20)) cand.push(i);
++    if (!cand.length) continue;
++    const cap = NODES[v.lod], today = cand.filter(i => cls[i] >= SUBMIN[v.lod]).slice(0, cap), ev = evenPoints(cand, cap);   // today's sort is by class then distance; under the cap the set is the same
++    const inview = byClass(cand), tc = byClass(today), ec = byClass(ev.keep);
++    const ht = CLASSES.filter((c, k) => inview[k] && !tc[k]), he = CLASSES.filter((c, k) => inview[k] && !ec[k]);
++    nv++; hidToday += ht.length > 0; hidLaw += he.length > 0; over += ev.keep.length > cap;
++    rows.push({ name, agl, lod: v.lod, onScreen: cand.length, classes: inview, cap, today: tc, law: ec, noMarkerToday: ht, noMarkerLaw: he, floors: ev.floors });
++  }
++  out.markers = { views: nv, classHiddenToday: hidToday, classHiddenLaw: hidLaw, overCap: over, rows };
++  // whole network on screen: caps of the region, national and jump tiers, and a cap under the number of classes
++  const all = Array.from({ length: N }, (_, i) => i);
++  out.markersAll = [250, 150, 80, 100, 500, 2000, 6, 3].map(cap => { const e = evenPoints(all, cap); return { cap, drawn: e.keep.length, classes: byClass(e.keep), floors: e.floors }; });
++  // pick and pickFloor (the forms the modules call: ordinals in, positions out) choose exactly what cut and cutFloor choose
++  {
++    const keys = Int32Array.from(all), cl8 = Uint8Array.from(cix), o1 = new Int32Array(N); let same = true, sameFloor = true, asc = true;
++    for (const cap of [3, 6, 80, 100, 150, 250, 500, 2000, 5799, 5800, 9000]) {
++      const m = B.pick(keys, N, cap, o1), T = B.cut(N, cap, j => B.rank(j)), want = all.filter(i => B.rank(i) < T);
++      if (m !== want.length || want.some((i, j) => o1[j] !== i) || m > cap) same = false;
++      const mf = B.pickFloor(keys, cl8, N, cap, o1), e = evenPoints(all, cap).keep.slice().sort((x, y) => x - y);
++      if (mf !== e.length || e.some((i, j) => o1[j] !== i) || mf > cap) sameFloor = false;
++      for (let j = 1; j < mf; j++) if (o1[j] <= o1[j - 1]) asc = false;
++    }
++    // a filtered list: the ordinals are the rows, not the positions in the list
++    const odd = all.filter(i => i % 3 === 1), ko = Int32Array.from(odd), m2 = B.pick(ko, odd.length, 200, o1), T2 = B.cut(odd.length, 200, j => B.rank(odd[j]));
++    const rows = Array.from(o1.subarray(0, m2)).map(j => odd[j]);
++    out.pick = { same, sameFloor, ascending: asc, filtered: m2 <= 200 && rows.every(i => B.rank(i) < T2) && rows.length === odd.filter(i => B.rank(i) < T2).length };
++  }
++  // a made-up crowd in which one class would vanish under a plain cut: 400 of one class and two single others
++  {
++    const cand = Array.from({ length: 400 }, (_, i) => i), cl = cand.map(i => i === 7 ? 0 : i === 300 ? 3 : 4), fl = new Int32Array(5);
++    const T = B.cutFloor(400, 20, j => B.rank(cand[j]), j => cl[j], fl), keep = cand.filter((i, j) => B.rank(i) < T || fl[cl[j]] === j);
++    const plainT = B.cut(400, 20, j => B.rank(cand[j])), plain = cand.filter(i => B.rank(i) < plainT);
++    out.floorDemo = { cap: 20, drawn: keep.length, classes: [0, 3, 4].map(c => keep.filter(i => cl[i] === c).length), plainDrawn: plain.length, plainClasses: [0, 3, 4].map(c => plain.filter(i => cl[i] === c).length), floor: Array.from(fl) };
++  }
++  // M8: the Kuiper study's evenness measure (its measure.py cell() and evenness()), re-read under this cut
++  out.cell = (la, lo, km) => Math.floor(lo * Math.cos(52.5 * RAD) * 111.32 / km) + ',' + Math.floor(la * 110.57 / km);
++  out.evenness = (pla, plo, n, chosen, fineKm, coarseKm, minFull) => {
++    const p = chosen.length / n, fullF = new Set(), selF = new Set(), fullC = new Map(), selC = new Map();
++    for (let i = 0; i < n; i++) { fullF.add(out.cell(pla[i], plo[i], fineKm)); const c = out.cell(pla[i], plo[i], coarseKm); fullC.set(c, (fullC.get(c) || 0) + 1); }
++    for (const i of chosen) { selF.add(out.cell(pla[i], plo[i], fineKm)); const c = out.cell(pla[i], plo[i], coarseKm); selC.set(c, (selC.get(c) || 0) + 1); }
++    let zz = 0, nz = 0, empty = 0;
++    for (const [c, f] of fullC) if (f >= minFull) { const z = ((selC.get(c) || 0) - p * f) / Math.sqrt(p * (1 - p) * f); zz += z * z; nz++; if (!selC.get(c)) empty++; }
++    return { covered: selF.size / fullF.size, rms: nz ? Math.sqrt(zz / nz) : null, empty, cells: nz };
++  };
++  const rk = new Uint32Array(N); for (let i = 0; i < N; i++) rk[i] = B.rank(i);
++  out.m8subs = [100, 500, 2000].map(cap => { const T = B.cut(N, cap, rk), ch = all.filter(i => rk[i] < T); return Object.assign({ cap, drawn: ch.length, classes: byClass(ch) }, out.evenness(lat, lon, N, ch, 25, 100, 20)); });
++  out.subsData = { lat, lon, cls, N };
++}
++
++// ---------------------------------------------------------------- secondaries (window.py W3 and W4, near_check.py, M5, M8)
++if (ZIP && fs.existsSync(ZIP)) {
++  const buf = fs.readFileSync(ZIP), dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
++  const start = 30 + dv.getUint16(26, true) + dv.getUint16(28, true), raw = zlib.inflateRawSync(buf.subarray(start, start + dv.getUint32(18, true)));
++  const feats = JSON.parse(raw.toString('utf8')).features, sites = new Map();
++  for (const f of feats) {   // as pilot-ukpn.js normalize(): one site a functional location, placed sites in site id order
++    const id = f.properties.secondarysitefunctionallocation; let s = sites.get(id); if (!s) { s = { id, c: null }; sites.set(id, s); }
++    if (f.geometry && f.geometry.type === 'Point') s.c = f.geometry.coordinates;
++  }
++  const placed = Array.from(sites.values()).filter(s => s.c).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0), U = placed.length;
++  const ula = new Float64Array(U), ulo = new Float64Array(U), urk = new Uint32Array(U);
++  placed.forEach((s, i) => { ulo[i] = s.c[0]; ula[i] = s.c[1]; urk[i] = B.rank(i); });
++  out.ukpn = { sites: U, rows: feats.length };
++  const allU = Array.from({ length: U }, (_, i) => i);
++  // M8 and M5: whole footprint under caps
++  let prev = null, nested = true;
++  out.ukpn.m8 = [1500, 3000, 4096, 6000, 12000, 20000].map(cap => {
++    const T = B.cut(U, cap, urk), ch = allU.filter(i => urk[i] < T), set = new Set(ch);
++    if (prev) for (const i of prev) if (!set.has(i)) nested = false; prev = set;
++    return Object.assign({ cap, drawn: ch.length }, out.evenness(ula, ulo, U, ch, 5, 20, 20));
++  });
++  out.ukpn.m8nested = nested;
++  // W3: a 10 km square on central London, the whole window on screen at once
++  const win = (la0, lo0, half) => { const dla = half * 1000 / 111320, dlo = half * 1000 / (111320 * Math.cos(la0 * RAD)); return { la0, lo0, dla, dlo,
++    has: (la, lo) => Math.abs(la - la0) <= dla && Math.abs(lo - lo0) <= dlo,
++    cell: (la, lo, k) => Math.min(k - 1, Math.floor((la - la0 + dla) / (2 * dla) * k)) + ',' + Math.min(k - 1, Math.floor((lo - lo0 + dlo) / (2 * dlo) * k)) }; };
++  out.ukpn.windows = [];
++  for (const [name, la0, lo0] of [['central London', 51.5074, -0.1278], ['Croydon', 51.3762, -0.0982], ['Thorpe Marsh', 53.5886, -1.0906]]) {
++    const w = win(la0, lo0, 5), sec = allU.filter(i => w.has(ula[i], ulo[i]));
++    const occ1 = new Set(sec.map(i => w.cell(ula[i], ulo[i], 10))), occ4 = new Set(sec.map(i => w.cell(ula[i], ulo[i], 40)));
++    const d = new Map(sec.map(i => [i, approxM(la0, lo0, ula[i], ulo[i])])), near = sec.slice().sort((a, b) => d.get(a) - d.get(b)).slice(0, 1500);
++    const row = { name, sites: sec.length, km1: occ1.size, m250: occ4.size, nearestReach: near.length ? Math.max(...near.map(i => d.get(i))) : 0,
++      nearestKm1: new Set(near.map(i => w.cell(ula[i], ulo[i], 10))).size, caps: [] };
++    let pv = null, nest = true;
++    for (const cap of [1500, 3000, 4000, 6000, 8000]) {
++      const T = B.cut(sec.length, cap, j => urk[sec[j]]), ev = sec.filter(i => urk[i] < T), set = new Set(ev);
++      if (pv) for (const i of pv) if (!set.has(i)) nest = false; pv = set;
++      row.caps.push({ cap, drawn: ev.length, km1: new Set(ev.map(i => w.cell(ula[i], ulo[i], 10))).size, m250: new Set(ev.map(i => w.cell(ula[i], ulo[i], 40))).size,
++        words: B.words(sec.length, ev.length) });
++    }
++    row.nested = nest; out.ukpn.windows.push(row);
++    // W4: flying inside the window, looking north from its centre: on screen, today's nearest 1,500, the law
++    row.fly = [];
++    for (const agl of [120, 300, 1000, 2400]) {
++      const v = view(la0, lo0, agl); frame(v, 1);
++      const scr = sec.filter(i => B.seen(ula[i], ulo[i], 10)), r = Math.max(500, Math.min(v.radius, 25000));
++      const nearSet = new Set(sec.filter(i => d.get(i) <= r).sort((a, b) => d.get(a) - d.get(b)).slice(0, 1500)), shown = scr.filter(i => nearSet.has(i));
++      const law = [1, 3].map(q => { const c = frame(v, q), cap = c.aggregate.secMax, T = B.cut(scr.length, cap, j => urk[scr[j]]); return { q, cap, drawn: scr.filter(i => urk[i] < T).length }; });
++      row.fly.push({ agl, lod: v.lod, onScreen: scr.length, today: shown.length, todayReach: shown.length ? Math.max(...shown.map(i => d.get(i))) : 0, law });
++    }
++  }
++  // near_check.py: the same from four places without the window limit (data box and screen)
++  out.ukpn.near = [];
++  for (const [name, la0, lo0] of [['London', 51.5074, -0.1278], ['Croydon', 51.3762, -0.0982], ['Norwich', 52.6309, 1.2974], ['Brighton', 50.8225, -0.1372]]) for (const agl of [300, 1500]) {
++    const v = view(la0, lo0, agl), c = frame(v, 1), r = Math.max(500, Math.min(v.radius, 25000)), dist = i => approxM(la0, lo0, ula[i], ulo[i]);
++    const within = allU.filter(i => dist(i) <= r).sort((a, b) => dist(a) - dist(b)), nearSet = new Set(within.slice(0, 1500));
++    const scr = allU.filter(i => inBox(v, ula[i], ulo[i]) && B.seen(ula[i], ulo[i], 10)), shown = scr.filter(i => nearSet.has(i));
++    const T = B.cut(scr.length, c.aggregate.secMax, j => urk[scr[j]]);
++    out.ukpn.near.push({ name, agl, lod: v.lod, within: within.length, onScreen: scr.length, today: shown.length, cap: c.aggregate.secMax, law: scr.filter(i => urk[i] < T).length });
++  }
++  out.ukpnData = { ula, ulo, urk, U };
++} else out.ukpn = null;
++
++// ---------------------------------------------------------------- takeEven and share: properties on many made-up frames
++{
++  let seed = 20261206; const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
++  let cases = 0, over = 0, zero = 0, far = 0, farBig = 0, booked = 0, poolOver = 0; const g = new Int32Array(8);
++  for (let t = 0; t < 20000; t++) {
++    const n = 1 + Math.floor(rnd() * 4), w = Array.from({ length: n }, () => rnd() < 0.15 ? 0 : Math.floor(Math.pow(rnd(), 3) * 3000) + (rnd() < 0.3 ? 1 : 0));
++    const A = Math.floor(rnd() * 4500), ratio = B.share(w, n, A, g), W = sum(w), G = sum(Array.from(g.subarray(0, n))), m = w.filter(x => x > 0).length;
++    cases++;
++    if (G > A || G > W) over++;
++    if (A >= m && w.some((x, i) => x > 0 && g[i] === 0)) zero++;
++    if (W > A) for (let i = 0; i < n; i++) { const fair = w[i] * A / W, dv = Math.abs(g[i] - fair); if (fair >= 1 && dv > 1 && g[i] !== Math.max(...g.subarray(0, n))) far++; if (dv > n) farBig++; }
++  }
++  // booking: frameGiven() <= caps.seg, frameGiven() + frameThin() = granted, take and takeThin still work after it
++  for (let t = 0; t < 2000; t++) {
++    const lod = Math.floor(rnd() * 6), v = { lod, w: 390, h: 844, cam: { agl: 1000 } }, q = 1 + Math.floor(rnd() * 3), c = frame(v, q);
++    const pre = rnd() < 0.3 ? B.take('x', Math.floor(rnd() * 2000)) : 0, wants = { '400': Math.floor(rnd() * 3000), '275': Math.floor(rnd() * 2000), '132': Math.floor(rnd() * 3000), '66': Math.floor(rnd() * 800) };
++    const o = B.takeEven('grid', wants, {}), after = B.take('y', 50) + B.takeThin('z', 50);
++    if (B.frameGiven() > c.seg) poolOver++;
++    if (B.frameGiven() + B.frameThin() !== pre + o.given + after || o.given > c.seg + c.thinSeg - pre || B.left() < 0) booked++;
++  }
++  // the array form grants what the object form grants and books the same
++  let formsDiffer = 0;
++  for (let t = 0; t < 2000; t++) {
++    const lod = Math.floor(rnd() * 6), v = { lod, w: 390, h: 844, cam: { agl: 1000 } }, q = 1 + Math.floor(rnd() * 3), w = [Math.floor(rnd() * 3000), Math.floor(rnd() * 2000), Math.floor(rnd() * 3000), Math.floor(rnd() * 800)];
++    frame(v, q); const o = B.takeEven('grid', { '66': w[3], '132': w[2], '400': w[0], '275': w[1] }, {}), a1 = [B.frameGiven(), B.frameThin(), B.left()];
++    frame(v, q); const gg = new Int32Array(4), tot = B.takeEvenN('grid', w, 4, gg), a2 = [B.frameGiven(), B.frameThin(), B.left()];
++    if (tot !== o.given || KINDS.some((k, i) => o[k] !== gg[i]) || a1.join() !== a2.join()) formsDiffer++;
++  }
++  // fewer places than kinds: the highest voltages keep theirs, whatever the key order
++  frame({ lod: 3, w: 390, h: 844, cam: { agl: 13000 } }, 1); B.take('x', 3000); B.takeThin('x', 998);
++  const tiny = B.takeEven('grid', { '66': 500, '132': 900, '275': 400, '400': 450 }, {});
++  out.share = { cases, over, zero, far, farBig, booked, poolOver, formsDiffer, tiny: KINDS.map(k => tiny[k]), tinyLeft: B.left(),
++    half: (() => { const w = [457, 211, 851, 5], gg = new Int32Array(4), r = B.share(w, 4, Math.floor(sum(w) / 2), gg); return { ratio: r, grants: Array.from(gg), fair: w.map(x => x * r) }; })() };
++  out.fit = [B.fit([4743, 2848, 1939, 1300], 4, 4000), B.fit([4743, 2848, 1939, 1300], 4, 2000), B.fit([4743, 2848], 2, 100), B.fit([10], 1, 100)];
++  out.steady = [B.steady('t', true), B.steady('t', true), B.steady('t', false), B.steady('t', true)];
++  out.words = [B.words(4445, 2997), B.words(4445, 4445), B.words(566, 0), B.words(2570, 1997, 'sections'), B.words(0, 0)];
++  B.even('ukpn', 4445, 2997); B.even('grid-132', 369, 369);
++  out.stats = B.stats().even; out.evenText = [B.evenText('ukpn'), B.evenText('grid-132'), B.evenText('nobody')];
++  // the screen test with no camera says "on screen" (today's behaviour: the box is charged), and comes back with one
++  B.screen({}); out.noCamera = [B.seen(0, 0, 0), B.seenSeg(0, 0, 1, 1, 0)];
++  {
++    const v = view(52.5, -1.5, 13000); B.screen(v); const G = L['132'].coarse, n = G.lat.length, ll = new Float64Array(n * 2); let pt = 0, sg = 0, at = 0, cnt = 0;
++    for (let i = 0; i < n; i++) { ll[i * 2] = G.lat[i]; ll[i * 2 + 1] = G.lon[i]; }
++    for (let i = 0; i < n - 1; i++) {
++      const a = B.seen(G.lat[i], G.lon[i], 50);
++      if (a !== B.seenLL(ll, i, 50)) pt++; if (a !== B.seenAt(G.lat, G.lon, i, 50)) at++;
++      if (B.seenSeg(G.lat[i], G.lon[i], G.lat[i + 1], G.lon[i + 1], 50) !== B.seenSegLL(ll, i, 50)) sg++;
++      // anything with an end on screen is kept by the segment test (it only ever adds)
++      if ((a || B.seen(G.lat[i + 1], G.lon[i + 1], 50)) && !B.seenSegLL(ll, i, 50)) cnt++;
++    }
++    out.arrayForms = { points: n, seenLL: pt, seenAt: at, seenSegLL: sg, endOnScreenButDropped: cnt };
++  }
++  B.screen(view(51.5, -0.1, 300)); out.hover = {
++    ahead: B.seen(51.5 + 600 / 111320, -0.1, 0), behind: B.seen(51.5 - 600 / 111320, -0.1, 0),
++    // a span 300 m ahead whose two ends are both off screen, left and right: one end on screen says no, seenSeg says yes
++    crossEnds: [B.seen(51.5 + 300 / 111320, -0.1 - 0.01, 50), B.seen(51.5 + 300 / 111320, -0.1 + 0.01, 50)],
++    cross: B.seenSeg(51.5 + 300 / 111320, -0.1 - 0.01, 51.5 + 300 / 111320, -0.1 + 0.01, 50),
++    // a span from behind the camera to far ahead: kept; a span wholly behind: not
++    through: B.seenSeg(51.5 - 500 / 111320, -0.1, 51.5 + 2000 / 111320, -0.1, 50), wholeBehind: B.seenSeg(51.5 - 500 / 111320, -0.1, 51.5 - 900 / 111320, -0.1, 50),
++    offLeft: B.seenSeg(51.5 + 300 / 111320, -0.1 - 0.02, 51.5 + 900 / 111320, -0.1 - 0.03, 50) };
++}
++
++// ---------------------------------------------------------------- frame cost and allocation of the law (this host, not a phone)
++if (BENCH) {
++  const v8 = require('v8'), gc = global.gc || (() => {}), bench = {};
++  const time = (name, reps, fn) => { for (let i = 0; i < Math.min(reps, 50); i++) fn(i); const t0 = process.hrtime.bigint(); let x = 0; for (let i = 0; i < reps; i++) x += fn(i); const ms = Number(process.hrtime.bigint() - t0) / 1e6 / reps; bench[name] = { ms: +ms.toFixed(5), reps, check: x }; };
++  // bytes of heap a call leaves behind, counted while no collection runs (0 = nothing allocated); what the
++  // measuring itself leaves (an empty run) is taken off
++  const heapRun = (reps, fn) => {
++    gc(); const prof = new v8.GCProfiler(); prof.start(); const h0 = process.memoryUsage().heapUsed; let x = 0;
++    for (let i = 0; i < reps; i++) x += fn(i);
++    const h1 = process.memoryUsage().heapUsed, st = prof.stop();
++    return st.statistics.length ? null : h1 - h0;
++  };
++  let idle = Infinity; for (let tr = 0; tr < 5; tr++) { const d = heapRun(0, () => 0); if (d != null) idle = Math.min(idle, d); }
++  if (idle === Infinity) idle = 0;
++  const alloc = (name, reps, fn) => {
++    for (let i = 0; i < Math.min(3000, reps * 3); i++) fn(i);
++    let best = Infinity;
++    for (let tr = 0; tr < 3; tr++) { const d = heapRun(reps, fn); if (d != null) best = Math.min(best, Math.max(0, d - idle) / reps); }
++    bench[name + ' bytes/call'] = best === Infinity ? 'not measured (a collection ran each time)' : +best.toFixed(2);
++  };
++  const v13 = view(52.5, -1.5, 13000), CO = {}; for (const k of KINDS) CO[k] = L[k].coarse;
++  frame(v13, 1);
++  const boxSegs = {}; for (const k of KINDS) boxSegs[k] = Int32Array.from(segsIn(CO[k], v13.box));
++  const nBox = sum(KINDS.map(k => boxSegs[k].length)), keepBuf = {}; for (const k of KINDS) keepBuf[k] = new Int32Array(boxSegs[k].length);
++  // 1. the on-screen charge at 13 km over 52.5, -1.5: every segment in the data box, all four voltages, on the
++  //    module's own layout (one Float32Array [lat, lon, ...] a voltage)
++  const LL = {}; for (const k of KINDS) { const G = CO[k], a = new Float32Array(G.lat.length * 2); for (let i = 0; i < G.lat.length; i++) { a[i * 2] = G.lat[i]; a[i * 2 + 1] = G.lon[i]; } LL[k] = a; }
++  const chargeLL = () => { let n = 0; for (let q = 0; q < 4; q++) { const k = KINDS[q], a = boxSegs[k], ll = LL[k], kb = keepBuf[k]; let m = 0; for (let i = 0; i < a.length; i++) { const s = a[i]; if (B.seenSegLL(ll, s, 50)) kb[m++] = s; } n += m; } return n; };
++  time('seenSegLL over the 13 km data box (' + nBox + ' segments)', 200, chargeLL); alloc('seenSegLL over the 13 km data box', 200, chargeLL);
++  const chargeNum = () => { let n = 0; for (let q = 0; q < 4; q++) { const k = KINDS[q], a = boxSegs[k], ll = LL[k]; for (let i = 0; i < a.length; i++) { const s = a[i]; n += B.seenSeg(ll[s * 2], ll[s * 2 + 1], ll[s * 2 + 2], ll[s * 2 + 3], 50); } } return n; };
++  time('seenSeg (number form) over the same', 100, chargeNum); alloc('seenSeg (number form) over the same', 100, chargeNum);
++  // 2. takeEven for four voltages: the frame reset (the governor's own promise) is measured alone and taken off
++  const wants = { '400': 496, '275': 489, '132': 1019, '66': 566 }, grants = {}; B.takeEven('grid', wants, grants);
++  const te = () => { H.emit('frame', { dt: 0.016 }); B.caps(v13); return B.takeEven('grid', wants, grants).given; };
++  const reset = () => { H.emit('frame', { dt: 0.016 }); B.caps(v13); return 1; };
++  time('takeEven, four voltages (with the frame reset)', 50000, te); time('the frame reset alone', 50000, reset);
++  alloc('takeEven (object form) with the frame reset', 1500, te); alloc('the frame reset alone', 1500, reset);
++  const wN = Int32Array.from([496, 489, 1019, 566]), gN = new Int32Array(4);
++  const teN = () => { H.emit('frame', { dt: 0.016 }); B.caps(v13); return B.takeEvenN('grid', wN, 4, gN); };
++  time('takeEvenN, four voltages (with the frame reset)', 50000, teN); alloc('takeEvenN (array form) with the frame reset', 1500, teN);
++  const w4 = Int32Array.from([496, 489, 1019, 566]), g4 = new Int32Array(4); let sk = 0;
++  const sh = () => { B.share(w4, 4, 1500 + (sk++ & 1023), g4); return g4[2]; };
++  time('share, four voltages', 500000, sh); alloc('share', 100000, sh);
++  // 3. thinRuns: 132 kV on screen at 13 km, grant at 0.78 of it
++  frame(v13, 1); const s132 = Int32Array.from(segsIn(CO['132'], v13.box).filter(s => either(CO['132'], s))).sort(), chordBuf = new Int32Array(s132.length * 2), own = CO['132'].owner;
++  const tr = () => B.thinRuns(s132, s132.length, Math.floor(s132.length * 0.778), own, chordBuf);
++  time('thinRuns over ' + s132.length + ' segments of 132 kV', 5000, tr); alloc('thinRuns', 3000, tr);
++  // 4. substations: on screen and the cut with the class floor (the forms the marker hunk calls), and the threshold forms
++  const S = out.subsData, keys = new Int32Array(S.N), cidx = new Uint8Array(S.N), crk = new Uint32Array(S.N), fl = new Int32Array(5), pos = new Int32Array(S.N);
++  for (let i = 0; i < S.N; i++) { keys[i] = i; cidx[i] = CLASSES.indexOf(S.cls[i]); crk[i] = B.rank(i); }
++  const pf = () => B.pickFloor(keys, cidx, S.N, 250, pos); time('pickFloor over 5,800 substations', 5000, pf); alloc('pickFloor', 3000, pf);
++  const cf = () => { const T = B.cutFloor(S.N, 250, crk, cidx, fl); let n = 0; for (let i = 0; i < S.N; i++) if (crk[i] < T || fl[cidx[i]] === i) n++; return n; };
++  time('cutFloor (threshold form) and filter over 5,800 substations', 5000, cf); alloc('cutFloor (threshold form)', 3000, cf);
++  B.screen(v13);
++  const subScreen = () => { let n = 0; for (let i = 0; i < S.N; i++) n += B.seenAt(S.lat, S.lon, i, 20); return n; };
++  time('seenAt over 5,800 substations', 5000, subScreen); alloc('seenAt', 3000, subScreen);
++  // 5. every UKPN site: the cut (K05 parity.mjs measured 0.139 ms for cut and filter on this host) and the screen test
++  if (out.ukpnData) {
++    const D = out.ukpnData, uk = new Int32Array(D.U), up = new Int32Array(D.U); for (let i = 0; i < D.U; i++) uk[i] = i; let kk = 0;
++    const pk = () => B.pick(uk, D.U, 10000 + (kk++ % 400), up); time('pick over 54,558 secondaries', 600, pk); alloc('pick', 300, pk);
++    const cu = () => { const T = B.cut(D.U, 10000 + (kk++ % 400), D.urk); let n = 0; for (let i = 0; i < D.U; i++) if (D.urk[i] < T) n++; return n; };
++    time('cut (threshold form) and filter over 54,558 secondaries', 600, cu); alloc('cut (threshold form)', 300, cu);
++    B.screen(view(51.5074, -0.1278, 2400));
++    const us = () => { let n = 0; for (let i = 0; i < D.U; i++) n += B.seenAt(D.ula, D.ulo, i, 10); return n; };
++    time('seenAt over 54,558 secondaries', 300, us); alloc('seenAt over 54,558 secondaries', 150, us);
++  }
++  // 6. rank and the sentence
++  const rk = i => B.rank(i); time('rank', 500000, rk);
++  const ev = i => B.even('ukpn', 4445, 2997 + (i & 1)); time('even', 500000, ev); alloc('even', 100000, ev);
++  out.bench = bench;
++}
++
++delete out.subsData; delete out.ukpnData; delete out.cell; delete out.evenness;
++process.stdout.write(JSON.stringify(out));
+diff --git a/tools/explore/theme/pilot-budget.js b/tools/explore/theme/pilot-budget.js
+index f8c5f1e..877ba60 100644
+--- a/tools/explore/theme/pilot-budget.js
++++ b/tools/explore/theme/pilot-budget.js
+@@ -26,8 +26,42 @@
+      allow(kind)        lazy-load gate: 'ukpn' | 'repd' | 'graph' | '132' | '66' -> true when a load may start now
+                         (after the first paint, never during a jump; v2: 132 / 66 kV at ANY height)
+      held()             URLs waiting at the gate (test/readout)
+-     stats()            {frames, workP50, workP95, workMax, q, dpr, seg:{want, given}, labels, held, released, log}
++     stats()            {frames, workP50, workP95, workMax, q, dpr, seg:{want, given}, labels, held, released, log, even}
+      TIERS, JUMP, QUALITY   the numbers (BUDGET.md explains them)
++
++     The level-of-detail law (A7, from design K05; owner addenda 21 and 23): a cap is charged to what is on screen,
++     never to a data box or a disc round the camera; if it still binds, item k is drawn when rank(k) < T, with T read
++     from this frame's candidates, so the count never passes the cap and every class on screen keeps one; lines
++     share one ratio and go to coarser geometry before any gap; a drop is said in words. Plain functions of numbers
++     and of the caller's own arrays; no array or object is made by a call.
++     rank(k)            the law on an item's permanent ordinal k: (k x 2654435769) mod 2^32 (kuiper-belt@2bc002f1
++                        index.html:251, Apache-2.0). k is the row in the pinned file, never an index into a filtered copy.
++     pick(keys, n, cap, out)   the cut for n candidates given by their ordinals: out[0..m) = positions to draw, m <= cap
++     pickFloor(keys, cls, n, cap, out)   the same with the class floor: each class among the candidates (cls[j], 0 the
++                        highest voltage) keeps at least its lowest rank; the count stays <= cap
++     cut(n, cap, rankAt)   the threshold itself: draw j when rankAt(j) < T. 2^32 when the candidates fit, else the
++                        largest multiple of 2^22 with at most cap ranks under it. rankAt: function or array of ranks.
++     cutFloor(n, cap, rankAt, classAt, floor)   T with the class floor: floor[c] = the candidate of class c to draw
++                        although it is not under T, or -1
++     screen(v)          sets the flat-ground screen test from v.cam (lat, lon, agl, hdg, pitch), v.f, v.w, v.h; the
++                        budget does it itself at the start of every frame
++     seen(lat, lon, m)  1 when the point is on the screen grown by m px; seenAt(lat, lon, i, m) and seenLL(ll, i, m)
++                        read item i of the caller's arrays. No v.project, no ground lookup.
++     seenSeg(la1, lo1, la2, lo2, m)   0 only when the segment cannot touch the screen; seenSegLL(ll, s, m) reads
++                        vertex s to s + 1 of a flat [lat, lon, ...] array
++     left()             segments the pool and the thin reserve can still give this frame (one allowance)
++     takeEven(id, wants, out)   wants = {kind: segments on screen}; every kind gets the same ratio of what is left
++                        (floor), a kind that wants never gets 0 while any is left; out[kind], out.ratio, .want,
++                        .given, .short. Books the pool and the reserve, so take and takeThin still work after it.
++     takeEvenN(id, wants, n, grants)   the same on the caller's arrays (index 0 the highest voltage); returns the total
++                        granted; allocates nothing (reading an object's keys costs the engine a short list a call)
++     share(wants, n, allowance, grants)   the arithmetic alone, booking nothing; returns the ratio
++     fit(counts, n, allowance)   the finest geometry step whose count fits (else the last); GRIDS = the ladder of
++                        snap grids in metres; steady(id, ok) = frames in a row ok was true (step finer without flicker)
++     thinRuns(segs, n, grant, ownerAt, out)   one voltage short on its coarsest geometry: chords [from, to] vertex
++                        pairs; the first segment of each run on screen is kept, the rest by rank; returns the count
++     even(id, on, drawn)   records what a layer had on screen and drew (stats().even[id]); words(on, drawn, noun)
++                        and evenText(id) say it: "2,997 of 4,445 shown, evenly thinned"; '' when nothing is thinned
+    }
+    Enforcement without editing every module:
+    - draw wrapper: layers listed in RULES skip themselves at the levels / during jumps where they are over budget
+@@ -50,7 +84,8 @@
+ 
+   // ------------------------------------------------------------------ the numbers (BUDGET.md)
+   // seg: shared segment pool per frame (all line layers: grid, dark glow, highway catenary, route);
+-  // labels: [phone, desktop]; nodes: substation / beacon markers; subsMin: lowest kV class drawn as a node;
++  // labels: [phone, desktop]; nodes: substation / beacon markers; subsMin: lowest kV class drawn as a node (33 at
++  // every height since the level-of-detail law: markers are cut by rank with a class floor, never by class);
+   // snapM: country-wide geometry grid (0 = mapped or 450 m coarse); repd: min MW and count; ukpn: 'points'|'cells'|false.
+   // v2: kinds = full strokes, thin = one thin stroke (thinSeg reserve, then the pool's remainder); kinds + thin is all
+   // four voltages at every lod (addendum 2: 132 / 66 kV first-class). thinSnapM: country-wide grid for the thin lines
+@@ -63,15 +98,15 @@
+   var TIERS = [
+     { lod: 0, name: 'street',   seg: 4000, labels: [8, 22], nodes: 600, subsMin: 33,  kinds: ['400', '275', '132', '66'], thin: [],           thinSeg: 0,    snapM: 0,    thinSnapM: 0,     ukpn: 'points', repdMinMW: 0,   repdMax: 800, towers: true,
+       agg: { subsPx: 3,   subsBinPx: 0, sec: 'dots',   secPx: 2,   secBinPx: 0, secMax: 6000,  glowCellPx: 0 } },
+-    { lod: 1, name: 'local',    seg: 4000, labels: [6, 16], nodes: 500, subsMin: 66,  kinds: ['400', '275', '132', '66'], thin: [],           thinSeg: 0,    snapM: 0,    thinSnapM: 0,     ukpn: 'points', repdMinMW: 0,   repdMax: 800, towers: true,
++    { lod: 1, name: 'local',    seg: 4000, labels: [6, 16], nodes: 500, subsMin: 33,  kinds: ['400', '275', '132', '66'], thin: [],           thinSeg: 0,    snapM: 0,    thinSnapM: 0,     ukpn: 'points', repdMinMW: 0,   repdMax: 800, towers: true,
+       agg: { subsPx: 2.5, subsBinPx: 0, sec: 'dots',   secPx: 2,   secBinPx: 2, secMax: 8000,  glowCellPx: 0 } },
+-    { lod: 2, name: 'district', seg: 3500, labels: [5, 12], nodes: 400, subsMin: 132, kinds: ['400', '275', '132'],       thin: ['66'],       thinSeg: 1000, snapM: 0,    thinSnapM: 0,     ukpn: 'cells',  repdMinMW: 5,   repdMax: 600, towers: false,
++    { lod: 2, name: 'district', seg: 3500, labels: [5, 12], nodes: 400, subsMin: 33,  kinds: ['400', '275', '132'],       thin: ['66'],       thinSeg: 1000, snapM: 0,    thinSnapM: 0,     ukpn: 'cells',  repdMinMW: 5,   repdMax: 600, towers: false,
+       agg: { subsPx: 2,   subsBinPx: 2, sec: 'points', secPx: 1.5, secBinPx: 2, secMax: 12000, glowCellPx: 0 } },
+-    { lod: 3, name: 'county',   seg: 3000, labels: [4, 10], nodes: 300, subsMin: 275, kinds: ['400', '275', '132'],       thin: ['66'],       thinSeg: 1000, snapM: 0,    thinSnapM: 0,     ukpn: false,    repdMinMW: 20,  repdMax: 400, towers: false,
++    { lod: 3, name: 'county',   seg: 3000, labels: [4, 10], nodes: 300, subsMin: 33,  kinds: ['400', '275', '132'],       thin: ['66'],       thinSeg: 1000, snapM: 0,    thinSnapM: 0,     ukpn: false,    repdMinMW: 20,  repdMax: 400, towers: false,
+       agg: { subsPx: 1.5, subsBinPx: 2, sec: 'points', secPx: 1,   secBinPx: 2, secMax: 16000, glowCellPx: 0 } },
+-    { lod: 4, name: 'region',   seg: 2500, labels: [4, 10], nodes: 250, subsMin: 275, kinds: ['400', '275'],              thin: ['132', '66'], thinSeg: 1500, snapM: 1000, thinSnapM: 5000,  ukpn: false,    repdMinMW: 50,  repdMax: 250, towers: false,
++    { lod: 4, name: 'region',   seg: 2500, labels: [4, 10], nodes: 250, subsMin: 33,  kinds: ['400', '275'],              thin: ['132', '66'], thinSeg: 1500, snapM: 1000, thinSnapM: 5000,  ukpn: false,    repdMinMW: 50,  repdMax: 250, towers: false,
+       agg: { subsPx: 1.5, subsBinPx: 2, sec: 'points', secPx: 1,   secBinPx: 2, secMax: 20000, glowCellPx: 0 } },
+-    { lod: 5, name: 'national', seg: 2500, labels: [3, 8],  nodes: 150, subsMin: 400, kinds: ['400', '275'],              thin: ['132', '66'], thinSeg: 1500, snapM: 2500, thinSnapM: 10000, ukpn: false,    repdMinMW: 100, repdMax: 120, towers: false,
++    { lod: 5, name: 'national', seg: 2500, labels: [3, 8],  nodes: 150, subsMin: 33,  kinds: ['400', '275'],              thin: ['132', '66'], thinSeg: 1500, snapM: 2500, thinSnapM: 10000, ukpn: false,    repdMinMW: 100, repdMax: 120, towers: false,
+       agg: { subsPx: 1,   subsBinPx: 2, sec: 'glow',   secPx: 1,   secBinPx: 2, secMax: 3000,  glowCellPx: 6 } }
+   ];
+   var THIN = { px: 1, alpha: 0.5, glow: false };          // one thin stroke, GridAtlas colours at low alpha, never a glow
+@@ -80,7 +115,7 @@
+   // during a jump (a flight longer than JUMP_KM): transmission only, the target label only, no UKPN / REPD / towers
+   // v2: the network stays alive during a jump (addendum 2): 132 / 66 kV thin from a small reserve, substations as points,
+   // secondaries as a density glow; labels, REPD, towers and the detailed UKPN layer stay off.
+-  var JUMP = { seg: 1500, labels: [1, 2], nodes: 80, subsMin: 400, kinds: ['400', '275'], thin: ['132', '66'], thinSeg: 600, ukpn: false, repdMax: 0, towers: false, glow: true, bloom: false, flow: false,
++  var JUMP = { seg: 1500, labels: [1, 2], nodes: 80, subsMin: 33, kinds: ['400', '275'], thin: ['132', '66'], thinSeg: 600, ukpn: false, repdMax: 0, towers: false, glow: true, bloom: false, flow: false,
+                agg: { subsPx: 1, subsBinPx: 3, sec: 'glow', secPx: 1, secBinPx: 3, secMax: 1500, glowCellPx: 8 } };
+   var JUMP_KM = 2;
+   // quality: q0 full, q1 no bloom + dpr 1.5, q2 no flow dots + dpr 1.25 + segments x0.75, q3 single pass + dpr 1 + x0.5
+@@ -106,7 +141,7 @@
+ 
+   // ------------------------------------------------------------------ state
+   var S = { jump: false, jumpAt: 0, arriveAt: 0, bootAt: Date.now(), ready: false, paintedAt: 0, lod: 0, thinPool: 0, thinGiven: 0, q: 0, qAt: 0, slowMs: 0, roomyMs: 0,
+-            frameKey: -1, caps: null, pool: 0, want: 0, given: 0, work: [], ema: 0, frames: 0, lastResize: 0,
++            frameKey: -1, caps: null, pool: 0, want: 0, given: 0, fGiven: 0, fThin: 0, work: [], ema: 0, frames: 0, lastResize: 0,
+             held: [], released: [], log: [], phone: true };
+   function now() { return W.performance ? performance.now() : Date.now(); }
+   function phone(v) { var w = (v && v.w) || W.innerWidth, h = (v && v.h) || W.innerHeight; return Math.min(w, h) < 600; }
+@@ -118,6 +153,193 @@
+     return t.lod >= 5 && agl >= NATIONAL_FAR_M ? NATIONAL_FAR_SNAP : t.snapM;
+   }
+   function thinSnapFor(v) { return tierOf(v).thinSnapM; }
++
++  // ------------------------------------------------------------------ the level-of-detail law (A7, design K05)
++  // Nothing is stored: a rank is computed when asked. Scratch arrays are made once here. The forms that take the
++  // caller's arrays and whole numbers (pick, pickFloor, seenAt, seenLL, seenSegLL, thinRuns, share, takeEven)
++  // allocate nothing however the engine compiles them. A form that takes or returns a fraction (seen, seenSeg, cut,
++  // cutFloor) can cost the engine one boxed number a call when it does not inline it: loops over thousands of items
++  // use the array forms.
++  var G32 = 2654435769, TWO32 = 4294967296, BIN = 4194304;   // floor(2^32 / golden ratio); 2^22: 1,024 bins over 2^32
++  var HIST = new Uint32Array(1024);
++  // kuiper-belt@2bc002f1 index.html:251 (Apache-2.0): the law on a permanent ordinal
++  function rank(k) { return Math.imul((k % 4294967296) >>> 0, G32) >>> 0; }
++  // the first bin (of 1,024) that would take the count of ranks past cap: T = bin x 2^22 has at most cap ranks under it
++  function walk(cap) { var c = 0, b = 0; for (; b < 1024; b++) { if (c + HIST[b] > cap) break; c += HIST[b]; } return b; }
++  function cut(n, cap, rankAt) {
++    n = n | 0; cap = Math.floor(+cap || 0);
++    if (n <= cap) return TWO32;
++    HIST.fill(0); var j;
++    if (typeof rankAt === 'function') for (j = 0; j < n; j++) HIST[rankAt(j) >>> 22]++;
++    else for (j = 0; j < n; j++) HIST[rankAt[j] >>> 22]++;
++    return walk(cap) * BIN;
++  }
++  // the same cut for candidates given by their permanent ordinals (keys[0..n), whole numbers): out[0..m) receives the
++  // positions j of those to draw, in ascending order; returns m <= cap. No callback and no fraction crosses a call.
++  function pick(keys, n, cap, out) {
++    n = n | 0; cap = Math.floor(+cap || 0); var j, m = 0;
++    if (n <= cap) { for (j = 0; j < n; j++) out[j] = j; return n; }
++    HIST.fill(0); for (j = 0; j < n; j++) HIST[Math.imul(keys[j], G32) >>> 22]++;
++    var tb = walk(cap);
++    for (j = 0; j < n; j++) if ((Math.imul(keys[j], G32) >>> 22) < tb) out[m++] = j;
++    return m;
++  }
++  // class floor: the cut is read at cap less one place for each class among the candidates; a class none of which
++  // passed keeps its lowest rank. When cap is under the number of classes, the first classes (0 = highest voltage) keep theirs.
++  var C_MIN = new Float64Array(16), C_IDX = new Int32Array(16), FLOOR = new Int32Array(16);
++  function floors(cap, present) {   // HIST, C_MIN and C_IDX hold this frame's candidates
++    var tb = walk(Math.max(0, cap - present)), room = Math.min(present, Math.max(0, cap)), T = tb * BIN, c;
++    for (c = 0; c < 16; c++) {
++      FLOOR[c] = -1;
++      if (C_IDX[c] < 0 || room <= 0) continue;
++      room--; if (C_MIN[c] >= T) FLOOR[c] = C_IDX[c];
++    }
++    return tb;
++  }
++  function cutFloor(n, cap, rankAt, classAt, floor) {
++    var nf = floor ? floor.length : 0, c, j, r;
++    for (c = 0; c < nf; c++) floor[c] = -1;
++    n = n | 0; cap = Math.floor(+cap || 0);
++    if (n <= cap) return TWO32;
++    HIST.fill(0); for (c = 0; c < 16; c++) { C_MIN[c] = TWO32; C_IDX[c] = -1; }
++    var fr = typeof rankAt === 'function', fc = typeof classAt === 'function', present = 0;
++    for (j = 0; j < n; j++) {
++      r = (fr ? rankAt(j) : rankAt[j]) >>> 0; HIST[r >>> 22]++;
++      c = (fc ? classAt(j) : classAt[j]) & 15;
++      if (C_IDX[c] < 0) present++;
++      if (r < C_MIN[c]) { C_MIN[c] = r; C_IDX[c] = j; }
++    }
++    var tb = floors(cap, present);
++    for (c = 0; c < nf && c < 16; c++) floor[c] = FLOOR[c];
++    return tb * BIN;
++  }
++  // pick with the class floor: cls[j] is the class index of candidate j (0 to 15, 0 the highest voltage)
++  function pickFloor(keys, cls, n, cap, out) {
++    n = n | 0; cap = Math.floor(+cap || 0); var j, c, r, m = 0, present = 0;
++    if (n <= cap) { for (j = 0; j < n; j++) out[j] = j; return n; }
++    HIST.fill(0); for (c = 0; c < 16; c++) { C_MIN[c] = TWO32; C_IDX[c] = -1; }
++    for (j = 0; j < n; j++) {
++      r = Math.imul(keys[j], G32) >>> 0; HIST[r >>> 22]++;
++      c = cls[j] & 15;
++      if (C_IDX[c] < 0) present++;
++      if (r < C_MIN[c]) { C_MIN[c] = r; C_IDX[c] = j; }
++    }
++    var tb = floors(cap, present);
++    for (j = 0; j < n; j++) if ((Math.imul(keys[j], G32) >>> 22) < tb || FLOOR[cls[j] & 15] === j) out[m++] = j;
++    return m;
++  }
++
++  // what is on screen, from the view alone: the core's own arithmetic (pilot.js setBasis, cam3, scr) on ground level
++  // with the ground under the camera. SC: [set, lat, lon, metres per degree of longitude, right x, right y, up x, up y,
++  // up z x height, forward x, forward y, forward z x height, focal length, half width, half height]
++  var SC = new Float64Array(15), Q = new Float64Array(4), KY = 111320, NEAR = 2, RAD = Math.PI / 180;
++  function screen(v) {
++    var c = v && v.cam;
++    if (!c || !(v.f > 0) || !(v.w > 0) || !(v.h > 0) || !isFinite(c.lat) || !isFinite(c.lon)) { SC[0] = 0; return false; }
++    var yaw = (+c.hdg || 0) * RAD, pt = +c.pitch || 0, sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pt), cp = Math.cos(pt), dz = -(+c.agl || 0);
++    SC[1] = +c.lat; SC[2] = +c.lon; SC[3] = Math.cos(c.lat * RAD) * KY;
++    SC[4] = cy; SC[5] = -sy; SC[6] = -sy * sp; SC[7] = -cy * sp; SC[8] = dz * cp;
++    SC[9] = sy * cp; SC[10] = cy * cp; SC[11] = dz * sp;
++    SC[12] = +v.f; SC[13] = v.w / 2; SC[14] = v.h / 2; SC[0] = 1; return true;
++  }
++  // a point, lat = a[i] and lon = b[j]: 1 when it projects inside the screen grown by m px
++  function ptSeen(a, i, b, j, m) {
++    if (!SC[0]) return 1;
++    var dx = (b[j] - SC[2]) * SC[3], dy = (a[i] - SC[1]) * KY, d = dx * SC[9] + dy * SC[10] + SC[11];
++    if (d < NEAR) return 0;
++    var x = (dx * SC[4] + dy * SC[5]) * SC[12], y = (dx * SC[6] + dy * SC[7] + SC[8]) * SC[12], ex = (SC[13] + m) * d, ey = (SC[14] + m) * d;
++    return x >= -ex && x <= ex && y >= -ey && y <= ey ? 1 : 0;
++  }
++  // a segment, lat, lon, lat, lon at a[i..i + 3]: 0 only when it cannot touch the screen: both ends behind the camera,
++  // or (after clipping at the near plane) both beyond the same edge. A span that crosses the screen with both ends
++  // off it is kept.
++  function segSeen(a, i, m) {
++    if (!SC[0]) return 1;
++    var kx = SC[3], ax = (a[i + 1] - SC[2]) * kx, ay = (a[i] - SC[1]) * KY, bx = (a[i + 3] - SC[2]) * kx, by = (a[i + 2] - SC[1]) * KY;
++    var ad = ax * SC[9] + ay * SC[10] + SC[11], bd = bx * SC[9] + by * SC[10] + SC[11];
++    if (ad < NEAR && bd < NEAR) return 0;
++    var f = SC[12], a0 = (ax * SC[4] + ay * SC[5]) * f, a1 = (ax * SC[6] + ay * SC[7] + SC[8]) * f,
++        b0 = (bx * SC[4] + by * SC[5]) * f, b1 = (bx * SC[6] + by * SC[7] + SC[8]) * f, t;
++    if (ad < NEAR) { t = (NEAR - ad) / (bd - ad); a0 += (b0 - a0) * t; a1 += (b1 - a1) * t; ad = NEAR; }
++    else if (bd < NEAR) { t = (NEAR - bd) / (ad - bd); b0 += (a0 - b0) * t; b1 += (a1 - b1) * t; bd = NEAR; }
++    var ex = SC[13] + m, ey = SC[14] + m, axm = ex * ad, aym = ey * ad, bxm = ex * bd, bym = ey * bd;
++    return (a0 < -axm && b0 < -bxm) || (a0 > axm && b0 > bxm) || (a1 < -aym && b1 < -bym) || (a1 > aym && b1 > bym) ? 0 : 1;
++  }
++  function seen(lat, lon, m) { Q[0] = lat; Q[1] = lon; return ptSeen(Q, 0, Q, 1, m); }
++  function seenAt(lat, lon, i, m) { return ptSeen(lat, i, lon, i, m); }             // two arrays, item i
++  function seenLL(ll, i, m) { return ptSeen(ll, i * 2, ll, i * 2 + 1, m); }           // one [lat, lon, ...] array, vertex i
++  function seenSeg(la1, lo1, la2, lo2, m) { Q[0] = la1; Q[1] = lo1; Q[2] = la2; Q[3] = lo2; return segSeen(Q, 0, m); }
++  function seenSegLL(ll, s, m) { return segSeen(ll, s * 2, m); }                      // vertex s to vertex s + 1
++
++  // one ratio for every kind: floor(want x allowance / all wants); a kind that wants never gets 0 while any is left
++  // (index 0 is kept first; the one place comes out of the largest grant when the floors used everything). Grants never
++  // sum past the allowance. shareInto returns all the wants together (a whole number); share returns the ratio.
++  function shareInto(wants, n, allowance, grants) {
++    var all = 0, i, j, w, g, sum = 0;
++    for (i = 0; i < n; i++) { w = Math.max(0, Math.floor(+wants[i] || 0)); all += w; }
++    if (all <= allowance) { for (i = 0; i < n; i++) grants[i] = Math.max(0, Math.floor(+wants[i] || 0)); return all; }
++    for (i = 0; i < n; i++) { w = Math.max(0, Math.floor(+wants[i] || 0)); g = Math.floor(w * allowance / all); grants[i] = g; sum += g; }
++    var left = allowance - sum;
++    for (i = 0; i < n; i++) {
++      if (!(wants[i] >= 1) || grants[i] > 0) continue;
++      if (left > 0) { grants[i] = 1; left--; continue; }
++      var big = -1, most = 1;
++      for (j = 0; j < n; j++) if (grants[j] > most) { most = grants[j]; big = j; }
++      if (big >= 0) { grants[big]--; grants[i] = 1; }
++    }
++    return all;
++  }
++  function share(wants, n, allowance, grants) {
++    allowance = Math.max(0, Math.floor(+allowance || 0));
++    var all = shareInto(wants, n, allowance, grants);
++    return all <= allowance ? 1 : allowance / all;
++  }
++  // coarser geometry before any gap: the first step (finest first) whose count fits, else the last
++  var GRIDS = [1000, 1400, 2500, 3500, 5000, 7000, 10000, 14000, 20000];
++  function fit(counts, n, allowance) { for (var i = 0; i < n; i++) if (counts[i] <= allowance) return i; return Math.max(0, n - 1); }
++  var STEADY = {};
++  function steady(id, ok) { var c = ok ? (STEADY[id] | 0) + 1 : 0; STEADY[id] = c; return c; }
++
++  // one voltage whose grant is short on its coarsest geometry: thin along the line. segs[0..n) are the segment
++  // starts on screen, ascending; a run is consecutive segments of one line. The first segment of each run is kept, the
++  // rest when rank(start vertex) is under the cut read at grant less the runs; if the grant is under the runs, runs
++  // by the rank of their first vertex, at least one. A chord runs from a kept vertex to the next kept vertex of its
++  // run, else to the end of the run: a kept run is drawn from end to end, in fewer strokes.
++  var KEEP = new Uint8Array(4096);
++  function thinRuns(segs, n, grant, ownerAt, out) {
++    n = n | 0; grant = Math.floor(+grant || 0);
++    if (n <= 0 || grant <= 0) return 0;
++    if (KEEP.length < n) KEEP = new Uint8Array(Math.max(n, KEEP.length * 2));   // grows a few times in a session, never each frame
++    var fo = typeof ownerAt === 'function', i, j, s, o, e, r, tb, prevS = -2, prevO = -1, runs = 0, c = 0;
++    for (i = 0; i < n; i++) {
++      s = segs[i]; o = fo ? ownerAt(s) : ownerAt[s];
++      if (s !== prevS + 1 || o !== prevO) { KEEP[i] = 1; runs++; } else KEEP[i] = 0;
++      prevS = s; prevO = o;
++    }
++    if (grant >= n) { for (i = 0; i < n; i++) KEEP[i] = 1; }
++    else if (grant > runs) {
++      HIST.fill(0); for (i = 0; i < n; i++) if (!KEEP[i]) HIST[Math.imul(segs[i], G32) >>> 22]++;
++      tb = walk(grant - runs);
++      for (i = 0; i < n; i++) if (!KEEP[i] && (Math.imul(segs[i], G32) >>> 22) < tb) KEEP[i] = 1;
++    } else if (grant < runs) {
++      HIST.fill(0); for (i = 0; i < n; i++) if (KEEP[i]) HIST[Math.imul(segs[i], G32) >>> 22]++;
++      tb = walk(grant); var best = -1, low = TWO32, kept = 0;
++      for (i = 0; i < n; i++) {
++        if (!KEEP[i]) continue;
++        r = Math.imul(segs[i], G32) >>> 0; if (r < low) { low = r; best = i; }
++        if ((r >>> 22) < tb) kept++; else KEEP[i] = 0;
++      }
++      if (!kept && best >= 0) KEEP[best] = 1;
++    }
++    for (i = 0; i < n; i++) {
++      if (!KEEP[i]) continue;
++      s = segs[i]; o = fo ? ownerAt(s) : ownerAt[s]; e = s + 1;
++      for (j = i + 1; j < n && segs[j] === e && !KEEP[j] && (fo ? ownerAt(segs[j]) : ownerAt[segs[j]]) === o; j++) e++;
++      out[c * 2] = s; out[c * 2 + 1] = e; c++;
++    }
++    return c;
++  }
++
+   function aggregate(t, j, q) {
+     var a = j ? JUMP.agg : t.agg;
+     return { subs: 'points', subsPx: a.subsPx, subsBinPx: a.subsBinPx, subsMinKv: 0, unknownCol: UNKNOWN_COL,
+@@ -155,8 +377,70 @@
+     var b = Math.min(want - a, S.pool); S.pool -= b;
+     S.want += want; S.given += a + b; S.thinGiven += a + b; S.fThin += a + b; return a + b;
+   }
++  // the level-of-detail law for lines: what is left of the pool and of the thin reserve is one allowance, shared at
++  // one ratio between every kind that wants (no voltage waits behind another). Booked so that frameGiven() stays at
++  // or under caps.seg and frameGiven() + frameThin() is all that was granted: the reserve is used first, then the
++  // pool, so a layer that calls take() afterwards finds the most there.
++  function left() { if (!S.caps) caps(lastView); return S.pool + S.thinPool; }
++  function book(all, given) {
++    var fromReserve = Math.min(given, S.thinPool), fromPool = given - fromReserve;
++    S.thinPool -= fromReserve; S.pool -= fromPool;
++    S.want += all; S.given += given; S.thinGiven += fromReserve; S.fGiven += fromPool; S.fThin += fromReserve;
++  }
++  // the array form: wants[0..n) in the caller's order (index 0 the highest voltage), grants[0..n) filled in place;
++  // returns the total granted (a kind is short when grants[i] < wants[i]). Nothing is allocated.
++  function takeEvenN(id, wants, n, grants) {
++    if (!S.caps) caps(lastView);
++    var all = shareInto(wants, n, S.pool + S.thinPool, grants), given = 0, i;
++    for (i = 0; i < n; i++) given += grants[i];
++    book(all, given); return given;
++  }
++  // the object form (design K05): wants = {kind: segments on screen}; out[kind] = grant, out.ratio, .want, .given,
++  // .short. Kinds are ranked by the number in their name (400 before 66), whatever the key order, for the rare frame
++  // with fewer places than kinds. Reading an object's keys costs the engine a short list a call; takeEvenN costs nothing.
++  var E_K = new Array(16), E_P = new Array(16), E_W = new Int32Array(16), E_G = new Int32Array(16);
++  function takeEven(id, wants, out) {
++    if (!S.caps) caps(lastView);
++    out = out || {};
++    var n = 0, k, i, j, p, w;
++    for (k in wants) {
++      if (n >= 16 || !Object.prototype.hasOwnProperty.call(wants, k)) continue;
++      p = parseFloat(k); if (!(p === p)) p = -1 - n;                 // a kind with no number keeps its place after the numbered ones
++      w = Math.max(0, Math.floor(+wants[k] || 0));
++      for (i = n; i > 0 && E_P[i - 1] < p; i--) { E_K[i] = E_K[i - 1]; E_P[i] = E_P[i - 1]; E_W[i] = E_W[i - 1]; }
++      E_K[i] = k; E_P[i] = p; E_W[i] = w; n++;
++    }
++    var allowance = S.pool + S.thinPool, all = shareInto(E_W, n, allowance, E_G), given = 0;
++    for (j = 0; j < n; j++) { given += E_G[j]; out[E_K[j]] = E_G[j]; }
++    book(all, given);
++    out.ratio = all > allowance ? allowance / all : 1; out.want = all; out.given = given; out.short = all > allowance;
++    return out;
++  }
+   function labelCap(v) { return caps(v).labels; }
+ 
++  // ------------------------------------------------------------------ saying it (a drop is said in words)
++  // even(id, on, drawn): what a layer had on screen and what it drew, for stats().even and the layer's own row.
++  // One record a layer, made once; the sentence is rebuilt only when a count changes.
++  var EVEN = {};
++  function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
++  function words(on, drawn, noun) {
++    on = Math.max(0, Math.round(+on || 0)); drawn = Math.max(0, Math.round(+drawn || 0));
++    if (drawn >= on) return '';
++    var what = noun ? ' ' + noun : '';
++    if (!drawn) return 'none of ' + num(on) + what + ' shown at this height, to keep the picture smooth';
++    return num(drawn) + ' of ' + num(on) + what + ' shown, evenly thinned';
++  }
++  function even(id, on, drawn) {
++    var e = EVEN[id] || (EVEN[id] = { on: 0, drawn: 0, text: '', tOn: -1, tDrawn: -1 });
++    e.on = on | 0; e.drawn = drawn | 0;
++    return e.drawn < e.on ? 1 : 0;
++  }
++  function evenText(id) {
++    var e = EVEN[id]; if (!e) return '';
++    if (e.tOn !== e.on || e.tDrawn !== e.drawn) { e.text = words(e.on, e.drawn); e.tOn = e.on; e.tDrawn = e.drawn; }
++    return e.text;
++  }
++
+   // ------------------------------------------------------------------ country-wide geometry
+   // lines: array of flat [lat, lon, lat, lon, ...] arrays (or [[lon, lat], ...] GeoJSON coordinates with o.geojson)
+   function snap(lines, m, o) {
+@@ -273,7 +557,7 @@
+   // the view each frame (caps need it): a zero-cost layer at the very front, so every later layer sees fresh caps
+   if (P.addLayer) P.addLayer({ id: 'budget', title: 'Phone budget (no drawing)', order: -1000, visible: true, wide: true, maxLod: 9,
+     draw: function (g, v) {
+-      lastView = v; S.lod = v && v.lod != null ? v.lod : 0; caps(v);
++      lastView = v; S.lod = v && v.lod != null ? v.lod : 0; caps(v); screen(v);   // every later layer may ask seen() / seenSeg()
+       if (!S.paintedAt && S.ready) { S.paintedAt = now(); S.log.push(['paint', Math.round(S.paintedAt)]); scheduleRelease(); }
+       if (S.jump && P.debug && S.frames % 15 === 0) { var dbg = P.debug(); if (!dbg.flight) endJump(); }   // a cancelled flight sends no 'arrive'
+     } });
+@@ -288,7 +572,9 @@
+   function stats() {
+     var o = { frames: S.frames, workP50: +pct(S.work, 0.5).toFixed(2), workP95: +pct(S.work, 0.95).toFixed(2), workMax: +Math.max.apply(null, S.work.concat([0])).toFixed(2),
+               ema: +S.ema.toFixed(2), q: S.q, dpr: P.dprCap || null, lod: S.lod, jump: S.jump, seg: { want: S.want, given: S.given, thin: S.thinGiven },
+-              held: S.held.length, released: S.released.slice(), log: S.log.slice(-40) };
++              held: S.held.length, released: S.released.slice(), log: S.log.slice(-40), even: {} };
++    // the level-of-detail law: what each layer had on screen and drew, and the words when a cap bound ('' when not)
++    Object.keys(EVEN).forEach(function (id) { o.even[id] = { on: EVEN[id].on, drawn: EVEN[id].drawn, text: evenText(id) }; });
+     Object.keys(EXTRA).forEach(function (k) { var v; try { v = EXTRA[k](); } catch (e) { v = 'not run'; } o[k] = v == null ? 'not run' : v; });
+     return o;
+   }
+@@ -304,6 +590,11 @@
+   P.budget = {
+     version: '2', TIERS: TIERS, JUMP: JUMP, QUALITY: QUALITY, RULES: RULES, THIN: THIN, UNKNOWN_COL: UNKNOWN_COL,
+     caps: function (v) { return caps(v || lastView); }, take: take, takeThin: takeThin, labelCap: labelCap, snap: snap,
++    // the level-of-detail law (A7, design K05): see the head of this file
++    rank: rank, cut: cut, cutFloor: cutFloor, pick: pick, pickFloor: pickFloor,
++    screen: function (v) { return screen(v || lastView); }, seen: seen, seenSeg: seenSeg, seenAt: seenAt, seenLL: seenLL, seenSegLL: seenSegLL,
++    left: left, takeEven: takeEven, takeEvenN: takeEvenN, share: share, fit: fit, GRIDS: GRIDS, steady: steady, thinRuns: thinRuns,
++    even: even, words: words, evenText: evenText,
+     snapFor: function (v) { return snapFor(v || lastView); }, thinSnapFor: function (v) { return thinSnapFor(v || lastView); },
+     painted: function () { return !!S.paintedAt; },
+     allow: allow, held: function () { return S.held.map(function (h) { return { kind: h.kind, url: h.url }; }); },
+diff --git a/tools/explore/theme/test_pilot_even.py b/tools/explore/theme/test_pilot_even.py
+new file mode 100644
+index 0000000..4506bf7
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_even.py
+@@ -0,0 +1,391 @@
++"""Drone View level-of-detail law (pilot-budget.js; design K05, built by lane A7): every switched-on voltage at every
++height. No browser: node runs the budget file on the real GridAtlas release and the real UKPN archive
++(even_harness.js beside this file), and the numbers of the design study are read again under the cut as built.
++
++The law: a cap is charged to what is on screen, never to a data box or a disc round the camera; if it still binds, item
++k is drawn when rank(k) < T, with T read from that frame's candidates, so the count never passes the cap and every
++class on screen keeps one; lines share one ratio and go to coarser geometry before any gap; a drop is said in words.
++
++Where the expected numbers come from: Neural Link, swarm of 2026-12-06, reports/K05.md and
++reports/K05-work/results.txt (sections named in each test). "On screen" is K05's model of the core's own view (a
++390 x 844 phone, focal length 0.62 x 844 px, 28 degrees down unless said, flat ground), not a browser run.
++Three states are counted for lines: "today" (the train 3 tree: the grid module's own table of voltages by height, the
++pool charged for the data box, 400 kV first), "wired" (all four voltages asked from the budget's lists, still charged
++for the box: builder B11's wiring before the law) and "law".
++
++Run: python3 -m pytest -q test_pilot_even.py
++  HWY_THEME=<theme dir> (default: beside this file); HWY_GA_DIR and HWY_UKPN_ZIP as test_pilot_hwy_perf.py finds them.
++  A missing GridAtlas clone skips the file; a missing UKPN archive skips the secondaries tests only.
++  HWY_EVEN_BENCH=0 skips the timing and allocation run (about 10 s)."""
++import json, os, re, shutil, subprocess
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++THEME = Path(os.environ.get('HWY_THEME') or HERE)
++GA_DIR = Path(os.environ.get('HWY_GA_DIR', '/home/claude/gridatlas'))
++UKPN_ZIP = Path(os.environ.get('HWY_UKPN_ZIP', '/home/claude/src/data-grid-gb/ukpn-secondary/ukpn-secondary-site-transformers.zip'))
++REL = GA_DIR / 'atlas/releases/202608300453-atlas-v9/data'
++HARNESS = HERE / 'even_harness.js'
++KINDS = ['400', '275', '132', '66']
++
++pytestmark = pytest.mark.skipif(not shutil.which('node'), reason='node not installed')
++
++
++def _run(*flags):
++    if not (REL / 'grid_400kv.geojson').is_file():
++        pytest.skip(f'GridAtlas data not at {REL}')
++    cmd = ['node'] + [f for f in flags if f.startswith('--expose')] + [str(HARNESS), str(THEME), str(REL)]
++    if UKPN_ZIP.is_file():
++        cmd.append(str(UKPN_ZIP))
++    cmd += [f for f in flags if not f.startswith('--expose')]
++    return json.loads(subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=300).stdout)
++
++
++@pytest.fixture(scope='module')
++def law():
++    return _run()
++
++
++@pytest.fixture(scope='module')
++def ukpn(law):
++    if not law.get('ukpn'):
++        pytest.skip(f'UKPN archive not at {UKPN_ZIP}')
++    return law['ukpn']
++
++
++def _src():
++    return (THEME / 'pilot-budget.js').read_text(encoding='utf-8')
++
++
++def _node(expr):
++    js = ('global.window={PILOT:{module(){},layers(){return[]},on(){},ready(){}},innerWidth:390,innerHeight:844,devicePixelRatio:3};'
++          + _src() + f';process.stdout.write(JSON.stringify(({expr})(window.PILOT.budget)))')
++    return json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True, timeout=30).stdout)
++
++
++# ------------------------------------------------------------------ the interface (the contract with the drawing modules)
++def test_every_name_the_drawing_modules_already_call_is_kept():
++    """B11's wide layer and grid hunk call these today; the law adds names and renames none."""
++    r = _node("""b => { const c = b.caps({ lod: 3, w: 390, h: 844, cam: { agl: 13000 } });
++      return { fns: ['caps', 'take', 'takeThin', 'frameGiven', 'frameThin', 'labelCap', 'snap', 'snapFor', 'thinSnapFor', 'allow', 'jumping', 'painted', 'quality', 'stats', 'statsExtra', 'report', 'held']
++                 .filter(n => typeof b[n] !== 'function'),
++               fields: ['seg', 'thinSeg', 'thinPx', 'thinAlpha', 'thinGlow', 'nodes', 'kinds', 'thin', 'snapM', 'thinSnapM', 'labels', 'aggregate', 'subsMin', 'lod', 'jump', 'q']
++                 .filter(n => c[n] === undefined), v: b.version, take: b.take('x', 10), thin: b.takeThin('y', 10), g: b.frameGiven(), t: b.frameThin(),
++               added: ['rank', 'cut', 'cutFloor', 'pick', 'pickFloor', 'screen', 'seen', 'seenSeg', 'seenAt', 'seenLL', 'seenSegLL', 'left', 'takeEven', 'takeEvenN', 'share', 'fit', 'steady', 'thinRuns', 'even', 'words', 'evenText']
++                 .filter(n => typeof b[n] !== 'function'), grids: b.GRIDS, subsMin: b.TIERS.map(t => t.subsMin).concat([b.JUMP.subsMin]) }; }""")
++    assert r['fns'] == [] and r['fields'] == [] and r['v'] == '2', r
++    assert r['take'] == 10 and r['thin'] == 10 and r['g'] == 10 and r['t'] == 10, 'take and takeThin grant and book as before'
++    assert r['added'] == [], f'missing from PILOT.budget: {r["added"]}'
++    assert r['grids'] == [1000, 1400, 2500, 3500, 5000, 7000, 10000, 14000, 20000]
++    assert r['subsMin'] == [33] * 7, 'K05 H1: subsMin is 33 in every tier and in the jump overlay (no class is cut by height)'
++
++
++def _body(src, name):
++    m = re.search(r'\n  function ' + re.escape(name) + r'\(', src)
++    assert m, f'function {name} not found in pilot-budget.js'
++    i = src.index('{', m.end()); depth, j = 0, i
++    while True:
++        depth += {'{': 1, '}': -1}.get(src[j], 0)
++        if depth == 0:
++            return src[i:j + 1]
++        j += 1
++
++
++def test_the_cut_makes_no_array_object_or_closure():
++    """The law runs every frame on a phone: its functions only read and fill arrays that already exist."""
++    src = _src()
++    for name in ['rank', 'walk', 'cut', 'pick', 'floors', 'cutFloor', 'pickFloor', 'ptSeen', 'segSeen', 'seen', 'seenAt', 'seenLL', 'seenSeg', 'seenSegLL',
++                 'shareInto', 'share', 'fit', 'steady', 'left', 'book', 'takeEvenN']:
++        body = _body(src, name)
++        bad = re.findall(r'\bnew\b|=\s*\[|=\s*\{|\(\s*\{|\.slice\(|\.map\(|\.filter\(|\.concat\(|\bfunction\s*[\w$]*\s*\(|=>|\.push\(|\.split\(|\.join\(|JSON\.', body[1:])
++        assert not bad, f'{name} allocates: {bad}'
++    # thinRuns may grow its scratch (a few times in a session), and nothing else
++    tr = _body(src, 'thinRuns')
++    assert re.findall(r'\bnew\b', tr) == ['new'] and 'KEEP = new Uint8Array(Math.max(n, KEEP.length * 2))' in tr
++    assert not re.findall(r'=\s*\[|=\s*\{|\.slice\(|\.map\(|\.filter\(|\.push\(|=>', tr)
++    # the frame layer sets the screen test, so every later layer may ask
++    assert re.search(r"id: 'budget'.*?caps\(v\); screen\(v\);", src, re.S)
++
++
++# ------------------------------------------------------------------ M0, M2: the law and the cut
++def test_the_law_is_the_estates_and_matches_the_parity_vector(law):
++    p = law['parity']
++    assert p['rank8'] == [0, 2654435769, 1013904242, 3668340011, 2027808484, 387276957, 3041712726, 1401181199]
++    assert p['r5799'] == 4205202863 and p['r54557'] == 344962805
++    assert p['sha5800'] == '4bd9e717be6dd0da' and p['sha54558'] == 'e8400eb4ad4c86fb', 'sha256 of ranks 0..n-1 as little-endian uint32 (K05 M0)'
++    src = _src()
++    assert 'Math.imul((k % 4294967296) >>> 0, G32) >>> 0' in src and 'G32 = 2654435769' in src, 'the expression of kuiper-belt index.html:251, verbatim'
++    assert 'kuiper-belt@2bc002f1 index.html:251' in src, 'the key of the law is in the comment'
++
++
++def test_the_cut_never_passes_its_cap_and_smaller_caps_nest(law):
++    c = law['parity']['cuts']
++    # K05 M2, "read": cap:drawn-cap
++    assert [r[1] for r in c['5800']['rows']] == [0, -3, -2, -5, -5, -3, -1, -4, -6]
++    assert [r[1] for r in c['54558']['rows']] == [-4, -8, -16, -47, -32, -8, -37, -12, -28, -15, -20]
++    for n, slack in (('5800', 6), ('54558', 47)):
++        for cap, d, same, mult in c[n]['rows']:
++            assert -slack <= d <= 0, f'n={n} cap={cap}: drawn {cap + d}'
++            assert same, 'the function form and the array form of rankAt give one threshold'
++            assert mult, 'T is a multiple of 2^22'
++        assert c[n]['nested'], 'each smaller cap draws a subset of the next'
++
++
++def test_pick_draws_what_the_threshold_draws_by_ordinal_not_by_position(law):
++    p = law['pick']
++    assert p['same'] and p['sameFloor'] and p['ascending'], p
++    assert p['filtered'], 'in a filtered list the rank is of the row in the pinned file, never of the place in the list'
++
++
++# ------------------------------------------------------------------ the class floor (M3b) and the study's numbers (M8)
++def test_every_class_on_screen_keeps_one(law):
++    d = law['floorDemo']
++    assert d['plainClasses'][0] == 0 and d['plainClasses'][1] == 0, 'the made-up crowd: a plain cut drops both single classes'
++    assert d['classes'][0] == 1 and d['classes'][1] == 1 and d['drawn'] <= d['cap'], d
++    by = {x['cap']: x for x in law['markersAll']}
++    # whole network on screen, 5,800 substations: caps of the region, national and jump tiers (K05 M3b)
++    assert (by[250]['drawn'], by[250]['classes']) == (245, [13, 10, 41, 12, 169])
++    assert (by[150]['drawn'], by[150]['classes']) == (142, [7, 4, 25, 5, 101])
++    assert (by[80]['drawn'], by[80]['classes']) == (74, [1, 3, 13, 3, 54])
++    for cap, x in by.items():
++        assert x['drawn'] <= cap, f'cap {cap}: {x}'
++        if cap >= 5:
++            assert all(n > 0 for n in x['classes']), f'cap {cap}: a class has no marker: {x}'
++    assert by[6]['classes'] == [1, 1, 1, 1, 1]
++    assert by[3]['classes'] == [1, 1, 1, 0, 0], 'fewer places than classes: the highest voltages keep theirs'
++
++
++def test_the_studys_acceptance_numbers_hold_under_this_cut(law, ukpn):
++    s = {x['cap']: x for x in law['m8subs']}
++    assert law['subs']['n'] == 5800 and law['subs']['classes'] == [278, 211, 1187, 290, 3834] and law['subs']['idsAreRows']
++    assert (s[100]['drawn'], s[100]['classes']) == (97, [2, 4, 16, 4, 71]), 'a cap of 100 substations holds all five classes (K05 M8)'
++    assert (s[500]['drawn'], s[2000]['drawn']) == (499, 1994) and s[500]['empty'] == 0 and s[2000]['empty'] == 0
++    assert [x['drawn'] for x in ukpn['m8']] == [1492, 2984, 4049, 5968, 11988, 19980]
++    for x in ukpn['m8']:
++        assert 0.52 <= x['rms'] <= 0.71, f'rms z over 20 km cells (1.0 is a fair random thinning): {x}'
++        if x['cap'] >= 4096:
++            assert x['empty'] == 0, f'an empty 20 km cell at cap {x["cap"]}'
++    assert ukpn['m8nested'] and ukpn['sites'] == 54558
++
++
++# ------------------------------------------------------------------ secondaries: the survey window (W3, W4, near_check)
++def test_central_london_window_is_thinned_evenly_and_says_so(ukpn):
++    w = {x['name']: x for x in ukpn['windows']}['central London']
++    assert (w['sites'], w['km1'], w['m250']) == (4445, 100, 1369)
++    assert w['nearestKm1'] == 32 and 2400 < w['nearestReach'] < 2450, "today's nearest 1,500: a 2.4 km disc, 32 of 100 km squares"
++    c = {x['cap']: x for x in w['caps']}
++    assert c[3000]['drawn'] == 2997 and c[3000]['km1'] == 100 and c[3000]['m250'] >= 1200, c[3000]
++    assert c[3000]['words'] == '2,997 of 4,445 shown, evenly thinned'
++    assert c[1500]['drawn'] == 1498 and c[1500]['km1'] == 100 and w['nested'], 'cap 1,500 is inside cap 3,000, in every occupied km square'
++    assert c[6000]['drawn'] == 4445 and c[6000]['words'] == '', 'under the cap everything is drawn and nothing is said'
++
++
++def test_secondaries_on_screen_are_all_drawn_where_today_draws_the_nearest_1500(ukpn):
++    w = {x['name']: x for x in ukpn['windows']}
++    fly = {x['agl']: x for x in w['central London']['fly']}
++    # K05 W4: on screen | today
++    assert [(fly[a]['onScreen'], fly[a]['today']) for a in (120, 300, 1000, 2400)] == [(408, 193), (430, 213), (510, 264), (536, 243)]
++    for name in ('central London', 'Croydon'):
++        for f in w[name]['fly']:
++            for x in f['law']:
++                assert x['drawn'] == f['onScreen'] <= x['cap'], f'{name} {f["agl"]} m: drawn equals on screen while it is under the cap'
++    near = {(x['name'], x['agl']): x for x in ukpn['near']}
++    assert (near[('Croydon', 1500)]['onScreen'], near[('Croydon', 1500)]['today'], near[('Croydon', 1500)]['law']) == (3345, 252, 3345)
++    assert (near[('London', 1500)]['onScreen'], near[('London', 1500)]['today'], near[('London', 1500)]['law']) == (1759, 264, 1759)
++    # outside every registered operator area the archive holds nothing: the law draws nothing and adds no words;
++    # the layer's own readout says "unknown", never 0 (pilot-ukpn.js; hunk README)
++    t = w['Thorpe Marsh']
++    assert t['sites'] == 0 and all(c['drawn'] == 0 and c['words'] == '' for c in t['caps'])
++
++
++# ------------------------------------------------------------------ lines: the owner's views
++K05_BOX = {('52.5, -1.5', 0): [2629, 1424, 5121, 979], ('52.5, -1.5', 90): [2836, 1130, 5204, 381], ('52.5, -1.5', 180): [2599, 1050, 4728, 437],
++           ('52.5, -1.5', 270): [2533, 1026, 4705, 743], ('London', 0): [3237, 923, 4253, 50], ('London', 90): [2886, 929, 4157, 50],
++           ('London', 180): [3030, 929, 3732, 50], ('London', 270): [3057, 923, 4193, 79]}
++
++
++def test_13_km_on_four_headings_every_switched_on_voltage_is_drawn(law):
++    """K05 section 2 and wide132_check.py: at 13 km the 400 and 275 kV lines alone hold 3,559 segments or more in the
++    data box against a pool of 3,000, on every heading, so 132 kV was granted none. Charged to the screen, all fit."""
++    rows = law['views']['km13']
++    assert len(rows) == 16
++    for r in rows:
++        key = (r['name'], r['hdg'])
++        assert r['box'] == K05_BOX[key], f'{key}: segments in the data box'
++        assert r['box'][0] + r['box'][1] >= 3559 > r['pool'], 'the cause: two voltages in the box outgrow the pool'
++        on = r['onScreen']
++        assert sum(on) <= r['pool'] + r['reserve'] or r['q'] == 3, f'{key}: what is on screen fits the allowance at the starting quality'
++        assert sum(on) < sum(r['box']) / 3, 'the pool paid for several times the screen'
++        # before: 132 kV on screen and not drawn (not asked today; asked and granted none once wired)
++        assert on[2] > 0 and r['today'][2] == 0 and r['wired'][2] == 0, f'{key} q{r["q"]}: 132 kV before'
++        assert not r['todayAsked'][2] and not r['todayAsked'][3]
++        # now: every voltage on screen is drawn, never past the allowance, in full when it fits
++        assert all(g > 0 for g, n in zip(r['law'], on) if n > 0), f'{key} q{r["q"]}: a voltage on screen got nothing: {r}'
++        assert all(g <= n for g, n in zip(r['law'], on)) and sum(r['law']) <= r['pool'] + r['reserve']
++        if not r['short']:
++            assert r['law'] == on and r['ratio'] == 1
++        else:
++            assert all(abs(g - n * r['ratio']) <= 1 for g, n in zip(r['law'], on)), 'one ratio for every voltage'
++            # coarser before any gap: every run of every voltage is still drawn from end to end, in fewer strokes
++            for t in r['thin']:
++                assert t['runsDrawn'] == t['runs'] and t['covered'] == t['on'] and t['chords'] <= t['grant'], f'{key}: {t}'
++        assert r['touch'] == on and r['lawTouch'] == r['law'], 'the segment test charges the same here as "either end on screen"'
++    north = {(r['name'], r['q']): r for r in rows if r['hdg'] == 0}
++    # K05's own rows, looking north
++    assert north[('52.5, -1.5', 1)]['onScreen'] == [496, 489, 1019, 566] and north[('London', 1)]['onScreen'] == [462, 209, 858, 4]
++    assert north[('52.5, -1.5', 1)]['wired'] == [496, 0, 0, 566] and north[('52.5, -1.5', 3)]['wired'] == [261, 0, 0, 87]
++    assert north[('London', 1)]['wired'] == [338, 0, 0, 4] and north[('London', 3)]['wired'] == [14, 0, 0, 4]
++    assert north[('52.5, -1.5', 1)]['law'] == [496, 489, 1019, 566] and north[('52.5, -1.5', 3)]['law'] == [385, 380, 792, 440]
++    assert north[('London', 1)]['law'] == [462, 209, 858, 4] and north[('London', 3)]['law'] == [462, 209, 858, 4]
++
++
++def test_the_owners_recording_132_kv_at_13311_m_over_london(law):
++    """Addendum 22: 132 kV on, rising over London; by 13,311 m the green lines are gone."""
++    for r in law['views']['owner132']:
++        assert r['onScreen'][:3] == [462, 209, 858] and r['onScreen'][3] == 0
++        assert r['today'][2] == 0 and not r['todayAsked'][2], 'today 132 kV is not asked above 6 km'
++        assert r['today'][1] == 0, 'today the 275 kV granted lies in the part of the box that is off screen'
++        assert r['law'] == [462, 209, 858, 0], 'now: all of each voltage that is switched on; nothing for 66 kV, which is off'
++
++
++def test_300_km_all_four_voltages_whole_on_a_coarser_grid(law):
++    """wide132_check.py, last table: 300 km over 52.5, -1.5, pitched 1.25 rad down."""
++    k = law['km300']; s = {x['q']: x for x in k['steps']}
++    assert k['lod'] == 5
++    for q in (1, 2, 3):
++        assert s[q]['onScreen'] == [2281, 1465, 832, 165] and s[q]['touch'] == s[q]['onScreen']
++        assert sum(s[q]['law']) <= s[q]['pool'] + s[q]['reserve'] and s[q]['ratio'] == 1 and all(n > 0 for n in s[q]['law'])
++        assert s[q]['law'] == s[q]['lawOn'], 'the grid chosen fits the allowance: every voltage is whole'
++        assert all(n > 0 for n in s[q]['noStep']) and sum(s[q]['noStep']) <= s[q]['pool'] + s[q]['reserve'], 'the frame in between: one ratio, no voltage at 0'
++    # the pool charged 400 kV first (what the design warns against): 275 kV keeps 219 of 1,465, then none
++    assert s[1]['wired'] == [2281, 219, 832, 165] and s[2]['wired'] == [1875, 0, 832, 165] and s[3]['wired'] == [1250, 0, 750, 0]
++    assert s[1]['grids'] == [5000, 10000] and s[1]['law'] == [1130, 721, 832, 165] and sum(s[1]['law']) == 2848
++    assert s[2]['grids'] == [5000, 10000] and s[2]['law'] == [1130, 721, 832, 165]
++    assert s[3]['grids'] == [7000, 14000] and s[3]['law'] == [780, 497, 569, 93]
++    sa = law['snapAll']   # K05 M7: snapped segments, all GB
++    assert [sa['400'][m] for m in ('2500', '5000', '7000', '10000', '14000', '20000')] == [3031, 1489, 1035, 707, 487, 315]
++    assert [sa['132'][m] for m in ('2500', '5000', '7000', '10000', '14000', '20000')] == [5630, 2678, 1812, 1214, 813, 512]
++
++
++def test_2400_m_over_central_london_all_four_voltages(law):
++    """window.py W6: charged 5,324 for a box 34 km wide; 1,192 segments are on screen."""
++    q1, q3 = law['views']['london2400']
++    for r in (q1, q3):
++        assert sum(r['box']) == 5324 and r['onScreen'] == [414, 407, 369, 2] and r['lod'] == 1
++        assert r['law'] == [414, 407, 369, 2] and r['ratio'] == 1, 'now: all of it, on mapped vertices'
++    assert q1['today'] == [414, 407, 0, 0] and q3['today'] == [414, 0, 0, 0], 'before: 132 kV 0 of 369 on screen; at the lowest quality 400 kV only'
++
++
++def test_thorpe_marsh_66_kv(law):
++    t = {(r['agl'], r['q']): r for r in law['views']['thorpe']}
++    assert sum(t[(2400, 1)]['box']) == 5804 and t[(2400, 1)]['onScreen'] == [175, 13, 124, 257]
++    assert t[(2400, 1)]['today'] == [175, 13, 124, 0] and t[(2400, 3)]['today'] == [175, 13, 11, 0], 'before: 66 kV 0 of 257 on screen'
++    assert t[(2400, 1)]['law'] == [175, 13, 124, 257] and t[(2400, 3)]['law'] == [175, 13, 124, 257], 'now: all 257'
++    for agl, on in ((300, [46, 0, 0, 6]), (1000, [47, 0, 0, 8])):
++        for q in (1, 3):
++            assert t[(agl, q)]['onScreen'] == on and t[(agl, q)]['today'] == on and t[(agl, q)]['law'] == on, 'low down nothing was lost and nothing changes'
++
++
++def test_k05s_21_and_28_views(law):
++    v = law['views21']
++    assert v['n'] == 21
++    assert v['miss']['wired'] == {'1': 10, '3': 15}, 'wired but charged for the box: a switched-on voltage on screen gets nothing'
++    assert v['miss']['law'] == {'1': 0, '3': 0} and v['miss']['lawTouch'] == {'1': 0, '3': 0}
++    assert v['miss']['today']['1'] >= 10 and v['miss']['today']['3'] >= 15
++    w = law['views28']
++    assert w['n'] == 28
++    assert (w['q1']['spent'], w['q1']['lost'], w['q1']['drop'], w['q1']['fit']) == (6, 6, 5, 28)
++    assert (w['q3']['spent'], w['q3']['lost'], w['q3']['drop'], w['q3']['fit']) == (16, 14, 11, 28)
++    assert w['q1']['lawDrop'] == 0 and w['q3']['lawDrop'] == 0 and w['q1']['lawLost'] == 0 and w['q3']['lawLost'] == 0
++    assert round(w['shareMedian'] * 100) == 14 and w['shareMin'] == 0 and round(w['shareMax'] * 100) == 24, 'share of charged segments that are on screen'
++
++
++def test_a_pool_forced_short_thins_along_the_line(law):
++    """measure.py M6c: London and Birmingham at 12,000 m, pools of 800 and 400 against about 1,500 on screen."""
++    t = {(x['name'], x['pool']): x for x in law['thin']}
++    chords = lambda x: [k.get('chords', 0) for k in x['kinds']]
++    assert chords(t[('London', 800)]) == [239, 109, 446, 2] and t[('London', 800)]['drawn'] == 796
++    assert chords(t[('London', 400)]) == [119, 55, 223, 1] and t[('London', 400)]['drawn'] == 398
++    assert chords(t[('Birmingham', 800)]) == [189, 149, 394, 66] and t[('Birmingham', 800)]['drawn'] == 798
++    assert chords(t[('Birmingham', 400)]) == [94, 74, 197, 33] and t[('Birmingham', 400)]['drawn'] == 398
++    for x in law['thin']:
++        assert x['drawn'] <= x['pool']
++        for k in x['kinds']:
++            if not k['on']:
++                continue
++            assert 1 <= k['chords'] <= k['grant'] and k['sameLine'], f'{x["name"]} {x["pool"]}: {k}'
++            assert abs(k['grant'] - k['on'] * x['ratio']) <= 1 or x['ratio'] == 1, 'each grant within one segment of the common ratio'
++            if k['grant'] >= k['runs']:
++                assert k['covered'] == k['on'] and k['linesDrawn'] == k['lines'], f'while places are left for every run, nothing is left out: {k}'
++    b = {k['k']: k for k in t[('Birmingham', 800)]['kinds']}
++    assert [b[k]['linesDrawn'] for k in KINDS] == [41, 80, 184, 29], 'every line on screen still drawn at about half the segments'
++
++
++# ------------------------------------------------------------------ markers (M3)
++def test_every_substation_class_on_screen_has_a_marker(law):
++    m = law['markers']
++    assert (m['views'], m['classHiddenToday'], m['classHiddenLaw'], m['overCap']) == (26, 18, 0, 0)
++    r = {(x['name'], x['agl']): x for x in m['rows']}
++    lon = r[('London', 12000)]
++    assert lon['onScreen'] == 142 and lon['classes'] == [9, 10, 35, 2, 86] and lon['today'] == [9, 10, 0, 0, 0] and lon['law'] == [9, 10, 35, 2, 86]
++    assert r[('Norwich', 4000)]['today'] == [0, 0, 0, 0, 0] and r[('Norwich', 4000)]['law'] == [0, 0, 0, 0, 12], 'before: twelve substations on screen, no marker at all'
++    for x in m['rows']:
++        assert sum(x['law']) == x['onScreen'] <= x['cap'], 'under the cap every substation on screen is marked'
++
++
++# ------------------------------------------------------------------ takeEven, the screen test, the words
++def test_takeeven_never_overspends_and_never_starves_a_kind(law):
++    s = law['share']
++    assert s['cases'] == 20000 and s['over'] == 0, 'grants never sum past the allowance'
++    assert s['zero'] == 0, 'a kind that wants is never granted 0 while any is left'
++    assert s['farBig'] == 0 and s['far'] <= 20, 'within one segment of the common ratio, but for the place a starved kind takes from the largest'
++    assert s['booked'] == 0 and s['poolOver'] == 0, 'frameGiven() <= caps.seg; frameGiven() + frameThin() = granted; take and takeThin still work'
++    assert s['formsDiffer'] == 0, 'takeEven (object) and takeEvenN (arrays) grant and book the same'
++    assert s['tiny'] == [1, 1, 0, 0], 'two places left for four kinds: 400 and 275 kV keep theirs, whatever the key order'
++    assert all(abs(g - f) <= 1 for g, f in zip(s['half']['grants'], s['half']['fair'])) and all(g > 0 for g in s['half']['grants'])
++    assert law['fit'] == [1, 2, 1, 0] and law['steady'] == [1, 2, 0, 1]
++
++
++def test_the_screen_test_keeps_a_span_that_crosses_the_view_at_a_hover(law):
++    h = law['hover']
++    assert h['ahead'] == 1 and h['behind'] == 0
++    assert h['crossEnds'] == [0, 0] and h['cross'] == 1, 'both ends off screen, the span across it: "one end on screen" would drop it'
++    assert h['through'] == 1 and h['wholeBehind'] == 0 and h['offLeft'] == 0
++    assert law['noCamera'] == [1, 1], 'without a camera everything counts as on screen (the old charge), never as off'
++    a = law['arrayForms']
++    assert a['points'] > 30000 and a['seenLL'] == 0 and a['seenAt'] == 0 and a['seenSegLL'] == 0, 'the array forms answer as the number forms'
++    assert a['endOnScreenButDropped'] == 0, 'the segment test only ever adds to "either end on screen"'
++
++
++def test_a_drop_is_said_in_words(law):
++    assert law['words'] == ['2,997 of 4,445 shown, evenly thinned', '', 'none of 566 shown at this height, to keep the picture smooth',
++                            '1,997 of 2,570 sections shown, evenly thinned', '']
++    assert law['stats'] == {'ukpn': {'on': 4445, 'drawn': 2997, 'text': '2,997 of 4,445 shown, evenly thinned'}, 'grid-132': {'on': 369, 'drawn': 369, 'text': ''}}
++    assert law['evenText'] == ['2,997 of 4,445 shown, evenly thinned', '', '']
++    for w in law['words']:
++        assert not re.search(r'\b0 of\b|^0\b', w), 'never a bare zero'
++
++
++# ------------------------------------------------------------------ frame cost and allocation (this host, not a phone)
++@pytest.mark.skipif(os.environ.get('HWY_EVEN_BENCH', '1') == '0', reason='HWY_EVEN_BENCH=0')
++def test_the_law_costs_no_allocation_and_little_time():
++    b = _run('--expose-gc', '--bench')['bench']
++    print('\nlevel-of-detail law, node on this host (not a phone): ms a call, and bytes of heap a call leaves behind')
++    for k, v in b.items():
++        print(f'  {k}: {v["ms"] if isinstance(v, dict) else v}')
++
++    def bytes_of(name):
++        v = b[name + ' bytes/call']
++        if not isinstance(v, (int, float)):
++            pytest.skip(f'{name}: {v}')
++        return v
++    # one call covers a whole frame's work for that step; a boxed number would be 12 to 16 bytes an item
++    assert bytes_of('seenSegLL over the 13 km data box') < 64, 'the on-screen charge over 10,153 segments'
++    assert bytes_of('pickFloor') < 8 and bytes_of('pick') < 8 and bytes_of('thinRuns') < 8 and bytes_of('seenAt') < 8 and bytes_of('share') < 8 and bytes_of('even') < 8
++    assert bytes_of('takeEvenN (array form) with the frame reset') - bytes_of('the frame reset alone') < 8, 'takeEvenN adds nothing to the frame'
++    assert bytes_of('takeEven (object form) with the frame reset') - bytes_of('the frame reset alone') < 128, 'the object form: one short key list'
++    # generous bounds, to catch a mistake of scale and no more (K05 measured 0.139 ms for cut and filter over 54,558 on this host)
++    ms = lambda name: next(v['ms'] for k, v in b.items() if k.startswith(name) and isinstance(v, dict))
++    assert ms('seenSegLL over the 13 km data box') < 5 and ms('pick over 54,558') < 5 and ms('thinRuns') < 2 and ms('pickFloor') < 2
+diff --git a/tools/explore/theme/test_pilot_hwy_perf.py b/tools/explore/theme/test_pilot_hwy_perf.py
+index 6f18594..9ce36bd 100644
+--- a/tools/explore/theme/test_pilot_hwy_perf.py
++++ b/tools/explore/theme/test_pilot_hwy_perf.py
+@@ -53,6 +53,8 @@ STAR = {'agl': 900, 'pitchDeg': -28}   # the star pose (STAR-VIEW.md; PILOT.high
+ GA_HOSTS = re.compile(r'^https://(?:ventusltd\.github\.io/gridatlas|gridatlas\.globalgrid2050\.com|raw\.githubusercontent\.com/Ventusltd/gridatlas/main)/(.*?)(\?.*)?$')
+ SAT_TILE = re.compile(r'^https://server\.arcgisonline\.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/')
+ GATED = re.compile(r'ukpn-secondary-site-transformers\.zip|repd_browser_registry_\d+\.json|grid_(132|66)kv\.geojson|(^|/)(pilot-)?graph\.json')
++GRID_TAKES = r"budget\.take(EvenN|Even)?\('grid'"   # pilot-grid.js takes its line segments from the budget
++ZOOM_TAKES = r"take(EvenN|Even)?\('zoom-wide'"       # so does the wide layer (take, or the law's takeEven / takeEvenN)
+ 
+ 
+ # ------------------------------------------------------------------ static
+@@ -175,7 +177,8 @@ def test_budget_loads_first():
+     assert inj.PILOT_MODULE_ORDER[0] == 'budget', 'pilot-budget.js must load right after pilot.js (its fetch gate wraps every module)'
+     js = (_tree() / 'pilot.js').read_text(encoding='utf-8')
+     assert 'PILOT.dprCap' in js and 'PILOT.budget.labelCap' in js
+-    assert "P.budget.take('grid'" in (_tree() / 'pilot-grid.js').read_text(encoding='utf-8')
++    # the grid module asks the budget for its segments: take, or (level-of-detail law, A7) takeEven / takeEvenN
++    assert re.search(GRID_TAKES, (_tree() / 'pilot-grid.js').read_text(encoding='utf-8'))
+ 
+ 
+ # ------------------------------------------------------------------ cross-lane fixes (REVIEW.md items 2, 3, 4, 7)
+@@ -205,8 +208,8 @@ def test_fix2_zoom_wide_takes_from_the_pool():
+     src = _src('pilot-zoomout.js')
+     if not src:
+         pytest.skip('pilot-zoomout.js not in this theme')
+-    if "take('zoom-wide'" not in src:
+-        pytest.xfail("PERF fix 2 not folded yet: pilot-zoomout.js (WP19 / SV-3) has no P.budget.take('zoom-wide', ...)")
++    if not re.search(ZOOM_TAKES, src):
++        pytest.xfail("PERF fix 2 not folded yet: pilot-zoomout.js (WP19 / SV-3) has no P.budget.take('zoom-wide', ...) nor takeEven")
+     assert 'caps(v).nodes' in src or 'caps(v).aggregate' in src, 'zoom-wide node markers by caps(v)'
+ 
+ 
+@@ -244,7 +247,7 @@ def _tree():
+     if _TREE is None:
+         tmp = Path(tempfile.mkdtemp(prefix='hwy-perf-tree-')) / 'theme'
+         shutil.copytree(THEME, tmp, ignore=shutil.ignore_patterns('__pycache__', '.pytest_cache', 'test_*.py'))
+-        if not (tmp / 'pilot-budget.js').is_file() or "P.budget.take('grid'" not in (tmp / 'pilot-grid.js').read_text(encoding='utf-8'):
++        if not (tmp / 'pilot-budget.js').is_file() or not re.search(GRID_TAKES, (tmp / 'pilot-grid.js').read_text(encoding='utf-8')):
+             subprocess.run([sys.executable, str(PERF_DIR / 'apply_perf.py'), str(tmp)], check=True)
+         _TREE = tmp
+     return _TREE
+@@ -389,6 +392,11 @@ TAKE_SPY = r"""() => {
+   const b = PILOT.budget; window.__takes = {};
+   const wrap = name => { const f = b[name]; if (!f) return; b[name] = function (id, want) { const g = f.call(b, id, want); const t = __takes[id] || (__takes[id] = { calls: 0, want: 0, given: 0 }); t.calls++; t.want += +want || 0; t.given += g; return g; }; };
+   wrap('take'); wrap('takeThin');
++  // the level-of-detail law (A7): takeEven(id, {kind: n}, out) and takeEvenN(id, wants, n, grants) share the same pool
++  const sum = (o, n) => { let t = 0; if (n == null) { for (const k in o) if (!['ratio', 'want', 'given', 'short'].includes(k)) t += +o[k] || 0; } else for (let i = 0; i < n; i++) t += +o[i] || 0; return t; };
++  const note = (id, want, given) => { const t = __takes[id] || (__takes[id] = { calls: 0, want: 0, given: 0 }); t.calls++; t.want += want; t.given += given; };
++  if (b.takeEven) { const f = b.takeEven; b.takeEven = function (id, wants, out) { const o = f.call(b, id, wants, out); note(id, sum(wants), o.given); return o; }; }
++  if (b.takeEvenN) { const f = b.takeEvenN; b.takeEvenN = function (id, wants, n, grants) { const g = f.call(b, id, wants, n, grants); note(id, sum(wants, n), g); return g; }; }
+ }"""
+ GRAD_SPY = r"""() => {
+   const l = PILOT.layer('horizon'); window.__grad = { frames: 0, calls: 0, on: false };
+@@ -509,7 +517,7 @@ def test_whole_network_view(served, browser):
+     c = pg.evaluate('PILOT.budget.caps()')
+     assert c['thin'] == ['132', '66'] and c['thinSeg'] > 0 and c['aggregate']['sec'] == 'glow', c
+     tk = r.get('takes') or {}
+-    if "take('zoom-wide'" in _src('pilot-zoomout.js'):   # PERF fix 2 folded: spy it
++    if re.search(ZOOM_TAKES, _src('pilot-zoomout.js')):   # PERF fix 2 folded: spy it
+         assert tk.get('zoom-wide', {}).get('calls'), f'zoom-wide never took from the pool: {tk}'
+     assert not errs, errs
+     ctx.close()
+-- 
+2.43.0
+
+
+From 3612bc4c1c7032ca925075b96ed36bd97c199097 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:36:00 +0000
+Subject: [PATCH 2/3] Drone View level-of-detail law: hills cannot hide a line;
+ the data box and the horizon are counted
+
+The screen test works on flat ground at the level under the camera; the real ground is not flat. screen(v, relief)
+widens every margin by what `relief` metres of ground (60 unless given) can move a point at that height: about a
+hundred pixels at a hover, about two from 13 km. From 13 km the charge grows by 20 segments in 2,570; the design
+study's numbers are read with relief 0, as its model has it.
+
+even_harness.js also counts a limit the law does not remove (relay 1930): below 25 km pilot-grid.js gathers nothing
+beyond its data box, so pitched 28 degrees the top 70, 81 and 142 px of ground under the horizon (at 6, 13 and 24 km)
+carry no line. On the 5 km grid that band and the box fit one pool at 6 and 13 km. Recorded as a test for the next
+package.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/even_harness.js    | 45 ++++++++++++++++++++++++--
+ tools/explore/theme/pilot-budget.js    | 25 ++++++++------
+ tools/explore/theme/test_pilot_even.py | 27 ++++++++++++++++
+ 3 files changed, 85 insertions(+), 12 deletions(-)
+
+diff --git a/tools/explore/theme/even_harness.js b/tools/explore/theme/even_harness.js
+index a23469c..3056ddf 100644
+--- a/tools/explore/theme/even_harness.js
++++ b/tools/explore/theme/even_harness.js
+@@ -97,7 +97,7 @@ const either = (G, s) => B.seen(G.lat[s], G.lon[s], 50) || B.seen(G.lat[s + 1],
+ const touch = (G, s) => B.seenSeg(G.lat[s], G.lon[s], G.lat[s + 1], G.lon[s + 1], 50);
+ 
+ // one frame of the budget at this view and quality step; returns the caps
+-function frame(v, q) { B.quality(q); H.frame(v); return B.caps(v); }
++function frame(v, q) { B.quality(q); H.frame(v); B.screen(v, 0); return B.caps(v); }   // K05's model: flat ground, no hill allowance
+ 
+ // the three states for one view; `on` = voltages the visitor has switched on
+ function lineStates(v, q, on) {
+@@ -271,6 +271,35 @@ out.thin = [];
+   }
+ }
+ 
++// ---------------------------------------------------------------- the data box and the horizon (relay 1930)
++// Below 25 km the grid module gathers nothing beyond its data box (pilot-grid.js clampBox: about 100 km round the
++// camera). Pitched 28 degrees the horizon is on screen, so lines stop short of it. Counted here: the screen row where
++// the box ends against the row of the horizon, and what lies on screen beyond the box as far as the earth's own
++// horizon (sqrt(2 x 6,371 km x height)), on the 450 m copy and on two of the ladder's grids.
++{
++  const SNF = {}; for (const k of KINDS) { SNF[k] = {}; for (const m of [2500, 5000]) SNF[k][m] = B.snap(L[k].parts, m, { geojson: true }); }
++  out.horizon = [];
++  for (const [name, la, lo] of [['52.5, -1.5', 52.5, -1.5], ['London', 51.5074, -0.1278]]) for (const agl of [6000, 13000, 24000]) {
++    const v = view(la, lo, agl), c = frame(v, 1), edgeM = (v.box[1] - la) * 111320, farM = Math.sqrt(2 * 6371000 * agl);
++    const row = d => Math.round(SH / 2 - v.f * Math.tan(-v.cam.pitch - Math.atan2(agl, d)));
++    const inBox = [], beyond = [], grid25 = [], grid5 = [];
++    for (const k of KINDS) {
++      const G = L[k].coarse, box = segsIn(G, v.box); let nb = 0, ny = 0;
++      for (const s of box) if (touch(G, s)) nb++;
++      for (let s = 0; s < G.lat.length - 1; s++) if (G.owner[s] === G.owner[s + 1] && G.stamp[s] !== stampNo && touch(G, s) && approxM(la, lo, G.lat[s], G.lon[s]) <= farM) ny++;
++      inBox.push(nb); beyond.push(ny);
++      for (const [m, arr] of [[2500, grid25], [5000, grid5]]) {
++        const a = SNF[k][m]; let n = 0;
++        for (let i = 0; i < a.length; i += 4) if (!inBox2(v, a[i], a[i + 1]) && !inBox2(v, a[i + 2], a[i + 3]) && B.seenSeg(a[i], a[i + 1], a[i + 2], a[i + 3], 50) && approxM(la, lo, a[i], a[i + 1]) <= farM) n++;
++        arr.push(n);
++      }
++    }
++    out.horizon.push({ name, agl, pool: c.seg + c.thinSeg, boxEdgeKm: +(edgeM / 1000).toFixed(1), earthHorizonKm: Math.round(farM / 1000), horizonRow: row(1e12), boxEdgeRow: row(edgeM),
++      emptyBandPx: row(edgeM) - row(1e12), inBox, beyond, beyond25: grid25, beyond5: grid5 });
++  }
++  function inBox2(v, a, o) { return v.box[0] <= a && a <= v.box[1] && v.box[2] <= o && o <= v.box[3]; }
++}
++
+ // ---------------------------------------------------------------- substations: markers (M3, M3b), the class floor, M8
+ {
+   const feats = JSON.parse(fs.readFileSync(path.join(REL, 'grid_substations.geojson'), 'utf8')).features.filter(f => f.geometry && f.geometry.type === 'Point');
+@@ -444,8 +473,18 @@ if (ZIP && fs.existsSync(ZIP)) {
+   out.stats = B.stats().even; out.evenText = [B.evenText('ukpn'), B.evenText('grid-132'), B.evenText('nobody')];
+   // the screen test with no camera says "on screen" (today's behaviour: the box is charged), and comes back with one
+   B.screen({}); out.noCamera = [B.seen(0, 0, 0), B.seenSeg(0, 0, 1, 1, 0)];
++  // hills: the live default widens every margin by what 60 m of ground can move a point at that height
++  out.relief = [];
++  for (const [la, lo, agl] of [[52.5, -1.5, 13000], [51.5074, -0.1278, 2400], [53.5886, -1.0906, 300], [51.5074, -0.1278, 120]]) {
++    const v = view(la, lo, agl), cnt = () => sum(KINDS.map(k => { const G = geom(k, v.lod); return segsIn(G, v.box).filter(s => touch(G, s)).length; }));
++    H.frame(v); B.screen(v, 0); const flat = cnt(); H.frame(v); const live = cnt(); B.screen(v, 300); const steep = cnt();
++    // a point on ground 60 m higher than the level under the camera, at the distance where that matters most (as far as the camera is high)
++    const d = agl, lat2 = la + d / 111320, sp = Math.sin(v.cam.pitch), cp = Math.cos(v.cam.pitch), y = (d * -sp + (-agl) * cp), z = d * cp + (-agl) * sp, y2 = (d * -sp + (-agl + 60) * cp), z2 = d * cp + (-agl + 60) * sp;
++    out.relief.push({ agl, flat, live, steep, allowancePx: +(Math.min(250, v.f * 60 / Math.max(30, agl))).toFixed(1), movedPx: +Math.abs(y * v.f / z - y2 * v.f / z2).toFixed(1) });
++  }
++  B.screen(view(52.5, -1.5, 13000), 0);
+   {
+-    const v = view(52.5, -1.5, 13000); B.screen(v); const G = L['132'].coarse, n = G.lat.length, ll = new Float64Array(n * 2); let pt = 0, sg = 0, at = 0, cnt = 0;
++    const v = view(52.5, -1.5, 13000); B.screen(v, 0); const G = L['132'].coarse, n = G.lat.length, ll = new Float64Array(n * 2); let pt = 0, sg = 0, at = 0, cnt = 0;
+     for (let i = 0; i < n; i++) { ll[i * 2] = G.lat[i]; ll[i * 2 + 1] = G.lon[i]; }
+     for (let i = 0; i < n - 1; i++) {
+       const a = B.seen(G.lat[i], G.lon[i], 50);
+@@ -456,7 +495,7 @@ if (ZIP && fs.existsSync(ZIP)) {
+     }
+     out.arrayForms = { points: n, seenLL: pt, seenAt: at, seenSegLL: sg, endOnScreenButDropped: cnt };
+   }
+-  B.screen(view(51.5, -0.1, 300)); out.hover = {
++  B.screen(view(51.5, -0.1, 300), 0); out.hover = {
+     ahead: B.seen(51.5 + 600 / 111320, -0.1, 0), behind: B.seen(51.5 - 600 / 111320, -0.1, 0),
+     // a span 300 m ahead whose two ends are both off screen, left and right: one end on screen says no, seenSeg says yes
+     crossEnds: [B.seen(51.5 + 300 / 111320, -0.1 - 0.01, 50), B.seen(51.5 + 300 / 111320, -0.1 + 0.01, 50)],
+diff --git a/tools/explore/theme/pilot-budget.js b/tools/explore/theme/pilot-budget.js
+index 877ba60..eb54e23 100644
+--- a/tools/explore/theme/pilot-budget.js
++++ b/tools/explore/theme/pilot-budget.js
+@@ -43,8 +43,9 @@
+                         largest multiple of 2^22 with at most cap ranks under it. rankAt: function or array of ranks.
+      cutFloor(n, cap, rankAt, classAt, floor)   T with the class floor: floor[c] = the candidate of class c to draw
+                         although it is not under T, or -1
+-     screen(v)          sets the flat-ground screen test from v.cam (lat, lon, agl, hdg, pitch), v.f, v.w, v.h; the
+-                        budget does it itself at the start of every frame
++     screen(v, relief)  sets the flat-ground screen test from v.cam (lat, lon, agl, hdg, pitch), v.f, v.w, v.h; the
++                        budget does it itself at the start of every frame. Hills: every margin is widened by what
++                        `relief` metres of ground (60 unless given) can move a point at this height.
+      seen(lat, lon, m)  1 when the point is on the screen grown by m px; seenAt(lat, lon, i, m) and seenLL(ll, i, m)
+                         read item i of the caller's arrays. No v.project, no ground lookup.
+      seenSeg(la1, lo1, la2, lo2, m)   0 only when the segment cannot touch the screen; seenSegLL(ll, s, m) reads
+@@ -231,23 +232,29 @@
+ 
+   // what is on screen, from the view alone: the core's own arithmetic (pilot.js setBasis, cam3, scr) on ground level
+   // with the ground under the camera. SC: [set, lat, lon, metres per degree of longitude, right x, right y, up x, up y,
+-  // up z x height, forward x, forward y, forward z x height, focal length, half width, half height]
+-  var SC = new Float64Array(15), Q = new Float64Array(4), KY = 111320, NEAR = 2, RAD = Math.PI / 180;
+-  function screen(v) {
++  // up z x height, forward x, forward y, forward z x height, focal length, half width, half height, hill allowance px]
++  // The real ground is not flat: ground `relief` metres above or below the level under the camera moves a point by
++  // up to about focal length x relief / (2 x height) pixels at the middle of the screen and 1.7 times that at its
++  // edge, so focal length x relief / height is added to every margin (RELIEF_M metres unless the caller says; 250 px
++  // at most). Low over hills that is a hundred pixels; from 13 km about two.
++  var SC = new Float64Array(16), Q = new Float64Array(4), KY = 111320, NEAR = 2, RAD = Math.PI / 180, RELIEF_M = 60;
++  function screen(v, relief) {
+     var c = v && v.cam;
+     if (!c || !(v.f > 0) || !(v.w > 0) || !(v.h > 0) || !isFinite(c.lat) || !isFinite(c.lon)) { SC[0] = 0; return false; }
+     var yaw = (+c.hdg || 0) * RAD, pt = +c.pitch || 0, sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pt), cp = Math.cos(pt), dz = -(+c.agl || 0);
+     SC[1] = +c.lat; SC[2] = +c.lon; SC[3] = Math.cos(c.lat * RAD) * KY;
+     SC[4] = cy; SC[5] = -sy; SC[6] = -sy * sp; SC[7] = -cy * sp; SC[8] = dz * cp;
+     SC[9] = sy * cp; SC[10] = cy * cp; SC[11] = dz * sp;
+-    SC[12] = +v.f; SC[13] = v.w / 2; SC[14] = v.h / 2; SC[0] = 1; return true;
++    SC[12] = +v.f; SC[13] = v.w / 2; SC[14] = v.h / 2;
++    SC[15] = Math.min(250, v.f * (relief == null ? RELIEF_M : Math.max(0, +relief || 0)) / Math.max(30, -dz));
++    SC[0] = 1; return true;
+   }
+   // a point, lat = a[i] and lon = b[j]: 1 when it projects inside the screen grown by m px
+   function ptSeen(a, i, b, j, m) {
+     if (!SC[0]) return 1;
+     var dx = (b[j] - SC[2]) * SC[3], dy = (a[i] - SC[1]) * KY, d = dx * SC[9] + dy * SC[10] + SC[11];
+     if (d < NEAR) return 0;
+-    var x = (dx * SC[4] + dy * SC[5]) * SC[12], y = (dx * SC[6] + dy * SC[7] + SC[8]) * SC[12], ex = (SC[13] + m) * d, ey = (SC[14] + m) * d;
++    var x = (dx * SC[4] + dy * SC[5]) * SC[12], y = (dx * SC[6] + dy * SC[7] + SC[8]) * SC[12], ex = (SC[13] + m + SC[15]) * d, ey = (SC[14] + m + SC[15]) * d;
+     return x >= -ex && x <= ex && y >= -ey && y <= ey ? 1 : 0;
+   }
+   // a segment, lat, lon, lat, lon at a[i..i + 3]: 0 only when it cannot touch the screen: both ends behind the camera,
+@@ -262,7 +269,7 @@
+         b0 = (bx * SC[4] + by * SC[5]) * f, b1 = (bx * SC[6] + by * SC[7] + SC[8]) * f, t;
+     if (ad < NEAR) { t = (NEAR - ad) / (bd - ad); a0 += (b0 - a0) * t; a1 += (b1 - a1) * t; ad = NEAR; }
+     else if (bd < NEAR) { t = (NEAR - bd) / (ad - bd); b0 += (a0 - b0) * t; b1 += (a1 - b1) * t; bd = NEAR; }
+-    var ex = SC[13] + m, ey = SC[14] + m, axm = ex * ad, aym = ey * ad, bxm = ex * bd, bym = ey * bd;
++    var ex = SC[13] + m + SC[15], ey = SC[14] + m + SC[15], axm = ex * ad, aym = ey * ad, bxm = ex * bd, bym = ey * bd;
+     return (a0 < -axm && b0 < -bxm) || (a0 > axm && b0 > bxm) || (a1 < -aym && b1 < -bym) || (a1 > aym && b1 > bym) ? 0 : 1;
+   }
+   function seen(lat, lon, m) { Q[0] = lat; Q[1] = lon; return ptSeen(Q, 0, Q, 1, m); }
+@@ -592,7 +599,7 @@
+     caps: function (v) { return caps(v || lastView); }, take: take, takeThin: takeThin, labelCap: labelCap, snap: snap,
+     // the level-of-detail law (A7, design K05): see the head of this file
+     rank: rank, cut: cut, cutFloor: cutFloor, pick: pick, pickFloor: pickFloor,
+-    screen: function (v) { return screen(v || lastView); }, seen: seen, seenSeg: seenSeg, seenAt: seenAt, seenLL: seenLL, seenSegLL: seenSegLL,
++    screen: function (v, relief) { return screen(v || lastView, relief); }, seen: seen, seenSeg: seenSeg, seenAt: seenAt, seenLL: seenLL, seenSegLL: seenSegLL,
+     left: left, takeEven: takeEven, takeEvenN: takeEvenN, share: share, fit: fit, GRIDS: GRIDS, steady: steady, thinRuns: thinRuns,
+     even: even, words: words, evenText: evenText,
+     snapFor: function (v) { return snapFor(v || lastView); }, thinSnapFor: function (v) { return thinSnapFor(v || lastView); },
+diff --git a/tools/explore/theme/test_pilot_even.py b/tools/explore/theme/test_pilot_even.py
+index 4506bf7..d32ee1a 100644
+--- a/tools/explore/theme/test_pilot_even.py
++++ b/tools/explore/theme/test_pilot_even.py
+@@ -323,6 +323,22 @@ def test_a_pool_forced_short_thins_along_the_line(law):
+     assert [b[k]['linesDrawn'] for k in KINDS] == [41, 80, 184, 29], 'every line on screen still drawn at about half the segments'
+ 
+ 
++def test_below_25_km_lines_end_at_the_data_box_not_at_the_horizon(law):
++    """Relay 1930, a limit the law does not remove: pilot-grid.js gathers nothing beyond its data box (54 km ahead at
++    6 km, 100 km at 13 and 24 km), so pitched 28 degrees the top 70, 81 and 142 px of ground under the horizon carry no
++    line. Recorded so the next package can close it: on the 5 km grid that band and the box fit one pool at 6 and 13 km."""
++    h = {(r['name'], r['agl']): r for r in law['horizon']}
++    assert [h[('52.5, -1.5', a)]['emptyBandPx'] for a in (6000, 13000, 24000)] == [70, 81, 142]
++    assert [h[('52.5, -1.5', a)]['boxEdgeKm'] for a in (6000, 13000, 24000)] == [53.9, 100.2, 100.2]
++    for r in law['horizon']:
++        assert sum(r['beyond']) > 2 * sum(r['inBox']), 'most of what is on screen lies beyond the box'
++        assert sum(r['beyond']) > r['pool'], 'and on the 450 m copy it would not fit the pool'
++        if r['agl'] <= 13000:
++            assert sum(r['inBox']) + sum(r['beyond5']) <= r['pool'], f'{r["name"]} {r["agl"]} m: the box and the far band on the 5 km grid fit one pool'
++        assert all(n > 0 for n in r['beyond5'][:3])
++    assert h[('52.5, -1.5', 13000)]['inBox'] == [496, 489, 1019, 566]
++
++
+ # ------------------------------------------------------------------ markers (M3)
+ def test_every_substation_class_on_screen_has_a_marker(law):
+     m = law['markers']
+@@ -359,6 +375,17 @@ def test_the_screen_test_keeps_a_span_that_crosses_the_view_at_a_hover(law):
+     assert a['endOnScreenButDropped'] == 0, 'the segment test only ever adds to "either end on screen"'
+ 
+ 
++def test_hills_cannot_hide_a_line_the_flat_test_would_miss(law):
++    """The screen test works on flat ground; the real ground is not. Every margin is widened by what 60 m of ground
++    can move a point at that height: a hundred pixels at a hover, about two from 13 km."""
++    for r in law['relief']:
++        assert r['allowancePx'] >= r['movedPx'], f'{r["agl"]} m: 60 m of ground moves a point {r["movedPx"]} px, allowance {r["allowancePx"]} px'
++        assert r['flat'] <= r['live'] <= r['steep'], 'the allowance only ever adds segments to the charge'
++    by = {r['agl']: r for r in law['relief']}
++    assert by[13000]['live'] - by[13000]['flat'] <= 40, 'from 13 km the charge grows by a handful of segments'
++    assert by[13000]['flat'] == 2570, "K05's count at 13 km over 52.5, -1.5 (flat ground)"
++
++
+ def test_a_drop_is_said_in_words(law):
+     assert law['words'] == ['2,997 of 4,445 shown, evenly thinned', '', 'none of 566 shown at this height, to keep the picture smooth',
+                             '1,997 of 2,570 sections shown, evenly thinned', '']
+-- 
+2.43.0
+
+
+From 6480dc441395116aadbba83ed15c7b9aa015f441 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:45:50 +0000
+Subject: [PATCH 3/3] Drone View perf test: the grid and wide layers' takes are
+ recognised through a local alias and B11's wrapper
+
+pilot-grid.js with B11's hunk and A7's diff takes through `B.take('grid'` and `B.takeEvenN('grid'` (B = PILOT.budget),
+and pilot-zoomout.js (pkg/B11) through evenShare('zoom-wide', which calls takeEven (relay 1930). The checks accept
+both; the take spy already counts takeEven and takeEvenN under their id.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_hwy_perf.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/test_pilot_hwy_perf.py b/tools/explore/theme/test_pilot_hwy_perf.py
+index 9ce36bd..19e386f 100644
+--- a/tools/explore/theme/test_pilot_hwy_perf.py
++++ b/tools/explore/theme/test_pilot_hwy_perf.py
+@@ -53,8 +53,8 @@ STAR = {'agl': 900, 'pitchDeg': -28}   # the star pose (STAR-VIEW.md; PILOT.high
+ GA_HOSTS = re.compile(r'^https://(?:ventusltd\.github\.io/gridatlas|gridatlas\.globalgrid2050\.com|raw\.githubusercontent\.com/Ventusltd/gridatlas/main)/(.*?)(\?.*)?$')
+ SAT_TILE = re.compile(r'^https://server\.arcgisonline\.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/')
+ GATED = re.compile(r'ukpn-secondary-site-transformers\.zip|repd_browser_registry_\d+\.json|grid_(132|66)kv\.geojson|(^|/)(pilot-)?graph\.json')
+-GRID_TAKES = r"budget\.take(EvenN|Even)?\('grid'"   # pilot-grid.js takes its line segments from the budget
+-ZOOM_TAKES = r"take(EvenN|Even)?\('zoom-wide'"       # so does the wide layer (take, or the law's takeEven / takeEvenN)
++GRID_TAKES = r"\.take(EvenN|Even)?\('grid'"         # pilot-grid.js takes its line segments from the budget (P.budget or a local alias)
++ZOOM_TAKES = r"(take(EvenN|Even)?|evenShare)\('zoom-wide'"   # so does the wide layer: take, the law's takeEven / takeEvenN, or B11's evenShare wrapper round it (relay 1930)
+ 
+ 
+ # ------------------------------------------------------------------ static
+-- 
+2.43.0
+
