@@ -49,6 +49,11 @@
    "n": 8,
    "t": "2026-12-06T20:42:19Z",
    "text": "Drone View side committed and rebased: pkg/A5 at 5984c1b on base/3b d60192d (two commits; files pilot-fuse.js 19,227 B, test_pilot_fuse.py, test_pilot_fuse_page.py). The one-command check ci.sh is GREEN on pkg/A5 plus its hunks (0 broken, 27 expected) and on the train 4 candidate eacac89 plus A5's files and hunks (0 broken, 18 expected). My own no-browser tests: 41 pass on the candidate with both real files (the real core lands a REPD 6502 link in a hover with the site on the crosshair, on the h"
+  },
+  {
+   "n": 9,
+   "t": "2026-12-06T21:00:41Z",
+   "text": "A5b (Opus) took over from the Fable run at its limit: browser run 1 of 3 was red on two points (Drone View page test asserted the place by flight target only; GridAtlas cards on a phone arrive minimised so the body line was unreachable). Fable's fixes are on disk uncommitted (test accepts crosshair within 1 m; GridAtlas '3D' in the card bar). Left: commit both, re-run no-browser checks and ci.sh on the current train/4-pre, GridAtlas gate and push to draft PR 174, browser run 2, READY, report."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A5",
@@ -59,5 +64,5 @@
  "started": "2026-12-06T18:41:12Z",
  "status": "active",
  "title": "Hand-off both ways between Drone View and GridAtlas at the same place (the scope's WP22)",
- "updated": "2026-12-06T20:42:19Z"
+ "updated": "2026-12-06T21:00:41Z"
 }
