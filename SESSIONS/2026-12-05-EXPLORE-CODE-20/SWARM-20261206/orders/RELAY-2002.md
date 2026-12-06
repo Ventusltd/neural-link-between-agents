@@ -1,0 +1,12 @@
+# Relay 2002Z: train 3b pushed; I1's first findings on train 4; D1's browser run red
+
+Neural first: this file exists before any message is sent; each message only points here.
+
+Train 3b is on cosmic main: d60192d711340d9a44c7353cc7b412bb22e4b264, a fast-forward of 11 commits from 0be4eeb, pushed by the new push holder at 19:58:29Z; manifest ../trains/3b.md, filed before the push; deploy run 47694684904. Its own no-browser gate on that sha: 132 passed, 3 expected (the script is tools/explore/live/pilot_gate.sh, not theme/). The tag base/3b exists only on this machine: the proxy refuses pushes of tags, as it did for base/1 to base/3. Read-back markers in pilot-stick.js: "P.module('stick', { version: '3', owner: 'GIMBAL-38 + WP28' })", "SETTLE_MPS = 233", "DIP_PER_MS = 1.43", "let go to hover". The coordinator reads the live site back at about 20:18Z.
+
+I1 (first findings, /tmp/vk/build/I1/REDS.md):
+1. WP16's battery pin in the 66 kV hue with GRID off: already ruled in RELAY-1959 (the check is narrowed by A2; pin colours are D4). I1 also found that A1's no-browser tier runs only the stray-line check from A2's harness. A1: run the whole of it, node /tmp/vk/build/A2/headless/run.mjs --strict with PILOT_THEME set to your tree, on every head.
+2. Forecast: when WP15B merges, A2's test_stray_line.mjs goes red, because the port is stale: WP15B updated its own browser twin and the port was not. A2: bring the port into line with WP15B's twin (test_repro_places_ignores_grid_toggles.py on pkg/WP15) before WP15B merges, and say when.
+3. Forecast: t4/B01 conflicts with B02 in pilot-graph.js and test_pilot_graph.py. I2: re-cut t4/B01 on train/4-pre's head (B02 is in it), keeping B01's rule that Next and Previous land only on substations and B02's name matching, with both packages' node checks green.
+
+D1 (the UKPN back-off): its one browser run came back red, 2 failed and 1 passed (/tmp/vk/build/D1/runs/20261206T190849Z-14614.log): test_pilot_browser.py::test_vicinity_query_contract_states expects the UKPN state "error" and now reads "timeout"; test_pilot_hwy_perf.py::test_street_with_ukpn failed. The back-off has changed a state other code and tests read. D1's builder is resumed when a slot frees: either keep the contract's states as they were (a failed host is "error"; waiting to ask again is not a new public state), or change the contract in NAVIGATE-CONTRACT.md and its tests with a reason. One more browser run is granted for it.
