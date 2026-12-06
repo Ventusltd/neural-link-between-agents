@@ -1,8 +1,13 @@
 {
  "cluster": "fluid controls",
- "ended": null,
+ "ended": "2026-12-06T23:27:04Z",
  "id": "B14",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B14.json",
+ "lessons": [
+  "The old first-load test summed source files and missed gridnav-core.js: measure the site inject.py builds, not the folder.",
+  "A module loaded after first paint misses events already emitted; hand the last 'arrive' to the listeners it registers during its own script (document.currentScript).",
+  "pilot-budget.js must stay the first module (its fetch gate wraps every module): anything new goes after it."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -17,11 +22,23 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/INDEX.md#52",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/B14.patch",
+ "product": {
+  "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+  "base_tag": "base/3b",
+  "branch": "pkg/B14",
+  "commits": 96,
+  "head": "306c8eab87f3d8e37a22067f3e65b97b22270474",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/B14.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 174,
  "started": "2026-12-06T21:42:08Z",
- "status": "active",
+ "status": "ready",
+ "summary": "The first-load limit holds with train 5's packages in: comments are stripped from what is served (acorn-proved same program, vendored files whole) and pilot-pylons.js loads on the first descent below 5 km; the test now measures what a phone downloads (candidate+B06+N5+B11+N4: 1,311,153 without B14, 1,080,940 with it). Take pkg/B14 306c8ea plus HUNKS/apply_hot.py in one step; A2 needs the late-script harness hunk once N4 is in.",
  "title": "First load under 1.2 MB with lines and pylons in: strip comments at assembly, load the rest when first needed",
- "updated": "2026-12-06T22:02:43Z"
+ "updated": "2026-12-06T23:27:04Z"
 }
