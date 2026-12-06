@@ -1,6 +1,6 @@
 # GA-S1: the agent contract, the state file and the loop that proves them (I4)
 
-Read at GridAtlas origin/main 8a36eba8 on 7 December 2026, without checking anything out. For any agent, Claude or ChatGPT, with no memory of that night.
+Read at GridAtlas origin/main 8a36eba8 on 6 December 2026 (about 23:40Z), without checking anything out. For any agent, Claude or ChatGPT, with no memory of that night.
 
 ## 1. What it is
 - `AGENTS.md` (25 lines) is the contract every agent reads before touching GridAtlas. It has three short parts:
