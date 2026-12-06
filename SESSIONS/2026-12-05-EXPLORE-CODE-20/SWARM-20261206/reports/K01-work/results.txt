@@ -1,0 +1,69 @@
+k01_measure.py at neural-link-between-agents@9318427e734976ab628f95e75adeaa804b47a0ec
+swarm folder SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206
+
+== A. the ledger at that commit
+run records 108; seq 0..107; distinct 108; dense True
+status: {'queued': 42, 'done': 31, 'active': 21, 'ready': 13, 'blocked': 1}
+clusters 17; sizes [1, 10, 4, 6, 4, 6, 6, 5, 4, 4, 10, 20, 10, 4, 3, 6, 5]
+turns (notes) 74 over 36 runs; most on one run 5; runs with none 72; longest note 500 bytes (cap 500)
+edges (uses) 123 from 66 runs to 39 runs; to no run 0; runs with no edge either way 18 of 108
+edges to a run with a higher seq (the target was registered later): 21
+lessons 56 over 28 runs; distinct texts 56; runs at the cap of five 0; longest 287 bytes (cap 300)
+records with estimated times ("approx"): 49; with a report pointer 46; with a patch 14; with a product branch 15
+hashed k distinct 108 of 108; index k equals sha256(key)[:32 bits] for every run: True
+
+== B. the history of writes to the swarm folder
+commits 168 over 5121 s (1.42 h): 118 an hour; gap between writes: median 10 s, longest 939 s
+commit times out of order 0; two writes in one second 0; merge commits 0
+run records first written: 108 in 4 commits; the largest commit registered 95 at once
+
+== C. the turn wafer harvested from that history: one row per write; kind from what the commit changed
+rows 168; 6265 bytes (37.3 a row); gzip 2625; kinds {'note': 74, 'put': 53, 'start': 19, 'finish': 14, 'many': 5, 'set': 3}
+L2 sum: note rows 74 + notes that arrived in a commit changing many records 0 = 74; notes in the records 74: agree
+commits that changed more than one run record at once: 5
+
+== D. pins: did the text of an order change while a run that points at it was running?
+started runs 66; order resolves to a file 66
+order text changed between start and end (or now, if still running): 14 of 66 runs; most: [('COORDINATOR', 9), ('K07', 4), ('K08', 3), ('WP15', 1), ('T1', 1)]
+order text changed after the run ended: 22 runs; order file first committed after the recorded start: 32 runs (the run predates the ledger; such a pin is not recorded, never guessed)
+order files pointed at: 15; with more than one version in history: [('OWNER-BRIEF-WITH-ADDENDA.md', 9), ('GIFTS-BRIEF.md', 2), ('KUIPER-ENGINEERING.md', 5), ('SEETHROUGH-STUDY.md', 2), ('SUN-1.md', 3), ('WP15B.md', 2)]
+path base of order  pointers: {'repository': 107, 'swarm folder': 1}
+path base of report pointers: {'repository': 46}
+path base of patch  pointers: {'repository': 14}
+
+== E. changes to text in orders/, briefs/, LESSONS.md and NEURAL-FIRST.md, by kind
+19 changes: {'appended at the end': 10, 'edited in place': 6, 'lines inserted, none removed': 3}
+edited in place: briefs/GIFTS-BRIEF.md at 7899c5b (1 lines replaced); briefs/OWNER-BRIEF-WITH-ADDENDA.md at 8646480 (1 lines replaced); orders/SUN-1.md at a783732 (15 lines replaced); orders/SEETHROUGH-STUDY.md at 7396652 (2 lines replaced); NEURAL-FIRST.md at 39e5cc3 (4 lines replaced); orders/SUN-1.md at cc12a68 (3 lines replaced)
+
+== F. what the designed checker would print on this history
+L2 sums: wafer note rows against notes in the records: agree (section C)
+L4 order: seq distinct and dense True; n dense inside every run True; commit times in order True
+L5 permanence over 168 commits and 355 record versions: run records deleted 0; {'an order pointer was replaced (WP15 at 58c147e)': 1}
+L5 reports written more than once at one path: 0 []
+L6 keys: edges to no run 0; pointers not repository-relative or not resolving 1 [('WP15', 'order')]
+
+== G. cluster ordinals c (first appearance in seq order) and ordinals inside a cluster cj
+clusters 17; largest 20; capacity (next power of two) 32
+cells: 0 coordination (1), 1 scope (10), 2 integration (4), 3 data (6), 4 gridatlas (4), 5 qa (6), 6 navigation (6), 7 starview (5), 8 arrivals (4), 9 polish (4), 10 review (10), 11 flight tests (20), 12 recommendation builds (10), 13 studies (4), 14 flight (3), 15 kuiper engineering (6), 16 scada design (5)
+
+== H. bytes on the wire
+runs/index.json: 124851 bytes; gzip 26131; a run 1156 plain, 241 gzip
+with the proposed fields (c, cj, tk, pins, lesson_keys, cluster_list, base, rim, series): 160816 bytes (+29%); gzip 32092 (+23%)
+at this size a run, the index passes 250,000 bytes (the estate's shard limit, kuiper_api.py:35) at about 167 runs
+one run record, the largest (K07): 3672 bytes; gzip 1790; the turn wafer: 6265 bytes; gzip 2625
+
+== I. placement: the estate's forms on the real runs, ring fitted to a 390 px phone (radius 180 px), tap 44 px
+the whole swarm in one disc (108 bodies): smallest distance as a share of even spacing: hashed 0.06 (1.9 px), modded 0.31 (9.7 px), issued 0.81 (23.1 px)
+each cluster as its own ring: pairs of bodies in one ring 438; closer than 44 px: hashed 22, modded 10, issued 0; nearest pair px: hashed 9.9, modded 29.8, issued 46.2
+hashed with the file band (0.04, 0.34): closer than 44 px 112 of 438; nearest pair 4.0 px
+issued form as a cluster grows: n=16 nearest 65.4 px; n=20 nearest 46.2 px; n=32 nearest 46.2 px; n=33 nearest 32.7 px; n=64 nearest 32.7 px; n=128 nearest 23.1 px
+cluster rings keyed by sha256("group:" + label) (radius 0.24 R0): overlapping pairs 34 of 136; centre inside the other ring 17
+hex cells by c: nearest centres 1.000 pitches apart, die radius at most 0.49: overlapping pairs 0
+five arrivals in the largest cluster (flight tests, 20): bodies moved more than half a pixel: hashed 0, modded 0, issued 0
+for contrast, a rank form (place by position in the sorted list), one arrival: moved 20 of 20
+issued form when a die passes a power of two: every radius scales by 0.707107, angles unchanged (a zoom)
+chance of a 32-bit tie among hashed keys: 0.00012 at 1,000 runs, 0.012 at 10,000
+
+== J. worked examples written to /tmp/vk/kuiper/K01-work
+example-run-K01.json: seq 95, c 15, cj 1, turns at wafer rows [97, 116]; order pinned at 17eeb5540368 (69 lines); versions since: [('cc12a6864c25', 79)]
+example-turns.tsv, example-series.json (one row, 508 bytes compact), fields.tsv (21 fields)
