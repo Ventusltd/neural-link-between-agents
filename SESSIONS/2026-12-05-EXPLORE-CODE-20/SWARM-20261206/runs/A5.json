@@ -1,8 +1,13 @@
 {
  "cluster": "accelerate",
- "ended": null,
+ "ended": "2026-12-06T21:56:47Z",
  "id": "A5",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/A5.json",
+ "lessons": [
+  "On a phone GridAtlas cards arrive minimised to their bar, so any control for a card belongs in the bar, not at its foot; test it at 390x844 with touch.",
+  "The core's first landing calls the inner flyTo; to get N3's framing without touching pilot.js, land again through PILOT.flyTo from ready with no heading, from 2 km back (the core stands off at most half the way).",
+  "train/4-pre was over the 1,200,000-byte first-load cap even before this change; measure test_photon_rule_file_sizes on the current candidate before adding bytes, and cut comments first."
+ ],
  "model": "fable",
  "notes": [
   {
@@ -63,11 +68,23 @@
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A5",
  "owns": "pilot-fuse.js,test_pilot_fuse.py",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/A5.patch",
+ "product": {
+  "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+  "base_tag": "base/3b",
+  "branch": "pkg/A5",
+  "commits": 3,
+  "head": "41957d1f773bb71222f6a77598574b7865f24f33",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/A5.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 119,
  "started": "2026-12-06T18:41:12Z",
- "status": "active",
+ "status": "ready",
+ "summary": "Drone View and GridAtlas are joined both ways at the same place. A GridAtlas link lands in a hover, and a link naming a substation lands framed through PILOT.flyTo by N3's arrival. GO, the place card and N3's Map write one address back. pkg/A5 41957d1: candidate ci.sh GREEN, browser run 2 PASS on both apps. GridAtlas draft PR 174 (ef32418c) puts 3D in each card's bar, gate 25/25, preview only.",
  "title": "Hand-off both ways between Drone View and GridAtlas at the same place (the scope's WP22)",
- "updated": "2026-12-06T21:29:09Z"
+ "updated": "2026-12-06T21:56:47Z"
 }
