@@ -1,8 +1,13 @@
 {
  "cluster": "recommendation builds",
- "ended": null,
+ "ended": "2026-12-06T16:57:00Z",
  "id": "B10",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B10.json",
+ "lessons": [
+  "Keep CI test lists in a script in the repo, not in the workflow: workflow files need the owner's token, a script does not.",
+  "A no-browser gate finds real faults at once: test_pilot_geo was red on base/1 (6371.2 km WMM radius false positive) and test_theme is red on B09's tree; run tools/explore/live/pilot_gate.sh on your tree before READY.",
+  "raw.githubusercontent.com is reachable from this sandbox: check_pins.py --remote gives real answers; GridAtlas files only in #169 report unknown (not published), never pass."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -19,14 +24,25 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B10",
- "report": null,
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/B10.patch",
+ "product": {
+  "base": "1c84d43c75c6ac7723660a5aa9a5728b5dcda3c6",
+  "base_tag": "base/1",
+  "branch": "pkg/B10",
+  "commits": 3,
+  "head": "b18ac520077da72aad844a837c8acf0f7a15269f",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/B10.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 51,
  "started": "2026-12-06T16:40:08Z",
- "status": "active",
+ "status": "ready",
+ "summary": "Drone View gets a no-browser pilot gate (pilot_gate.sh, 10 s), static release rules R18-R24, and one shared_pins.json checked by hash on both sides including B09's two raw-fallback pins. Workflow, rollback, check_hosts and pilot-fuse changes are hunks for WP01/owner, WP02, WP07 and WP22.",
  "title": "Release: test gate before deploy, rules R18 to R21, shared pins",
- "updated": "2026-12-06T16:56:12Z",
+ "updated": "2026-12-06T16:57:00Z",
  "uses": [
   "R8",
   "R7",

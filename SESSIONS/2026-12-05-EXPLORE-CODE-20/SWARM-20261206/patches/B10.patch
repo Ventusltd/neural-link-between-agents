@@ -1,0 +1,874 @@
+From 5cbed8220e48b0a70172aa221de96463edac9359 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:48:41 +0000
+Subject: [PATCH 1/3] Shared pins: one file for everything Drone View shares
+ with GridAtlas, checked by hash on both sides (B10, R7 item 4)
+
+tools/explore/live/shared_pins.json pins gridnav-core.js and pilot-graph.json (identical, sha256), the CARTO dark tile
+URL and credit (as gridatlas map-view.mjs), the SatNav compass origin blobs at gridatlas@c7c463a2, and B09's two raw
+fallbacks (gridatlas@98b5004c, pipelinenews@704a3c24). check_pins.py: --local (no network, for the pilot-gate job),
+--remote (raw.githubusercontent.com; not published = unknown, never pass), --gridatlas-dir, --self-test.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/live/check_pins.py    | 337 ++++++++++++++++++++++++++++
+ tools/explore/live/shared_pins.json | 130 +++++++++++
+ 2 files changed, 467 insertions(+)
+ create mode 100644 tools/explore/live/check_pins.py
+ create mode 100644 tools/explore/live/shared_pins.json
+
+diff --git a/tools/explore/live/check_pins.py b/tools/explore/live/check_pins.py
+new file mode 100644
+index 0000000..ec85be9
+--- /dev/null
++++ b/tools/explore/live/check_pins.py
+@@ -0,0 +1,337 @@
++#!/usr/bin/env python3
++"""Shared pins (Drone View <-> GridAtlas): every shared file is checked by hash on both sides (review R7 item 4).
++
++Standard library only. Reads tools/explore/live/shared_pins.json (schema drone-view.shared-pins.v1).
++
++Pin kinds:
++  identical  the cosmic copy and the GridAtlas copy are the same bytes: sha256 of each must equal the pin.
++  contains   the cosmic file and the GridAtlas file both contain every listed value (a tile URL and its credit).
++             The GridAtlas file's own sha256 is information: a change upstream WARNs, a missing value FAILs.
++  vendored   code copied from GridAtlas at a fixed commit, not byte-identical: each origin file is pinned by its git
++             blob id at source_ref, and the cosmic file's header must name source_ref and every one of those ids.
++  raw-commit a raw.githubusercontent.com fallback base in a cosmic file is pinned to one 40-hex commit (B09, review R8
++             item 4): the file must hold prefix + commit + suffix. Still the unpinned form (prefix + main + suffix) with a
++             'pending' note: WARN naming the package whose hunk pins it. Any other ref: FAIL. Remote: a probe file at that
++             commit must answer, with the pinned sha256 (a commit's files never change). The 40-hex rule itself is
++             B09's test (rule_test); this check says which commit.
++
++Modes:
++  --local    (default) the cosmic side only. No network. Runs in the pilot-gate CI job before every build.
++  --remote   also the GridAtlas side, fetched from raw.githubusercontent.com (gridatlas.ref, default main; vendored
++             files at their source_ref). A file that is not there (404) is UNKNOWN "not published", never PASS.
++             A refused connection (this machine's proxy, no network) is UNKNOWN "not reachable".
++  --gridatlas-dir DIR   read the GridAtlas side from a local clone instead of the network (at --gridatlas-rev, default
++             the working tree; vendored files always at their source_ref through git).
++
++Row results: PASS, WARN, FAIL, UNKNOWN. Exit codes: 0 = no FAIL (UNKNOWN rows are listed, and are never a pass),
++1 = at least one FAIL, 2 = could not run (pins file unreadable, or --remote and no GridAtlas copy could be reached at
++all). The table goes to stdout and to $GITHUB_STEP_SUMMARY; --out writes JSON.
++
++--self-test flips one byte in a temporary copy of a pinned file and checks that the result FAILs naming that file.
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++import urllib.error
++import urllib.request
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parents[2]                 # the cosmic tree: tools/explore/live -> repo root
++PINS = HERE / 'shared_pins.json'
++UA = 'gridatlas-shared-pins-check/1 (+https://github.com/Ventusltd/cosmic)'
++SCHEMA = 'drone-view.shared-pins.v1'
++KINDS = ('identical', 'contains', 'vendored', 'raw-commit')
++
++
++def sha256(b: bytes) -> str:
++    return hashlib.sha256(b).hexdigest()
++
++
++def git_blob(b: bytes) -> str:
++    return hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest()
++
++
++def load(path: Path) -> dict:
++    doc = json.loads(path.read_text(encoding='utf-8'))
++    if doc.get('schema') != SCHEMA:
++        raise ValueError(f'schema is {doc.get("schema")!r}, want {SCHEMA}')
++    ids = set()
++    for p in doc.get('pins') or []:
++        if p.get('kind') not in KINDS:
++            raise ValueError(f'pin {p.get("id")!r}: kind {p.get("kind")!r} not one of {KINDS}')
++        if not p.get('id') or p['id'] in ids:
++            raise ValueError(f'pin id {p.get("id")!r} missing or repeated')
++        ids.add(p['id'])
++        if not p.get('cosmic'):
++            raise ValueError(f'pin {p["id"]}: no cosmic path')
++    if not ids:
++        raise ValueError('no pins')
++    return doc
++
++
++# ---------------------------------------------------------------- the cosmic side (no network)
++def check_local(pin: dict, root: Path) -> dict:
++    f = root / pin['cosmic']
++    row = {'id': pin['id'], 'side': 'cosmic', 'file': pin['cosmic']}
++    if not f.is_file():
++        return dict(row, status='FAIL', reason=f'{pin["cosmic"]} is missing')
++    b = f.read_bytes()
++    k = pin['kind']
++    if k == 'identical':
++        got = sha256(b)
++        if got != pin['sha256']:
++            return dict(row, status='FAIL', reason=f'{pin["cosmic"]} sha256 {got[:12]}... is not the pinned '
++                        f'{pin["sha256"][:12]}... (change the shared file on both sides and the pin together)', sha256=got)
++        return dict(row, status='PASS', reason=f'sha256 {got[:12]}... as pinned', sha256=got)
++    t = b.decode('utf-8', 'replace')
++    if k == 'raw-commit':
++        want = pin['prefix'] + pin['commit'] + pin['suffix']
++        if want in t:
++            return dict(row, status='PASS', reason=f'fallback pinned at {pin["commit"][:12]}')
++        if pin.get('pending') and pin['prefix'] + pin.get('unpinned', 'main') + pin['suffix'] in t:
++            return dict(row, status='WARN', reason=f'still {pin.get("unpinned", "main")}, not {pin["commit"][:12]}: pending {pin["pending"]}')
++        return dict(row, status='FAIL', reason=f'{pin["cosmic"]} does not hold {want}')
++    if k == 'contains':
++        miss = [v for v in pin['values'] if v not in t]
++        if miss:
++            return dict(row, status='FAIL', reason=f'{pin["cosmic"]} lacks {miss}')
++        return dict(row, status='PASS', reason=f'contains all {len(pin["values"])} pinned values')
++    # vendored: the header names the source commit and every origin blob id in the pins
++    miss = [x['path'] for x in pin['blobs'] if x['git_blob'] not in t or x['path'] not in t]
++    if pin['source_ref'] not in t:
++        return dict(row, status='FAIL', reason=f'{pin["cosmic"]} does not name the source commit {pin["source_ref"][:12]}')
++    if miss:
++        return dict(row, status='FAIL', reason=f'{pin["cosmic"]} header does not name the pinned blob of {miss}')
++    return dict(row, status='PASS', reason=f'header names {pin["source_ref"][:12]} and all {len(pin["blobs"])} origin blobs')
++
++
++# ---------------------------------------------------------------- the GridAtlas side
++class Source:
++    """Reads GridAtlas files from raw.githubusercontent.com or from a local clone. get() returns bytes, or
++    ('missing', why) for a file that is not there, or ('unreachable', why) when nothing can be said."""
++
++    def __init__(self, doc: dict, gdir: str | None, grev: str | None, timeout: float):
++        g = doc.get('gridatlas') or {}
++        self.raw = (g.get('raw') or 'https://raw.githubusercontent.com/Ventusltd/gridatlas/').rstrip('/') + '/'
++        self.ref = g.get('ref') or 'main'
++        self.dir = Path(gdir) if gdir else None
++        self.rev = grev
++        self.timeout = timeout
++
++    def where(self, ref: str | None = None) -> str:
++        if self.dir:
++            return f'{self.dir}@{ref or self.rev or "worktree"}'
++        return f'{self.raw}{ref or self.ref}/'
++
++    def get(self, path: str, ref: str | None = None):
++        if self.dir:
++            rev = ref or self.rev
++            if rev:
++                r = subprocess.run(['git', '-C', str(self.dir), 'show', f'{rev}:{path}'], capture_output=True)
++                if r.returncode == 0:
++                    return r.stdout
++                err = r.stderr.decode('utf-8', 'replace').strip()
++                if 'unknown revision' in err or 'bad revision' in err or 'invalid object' in err:
++                    return ('unreachable', f'{rev[:12]} not in {self.dir}')
++                return ('missing', f'not at {rev[:12]}')
++            f = self.dir / path
++            return f.read_bytes() if f.is_file() else ('missing', 'not in the clone')
++        return self.fetch(self.raw + (ref or self.ref) + '/' + path, ref or self.ref)
++
++    def fetch(self, url: str, ref: str = ''):
++        req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': '*/*', 'Cache-Control': 'no-cache'})
++        try:
++            with urllib.request.urlopen(req, timeout=self.timeout) as r:
++                return r.read()
++        except urllib.error.HTTPError as ex:
++            if ex.code == 404:
++                return ('missing', f'404 at {ref[:12] if ref else url}')
++            if ex.code in (403, 407) and os.environ.get('https_proxy', os.environ.get('HTTPS_PROXY')):
++                return ('unreachable', f'HTTP {ex.code} (proxy?)')
++            return ('error', f'HTTP {ex.code}')
++        except (urllib.error.URLError, OSError) as ex:
++            return ('unreachable', str(getattr(ex, 'reason', ex)))
++
++
++def check_remote(pin: dict, src: Source) -> dict:
++    k = pin['kind']
++    row = {'id': pin['id'], 'side': 'gridatlas'}
++    if k == 'vendored':
++        bad, unknown, ok = [], [], 0
++        for x in pin['blobs']:
++            b = src.get(x['path'], pin['source_ref'])
++            if isinstance(b, tuple):
++                unknown.append(f'{x["path"]} ({b[1]})')
++            elif git_blob(b) != x['git_blob']:
++                bad.append(x['path'])
++            else:
++                ok += 1
++        row['file'] = f'{len(pin["blobs"])} origin files at {pin["source_ref"][:12]}'
++        if bad:
++            return dict(row, status='FAIL', reason=f'blob id differs from the pin for {bad}')
++        if unknown:
++            return dict(row, status='UNKNOWN', reason=f'unknown: {ok} match, {len(unknown)} not readable: {unknown[:3]}',
++                        reachable=ok > 0)
++        return dict(row, status='PASS', reason=f'all {ok} origin blobs match at {pin["source_ref"][:12]}')
++    if k == 'raw-commit':
++        row['side'] = pin['prefix'].rstrip('/').rsplit('/', 1)[-1]   # gridatlas or pipelinenews
++        row['file'] = pin['prefix'].split('githubusercontent.com/')[-1] + pin['commit'][:12] + '/' + pin['probe']
++        url = pin['prefix'] + pin['commit'] + '/' + pin['probe']
++        b = src.fetch(url) if not src.dir or 'Ventusltd/gridatlas/' not in pin['prefix'] else src.get(pin['probe'], pin['commit'])
++        if isinstance(b, tuple):
++            kind, why = b
++            if kind == 'missing':
++                return dict(row, status='FAIL', reason=f'the pinned commit does not hold {pin["probe"]} ({why})')
++            return dict(row, status='UNKNOWN', reason=f'unknown: not reachable from this machine ({why})', reachable=False)
++        got = sha256(b)
++        if pin.get('probe_sha256') and got != pin['probe_sha256']:
++            return dict(row, status='FAIL', reason=f'{pin["probe"]} at {pin["commit"][:12]} sha256 {got[:12]}... is not the pinned {pin["probe_sha256"][:12]}...')
++        return dict(row, status='PASS', reason=f'probe answers at {pin["commit"][:12]}, sha256 as pinned', sha256=got)
++    path = pin.get('gridatlas')
++    row['file'] = path
++    if not path:
++        return dict(row, status='UNKNOWN', reason='unknown: no GridAtlas path pinned', reachable=False)
++    b = src.get(path)
++    if isinstance(b, tuple):
++        kind, why = b
++        if kind == 'missing':
++            return dict(row, status='UNKNOWN', reason=f'unknown: not published ({why})', reachable=True)
++        if kind == 'unreachable':
++            return dict(row, status='UNKNOWN', reason=f'unknown: not reachable from this machine ({why})', reachable=False)
++        return dict(row, status='FAIL', reason=f'{why} from {src.where()}')
++    if k == 'identical':
++        got = sha256(b)
++        if got != pin['sha256']:
++            return dict(row, status='FAIL', reason=f'GridAtlas {path} sha256 {got[:12]}... is not the pinned {pin["sha256"][:12]}...', sha256=got)
++        return dict(row, status='PASS', reason=f'sha256 {got[:12]}... as pinned', sha256=got)
++    t = b.decode('utf-8', 'replace')
++    miss = [v for v in pin['values'] if v not in t]
++    if miss:
++        return dict(row, status='FAIL', reason=f'GridAtlas {path} no longer contains {miss}')
++    got = sha256(b)
++    if pin.get('gridatlas_sha256') and got != pin['gridatlas_sha256']:
++        return dict(row, status='WARN', reason=f'values present; the file changed upstream (sha256 {got[:12]}..., pinned '
++                    f'{pin["gridatlas_sha256"][:12]}...): look and update the pin', sha256=got)
++    return dict(row, status='PASS', reason='values present; file as pinned', sha256=got)
++
++
++# ---------------------------------------------------------------- run
++def run(pins_path: Path, root: Path, remote: bool, gdir: str | None, grev: str | None, timeout: float) -> tuple[int, list[dict], str]:
++    doc = load(pins_path)
++    rows = [check_local(p, root) for p in doc['pins']]
++    if remote or gdir:
++        src = Source(doc, gdir, grev, timeout)
++        rows += [check_remote(p, src) for p in doc['pins']]
++    fails = [r for r in rows if r['status'] == 'FAIL']
++    unknown = [r for r in rows if r['status'] == 'UNKNOWN']
++    far = [r for r in rows if r['side'] != 'cosmic']
++    if fails:
++        return 1, rows, f'FAIL: {len(fails)} of {len(rows)} pin checks' + (f'; {len(unknown)} unknown' if unknown else '')
++    if far and all(r['status'] == 'UNKNOWN' and not r.get('reachable') for r in far):
++        return 2, rows, 'COULD NOT RUN: no GridAtlas copy could be reached from this machine (unknown, not a pass)'
++    side = 'cosmic and GridAtlas' if far else 'cosmic side only (--local)'
++    v = f'PASS: {sum(r["status"] == "PASS" for r in rows)} of {len(rows)} pin checks, {side}'
++    if unknown:
++        v += f'; {len(unknown)} unknown, not a pass: ' + ', '.join(f'{r["id"]} ({r["reason"]})' for r in unknown)
++    warns = [r for r in rows if r['status'] == 'WARN']
++    if warns:
++        v += f'; {len(warns)} warning(s)'
++    return 0, rows, v
++
++
++def table(rows: list[dict], verdict: str) -> str:
++    out = ['### Shared pins (Drone View and GridAtlas)', '', '| Pin | Side | File | Result | Why |', '|---|---|---|---|---|']
++    for r in rows:
++        out.append(f'| {r["id"]} | {r["side"]} | `{r.get("file", "")}` | {r["status"]} | {r["reason"]} |')
++    return '\n'.join(out) + f'\n\n**{verdict}**\n'
++
++
++def self_test() -> int:
++    """Flip one byte in a temporary copy of each identical pin's cosmic file: the check must FAIL naming that file."""
++    doc = load(PINS)
++    ok = True
++    for pin in doc['pins']:
++        with tempfile.TemporaryDirectory() as td:
++            t = Path(td)
++            for p in doc['pins']:
++                s = ROOT / p['cosmic']
++                d = t / p['cosmic']
++                d.parent.mkdir(parents=True, exist_ok=True)
++                if s.is_file():
++                    shutil.copyfile(s, d)
++            f = t / pin['cosmic']
++            b = bytearray(f.read_bytes())
++            if pin['kind'] == 'identical':
++                b[len(b) // 2] ^= 0x01
++            elif pin['kind'] == 'contains':
++                b = bytearray(bytes(b).replace(pin['values'][0].encode(), b'https://example.invalid/{z}/{x}/{y}.png'))
++            elif pin['kind'] == 'raw-commit':
++                good_url = pin['prefix'] + pin['commit'] + pin['suffix']
++                if good_url.encode() not in b:   # this tree still has the unpinned form: write the pinned one first
++                    b = bytearray(bytes(b).replace((pin['prefix'] + pin.get('unpinned', 'main') + pin['suffix']).encode(), good_url.encode()))
++                b = bytearray(bytes(b).replace(good_url.encode(), (pin['prefix'] + 'c' * 40 + pin['suffix']).encode()))
++            else:
++                x = pin['blobs'][0]['git_blob']
++                b = bytearray(bytes(b).replace(x.encode(), ('0' * 40).encode()))
++            f.write_bytes(bytes(b))
++            code, rows, verdict = run(PINS, t, False, None, None, 5)
++            named = [r for r in rows if r['status'] == 'FAIL' and r['id'] == pin['id'] and pin['cosmic'] in r['reason']]
++            good = code == 1 and len(named) == 1 and sum(r['status'] == 'FAIL' for r in rows) == 1
++            print(f'self-test {pin["id"]} ({pin["kind"]}, one change in {pin["cosmic"]}): '
++                  f'{"ok" if good else "WRONG"}: exit {code}; {verdict}')
++            ok &= good
++    code, rows, verdict = run(PINS, ROOT, False, None, None, 5)
++    print(f'self-test this tree: {"ok" if code == 0 else "WRONG"}: {verdict}')
++    ok &= code == 0
++    return 0 if ok else 1
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
++    ap.add_argument('--pins', default=str(PINS))
++    ap.add_argument('--root', default=str(ROOT), help='the cosmic tree (default: the tree this file sits in)')
++    g = ap.add_mutually_exclusive_group()
++    g.add_argument('--local', action='store_true', help='cosmic side only (default)')
++    g.add_argument('--remote', action='store_true', help='also fetch the GridAtlas copies from raw.githubusercontent.com')
++    ap.add_argument('--gridatlas-dir', default=None, help='read the GridAtlas side from this clone instead')
++    ap.add_argument('--gridatlas-rev', default=None, help='with --gridatlas-dir: a git revision (default: the working tree)')
++    ap.add_argument('--timeout', type=float, default=30.0)
++    ap.add_argument('--out', default='', help='JSON report path')
++    ap.add_argument('--self-test', action='store_true')
++    a = ap.parse_args(argv)
++    if a.self_test:
++        return self_test()
++    gha = os.environ.get('GITHUB_ACTIONS') == 'true'
++    try:
++        code, rows, verdict = run(Path(a.pins), Path(a.root), a.remote, a.gridatlas_dir, a.gridatlas_rev, a.timeout)
++    except (OSError, ValueError, KeyError) as ex:
++        print(f'could not run: {a.pins}: {ex}', file=sys.stderr)
++        if gha:
++            print(f'::error::shared pins check could not run: {ex}')
++        return 2
++    md = table(rows, verdict)
++    print(md)
++    if os.environ.get('GITHUB_STEP_SUMMARY'):
++        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
++            f.write(md + '\n')
++    if gha:
++        for r in rows:
++            if r['status'] == 'FAIL':
++                print(f'::error::shared pin FAIL {r["id"]} ({r["side"]}): {r["reason"]}')
++            elif r['status'] in ('WARN', 'UNKNOWN'):
++                print(f'::warning::shared pin {r["status"]} {r["id"]} ({r["side"]}): {r["reason"]}')
++    if a.out:
++        Path(a.out).write_text(json.dumps({'verdict': verdict, 'exit': code, 'rows': rows}, indent=1), encoding='utf-8')
++    return code
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/tools/explore/live/shared_pins.json b/tools/explore/live/shared_pins.json
+new file mode 100644
+index 0000000..f20eab0
+--- /dev/null
++++ b/tools/explore/live/shared_pins.json
+@@ -0,0 +1,130 @@
++{
++ "schema": "drone-view.shared-pins.v1",
++ "about": "Every file or value Drone View (cosmic) shares with GridAtlas, pinned by hash and source repo@sha (review R7 item 4). Checked by tools/explore/live/check_pins.py: --local hashes the cosmic copies (no network, in the pilot-gate CI job); --remote fetches the GridAtlas copies from raw.githubusercontent.com (called by check_hosts.py after a deploy). A GridAtlas copy that is not published yet reports \"unknown: not published\", never pass. Changing a shared file means changing its pin here in the same commit, and the GridAtlas proof that reads the same value. Illustrative public data, not live.",
++ "gridatlas": {
++  "repo": "Ventusltd/gridatlas",
++  "raw": "https://raw.githubusercontent.com/Ventusltd/gridatlas/",
++  "ref": "main"
++ },
++ "pins": [
++  {
++   "id": "gridnav-core",
++   "kind": "identical",
++   "cosmic": "tools/explore/theme/gridnav-core.js",
++   "gridatlas": "atlas/modules/gridnav-core.js",
++   "sha256": "7d9e1862ec8e914c77dd72813dcb8e7d72ed1509be27b482ef3f84912f68f5d5",
++   "source": "Ventusltd/gridatlas@2544b59417e02645cadc8d209f19b94797928d1a (PR #169, preview 202612061500; not on main yet)",
++   "note": "GRIDNAV 1.0.0, the shared navigate core; byte-identical on both sides (NAVIGATE-CONTRACT.md)."
++  },
++  {
++   "id": "pilot-graph",
++   "kind": "identical",
++   "cosmic": "tools/explore/theme/pilot-graph.json",
++   "gridatlas": "tools/gridnav/pilot-graph.json",
++   "sha256": "c87b8b416280637c71cc72dd0b8108ef1731bc17dd53acae8fe626391c3b5be0",
++   "source": "Ventusltd/gridatlas@2544b59417e02645cadc8d209f19b94797928d1a (PR #169; not on main yet)",
++   "note": "Inferred network graph, frozen (WP11). A rebuild changes this pin and the #169 pin together."
++  },
++  {
++   "id": "carto-dark",
++   "kind": "contains",
++   "cosmic": "tools/explore/theme/pilot-modes.js",
++   "gridatlas": "atlas/labs/lightning-grid/map-view.mjs",
++   "values": [
++    "https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",
++    "© OpenStreetMap contributors · © CARTO"
++   ],
++   "gridatlas_sha256": "dbfa03f92f15db02496f25c57ebb3bd2a2f3db568ccc980f4522880608393d5e",
++   "source": "Ventusltd/gridatlas@98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5 atlas/labs/lightning-grid/map-view.mjs (source carto-dark)",
++   "note": "Map (CARTO dark, owner addenda 6 to 8): same tile URL and credit as GridAtlas. The file hash is information: a change upstream warns; a missing URL or credit fails."
++  },
++  {
++   "id": "compass-satnav",
++   "kind": "vendored",
++   "cosmic": "tools/explore/theme/pilot-compass.js",
++   "source_ref": "c7c463a22bcebd082f7bb27eec77785c97ca1af2",
++   "source": "Ventusltd/gridatlas@c7c463a22bcebd082f7bb27eec77785c97ca1af2 (PR #168, branch engineering/pilotnav-v9224)",
++   "blobs": [
++    {
++     "path": "tools/satnav/vendor/9698781539e549deaa6ecaa4a2b34610c1f9fd29/nav/compass.mjs",
++     "git_blob": "9813532f1df0ee0a6e99ab6952087d64814586ce"
++    },
++    {
++     "path": "tools/satnav/field-reliability/state.mjs",
++     "git_blob": "65be28ceecca12c214fac0595f1599b935653d9f"
++    },
++    {
++     "path": "tools/satnav/orientation/wmm2025.mjs",
++     "git_blob": "c29e0dd59b9ab47f0d4d3733af66d30a6dfa21ca"
++    },
++    {
++     "path": "tools/satnav/orientation/heading.mjs",
++     "git_blob": "4a72e94ee1fa07dc69650adafa25b6e3f9eddf2e"
++    },
++    {
++     "path": "tools/satnav/orientation/orient17a-v9212-heading.mjs",
++     "git_blob": "265af1405ed7f635c67b2cd8b6b20ac1f4b1536a"
++    },
++    {
++     "path": "tools/satnav/orientation/orient17a-v9221-heading.mjs",
++     "git_blob": "7588489c5fa31e028a9b9ecf54190b5d09b4b672"
++    },
++    {
++     "path": "tools/satnav/orientation/orient17a-heading-filter.mjs",
++     "git_blob": "ab70689f6f40587a97c2cc049b17dcb3779ad70f"
++    },
++    {
++     "path": "tools/satnav/orientation/orient17a-v9212-navigation.mjs",
++     "git_blob": "0a897653a7f96c45d732886f0b48093aedb05b67"
++    },
++    {
++     "path": "tools/satnav/orientation/orient17a-v9221-navigation.mjs",
++     "git_blob": "fe53fdcf18bf5aed593c3ebb712cf66aaae09eaa"
++    },
++    {
++     "path": "tools/satnav/orientation/orient17a-v9221-event-clock.mjs",
++     "git_blob": "623804fce76c191118a45834b94e01d759b573e1"
++    },
++    {
++     "path": "atlas/modules/202612020205-unified-satnav-dock.js",
++     "git_blob": "ede342d6aa58e5afd5feefd40dce23cc864bda34"
++    },
++    {
++     "path": "atlas/modules/202612041230-orient17a-compass.js",
++     "git_blob": "8dc35de9cced2254900cb656c1a49546bc14e5f4"
++    }
++   ],
++   "note": "SatNav compass code vendored (only module lines rewritten, or line ranges copied): not byte-identical, so the origin files are pinned by git blob id at the source commit and the cosmic header must name the same ids."
++  },
++  {
++   "id": "gridatlas-raw-fallback",
++   "kind": "raw-commit",
++   "cosmic": "tools/explore/theme/pilot.js",
++   "prefix": "https://raw.githubusercontent.com/Ventusltd/gridatlas/",
++   "commit": "98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5",
++   "suffix": "/",
++   "unpinned": "main",
++   "pending": "B09 (HUNKS/pilot.js.diff, GA_RAW; WP03 carries the same line) not in this tree yet",
++   "probe": "atlas/releases/202608300453-atlas-v9/data/grid_400kv.geojson",
++   "probe_sha256": "5f5fbec83f9ce307b47ddc6e7277743f0bba1a2445b0f3ca50a9a1806146e993",
++   "source": "Ventusltd/gridatlas@98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5 (main on 2026-12-06; holds every file Drone View reads)",
++   "rule_test": "tools/explore/theme/test_pilot_stamp.py::test_raw_urls_are_pinned_to_a_commit (B09): every raw URL carries a 40-hex commit",
++   "note": "GA_RAW, the grid data fallback when the GridAtlas domain fails (R8 item 4, R5 item 1c). The pin says WHICH commit."
++  },
++  {
++   "id": "pipelinenews-raw-fallback",
++   "kind": "raw-commit",
++   "cosmic": "tools/explore/theme/pilot-lightning.js",
++   "prefix": "https://raw.githubusercontent.com/Ventusltd/pipelinenews/",
++   "commit": "704a3c247ae58866533169488b9be7c4f920b73b",
++   "suffix": "/data/atlas/202608261927-atlas-solar-partition-v9-1-",
++   "unpinned": "main",
++   "pending": "B09 (HUNKS/WP03-pilot-lightning.js.diff, PN_RAW) not in this tree yet",
++   "probe": "data/atlas/202608261927-atlas-solar-partition-v9-1-001.geojson",
++   "probe_sha256": "2c66e688e0966d0c8907f31d48811a86a34605c266c5bae11ec4468ae92ccf86",
++   "source": "Ventusltd/pipelinenews@704a3c247ae58866533169488b9be7c4f920b73b (dated archive; files byte-identical on main, per B09)",
++   "rule_test": "tools/explore/theme/test_pilot_stamp.py::test_raw_urls_are_pinned_to_a_commit (B09)",
++   "note": "PN_RAW, the lightning archive fallback (solar partitions)."
++  }
++ ]
++}
+-- 
+2.43.0
+
+
+From 058ea19ed1832210986dd66e21814999affbf525 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:53:30 +0000
+Subject: [PATCH 2/3] Pilot gate: the no-browser checks a deploy must pass, and
+ release rules R18 to R24 as static tests (B10, R8 items 1 and 3)
+
+tools/explore/live/pilot_gate.sh: node --check on every theme script and sw.js, test_gridnav_core.mjs, check_pins.py
+--local, and the no-browser theme tests with Playwright blocked (static, geo, bng, graph, theme, release; B09's stamp
+when present). About 10 s. Run by the pilot-gate job that the explore-code.yml hunk puts before build.
+test_pilot_release.py: R18 no unmapped tower claim in visible strings (base/1 strings xfail naming WP01/WP15, new ones
+fail), R18b 'not recorded' card (WP15), R21 Map is CARTO dark with credit, host allowed and listed (WP06), OSM style
+gone (WP13), R22 the deploy waits for the gate (workflow hunk), R23 gate runs no browser, R24 pins catch one byte.
+R19/R20 stay WP10's H17/H18 (browser). RELEASE_STRICT=1 turns xfail into fail.
+test_pilot_geo.py: 6371.2 km (WMM geomagnetic reference radius in pilot-compass.js) is not the mean Earth radius;
+the false positive made the gate red on base/1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/live/check_pins.py          |   0
+ tools/explore/live/pilot_gate.sh          |  67 +++++++
+ tools/explore/theme/test_pilot_geo.py     |   4 +-
+ tools/explore/theme/test_pilot_release.py | 215 ++++++++++++++++++++++
+ 4 files changed, 285 insertions(+), 1 deletion(-)
+ mode change 100644 => 100755 tools/explore/live/check_pins.py
+ create mode 100755 tools/explore/live/pilot_gate.sh
+ create mode 100644 tools/explore/theme/test_pilot_release.py
+
+diff --git a/tools/explore/live/check_pins.py b/tools/explore/live/check_pins.py
+old mode 100644
+new mode 100755
+diff --git a/tools/explore/live/pilot_gate.sh b/tools/explore/live/pilot_gate.sh
+new file mode 100755
+index 0000000..9b9b8d4
+--- /dev/null
++++ b/tools/explore/live/pilot_gate.sh
+@@ -0,0 +1,67 @@
++#!/usr/bin/env bash
++# Drone View pilot gate (review R8 item 1): the no-browser checks that must pass before the site is built and deployed.
++# Run by the `pilot-gate` job in .github/workflows/explore-code.yml (build needs pilot-gate), and by hand:
++#     tools/explore/live/pilot_gate.sh            # from the cosmic tree root, or any directory
++# Needs: node, python3 with pytest. No browser, no Playwright, no network (target: under 2 minutes; about 15 s today).
++# A red gate stops the build, so the last good site stays live (push, nightly and manual runs alike).
++#
++# The list lives here, not in the workflow, so adding a no-browser test needs no workflow change (workflow files need
++# the owner's token). A test file is listed only if it runs without Playwright: whole files that never import it, and
++# mixed files whose browser tests skip themselves when Playwright is absent (their static tests still run).
++# Files marked optional are skipped while not yet in the tree; required ones fail the gate if missing.
++set -u
++ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
++TH="$ROOT/tools/explore/theme"
++LIVE="$ROOT/tools/explore/live"
++PY="${PYTHON:-python3}"
++cd "$ROOT" || exit 2
++
++# required: in every tree from base/1 on
++REQUIRED_TESTS="test_pilot_static.py test_pilot_geo.py test_pilot_bng.py test_pilot_graph.py test_theme.py test_pilot_release.py"
++# optional: static tests of packages not merged yet (static part only; browser tests skip without Playwright)
++OPTIONAL_TESTS="test_pilot_stamp.py"
++
++fail=0
++step() { printf '\n== %s\n' "$*"; }
++bad() { echo "::error::pilot gate: $*"; fail=1; }
++t0=$(date +%s)
++
++step "node --check (theme scripts and service worker)"
++n=0
++for f in "$TH"/pilot*.js "$TH"/gridnav-core.js "$TH"/gridnav-harness.js "$TH"/compass-glue.js "$TH"/sw.js; do
++  [ -f "$f" ] || continue
++  n=$((n + 1))
++  node --check "$f" || bad "syntax error in ${f#$ROOT/}"
++done
++echo "$n files checked"
++[ "$n" -gt 20 ] || bad "only $n theme scripts found under ${TH#$ROOT/}"
++
++step "shared navigate core (test_gridnav_core.mjs)"
++node "$TH/test_gridnav_core.mjs" || bad "test_gridnav_core.mjs"
++
++step "shared pins, cosmic side (check_pins.py --local)"
++"$PY" "$LIVE/check_pins.py" --local || bad "shared pins (tools/explore/live/shared_pins.json)"
++
++step "no-browser theme tests (pytest)"
++files=""
++for t in $REQUIRED_TESTS; do
++  if [ -f "$TH/$t" ]; then files="$files $TH/$t"; else bad "required test $t is missing"; fi
++done
++for t in $OPTIONAL_TESTS; do
++  if [ -f "$TH/$t" ]; then files="$files $TH/$t"; else echo "optional $t not in this tree: skipped"; fi
++done
++# No browser even where Playwright is installed (a laptop): a stub package that refuses to import makes the browser
++# tests of mixed files skip, exactly as on the CI runner, which has no Playwright.
++NOPW="$(mktemp -d)"; mkdir -p "$NOPW/playwright"
++echo 'raise ImportError("no browser in the pilot gate")' > "$NOPW/playwright/__init__.py"
++# shellcheck disable=SC2086
++PILOT_GATE=1 PYTHONPATH="$NOPW${PYTHONPATH:+:$PYTHONPATH}" "$PY" -m pytest -q -p no:cacheprovider -rfEs $files || bad "theme tests"
++rm -rf "$NOPW"
++
++step "result"
++echo "pilot gate took $(( $(date +%s) - t0 )) s"
++if [ "$fail" -ne 0 ]; then
++  echo "PILOT GATE RED: nothing is built or deployed; the last good site stays live."
++  exit 1
++fi
++echo "PILOT GATE GREEN"
+diff --git a/tools/explore/theme/test_pilot_geo.py b/tools/explore/theme/test_pilot_geo.py
+index 35c489a..2f848db 100644
+--- a/tools/explore/theme/test_pilot_geo.py
++++ b/tools/explore/theme/test_pilot_geo.py
+@@ -98,6 +98,8 @@ def test_one_earth_radius_everywhere():
+             continue
+         if p.name == 'pilot-lightning.js' and 'P.geo' not in s and '6378.137' not in s:
+             continue   # pending: pre-rework copy still on 6371 km; W08 FLASHOVER-31's rework moves it to R_ATLAS
+-        assert not re.search(r'6371(?:\.0088|008\.8|\b)', s), f'{p.name} uses the mean radius'
++        # 6371.2 km is the WMM / IGRF geomagnetic reference radius (pilot-compass.js R_REF, vendored WMM2025), not a
++        # distance radius: allowed. Any other 6371 is the mean Earth radius.
++        assert not re.search(r'6371(?:\.0088|008\.8|(?!\.2\b)\b)', s), f'{p.name} uses the mean radius'
+     d = float(_node("const g=require('./pilot-estate.js').geo;console.log(g.distM(51.5072,-0.1276,52.2053,0.1218))"))
+     assert abs(d - 79_581.349) < 0.01, d   # London to Cambridge, independent haversine on R 6378.137 km
+diff --git a/tools/explore/theme/test_pilot_release.py b/tools/explore/theme/test_pilot_release.py
+new file mode 100644
+index 0000000..fe1a8f2
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_release.py
+@@ -0,0 +1,215 @@
++"""Drone View release rules that need no browser (B10: review R8 items 1 and 3, R7 item 4). Part of the pilot gate.
++
++Runs in the `pilot-gate` CI job before every build (tools/explore/live/pilot_gate.sh): standard library plus pytest, no
++Playwright, no network, about a second. One test per rule; where a rule is already a test elsewhere this file points at
++it instead of copying it:
++
++  R18 (owner addendum 5)  no user-visible string claims a tower that is not mapped ("implied / estimated / infill /
++                          assumed tower", "drawn raised"). Strings already shipped on base/1 are listed in KNOWN_R18 with
++                          the package that removes them: they xfail; any NEW such string fails the gate.
++  R18b                    a line card with no placement tag says "overhead or underground: not recorded"
++                          (xfail until WP15 builds it).
++  R19, R20                GRID off draws no line or tower; a tower is drawn only where mapped. These need the page
++                          drawing: test_highway_rules.py H17 and H18 (WP10, browser, gate tier B). Not repeated here.
++  R21 (addenda 6 to 8)    the view is "Map", CARTO dark by default, every CARTO style carries the CARTO credit, CARTO
++                          is an allowed host and in live_urls.json, and OpenStreetMap standard tiles are no longer a
++                          Map style (xfail until WP13 lands).
++  R22 (R8 item 1)         the deploy waits for the pilot gate: explore-code.yml has a `pilot-gate` job that `build`
++                          needs and that runs tools/explore/live/pilot_gate.sh; the Pages artifact is kept 7 days.
++                          xfail until the workflow hunk (B10, for WP01 or the owner) is committed.
++  R23 (R8 item 1)         every test the gate runs is a no-browser test (whole file, or browser tests that skip
++                          themselves without Playwright).
++  R24 (R7 item 4)         shared pins: one changed byte in a pinned copy fails the check naming the file
++                          (tools/explore/live/check_pins.py --self-test). The pins themselves are checked by the gate
++                          step `check_pins.py --local`; the 40-hex rule for raw URLs is B09's
++                          test_pilot_stamp.py::test_raw_urls_are_pinned_to_a_commit.
++
++Set RELEASE_STRICT=1 to turn every xfail into a failure (use it once the named packages have landed).
++"""
++from __future__ import annotations
++
++import importlib.util
++import json
++import os
++import re
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parents[2]
++LIVE = ROOT / 'tools' / 'explore' / 'live'
++WORKFLOW = ROOT / '.github' / 'workflows' / 'explore-code.yml'
++STRICT = os.environ.get('RELEASE_STRICT') == '1'
++
++
++def pending(why: str):
++    """A rule whose fix belongs to a package not in this tree yet: xfail naming it (fail under RELEASE_STRICT=1)."""
++    if STRICT:
++        pytest.fail('RELEASE_STRICT: ' + why)
++    pytest.xfail(why)
++
++
++# ---------------------------------------------------------------- JS strings, comments removed
++def js_strings(src: str):
++    """(line, literal) for every JS string or template literal outside comments: the text a user can be shown."""
++    out, i, n, line = [], 0, len(src), 1
++    while i < n:
++        c = src[i]
++        if src.startswith('/*', i):
++            j = src.find('*/', i + 2); j = n if j < 0 else j + 2
++            line += src.count('\n', i, j); i = j; continue
++        if src.startswith('//', i):
++            j = src.find('\n', i); i = n if j < 0 else j; continue
++        if c in '\'"`':
++            j, start = i + 1, line
++            while j < n and src[j] != c:
++                if src[j] == '\\':
++                    j += 1
++                elif src[j] == '\n':
++                    if c != '`':
++                        break
++                    line += 1
++                j += 1
++            closed = j < n and src[j] == c
++            out.append((start, src[i:j + 1] if closed else src[i:j])); i = j + 1 if closed else j; continue
++        if c == '\n':
++            line += 1
++        i += 1
++    return out
++
++
++# WP10's TOWER_INFER (test_highway_rules.py), widened to "Towers: assumed"
++TOWER_CLAIM = re.compile(r'estimated tower|infill|implied tower|towers?\W{0,2}\s*(?:are\s+)?assumed|drawn raised', re.I)
++
++# shipped on base/1 (1c84d43); each entry: (file, phrase in lower case) -> package that removes it. Count = occurrences.
++KNOWN_R18 = {
++    ('pilot.js', 'estimated tower'): ('WP01', 1),                 # card 'span (estimated tower)', core places layer
++    ('pilot.js', 'towers: assumed'): ('WP01', 1),                 # places credit 'Towers: assumed at mapped vertices'
++    ('pilot.js', 'infill'): ('WP01', 1),                          # same credit string, 'infill'
++    ('pilot-lines3d.js', 'drawn raised'): ('WP15', 1),            # card '...; drawn raised.'
++    ('pilot-lines3d.js', 'implied tower'): ('WP15', 1),           # card '... m at implied towers every ~N m'
++}
++
++
++def tower_claims():
++    hits = {}
++    for f in sorted(HERE.glob('pilot*.js')):
++        for line, s in js_strings(f.read_text(encoding='utf-8', errors='replace')):
++            for m in TOWER_CLAIM.finditer(s):
++                key = (f.name, re.sub(r'\s+', ' ', m.group(0).lower()))
++                hits.setdefault(key, []).append(f'{f.name}:{line}: {s[:100]}')
++    html = (HERE / 'pilot.html').read_text(encoding='utf-8', errors='replace')
++    text = re.sub(r'<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->', ' ', html, flags=re.S | re.I)
++    for m in TOWER_CLAIM.finditer(text):
++        hits.setdefault(('pilot.html', m.group(0).lower()), []).append('pilot.html: ' + m.group(0))
++    return hits
++
++
++def test_r18_no_unmapped_tower_claim_in_visible_strings():
++    hits = tower_claims()
++    new = {k: v for k, v in hits.items() if k not in KNOWN_R18 or len(v) > KNOWN_R18[k][1]}
++    assert not new, ('owner addendum 5: no user-visible tower claim where no tower is mapped. New strings: '
++                     + json.dumps({f'{k[0]} "{k[1]}"': v for k, v in new.items()}, indent=1))
++    if hits:
++        owners = sorted({KNOWN_R18[k][0] for k in hits})
++        pending(f'not built yet: {"+".join(owners)} remove ' + '; '.join(v[0] for v in hits.values()))
++
++
++def test_r18b_line_card_says_not_recorded():
++    said = [f.name for f in sorted(HERE.glob('pilot*.js'))
++            if 'overhead or underground: not recorded' in f.read_text(encoding='utf-8', errors='replace').lower()]
++    if not said:
++        pending('not built yet: WP15 (a line card without a placement tag says "overhead or underground: not recorded")')
++
++
++# ---------------------------------------------------------------- R21 Map is CARTO (addenda 6 to 8)
++def modes_sources():
++    js = (HERE / 'pilot-modes.js').read_text(encoding='utf-8')
++    m = re.search(r'var SRC = \{(.*?)\n  \};', js, re.S)
++    assert m, 'pilot-modes.js: the SRC table of ground sources was not found'
++    body = m.group(1)
++    src = {}
++    for e in re.finditer(r"(?m)^    (\w+): \{(.*?)\}(?=,?\s*$|,\s*\n    \w+: \{)", body, re.S):
++        d = dict(re.findall(r"(\w+): '([^']*)'", e.group(2)))
++        src[e.group(1)] = d
++    return js, src
++
++
++def test_r21_map_is_carto_dark_with_credit():
++    js, src = modes_sources()
++    assert 'map' in src, f'pilot-modes.js has no map source: {sorted(src)}'
++    mp = src['map']
++    assert re.match(r'Map\b', mp.get('title', '')), f'the view is called "Map" (addendum 6), not {mp.get("title")!r}'
++    assert mp.get('url') == 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', f'Map default is CARTO dark_all: {mp.get("url")}'
++    carto = {k: v for k, v in src.items() if 'basemaps.cartocdn.com' in v.get('url', '')}
++    uncredited = {k: v.get('credit') for k, v in carto.items() if 'CARTO' not in v.get('credit', '') or 'OpenStreetMap' not in v.get('credit', '')}
++    assert not uncredited, f'every CARTO style names CARTO and OpenStreetMap in its credit line: {uncredited}'
++    assert re.search(r"var DEFAULT = 'sat'", js), 'the app opens on satellite (addenda 4, 7, 8), Map is a choice'
++
++
++def test_r21_carto_host_allowed_and_listed():
++    spec = importlib.util.spec_from_file_location('_tps', HERE / 'test_pilot_static.py')
++    tps = importlib.util.module_from_spec(spec); spec.loader.exec_module(tps)
++    assert 'basemaps.cartocdn.com' in tps.ALLOWED_HOSTS, 'basemaps.cartocdn.com in test_pilot_static.ALLOWED_HOSTS'
++    lu = LIVE / 'live_urls.json'
++    if not lu.is_file():
++        pending('not built yet: WP06 (tools/explore/live/live_urls.json, the one list of requests, lists the CARTO host)')
++    assert 'basemaps.cartocdn.com' in lu.read_text(encoding='utf-8'), 'live_urls.json lists basemaps.cartocdn.com (WP06)'
++
++
++def test_r21_no_openstreetmap_standard_map_style():
++    _, src = modes_sources()
++    osm = sorted(k for k, v in src.items() if 'tile.openstreetmap.org' in v.get('url', ''))
++    if osm:
++        pending(f'not built yet: WP13 removes the OpenStreetMap standard Map style (addendum 8): {osm}')
++
++
++# ---------------------------------------------------------------- R22 / R23 the gate itself (R8 item 1)
++def test_r22_deploy_waits_for_the_pilot_gate():
++    wf = WORKFLOW.read_text(encoding='utf-8')
++    jobs = wf.split('\njobs:', 1)[-1]
++    has_gate = re.search(r'(?m)^  pilot-gate:\s*$', jobs)
++    if not has_gate:
++        pending('not committed yet: B10 HUNKS/explore-code.yml.diff (WP01 or the owner): pilot-gate job before build')
++    gate = re.split(r'(?m)^  (?=[\w-]+:\s*$)', jobs)
++    blocks = {b.split(':', 1)[0]: b for b in gate if b.strip()}
++    assert 'tools/explore/live/pilot_gate.sh' in blocks.get('pilot-gate', ''), 'pilot-gate runs tools/explore/live/pilot_gate.sh'
++    assert re.search(r'(?m)^    needs:\s*\[?\s*pilot-gate\b', blocks.get('build', '')), 'build: needs: pilot-gate'
++    assert re.search(r'(?m)^    needs:\s*build\b', blocks.get('deploy', '')), 'deploy: needs: build'
++    assert re.search(r'retention-days:\s*7\b', blocks.get('build', '')), 'upload-pages-artifact keeps the site 7 days (withdrawal route)'
++    assert 'playwright' not in blocks.get('pilot-gate', '').lower(), 'no browser in the pilot gate'
++
++
++def gate_lists():
++    sh = (LIVE / 'pilot_gate.sh').read_text(encoding='utf-8')
++    req = re.search(r'(?m)^REQUIRED_TESTS="([^"]*)"', sh).group(1).split()
++    opt = re.search(r'(?m)^OPTIONAL_TESTS="([^"]*)"', sh).group(1).split()
++    return req, opt
++
++
++def test_r23_gate_runs_only_no_browser_tests():
++    req, opt = gate_lists()
++    assert 'test_pilot_static.py' in req and 'test_pilot_release.py' in req
++    assert os.access(LIVE / 'pilot_gate.sh', os.X_OK), 'pilot_gate.sh is executable'
++    missing = [t for t in req if not (HERE / t).is_file()]
++    assert not missing, f'required gate tests missing: {missing}'
++    browser = []
++    for t in req + opt:
++        f = HERE / t
++        if not f.is_file():
++            continue
++        s = f.read_text(encoding='utf-8')
++        top = re.search(r'(?m)^(?:from playwright|import playwright)', s)   # an unguarded top-level import needs a browser
++        if top:
++            browser.append(t)
++        elif re.search(r'(?m)^\s+(?:from|import)\s+playwright', s) and not re.search(r'skipif\([^)]*(?:Playwright|playwright|CH is None|sync_playwright is None)', s):
++            browser.append(t + ' (uses Playwright without a skip when it is absent)')
++    assert not browser, f'the pilot gate has no browser: {browser}'
++
++
++# ---------------------------------------------------------------- R24 shared pins (R7 item 4)
++def test_r24_shared_pins_catch_one_changed_byte(capsys):
++    spec = importlib.util.spec_from_file_location('_check_pins', LIVE / 'check_pins.py')
++    cp = importlib.util.module_from_spec(spec); spec.loader.exec_module(cp)
++    assert cp.self_test() == 0, capsys.readouterr().out
+-- 
+2.43.0
+
+
+From b18ac520077da72aad844a837c8acf0f7a15269f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:56:25 +0000
+Subject: [PATCH 3/3] Pilot gate: also run test_pilot_fuse.py's no-browser link
+ test when WP22's module is in the tree (B10, R7 item 3)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/live/pilot_gate.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/explore/live/pilot_gate.sh b/tools/explore/live/pilot_gate.sh
+index 9b9b8d4..0c64ff7 100755
+--- a/tools/explore/live/pilot_gate.sh
++++ b/tools/explore/live/pilot_gate.sh
+@@ -19,7 +19,7 @@ cd "$ROOT" || exit 2
+ # required: in every tree from base/1 on
+ REQUIRED_TESTS="test_pilot_static.py test_pilot_geo.py test_pilot_bng.py test_pilot_graph.py test_theme.py test_pilot_release.py"
+ # optional: static tests of packages not merged yet (static part only; browser tests skip without Playwright)
+-OPTIONAL_TESTS="test_pilot_stamp.py"
++OPTIONAL_TESTS="test_pilot_stamp.py test_pilot_fuse.py"
+ 
+ fail=0
+ step() { printf '\n== %s\n' "$*"; }
+-- 
+2.43.0
+
