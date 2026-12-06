@@ -241,6 +241,14 @@ echo $(( $(date +%s) - 1 )) > "$L/announce.until"; bash "$X" Y3 true 2>"$S/y4.tx
 a=$(grep -c "brun: NEW\|--all <id>\|grant file" "$S/y1.txt"); b=$(grep -c "brun: NEW\|--all <id>\|grant file" "$S/y2.txt"); c=$(grep -c "brun: NEW" "$S/y3.txt"); d=$(grep -c "brun: NEW" "$S/y4.txt")
 [ "$a $b $c $d $y2" = "3 3 1 0 75" ] && ok 16 "three lines at an ask and at a refused ask, once for a gate and not for its steps, none after the hour" || bad 16 "$a $b $c $d $y2 $(cat "$S/y2.txt")"
 
+# 17. the command the ticket starts runs ahead of other work: niceness -10, whatever the caller's; locks/priority holds another value
+fresh
+a=$(bash "$X" Z5 nice 2>/dev/null | head -1); b=$(nice -n 7 bash "$X" Z5 nice 2>/dev/null | head -1)
+c=$(bash "$X" --gate g5 bash -c "nice; bash $X g5 nice" 2>/dev/null | head -2 | tr '\n' ' ')
+echo 10 > "$L/priority"; d=$(bash "$X" Z5 nice 2>/dev/null | head -1); rm -f "$L/priority"
+if [ "$(id -u)" = 0 ]; then [ "$a|$b|$c|$d" = "-10|-10|$(nice) -10 |10" ] && ok 17 "a run and a gate's step run at niceness -10 also when the caller was niced; the gate script itself is left alone; locks/priority changes it" || bad 17 "$a|$b|$c|$d"
+else echo "17 SKIP: not root, a negative niceness cannot be set here ($a|$b|$c|$d)"; fi
+
 left=$(ls "$L/tickets" 2>/dev/null | wc -l)
 echo "ticket files left behind: $left"
 rm -rf "$S"
