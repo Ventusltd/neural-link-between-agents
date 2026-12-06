@@ -22,13 +22,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 21,
+  "active": 20,
   "done": 39,
   "paused": 2,
   "queued": 38,
-  "ready": 25
+  "ready": 26
  },
- "generated": "2026-12-06T19:08:29Z",
+ "generated": "2026-12-06T19:08:34Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -3509,7 +3509,10 @@
    "c": 4,
    "cj": 3,
    "cluster": "gridatlas",
-   "ended": "2026-12-06T18:41:09Z",
+   "earlier_reports": [
+    "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP39.md"
+   ],
+   "ended": "2026-12-06T19:08:34Z",
    "id": "WP39",
    "k": 3499375327,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP39.json",
@@ -3517,7 +3520,10 @@
    "lessons": [
     "The GridAtlas v7 extractor (globalgrid2050 repd_grid_atlasv7/scripts/fetch_grid_datav6.py) drops element ids; no copy of the line data in the estate has OSM ids, and Overpass/OSM hosts are refused by the sandbox proxy, so ids need an owner-side run or an extractor fix.",
     "Put new GridAtlas data under data/<name>/<stamp>/, not under atlas/: pr-gate treats any 12-digit stamp segment under atlas/ as a generation needing a pinned composition and proof.",
-    "gh pr create fails here (GraphQL blocked); open drafts with gh api repos/<o>/<r>/pulls -F draft=true -F body=@file."
+    "gh pr create fails here (GraphQL blocked); open drafts with gh api repos/<o>/<r>/pulls -F draft=true -F body=@file.",
+    "The GridAtlas v7 files (globalgrid2050@bec6cdd) are the only copy of the line data with source nodes and full tags; they join to atlas-v9 row for row, so key side files by v9 row and verify by sha256 rather than copying geometry.",
+    "Delta-coded 1e-7 integer JSON gzips to about 5.8 B per point; window costs need BNG, and cosmic gridnav-core wgs84ToBng works from node with no pyproj.",
+    "gh pr create fails here (GraphQL blocked); use gh api repos/<o>/<r>/pulls (POST, or PATCH to update) with -F body=@file."
    ],
    "model": "opus",
    "notes": [
@@ -3553,26 +3559,27 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP39",
-   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP39.patch",
+   "patch": null,
+   "patch_note": "checkpoint patch skipped: 3098178 bytes",
    "product": {
     "base": "98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5",
     "base_tag": null,
     "branch": "preview/line-placement-tags",
-    "commits": 1,
-    "head": "956c32178cc11e0ed89307b7f7a00f6cd60f06eb",
+    "commits": 2,
+    "head": "0a443c0b740523bc385945dcba2a4a223aff41e7",
     "repo": "Ventusltd/gridatlas",
     "uncommitted_files": 0
    },
-   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP39.md",
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP39-r2.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 93,
    "started": "2026-12-06T18:28:19Z",
-   "status": "active",
-   "summary": "Draft PR Ventusltd/gridatlas#173 adds a dated side-file release (data/line-tags/202612061840) with OpenStreetMap placement tags as mapped for all 14,565 atlas-v9 line sections, keyed by row, plus a build tool with byte-for-byte check and 17 tests; all local gates and PR CI green. OpenStreetMap element ids are unknown in every row because the v7 extract dropped them and Overpass is unreachable from this machine.",
+   "status": "ready",
+   "summary": "Draft PR Ventusltd/gridatlas#173 now carries two dated side releases keyed by atlas-v9 row: placement tags as mapped (202612061840) and the lossless delta-coded mapped points of all 11,852 overhead sections (202612061900, 745,130 B gzip; median 10 km window 364 B). All tests, the repo PR gate and PR CI are green; OSM element ids remain unknown because the v7 extract dropped them.",
    "title": "GridAtlas: export line and cable placement tags in a new dated data release",
    "turns": 6,
-   "updated": "2026-12-06T19:03:41Z",
+   "updated": "2026-12-06T19:08:34Z",
    "used_by": [],
    "uses": [
     "SC-MASTER"
