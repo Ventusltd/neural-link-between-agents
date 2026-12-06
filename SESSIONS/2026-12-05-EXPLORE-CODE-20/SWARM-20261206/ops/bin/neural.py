@@ -161,6 +161,13 @@ def build_index():
         if r['turns'] > 40:                      # a note is a turn: a moon of the run; the index carries the last 40
             r['notes'] = r['notes'][-40:]
         r['k'] = int(hashlib.sha256(r.get('key', r['id']).encode('utf-8')).hexdigest()[:8], 16)
+    order, seen_in = {}, {}
+    for r in runs:                               # runs are in seq order, so these ordinals only ever append
+        cl = r.get('cluster') or 'unclustered'
+        order.setdefault(cl, len(order))
+        r['c'] = order[cl]                       # the cluster's ordinal, by first appearance
+        r['cj'] = seen_in.get(cl, 0)             # the run's ordinal inside its cluster
+        seen_in[cl] = r['cj'] + 1
     for r in runs:
         r['used_by'] = sorted(used_by.get(r['id'], []))
     doc = {
@@ -323,6 +330,8 @@ def main(argv=None):
                     if '=' not in kv:
                         die('expected key=value, got %r' % kv)
                     k, v = kv.split('=', 1)
+                    if k in ('seq', 'key', 'id', 'schema'):
+                        die('%s is issued once and cannot be set' % k)
                     rec[k] = parse_value(v)
                 if rec.get('status') not in STATUSES:
                     die('status must be one of %s' % ', '.join(STATUSES))
@@ -331,8 +340,15 @@ def main(argv=None):
                 if not os.path.isfile(a.report):
                     die('no such report file: %s' % a.report)
                 with open(a.report, 'rb') as f:
-                    rep = write('reports/%s.md' % a.id, screen_bytes(f.read(), a.report))
+                    body = screen_bytes(f.read(), a.report)
+                name, n = 'reports/%s.md' % a.id, 1
+                while os.path.exists(swpath(name)) and open(swpath(name), 'rb').read() != body:
+                    n += 1                       # a second finish never overwrites the first report
+                    name = 'reports/%s-r%d.md' % (a.id, n)
+                rep = write(name, body)
                 paths.append(rep)
+                if rec.get('report') and rec['report'] != rep:
+                    rec.setdefault('earlier_reports', []).append(rec['report'])
                 rec['report'] = rep
                 if a.wt:
                     info, patch = product(a.wt)
@@ -348,7 +364,7 @@ def main(argv=None):
                 if a.summary:
                     rec['summary'] = a.summary.strip()[:600]
                 if a.lesson:
-                    rec['lessons'] = ((rec.get('lessons') or []) + [x.strip()[:300] for x in a.lesson if x.strip()])[-5:]
+                    rec['lessons'] = ((rec.get('lessons') or []) + [x.strip()[:300] for x in a.lesson if x.strip()])[-12:]
                 rec['status'], rec['ended'] = a.status, now()
                 msg = 'Swarm run %s: %s, report filed' % (a.id, a.status)
             paths.append(save(rec))

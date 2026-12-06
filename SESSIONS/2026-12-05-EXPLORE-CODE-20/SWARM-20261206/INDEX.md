@@ -27,3 +27,6 @@ State at 16:40Z: live Drone View is cosmic dd15421 (15:56Z); stage 2 unpublished
 6. The coordinator's working rules the owner may overrule: security as security of supply (addendum 14); "can this be seen" decided from tags (addendum 17); tower markers on tagged overhead sections (addendum 16).
 7. Rule-drawn equipment inside a substation fence (gantries, busbars, transformers), as See Through draws it: assumed, not mapped. Build it behind a flag, off, until the owner rules (reports/SEETHROUGH-STUDY.md).
 8. Licence labels: LICENSE-MANIFEST row 18 calls See Through's model.js Apache-2.0 while See Through's own LICENSE.md says CERN-OHL-S v2; the scanner lines are byte-identical in Learn the Kuiper's modules/descent.js, which its NOTICE puts under Apache-2.0. The owner should confirm the route.
+
+Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a guessed time and ran ahead of the clock by up to an hour; their order is right. Commit times are the record. From RELAY-1803.md on, names use the machine clock.
+9. From K09: two NESO licence terms are unconfirmed and the Elexon repositories state no licence; gridatlas atlas/data/interconnector-endpoints.json line 13 holds a local user path that should not be public.
