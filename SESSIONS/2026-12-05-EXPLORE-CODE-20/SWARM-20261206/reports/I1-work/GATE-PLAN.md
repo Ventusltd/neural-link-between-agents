@@ -39,3 +39,9 @@ Rewritten at each new head. "Green on sha" means the suite ran green on that exa
 - Next browser group, once the 56ce7f9 chain has run (not queued yet, so I hold only one place in the queue):
   WP28-opt + WP16: test_pilot_landmarks.py, test_pilot_flyhere.py, test_pilot_stick.py (+ test_pilot_zoomout.py if the B04 group passed on 56ce7f9).
 - Forecasts for merges still to come (trial merges in /tmp/vk/build/wt/I1-pre): REDS.md F1 (WP15B vs A2's stray-line port) and F2 (B01 conflicts with B02).
+
+## Update 20:10Z: head 0051190 (WP16 undone by A1; + WP30 b15a337, + WP12B 0051190)
+- No browser on 0051190: L01 ci.sh 1 broken (H38, REDS.md R2, clears with t4/A1-tour: trial 287b8d6 green), 21 expected; my sweep identical to base/3 (9 known); harness 6/6 green.
+- Browser, 56ce7f9 group B04 (old script, 20:04Z): zoomout 5 passed, then test_frame_time_at_the_top FAILED median frame 66.6 ms (limit 60) with the zoom-wide layer at 0.39 ms, load average 13.7. Fixed-threshold frame timing under load: probably the machine, NOT called red. One rerun of that test is due (on the current head). pose and flyhere did not run (-x).
+- Groups B09 (ticket 5) and B02+WP09 still to run on 56ce7f9.
+- Next group on the current head when the chain is done: zoomout::test_frame_time_at_the_top (rerun), test_pilot_pose.py, test_pilot_flyhere.py (WP28-opt changes Fly here), test_pilot_hyperjump.py (WP12B; B01 later), test_pilot_stick.py (pilot.js changed by B04, B09, WP28-opt).
