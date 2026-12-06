@@ -198,3 +198,9 @@ Coordinator: the 1,000 words are reports/VACCINES-1000.md; the five lanes are or
 "Establish the workflow files no permissions needed!"
 
 Coordinator: the owner authorises the swarm to add the workflow files that were held for him in cosmic: L01's drone-view-ci.yml (ci.sh on every push and pull request), the CVAA inoculate consumer workflow pinned by SHA, WP07's live smoke, B09's and B10's hunks and the LiDAR publishing step. The push holder (Z1) applies them in a separate push AFTER the frozen version is live and proven, one workflow change per commit, each checked (YAML parses, actionlint where available) and its first run followed; any that breaks the deploy is reverted at once. If the token refuses workflow changes, that is reported plainly, not worked around. GridAtlas PRs 171 and 172 are unchanged by this: making a generation live stays the owner's.
+
+## Addendum 35 (21:40, owner, verbatim)
+
+"Put 5 agents to test the drone view app and ask them to navigate to 5 different substations at least 50 miles a part and then all of then to go to Thorpe marsh substation and then cleve hill solar farm and ask them to come with report of what issues they find in the navigation"
+
+Coordinator: ordered as FLY-5 (orders/FLY-5.md), F1 to F5.
