@@ -26,8 +26,8 @@ A. INVENTORY (counts as found in the pinned files)
     fields: ['agreement_type', 'connection_site', 'connection_site_placeable', 'connection_sites', 'customer', 'match_confidence', 'match_method', 'mw_contracted', 'neso_project_name', 'note', 'plant_type', 'project_status', 'register', 'repd_name', 'repd_ref', 'technology']
     a contracted connection date field: none
     distinct NESO project names 514 for 769 rows; names bound to more than one REPD row: 178 (so megawatts cannot be summed per site from this file)
-    HIGH matches where REPD names solar, storage or wind: 444; NESO plant type includes the same kind: 386 (87%)
-    MEDIUM matches where REPD names solar, storage or wind: 257; NESO plant type includes the same kind: 175 (68%)
+    HIGH matches 469: the NESO plant type includes the REPD kind of plant for 405 (86%); differs for 64; not comparable 0
+    MEDIUM matches 298: the NESO plant type includes the REPD kind of plant for 191 (64%); differs for 106; not comparable 1
 B. PLANNED CHANGES AT CONNECTION POINTS (rows NESO publishes for a future year; not commitments, not delivery dates)
   located points whose earliest published change year is: {'2026': 80, '2028': 167, '2030': 71, '2033': 23}; located with none published: 148
   the whole: 886 = with planned changes, located 341 + not located 288; none published, located 148 + not located 109
@@ -50,12 +50,14 @@ C. REPD PIPELINE BY AGE (reference day 2026-10-23; REPD records no reason for a 
   operational since 2021, bess            80 projects: permission to operation median 3.0 years (10th to 90th centile 1.4 to 4.8)
   operational since 2021, wind_onshore    36 projects: permission to operation median 5.5 years (10th to 90th centile 2.5 to 7.7)
   operational since 2021, wind_offshore    7 projects: permission to operation median 6.4 years (10th to 90th centile 5.3 to 8.3)
+  megawatts are sums of register rows: 3087 live rows in 2714 developments; 355 developments hold more than one live row (728 rows, 54076 MW), for example solar and storage on one site, so a sum counts rows, not sites
 D. PIPELINE WITHIN 10 km STRAIGHT LINE OF A LOCATED CONNECTION POINT (a screening count; where a project connects is not recorded in REPD)
   located points 489; with at least one live REPD project inside: 461; megawatts inside, median 454, 90th centile 1628
   live REPD projects (submitted, awaiting or under construction) with coordinates: 3063; inside the radius of at least one located point: 1941 (63%); of none: 1122
   nearest located connection point to a live project: median 7.3 km; within 10 km 63%; within 25 km 90%; beyond 50 km 4%
 E. THE REGISTER'S CONNECTION SITE AGAINST THE NEAREST SUBSTATION (straight lines; HIGH confidence matches with one named site)
   HIGH confidence rows 469; with one named site 429; of those the file marks the site as on the map for 199 and not on the map for 230
+  of those 199 on the map, the kind of plant agrees for 185 (the rows a declared-connection edge can honestly use today)
   not compared: {'not HIGH confidence': 300, 'site name not on the map': 256, 'no single named site': 40}
   offshore wind  16 projects: the named site is the nearest mapped substation of its class or above for 4 (25%); among the nearest three for 9; median straight line to the named site 83.7 km, to the nearest 64.6 km
   onshore       157 projects: the named site is the nearest mapped substation of its class or above for 86 (55%); among the nearest three for 132; median straight line to the named site 7.4 km, to the nearest 6.0 km
