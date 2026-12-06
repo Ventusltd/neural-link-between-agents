@@ -252,3 +252,9 @@ Coordinator: ordered as INTEGRATE-18 (orders/INTEGRATE-18.md).
 "Design Python scripts and CI CD testing to separate and develop unique code for drone view"
 
 Coordinator: ordered as IG13 in INTEGRATE-18, ahead of IG7 and IG8.
+
+## Addendum 44 (22:23, owner, verbatim)
+
+"And explore code visualisers can map dependencies too"
+
+Coordinator: added to INTEGRATE-18 for IG1, IG3 and IG13.
