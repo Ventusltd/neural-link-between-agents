@@ -49,3 +49,9 @@ Verdict: train 3 is live.
 - Served: read by the coordinator at 19:48Z (section above): pilot-view.js served with its WP13 first line, pilot.js pinned to gridatlas 98b5004c with no tile.openstreetmap.org, pilot-modes.js on CARTO dark_all; the same three addresses this tool lists.
 - Not checked here: anything in a real browser (the owner's phone is the real test).
 Verdict: train 3 is live. This section is L02's worked example of push2proof on train 3; it repeats the 19:48Z verdict by machine for the build side.
+
+## 20:17Z read-back of train 3b (cosmic main d60192d, the stop fix alone, pushed 19:58:29Z)
+- Deploy: explore-code run 47694684904 completed, success, at 20:16:14Z (18 minutes after the push).
+- Served https://code.globalgrid2050.com/explore-code/pilot/pilot-stick.js?rb=d60192d carries all four of the manifest's markers, each absent on train 3: the module line with version '3' and owner 'GIMBAL-38 + WP28'; SETTLE_MPS = 233; DIP_PER_MS = 1.43; and "let go to hover" in the help text.
+- Read by the coordinator through its page fetch tool. Not read: the page's own tags, and anything on a real phone.
+Verdict: train 3b is live. Known and shipped as recorded in ../trains/3b.md: a tap on FAST still flies off and a held stick with FAST still climbs, until N1's speed law ships in train 4.
