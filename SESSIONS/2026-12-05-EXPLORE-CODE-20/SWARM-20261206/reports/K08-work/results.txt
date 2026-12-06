@@ -27,17 +27,18 @@ longest leg in the file: 1259 km, Isles Of Scilly Primary Substation to unnamed 
 nearest other substation (800 sampled): median 1.7 km, p90 6.2 km
 
 leg                               km | navigate: hyper fast normal | core flyTo (sheets today)  | See Through fall
-nearest neighbour, median        1.7 |   1.45   3.03   6.06 s    |    3.2 s                   | 10.0 s to the card
-50 miles                        80.5 |   2.35   4.89   9.78 s    |   16.9 s                   | 10.0 s to the card
-median leg                     259.6 |   2.65   5.52  11.04 s    |   20.6 s                   | 10.0 s to the card
-London to Glasgow              555.8 |   2.85   5.93  11.86 s    |   23.1 s                   | 10.0 s to the card
-p90 leg                        553.4 |   2.85   5.93  11.86 s    |   23.0 s                   | 10.0 s to the card
-longest leg                   1259.3 |   3.06   6.38  12.75 s    |   25.7 s                   | 10.0 s to the card
+nearest neighbour, median        1.7 |   1.45   3.03   6.06 s    |    3.2 s                   | 8.0 s at the substation, 10.0 s arrival
+50 miles                        80.5 |   2.35   4.89   9.78 s    |   16.9 s                   | 8.0 s at the substation, 10.0 s arrival
+median leg                     259.6 |   2.65   5.52  11.04 s    |   20.6 s                   | 8.0 s at the substation, 10.0 s arrival
+London to Glasgow              555.8 |   2.85   5.93  11.86 s    |   23.1 s                   | 8.0 s at the substation, 10.0 s arrival
+p90 leg                        553.4 |   2.85   5.93  11.86 s    |   23.0 s                   | 8.0 s at the substation, 10.0 s arrival
+longest leg                   1259.3 |   3.06   6.38  12.75 s    |   25.7 s                   | 8.0 s at the substation, 10.0 s arrival
 long-leg profile (pilot.js:331,335): height reaches the cruise level at u=0.215 and leaves it at u=0.785; ground covered by then 7.0% and 93.0%; tiles paused for 0.15<u<0.85
   median leg   hyper 2.65 s: climb 0.57, cruise 1.51, drop 0.57; cruise height 91 km; first arrival tile request today 0.40 s before landing
   longest leg  hyper 3.06 s: climb 0.66, cruise 1.74, drop 0.66; cruise height 441 km; first arrival tile request today 0.46 s before landing
-See Through script (descent.js:438-447, :550-551): stars 1.0 s, gather to 3.3 s, zoom 9 at 4.0 s, held to 6.0 s, zoom 16 at 8.0 s, satellite at 8.0 s, card at 10.0 s; pauses 1.0 + 2.0 = 3.0 s
-See Through 3D (see3d.js:185,216; model.js:54,451): camera tips 2.2 s; model clock starts up to 1.8 s early; pieces end between 4.6 and about 9.5 s on that clock: 2.8 to 7.7 s after its data is in
+See Through script (descent.js:438-447, :550-551): stars 1.0 s, gather to 3.3 s, zoom 9 at 4.0 s, held to 6.0 s, zoom 16 (the substation) at 8.0 s, satellite switched on at 8.0 s, arrive() (link written, 3D begins) at 10.0 s; pauses 1.0 + 2.0 = 3.0 s
+See Through on a 390x844 phone: the caption names the substation from 0 s; the name and voltage card shows at 3.5 s; the real map shows through from about 3.5 s
+See Through 3D (see3d.js:185,216; model.js:54,416-417,451): camera tips 2.2 s; the model clock starts up to 1.8 s early; pieces end between 5.59 and 9.55 s on that clock: 3.8 to 7.8 s after its data is in
 
 == 4. the imagery window an arrival draws on a phone (rule: pkg/B06@b571c7d pilot.js:250-257, same as cosmic@1b975ca3 pilot.js:716-719)
 stage 2 arrival: 260 m above ground, 700 m back (pilot-hyperjump.js:129-130)
@@ -49,8 +50,8 @@ star pose: 900 m above ground, pitch -28 degrees (WP13)
 bytes of one imagery tile: not measured (the imagery host is not local data); the budget for the ground is stated in requests
 
 == 5. See Through from one substation to the next (descent.js:427-431, :540-545): the view first rises to the stars
-at 60 frames a second: rise 3.05 s, then the 10.0 s fall: card 13.0 s after GO
-at 30 frames a second: rise 3.03 s, then the 10.0 s fall: card 13.0 s after GO
+at 60 frames a second: rise 3.05 s, then the fall: at the next substation 11.0 s after GO, arrive() at 13.0 s
+at 30 frames a second: rise 3.03 s, then the fall: at the next substation 11.0 s after GO, arrive() at 13.0 s
 
 == 6. the frame clock (cosmic@1b975ca3 pilot.js:894,898): a frame advances a flight by at most 0.1 s
 frames of  16.7 ms: a 2.65 s flight lasts 2.65 s on the wall clock
