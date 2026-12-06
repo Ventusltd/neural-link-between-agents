@@ -21,13 +21,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 18,
+  "active": 19,
   "done": 39,
   "paused": 2,
   "queued": 38,
-  "ready": 26
+  "ready": 25
  },
- "generated": "2026-12-06T18:58:22Z",
+ "generated": "2026-12-06T18:58:47Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -3514,6 +3514,11 @@
      "n": 2,
      "t": "2026-12-06T18:37:00Z",
      "text": "Built and committed 956c3217 on preview/line-placement-tags: 9 new files, 17 unit tests pass, rebuild --check byte-identical, pr-gate all PASS; next: push and open draft PR"
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T18:58:47Z",
+     "text": "Coordinator: resumed at 1858Z; read orders/RELAY-1858.md (a second side release: the mapped points of overhead sections, for towers)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP39",
@@ -3532,11 +3537,11 @@
    "schema": "swarm-run.v1",
    "seq": 93,
    "started": "2026-12-06T18:28:19Z",
-   "status": "ready",
+   "status": "active",
    "summary": "Draft PR Ventusltd/gridatlas#173 adds a dated side-file release (data/line-tags/202612061840) with OpenStreetMap placement tags as mapped for all 14,565 atlas-v9 line sections, keyed by row, plus a build tool with byte-for-byte check and 17 tests; all local gates and PR CI green. OpenStreetMap element ids are unknown in every row because the v7 extract dropped them and Overpass is unreachable from this machine.",
    "title": "GridAtlas: export line and cable placement tags in a new dated data release",
-   "turns": 3,
-   "updated": "2026-12-06T18:41:09Z",
+   "turns": 4,
+   "updated": "2026-12-06T18:58:47Z",
    "used_by": [],
    "uses": [
     "SC-MASTER"
@@ -4430,6 +4435,11 @@
      "n": 4,
      "t": "2026-12-06T18:44:03Z",
      "text": "Correction for relay 1806: the wavy shapes at Thorpe Marsh (recording C, 48.6 s) are the live 3D lines module, not the tour-place layer: pilot-lines3d.js:99-112 droops every mapped segment by the full class sag (10.8 m at 400 kV), and the release has 49 mapped 400 kV segments shorter than 60 m at that compound. The tour-place layer still held London's towers (culled beyond 7 km). WP15 removes the sag. Detail: top of reports/N4-hunks/WP15B-tower-points.diff."
+    },
+    {
+     "n": 5,
+     "t": "2026-12-06T18:58:47Z",
+     "text": "Coordinator: read orders/RELAY-1858.md (WP15B READY: PILOT.seen, seenPoints; only one seen overhead section in three has usable points today; word markers truthfully)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N4",
@@ -4439,8 +4449,8 @@
    "started": "2026-12-06T17:58:35Z",
    "status": "active",
    "title": "Fluid controls: pylons and substations that rise",
-   "turns": 5,
-   "updated": "2026-12-06T18:44:03Z",
+   "turns": 6,
+   "updated": "2026-12-06T18:58:47Z",
    "used_by": [],
    "uses": [
     "WP15B",
@@ -4675,6 +4685,11 @@
      "n": 5,
      "t": "2026-12-06T18:52:56Z",
      "text": "Coordinator ruling (18:54Z): the keymap red test_help_line_and_labels_are_not_hand_written is older than 3b (identical on train 3's head and on base/2: pilot-arrival.js title 'Load LiDAR now (L)'). Record it in 3b's manifest as known and not 3b's; it does not block 3b. The fix goes to N3 (arrival). Two brun calls back to back for the reduced gate are accepted as one gate."
+    },
+    {
+     "n": 6,
+     "t": "2026-12-06T18:58:47Z",
+     "text": "Coordinator: read orders/RELAY-1858.md (WP15B joins train 4)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A1",
@@ -4684,8 +4699,8 @@
    "started": "2026-12-06T18:38:10Z",
    "status": "active",
    "title": "Release pipeline: train 3b (the hover alone) and train 4 prepared ahead",
-   "turns": 6,
-   "updated": "2026-12-06T18:52:56Z",
+   "turns": 7,
+   "updated": "2026-12-06T18:58:47Z",
    "used_by": []
   },
   {
