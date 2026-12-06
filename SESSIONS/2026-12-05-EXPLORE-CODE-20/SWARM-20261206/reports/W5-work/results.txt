@@ -1,0 +1,70 @@
+pin neural-link-between-agents@247b4597 (2026-12-06T20:01:34+00:00)
+ledger written 2026-12-06T20:01:34Z; runs 152; clusters 23
+status {'active': 27, 'done': 40, 'ready': 28, 'queued': 55, 'paused': 2}
+started 97; of them naming at least one run they build on (uses) 51; naming none 46
+  started, naming none: COORDINATOR SC-INTEGRATION SC-NAVIGATION SC-STARVIEW SC-DATA SC-ARRIVALS SC-FLIGHT SC-GRIDATLAS SC-POLISH SC-QA R1 R2 R3 R4 R5 R6 R7 R8 T1 T2 F01 F02 F03 F04 WALK KUIPER-STUDY B11 A1 A3 A4 A2 A5 A7 A6 A8 D1 D2 D3 I1 I2 L01 L02 W1 W2 W3 W4
+edges 159 from 73 runs to 57 runs; to no run 0; inside one cluster 24, across clusters 135
+most used: SC-MASTER 40, KUIPER-STUDY 13, SEETHROUGH-STUDY 8, WP15 5, WP14 5, F03 5
+  K01 used_by ['SUN-1', 'W5']
+  K02 used_by ['W5']
+  K04 used_by ['W5']
+  K05 used_by ['W5']
+  K06 used_by ['W5']
+  K09 used_by ['S1', 'W5']
+finished (done or ready) 68; with a report 68; with lessons 50; without lessons: SC-INTEGRATION SC-NAVIGATION SC-STARVIEW SC-DATA SC-ARRIVALS SC-FLIGHT SC-GRIDATLAS SC-POLISH SC-QA SC-MASTER R1 R2 R3 R4 R5 R6 R7 R8
+lessons in run records 134, in 52 records; turns (notes) 331 in 69 records; estimated times (approx) 49
+runs claiming files (owns) 14
+largest cluster: flight tests, 20 runs
+LESSONS.md: 25 numbered lessons; last changed 3e772cc 2026-12-06T16:38:19+00:00
+ledger checker in automation/: no
+SWARMS.json at the root: no
+
+== eight runs drawn by Vogel shots over the ledger in seq order (seed 20261206, size 152)
+shots [126, 68, 10, 104, 46, 140, 82, 24]
+  seq 126 I1        active  cluster "integration" c 2 cj 4; uses 0, used_by 0, turns 2, lessons 0, report no
+  seq  68 F16       queued  cluster "flight tests" c 11 cj 15; uses 0, used_by 0, turns 0, lessons 0, report no
+  seq  10 SC-MASTER done    cluster "scope" c 1 cj 9; uses 9, used_by 40, turns 0, lessons 0, report yes
+  seq 104 K10       paused  cluster "scada design" c 16 cj 4; uses 3, used_by 0, turns 6, lessons 0, report no
+  seq  46 B08       ready   cluster "recommendation builds" c 12 cj 2; uses 3, used_by 1, turns 2, lessons 3, report yes
+  seq 140 L05       queued  cluster "logic integration" c 20 cj 6; uses 0, used_by 0, turns 0, lessons 0, report no
+  seq  82 WP27      queued  cluster "flight" c 14 cj 1; uses 1, used_by 0, turns 0, lessons 0, report no
+  seq  24 WP14      ready   cluster "starview" c 7 cj 1; uses 1, used_by 5, turns 0, lessons 2, report yes
+  the size is part of the draw: over 151 runs the same seed gives [126, 68, 10, 104, 46, 139, 82, 24]
+  of the 8: started 5; with a report 3; with lessons 2; naming what they use 5; used by another 3
+
+== the pattern catalogue: ordinal p by first filing of each abstract, then order inside it
+  W4 first filed 9d6fbfc at 2026-12-06T19:54:22+00:00: 8 keys, p 0 to 7
+  W1 first filed 54f175b at 2026-12-06T19:54:36+00:00: 7 keys, p 8 to 14
+  W3 first filed 1497dd7 at 2026-12-06T19:54:52+00:00: 6 keys, p 15 to 20
+  W5 first filed dfc4ff0 at 2026-12-06T19:55:00+00:00: 12 keys, p 21 to 32
+  W2 first filed 2966814 at 2026-12-06T19:55:12+00:00: 9 keys, p 33 to 41
+  keys 42; not placed in a family: []; in a family but not filed: []
+  c 0 tests that set the bar (4): same-test p0 W4 cj0, timed-journey p7 W4 cj1, question-as-mission p18 W3 cj2, measure-the-mission p32 W5 cj3
+  c 1 one address (7): one-address-two-lenses p1 W4 cj0, pin-is-a-record p15 W3 cj1, status-ladder p16 W3 cj2, edition-diff p17 W3 cj3, issued-key p21 W5 cj4, cluster-cell p24 W5 cj5, retire-by-append p29 W5 cj6
+  c 2 the hand (5): one-hand-one-grammar p2 W4 cj0, land-stopped p4 W4 cj1, every-way-in p13 W1 cj2, release-means-hover p35 W2 cj3, still-costs-nothing p41 W2 cj4
+  c 3 fair showing (4): on-means-drawn p3 W4 cj0, vogel-shots p22 W5 cj1, even-thinning p23 W5 cj2, one-ruler p34 W2 cj3
+  c 4 never lost (6): never-lost-line p5 W4 cj0, always-a-way-back p6 W4 cj1, home-first p8 W1 cj2, real-ground-first p33 W2 cj3, one-descent p38 W2 cj4, window-that-slides p40 W2 cj5
+  c 5 time respected (5): one-thing p9 W1 cj0, can-do p10 W1 cj1, good-ending p11 W1 cj2, no-debt p12 W1 cj3, record-on-device p31 W5 cj4
+  c 6 unknown, never zero (7): unknown-taught p14 W1 cj0, range-with-count-and-edition p19 W3 cj1, unknown-pin p20 W3 cj2, stated-law p30 W5 cj3, ask-seen p36 W2 cj4, unknown-ground p37 W2 cj5, card-not-claim p39 W2 cj6
+  c 7 the swarm's discipline (4): order-first p25 W5 cj0, one-writer p26 W5 cj1, abstract-first p27 W5 cj2, second-checker p28 W5 cj3
+  hashed 32-bit keys distinct: True
+
+== keys in the newest text of each abstract and chapter at the pin
+  PLAY-W1-abstract.md: 7 pattern keys cited; not in the first filings: []
+  W1.md: not filed at the pin
+  PLAY-W2-abstract.md: 9 pattern keys cited; not in the first filings: []
+  W2.md: not filed at the pin
+  PLAY-W3-abstract.md: 6 pattern keys cited; not in the first filings: []
+  W3.md: not filed at the pin
+  PLAY-W4-abstract.md: 13 pattern keys cited; not in the first filings: []
+  W4.md: not filed at the pin
+  PLAY-W5-abstract.md: 12 pattern keys cited; not in the first filings: []
+  W5.md: not filed at the pin
+
+== chapter drafts on the machine (not the record), if present
+  W1: draft of 20:19Z, 4147 words; cites 24 pattern keys, 0 not in the catalogue []; defines 7 of its 7
+  W2: draft of 20:19Z, 4165 words; cites 20 pattern keys, 0 not in the catalogue []; defines 9 of its 9
+  W3: draft of 20:19Z, 4175 words; cites 21 pattern keys, 0 not in the catalogue []; defines 6 of its 6
+  W4: draft of 20:19Z, 4179 words; cites 18 pattern keys, 0 not in the catalogue []; defines 8 of its 8
+  W5: draft of 20:19Z, 4172 words; cites 42 pattern keys, 0 not in the catalogue []; defines 12 of its 12
+  keys with exactly one definition across the drafts: 42 of 42
