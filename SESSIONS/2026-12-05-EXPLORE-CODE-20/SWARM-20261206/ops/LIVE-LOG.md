@@ -30,3 +30,12 @@ Limits that hold for every line below:
   - pilot/sw.js: served; SW_VERSION '1'; caches pilot-offline-core-v1 and pilot-offline-tiles-v1.
 - Not checked: the page's script tags (the text fetch strips them), the artifact bytes (the blob host is refused by the sandbox proxy), and anything in a real browser. The owner's phone is still the real test.
 - Verdict: push 2 is served. The read-back condition for train 3 is met.
+
+## 19:48Z read-back of train 3 (cosmic main 0be4eeb, tag base/3, pushed 19:26:32Z)
+- Deploy: explore-code run 47691465605 completed, success, at 19:43:59Z (17 minutes after the push).
+- Served https://code.globalgrid2050.com/explore-code/pilot/pilot-view.js?rb=0be4eeb: a JavaScript file whose first line names WP13 and addenda 6, 7 and 8, with the three views Satellite, Grid Highway and Map. Present only from train 3.
+- Served pilot.js?rb=0be4eeb: the raw fallback is pinned to gridatlas 98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5; no tile.openstreetmap.org address; PILOT.dprCap is read in the resize.
+- Served pilot-modes.js?rb=0be4eeb: the Map source is https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png, Light is light_all on the same host; no OpenStreetMap tile address, only the credit link.
+- Known and shipped as recorded in the manifest: the place card still says "Towers: assumed at mapped vertices, infill and shape estimated." (rule H18; replaced by WP15B's hunk in train 4).
+- Read by the coordinator through its page fetch tool; the page's tags for pilot-highway.js and pilot-back.js were not read separately (script tags do not come through that tool); pilot-view.js is the marker that the train's page is the one served.
+Verdict: train 3 is live.

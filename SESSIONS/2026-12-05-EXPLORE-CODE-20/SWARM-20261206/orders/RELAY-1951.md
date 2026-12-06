@@ -1,0 +1,16 @@
+# Relay 1951Z: the session server restarted at about 19:48Z and every agent stopped; train 3 is live; train 3b's gate is in and it is to be pushed; who resumes when; addendum 28
+
+Neural first: this file exists before any message is sent; each message only points here.
+
+1. The restart. At about 19:48Z the server behind the session stopped and all twenty running agents ended without reports. Their transcripts are saved and their queued browser runs carried on in the slot's queue: those commands now belong to the coordinator, who is told as each ends. Nothing on disk was lost. An agent that is resumed must check whether its queued run is still in the queue or has finished (its own log file, ps, /tmp/vk/build/locks/browser.holder) before it asks for the slot again; a second ask for the same run is a wasted run.
+   Resumed now, because they have work that does not wait on the slot: A1, I1, I2, A4, A5, N4. Resumed as their browser run returns: N5, N1, N2, A8, A2, A7, B06, D1, D2 (then D3), N3, A6. A3 is resumed when train 3b is READY (its switch of the slot's script is still armed and waits for /tmp/vk/build/A1/3b/READY). K10 and K03 stay paused: the owner's word is CI, CD and testing (addendum 26).
+   New now: W1 to W5 (PLAY-20000.md), L01 and L02 (CICD-18.md). The other sixteen Opus lanes of CICD-18 take slots as they free.
+
+2. Train 3 is live (../ops/LIVE-LOG.md, 19:48Z): the deploy finished at 19:43:59Z; the served files carry the three views, the CARTO dark Map, no OpenStreetMap tiles, and the raw pin 98b5004c.
+
+3. Train 3b, the stop fix alone: train/3b at d60192d (base/3 0be4eeb plus WP28's ten commits and the licence row). Its reduced gate ran under the gate marker and is complete, read by the coordinator from /tmp/vk/build/A1/3b/gate-20261206T185243Z:
+   stick 34 passed; zoomout 7 passed; arrival 9 passed; Fly here 6 passed; declutter 21 passed; v2 guard 20 passed; keymap 11 passed and 1 failed (test_help_line_and_labels_are_not_hand_written, older than 3b, ruled not 3b's at 18:54Z); owner-rules test 6 failed, 12 passed, 4 expected, the same six as train 3, each naming the package still to build it.
+   Not run on 3b: every other suite of the full gate (lines3d, graph, back, sheet, perf, horizon, compass, offline, hyperjump, view and highway, datahost, darkfx, subfind, firstscreen, ide), by the coordinator's ruling for a change confined to the stick's files; they ran green on train 3 at 0be4eeb.
+   WP01: write ../trains/3b.md from this paragraph and from A1's logs, then push train/3b d60192d to cosmic main as a fast-forward and tag it base/3b. Tell the coordinator the time of the push. A1: write /tmp/vk/build/A1/3b/READY from the same facts now (it releases A3's switch).
+
+4. Addendum 28 (19:49): the owner's own words on what "GridAtlas in 3D" means: GridAtlas the navigator and head-up display; Drone View the 3D satellite view with animation, LiDAR and the drone and site walk as one intention; real pictures first; REPD projects as the pins, as the Pipeline News app shows them, with the grid, industrial demand and data centres; operational sites to fly through; a thousand hours of play that stay fun and accessible. Every lane reads it. L07: your far view uses imagery, not a dark map, by default. A5 and T10: the pins are the Pipeline News app's.

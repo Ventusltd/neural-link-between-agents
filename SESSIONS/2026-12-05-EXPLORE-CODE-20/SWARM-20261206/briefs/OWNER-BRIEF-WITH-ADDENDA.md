@@ -146,3 +146,13 @@ Order: ../orders/CICD-18.md.
 Owner's words at 19:44: "I am writing massive scopes and explore codes and Vedic so you can work automatically my intent is clear in over a million lines of code". At 19:45: "The acid test will be when you finish and I test to see if I can easily navigate gridaltas in 3D or not to learn project development geospatially".
 The acid test is the definition of done for this swarm: on his phone, the owner can easily navigate GridAtlas in 3D, to learn project development geospatially. Every lane's report says in one sentence what it adds toward that, and every tester asks it of the build in front of it.
 When intent is in doubt, read the estate first (the scopes, Explore Code, the repositories already studied in KUIPER-STUDY, SEETHROUGH-STUDY, WALK and GIFTS), decide, and record the decision.
+
+## Owner addendum 28 (2026-12-06 19:49): what "GridAtlas in 3D" means; five Fable agents write 20,000 words
+Owner's words: "By gridatlas in 3D I mean gridatlas as the navigator HUD and pilot as the 3D satelite view with animation, Lidar and synthesis of drone and site walk intentions but try to stick to real pictures so users can get a sense of scale of the grid and the challenges and monitor real REPD projects and industrial power demands as well as a changing data centre landscape , if ever in doubt use the REPD pipeline news app and use those as your pins along with grid and if you wanted to fly through them the operational sites especially for a 1000 hours of gameplay to learn how would you make that fun and accessible - assign 5 fable agents to write 20,000 words on this grounded in the goals stated above and use explore code and kuiper technology for swarm intelligence and pattern development".
+What it fixes for every lane:
+- GridAtlas is the navigator and the head-up display. Drone View is the 3D satellite view: animation, LiDAR, and the drone and the site walk as one intention.
+- Real pictures first: satellite imagery is the ground, so a person feels the scale of the grid and its difficulties. The wireframe and the dark map are choices, never the default, and any view drawn by a map engine uses imagery too.
+- The pins are real: REPD projects as the Pipeline News app shows them, with the grid; then industrial power demand and the changing data centre landscape. When in doubt, do as the Pipeline News app does.
+- Operational sites are places to fly through.
+- The measure is learning over a long time: a thousand hours of play that stay fun and accessible.
+Order: ../orders/PLAY-20000.md (W1 to W5).
