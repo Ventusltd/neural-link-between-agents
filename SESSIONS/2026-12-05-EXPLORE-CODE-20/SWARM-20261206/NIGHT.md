@@ -28,3 +28,7 @@ Owner, verbatim: "OK set the workflow to run at max 20 agents, have 18 integrati
 
 ## Addendum 46 (22:32): authority delegated; deadline 03:30 to 05:30
 The owner delegated all authority: "do the job we can always roll back". The "stays the owner's" list above now belongs to the coordinator, done only after checks pass and with the way back written first. A refused action is reported, never worked around.
+
+## Added after H1 (23:00)
+7. GridAtlas live with the "Open in Drone View (3D)" button: a generation = the live 202612061623 (or the owner's preferred 202612040127 composition) + base-path + the hand-off, checked at phone size, promoted before 05:30; way back = revert. Owner: GA1.
+8. Train 5 puts the fingers (N2, A4) and Find (FX1) first after B14; they matter most for the acid test.

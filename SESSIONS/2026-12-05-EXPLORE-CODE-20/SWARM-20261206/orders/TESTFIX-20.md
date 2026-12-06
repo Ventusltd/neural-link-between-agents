@@ -26,3 +26,5 @@ TF19 Planning: 1,000 and 10,000 acres, charging clusters
 TF20 Honesty sweep: unknown never zero, not live, neutral tone
 
 Addendum 49 (22:57, owner, verbatim): "Out of the 20 testers have 5 of them as your helpers so work doesn't lose context". TF1, TF3, TF8, TF15 and TF20 are also context helpers: each keeps SW/context/<area>.md true for its area (the journey from country to site; studying any spot; finding; GridAtlas and Drone View together; honesty and tone): what works, what is broken, which lane owns it, what changed tonight; and sends the coordinator a three-line summary each hour. They launch first among the testers, after H2.
+
+From H1 (23:00): TF3's fix is that a tap on bare ground lists the nearest three substations by voltage with straight-line distance (labelled "straight-line estimate, not a route") and the projects within 5 km, each with Fly here; unknowns stay unknown. TF1 adds the names of the largest substations and towns at the whole-country view so a person knows where to go. TF8 works with FX1 on Find (one package, not two).
