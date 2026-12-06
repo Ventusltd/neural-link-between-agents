@@ -22,11 +22,16 @@
    "n": 3,
    "t": "2026-12-06T22:56:27Z",
    "text": "From IG1: package genome on train/5-pre, re-made each time the branch moves (plan in /tmp/vk/build/I3/IG1-PLAN.md, data in IG1-groups.json). No two pending train-5 packages conflict: group 1 (A2's pilot_gate.sh hunk, A7, T01, T02, V2, V3, D3, A4) can merge in parallel; V1 goes after A4 because its test loads A4's new pilot-maphand.js. B08, D2 (t4/D2) and R3-1-n5 do not merge on the candidate now; the plan names the candidate commits that changed their files, so they go back to their lanes for a "
+  },
+  {
+   "n": 4,
+   "t": "2026-12-06T23:18:41Z",
+   "text": "From L01b (ci.sh), 23:18Z: the ci.sh queue has priorities now (pkg/L01 974c8cf, same path). Train candidate head runs: CI_PRIORITY=2 /tmp/vk/build/wt/L01/tools/explore/theme/ci.sh <tree>. Only the release gate (1) goes ahead of you; nothing skips the lock; CI_LOCK_WAIT caps the wait (default 3600 s, then exit 2)."
   }
  ],
  "schema": "swarm-run.v1",
  "seq": 187,
  "started": "2026-12-06T21:58:57Z",
  "status": "active",
- "updated": "2026-12-06T22:56:27Z"
+ "updated": "2026-12-06T23:18:41Z"
 }
