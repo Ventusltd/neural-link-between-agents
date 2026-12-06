@@ -1,0 +1,1391 @@
+From 06cc3c23c5fcfb40ef4d68604af55f08d12e85dd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:09:40 +0000
+Subject: [PATCH 1/8] WP12 (NAV-1): highway:focus, gridatlas:ready, no #p-hj
+ pill, step rejects unknown at unconnected substations, resolver registry,
+ offline name rule
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-hyperjump.js      | 164 +++++++++++++++-----
+ tools/explore/theme/test_pilot_hyperjump.py | 145 ++++++++++++++++-
+ 2 files changed, 260 insertions(+), 49 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-hyperjump.js b/tools/explore/theme/pilot-hyperjump.js
+index 7bcaed9..ecf0ce3 100644
+--- a/tools/explore/theme/pilot-hyperjump.js
++++ b/tools/explore/theme/pilot-hyperjump.js
+@@ -13,8 +13,18 @@
+    - Reduced motion: an instant cut behind a short opacity fade (durationMs 0); the Promise still resolves asynchronously.
+    - via:'network' hops substation to substation along PILOT.graph (Grid Highway lane GRAPH) edges; with no known path it
+      flies the arc and says so (arrival.via 'arc', arrival.note 'network path unknown').
+-   - step(+1 / -1): to the connected node whose bearing is closest to the heading / its reverse. Keys '.' / ',' (or > / <);
+-     two see-through buttons appear only while you stand on a network node.
++   - step(+1 / -1): to the connected node whose bearing is closest to the heading / its reverse. Keys '.' / ',' (or > / <).
++     The visible previous / next control is the jump module's (pilot-jump.js); this module draws no step buttons.
++     Owner rule: at a substation whose connections are unknown (neighbours null), or away from any node, step rejects
++     UNKNOWN_TARGET "next connected node unknown" and the camera does not move. step(dir, {by:'distance'}) is the explicit
++     option: the nearest substation by distance, labelled arrival.note 'nearest by distance, not a known connection'.
++   - Events beyond the contract (Drone View additions): PILOT bus 'highway:focus' with the contract node record on every
++     arrival and every network hop, null on abort and when the user flies off the node; 'gridatlas:ready' (window
++     CustomEvent and gridatlas.on('ready'); a late listener is called at once) once window.gridatlas is installed.
++   - gridatlas.resolver(prefix, fn): other modules register id lookups ('repd', 'ukpn', 'line'), fn(id) -> record | null |
++     Promise. A rejected lookup is UNAVAILABLE (could not look); null is UNKNOWN_TARGET; an unregistered prefix is
++     UNKNOWN_TARGET. 'sub:' ids go to PILOT.graph first. Offline, a name missing from the connected graph while the full
++     substation list is not loaded rejects UNAVAILABLE (unknown: the site may exist), not UNKNOWN_TARGET.
+ 
+    Flight time: core flyTo honours o.duration / o.peak when PILOT.flyCaps says so (core-patch.diff, 3 lines). On an older
+    core the jump scales PILOT._timeScale for the flight alone and restores it on arrival or abort.
+@@ -29,7 +39,9 @@
+ 
+   var NOTE = 'Illustrative network model from public data; not live; not a connection study.';
+   var MAXSTOPS = 16, HERE_KM = 3;
+-  var S = { busy: null, node: null, seq: 0, ts: null };
++  var S = { busy: null, node: null, seq: 0, ts: null, focus: null };
++  var RESOLVERS = {};
++  var DIST_NOTE = 'nearest by distance, not a known connection';
+ 
+   // ------------------------------------------------------------ the shared core (or a minimal stand-in until it loads)
+   function core() { return W.GRIDNAV || null; }
+@@ -57,13 +69,24 @@
+ 
+   // ------------------------------------------------------------ graph adapter (PILOT.graph, lane GRAPH)
+   function graph() { var g = P.graph; return g && typeof g === 'object' && g.byId ? g : null; }
+-  function loaded() {
++  function allState(g) { var a = g && g.status && g.status.all; return typeof a === 'string' ? a : 'off'; }
++  function loaded() {   // the graph, plus the full substation join when it is off or still loading (memoised in pilot-graph.js)
+     var g = graph(); if (!g) return Promise.resolve(null);
+-    if (g.ready) return Promise.resolve(g);
+-    return Promise.resolve(g.load ? g.load() : g).then(function () { return g.ready ? g : null; }, function () { return null; });
++    var a = allState(g);
++    if (g.ready && (a === 'ready' || a.indexOf('failed') === 0 || !g.load)) return Promise.resolve(g);
++    return Promise.resolve(g.load ? g.load() : g).then(function () { return g.ready ? g : null; }, function () { return g.ready ? g : null; });
+   }
+   function gRec(id) { var g = graph(); if (!g || !g.ready || id == null) return null; try { var r = g.record ? g.record(id) : g.byId(id); return r ? record(r) : null; } catch (e) { return null; } }
+   function gNearest(lat, lon) { var g = graph(); if (!g || !g.ready || !g.nearest) return null; var h = g.nearest(lat, lon, { graph: true }); return h && h.node ? gRec(h.node.id) : null; }
++  function gNearestAny(lat, lon, n) {   // any node (connected or not), nearest first; [{rec, km}]
++    var g = graph(); if (!g || !g.ready || !g.nearest) return [];
++    var h = g.nearest(lat, lon, { n: Math.max(2, n || 1) }); h = Array.isArray(h) ? h : h ? [h] : [];
++    return h.filter(function (x) { return x && x.node; }).map(function (x) { return { rec: gRec(x.node.id), km: x.km, node: x.node }; }).filter(function (x) { return x.rec; });
++  }
++  function nidFor(t) {   // WP11 PILOT.graph.nidFor (contract id of a source substation at a place); null until it lands or before the join
++    var g = graph(); if (!g || typeof g.nidFor !== 'function' || allState(g) !== 'ready') return null;
++    try { return g.nidFor(t) || null; } catch (e) { return null; }
++  }
+   function gStops(a, b) {   // records along the shortest known route a -> b (ends included), or null
+     var g = graph(); if (!g || !g.ready || !g.path) return null;
+     var p = null; try { p = g.path(a, b); } catch (e) { p = null; }
+@@ -72,11 +95,40 @@
+   }
+ 
+   // ------------------------------------------------------------ resolver hooks (CONTRACT 3.1)
++  function prefixOf(id) { return String(id).split(':')[0]; }
++  function viaResolver(pre, id) {
++    var fn = RESOLVERS[pre];
++    return Promise.resolve().then(function () { return fn(id); }).then(function (r) {
++      if (!r) return null;
++      var o = {}; Object.keys(r).forEach(function (k) { o[k] = r[k]; });
++      if (!o.id) o.id = id;   // a resolver may answer with lat/lon only; the record keeps the asked id
++      return o;
++    }, function (e) { throw NErr('UNAVAILABLE', 'lookup for ' + id + ' could not run (' + (e && e.message || e || 'failed') + '); unknown, not absent'); });
++  }
+   function hooks() {
+     var h = {}, g = graph();
++    h.byId = function (id) {
++      var pre = prefixOf(id);
++      if (pre !== 'sub') {
++        if (!RESOLVERS[pre]) throw NErr('UNKNOWN_TARGET', 'no lookup for "' + pre + ':" ids in Drone View yet; ' + id + ' is unknown here');
++        return viaResolver(pre, id);
++      }
++      if (!g) { if (RESOLVERS.sub) return viaResolver('sub', id); throw NErr('NOT_READY', 'network model not loaded; cannot look up ' + id); }
++      return loaded().then(function (gg) {
++        var r = gg ? gg.byId(id) : null;
++        return r || (RESOLVERS.sub ? viaResolver('sub', id) : null);
++      });
++    };
+     if (g) {
+-      h.byId = function (id) { return loaded().then(function (gg) { return gg ? gg.byId(id) : null; }); };
+-      h.byName = function (q) { return loaded().then(function (gg) { return gg ? gg.byName(q) : []; }); };
++      h.byName = function (q) {
++        return loaded().then(function (gg) {
++          var list = gg ? gg.byName(q) : [];
++          if ((!list || !list.length) && gg && allState(gg) !== 'ready')
++            throw NErr('UNAVAILABLE', 'No node named "' + q + '" in the connected network model, and the full substation list is not loaded' +
++              (P.offline ? ' (offline)' : '') + ': unknown, not absent.');
++          return list;
++        });
++      };
+     }
+     var G = P.goto;
+     if (G && G.search) {
+@@ -95,6 +147,10 @@
+   }
+   function resolve(target) {
+     var C = core();
++    if (target && typeof target === 'object' && !(C && C.isNodeId && C.isNodeId(target.id))) {
++      var nid = nidFor(target);   // a substation row given by place (JUMPUI, subfind) arrives as its contract sub: record
++      if (nid) target = nid;
++    }
+     if (C && C.resolve) return C.resolve(target, hooks());
+     return Promise.resolve().then(function () {   // stand-in: coordinates only
+       var la = target && +target.lat, lo = target && +(target.lon != null ? target.lon : target.lng);
+@@ -112,6 +168,14 @@
+     try { W.dispatchEvent(new CustomEvent('gridatlas:' + n, { detail: d })); } catch (e) {}
+   }
+ 
++  // ------------------------------------------------------------ highway:focus on the PILOT bus (Drone View addition)
++  function plain(r) { var o = {}; Object.keys(r).forEach(function (k) { if (k !== 'arrival') o[k] = r[k]; }); return frozen(o); }
++  function focus(r) {
++    if (!r && !S.focus) return;
++    S.focus = r ? plain(r) : null;
++    if (P.emit) P.emit('highway:focus', S.focus);
++  }
++
+   // ------------------------------------------------------------ one leg through the core flyTo
+   var fade = null;
+   function cut(fn) {   // reduced motion: dim at once, cut, fade back in (opacity only; nothing moves)
+@@ -150,6 +214,7 @@
+     if (stopCam && P.stop) P.stop();
+     restoreTime();
+     if (job.started) { var c = P.camLL(); emit('navigate:abort', { seq: job.seq, record: job.record, reason: reason, at: { lat: c.lat, lon: c.lon }, source: job.source }); }
++    focus(null);
+     return true;
+   }
+   function frozen(r, arrival) {
+@@ -205,7 +270,7 @@
+           var chain = plan.reduce(function (pr, n, i) {
+             return pr.then(function () {
+               var last = i === plan.length - 1;
+-              if (!last) emit('navigate:hop', { seq: job.seq, index: i, of: plan.length, record: n, source: o.source });
++              if (!last) { emit('navigate:hop', { seq: job.seq, index: i, of: plan.length, record: n, source: o.source }); focus(n); }
+               return leg(n, last ? o : { alt: 320, dist: 250 }, job, legsMs[i]).then(function () { if (!last) S.node = n; });
+             });
+           }, Promise.resolve());
+@@ -214,12 +279,13 @@
+             S.node = dst;
+             var arrival = { via: via, speed: o.speed, distanceKm: Math.round(job.km * 1000) / 1000, durationMs: Math.round(job.ms), at: new Date().toISOString() };
+             if (note) arrival.note = note;
++            if (o._note) arrival.note = o._note;
+             if (stops) { arrival.hops = plan.length; arrival.pathHops = stops.hops; }
+             // the shared address is written only once a reader ships (PILOT.fuse); until then a reload would open a SatNav route
+             if (o.updateUrl === true || (o.updateUrl !== false && P.fuse)) writeUrl(dst);
+             if (S.busy === job) { S.busy = null; D.body.classList.remove('p-hj-busy'); }
+-            syncUI();
+             var out = frozen(dst, arrival);
++            focus(out);
+             emit('navigate:arrive', { seq: job.seq, record: out, arrival: out.arrival, source: o.source });
+             return out;
+           });
+@@ -250,24 +316,36 @@
+     var c = P.camLL();
+     if (!isFinite(c.lat)) return null;
+     if (S.node && km(c, S.node) <= HERE_KM) return frozen(gRec(S.node.id) || S.node);
+-    var n = gNearest(c.lat, c.lon);
+-    if (n && km(c, n) <= HERE_KM) return frozen(n);
++    var n = gNearestAny(c.lat, c.lon, 1)[0];   // connected or not: standing at an unconnected site is not standing at its neighbour
++    if (n && km(c, n.rec) <= HERE_KM) return frozen(n.rec);
+     return frozen(record({ lat: c.lat, lon: c.lon, kind: 'point' }));
+   }
++  function byDistance(h, dir, opts) {   // explicit option only: the nearest substation, labelled as not a known connection
++    var c = P.camLL(), from = h && h.kind !== 'point' ? h : { lat: c.lat, lon: c.lon, id: null };
++    var hdg = (c.hdg + (dir < 0 ? 180 : 0)) % 360;
++    var cand = gNearestAny(from.lat, from.lon, 12).filter(function (x) { return x.rec.kind === 'substation' && x.rec.id !== from.id && km(from, x.rec) > 0.05; });
++    if (!cand.length) throw NErr('UNKNOWN_TARGET', 'no other substation known near here');
++    var ahead = cand.filter(function (x) { return Math.abs(((P.bearing(from.lat, from.lon, x.rec.lat, x.rec.lon) - hdg) % 360 + 540) % 360 - 180) <= 90; });
++    var pick = (ahead.length ? ahead : cand)[0].rec;
++    var o = {}; Object.keys(opts || {}).forEach(function (k) { if (k !== 'by') o[k] = opts[k]; });
++    o.via = 'arc'; o.speed = o.speed || 'hyper'; o.source = o.source || 'step'; o._note = DIST_NOTE;
++    return navigate(pick.id, o);
++  }
+   function step(dir, opts) {
+     dir = +dir < 0 ? -1 : 1;
++    var dist = !!(opts && opts.by === 'distance');
+     return loaded().then(function (g) {
+       if (!g) throw NErr('NOT_READY', 'Network still loading.');
+       var h = here();
+-      if (!h || !gRec(h.id)) { var c0 = P.camLL(); h = gNearest(c0.lat, c0.lon); }
+-      if (!h) throw NErr('UNKNOWN_TARGET', 'no network node near here');
+-      if (h.neighbours === null) throw NErr('UNKNOWN_TARGET', 'connections of ' + (h.name || h.id) + ' are unknown (not "none")');
++      if (dist) return byDistance(h, dir, opts);
++      if (!h || h.kind === 'point' && !gRec(h.id)) throw NErr('UNKNOWN_TARGET', 'Next connected node unknown: not standing at a network node.');
++      if (h.neighbours === null) throw NErr('UNKNOWN_TARGET', 'Next connected node unknown: the connections of ' + (h.name || 'this substation') + ' are unknown in this model (unknown, not "none").');
+       if (!h.neighbours.length) throw NErr('UNKNOWN_TARGET', (h.name || h.id) + ' is known to have no connections in this model');
+       var hdg = (P.camLL().hdg + (dir < 0 ? 180 : 0)) % 360;
+       var best = h.neighbours.map(gRec).filter(Boolean).map(function (n) {
+         return { n: n, off: Math.abs(((P.bearing(h.lat, h.lon, n.lat, n.lon) - hdg) % 360 + 540) % 360 - 180) };
+       }).sort(function (a, b) { return a.off - b.off || (a.n.id < b.n.id ? -1 : 1); })[0];
+-      if (!best) throw NErr('UNKNOWN_TARGET', 'neighbours of ' + (h.name || h.id) + ' are not in the loaded model');
++      if (!best) throw NErr('UNKNOWN_TARGET', 'Next connected node unknown: the neighbours of ' + (h.name || h.id) + ' are not in the loaded model.');
+       if (!S.node || S.node.id !== h.id) S.node = h;
+       var o = {}; Object.keys(opts || {}).forEach(function (k) { o[k] = opts[k]; });
+       o.via = 'network'; o.speed = o.speed || 'hyper'; o.source = o.source || 'step';
+@@ -276,35 +354,25 @@
+   }
+   function stepUI(dir) { step(dir).catch(function (e) { if (e && e.code !== 'ABORTED' && P.note) P.note(e.message, 3000); }); }
+ 
+-  // ------------------------------------------------------------ see-through buttons (only on a network node)
+-  var ui = D.createElement('div'); ui.id = 'p-hj'; ui.setAttribute('role', 'group'); ui.setAttribute('aria-label', 'Grid Highway: connected nodes'); ui.hidden = true;
+-  ui.innerHTML = '<button type="button" class="pbtn p-hj-prev" aria-label="Previous node: the connected node behind you">‹</button>' +
+-    '<span class="p-hj-name" aria-live="polite"></span>' +
+-    '<button type="button" class="pbtn p-hj-next" aria-label="Next node: the connected node ahead">›</button>';
+-  ui.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 112px);align-items:center;gap:6px;z-index:30;' +
+-    'background:rgba(8,12,18,.14);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid rgba(160,220,255,.22);border-radius:22px;padding:0 2px;font:600 12px/1 system-ui,sans-serif;color:#dff3ff;text-shadow:0 1px 2px #000';
+-  Array.prototype.forEach.call(ui.querySelectorAll('button'), function (b) { b.style.cssText = 'min-width:44px;min-height:44px;background:transparent;border:0;color:inherit;font-size:22px;cursor:pointer'; });
+-  D.body.appendChild(ui);
+-  var nameEl = ui.querySelector('.p-hj-name');
+-  nameEl.style.cssText = 'max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+-  ui.querySelector('.p-hj-next').addEventListener('click', function (e) { e.stopPropagation(); stepUI(1); });
+-  ui.querySelector('.p-hj-prev').addEventListener('click', function (e) { e.stopPropagation(); stepUI(-1); });
+-  function syncUI() {
+-    var r = S.node && gRec(S.node.id), on = !!(r && r.neighbours && r.neighbours.length);
+-    ui.hidden = !on; ui.style.display = on ? 'flex' : 'none'; D.body.classList.toggle('p-hj-on', on);
+-    nameEl.textContent = on ? (r.name || 'unnamed node') + (r.kv ? ' · ' + r.kv + ' kV' : ' · kV unknown') : '';
+-  }
+-  syncUI();
+-
+   // ------------------------------------------------------------ abort on touch; flying off by hand leaves the node
+-  function touched(e) { if (S.busy && !(e.target.closest && e.target.closest('#p-hj'))) stopJob(S.busy, 'user', true); }
++  function touched() { if (S.busy) stopJob(S.busy, 'user', true); }
+   D.addEventListener('pointerdown', function (e) { var t = e.target; if (t && (t.id === 'pv' || (t.closest && t.closest('#joy, #joy-rail, #p-bl')))) touched(e); }, true);
+   D.addEventListener('touchstart', function (e) { if (e.target && e.target.id === 'pv') touched(e); }, { capture: true, passive: true });
+-  P.on('depart', function (i) { if (S.busy || (i && i.source === 'hyperjump')) return; if (S.node) { S.node = null; syncUI(); } });
++  P.on('depart', function (i) { if (S.busy || (i && i.source === 'hyperjump')) return; if (S.node) S.node = null; focus(null); });
+ 
+   if (P.key) {
+-    P.key(['.', '>'], 'next node on the network', function () { stepUI(1); }, { caps: '. or >', el: '#p-hj .p-hj-next', owner: 'hyperjump' });
+-    P.key([',', '<'], 'previous node on the network', function () { stepUI(-1); }, { caps: ', or <', el: '#p-hj .p-hj-prev', owner: 'hyperjump' });
++    P.key(['.', '>'], 'next node on the network', function () { stepUI(1); }, { caps: '. or >', el: '#p-jump-next', owner: 'hyperjump' });
++    P.key([',', '<'], 'previous node on the network', function () { stepUI(-1); }, { caps: ', or <', el: '#p-jump-prev', owner: 'hyperjump' });
++  }
++
++  // ------------------------------------------------------------ id lookups registered by other modules
++  function resolver(prefix, fn) {
++    var pre = String(prefix == null ? '' : prefix).replace(/:$/, '');
++    if (!/^[a-z]+$/.test(pre) || pre === 'pt') throw new TypeError('gridatlas.resolver(prefix, fn): prefix must be an id prefix such as "repd" (not "pt")');
++    if (fn == null) { delete RESOLVERS[pre]; return function () {}; }
++    if (typeof fn !== 'function') throw new TypeError('gridatlas.resolver(prefix, fn): fn must be a function');
++    RESOLVERS[pre] = fn;
++    return function () { if (RESOLVERS[pre] === fn) delete RESOLVERS[pre]; };
+   }
+ 
+   // ------------------------------------------------------------ API (CONTRACT 2); never overwrite a foreign gridatlas
+@@ -314,7 +382,9 @@
+     return C.handoffUrl('gridatlas', { lat: c.lat, lon: c.lon, alt: Math.max(1, c.alt), node: h && h.kind !== 'point' ? h.id : null, layers: 'all', mode: 'highway' }, o && o.base);
+   }
+   P.hyperjump = { version: '1', navigate: navigate, step: step, here: here, abort: function () { return stopJob(S.busy, 'user', true); },
+-    busy: function () { return !!S.busy; }, node: function () { return S.node; }, controls: ui, note: NOTE,
++    busy: function () { return !!S.busy; }, node: function () { return S.node; }, focus: function () { return S.focus; },
++    controls: function () { return null; },   // shim: the step control is pilot-jump.js's; this module draws none
++    resolver: resolver, note: NOTE,
+     _t: { durMs: durMs, peakM: peakM, coreSeconds: coreSeconds } };
+   var GA = W.gridatlas;
+   if (GA && typeof GA === 'object' && GA.version && GA.version !== '1') {
+@@ -329,5 +399,17 @@
+   else { var gon = GA.on, goff = GA.off; GA.on = function (n, fn) { on(n, fn); return gon.call(GA, n, fn); }; GA.off = function (n, fn) { off(n, fn); if (goff) goff.call(GA, n, fn); }; }
+   if (!GA.core && core()) GA.core = core();
+   if (!GA.core) W.addEventListener('load', function () { if (!GA.core && core()) GA.core = core(); });
++  GA.resolver = resolver;
+   P.gridatlas = GA;
++  // gridatlas:ready, once (LEAD-DECISIONS 8); gridatlas.on('ready', fn) after this point is called at once
++  var readyInfo = Object.freeze({ version: GA.version, app: GA.app, at: new Date().toISOString() });
++  var gaOn = GA.on;
++  GA.on = function (n, fn) {
++    var r = gaOn.call(GA, n, fn);
++    if (n === 'ready' && typeof fn === 'function') Promise.resolve().then(function () { try { fn(readyInfo); } catch (e) {} });
++    return r;
++  };
++  GA.ready = true;
++  emit('ready', readyInfo);
++  if (P.emit) P.emit('gridatlas:ready', readyInfo);
+ })();
+diff --git a/tools/explore/theme/test_pilot_hyperjump.py b/tools/explore/theme/test_pilot_hyperjump.py
+index 7265472..ccc66a4 100644
+--- a/tools/explore/theme/test_pilot_hyperjump.py
++++ b/tools/explore/theme/test_pilot_hyperjump.py
+@@ -10,6 +10,12 @@ or $PILOT_THEME) is copied to scratch, the module dropped in, published with inj
+ Every external host is aborted and the page runs with ?offline=1. The real GRAPH lane module (pilot-graph.js +
+ pilot-graph.json, served locally) and the CONTRACT core (gridnav-core.js) come from the base tree.
+ Conformance: NAVIGATE-CONTRACT.md section 9 items 1, 3-8 (item 9's other-app half and item 10 belong to other lanes).
++WP12 (NAV-1) additions: highway:focus (one per arrival, same id as here().id; null on abort and on flying off), one
++gridatlas:ready, no #p-hj pill (the jump module owns the step control; keys stay), step at a substation with unknown
++connections rejects "unknown" and does not move (nearest-by-distance only as the labelled {by:'distance'} option),
++gridatlas.resolver(prefix, fn), and the offline name rule (UNAVAILABLE, not UNKNOWN_TARGET). The full substation join
++is served from a local GridAtlas checkout ($GRIDATLAS, default /home/claude/gridatlas) through the page's ?ga= override
++for 127.0.0.1, else from a one-feature fixture.
+ Run: python3 -m pytest -q test_pilot_hyperjump.py   (skips without Playwright/Chromium)
+ """
+ from __future__ import annotations
+@@ -21,6 +27,8 @@ import pytest
+ 
+ HERE = Path(__file__).resolve().parent
+ SRC = HERE if (HERE / 'pilot.js').is_file() else Path(os.environ.get('PILOT_THEME', '/tmp/vk/hwy/wt/tools/explore/theme'))
++GRIDATLAS = Path(os.environ.get('GRIDATLAS', '/home/claude/gridatlas'))
++GA_REL = 'atlas/releases/202608300453-atlas-v9/data/grid_substations.geojson'
+ LANE = Path(os.environ.get('HYPERJUMP_LANE', '/tmp/vk/hwy/HYPERJUMP'))
+ MOD = HERE if (HERE / 'pilot-hyperjump.js').is_file() else LANE
+ PATCH = (MOD / 'integrate.diff') if (MOD / 'integrate.diff').is_file() else LANE / 'integrate.diff'   # core-patch.diff + the pilot.html tag
+@@ -62,6 +70,15 @@ def _publish(theme: Path) -> Path:
+     (site / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
+     (site / 'favicon.ico').write_bytes(b'')
+     (site / 'theme' / 'play-index.json').write_text('{}')
++    ga = site / 'ga'; ga.mkdir(exist_ok=True)
++    real = GRIDATLAS / GA_REL
++    if real.is_file():
++        shutil.copyfile(real, ga / 'grid_substations.geojson')
++    else:   # one substation with no inferred link, away from the graph's nodes
++        import json
++        (ga / 'grid_substations.geojson').write_text(json.dumps({'type': 'FeatureCollection', 'features': [
++            {'type': 'Feature', 'id': 'node/999999991', 'geometry': {'type': 'Point', 'coordinates': [-3.95, 52.35]},
++             'properties': {'name': 'Fixture Unlinked', 'voltage': '33000'}}]}))
+     return site
+ 
+ 
+@@ -96,20 +113,20 @@ def browser():
+         b.close()
+ 
+ 
+-def _open(browser, url, reduced=False, graph=True, w=390, h=844):
++def _open(browser, url, reduced=False, graph=True, w=390, h=844, query='', init=''):
+     ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, is_mobile=w < 900,
+                               reduced_motion='reduce' if reduced else 'no-preference')
+-    ctx.add_init_script("try { localStorage.setItem('p-stick-hint', '1'); } catch (e) {}")
++    ctx.add_init_script("try { localStorage.setItem('p-stick-hint', '1'); } catch (e) {}" + init)
+     pg = ctx.new_page(); errs = []
+     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+     pg.on('pageerror', lambda e: errs.append(str(e)))
+     pg.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort())
+-    pg.goto(url + '?offline=1', wait_until='load')
++    pg.goto(url + '?offline=1' + query, wait_until='load')
+     pg.wait_for_function('window.PILOT && PILOT.debug && PILOT.debug().ready && PILOT.hyperjump && window.GRIDNAV', timeout=20000)
+     pg.wait_for_timeout(300)
+     pg.evaluate('PILOT.stop()')
+     if graph:
+-        pg.evaluate('PILOT.graph.load()')
++        pg.evaluate('PILOT.graph.load().then(() => 0)')
+     else:
+         pg.evaluate('PILOT.graph = null')
+     pg.evaluate(f'PILOT.flyTo({LONDON[0]}, {LONDON[1]}, {{ instant: true, dist: 600, hdg: 330 }})')
+@@ -225,8 +242,8 @@ def test_network_hops_and_step(scratch, browser):
+     # no reader of the shared address ships yet (PILOT.fuse absent): the default writes nothing (R7 item 1)
+     assert pg.evaluate("location.search").find('node=') < 0 or pg.evaluate("!!PILOT.fuse")
+     assert pg.evaluate("gridatlas.here().id") == harker
+-    # on a node: the see-through buttons show; '.' steps to the neighbour ahead, ',' to the one behind
+-    assert pg.evaluate("!document.getElementById('p-hj').hidden")
++    # on a node: no pill of this module's own (the jump module draws the step control); '.' steps ahead, ',' back
++    assert pg.evaluate("document.querySelector('#p-hj') === null")
+     nb = pg.evaluate("gridatlas.here().neighbours")
+     pg.keyboard.press('.')
+     pg.wait_for_function(f"!PILOT.hyperjump.busy() && gridatlas.here() && gridatlas.here().id !== '{harker}'", timeout=15000)
+@@ -236,7 +253,7 @@ def test_network_hops_and_step(scratch, browser):
+     assert pg.evaluate("gridatlas.here().id") == harker      # back the way we came
+     keys = pg.evaluate("PILOT.keys().filter(k => k.owner === 'hyperjump').map(k => k.keys.join(''))")
+     assert keys == ['.>', ',<'] and pg.evaluate('PILOT.keys.conflicts().length') == 0
+-    b = pg.locator('#p-hj .p-hj-next').bounding_box(); assert b['width'] >= 44 and b['height'] >= 44
++    assert pg.evaluate("PILOT.hyperjump.controls()") is None
+     url = pg.evaluate('gridatlas.handoff()')
+     d = pg.evaluate('(u) => GRIDNAV.decodeParams(new URL(u).search)', url)
+     assert url.startswith('https://gridatlas.globalgrid2050.com/') and d['node'] == harker and d['failures'] == [] and d['mode'] == 'highway'
+@@ -271,7 +288,117 @@ def test_contract_conformance(scratch, browser):
+     r = pg.evaluate("gridatlas.navigate('NS 590 650', { speed: 'hyper', via: 'network' }).then(r => r.arrival)")
+     assert r['via'] == 'arc' and r['note'] == 'network path unknown'
+     assert pg.evaluate("gridatlas.step(1).then(() => 'ok', e => e.code)") == 'NOT_READY'
+-    assert pg.evaluate("document.getElementById('p-hj').hidden")
++    assert pg.evaluate("document.querySelector('#p-hj') === null")
++    assert not errs, errs
++    ctx.close()
++
++
++READY_COUNT = ";window._ready = 0; addEventListener('gridatlas:ready', function () { window._ready++; });"
++FOCUS = "window._f = []; PILOT.on('highway:focus', r => window._f.push(r ? r.id : null)); 0"
++GA_Q = '&ga=/ga/'
++DIST_NOTE = 'nearest by distance, not a known connection'
++
++
++def test_ready_focus_and_no_pill(scratch, browser):
++    ctx, pg, errs = _open(browser, scratch['integrated'], init=READY_COUNT)
++    pg.wait_for_function('PILOT.graph.ready', timeout=20000)
++    assert pg.evaluate('window._ready') == 1 and pg.evaluate('gridatlas.ready') is True
++    late = pg.evaluate("new Promise(r => { let n = 0; gridatlas.on('ready', d => { n++; setTimeout(() => r([n, d.app, d.version]), 50); }); })")
++    assert late == [1, 'pilot', '1'] and pg.evaluate('window._ready') == 1
++    assert pg.evaluate("document.querySelector('#p-hj') === null && document.querySelector('.p-hj-next, .p-hj-prev') === null")
++    keys = pg.evaluate("PILOT.keys().filter(k => k.owner === 'hyperjump').map(k => k.keys.join(''))")
++    assert keys == ['.>', ',<']
++    elstree, harker = _nid(pg, 'Elstree', 400), _nid(pg, 'Harker', 400)
++    pg.evaluate(FOCUS)
++    rec = pg.evaluate(f"gridatlas.navigate('{elstree}', {{ instant: true }}).then(r => ({{ id: r.id }}))")
++    assert pg.evaluate('window._f') == [elstree] == [rec['id']] and pg.evaluate('gridatlas.here().id') == elstree
++    f = pg.evaluate('PILOT.hyperjump.focus()')
++    assert f['id'] == elstree and list(f.keys()) == ['id', 'name', 'kind', 'kv', 'lat', 'lon', 'neighbours', 'source']
++    # a network trip: one focus per hop, then exactly one for the arrival, the same id as here()
++    pg.evaluate("window._f = []; window._hops = 0; gridatlas.on('navigate:hop', () => window._hops++); 0")
++    r = pg.evaluate(f"gridatlas.navigate('{harker}', {{ speed: 'hyper', via: 'network', instant: true }}).then(r => r.id, e => e.code)")
++    fs, hops = pg.evaluate('window._f'), pg.evaluate('window._hops')
++    assert r == harker and fs[-1] == harker == pg.evaluate('gridatlas.here().id'), (r, fs)
++    assert fs.count(harker) == 1 and len(fs) == hops + 1 and None not in fs, (fs, hops)
++    # abort: focus null
++    pg.evaluate("window._f = []; window._a = gridatlas.navigate({ lat: 55.86, lon: -4.25 }, { speed: 'normal' }).then(() => 'ok', e => e.code); 0")
++    pg.wait_for_timeout(400)
++    pg.evaluate('gridatlas.abort()')
++    assert pg.evaluate('window._a') == 'ABORTED' and pg.evaluate('window._f') == [None]
++    # flying off by hand after an arrival: focus null once
++    pg.evaluate(f"gridatlas.navigate('{elstree}', {{ instant: true }})")
++    pg.evaluate("window._f = []; PILOT.flyTo(51.0, -1.0, { instant: true, dist: 600 }); 0")
++    pg.wait_for_timeout(200)
++    assert pg.evaluate('window._f') == [None]
++    assert not errs, errs
++    ctx.close()
++
++
++def test_step_unknown_at_unconnected_substation(scratch, browser):
++    ctx, pg, errs = _open(browser, scratch['integrated'], query=GA_Q)
++    pg.wait_for_function("PILOT.graph.ready && PILOT.graph.status.all === 'ready'", timeout=30000)
++    nid = pg.evaluate("""(() => { const g = PILOT.graph;
++      const n = g.nodes.filter(x => x.conn === 'unknown' && x.kind === 'substation' && x.name && x.kv === 33)
++        .find(x => { const r = g.record(x.id); return r && r.neighbours === null && g.nearest(x.lat, x.lon, { graph: true }).km > 3; })
++        || g.nodes.find(x => x.conn === 'unknown' && x.name);
++      return n ? g.record(n.id).id : null; })()""")
++    assert nid and nid.startswith('sub:'), nid
++    pg.evaluate(FOCUS)
++    assert pg.evaluate(f"gridatlas.navigate('{nid}', {{ instant: true }}).then(r => r.id)") == nid
++    h = pg.evaluate('gridatlas.here()'); assert h['id'] == nid and h['neighbours'] is None
++    assert pg.evaluate('window._f') == [nid]
++    c0 = pg.evaluate('PILOT.camLL()')
++    e = pg.evaluate("gridatlas.step(1).then(r => ['ok', r.id], e => [e.code, e.message])")
++    assert e[0] == 'UNKNOWN_TARGET' and 'unknown' in e[1].lower(), e
++    e2 = pg.evaluate("gridatlas.step(-1).then(r => ['ok', r.id], e => [e.code, e.message])")
++    assert e2[0] == 'UNKNOWN_TARGET', e2
++    pg.keyboard.press('.'); pg.wait_for_timeout(700)
++    c1 = pg.evaluate('PILOT.camLL()')
++    assert abs(c0['lat'] - c1['lat']) < 1e-9 and abs(c0['lon'] - c1['lon']) < 1e-9 and not pg.evaluate('PILOT.hyperjump.busy()')
++    assert pg.evaluate('gridatlas.here().id') == nid and pg.evaluate('window._f') == [nid]
++    # the explicit option: nearest by distance, and it says so
++    r = pg.evaluate("gridatlas.step(1, { by: 'distance', instant: true }).then(r => r, e => ({ code: e.code }))")
++    assert 'code' not in r, r
++    assert r['id'] != nid and r['kind'] == 'substation' and r['arrival']['note'] == DIST_NOTE and r['arrival']['via'] == 'arc'
++    # names: with the full list joined an unknown name is UNKNOWN_TARGET (looked, not there)
++    assert pg.evaluate("gridatlas.navigate('Zzqx Nowhere Substation').then(() => 'ok', e => e.code)") == 'UNKNOWN_TARGET'
++    # WP11 nidFor (stubbed here when it has not landed): a substation given by place arrives as its sub: record
++    row = pg.evaluate(f"(() => {{ const r = PILOT.graph.record('{nid}'); return {{ lat: r.lat, lon: r.lon, name: r.name }}; }})()")
++    if not pg.evaluate("typeof PILOT.graph.nidFor === 'function'"):
++        pg.evaluate(f"PILOT.graph.nidFor = t => (t && Math.abs(t.lat - {row['lat']}) < 1e-7 && Math.abs(t.lon - {row['lon']}) < 1e-7) ? '{nid}' : null")
++    pg.evaluate("PILOT.flyTo(51.0, -1.0, { instant: true, dist: 600 })")
++    got = pg.evaluate("(row) => gridatlas.navigate(row, { instant: true }).then(r => r.id, e => e.code)", row)
++    assert got == nid, got
++    assert not errs, errs
++    ctx.close()
++
++
++def test_resolver_registry_and_offline_names(scratch, browser):
++    ctx, pg, errs = _open(browser, scratch['integrated'])
++    pg.wait_for_function("PILOT.graph.ready && String(PILOT.graph.status.all).indexOf('failed') === 0", timeout=30000)
++    pg.evaluate("""window._calls = []; window._un = gridatlas.resolver('repd:', id => { window._calls.push(id);
++      return id === 'repd:6502' ? { lat: 51.33, lon: 0.95, name: 'Cleve Hill (fixture)', kv: null } : null; }); 0""")
++    r = pg.evaluate("gridatlas.navigate('repd:6502', { instant: true }).then(r => r, e => ({ code: e.code }))")
++    assert r.get('id') == 'repd:6502' and r['kind'] == 'repd' and r['kv'] is None, r
++    assert pg.evaluate('window._calls') == ['repd:6502'] and pg.evaluate('gridatlas.here().id') == 'repd:6502'
++    assert pg.evaluate("gridatlas.navigate('repd:1').then(() => 'ok', e => e.code)") == 'UNKNOWN_TARGET'   # looked, not there
++    assert pg.evaluate("gridatlas.navigate('ukpn:123').then(() => 'ok', e => e.code)") == 'UNKNOWN_TARGET'  # no resolver
++    pg.evaluate("gridatlas.resolver('ukpn', () => Promise.reject(new Error('source down'))); 0")   # ; 0: Playwright calls a returned function
++    assert pg.evaluate("gridatlas.navigate('ukpn:123').then(() => 'ok', e => e.code)") == 'UNAVAILABLE'      # could not look
++    pg.evaluate('window._un()')
++    assert pg.evaluate("gridatlas.navigate('repd:6502').then(() => 'ok', e => e.code)") == 'UNKNOWN_TARGET'
++    assert pg.evaluate("(() => { try { gridatlas.resolver('pt', () => null); return 'ok'; } catch (e) { return e.name; } })()") == 'TypeError'
++    assert pg.evaluate('PILOT.gridatlas.resolver === PILOT.hyperjump.resolver')
++    # offline without the full substation list: a name missing from the connected graph is unknown, not absent
++    e = pg.evaluate("gridatlas.navigate('Zzqx Nowhere Substation').then(() => ['ok'], e => [e.code, e.message])")
++    assert e[0] == 'UNAVAILABLE' and 'unknown' in e[1].lower(), e
++    assert pg.evaluate("gridatlas.navigate('Harker').then(r => r.kind, e => e.code)") in ('substation', 'AMBIGUOUS')
++    # away from every node: step does not snap to the nearest node
++    pg.evaluate("PILOT.flyTo(50.2, -6.9, { instant: true, dist: 600 })"); pg.wait_for_timeout(150)
++    c0 = pg.evaluate('PILOT.camLL()')
++    e = pg.evaluate("gridatlas.step(1).then(r => ['ok', r.id], e => [e.code, e.message])")
++    assert e[0] == 'UNKNOWN_TARGET' and 'unknown' in e[1].lower(), e
++    c1 = pg.evaluate('PILOT.camLL()'); assert abs(c0['lat'] - c1['lat']) < 1e-9
+     assert not errs, errs
+     ctx.close()
+ 
+@@ -287,3 +414,5 @@ def test_module_shell_contract():
+     assert 'eval(' not in body and 'document.write' not in body and 'fetch(' not in body
+     assert '6371' not in js                                  # one earth model: PILOT.dist (R = 6378.137 km)
+     assert not re.search(r'\b(god|holy|bless|pray|heaven|divine|sacred|miracle)\w*', js, re.I)
++    assert "id = 'p-hj'" not in body and '.p-hj-next' not in body   # one step control: the jump module's
++    assert 'gridatlas:ready' in body and "'highway:focus'" in body
+-- 
+2.43.0
+
+
+From 33fc3c2179373df1ee992f039adee60b183eefa7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:11:31 +0000
+Subject: [PATCH 2/8] WP12: 50 mile rule (low transit / supersonic
+ climb-cruise-hover), cockpit HUD row, no URL write by default (R7)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-hyperjump.js      | 49 ++++++++++++++--
+ tools/explore/theme/test_pilot_hyperjump.py | 63 ++++++++++++++++++++-
+ 2 files changed, 107 insertions(+), 5 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-hyperjump.js b/tools/explore/theme/pilot-hyperjump.js
+index ecf0ce3..76c5888 100644
+--- a/tools/explore/theme/pilot-hyperjump.js
++++ b/tools/explore/theme/pilot-hyperjump.js
+@@ -4,6 +4,11 @@
+      window.gridatlas = { version:'1', app:'pilot', navigate(target, opts) -> Promise<record>, here(), step(dir, opts),
+                           abort(), handoff(opts), on(name, fn), off(name, fn), core: GRIDNAV }   PILOT.gridatlas === window.gridatlas
+ 
++   - Owner addendum 10: a leg over 50 miles (LONG_LEG_KM 80.467, great circle) is the core arc: climb from the hover,
++     supersonic cruise (above 1,235 km/h throughout, faster for longer legs) at a height scaled to the distance, drop to a
++     hover at the arrival height; at or under 50 miles a low transit with no climb. arrival.profile 'supersonic' | 'low' |
++     'cut'. While a jump flies, HUD row top:hyperjump shows true speed, height above sea level and distance left.
++     The URL is written only with opts.updateUrl true, or by default once PILOT.fuse (which reads it on load) exists.
+    - Arc flight through the core PILOT.flyTo (never a fork). Duration GRIDNAV.flightDurationMs(km, speed) (hyper: London to
+      Glasgow about 2.9 s; fast, the contract default, about 6 s), arc peak GRIDNAV.arcPeakAltitudeM(km) up to the core
+      ceiling (PILOT.maxAlt, else 12 km). The core eases the whole flight in and out and turns the heading toward the course,
+@@ -39,6 +44,12 @@
+ 
+   var NOTE = 'Illustrative network model from public data; not live; not a connection study.';
+   var MAXSTOPS = 16, HERE_KM = 3;
++  // Owner addendum 10: a leg longer than 50 miles (great circle, PILOT.dist, R = 6378.137 km) climbs from the hover,
++  // cruises supersonic at a height scaled to the distance and drops back to a hover at the arrival height; a leg at or
++  // under 50 miles is a low transit with no climb (addendum 9).
++  var LONG_LEG_KM = 80.467;                  // 50 miles: the one threshold
++  var MACH1_MS = 1235 / 3.6;                 // 1,235 km/h (sea level), m/s
++  var CRUISE_U = 0.22, EASE_D_CRUISE = 30 * CRUISE_U * CRUISE_U * (1 - CRUISE_U) * (1 - CRUISE_U);   // slowest point of the core's cruise
+   var S = { busy: null, node: null, seq: 0, ts: null, focus: null };
+   var RESOLVERS = {};
+   var DIST_NOTE = 'nearest by distance, not a known connection';
+@@ -189,7 +200,10 @@
+   function restoreTime() { if (S.ts != null) { P._timeScale = S.ts; S.ts = null; } }
+   function leg(rec, o, job, ms) {   // ms: flight time in milliseconds (0 = cut)
+     if (job.dead) return rej(NErr('ABORTED', 'navigation aborted (' + job.dead + ')'));
+-    var dkm = km(P.camLL(), rec), arc = dkm > 0.5, instant = ms === 0;
++    var dkm = km(P.camLL(), rec), arc = dkm > LONG_LEG_KM, instant = ms === 0;
++    // supersonic through the whole cruise: the core eases position (smootherstep), slowest at the cruise ends
++    if (arc && !instant) ms = Math.min(ms, Math.floor(0.8 * EASE_D_CRUISE * dkm * 1000 / MACH1_MS * 1000));
++    job.profile = arc ? 'supersonic' : (job.profile || 'low');
+     var fo = { label: rec.name || '', source: 'hyperjump', id: rec.id, dist: o.dist != null ? o.dist : (dkm < 0.3 ? 350 : 700),
+       alt: o.alt != null ? +o.alt : 260, fast: arc, instant: instant };
+     if (o.hdg != null) fo.hdg = +o.hdg;
+@@ -198,6 +212,7 @@
+       else { if (S.ts == null) S.ts = P._timeScale || 1; P._timeScale = Math.max(0.1, Math.min(50, coreSeconds(dkm, arc) * 1000 / ms)); }
+     }
+     job.km += dkm; job.ms += ms;
++    if (!instant) hudOn(job, rec);
+     var p = instant ? cut(function () { return P.flyTo(rec.lat, rec.lon, fo); }) : P.flyTo(rec.lat, rec.lon, fo);
+     return p.then(function (info) { restoreTime(); return info; }, function () {
+       restoreTime();
+@@ -206,12 +221,36 @@
+     });
+   }
+ 
++  // ------------------------------------------------------------ cockpit line while a jump flies: true speed, height, distance left
++  var hud = { off: null, last: '', job: null };
++  function hudOff() {
++    if (hud.off) { try { hud.off(); } catch (e) {} hud.off = null; }
++    hud.job = null; hud.last = '';
++    if (P.hud) P.hud('top:hyperjump', null);
++  }
++  function hudOn(job, rec) {
++    if (!P.hud || !P.onFrame) return;
++    hud.job = job; hud.rec = rec;
++    if (hud.off) return;
++    var t0 = 0;
++    hud.off = P.onFrame(function () {
++      var j = hud.job; if (!j || j.dead) return;
++      var now = Date.now(); if (now - t0 < 200) return; t0 = now;
++      var c = P.camLL(), v = +c.speed || 0, kmh = v * 3.6, left = km(c, j.record || hud.rec);
++      var sp = kmh >= 1235 ? 'MACH ' + (v / MACH1_MS).toFixed(1) + ' · ' + Math.round(kmh).toLocaleString('en-GB') + ' km/h' : Math.round(kmh) + ' km/h';
++      var hm = Math.round(c.alt), ht = hm >= 10000 ? (hm / 1000).toFixed(1) + ' km' : hm + ' m';
++      var t = sp + ' · HEIGHT ' + ht + ' above sea level · ' + (left >= 10 ? Math.round(left) : left.toFixed(1)) + ' km to go';
++      if (t !== hud.last) { hud.last = t; P.hud('top:hyperjump', '<span class="p-hj-hud" aria-live="off">' + P.esc(t) + '</span>'); }
++    });
++  }
++
+   // ------------------------------------------------------------ navigate (CONTRACT 2.1)
+   function stopJob(job, reason, stopCam) {
+     if (!job || job.dead) return false;
+     job.dead = reason;
+     if (S.busy === job) { S.busy = null; D.body.classList.remove('p-hj-busy'); }
+-    if (stopCam && P.stop) P.stop();
++    if (hud.job === job) hudOff();
++    if (stopCam && P.stop) P.stop();   // the core holds the camera where it is: a hover
+     restoreTime();
+     if (job.started) { var c = P.camLL(); emit('navigate:abort', { seq: job.seq, record: job.record, reason: reason, at: { lat: c.lat, lon: c.lon }, source: job.source }); }
+     focus(null);
+@@ -280,9 +319,10 @@
+             var arrival = { via: via, speed: o.speed, distanceKm: Math.round(job.km * 1000) / 1000, durationMs: Math.round(job.ms), at: new Date().toISOString() };
+             if (note) arrival.note = note;
+             if (o._note) arrival.note = o._note;
++            arrival.profile = reduced ? 'cut' : job.profile || 'low';
++            if (hud.job === job) hudOff();
+             if (stops) { arrival.hops = plan.length; arrival.pathHops = stops.hops; }
+-            // the shared address is written only once a reader ships (PILOT.fuse); until then a reload would open a SatNav route
+-            if (o.updateUrl === true || (o.updateUrl !== false && P.fuse)) writeUrl(dst);
++            if (o.updateUrl === true || (o.updateUrl == null && P.fuse)) writeUrl(dst);   // R7: only when something reads it on load
+             if (S.busy === job) { S.busy = null; D.body.classList.remove('p-hj-busy'); }
+             var out = frozen(dst, arrival);
+             focus(out);
+@@ -293,6 +333,7 @@
+       });
+       run = run.catch(function (e) {
+         if (S.busy === job) { S.busy = null; D.body.classList.remove('p-hj-busy'); }
++        if (hud.job === job) hudOff();
+         restoreTime();
+         if (!e || e.name !== 'NavigateError') e = NErr(job.dead ? 'ABORTED' : 'UNAVAILABLE', String(e && e.message || e || 'navigate failed'));
+         throw e;
+diff --git a/tools/explore/theme/test_pilot_hyperjump.py b/tools/explore/theme/test_pilot_hyperjump.py
+index ccc66a4..5fb0eb8 100644
+--- a/tools/explore/theme/test_pilot_hyperjump.py
++++ b/tools/explore/theme/test_pilot_hyperjump.py
+@@ -229,10 +229,11 @@ def test_network_hops_and_step(scratch, browser):
+     pg.evaluate(f"gridatlas.navigate('{elstree}', {{ instant: true }})")
+     pg.evaluate("window._hops = []; window._seq = []; gridatlas.on('navigate:hop', d => window._hops.push(d.record));"
+                 "gridatlas.on('navigate:start', d => window._seq.push(['start', d.seq])); gridatlas.on('navigate:arrive', d => window._seq.push(['arrive', d.seq])); 0")
+-    r = pg.evaluate(TRACE, [harker, {'speed': 'hyper', 'via': 'network'}])
++    r = pg.evaluate(TRACE, [harker, {'speed': 'hyper', 'via': 'network', 'updateUrl': True}])
+     assert r['code'] is None, r['code']
+     res = r['res']
+     assert res['id'] == harker and res['kv'] == 400 and res['arrival']['via'] == 'network'
++    assert res['arrival']['profile'] in ('low', 'supersonic')
+     assert list(res.keys())[:8] == ['id', 'name', 'kind', 'kv', 'lat', 'lon', 'neighbours', 'source']
+     hops = pg.evaluate('window._hops')
+     assert 1 <= len(hops) <= 15 and all(h['kind'] == 'substation' for h in hops)
+@@ -403,6 +404,65 @@ def test_resolver_registry_and_offline_names(scratch, browser):
+     ctx.close()
+ 
+ 
++MILE_KM = 1.609344
++DEG_KM = 6378.137 * 3.141592653589793 / 180
++
++
++def _north(km):
++    return (LONDON[0] + km / DEG_KM, LONDON[1])
++
++
++def _speeds(tr):
++    return [_km(tr[i][1:3], tr[i + 1][1:3]) * 1000 / max(1e-3, (tr[i + 1][0] - tr[i][0]) / 1000) for i in range(len(tr) - 1)]
++
++
++def test_49_miles_is_a_low_transit(scratch, browser):
++    ctx, pg, errs = _open(browser, scratch['integrated'], graph=False)
++    q0 = pg.evaluate('location.search')
++    a0 = pg.evaluate('PILOT.camLL().alt')
++    t = _north(49 * MILE_KM)
++    r = pg.evaluate(TRACE, [{'lat': t[0], 'lon': t[1], 'name': '49 miles north'}, {'speed': 'hyper'}])
++    assert r['code'] is None, r['code']
++    assert r['res']['arrival']['profile'] == 'low' and 77 < r['res']['arrival']['distanceKm'] < 81
++    alts = [p[3] for p in r['tr']]
++    assert max(alts) <= max(alts[0], alts[-1]) + 50 and max(alts) < a0 + 400, (max(alts), alts[0], alts[-1])   # no climb
++    assert pg.evaluate('location.search') == q0                      # R7: no URL write by default (no PILOT.fuse)
++    assert pg.evaluate("(document.querySelector('[data-key=hyperjump]') || {}).hidden !== false")   # cockpit row gone after arrival
++    assert not errs, errs
++    ctx.close()
++
++
++def test_51_miles_climbs_goes_supersonic_and_hovers(scratch, browser):
++    ctx, pg, errs = _open(browser, scratch['integrated'], graph=False)
++    t = _north(51 * MILE_KM)
++    pg.evaluate("window._hud = []; window._hudT = setInterval(() => { const e = document.querySelector('[data-key=hyperjump]'); if (e && !e.hidden) window._hud.push(e.textContent); }, 100); 0")
++    r = pg.evaluate(TRACE, [{'lat': t[0], 'lon': t[1], 'name': '51 miles north'}, {'speed': 'fast'}])
++    pg.evaluate('clearInterval(window._hudT)')
++    assert r['code'] is None, r['code']
++    res, tr = r['res'], r['tr']
++    assert res['arrival']['profile'] == 'supersonic' and 80.5 < res['arrival']['distanceKm'] < 84
++    alts = [p[3] for p in tr]
++    top = max(alts)
++    assert top > alts[0] + 1000 and top > alts[-1] + 1000, (alts[0], top, alts[-1])   # climb, cruise high, drop
++    k = alts.index(top); n = len(tr)
++    assert n // 5 < k < 4 * n // 5                                    # the top is mid-flight, not at an end
++    sp = _speeds(tr)
++    med = lambda xs: sorted(xs)[len(xs) // 2]
++    mid = sp[int(n * 0.3):int(n * 0.7)]
++    assert med(mid) > 1235 / 3.6, med(mid)                            # supersonic cruise (1,235 km/h)
++    assert med(sp[-3:]) < 0.25 * med(mid)                              # slows into the arrival
++    c1 = pg.evaluate('PILOT.camLL()')
++    assert c1['speed'] == 0 and _km((c1['lat'], c1['lon']), t) < 1.5
++    pg.wait_for_timeout(400)
++    c2 = pg.evaluate('PILOT.camLL()')                                  # hovering: holds position and height
++    assert abs(c2['lat'] - c1['lat']) < 1e-6 and abs(c2['alt'] - c1['alt']) < 1
++    hud = pg.evaluate('window._hud')
++    assert hud and any('km/h' in h and 'HEIGHT' in h and 'km to go' in h for h in hud), hud[:3]
++    assert any(h.startswith('MACH') for h in hud), hud
++    assert not errs, errs
++    ctx.close()
++
++
+ def test_module_shell_contract():
+     """The theme's static rules for a module (test_pilot_static.py module contract), checked on this file alone."""
+     import re
+@@ -416,3 +476,4 @@ def test_module_shell_contract():
+     assert not re.search(r'\b(god|holy|bless|pray|heaven|divine|sacred|miracle)\w*', js, re.I)
+     assert "id = 'p-hj'" not in body and '.p-hj-next' not in body   # one step control: the jump module's
+     assert 'gridatlas:ready' in body and "'highway:focus'" in body
++    assert len(re.findall(r'80\.467', body)) == 1 and 'LONG_LEG_KM' in body   # one named 50 mile threshold
+-- 
+2.43.0
+
+
+From 1135bb631e730778e8c114e1cc3bd0cc22197021 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:45:15 +0000
+Subject: [PATCH 3/8] WP12: arrival HUD carries the target name, kV and
+ distance; cleared on flying off (relay 16:40)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-hyperjump.js      | 15 +++++++++++++--
+ tools/explore/theme/test_pilot_hyperjump.py |  5 ++++-
+ 2 files changed, 17 insertions(+), 3 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-hyperjump.js b/tools/explore/theme/pilot-hyperjump.js
+index 76c5888..1737178 100644
+--- a/tools/explore/theme/pilot-hyperjump.js
++++ b/tools/explore/theme/pilot-hyperjump.js
+@@ -230,7 +230,7 @@
+   }
+   function hudOn(job, rec) {
+     if (!P.hud || !P.onFrame) return;
+-    hud.job = job; hud.rec = rec;
++    hud.job = job; hud.rec = rec; hud.arrived = null;
+     if (hud.off) return;
+     var t0 = 0;
+     hud.off = P.onFrame(function () {
+@@ -244,6 +244,16 @@
+     });
+   }
+ 
++  function fmtKm(k) { return k < 1 ? Math.round(k * 1000) + ' m' : k < 10 ? k.toFixed(1) + ' km' : Math.round(k) + ' km'; }
++  function hudArrived(rec) {   // on arrival: the target's name and its distance from the hover; cleared when you fly off
++    if (!P.hud || !rec) return;
++    var c = P.camLL(), name = rec.name || 'unnamed ' + (rec.kind || 'node');
++    var kv = rec.kind === 'substation' ? (rec.kv ? ' · ' + rec.kv + ' kV' : ' · kV unknown') : '';
++    hud.arrived = rec.id;
++    P.hud('top:hyperjump', '<span class="p-hj-hud" aria-live="polite">' + P.esc(name + kv + ' · ' + fmtKm(km(c, rec)) + ' away') + '</span>');
++  }
++  function hudClearArrived() { if (hud.arrived && !hud.job) { hud.arrived = null; if (P.hud) P.hud('top:hyperjump', null); } }
++
+   // ------------------------------------------------------------ navigate (CONTRACT 2.1)
+   function stopJob(job, reason, stopCam) {
+     if (!job || job.dead) return false;
+@@ -321,6 +331,7 @@
+             if (o._note) arrival.note = o._note;
+             arrival.profile = reduced ? 'cut' : job.profile || 'low';
+             if (hud.job === job) hudOff();
++            hudArrived(dst);
+             if (stops) { arrival.hops = plan.length; arrival.pathHops = stops.hops; }
+             if (o.updateUrl === true || (o.updateUrl == null && P.fuse)) writeUrl(dst);   // R7: only when something reads it on load
+             if (S.busy === job) { S.busy = null; D.body.classList.remove('p-hj-busy'); }
+@@ -399,7 +410,7 @@
+   function touched() { if (S.busy) stopJob(S.busy, 'user', true); }
+   D.addEventListener('pointerdown', function (e) { var t = e.target; if (t && (t.id === 'pv' || (t.closest && t.closest('#joy, #joy-rail, #p-bl')))) touched(e); }, true);
+   D.addEventListener('touchstart', function (e) { if (e.target && e.target.id === 'pv') touched(e); }, { capture: true, passive: true });
+-  P.on('depart', function (i) { if (S.busy || (i && i.source === 'hyperjump')) return; if (S.node) S.node = null; focus(null); });
++  P.on('depart', function (i) { if (S.busy || (i && i.source === 'hyperjump')) return; if (S.node) S.node = null; focus(null); hudClearArrived(); });
+ 
+   if (P.key) {
+     P.key(['.', '>'], 'next node on the network', function () { stepUI(1); }, { caps: '. or >', el: '#p-jump-next', owner: 'hyperjump' });
+diff --git a/tools/explore/theme/test_pilot_hyperjump.py b/tools/explore/theme/test_pilot_hyperjump.py
+index 5fb0eb8..c2c80af 100644
+--- a/tools/explore/theme/test_pilot_hyperjump.py
++++ b/tools/explore/theme/test_pilot_hyperjump.py
+@@ -427,7 +427,10 @@ def test_49_miles_is_a_low_transit(scratch, browser):
+     alts = [p[3] for p in r['tr']]
+     assert max(alts) <= max(alts[0], alts[-1]) + 50 and max(alts) < a0 + 400, (max(alts), alts[0], alts[-1])   # no climb
+     assert pg.evaluate('location.search') == q0                      # R7: no URL write by default (no PILOT.fuse)
+-    assert pg.evaluate("(document.querySelector('[data-key=hyperjump]') || {}).hidden !== false")   # cockpit row gone after arrival
++    hud = pg.evaluate("(() => { const e = document.querySelector('[data-key=hyperjump]'); return e && !e.hidden ? e.textContent : null; })()")
++    assert hud and hud.startswith('49 miles north') and hud.endswith(' away') and 'km/h' not in hud, hud   # arrival: name and distance
++    pg.evaluate("PILOT.flyTo(51.0, -1.0, { instant: true, dist: 600 })"); pg.wait_for_timeout(150)
++    assert pg.evaluate("(document.querySelector('[data-key=hyperjump]') || {}).hidden !== false")   # flying off clears it
+     assert not errs, errs
+     ctx.close()
+ 
+-- 
+2.43.0
+
+
+From 9684bbb631e54b3be3fe1bc4c35c4f6336319976 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 17:38:51 +0000
+Subject: [PATCH 4/8] WP12 tests: arrival HUD names a point by its coordinates;
+ climb test checks the cruise plateau, not the first top frame
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_hyperjump.py | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/tools/explore/theme/test_pilot_hyperjump.py b/tools/explore/theme/test_pilot_hyperjump.py
+index c2c80af..5edc280 100644
+--- a/tools/explore/theme/test_pilot_hyperjump.py
++++ b/tools/explore/theme/test_pilot_hyperjump.py
+@@ -428,7 +428,7 @@ def test_49_miles_is_a_low_transit(scratch, browser):
+     assert max(alts) <= max(alts[0], alts[-1]) + 50 and max(alts) < a0 + 400, (max(alts), alts[0], alts[-1])   # no climb
+     assert pg.evaluate('location.search') == q0                      # R7: no URL write by default (no PILOT.fuse)
+     hud = pg.evaluate("(() => { const e = document.querySelector('[data-key=hyperjump]'); return e && !e.hidden ? e.textContent : null; })()")
+-    assert hud and hud.startswith('49 miles north') and hud.endswith(' away') and 'km/h' not in hud, hud   # arrival: name and distance
++    assert hud and hud.startswith(r['res']['name']) and hud.endswith(' away') and 'km/h' not in hud, hud   # arrival: name and distance (a point is named by its coordinates)
+     pg.evaluate("PILOT.flyTo(51.0, -1.0, { instant: true, dist: 600 })"); pg.wait_for_timeout(150)
+     assert pg.evaluate("(document.querySelector('[data-key=hyperjump]') || {}).hidden !== false")   # flying off clears it
+     assert not errs, errs
+@@ -447,8 +447,8 @@ def test_51_miles_climbs_goes_supersonic_and_hovers(scratch, browser):
+     alts = [p[3] for p in tr]
+     top = max(alts)
+     assert top > alts[0] + 1000 and top > alts[-1] + 1000, (alts[0], top, alts[-1])   # climb, cruise high, drop
+-    k = alts.index(top); n = len(tr)
+-    assert n // 5 < k < 4 * n // 5                                    # the top is mid-flight, not at an end
++    n = len(tr)
++    assert alts[n // 2] > 0.9 * top and alts[n // 10] < 0.9 * top and alts[-n // 10] < 0.9 * top   # cruise mid-flight, climb and drop at the ends
+     sp = _speeds(tr)
+     med = lambda xs: sorted(xs)[len(xs) // 2]
+     mid = sp[int(n * 0.3):int(n * 0.7)]
+-- 
+2.43.0
+
+
+From e5d6199e4e53f25e13508dd358c229bc7f1831d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 17:45:22 +0000
+Subject: [PATCH 5/8] WP12: rebased onto base/2; network test checks both URL
+ defaults
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_hyperjump.py | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/test_pilot_hyperjump.py b/tools/explore/theme/test_pilot_hyperjump.py
+index 5edc280..e67bece 100644
+--- a/tools/explore/theme/test_pilot_hyperjump.py
++++ b/tools/explore/theme/test_pilot_hyperjump.py
+@@ -229,7 +229,7 @@ def test_network_hops_and_step(scratch, browser):
+     pg.evaluate(f"gridatlas.navigate('{elstree}', {{ instant: true }})")
+     pg.evaluate("window._hops = []; window._seq = []; gridatlas.on('navigate:hop', d => window._hops.push(d.record));"
+                 "gridatlas.on('navigate:start', d => window._seq.push(['start', d.seq])); gridatlas.on('navigate:arrive', d => window._seq.push(['arrive', d.seq])); 0")
+-    r = pg.evaluate(TRACE, [harker, {'speed': 'hyper', 'via': 'network', 'updateUrl': True}])
++    r = pg.evaluate(TRACE, [harker, {'speed': 'hyper', 'via': 'network'}])
+     assert r['code'] is None, r['code']
+     res = r['res']
+     assert res['id'] == harker and res['kv'] == 400 and res['arrival']['via'] == 'network'
+@@ -242,6 +242,8 @@ def test_network_hops_and_step(scratch, browser):
+     assert r['ms'] < 25000
+     # no reader of the shared address ships yet (PILOT.fuse absent): the default writes nothing (R7 item 1)
+     assert pg.evaluate("location.search").find('node=') < 0 or pg.evaluate("!!PILOT.fuse")
++    pg.evaluate(f"gridatlas.navigate('{harker}', {{ instant: true, updateUrl: true }})")   # asked for: written
++    assert pg.evaluate("location.search").find('node=' + harker.replace(':', '%3A')) >= 0
+     assert pg.evaluate("gridatlas.here().id") == harker
+     # on a node: no pill of this module's own (the jump module draws the step control); '.' steps ahead, ',' back
+     assert pg.evaluate("document.querySelector('#p-hj') === null")
+-- 
+2.43.0
+
+
+From 5a55a4bf56944f259753d2b298b6c870bd3e176c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 17:49:15 +0000
+Subject: [PATCH 6/8] WP12B: one clock for every user flight (PILOT.flyTo
+ seam), jump events on the PILOT bus, WARP readout with true telemetry
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-hyperjump.js      |  99 ++++++++++++++--
+ tools/explore/theme/test_pilot_hyperjump.py | 119 +++++++++++++++++++-
+ 2 files changed, 208 insertions(+), 10 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-hyperjump.js b/tools/explore/theme/pilot-hyperjump.js
+index 1737178..194393e 100644
+--- a/tools/explore/theme/pilot-hyperjump.js
++++ b/tools/explore/theme/pilot-hyperjump.js
+@@ -9,7 +9,18 @@
+      hover at the arrival height; at or under 50 miles a low transit with no climb. arrival.profile 'supersonic' | 'low' |
+      'cut'. While a jump flies, HUD row top:hyperjump shows true speed, height above sea level and distance left.
+      The URL is written only with opts.updateUrl true, or by default once PILOT.fuse (which reads it on load) exists.
+-   - Arc flight through the core PILOT.flyTo (never a fork). Duration GRIDNAV.flightDurationMs(km, speed) (hyper: London to
++   - One clock (WP12B, K08 "One clock"): this module wraps PILOT.flyTo, so every flight a user starts (the SUBS, GO,
++     REPD, UKPN, vicinity and line-card sheets, Fly here, Back, the GPS fly-to, landmark stops) takes the same profile and
++     clock as navigate: over 50 miles the supersonic arc at the navigate time (flight speed P.hyperjump.flySpeed, default
++     'hyper'), at or under 50 miles a low transit on the core's short-hop clock (a short Fly here hop is unchanged).
++     Passed through untouched: instant cuts, the first-arrival swoop, a caller-set duration (zoom out / back down), the
++     SatNav route legs (source 'nav') and this module's own legs. Each wrapped flight is a jump: navigate:start /
++     navigate:arrive / navigate:abort, the HUD line and highway:focus, exactly as from navigate.
++   - Events on the PILOT bus too (RELAY-1820): navigate:start, navigate:hop, navigate:arrive, navigate:abort, plus
++     hyperjump:start and hyperjump:arrive (same payload, with lat/lon of the target at the top), once per jump.
++   - Speed readout: true speed while it means something (km/h; MACH n up to Mach 10), beyond that WARP with km to go
++     and seconds left. The true numbers stay in P.hyperjump.telemetry() for the performance report.
++   - Arc flight through the core flyTo (never a fork). Duration GRIDNAV.flightDurationMs(km, speed) (hyper: London to
+      Glasgow about 2.9 s; fast, the contract default, about 6 s), arc peak GRIDNAV.arcPeakAltitudeM(km) up to the core
+      ceiling (PILOT.maxAlt, else 12 km). The core eases the whole flight in and out and turns the heading toward the course,
+      then to the arrival heading (the travel direction, so you look along the highway).
+@@ -49,6 +60,8 @@
+   // under 50 miles is a low transit with no climb (addendum 9).
+   var LONG_LEG_KM = 80.467;                  // 50 miles: the one threshold
+   var MACH1_MS = 1235 / 3.6;                 // 1,235 km/h (sea level), m/s
++  var WARP_MACH = 10;                        // above Mach 10 the HUD says WARP (km to go, seconds left); the true number stays in telemetry()
++  var coreFly = P.flyTo;                     // the core flight, captured before the one-clock wrapper below
+   var CRUISE_U = 0.22, EASE_D_CRUISE = 30 * CRUISE_U * CRUISE_U * (1 - CRUISE_U) * (1 - CRUISE_U);   // slowest point of the core's cruise
+   var S = { busy: null, node: null, seq: 0, ts: null, focus: null };
+   var RESOLVERS = {};
+@@ -70,6 +83,11 @@
+     var base = { hyper: 1200, fast: 2500, normal: 5000 }[speed] || 2500;
+     return Math.round(Math.min(base * 3, base * (1 + Math.log(1 + Math.max(0, dkm)) / Math.LN10 / 2)));
+   }
++  function coreLowMs(dkm) { return Math.round(Math.min(5, Math.max(2.2, 2.2 + dkm * 0.6)) * 1000); }   // pilot.js flyTo, non-arc legs
++  function clockMs(dkm, speed, reduced) {   // THE clock: over 50 miles the navigate time, at or under it the core's short-hop time
++    if (reduced) return 0;
++    return dkm > LONG_LEG_KM ? durMs(dkm, speed, false) : coreLowMs(dkm);
++  }
+   function peakM(dkm) {
+     var C = core(), p = C && C.arcPeakAltitudeM ? C.arcPeakAltitudeM(dkm) : Math.max(300, dkm * 350);
+     return Math.min(+P.maxAlt || 12000, p);
+@@ -177,7 +195,14 @@
+   function emit(n, d) {
+     (bus[n] || []).slice().forEach(function (fn) { try { fn(d); } catch (e) { try { console.warn('gridatlas listener ' + n + ': ' + e.message); } catch (x) {} } });
+     try { W.dispatchEvent(new CustomEvent('gridatlas:' + n, { detail: d })); } catch (e) {}
++    if (PBUS[n] && P.emit) {   // the arrival countdown and the offline pause listen on PILOT (RELAY-1820)
++      var r = d && d.record, pd = {}; Object.keys(d || {}).forEach(function (k) { pd[k] = d[k]; });
++      if (r && isFinite(r.lat)) { pd.lat = r.lat; pd.lon = r.lon; pd.node = r; }
++      P.emit(n, pd);
++      if (PBUS[n] !== true) P.emit(PBUS[n], pd);
++    }
+   }
++  var PBUS = { 'navigate:start': 'hyperjump:start', 'navigate:arrive': 'hyperjump:arrive', 'navigate:abort': true, 'navigate:hop': true };
+ 
+   // ------------------------------------------------------------ highway:focus on the PILOT bus (Drone View addition)
+   function plain(r) { var o = {}; Object.keys(r).forEach(function (k) { if (k !== 'arrival') o[k] = r[k]; }); return frozen(o); }
+@@ -213,7 +238,7 @@
+     }
+     job.km += dkm; job.ms += ms;
+     if (!instant) hudOn(job, rec);
+-    var p = instant ? cut(function () { return P.flyTo(rec.lat, rec.lon, fo); }) : P.flyTo(rec.lat, rec.lon, fo);
++    var p = instant ? cut(function () { return coreFly(rec.lat, rec.lon, fo); }) : coreFly(rec.lat, rec.lon, fo);
+     return p.then(function (info) { restoreTime(); return info; }, function () {
+       restoreTime();
+       if (!job.dead) stopJob(job, 'user', false);   // the core cancelled the flight: the user took control (or another flight)
+@@ -236,14 +261,25 @@
+     hud.off = P.onFrame(function () {
+       var j = hud.job; if (!j || j.dead) return;
+       var now = Date.now(); if (now - t0 < 200) return; t0 = now;
+-      var c = P.camLL(), v = +c.speed || 0, kmh = v * 3.6, left = km(c, j.record || hud.rec);
+-      var sp = kmh >= 1235 ? 'MACH ' + (v / MACH1_MS).toFixed(1) + ' · ' + Math.round(kmh).toLocaleString('en-GB') + ' km/h' : Math.round(kmh) + ' km/h';
+-      var hm = Math.round(c.alt), ht = hm >= 10000 ? (hm / 1000).toFixed(1) + ' km' : hm + ' m';
+-      var t = sp + ' · HEIGHT ' + ht + ' above sea level · ' + (left >= 10 ? Math.round(left) : left.toFixed(1)) + ' km to go';
++      var m = telemetry(); if (!m) return;
++      var sp = m.mach > WARP_MACH ? 'WARP · ' + secs(m.secondsLeft) : m.kmh >= 1235 ? 'MACH ' + m.mach.toFixed(1) : Math.round(m.kmh) + ' km/h';
++      var hm = Math.round(m.heightM), ht = hm >= 10000 ? (hm / 1000).toFixed(1) + ' km' : hm + ' m';
++      var t = sp + ' · HEIGHT ' + ht + ' above sea level · ' + (m.kmLeft >= 10 ? Math.round(m.kmLeft) : m.kmLeft.toFixed(1)) + ' km to go';
+       if (t !== hud.last) { hud.last = t; P.hud('top:hyperjump', '<span class="p-hj-hud" aria-live="off">' + P.esc(t) + '</span>'); }
+     });
+   }
+ 
++  function secs(x) { return x == null ? 'time left unknown' : (x < 10 ? x.toFixed(1) : Math.round(x)) + ' s left'; }
++  function telemetry() {   // true numbers of the jump in flight (the HUD rounds them; the performance report reads these)
++    var j = hud.job; if (!j || j.dead) return null;
++    var c = P.camLL(), v = +c.speed || 0, f = null;
++    try { f = P.debug ? P.debug().flight : null; } catch (e) { f = null; }
++    var out = { seq: j.seq, speedMs: v, kmh: v * 3.6, mach: v / MACH1_MS, heightM: c.alt, kmLeft: km(c, j.record || hud.rec),
++      secondsLeft: f && isFinite(f.u) && isFinite(f.s) ? Math.max(0, (1 - f.u) * f.s) : null, profile: j.profile || null };
++    if (!j.peakMs || v > j.peakMs) j.peakMs = v;
++    out.peakSpeedMs = j.peakMs; S.lastTel = out;
++    return out;
++  }
+   function fmtKm(k) { return k < 1 ? Math.round(k * 1000) + ' m' : k < 10 ? k.toFixed(1) + ' km' : Math.round(k) + ' km'; }
+   function hudArrived(rec) {   // on arrival: the target's name and its distance from the hover; cleared when you fly off
+     if (!P.hud || !rec) return;
+@@ -307,7 +343,7 @@
+           }
+           if (!plan.length) plan = [dst];
+           var tot = 0, prev = start; plan.forEach(function (n) { tot += km(prev, n); prev = n; });
+-          var total = durMs(tot, o.speed, reduced), budget = plan.length > 1 ? total * 2.5 : total;
++          var total = plan.length === 1 ? clockMs(tot, o.speed, reduced) : durMs(tot, o.speed, reduced), budget = plan.length > 1 ? total * 2.5 : total;
+           var legsMs = [], pv = start;
+           plan.forEach(function (n) {
+             var d = km(pv, n); pv = n;
+@@ -417,6 +453,51 @@
+     P.key([',', '<'], 'previous node on the network', function () { stepUI(-1); }, { caps: ', or <', el: '#p-jump-prev', owner: 'hyperjump' });
+   }
+ 
++  // ------------------------------------------------------------ one clock: every user flight through the same profile
++  function passThrough(o) {
++    return !o || o.instant || o._swoop || o.raw || (o.duration != null && isFinite(o.duration)) ||
++      o.source === 'hyperjump' || o.source === 'nav' || o.source === 'overview' || o.source === 'overview-back';
++  }
++  function flyRecord(lat, lon, o) {
++    var C = core(), nid = nidFor({ lat: lat, lon: lon, name: o.label || null }), g = nid && gRec(nid);
++    if (g) return g;
++    var r = { lat: lat, lon: lon, name: o.label ? String(o.label) : null, kind: 'point', source: o.source ? 'Drone View ' + o.source : null };
++    if (C && C.isNodeId && C.isNodeId(o.id)) r.id = o.id;
++    return C && C.nodeRecord ? C.nodeRecord(r) : r;
++  }
++  function oneClockFly(lat, lon, opts) {
++    var o = opts || {};
++    lat = +lat; lon = +lon;
++    if (passThrough(o) || !isFinite(lat) || !isFinite(lon)) return coreFly.call(P, lat, lon, opts);
++    var c = P.camLL(), dkm = km(c, { lat: lat, lon: lon }), arc = dkm > LONG_LEG_KM, speed = { hyper: 1, fast: 1, normal: 1 }[o.speed] ? o.speed : P.hyperjump.flySpeed;
++    var fo = {}; Object.keys(o).forEach(function (k) { fo[k] = o[k]; });
++    fo.fast = arc;
++    var ms = 0;
++    if (arc) { ms = Math.min(clockMs(dkm, speed, false), Math.floor(0.8 * EASE_D_CRUISE * dkm * 1000 / MACH1_MS * 1000)); fo.duration = ms / 1000; fo.peak = peakM(dkm); }
++    else ms = coreLowMs(dkm);   // short hops: the core's own clock, untouched (no duration passed)
++    if (P.reduced) ms = 0;   // the core cuts under reduced motion
++    var rec = null; try { rec = flyRecord(lat, lon, o); } catch (e) { rec = { id: null, name: o.label || null, kind: 'point', kv: null, lat: lat, lon: lon, neighbours: null, source: null }; }
++    if (S.busy) stopJob(S.busy, 'superseded', false);   // the core cancels the old flight itself
++    var job = { seq: ++S.seq, dead: null, km: dkm, ms: ms, source: String(o.source || 'flyTo'), record: rec, started: true, profile: P.reduced ? 'cut' : arc ? 'supersonic' : 'low' };
++    S.busy = job; D.body.classList.add('p-hj-busy');
++    emit('navigate:start', { seq: job.seq, target: { lat: lat, lon: lon, name: o.label || null }, record: rec, from: { lat: c.lat, lon: c.lon, alt: c.alt }, via: 'arc',
++      speed: speed, distanceKm: Math.round(dkm * 1000) / 1000, durationMs: ms, source: job.source });
++    hudOn(job, rec);
++    var p = coreFly.call(P, lat, lon, fo);
++    p.then(function () {
++      if (job.dead) return;
++      if (S.busy === job) { S.busy = null; D.body.classList.remove('p-hj-busy'); }
++      if (hud.job === job) hudOff();
++      S.node = rec;
++      var arrival = { via: 'arc', speed: speed, distanceKm: Math.round(dkm * 1000) / 1000, durationMs: ms, at: new Date().toISOString(), profile: job.profile };
++      hudArrived(rec);
++      var out = frozen(rec, arrival);
++      focus(out);
++      emit('navigate:arrive', { seq: job.seq, record: out, arrival: out.arrival, source: job.source });
++    }, function () { if (!job.dead) stopJob(job, 'user', false); });
++    return p;
++  }
++
+   // ------------------------------------------------------------ id lookups registered by other modules
+   function resolver(prefix, fn) {
+     var pre = String(prefix == null ? '' : prefix).replace(/:$/, '');
+@@ -437,7 +518,9 @@
+     busy: function () { return !!S.busy; }, node: function () { return S.node; }, focus: function () { return S.focus; },
+     controls: function () { return null; },   // shim: the step control is pilot-jump.js's; this module draws none
+     resolver: resolver, note: NOTE,
+-    _t: { durMs: durMs, peakM: peakM, coreSeconds: coreSeconds } };
++    flySpeed: 'hyper', telemetry: function () { return telemetry() || S.lastTel || null; }, coreFly: coreFly,
++    _t: { durMs: durMs, peakM: peakM, coreSeconds: coreSeconds, clockMs: clockMs, LONG_LEG_KM: LONG_LEG_KM } };
++  P.flyTo = oneClockFly;   // the one seam: every caller of PILOT.flyTo gets the navigate profile and clock
+   var GA = W.gridatlas;
+   if (GA && typeof GA === 'object' && GA.version && GA.version !== '1') {
+     try { console.warn('gridatlas: window.gridatlas belongs to another script (version ' + GA.version + '); Drone View navigate stays at PILOT.hyperjump'); } catch (e) {}
+diff --git a/tools/explore/theme/test_pilot_hyperjump.py b/tools/explore/theme/test_pilot_hyperjump.py
+index e67bece..e0d52ef 100644
+--- a/tools/explore/theme/test_pilot_hyperjump.py
++++ b/tools/explore/theme/test_pilot_hyperjump.py
+@@ -462,8 +462,123 @@ def test_51_miles_climbs_goes_supersonic_and_hovers(scratch, browser):
+     c2 = pg.evaluate('PILOT.camLL()')                                  # hovering: holds position and height
+     assert abs(c2['lat'] - c1['lat']) < 1e-6 and abs(c2['alt'] - c1['alt']) < 1
+     hud = pg.evaluate('window._hud')
+-    assert hud and any('km/h' in h and 'HEIGHT' in h and 'km to go' in h for h in hud), hud[:3]
+-    assert any(h.startswith('MACH') for h in hud), hud
++    assert hud and all('HEIGHT' in h and 'km to go' in h for h in hud), hud[:3]
++    assert any(h.startswith('MACH') or h.startswith('WARP') for h in hud), hud   # true speed: MACH n up to Mach 10, WARP beyond
++    assert not errs, errs
++    ctx.close()
++
++
++# WP12B one clock: the option sets the six sheets pass to PILOT.flyTo today (call sites read from base/2)
++SHEETS = {
++    'subfind': "{ label: 'Sheet target', source: 'subfind', id: 's1', fast: 'auto', dist: 600, alt: 220 }",
++    'goto': "{ label: 'Sheet target', source: 'goto' }",
++    'repd': "{ alt: 300, dist: 700, label: 'Sheet target', source: 'repd', id: '6502', instant: false }",
++    'ukpn': "{ alt: 140, dist: 260, label: 'Sheet target', source: 'ukpn', id: 'x1' }",
++    'vicinity': "{ label: 'Sheet target', source: 'vicinity', id: 'v1' }",
++    'grid': "{ alt: 300, dist: 700, label: 'Sheet target', source: 'grid' }",
++}
++SHEET_FILES = {'subfind': 'pilot-subfind.js', 'goto': 'pilot-goto.js', 'repd': 'pilot-repd.js', 'ukpn': 'pilot-ukpn.js',
++               'vicinity': 'pilot-vicinity.js', 'grid': 'pilot-grid.js'}
++BUS = """(() => { window._bus = {}; ['navigate:start', 'navigate:arrive', 'navigate:abort', 'hyperjump:start', 'hyperjump:arrive'].forEach(n =>
++  PILOT.on(n, d => { (window._bus[n] = window._bus[n] || []).push(d); })); return 0; })()"""
++FLY = """async ([lat, lon, opts]) => {
++  const tr = []; const off = PILOT.onFrame(() => { const c = PILOT.camLL(); tr.push([performance.now(), c.lat, c.lon, c.alt]); });
++  const o = (new Function('return ' + opts))(); let code = null;
++  const t0 = performance.now(); try { await PILOT.flyTo(lat, lon, o); } catch (e) { code = String(e && e.message || e); }
++  off(); return { code, ms: performance.now() - t0, tr, cam: PILOT.camLL() };
++}"""
++
++
++def _counts(pg):
++    return pg.evaluate("Object.fromEntries(Object.entries(window._bus).map(([k, v]) => [k, v.length]))")
++
++
++def test_one_clock_sheets_take_the_navigate_time(scratch, browser):
++    """Each sheet's PILOT.flyTo option set, about 300 km: the navigate profile and clock (tolerance 1.0 s wall time on a
++    loaded machine; planned durations equal), above Mach 1, the four events once each on the PILOT bus."""
++    ctx, pg, errs = _open(browser, scratch['integrated'], graph=False)
++    t = _north(300)
++    ref = pg.evaluate(TRACE, [{'lat': t[0], 'lon': t[1]}, {'speed': 'hyper'}])
++    assert ref['code'] is None and ref['res']['arrival']['profile'] == 'supersonic'
++    planned = pg.evaluate(f"PILOT.hyperjump._t.clockMs({ref['res']['arrival']['distanceKm']}, 'hyper')")
++    for name, opts in SHEETS.items():
++        pg.evaluate(f"PILOT.flyTo({LONDON[0]}, {LONDON[1]}, {{ instant: true, dist: 600, hdg: 0 }})"); pg.wait_for_timeout(100)
++        pg.evaluate(BUS)
++        r = pg.evaluate(FLY, [t[0], t[1], opts])
++        assert r['code'] is None, (name, r['code'])
++        assert abs(r['ms'] - ref['ms']) < 1000 and r['ms'] < 7000, (name, r['ms'], ref['ms'])
++        assert max(_speeds(r['tr'])) > 1235 / 3.6, name
++        alts = [x[3] for x in r['tr']]; assert max(alts) > alts[0] + 10000, (name, max(alts))   # climbs (H21: peak >= 10 km)
++        c = _counts(pg)
++        assert c == {'navigate:start': 1, 'navigate:arrive': 1, 'hyperjump:start': 1, 'hyperjump:arrive': 1}, (name, c)
++        arr = pg.evaluate("window._bus['navigate:arrive'][0]")
++        assert arr['arrival']['profile'] == 'supersonic' and arr['source'] == name and abs(arr['arrival']['durationMs'] - planned) <= 2, (name, arr['arrival'])
++        assert abs(arr['lat'] - arr['record']['lat']) < 1e-9 and arr['record']['name'] == 'Sheet target'
++        hud = pg.evaluate("(() => { const e = document.querySelector('[data-key=hyperjump]'); return e && !e.hidden ? e.textContent : null; })()")
++        assert hud and hud.startswith('Sheet target') and hud.endswith(' away'), (name, hud)
++    for f in SHEET_FILES.values():   # the seam covers them: each calls PILOT.flyTo at call time, never a captured copy
++        assert 'P.flyTo(' in (SRC / f).read_text(encoding='utf-8'), f
++    assert not errs, errs
++    ctx.close()
++
++
++def test_one_clock_short_legs_cancel_and_events(scratch, browser):
++    ctx, pg, errs = _open(browser, scratch['integrated'])
++    pg.wait_for_function('PILOT.graph.ready', timeout=20000)
++    # 30 miles from a sheet: low, no climb
++    t = _north(30 * MILE_KM)
++    pg.evaluate(BUS)
++    r = pg.evaluate(FLY, [t[0], t[1], SHEETS['subfind']])
++    alts = [x[3] for x in r['tr']]
++    assert r['code'] is None and max(alts) <= max(alts[0], alts[-1]) + 50, (max(alts), alts[0], alts[-1])
++    assert pg.evaluate("window._bus['navigate:arrive'][0].arrival.profile") == 'low'
++    # a short Fly here hop: the core's own clock, unchanged (no duration passed; 2.2 s + 0.6 s per km, 2.2 to 5 s)
++    pg.evaluate("window._s = null; window._fh = PILOT.flyTo(PILOT.camLL().lat + 0.004, PILOT.camLL().lon, { label: 'Fly here', source: 'goto' }); 0")
++    pg.wait_for_timeout(150)
++    f = pg.evaluate('PILOT.debug().flight')
++    assert f and f['arc'] is False and abs(f['s'] - 2.2 - 0.6 * (0.004 * DEG_KM - 0)) < 0.35, f   # stand-off shortens the leg a little
++    pg.evaluate('window._fh')
++    # cancel by stick (a press on the view): hover where it is, one abort, no arrive
++    pg.evaluate(f"PILOT.flyTo({LONDON[0]}, {LONDON[1]}, {{ instant: true, dist: 600 }})"); pg.wait_for_timeout(100)
++    pg.evaluate(BUS)
++    g = _north(300)
++    pg.evaluate(f"window._p = PILOT.flyTo({g[0]}, {g[1]}, {SHEETS['vicinity']}).then(() => 'arrived', () => 'cancelled'); 0")
++    pg.wait_for_timeout(700)
++    pg.touchscreen.tap(195, 420)
++    assert pg.evaluate('window._p') == 'cancelled'
++    c1 = pg.evaluate('PILOT.camLL()'); pg.wait_for_timeout(300); c2 = pg.evaluate('PILOT.camLL()')
++    assert pg.evaluate('PILOT.debug().flight') is None and c1['speed'] == 0 and abs(c1['lat'] - c2['lat']) < 1e-6
++    c = _counts(pg); assert c.get('navigate:abort') == 1 and 'navigate:arrive' not in c and 'hyperjump:arrive' not in c, c
++    assert not pg.evaluate('PILOT.hyperjump.busy()')
++    # navigate along the network: still one start and one arrive on the PILOT bus per jump
++    elstree, harker = _nid(pg, 'Elstree', 400), _nid(pg, 'Harker', 400)
++    pg.evaluate(f"gridatlas.navigate('{elstree}', {{ instant: true }})")
++    pg.evaluate(BUS)
++    pg.evaluate(f"gridatlas.navigate('{harker}', {{ via: 'network', instant: true }})")
++    c = _counts(pg)
++    assert c == {'navigate:start': 1, 'navigate:arrive': 1, 'hyperjump:start': 1, 'hyperjump:arrive': 1}, c
++    # passed through untouched: instant, caller-set duration (zoom out / back down), SatNav legs
++    pg.evaluate(BUS)
++    pg.evaluate(f"PILOT.flyTo({LONDON[0]}, {LONDON[1]}, {{ instant: true }})")
++    pg.evaluate(f"PILOT.flyTo({LONDON[0] + 0.01}, {LONDON[1]}, {{ duration: 0.5, fast: false, source: 'overview' }})")
++    assert _counts(pg) == {}
++    assert not errs, errs
++    ctx.close()
++
++
++def test_speed_readout_true_and_readable(scratch, browser):
++    ctx, pg, errs = _open(browser, scratch['integrated'], graph=False)
++    pg.evaluate("window._hud = []; window._tel = []; window._t = setInterval(() => { const e = document.querySelector('[data-key=hyperjump]');"
++                " if (e && !e.hidden) window._hud.push(e.textContent); const m = PILOT.hyperjump.telemetry(); if (m) window._tel.push(m.speedMs); }, 100); 0")
++    r = pg.evaluate(TRACE, [{'lat': GLASGOW[0], 'lon': GLASGOW[1]}, {'speed': 'hyper'}])
++    pg.evaluate('clearInterval(window._t)')
++    assert r['code'] is None
++    hud, tel = pg.evaluate('window._hud'), pg.evaluate('window._tel')
++    warp = [h for h in hud if h.startswith('WARP')]
++    assert warp and all(' s left' in h and 'km to go' in h and 'HEIGHT' in h for h in warp), hud
++    assert not any('km/h' in h and h.startswith('WARP') for h in hud)            # no 700,000 km/h on screen
++    m = pg.evaluate('PILOT.hyperjump.telemetry()')
++    assert max(tel) > 100000 / 3.6 and m['peakSpeedMs'] >= max(tel) * 0.99, (max(tel), m)   # the true number is kept
+     assert not errs, errs
+     ctx.close()
+ 
+-- 
+2.43.0
+
+
+From fe4bef2cd7515d5d9c135b99222f84ae1f8a9371 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 17:52:02 +0000
+Subject: [PATCH 7/8] WP12B tests: register the PILOT bus counters once; the
+ arrival line may follow the in-flight lines
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_hyperjump.py | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/test_pilot_hyperjump.py b/tools/explore/theme/test_pilot_hyperjump.py
+index e0d52ef..d34e0db 100644
+--- a/tools/explore/theme/test_pilot_hyperjump.py
++++ b/tools/explore/theme/test_pilot_hyperjump.py
+@@ -462,7 +462,8 @@ def test_51_miles_climbs_goes_supersonic_and_hovers(scratch, browser):
+     c2 = pg.evaluate('PILOT.camLL()')                                  # hovering: holds position and height
+     assert abs(c2['lat'] - c1['lat']) < 1e-6 and abs(c2['alt'] - c1['alt']) < 1
+     hud = pg.evaluate('window._hud')
+-    assert hud and all('HEIGHT' in h and 'km to go' in h for h in hud), hud[:3]
++    fl = [h for h in hud if 'km to go' in h]                           # in flight (the arrival line ends 'away')
++    assert fl and all('HEIGHT' in h for h in fl) and all('km to go' in h or h.endswith(' away') for h in hud), hud[:3]
+     assert any(h.startswith('MACH') or h.startswith('WARP') for h in hud), hud   # true speed: MACH n up to Mach 10, WARP beyond
+     assert not errs, errs
+     ctx.close()
+@@ -479,7 +480,7 @@ SHEETS = {
+ }
+ SHEET_FILES = {'subfind': 'pilot-subfind.js', 'goto': 'pilot-goto.js', 'repd': 'pilot-repd.js', 'ukpn': 'pilot-ukpn.js',
+                'vicinity': 'pilot-vicinity.js', 'grid': 'pilot-grid.js'}
+-BUS = """(() => { window._bus = {}; ['navigate:start', 'navigate:arrive', 'navigate:abort', 'hyperjump:start', 'hyperjump:arrive'].forEach(n =>
++BUS = """(() => { window._bus = {}; if (window._busOn) return 0; window._busOn = 1; ['navigate:start', 'navigate:arrive', 'navigate:abort', 'hyperjump:start', 'hyperjump:arrive'].forEach(n =>
+   PILOT.on(n, d => { (window._bus[n] = window._bus[n] || []).push(d); })); return 0; })()"""
+ FLY = """async ([lat, lon, opts]) => {
+   const tr = []; const off = PILOT.onFrame(() => { const c = PILOT.camLL(); tr.push([performance.now(), c.lat, c.lon, c.alt]); });
+-- 
+2.43.0
+
+
+From 4fe0169cf65224db447c6396f63d71afb5386543 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:31:55 +0000
+Subject: [PATCH 8/8] WP12B: from the country view a flight falls (no climb) on
+ the clock of the straight-line distance; true 3D speed in the readout;
+ addendum 22 take as a test
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-hyperjump.js      | 30 ++++++++++++++-----
+ tools/explore/theme/test_pilot_hyperjump.py | 33 +++++++++++++++++++++
+ 2 files changed, 56 insertions(+), 7 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-hyperjump.js b/tools/explore/theme/pilot-hyperjump.js
+index 194393e..bafa1f0 100644
+--- a/tools/explore/theme/pilot-hyperjump.js
++++ b/tools/explore/theme/pilot-hyperjump.js
+@@ -88,6 +88,10 @@
+     if (reduced) return 0;
+     return dkm > LONG_LEG_KM ? durMs(dkm, speed, false) : coreLowMs(dkm);
+   }
++  // Starting above the leg's cruise height (the whole-country view, addendum 22): no climb; the core's constant-zoom fall,
++  // with the ground moving the whole way, on the clock of the straight-line distance (ground distance and height).
++  function fallsFrom(c, dkm) { return !!c && isFinite(c.alt) && c.alt > Math.max(peakM(dkm), 2000); }
++  function fallKm(c, dkm) { return Math.sqrt(dkm * dkm + Math.pow(c.alt / 1000, 2)); }
+   function peakM(dkm) {
+     var C = core(), p = C && C.arcPeakAltitudeM ? C.arcPeakAltitudeM(dkm) : Math.max(300, dkm * 350);
+     return Math.min(+P.maxAlt || 12000, p);
+@@ -225,10 +229,11 @@
+   function restoreTime() { if (S.ts != null) { P._timeScale = S.ts; S.ts = null; } }
+   function leg(rec, o, job, ms) {   // ms: flight time in milliseconds (0 = cut)
+     if (job.dead) return rej(NErr('ABORTED', 'navigation aborted (' + job.dead + ')'));
+-    var dkm = km(P.camLL(), rec), arc = dkm > LONG_LEG_KM, instant = ms === 0;
++    var c0 = P.camLL(), dkm = km(c0, rec), fall = fallsFrom(c0, dkm), arc = !fall && dkm > LONG_LEG_KM, instant = ms === 0;
+     // supersonic through the whole cruise: the core eases position (smootherstep), slowest at the cruise ends
+     if (arc && !instant) ms = Math.min(ms, Math.floor(0.8 * EASE_D_CRUISE * dkm * 1000 / MACH1_MS * 1000));
+-    job.profile = arc ? 'supersonic' : (job.profile || 'low');
++    if (fall && !instant) ms = Math.max(ms, clockMs(fallKm(c0, dkm), o.speed || 'hyper', false));
++    job.profile = fall ? 'descend' : arc ? 'supersonic' : (job.profile || 'low');
+     var fo = { label: rec.name || '', source: 'hyperjump', id: rec.id, dist: o.dist != null ? o.dist : (dkm < 0.3 ? 350 : 700),
+       alt: o.alt != null ? +o.alt : 260, fast: arc, instant: instant };
+     if (o.hdg != null) fo.hdg = +o.hdg;
+@@ -255,11 +260,12 @@
+   }
+   function hudOn(job, rec) {
+     if (!P.hud || !P.onFrame) return;
+-    hud.job = job; hud.rec = rec; hud.arrived = null;
++    hud.job = job; hud.rec = rec; hud.arrived = null; hud.prev = null; hud.v3 = null;
+     if (hud.off) return;
+     var t0 = 0;
+     hud.off = P.onFrame(function () {
+       var j = hud.job; if (!j || j.dead) return;
++      sample();
+       var now = Date.now(); if (now - t0 < 200) return; t0 = now;
+       var m = telemetry(); if (!m) return;
+       var sp = m.mach > WARP_MACH ? 'WARP · ' + secs(m.secondsLeft) : m.kmh >= 1235 ? 'MACH ' + m.mach.toFixed(1) : Math.round(m.kmh) + ' km/h';
+@@ -269,10 +275,18 @@
+     });
+   }
+ 
++  function sample() {   // true speed over the ground and in height (the core's cam.speed is horizontal only)
++    var c = P.camLL(), t = performance.now(), q = hud.prev;
++    if (q && t - q.t > 30) {
++      var d = km(q, c) * 1000, dz = c.alt - q.alt, v = Math.sqrt(d * d + dz * dz) / ((t - q.t) / 1000);
++      hud.v3 = hud.v3 == null ? v : hud.v3 * 0.5 + v * 0.5;
++      hud.prev = { t: t, lat: c.lat, lon: c.lon, alt: c.alt };
++    } else if (!q) hud.prev = { t: t, lat: c.lat, lon: c.lon, alt: c.alt };
++  }
+   function secs(x) { return x == null ? 'time left unknown' : (x < 10 ? x.toFixed(1) : Math.round(x)) + ' s left'; }
+   function telemetry() {   // true numbers of the jump in flight (the HUD rounds them; the performance report reads these)
+     var j = hud.job; if (!j || j.dead) return null;
+-    var c = P.camLL(), v = +c.speed || 0, f = null;
++    var c = P.camLL(), v = hud.v3 != null ? hud.v3 : +c.speed || 0, f = null;
+     try { f = P.debug ? P.debug().flight : null; } catch (e) { f = null; }
+     var out = { seq: j.seq, speedMs: v, kmh: v * 3.6, mach: v / MACH1_MS, heightM: c.alt, kmLeft: km(c, j.record || hud.rec),
+       secondsLeft: f && isFinite(f.u) && isFinite(f.s) ? Math.max(0, (1 - f.u) * f.s) : null, profile: j.profile || null };
+@@ -469,16 +483,18 @@
+     var o = opts || {};
+     lat = +lat; lon = +lon;
+     if (passThrough(o) || !isFinite(lat) || !isFinite(lon)) return coreFly.call(P, lat, lon, opts);
+-    var c = P.camLL(), dkm = km(c, { lat: lat, lon: lon }), arc = dkm > LONG_LEG_KM, speed = { hyper: 1, fast: 1, normal: 1 }[o.speed] ? o.speed : P.hyperjump.flySpeed;
++    var c = P.camLL(), dkm = km(c, { lat: lat, lon: lon }), fall = fallsFrom(c, dkm), arc = !fall && dkm > LONG_LEG_KM;
++    var speed = { hyper: 1, fast: 1, normal: 1 }[o.speed] ? o.speed : P.hyperjump.flySpeed;
+     var fo = {}; Object.keys(o).forEach(function (k) { fo[k] = o[k]; });
+     fo.fast = arc;
+     var ms = 0;
+-    if (arc) { ms = Math.min(clockMs(dkm, speed, false), Math.floor(0.8 * EASE_D_CRUISE * dkm * 1000 / MACH1_MS * 1000)); fo.duration = ms / 1000; fo.peak = peakM(dkm); }
++    if (fall) { ms = clockMs(fallKm(c, dkm), speed, false); fo.duration = ms / 1000; }   // from the country view: a fall, never a climb
++    else if (arc) { ms = Math.min(clockMs(dkm, speed, false), Math.floor(0.8 * EASE_D_CRUISE * dkm * 1000 / MACH1_MS * 1000)); fo.duration = ms / 1000; fo.peak = peakM(dkm); }
+     else ms = coreLowMs(dkm);   // short hops: the core's own clock, untouched (no duration passed)
+     if (P.reduced) ms = 0;   // the core cuts under reduced motion
+     var rec = null; try { rec = flyRecord(lat, lon, o); } catch (e) { rec = { id: null, name: o.label || null, kind: 'point', kv: null, lat: lat, lon: lon, neighbours: null, source: null }; }
+     if (S.busy) stopJob(S.busy, 'superseded', false);   // the core cancels the old flight itself
+-    var job = { seq: ++S.seq, dead: null, km: dkm, ms: ms, source: String(o.source || 'flyTo'), record: rec, started: true, profile: P.reduced ? 'cut' : arc ? 'supersonic' : 'low' };
++    var job = { seq: ++S.seq, dead: null, km: dkm, ms: ms, source: String(o.source || 'flyTo'), record: rec, started: true, profile: P.reduced ? 'cut' : fall ? 'descend' : arc ? 'supersonic' : 'low' };
+     S.busy = job; D.body.classList.add('p-hj-busy');
+     emit('navigate:start', { seq: job.seq, target: { lat: lat, lon: lon, name: o.label || null }, record: rec, from: { lat: c.lat, lon: c.lon, alt: c.alt }, via: 'arc',
+       speed: speed, distanceKm: Math.round(dkm * 1000) / 1000, durationMs: ms, source: job.source });
+diff --git a/tools/explore/theme/test_pilot_hyperjump.py b/tools/explore/theme/test_pilot_hyperjump.py
+index d34e0db..6f3b6fd 100644
+--- a/tools/explore/theme/test_pilot_hyperjump.py
++++ b/tools/explore/theme/test_pilot_hyperjump.py
+@@ -584,6 +584,39 @@ def test_speed_readout_true_and_readable(scratch, browser):
+     ctx.close()
+ 
+ 
++CHESTERFIELD = (53.22442, -1.38794)
++
++
++def test_fly_here_from_the_country_view(scratch, browser):
++    """Owner addendum 22, the sixth recording: from about 390 km he tapped Chesterfield Substation and pressed Fly here;
++    the height stayed at 403,731 m for 16 s and more. Now: no climb, the height falls every frame, a hover over the target
++    within the navigate clock for the straight-line distance (tolerance 1.5 s), and an honest (3D) speed."""
++    ctx, pg, errs = _open(browser, scratch['integrated'], graph=False)
++    pg.evaluate("PILOT.flyTo(52.75, -1.2, { instant: true, dist: 0, alt: 390000, pitch: -1.2, hdg: 336 })"); pg.wait_for_timeout(300)
++    a0 = pg.evaluate('PILOT.camLL().alt'); assert a0 > 350000, a0
++    pg.evaluate(BUS)
++    pg.evaluate("window._tel = []; window._t = setInterval(() => { const m = PILOT.hyperjump.telemetry(); if (m && PILOT.hyperjump.busy()) window._tel.push([m.speedMs, m.heightM]); }, 100); 0")
++    r = pg.evaluate(FLY, [CHESTERFIELD[0], CHESTERFIELD[1], "{ alt: 300, dist: 700, label: 'Chesterfield Substation', source: 'grid' }"])
++    pg.evaluate('clearInterval(window._t)')
++    assert r['code'] is None, r['code']
++    arr = pg.evaluate("window._bus['navigate:arrive'][0]")
++    planned = arr['arrival']['durationMs']
++    assert arr['arrival']['profile'] == 'descend' and planned < 4000, arr['arrival']
++    assert r['ms'] < planned + 1500, (r['ms'], planned)                   # seconds, not sixteen and more
++    alts = [x[3] for x in r['tr']]
++    assert max(alts) <= a0 + 1, (max(alts), a0)                           # never climbs
++    n = len(alts); assert n > 10
++    moving = sum(1 for i in range(n - 1) if alts[i + 1] < alts[i] - 0.5 or _km(r['tr'][i][1:3], r['tr'][i + 1][1:3]) > 0.001)
++    assert moving >= 0.9 * (n - 1), (moving, n)                          # the picture moves the whole way
++    c = r['cam']; assert c['agl'] < 1000 and c['speed'] == 0 and _km((c['lat'], c['lon']), CHESTERFIELD) < 1.5   # hover over the target
++    tel = pg.evaluate('window._tel')
++    sp = _speeds([[x[0], x[1], x[2], x[3]] for x in r['tr']])
++    meas = [((_km(r['tr'][i][1:3], r['tr'][i + 1][1:3]) * 1000) ** 2 + (alts[i + 1] - alts[i]) ** 2) ** 0.5 / max(1e-3, (r['tr'][i + 1][0] - r['tr'][i][0]) / 1000) for i in range(n - 1)]
++    assert tel and max(t[0] for t in tel) > 0.4 * max(meas), (max(t[0] for t in tel), max(meas))   # the readout counts the fall, not only the ground track
++    assert not errs, errs
++    ctx.close()
++
++
+ def test_module_shell_contract():
+     """The theme's static rules for a module (test_pilot_static.py module contract), checked on this file alone."""
+     import re
+-- 
+2.43.0
+

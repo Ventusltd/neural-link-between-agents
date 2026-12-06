@@ -21,13 +21,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 21,
+  "active": 20,
   "done": 38,
   "paused": 2,
   "queued": 38,
-  "ready": 20
+  "ready": 21
  },
- "generated": "2026-12-06T18:39:00Z",
+ "generated": "2026-12-06T18:39:04Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -4012,11 +4012,16 @@
    "c": 6,
    "cj": 5,
    "cluster": "navigation",
-   "ended": null,
+   "ended": "2026-12-06T18:39:04Z",
    "id": "WP12B",
    "k": 2203838998,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP12B.json",
    "lane": "NAVIGATION",
+   "lessons": [
+    "Grep the callers of the core flight before building a flight rule; one wrapper on PILOT.flyTo covered six sheets, Back and GPS without touching their files.",
+    "PILOT.on listeners accumulate across page.evaluate calls: register counters once behind a guard and reset only the store.",
+    "A smootherstep flight peaks at 1.875 times its average speed, so a fast short leg is never subsonic; decide the owner rule (cap or no cap) before writing tests for both."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -4041,14 +4046,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/WP12B.md",
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP12B.patch",
+   "product": {
+    "base": "1b975ca3888c95c172a166193172db8ee764a155",
+    "base_tag": "base/2",
+    "branch": "pkg/WP12",
+    "commits": 8,
+    "head": "4fe0169cf65224db447c6396f63d71afb5386543",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP12B.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 107,
    "started": "2026-12-06T17:44:24Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "One clock for every user flight through a PILOT.flyTo seam (six sheets, Fly here, Back, GPS); falls without climbing from the country view (addendum 22); four jump events on the PILOT bus; WARP readout with true telemetry; 17/17 at 4fe0169 on base/2",
    "title": "One clock for every flight; jump events on the PILOT bus (follow-up to WP12)",
    "turns": 4,
-   "updated": "2026-12-06T18:31:56Z",
+   "updated": "2026-12-06T18:39:04Z",
    "used_by": [
     "N2"
    ],
