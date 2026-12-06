@@ -26,7 +26,7 @@
   "queued": 40,
   "ready": 17
  },
- "generated": "2026-12-06T18:26:53Z",
+ "generated": "2026-12-06T18:26:55Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -656,6 +656,11 @@
      "n": 0,
      "t": "2026-12-06T16:42:37Z",
      "text": "Live smoke: smoke_live.py, live_urls.json (with CARTO and OSM tile hosts), README committed on pkg/WP06. Sandbox live run exits 2 as it should. Self-test: 6 of 8 cases right (healthy, cert, timeout, 404, HTML, fallback). The browser blocks the CORS and redirect cases, but the reason still reads 'blocked by browser'. Left: label those two reasons from DevTools, then READY and finish."
+    },
+    {
+     "n": 1,
+     "t": "2026-12-06T18:26:55Z",
+     "text": "Coordinator: handed back READY at 18:27Z (pkg/WP06 on base/1, four commits; live smoke test smoke_live.py, live_urls.json with the CARTO tile host; the real check has not run: the sandbox cannot reach the live hosts; slow-phone profile never ran). For WP01: rebase onto the train tree; WP07's workflow runs it."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP06",
@@ -677,8 +682,8 @@
    "status": "ready",
    "summary": "Live smoke test written: smoke_live.py (four profiles incl. 0.5 Mbit/s advisory), live_urls.json (one list incl. CARTO/OSM tiles), README. Sandbox live run exits 2; self-test gives 6 fails and 2 passes with the right reasons on a local build.",
    "title": "Live smoke test: the grid layers really load on the deployed site, in a real browser with no mirror",
-   "turns": 1,
-   "updated": "2026-12-06T18:25:23Z",
+   "turns": 2,
+   "updated": "2026-12-06T18:26:55Z",
    "used_by": [],
    "uses": [
     "SC-MASTER"
