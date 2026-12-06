@@ -1,0 +1,18 @@
+{
+  "schema": "push2proof.markers.v1",
+  "train": "3",
+  "about": "Markers of train 3 (cosmic 1b975ca..0be4eeb), taken from trains/3.md and the coordinator's 19:48Z read-back. Paths are relative to https://code.globalgrid2050.com/explore-code/.",
+  "files_present": ["pilot/pilot-view.js", "pilot/pilot-highway.js", "pilot/pilot-back.js", "pilot/sw.js", "pilot/index.html", "pilot/pilot.js"],
+  "files_absent": [],
+  "strings": [
+    {"file": "pilot/pilot-view.js", "present": ["Pilot module \"view\" (WP13", "Satellite | Grid Highway | Map"], "absent": []},
+    {"file": "pilot/pilot.js", "present": ["98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5", "PILOT.dprCap"], "absent": ["tile.openstreetmap.org"]},
+    {"file": "pilot/pilot-modes.js", "present": ["basemaps.cartocdn.com/dark_all", "basemaps.cartocdn.com/light_all"], "absent": ["tile.openstreetmap.org"]}
+  ],
+  "page_tags": ["pilot-view.js", "pilot-highway.js", "pilot-back.js", "pilot.js", "gridnav-core.js"],
+  "coordinator": [
+    {"file": "pilot/pilot-view.js", "present": ["Pilot module \"view\" (WP13"], "why": "the file exists only from train 3: its being served proves the host serves this train's build"},
+    {"file": "pilot/pilot.js", "present": ["98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5"], "absent": ["tile.openstreetmap.org"], "why": "WP03 raw pin, new in train 3"},
+    {"file": "pilot/pilot-modes.js", "present": ["basemaps.cartocdn.com/dark_all"], "absent": ["tile.openstreetmap.org"], "why": "WP13 Map on CARTO dark"}
+  ]
+}
