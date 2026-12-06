@@ -19,13 +19,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 21,
+  "active": 20,
   "blocked": 1,
   "done": 30,
   "queued": 43,
-  "ready": 12
+  "ready": 13
  },
- "generated": "2026-12-06T17:38:42Z",
+ "generated": "2026-12-06T17:38:58Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -809,11 +809,16 @@
   {
    "approx": true,
    "cluster": "navigation",
-   "ended": null,
+   "ended": "2026-12-06T17:38:58Z",
    "id": "WP12",
    "k": 2655906089,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP12.json",
    "lane": "NAVIGATION",
+   "lessons": [
+    "In Playwright, page.evaluate on an expression that returns a function calls that function. End registration calls with '; 0' or an unregister closure runs at once.",
+    "flock-based brun queues are not first-in-first-out, so a run can wait 20 minutes or more. Run backgrounded with a long timeout, write output to a file (not through tail), and commit before you queue.",
+    "The core arc holds a flat altitude plateau. To test a climb, check that the mid-flight height is near the top and both ends are lower, not where the first maximum frame falls."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -823,15 +828,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP12",
-   "report": null,
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP12.patch",
+   "product": {
+    "base": "1c84d43c75c6ac7723660a5aa9a5728b5dcda3c6",
+    "base_tag": "base/1",
+    "branch": "pkg/WP12",
+    "commits": 4,
+    "head": "63f26658c1000a72665699d72a8744d25b246772",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP12.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 22,
    "started": "2026-12-06T15:37:00Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "Hyperjump finish: highway:focus, gridatlas:ready, one step control, unknown step at unconnected substations, resolver registry, 50 mile supersonic rule, cockpit HUD, no URL write by default; 13/13 tests pass at 63f2665",
    "title": "Hyperjump finish: focus and ready events, one step control, honest step at unconnected substations",
    "turns": 1,
-   "updated": "2026-12-06T17:28:06Z",
+   "updated": "2026-12-06T17:38:58Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
