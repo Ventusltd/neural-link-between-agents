@@ -1,10 +1,10 @@
 <!-- CVAA:CONTINUITY:START -->
-# CONTINUITY 2026-12-06 01:29Z (KEEPSAKE-08, ~15 min)
-Start here, then CARRY/README.md. SHAs read back with gh at 01:29Z.
+# CONTINUITY 2026-12-06 01:44Z (KEEPSAKE-08, ~15 min)
+Start here, then CARRY/README.md. SHAs read back with gh at 01:44Z.
 OWNER PRIORITY (new): find substations by postcode or town, in Pilot (AZIMUTH-47) AND the GridAtlas merge (GANTRY-91 team).
 LIVE:
-- cosmic main 7af3900, live 7af3900 (explore-code run 47573579632 green): https://ventusltd.github.io/cosmic/explore-code/ (pilot/, drone/)
-- globalgrid2050.com: homepage 003136b, pin 32ae2de, restore v176
+- cosmic main 93e17e9, live 7af3900 (explore-code run 47573579632 green): https://ventusltd.github.io/cosmic/explore-code/ (pilot/, drone/)
+- globalgrid2050.com: homepage 551a762, pin 0aca512, restore v176
 - vedic- 1c95ee7. GridAtlas production V9.197, main f944f8d; no Pilot+Nav PR yet
 - last relay: see RELAY-LOG.md tail
 COMMITS: CAPSTAN-41 Pilot; BOLOMETER-17 Kuiper (cosmic); GANTRY-91 gridatlas preview PR only; COORDINATOR else; neural: COMMS, COORDINATOR, KEEPSAKE-08.
