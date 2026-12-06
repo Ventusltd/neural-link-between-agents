@@ -58,3 +58,13 @@ Verdict: train 3b is live. Known and shipped as recorded in ../trains/3b.md: a t
 
 22:42Z GridAtlas PR 171 merged by the owner (merge commit bf5ad7d1): preview 202612060240 added; production unchanged.
 22:53Z GridAtlas PR 172 merged by the coordinator on the owner's delegated authority (addenda 46; the owner asked "Normally Claude can merge direct?"): merge commit 8a36eba8; live generation becomes 202612061623 (V9.197 composition plus the base-path module). Way back: revert 8a36eba8.
+
+## 23:03Z read-back of train 4 (cosmic main ac0be44, pushed 22:42:32Z), by L02 push2proof
+- Deploy: explore-code run 47711739419 completed, success, created 22:42:38Z, done 23:00:24Z (17.8 min); github-pages deployment 8334129868 success at 23:00:24Z, the newest.
+- Built (machine, 23:03Z): artifact 16013139318, 85444225 bytes, sha256:41dfa78c0ea3...; artifact bytes not readable here (blob host refused). From the run's own log: checkout of ac0be44, inject.py ok, 5949 files in the artifact list, 66 under pilot/.
+- Markers (auto from the diff only; files from the artifact list, strings and page tags from the rebuild of the Pilot folder at this sha (same inject.py)): 7 of 7 checks pass.
+- Page tags: 33 scripts and 23 style sheets (page_tags.txt in the work folder).
+- Build warnings: Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to  | extras: periodic: looks like copied code/text (photon rule): furnace/receipts.json:/elemen.
+- Served: Read by Z1 at 23:05Z with its page fetch tool: pilot/build.json serves {"built_utc": "unknown", "sha": "ac0be44a666d641c92fd17a1b30fe59d5a746c8b"}; pilot-inspect.js?rb=ac0be44 carries P.module('inspect', { version: '1', owner: 'N3' }) and 'if (info && info.instant) return;'; pilot.js?rb=ac0be44 carries 'PILOT.law = LAW;' and 'instant: !!(o.instant || REDUCED)'; pilot-landmarks.js is not served (landmarks out); the rebuilt page has no play.css/play.js tag. Push through L01's guard: ci.sh GREEN, 0 broken, 18 expected. Live link: https://code.globalgrid2050.com/explore-code/pilot/
+- Not checked here: anything in a real browser (the owner's phone is the real test).
+Verdict: Train 4 (Drone View 4, the design freeze) is live. Known and shipped as in ../trains/4.md: 132 and 66 kV above 25 km (train 4b next), H13 unknown voltage drawn as 33 kV (D6 next, with A8b's corrected rules verdict), landmarks out (train 5).
