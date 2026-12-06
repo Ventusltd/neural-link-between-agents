@@ -39,7 +39,7 @@
   "queued": 76,
   "ready": 64
  },
- "generated": "2026-12-06T23:37:15Z",
+ "generated": "2026-12-06T23:38:29Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -9970,6 +9970,11 @@
      "n": 0,
      "t": "2026-12-06T23:34:10Z",
      "text": "GV1 started 23:35Z: studied GridAtlas (current.json v2 pointer, releases/ immutable shell, v/<gen> pinned compositions, hash-verifying loader, pr-gate preservation). Plan: explore-code/pilot/{releases,cartridges,v,current.json} committed store, one loader (fetch+SHA-256 verify+SRI), tools/explore/pilot_release.py publish/live/rollback/verify, inject.py installs store when PILOT_RELEASE=pointer. Worktree /tmp/vk/build/wt/GV1."
+    },
+    {
+     "n": 1,
+     "t": "2026-12-06T23:38:29Z",
+     "text": "23:58Z coordinator redirect taken: GV1 now based on pkg/IG6 (6a74b2e), adopts IG6's layout (explore-code/pilot-<id>/) and pointer tools/explore/theme/pilot-live.json; adds per-generation SHA-256 manifest + SRI-sealed page (visible failure), preview-check gate for pointer moves. WebKit cannot be installed here (cdn.playwright.dev blocked): WebKit proof goes through IG5's GitHub workflow."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/PROTECT-1.md",
@@ -9979,8 +9984,8 @@
    "started": "2026-12-06T23:30:49Z",
    "status": "active",
    "title": "Protect Drone View the GridAtlas way: immutable generations, preview, pointer, rollback",
-   "turns": 1,
-   "updated": "2026-12-06T23:34:10Z",
+   "turns": 2,
+   "updated": "2026-12-06T23:38:29Z",
    "used_by": []
   }
  ],
