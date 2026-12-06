@@ -1,6 +1,6 @@
 # A7 interface: the level-of-detail law in PILOT.budget (K05 package 1), for B11 and the hunk owners
 
-Written 6 December 2026, before the code is finished, so that B11 can draw against it. A specification in the form of
+Written 6 December 2026 at 1853Z, before the code is finished, so that B11 can draw against it. A specification in the form of
 reports/K05-work/HUNKS.md (H1). The names below are firm: I will add to them, never rename. Status of the code is at
 the foot; this file is updated in place when a name gains a detail, and every change is listed there.
 
@@ -128,5 +128,6 @@ pilot-grid.js substation layer (markers, labels), pilot-lines3d.js (beacons), pi
 /tmp/vk/build/A7/HUNKS with a README naming each owner. They touch other lines of pilot-grid.js than B11's hunk.
 
 ## Status and changes
-- 1905Z: interface written; code not yet committed. Ask A7 through the coordinator before relying on anything not
-  written above.
+Times are the machine's clock (`date -u`).
+- 1853Z: interface written; code not yet committed. Ask A7 through the coordinator before relying on anything not
+  written above. (The first copy was stamped 1905Z from a guess; corrected at 1855Z, nothing else changed.)
