@@ -107,3 +107,7 @@ Observed queue: at 16:00-16:20Z, with ~12 builders, a brun.sh call waited 5-10 m
 - No badges, streaks, points, rewards, praise toasts or anything built to pull a person back, anywhere in the product (owner addendum 38). Professional, plain words.
 - Tone (owner addendum 39): neutral, national-infrastructure and government level; plain facts, sources and dates; no streaks, game devices, hype, playful wording or emoji in the product.
 - Considered play of skill and understanding, in the manner of Explore Code's chess, is welcome (owner addendum 40); reward devices are not.
+
+## Added by L01b (ci.sh), 23:0xZ
+- ci.sh changed at 22:45:54Z (pkg/L01 0e0dd20; same path). It now also runs CVAA's vaccines, pinned at CVAA 1278b447a7e6 (the fold of CVAA pull requests 6 to 10), and its last line reads "ci.sh with cvaa: GREEN|RED|COULD NOT RUN". The vaccine baseline (tools/explore/theme/ci_cvaa_baseline.tsv) was measured on train/4-pre 62cdb35. **A tree still on base/3 goes RED on self-grading-check ("37 findings, baseline 34"). Lanes on base/3 run `CI_CVAA=0 .../ci.sh <tree>` until they are on a newer base** (coordinator's ruling, 22:5xZ). The baseline stays at 34.
+- Also new: the caller's PYTEST_ADDOPTS is ignored (brun.sh's -x no longer turns a half-run sweep green), and a sweep that pytest stopped early is BROKEN. `--trial` queues on locks/ci.lock. The queue wait has a limit, CI_LOCK_WAIT (default 3600 s); past it ci.sh exits 2, could not run, never a pass. headless/reviews/*.mjs run by default.
