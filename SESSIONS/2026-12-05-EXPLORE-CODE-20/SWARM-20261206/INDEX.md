@@ -123,3 +123,5 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
    - K04's overlapping windows are superseded by the 19:15Z ruling (single 2,048 m tiles); S1's tower figures are N4's later ones (89,057, at most 507); K06's schematic view is checked against addendum 28 before it is built.
    - A second unknown-as-zero fault: pins under 5 MW are cut from 2,500 m up, which hides the 1,126 projects of unknown size. To R3, which owns the pins now.
    - Addendum 30 (10,000 hours to 2050) supersedes the thousand-hour frame; P1's reader's edition says so on its front page and applies V5's twelve corrections.
+
+48. At about 20:58Z the Fable limit stopped A4, A5, A6, A7 and A8 mid-task (it resets 12 December). Each was taken over at once by an Opus agent from its ledger record, its worktree and its READY files (A4b to A8b), as RELAY-2050 orders. Any other Fable lane that stops is taken over the same way; keep ledger notes current so a takeover loses nothing.
