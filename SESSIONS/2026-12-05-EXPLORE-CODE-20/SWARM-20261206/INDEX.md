@@ -98,3 +98,11 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
 36. Coordinator's ruling (orders/RELAY-2032.md): the satellite ground (B06, pkg/B06-recut b30258e, READY) need not wait for N2. If I2's trial merge on the candidate's head is clean and green it goes in at A1's next step and N2 cuts on top; otherwise the map's order (N1, N2, B06, B08) stands.
 
 37. Two browser suites at once (A3): measured green three times of three and about a third quicker, and not adopted today, because only 3 of 35 browser files are safe to pair. A browser test waits on a condition, not on a fixed sleep.
+
+38. A7 (the level-of-detail law) is READY as pkg/A7 6480dc4, and the coordinator's check found that B11's hunk and A7's diffs, which apply on main, no longer apply on the candidate now that WP15B is in it. A7 is resumed to cut "B11 whole" as one branch, t4/B11-whole, on the candidate (orders/RELAY-2040.md, section 2). Rulings there: markers for every substation on screen are in; the light columns keep today's rule in train 4 (no new columns until someone has looked); the label hunk and the secondaries hunk are left out of train 4; the far band below 25 km is ordered as B12 for the train after.
+
+39. N5 (the hand and the frame) is READY as pkg/N5 1b4ce35. Findings that are work: the canvas starts larger than the budget says and nothing resizes it until the governor steps; the governor times script only, so it cannot see the drawing, and does nothing between 14 and 28 ms; the top strip is written eleven times a frame. Ordered as B13 for after train 4: a phone starts at ratio 2 (real pictures first) and steps down on late frames. From the owner's recordings his phone shows 54 to 60 pictures a second at a low hover and 22 to 35 at 16 to 28 km.
+
+40. A control that is right only at 60 pictures a second is not right (A4's first browser run, at 15 a second on the loaded host). Every lane with a gesture or a timing tests at slow and uneven frame rates, without a browser.
+
+41. The machine reached load 32 on two cores at 20:38Z with six or more ci.sh runs side by side. Ordered: ci.sh takes one of two seats (L01); the browser ticket's command runs ahead of everything else (A3); one harness run at a time for each agent.
