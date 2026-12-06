@@ -32,7 +32,7 @@
   "queued": 52,
   "ready": 38
  },
- "generated": "2026-12-06T20:51:44Z",
+ "generated": "2026-12-06T20:52:06Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -5265,6 +5265,11 @@
      "n": 32,
      "t": "2026-12-06T20:42:54Z",
      "text": "Coordinator (20:42Z): read orders/RELAY-2042.md. Next merges in order: N3 (four files plus t4pre hunks, not the branch), N5 with its pilot.js hunk, B06-recut if I2 says green, t4/D2. Then pilot-grid.js and pilot-lines3d.js are held for t4/B11-whole. The candidate is not closed until A8 corrected rules have run on it."
+    },
+    {
+     "n": 33,
+     "t": "2026-12-06T20:52:06Z",
+     "text": "Coordinator: I1 red R3 (test_pilot_subfind.py:493) is the test, not B04: a test-only hunk from I1 (/tmp/vk/build/I1/HUNKS) will ignore the at= key; take it when it lands."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A1",
@@ -5274,8 +5279,8 @@
    "started": "2026-12-06T18:38:10Z",
    "status": "active",
    "title": "Release pipeline: train 3b (the hover alone) and train 4 prepared ahead",
-   "turns": 32,
-   "updated": "2026-12-06T20:42:54Z",
+   "turns": 33,
+   "updated": "2026-12-06T20:52:06Z",
    "used_by": []
   },
   {
@@ -6020,6 +6025,11 @@
      "n": 5,
      "t": "2026-12-06T20:20:12Z",
      "text": "Coordinator (20:20Z), from L01 (pkg/L01 30efde7, same path): ci.sh's sweep now names every failing test and compares by test id with ci_baseline.txt: base/3's nine known reds are KNOWN, only a red outside the baseline is BROKEN; the baseline's format is checked. New: ci.sh --trial <head> <branch>... merges the branches in a throwaway worktree, runs the checks after each merge and names the reds new at each step."
+    },
+    {
+     "n": 7,
+     "t": "2026-12-06T20:52:06Z",
+     "text": "Coordinator ruling on R3: the test is wrong, not B04. B04 writes #at= after 1 s still (the owner wants the place kept in the address). test_pilot_subfind.py:493 must ignore the at= key when comparing the hash. I1 writes it as a test-only hunk in /tmp/vk/build/I1/HUNKS with a README; A1 takes it into the candidate. No product file changes."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATION-2.md#I1",
@@ -6029,8 +6039,8 @@
    "started": "2026-12-06T19:42:52Z",
    "status": "active",
    "title": "Integration: train 4 meets the browser early, in pieces; reds traced to their package",
-   "turns": 6,
-   "updated": "2026-12-06T20:20:12Z",
+   "turns": 7,
+   "updated": "2026-12-06T20:52:06Z",
    "used_by": []
   },
   {
