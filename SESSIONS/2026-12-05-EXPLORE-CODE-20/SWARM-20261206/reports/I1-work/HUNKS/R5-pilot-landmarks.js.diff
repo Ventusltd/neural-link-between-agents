@@ -1,0 +1,13 @@
+diff --git a/tools/explore/theme/pilot-landmarks.js b/tools/explore/theme/pilot-landmarks.js
+index a86fefa..7dcd620 100644
+--- a/tools/explore/theme/pilot-landmarks.js
++++ b/tools/explore/theme/pilot-landmarks.js
+@@ -240,7 +240,7 @@
+       var sec = null, els = {};
+       function make() {
+         if (sec && D.contains(sec)) return sec;
+-        var anchor = D.querySelector('[aria-labelledby="p-sheet-h-go"]');
++        var anchor = D.querySelector('[aria-labelledby="p-sheet-h-places"]');
+         if (!anchor) return null;
+         sec = D.createElement('section');
+         sec.className = 'p-sheet-grp p-lm'; sec.setAttribute('data-p-sheet-cat', 'go'); sec.setAttribute('aria-labelledby', 'p-sheet-h-lm');
