@@ -1,0 +1,539 @@
+From 0ed093c497aa762e7ae6cfdfc5b5fce1326bf444 Mon Sep 17 00:00:00 2001
+From: V1 review <v1@swarm.local>
+Date: Sun, 6 Dec 2026 21:08:01 +0000
+Subject: [PATCH 1/2] Drone View controls review (V1): the one rule where the
+ four control lanes meet, and its tests without a browser
+
+CONTROLS-RULE.md: what a release does at every height and speed, FAST (tap, hold, release), who answers a touch
+during a flight, the speed law's ceiling against the height floor and the rail, the map's hand against the drone's,
+RELAY-1812's three behaviours, and the one-hand measurements at 390 x 844.
+test_controls_meeting.mjs, test_owner_recordings.mjs, test_inspect_limit.mjs: on lane A2's headless harness, with
+paced frames (CONTROLS_FPS 60, 30, 20, 15, uneven); a lane not yet in the tree is a named xfail.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/reviews/CONTROLS-RULE.md   |  85 ++++++++
+ .../reviews/test_controls_meeting.mjs         | 198 ++++++++++++++++++
+ .../headless/reviews/test_inspect_limit.mjs   |  59 ++++++
+ .../reviews/test_owner_recordings.mjs         | 116 ++++++++++
+ 4 files changed, 458 insertions(+)
+ create mode 100644 tools/explore/theme/headless/reviews/CONTROLS-RULE.md
+ create mode 100644 tools/explore/theme/headless/reviews/test_controls_meeting.mjs
+ create mode 100644 tools/explore/theme/headless/reviews/test_inspect_limit.mjs
+ create mode 100644 tools/explore/theme/headless/reviews/test_owner_recordings.mjs
+
+diff --git a/tools/explore/theme/headless/reviews/CONTROLS-RULE.md b/tools/explore/theme/headless/reviews/CONTROLS-RULE.md
+new file mode 100644
+index 0000000..e7272e5
+--- /dev/null
++++ b/tools/explore/theme/headless/reviews/CONTROLS-RULE.md
+@@ -0,0 +1,85 @@
++# Drone View controls: the one rule where the four lanes meet (review V1, 6 December 2026)
++
++The standard is the owner's words: "we want to feel like we are in a helicopter doing grid work" (addendum 9); "Can't
++stop", "the controls are not really fluid" (addendum 19); the path that works must keep working (addendum 20, fifth
++recording; RELAY-1812); "when in doubt do the same test in GridAtlas" (addendum 23). Who owns each part: WP28 (release
++means hover, pilot-stick.js), N1 (the speed law, PILOT.law in pilot.js), N2 (height: the rail, the pinch, the Down chip;
++pilot.js HEIGHT, pilot-height.js), A4 (the map's hand from 25 km up, pilot-maphand.js), N3 (the speed near an asset,
++PILOT.law.limit). Every time below is in seconds of the core's clock. That clock is the page's own at 20 pictures a
++second or more. A frame longer than 50 ms counts as 50 ms (pilot.js frame(), dt), so on a slower phone everything is
++slower by the same share, and nothing jumps.
++
++Checked by test_controls_meeting.mjs (sections 1 to 6) and test_owner_recordings.mjs, beside this file, without a
++browser. They run at 60, 30, 20 and 15 pictures a second, and unevenly (CONTROLS_FPS).
++
++## 1. A release of the fingers
++Let go of everything and the aircraft is in a hover, with the strip reading HOVER, within 1.3 s, at every height from
++15 m to 1,000 km and from every speed the stick can reach. FAST held or not makes no difference, and the order in which
++the fingers lift makes none either. The height does not move after the release (the 3 cm hover drift aside). Nothing
++coasts beyond the settle: WP28's 0.1 s coast, then a half-cosine of 0.6 to 1.2 s. A pinch's height is at rest within
++1.5 s of the fingers lifting. It should move with the fingers while they are down (section 4b, FIX SOON for N2).
++
++## 2. FAST
++- Tap: nothing. No speed, no height, and no level switched on. A press that moved nothing earns one line of help.
++- Hold, with the stick pushed: the stick's top speed is up to twice the plain law, under max(160 m/s, 0.38 x height).
++  Hold with nothing else: nothing moves.
++- Release, stick still held: back to the plain top speed within 1.2 s, eased (TAU_DOWN 0.25 s).
++- FAST never latches, never starts a cruise and never changes the height. The levels F1 to F3 are an API for modules,
++  never a button state.
++- Near an asset (N3's limit): the limit bounds the stick's target, FAST included. It never cuts the speed in one frame.
++
++## 3. Who answers a touch during a flight
++The visitor's flight (Fly here, Next, a jump, Down) owns the camera until any of these comes: a touch of the stick, the
++rail or FAST, or a drag or pinch on the view. Any one of them cancels the flight, and the aircraft is in a hover within
++1.5 s with the height then held. A speed the stick could not reach is cut to the FAST top speed for that height at once,
++then eased (N1). A plain tap on the view during a flight is a pick, not a cancel. While a module steers (route, follow),
++its cruise is the module's, and any of the touches above takes it back.
++
++## 4. The ceiling, the floor and the rail
++- Speed: the stick asks for PILOT.law.cap(height) x the stick's curve. That is 10 m/s near the ground, a quarter of the
++  height a second up to 250 m/s, and a twentieth of the height a second above 5 km. No speed the stick can reach, with
++  FAST or without it, would wake the old FAST floor (over 160 m/s and lower than 2.5 s of travel). N2 deletes that floor.
++- Height: it changes only when he asks: the rail (or E and Q), a pinch, a double tap from high, Down, or a flight. The
++  floor is 15 m above the ground and holds against the rail and full stick together. The rail's rate is 6 + 0.6 x
++  height m/s (N2), and it depends on the height alone, never on the speed. Where WP28's optional softer climb (7609de0)
++  meets N2's rail on the candidate, N2's line stands (INDEX point 29): V1 HUNKS/pilot.js.before-N2.diff, then N2's
++  apply_hot.py.
++- The speed near an asset (N3): its limit applies only at inspection heights and fades to nothing above them. A rail
++  climb over an asset must give back the full law.
++
++## 5. The map's hand and the drone's hand
++- From 25 km up, in a hover (no flight, no steer, speed under 0.5 m/s): one finger on ground no more than five heights
++  away moves the ground (A4), keeping the heading, the pitch and the height. A double tap comes down half the height
++  toward the tapped point (the first tap is still the core's pick). Two fingers twisting turn the heading. A pinch
++  changes the height about the place under the fingers (N2).
++- Below 25 km, while the stick or keys fly, during WP28's 1.3 s settle, or on the sky: one finger looks round (heading
++  and pitch). The pinch is N2's at every height.
++- Release: the hand lets go and the aircraft hovers. Nothing coasts.
++
++## 6. What must keep working (RELAY-1812)
++(1) The rail alone takes him from a 233 m hover to above 654,680 m and back down to 300 m, with speed 0 throughout, in
++about 15 s each way (measured: 13.4 s up, 12.9 s down). (2) Tap, card, Fly here ends in a hover with speed 0 by the
++tapped point (measured: 150 m beside it at 189 m, strip HOVER). (3) In a hover, a full turn on the spot with speed 0
++(measured: 360 degrees in 7.2 s, 0 m moved).
++
++## One hand, on a 390 by 844 screen (from pilot-stick.css, pilot-sheet.css, pilot-height.css)
++The command row's top is at 756 px, and the stick sits 8 px above it. The disc covers x 10 to 130, y 628 to 748, with
++its centre at (70, 688). The right cluster has the buttons at x 286 to 330: forward y 608 to 652, FAST 656 to 700,
++brake 704 to 748. The rail is at x 336 to 380, y 618 to 738, with 50 px of travel each way. The Down chip is centred at
++x 195, y 704 to 748. The disc's centre is 238 px (about 39 mm on a 6.1-inch phone) from FAST and 288 px (about 47 mm)
++from the rail.
++
++| What the journey needs | One right thumb | Why |
++|---|---|---|
++| Climb and descend | yes | the rail |
++| Come down from high | yes | Down chip (above 3 km); a double tap from 25 km up |
++| Fly forward, stop | yes, but only at full speed | the forward and brake buttons are on or off (btnThr = 1), so there is no fine zone and no inching |
++| Inch, turn while flying | no | only the disc, at the far left edge, gives a part push or a turn |
++| Turn on the spot | clumsy | a one-finger drag looks round at 0.004 rad a pixel: a full turn is about 1,570 px of dragging |
++| FAST | no | it needs FAST and the disc held at once, 238 px apart |
++| Pinch, twist | no | two fingers |
++
++The smallest change without a new button, for the stick's owner after train 4, with the command-row lane: make the
++forward button an analogue grab like the disc. The touch-down point becomes the centre: up is faster, sideways turns,
++back brakes. Pushing past the rim boosts, as FAST held does. Then every part of the journey is one thumb on the right,
++and the disc stays for two thumbs.
+diff --git a/tools/explore/theme/headless/reviews/test_controls_meeting.mjs b/tools/explore/theme/headless/reviews/test_controls_meeting.mjs
+new file mode 100644
+index 0000000..59c44c4
+--- /dev/null
++++ b/tools/explore/theme/headless/reviews/test_controls_meeting.mjs
+@@ -0,0 +1,198 @@
++// Where the four control lanes meet, tested on the whole page without a browser (review V1; owner addenda 9, 19, 20, 23;
++// RELAY-1812). The rule these checks hold is written out in CONTROLS-RULE.md beside this file.
++//   WP28  release means hover (pilot-stick.js)       N1  the speed law and FAST held (pilot.js PILOT.law)
++//   N2    height: rail, pinch, no FAST floor, Down     A4  the map's hand from 25 km up (pilot-maphand.js)
++// Run: node tools/explore/theme/headless/reviews/test_controls_meeting.mjs [theme folder]
++//      (or PILOT_THEME=<tree>/tools/explore/theme). Uses lane A2's headless harness: $PILOT_HEADLESS, the tree's own
++//      tools/explore/theme/headless, or /tmp/vk/build/A2/headless. A check whose lane has not landed is an xfail (named);
++//      HEADLESS_STRICT=1 makes it a failure, as at a release gate.
++// Input is a person's: pointer events on the stick's disc, rail and FAST button and on the view, through the page's own
++// listeners. Layout is not computed here, so the stick's boxes are declared at the places pilot-stick.css puts them on a
++// 390 x 844 phone (CONTROLS-RULE.md, "One hand"). Frames are 1/60 s of page time; motion is not reduced (the law differs).
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const theme = path.resolve(process.argv[2] || process.env.PILOT_THEME || path.join(here, '..', '..'));
++const H = [process.env.PILOT_HEADLESS, path.join(theme, 'headless'), path.join(here, '..'), '/tmp/vk/build/A2/headless']
++  .filter(Boolean).find(d => fs.existsSync(path.join(d, 'pilot-headless.mjs')));
++if (!H) { console.log('test_controls_meeting.mjs: skipped, the headless harness (lane A2) is not on this machine'); process.exit(0); }
++const { openPage } = await import(pathToFileURL(path.join(H, 'pilot-headless.mjs')).href);
++const { suite, assert } = await import(pathToFileURL(path.join(H, 'check.mjs')).href);
++
++const t = suite('controls where the lanes meet');
++const page = openPage({ theme, reducedMotion: false, url: '?offline=1' });
++// Frame pacing (RELAY-2040 section 5): CONTROLS_FPS=60 (default), 30, 20, 15, or 'uneven' (frames 16 to 70 ms apart, as a
++// loaded phone). Every bound below is in seconds of page time, never in frames.
++const FPS = process.env.CONTROLS_FPS || '60';
++const GAPS = FPS === 'uneven' ? [16.7, 33.3, 16.7, 70, 25, 50, 16.7, 45] : [1000 / (+FPS || 60)];
++let gi = 0, coreMs = 0;   // coreMs: the core's own clock, which counts a frame longer than 50 ms as 50 ms (pilot.js frame(), dt)
++const GAP_MAX = Math.max(...GAPS) / 1000, SLACK = Math.min(0.05, GAP_MAX);   // a bound may be crossed within the frame it ends in
++const fr = (n = 1) => { for (let i = 0; i < n; i++) { const g = GAPS[gi++ % GAPS.length]; if (g > 17) page.sleep(g - 1000 / 60); page.frames(1); coreMs += Math.min(50, g); } return page; };
++const runMs = ms => { const end = page.now + ms; while (page.now < end) fr(1); return page; };
++const runCore = ms => { const end = coreMs + ms; while (coreMs < end) fr(1); return page; };   // seconds on the core's clock
++const has = page.eval(() => ({ law: !!(PILOT.law && PILOT.law.cap), boost: typeof PILOT.boost === 'function', lift: typeof PILOT.liftRate === 'function',
++  hand: !!(PILOT.maphand && PILOT.maphand.ready), height: !!PILOT.height, stick: !!(PILOT.stick && PILOT.feel) }));
++const N1 = has.law ? {} : { unless: 'waits for N1 (the speed law)' };
++const N2 = has.lift ? {} : { unless: 'waits for N2 (height)' };
++const A4 = has.hand ? {} : { unless: 'waits for A4 (the map\'s hand)' };
++t.note('lanes in this tree: ' + JSON.stringify(has));
++
++// ---- the stick's boxes on a 390 x 844 phone (pilot-stick.css; the command row's top at 756 px, the stick 8 px above it)
++const BOX = { disc: [10, 628, 120, 120], rail: [336, 618, 44, 120], fwd: [286, 608, 44, 44], fast: [286, 656, 44, 44], back: [286, 704, 44, 44] };
++page.rect('#p-bl .p-stick-disc', BOX.disc).rect('#joy-rail', BOX.rail).rect('#p-stick-fwd', BOX.fwd).rect('#p-fast', BOX.fast).rect('#p-stick-back', BOX.back);
++const DISC = [70, 688], RAIL = [358, 678], FAST = [308, 678];
++const ID = { disc: 11, rail: 12, fast: 13, map: 14, map2: 15 };
++const down = (on, id, p) => page.pointer('pointerdown', p[0], p[1], { on, id });
++const move = (on, id, p) => page.pointer('pointermove', p[0], p[1], { on, id });
++const up = (on, id, p) => page.pointer('pointerup', p[0], p[1], { on, id });
++const stickPush = (fx, fy) => { down('#p-bl .p-stick-disc', ID.disc, DISC); move('#p-bl .p-stick-disc', ID.disc, [DISC[0] + 60 * fx, DISC[1] - 60 * fy]); };
++const stickLet = () => up('#p-bl .p-stick-disc', ID.disc, DISC);
++const fastDown = () => down('#p-fast', ID.fast, FAST), fastUp = () => up('#p-fast', ID.fast, FAST);
++const railPush = f => { down('#joy-rail', ID.rail, RAIL); move('#joy-rail', ID.rail, [RAIL[0], RAIL[1] - 56 * f]); };
++const railLet = () => up('#joy-rail', ID.rail, RAIL);
++const st = () => page.eval(() => { var c = PILOT.camLL(), d = PILOT.debug(), e = document.getElementById('h-spd');
++  return { lat: c.lat, lon: c.lon, agl: c.agl, z: PILOT.cam.z, hdg: c.hdg, speed: PILOT.cam.speed, flight: !!d.flight, strip: e ? e.textContent : '',
++    hover: PILOT.hovering ? PILOT.hovering() : null, cap: PILOT.law ? PILOT.law.cap(c.agl, false, false) : null, capF: PILOT.law ? PILOT.law.cap(c.agl, true, false) : null,
++    hand: PILOT.maphand && PILOT.maphand.state ? PILOT.maphand.state().mode : null }; });
++const dist = (a, b) => page.eval((a, b) => PILOT.dist(a.lat, a.lon, b.lat, b.lon), a, b);
++// a hover at a pose (the opening's circling can take the first pose of a page: pose again until the height is right)
++const hoverAt = (agl, pitch = -0.35, hdg = 0, lat = 51.5, lon = -0.12) => {
++  for (let i = 0; i < 3; i++) { page.pose({ lat, lon, agl, hdg, pitch, frames: 30 }); page.eval(() => { PILOT.stop(); return 1; }); fr(10); const s = st(); if (Math.abs(s.agl - agl) < 0.02 * agl + 1) return s; }
++  throw new Error('could not hover at ' + agl + ' m'); };
++// frames until the speed is under 0.05 m/s, up to max s; returns page seconds
++// seconds until the speed is under 0.05 m/s, on the core's clock (equal to the page's at 20 pictures a second or more)
++const untilStill = (max = 5) => { const t0 = coreMs; while (coreMs - t0 < max * 1000) { fr(1); if (st().speed < 0.05) return (coreMs - t0) / 1000 - SLACK; } return Infinity; };
++const r1 = v => Math.round(v * 10) / 10;
++
++// ================================================================ 1. a release of the fingers, at every height
++// Rule 1: let go of everything and the aircraft is in a hover within 1.3 s (WP28 COAST_S + SETTLE_MAX_S) at any height and
++// any speed the stick can reach, the height does not move (3 cm hover drift aside) and the strip reads HOVER.
++for (const agl of [40, 233, 1000, 27815, 470000]) {
++  const s0 = hoverAt(agl, agl > 25000 ? -1.2 : -0.35);
++  stickPush(0, 1); runMs(4000);
++  const s1 = st(); stickLet();
++  const secs = untilStill(5); runMs(1000); const s2 = st();
++  t.ok(`release at ${agl} m from ${Math.round(s1.speed * 3.6)} km/h: a hover in ${r1(secs)} s, height moved ${r1(s2.agl - s1.agl)} m, strip "${s2.strip}"`, () => {
++    assert.ok(s1.speed > 0.5 * (s1.cap || 1), 'the stick flew');
++    assert.ok(secs <= 1.35, 'still within 1.35 s, was ' + secs);
++    assert.ok(Math.abs(s2.agl - s1.agl) < 1, 'height held within 1 m');
++    assert.equal(s2.strip, 'HOVER');
++  }, N1);
++}
++// with FAST held, in both orders of letting go
++for (const order of ['stick first', 'FAST first']) {
++  const s0 = hoverAt(233);
++  fastDown(); stickPush(0, 1); runMs(3000); const s1 = st();
++  if (order === 'stick first') { stickLet(); fr(6); fastUp(); } else { fastUp(); runMs(1200); var mid = st(); stickLet(); }
++  const secs = untilStill(5); runMs(500); const s2 = st();
++  t.ok(`FAST held at 233 m (${Math.round(s1.speed * 3.6)} km/h), ${order}: a hover in ${r1(secs)} s, height moved ${r1(s2.agl - s0.agl)} m`, () => {
++    assert.ok(s1.speed <= s1.capF * 1.001 && s1.speed > s1.cap * 1.2, 'FAST held flies above the plain top speed and within its own');
++    if (mid) assert.ok(mid.speed <= mid.cap * 1.02, 'FAST let go with the stick held: back to the plain top speed within 1.2 s, was ' + Math.round(mid.speed * 3.6) + ' km/h');
++    assert.ok(secs <= 1.35); assert.ok(Math.abs(s2.agl - s0.agl) < 1); assert.equal(s2.strip, 'HOVER');
++  }, N1);
++}
++
++// ================================================================ 2. FAST: tap, hold, release
++{ const s0 = hoverAt(233); fastDown(); fr(4); fastUp(); runMs(4000); const s1 = st();
++  t.ok(`a tap on FAST in a hover: 4 s later ${Math.round(s1.speed * 3.6)} km/h, height moved ${r1(s1.agl - s0.agl)} m, still at ${r1(dist(s0, s1))} m`, () => {
++    assert.equal(s1.speed, 0); assert.ok(Math.abs(s1.agl - s0.agl) < 0.1); assert.ok(dist(s0, s1) < 0.5); }, N1); }
++{ const s0 = hoverAt(233); fastDown(); runMs(3000); const s1 = st(); fastUp(); fr(2);
++  t.ok('FAST held with nothing else: nothing moves', () => { assert.equal(s1.speed, 0); assert.ok(Math.abs(s1.agl - s0.agl) < 0.1); }, N1); }
++// recording A: FAST and the stick held for 25 s from 228 m. Live: 51,107 m and 74,587 km/h. Rule: the height never moves.
++for (const agl of [15, 228, 421, 1000, 27815]) {
++  const s0 = hoverAt(agl, agl > 25000 ? -1.2 : -0.3); let top = 0, lo = Infinity, hi = -Infinity;
++  fastDown(); stickPush(0, 1);
++  for (let i = 0; i < 25; i++) { runMs(1000); const s = st(); top = Math.max(top, s.speed); lo = Math.min(lo, s.agl); hi = Math.max(hi, s.agl); }
++  const s1 = st(); stickLet(); fastUp(); untilStill(3);
++  t.ok(`FAST and full stick for 25 s from ${agl} m: top ${Math.round(top * 3.6)} km/h, height ${r1(lo)} to ${r1(hi)} m (never climbs by itself)`, () => {
++    assert.ok(hi - s0.agl < 1 && s0.agl - lo < 1, 'height held'); assert.ok(top <= s1.capF * 1.001 + 0.01, 'within the FAST top speed'); }, agl === 15 ? N2 : N1);
++}
++
++// ================================================================ 3. who answers a touch during a flight
++// Rule 3: a flight the visitor started is cancelled by any touch of the stick, the rail, the FAST button or the view (a
++// drag or a pinch), and every one of them leaves a hover within 1.5 s with the height then held. A plain tap on the view
++// during a flight is a pick, not a cancel (numbers reported).
++const touches = {
++  disc: () => { stickPush(0, 0.05); fr(2); stickLet(); },
++  rail: () => { down('#joy-rail', ID.rail, RAIL); fr(2); railLet(); },
++  fast: () => { fastDown(); fr(2); fastUp(); },
++  drag: () => { down('#pv', ID.map, [200, 400]); for (let i = 1; i <= 6; i++) { move('#pv', ID.map, [200 + 8 * i, 400]); fr(1); } up('#pv', ID.map, [248, 400]); },
++  pinch: () => { down('#pv', ID.map, [150, 400]); down('#pv', ID.map2, [240, 400]); for (let i = 1; i <= 6; i++) { move('#pv', ID.map, [150 - 6 * i, 400]); move('#pv', ID.map2, [240 + 6 * i, 400]); fr(1); } up('#pv', ID.map, [114, 400]); up('#pv', ID.map2, [276, 400]); },
++};
++for (const [name, touch] of Object.entries(touches)) {
++  hoverAt(2000);
++  page.eval(() => { PILOT.flyTo(52.2, -0.9, { source: 'card', label: 'meeting test' }).catch(function () {}); return 1; });
++  runMs(1500); const s0 = st(); touch(); const s1 = st();
++  const secs = s1.flight ? Infinity : untilStill(3); runCore(name === 'pinch' ? 1600 : 1000); const s2 = st(); runCore(2000); const s3 = st();   // a pinch's height eases on for up to 1.5 s (section 4b)
++  t.ok(`a touch of the ${name} during a flight (${Math.round(s0.speed * 3.6)} km/h at ${Math.round(s0.agl)} m): ${s1.flight ? 'flight goes on' : 'cancelled'}, still in ${r1(secs)} s, height then moved ${r1(s3.agl - s2.agl)} m`, () => {
++    assert.ok(s0.flight, 'the flight was under way'); assert.ok(!s1.flight, 'the touch cancelled it');
++    assert.ok(secs <= 1.5, 'a hover within 1.5 s'); assert.ok(Math.abs(s3.agl - s2.agl) < (name === 'pinch' ? 0.005 * s3.agl : 1), 'then the height is held (a pinch: within 0.5 %, section 4b)'); assert.equal(s3.speed, 0);
++  }, name === 'pinch' ? {} : N1);
++}
++
++// ================================================================ 4. the speed law's ceiling, the height floor and the rail
++// Rule 4: the stick never asks for more than PILOT.law.cap(height) (twice with FAST, under the old floor's line); the floor
++// is 15 m and holds against the rail and the stick together; the rail's rate depends on the height alone, never the speed.
++{ const s0 = hoverAt(40, -0.2); stickPush(0, 1); railPush(-1); runMs(6000); const s1 = st(); railLet(); stickLet(); untilStill(3);
++  t.ok(`full stick and the rail held down from 40 m for 6 s: ${r1(s1.agl)} m above ground at ${Math.round(s1.speed * 3.6)} km/h`, () => {
++    assert.ok(s1.agl >= 14.9 && s1.agl < 16, 'down to the 15 m floor and held there'); assert.ok(s1.speed <= s1.cap * 1.001); }, N1); }
++{ hoverAt(1000); railPush(1); runMs(1000); const still = st(); railLet(); fr(2);
++  hoverAt(1000); stickPush(0, 1); runMs(3000); railPush(1); runMs(1000); const flying = st(); railLet(); stickLet(); untilStill(3);
++  t.ok(`the rail from 1,000 m for 1 s: ${Math.round(still.agl)} m in a hover, ${Math.round(flying.agl)} m at full stick (the rate is the height's, not the speed's)`, () => {
++    assert.ok(Math.abs(still.agl - flying.agl) < 0.03 * (still.agl - 1000) + 2); }, N2); }
++// the law as numbers: the FAST floor of the old core (speed over 160 m/s and lower than 2.5 s of travel) is never woken
++t.ok('no speed the stick can reach, FAST held or not, is under the old FAST floor at any height from 15 m to 1,000 km', () => {
++  const bad = page.eval(() => { var L = PILOT.law, out = []; for (var h = 15; h <= 1e6; h *= 1.05) { [false, true].forEach(function (b) { var v = L.cap(h, b, false); if (v > 160 && h < 2.5 * v) out.push([Math.round(h), b, Math.round(v)]); }); } return out; });
++  assert.deepEqual(bad, []); }, N1);
++
++// 4b. a pinch: the height follows the fingers while they are down and is at rest within 1.5 s of their lifting. Today the
++// core eases the height to the pinch's target at 3.2 a second (pilot.js zoomT), so a quick spread does most of its work
++// after the fingers have left the glass (lane A4 measured 46 %; here a 0.1 s spread from 35 km). Review V1, FIX SOON for N2.
++{ hoverAt(35000, -1.2, 0, 52, -0.5); const z0 = st().agl;
++  down('#pv', ID.map, [150, 400]); down('#pv', ID.map2, [240, 400]);
++  for (let i = 1; i <= 6; i++) { move('#pv', ID.map, [150 - 6 * i, 400]); move('#pv', ID.map2, [240 + 6 * i, 400]); fr(1); }
++  up('#pv', ID.map, [114, 400]); up('#pv', ID.map2, [276, 400]); const zl = st().agl;
++  runCore(1500); const z15 = st().agl; runCore(1500); const zf = st().agl;
++  const after = (zl - zf) / Math.max(1, z0 - zf);
++  t.ok(`a 0.1 s spread from 35 km: ${Math.round(zl)} m as the fingers lift, ${Math.round(z15)} m 1.5 s later, ${Math.round(zf)} m at rest`, () => {
++    assert.ok(Math.abs(z15 - zf) <= 0.005 * zf, 'at rest within 1.5 s of the lift'); });
++  t.ok(`and ${Math.round(after * 100)} % of the height change came after the fingers lifted (rule: at most 30 %)`, () => assert.ok(after <= 0.3),
++    { unless: 'FIX SOON, N2: the pinch should move the height with the fingers (V1 REVIEW.md)' });
++}
++
++// ================================================================ 5. the map's hand and the drone's hand
++// Rule 5: from 25 km up, in a hover, one finger on the ground moves the ground (heading kept); below 25 km, or while the
++// stick flies, one finger looks round (the heading turns, the ground is not held).
++{ hoverAt(470000, -1.2, 348, 54.0, -2.2); const s0 = st();
++  down('#pv', ID.map, [120, 560]); for (let i = 1; i <= 12; i++) { move('#pv', ID.map, [120 + 14 * i, 560 - 20 * i]); fr(1); } const mid = st(); up('#pv', ID.map, [288, 320]); fr(4); const s1 = st();
++  t.ok(`one finger from 470 km in a hover: hand "${mid.hand}", moved ${Math.round(dist(s0, s1) / 1000)} km, heading ${r1(s1.hdg - s0.hdg)} deg, then ${Math.round(s1.speed)} m/s`, () => {
++    assert.equal(mid.hand, 'pan'); assert.ok(dist(s0, s1) > 50000); assert.ok(Math.abs(s1.hdg - s0.hdg) < 0.01); assert.equal(s1.speed, 0); }, A4); }
++{ hoverAt(20000, -1.0, 0, 54.0, -2.2); const s0 = st();
++  down('#pv', ID.map, [120, 560]); for (let i = 1; i <= 12; i++) { move('#pv', ID.map, [120 + 14 * i, 560]); fr(1); } const mid = st(); up('#pv', ID.map, [288, 560]); fr(2); const s1 = st();
++  t.ok(`one finger at 20 km: hand "${mid.hand}", heading turned ${r1(s1.hdg - s0.hdg)} deg, moved ${Math.round(dist(s0, s1))} m`, () => {
++    assert.ok(mid.hand === 'none' || mid.hand === null); assert.ok(Math.abs(s1.hdg - s0.hdg) > 5); assert.ok(dist(s0, s1) < 5); }); }
++{ hoverAt(470000, -1.2, 348, 54.0, -2.2); stickPush(0, 1); runMs(1500); const h0 = st();
++  down('#pv', ID.map, [120, 560]); for (let i = 1; i <= 12; i++) { move('#pv', ID.map, [120 + 14 * i, 560]); fr(1); } const mid = st(); up('#pv', ID.map, [288, 560]); stickLet(); untilStill(3);
++  t.ok(`one finger from 470 km while the stick flies: hand "${mid.hand}" (the drone's hand: look round)`, () => { assert.notEqual(mid.hand, 'pan'); assert.ok(Math.abs(mid.hdg - h0.hdg) > 5); }, A4); }
++
++// ================================================================ 6. RELAY-1812: the three behaviours that work today
++{ hoverAt(233, -0.35); let k = 0, top = 0, vmax = 0, T0 = page.now, C0 = coreMs, topC = 0, botC = 0; railPush(1);
++  while (k < 30 * 60) { fr(6); k += 6; const s = st(); vmax = Math.max(vmax, s.speed); if (s.agl >= 654680) { top = (page.now - T0) / 1000; topC = (coreMs - C0) / 1000; break; } }
++  railLet(); fr(10); const hi = st(); railPush(-1); let k2 = 0, bottom = 0, T1 = page.now, C1 = coreMs;
++  while (k2 < 30 * 60) { fr(6); k2 += 6; const s = st(); vmax = Math.max(vmax, s.speed); if (s.agl <= 300) { bottom = (page.now - T1) / 1000; botC = (coreMs - C1) / 1000; break; } }
++  railLet(); fr(10); const lo = st();
++  t.ok(`the rail alone: 233 m to ${Math.round(hi.agl)} m in ${r1(top)} s (core clock ${r1(topC)} s), back to ${Math.round(lo.agl)} m in ${r1(bottom)} s (${r1(botC)} s), top speed ${r1(vmax)} m/s`, () => {
++    assert.ok(topC > 0 && topC <= 16, 'up within 16 s'); assert.ok(botC > 0 && botC <= 16, 'down within 16 s'); assert.ok(vmax < 0.05, 'speed 0 throughout'); }); }
++{ hoverAt(45000, -1.2, 0, 52.1, -0.45); page.eval(() => { PILOT.flyTo(52.05, -0.5, { source: 'tap', label: 'Tapped point' }).catch(function () {}); return 1; });
++  let k = 0; const T0 = page.now; while (k < 40 * 60 && st().flight) { fr(10); k += 10; } const secsF = (page.now - T0) / 1000; runMs(1500); const s = st();
++  t.ok(`tap, card, Fly here from 45 km: arrived in ${r1(secsF)} s at ${Math.round(s.agl)} m, ${Math.round(dist(s, { lat: 52.05, lon: -0.5 }))} m from the point, speed ${s.speed}, strip "${s.strip}"`, () => {
++    assert.ok(!s.flight); assert.equal(s.speed, 0); assert.ok(dist(s, { lat: 52.05, lon: -0.5 }) < 1000); }); }
++{ const s0 = hoverAt(178, -0.3); stickPush(1, 0); let turned = 0, prev = s0.hdg, vmax = 0, k = 0; const T0 = page.now;
++  while (turned < 360 && k < 30 * 60) { fr(6); k += 6; const s = st(); let d = s.hdg - prev; if (d < -180) d += 360; if (d > 180) d -= 360; turned += d; prev = s.hdg; vmax = Math.max(vmax, s.speed); }
++  stickLet(); fr(30); const s1 = st();
++  t.ok(`a full turn on the spot at 178 m: 360 deg in ${r1((page.now - T0) / 1000)} s, top speed ${r1(vmax)} m/s, moved ${r1(dist(s0, s1))} m, height ${r1(s1.agl - s0.agl)} m`, () => {
++    assert.ok(turned >= 360); assert.ok(vmax < 0.05); assert.ok(dist(s0, s1) < 1); assert.ok(Math.abs(s1.agl - s0.agl) < 0.1); }); }
++
++await t.done(page);
+diff --git a/tools/explore/theme/headless/reviews/test_inspect_limit.mjs b/tools/explore/theme/headless/reviews/test_inspect_limit.mjs
+new file mode 100644
+index 0000000..a8d1f95
+--- /dev/null
++++ b/tools/explore/theme/headless/reviews/test_inspect_limit.mjs
+@@ -0,0 +1,59 @@
++// The inspection speed near an asset (lane N3, PILOT.law.limit) meets the speed law (N1) and the rail (N2). Review V1.
++// Rule (CONTROLS-RULE.md section 4): the limit applies only at inspection heights and fades to nothing by twice
++// pilot-inspect.js CAP_AGL, so a rail climb over the asset gives back the whole law; and it bounds the stick's target,
++// never the speed itself, so on entering the zone the speed comes down on the law's slew (no frame drops more than
++// top / STOP_S x dt). The pair: V1 HUNKS/pilot.js.law-limit.diff and HUNKS/pilot-inspect.js.cap-height.diff.
++// Run: node tools/explore/theme/headless/reviews/test_inspect_limit.mjs [theme folder]. Without pilot-inspect.js: skipped.
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const theme = path.resolve(process.argv[2] || process.env.PILOT_THEME || path.join(here, '..', '..'));
++const H = [process.env.PILOT_HEADLESS, path.join(theme, 'headless'), path.join(here, '..'), '/tmp/vk/build/A2/headless']
++  .filter(Boolean).find(d => fs.existsSync(path.join(d, 'pilot-headless.mjs')));
++if (!H) { console.log('test_inspect_limit.mjs: skipped, the headless harness (lane A2) is not on this machine'); process.exit(0); }
++if (!fs.existsSync(path.join(theme, 'pilot-inspect.js'))) { console.log('test_inspect_limit.mjs: skipped, no pilot-inspect.js (lane N3) in ' + theme); process.exit(0); }
++const { openPage, fixtures, subFeature } = await import(pathToFileURL(path.join(H, 'pilot-headless.mjs')).href);
++const { suite, assert } = await import(pathToFileURL(path.join(H, 'check.mjs')).href);
++const src = fs.readFileSync(path.join(theme, 'pilot-inspect.js'), 'utf8'), core = fs.readFileSync(path.join(theme, 'pilot.js'), 'utf8');
++const FADE = /CAP_AGL/.test(src) ? {} : { unless: 'needs V1 HUNKS/pilot-inspect.js.cap-height.diff' };
++const EASE = /bounds the stick's target, never the speed directly/.test(core) && /only a core without the law/.test(src) ? {} : { unless: 'needs V1 HUNKS/pilot.js.law-limit.diff and pilot-inspect.js.cap-height.diff' };
++
++const t = suite('the inspection speed meets the law and the rail');
++// Abham Substation, a real row of GridAtlas atlas-v9 grid_substations.geojson (OpenStreetMap contributors, ODbL)
++const ABHAM = [50.4716794, -3.7303549];
++const page = openPage({ theme, reducedMotion: false, storage: { 'p-grid-on': { 400: true, 275: true, 132: true, 66: true, subs: true } },
++  ga: fixtures({ 'grid_substations.geojson': [subFeature('Abham Substation', 0, ABHAM[0], ABHAM[1], { voltage: '400000;132000' })] }) });
++page.until(() => window.PILOT && PILOT.debug().ready && !!PILOT.inspect, { what: 'the page and the inspect module' });
++page.until(() => PILOT.layer('grid')._api.state.subs.state === 'ready', { idle: 250, frames: 400, what: 'the substations file' });
++page.rect('#p-bl .p-stick-disc', [10, 628, 120, 120]).rect('#joy-rail', [336, 618, 44, 120]);
++const push = f => { page.pointer('pointerdown', 70, 688, { on: '#p-bl .p-stick-disc', id: 11 }); page.pointer('pointermove', 70, 688 - 60 * f, { on: '#p-bl .p-stick-disc', id: 11 }); };
++const let_ = () => page.pointer('pointerup', 70, 688, { on: '#p-bl .p-stick-disc', id: 11 });
++const st = () => page.eval(() => { var c = PILOT.camLL(); return { agl: c.agl, lat: c.lat, lon: c.lon, v: PILOT.cam.speed, cap: PILOT.law.cap(c.agl, false, false), lim: PILOT.inspect.cap() < Infinity ? PILOT.inspect.cap() : -1, on: PILOT.inspect.state ? PILOT.inspect.state().on : null }; });
++
++// arrive beside the asset (the owner's path ends in a flight from the GRID panel; source 'grid' as there)
++page.eval(la => { PILOT.flyTo(la[0], la[1], { instant: true, label: 'Abham Substation', source: 'grid' }).catch(() => 0); return true; }, ABHAM);
++page.run(1500);
++const a0 = st(); push(1); page.run(2500); const a1 = st(); let_(); page.run(1500);
++t.ok(`beside the asset at ${Math.round(a0.agl)} m: limit ${a0.lim} m/s, full stick ${(a1.v * 3.6).toFixed(1)} km/h`, () => {
++  assert.ok(a0.lim > 0 && a0.lim <= 12); assert.ok(a1.v <= a0.lim + 0.001); });
++// the rail straight up over it to 5 km, then full stick: the whole law
++page.pointer('pointerdown', 358, 678, { on: '#joy-rail', id: 12 }); page.pointer('pointermove', 358, 622, { on: '#joy-rail', id: 12 });
++page.until(() => PILOT.camLL().agl >= 5000, { frames: 1800, what: 'the rail to 5 km' }); page.pointer('pointerup', 358, 622, { on: '#joy-rail', id: 12 }); page.frames(5);
++const b0 = st(); push(1); page.run(2500); const b1 = st(); let_(); page.run(1500);
++t.ok(`after the rail to ${Math.round(b0.agl)} m over the asset: limit ${b0.lim}, full stick ${Math.round(b1.v * 3.6)} km/h (the law's top: ${Math.round(b1.cap * 3.6)} km/h)`, () => {
++  assert.equal(b0.lim, -1, 'no limit at 5 km'); assert.ok(b1.v >= 0.98 * b1.cap); }, FADE);
++
++// enter the zone at speed, low: down the rail to 450 m over the asset, fly 1.5 km out (the zone opens), turn back, full stick in
++page.pointer('pointerdown', 358, 678, { on: '#joy-rail', id: 12 }); page.pointer('pointermove', 358, 734, { on: '#joy-rail', id: 12 });
++page.until(() => PILOT.camLL().agl <= 450, { frames: 1800, what: 'the rail down to 450 m' }); page.pointer('pointerup', 358, 734, { on: '#joy-rail', id: 12 }); page.frames(5);
++push(1); page.until(() => { var c = PILOT.camLL(); return PILOT.dist(c.lat, c.lon, 50.4716794, -3.7303549) > 1500; }, { frames: 60 * 150, what: 'out of the zone' }); let_(); page.run(1500);
++page.eval(() => { PILOT.cam.yaw += Math.PI; return 1; }); page.frames(5);
++push(1); let worst = 0, entry = null, k = 0, prev = st();
++while (k++ < 60 * 60) { page.frames(1); const s = st(); const allowed = s.cap / page.eval(() => PILOT.law.STOP_S) / 60 + 0.01; const drop = prev.v - s.v;
++  if (s.lim > 0 && entry == null) entry = prev.v; if (drop > 0) worst = Math.max(worst, drop / allowed); prev = s; if (s.lim > 0 && s.v <= s.lim + 0.01 && entry != null) break; }
++let_(); page.run(1500);
++t.ok(`entering the zone at ${entry == null ? '?' : Math.round(entry * 3.6)} km/h: the largest drop in one frame is ${worst.toFixed(2)} of the law's slew`, () => {
++  assert.ok(entry != null && entry > 20, 'it came in fast'); assert.ok(worst <= 1.0); }, EASE);
++await t.done(page);
+diff --git a/tools/explore/theme/headless/reviews/test_owner_recordings.mjs b/tools/explore/theme/headless/reviews/test_owner_recordings.mjs
+new file mode 100644
+index 0000000..8f34bff
+--- /dev/null
++++ b/tools/explore/theme/headless/reviews/test_owner_recordings.mjs
+@@ -0,0 +1,116 @@
++// The owner's three recordings of his difficulties (addendum 19: A at 17:48, B at 17:51, C "Can't stop" at 17:56) replayed
++// on the whole page without a browser, as lane N1 did on the live build (reports/N1-work/same-gestures.md). Review V1.
++// Each gesture is his, at the seconds the coordinator read from the strip; each check is that his complaint has ended.
++//   WP28  release means hover (pilot-stick.js)       N1  the speed law and FAST held (pilot.js PILOT.law)
++//   N2    height: rail, pinch, no FAST floor, Down     A4  the map's hand from 25 km up (pilot-maphand.js)
++// Run: node tools/explore/theme/headless/reviews/test_owner_recordings.mjs [theme folder]
++//      (or PILOT_THEME=<tree>/tools/explore/theme). Uses lane A2's headless harness: $PILOT_HEADLESS, the tree's own
++//      tools/explore/theme/headless, or /tmp/vk/build/A2/headless. A check whose lane has not landed is an xfail (named);
++//      HEADLESS_STRICT=1 makes it a failure, as at a release gate.
++// Input is a person's: pointer events on the stick's disc, rail and FAST button and on the view, through the page's own
++// listeners. Layout is not computed here, so the stick's boxes are declared at the places pilot-stick.css puts them on a
++// 390 x 844 phone (CONTROLS-RULE.md, "One hand"). Frames are 1/60 s of page time; motion is not reduced (the law differs).
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const theme = path.resolve(process.argv[2] || process.env.PILOT_THEME || path.join(here, '..', '..'));
++const H = [process.env.PILOT_HEADLESS, path.join(theme, 'headless'), path.join(here, '..'), '/tmp/vk/build/A2/headless']
++  .filter(Boolean).find(d => fs.existsSync(path.join(d, 'pilot-headless.mjs')));
++if (!H) { console.log('test_owner_recordings.mjs: skipped, the headless harness (lane A2) is not on this machine'); process.exit(0); }
++const { openPage } = await import(pathToFileURL(path.join(H, 'pilot-headless.mjs')).href);
++const { suite, assert } = await import(pathToFileURL(path.join(H, 'check.mjs')).href);
++
++const t = suite('the owner\'s recordings A, B and C replayed');
++const page = openPage({ theme, reducedMotion: false, url: '?offline=1' });
++// Frame pacing (RELAY-2040 section 5): CONTROLS_FPS=60 (default), 30, 20, 15, or 'uneven' (frames 16 to 70 ms apart, as a
++// loaded phone). Every bound below is in seconds of page time, never in frames.
++const FPS = process.env.CONTROLS_FPS || '60';
++const GAPS = FPS === 'uneven' ? [16.7, 33.3, 16.7, 70, 25, 50, 16.7, 45] : [1000 / (+FPS || 60)];
++let gi = 0, coreMs = 0;   // coreMs: the core's own clock, which counts a frame longer than 50 ms as 50 ms (pilot.js frame(), dt)
++const GAP_MAX = Math.max(...GAPS) / 1000, SLACK = Math.min(0.05, GAP_MAX);   // a bound may be crossed within the frame it ends in
++const fr = (n = 1) => { for (let i = 0; i < n; i++) { const g = GAPS[gi++ % GAPS.length]; if (g > 17) page.sleep(g - 1000 / 60); page.frames(1); coreMs += Math.min(50, g); } return page; };
++const runMs = ms => { const end = page.now + ms; while (page.now < end) fr(1); return page; };
++const has = page.eval(() => ({ law: !!(PILOT.law && PILOT.law.cap), boost: typeof PILOT.boost === 'function', lift: typeof PILOT.liftRate === 'function',
++  hand: !!(PILOT.maphand && PILOT.maphand.ready), height: !!PILOT.height, stick: !!(PILOT.stick && PILOT.feel) }));
++const N1 = has.law ? {} : { unless: 'waits for N1 (the speed law)' };
++const N2 = has.lift ? {} : { unless: 'waits for N2 (height)' };
++const A4 = has.hand ? {} : { unless: 'waits for A4 (the map\'s hand)' };
++t.note('lanes in this tree: ' + JSON.stringify(has));
++
++// ---- the stick's boxes on a 390 x 844 phone (pilot-stick.css; the command row's top at 756 px, the stick 8 px above it)
++const BOX = { disc: [10, 628, 120, 120], rail: [336, 618, 44, 120], fwd: [286, 608, 44, 44], fast: [286, 656, 44, 44], back: [286, 704, 44, 44] };
++page.rect('#p-bl .p-stick-disc', BOX.disc).rect('#joy-rail', BOX.rail).rect('#p-stick-fwd', BOX.fwd).rect('#p-fast', BOX.fast).rect('#p-stick-back', BOX.back);
++const DISC = [70, 688], RAIL = [358, 678], FAST = [308, 678];
++const ID = { disc: 11, rail: 12, fast: 13, map: 14, map2: 15 };
++const down = (on, id, p) => page.pointer('pointerdown', p[0], p[1], { on, id });
++const move = (on, id, p) => page.pointer('pointermove', p[0], p[1], { on, id });
++const up = (on, id, p) => page.pointer('pointerup', p[0], p[1], { on, id });
++const stickPush = (fx, fy) => { down('#p-bl .p-stick-disc', ID.disc, DISC); move('#p-bl .p-stick-disc', ID.disc, [DISC[0] + 60 * fx, DISC[1] - 60 * fy]); };
++const stickLet = () => up('#p-bl .p-stick-disc', ID.disc, DISC);
++const click = sel => page.click(sel);
++const fastDown = () => down('#p-fast', ID.fast, FAST), fastUp = () => up('#p-fast', ID.fast, FAST);
++const railPush = f => { down('#joy-rail', ID.rail, RAIL); move('#joy-rail', ID.rail, [RAIL[0], RAIL[1] - 56 * f]); };
++const railLet = () => up('#joy-rail', ID.rail, RAIL);
++const st = () => page.eval(() => { var c = PILOT.camLL(), d = PILOT.debug(), e = document.getElementById('h-spd');
++  return { lat: c.lat, lon: c.lon, agl: c.agl, z: PILOT.cam.z, hdg: c.hdg, speed: PILOT.cam.speed, flight: !!d.flight, strip: e ? e.textContent : '',
++    hover: PILOT.hovering ? PILOT.hovering() : null, cap: PILOT.law ? PILOT.law.cap(c.agl, false, false) : null, capF: PILOT.law ? PILOT.law.cap(c.agl, true, false) : null,
++    hand: PILOT.maphand && PILOT.maphand.state ? PILOT.maphand.state().mode : null }; });
++const dist = (a, b) => page.eval((a, b) => PILOT.dist(a.lat, a.lon, b.lat, b.lon), a, b);
++// a hover at a pose (the opening's circling can take the first pose of a page: pose again until the height is right)
++const hoverAt = (agl, pitch = -0.35, hdg = 0, lat = 51.5, lon = -0.12) => {
++  for (let i = 0; i < 3; i++) { page.pose({ lat, lon, agl, hdg, pitch, frames: 30 }); page.eval(() => { PILOT.stop(); return 1; }); fr(10); const s = st(); if (Math.abs(s.agl - agl) < 0.02 * agl + 1) return s; }
++  throw new Error('could not hover at ' + agl + ' m'); };
++// frames until the speed is under 0.05 m/s, up to max s; returns page seconds
++// seconds until the speed is under 0.05 m/s, on the core's clock (equal to the page's at 20 pictures a second or more)
++const untilStill = (max = 5) => { const t0 = coreMs; while (coreMs - t0 < max * 1000) { fr(1); if (st().speed < 0.05) return (coreMs - t0) / 1000 - SLACK; } return Infinity; };
++const r1 = v => Math.round(v * 10) / 10;
++
++
++const strip = () => { const s = st(); return `${Math.round(s.agl)} m ${s.strip}`; };
++const F = 2.44;   // seconds between the frames of the contact sheets
++
++// ---- recording A (17:48, London). Push at 233 m: live 65, 369, 504 km/h. Then FAST tapped with the stick held: live F1 to
++// F3 and a climb by itself to 51,107 m at 74,587 km/h. Released: 31,601 km/h held. Stuck at 27,815 m; a small push 13,378 km/h.
++{ const s0 = hoverAt(233, -0.3); stickPush(0, 0.98); const out = [strip()];
++  for (let i = 0; i < 3; i++) { runMs(F * 1000); out.push(strip()); }
++  t.note('A push at 233 m, every 2.44 s: ' + out.join(' | ') + '   (live: 233 m 0 | 65 | 369 | 504 km/h)');
++  const sA = st();
++  fastDown(); fr(3); fastUp(); click('#p-fast'); const outF = [];
++  for (let i = 0; i < 11; i++) { runMs(F * 1000); outF.push(strip()); }
++  t.note('A FAST tapped, stick held, every 2.44 s: ' + outF.join(' | ') + '   (live: 647 m 1188 F1 ... 51107 m 74587 km/h)');
++  const sF = st(); stickLet(); const secs = untilStill(3); runMs(4750 - secs * 1000); const sR = st();
++  t.ok(`A: the push flies at the law's ${Math.round(sA.cap * 3.6)} km/h, not 504; the FAST tap leaves ${strip()}, height ${Math.round(sF.agl)} m; let go: ${sR.strip} in ${r1(secs)} s`, () => {
++    assert.ok(sA.speed <= sA.cap * 1.001); assert.ok(Math.abs(sF.agl - s0.agl) < 1, 'no climb by itself'); assert.ok(sF.speed <= sF.cap * 1.001, 'a tap latches nothing');
++    assert.ok(secs <= 1.35); assert.equal(sR.strip, 'HOVER'); }, N1);
++  // stuck at 27,815 m: one obvious way down, and a small push is not 13,378 km/h
++  const h = hoverAt(27815, -1.2); stickPush(0, 0.45); runMs(1500); const sp = st(); stickLet(); untilStill(3);
++  // the way down on the screen: N2's Down chip, or above 25 km pkg/B04's "Back down", which has that slot there
++  const chip = page.eval(() => { var sels = ['.p-down', '.p-zoom-back'];
++    for (var i = 0; i < sels.length; i++) { var b = document.querySelector(sels[i]); if (b && !b.hidden && b.style.display !== 'none' && b.style.visibility !== 'hidden') return { sel: sels[i], shown: true, text: b.textContent }; } return null; });
++  let downS = null;
++  if (chip) { const T0 = page.now; click(chip.sel); fr(2); while (page.now - T0 < 10000) { fr(1); const s = st(); if (!s.flight && s.speed < 0.05 && s.agl < 2000) { downS = (page.now - T0) / 1000; break; } } }
++  runMs(800); const sD = st();
++  t.ok(`A at 27,815 m: a small push gives ${Math.round(sp.speed * 3.6)} km/h (live 13,378); the Down chip ${chip ? '"' + chip.text + '"' : 'absent'} takes him to ${Math.round(sD.agl)} m in ${downS == null ? 'never' : r1(downS) + ' s'}, strip ${sD.strip}`, () => {
++    assert.ok(sp.speed * 3.6 < 2000, 'a small push is not a supersonic lunge'); assert.ok(chip && chip.shown, 'one way down on the screen');
++    assert.ok(downS != null && downS <= 6, 'one tap: a hover under 2,000 m within 6 s'); assert.equal(sD.strip, 'HOVER'); }, has.height ? N1 : N2);
++}
++
++// ---- recording B (17:51). After the arrival at 294 m a touch of the stick gives 228 then 470 km/h, held after letting go.
++{ hoverAt(294, -0.3); stickPush(0, 0.6); runMs(1900); const b1 = st(); runMs(2000); const b2 = st(); stickLet(); const secs = untilStill(3); runMs(1100); const b3 = st();
++  t.ok(`B at 294 m: a part push reads ${Math.round(b1.speed * 3.6)} then ${Math.round(b2.speed * 3.6)} km/h (live 228, 470); let go: ${b3.strip} in ${r1(secs)} s`, () => {
++    assert.ok(b2.speed <= b2.cap * 1.001); assert.ok(secs <= 1.35); assert.equal(b3.strip, 'HOVER'); }, N1);
++}
++
++// ---- recording C, "Can't stop" (17:56, Thorpe Marsh). Push at 321 m: 280 then 504 km/h. Let go at 48.5 s: 504 km/h still
++// at 57.5 s, through 236 degrees of turn; with the rail pulled down, 486 km/h at 112 m.
++{ const c0 = hoverAt(321, -0.3, 0, 53.578, -1.087); stickPush(0, 1); runMs(5250); const c1 = st(); stickLet(); const secs = untilStill(3);
++  runMs(9000 - secs * 1000); const c2 = st();
++  stickPush(-1, 0); runMs(3000); stickLet(); stickPush(1, 0); runMs(3000); stickLet(); fr(10); const c3 = st();
++  railPush(-1); runMs(1500); railLet(); fr(10); const c4 = st();
++  t.ok(`C at 321 m: full push ${Math.round(c1.speed * 3.6)} km/h; let go: still in ${r1(secs)} s, 9 s later "${c2.strip}"; turning both ways "${c3.strip}"; rail down to ${Math.round(c4.agl)} m "${c4.strip}" (live: 504 km/h throughout, 486 km/h at 112 m)`, () => {
++    assert.ok(secs <= 1.35); assert.equal(c2.strip, 'HOVER'); assert.equal(c3.speed, 0); assert.equal(c3.strip, 'HOVER'); assert.equal(c4.speed, 0); assert.equal(c4.strip, 'HOVER'); assert.ok(c4.agl < 321); }, N1);
++}
++
++await t.done(page);
+-- 
+2.43.0
+
+
+From 6db4fab384faf8073f4e89d11ed50689a90c02a9 Mon Sep 17 00:00:00 2001
+From: V1 review <v1@swarm.local>
+Date: Sun, 6 Dec 2026 21:23:49 +0000
+Subject: [PATCH 2/2] V1 meeting test: a flight cut by a pinch waits for N1's
+ law like the other touches (train 3b keeps a module cruise)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/headless/reviews/test_controls_meeting.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/headless/reviews/test_controls_meeting.mjs b/tools/explore/theme/headless/reviews/test_controls_meeting.mjs
+index 59c44c4..aba5342 100644
+--- a/tools/explore/theme/headless/reviews/test_controls_meeting.mjs
++++ b/tools/explore/theme/headless/reviews/test_controls_meeting.mjs
+@@ -129,7 +129,7 @@ for (const [name, touch] of Object.entries(touches)) {
+   t.ok(`a touch of the ${name} during a flight (${Math.round(s0.speed * 3.6)} km/h at ${Math.round(s0.agl)} m): ${s1.flight ? 'flight goes on' : 'cancelled'}, still in ${r1(secs)} s, height then moved ${r1(s3.agl - s2.agl)} m`, () => {
+     assert.ok(s0.flight, 'the flight was under way'); assert.ok(!s1.flight, 'the touch cancelled it');
+     assert.ok(secs <= 1.5, 'a hover within 1.5 s'); assert.ok(Math.abs(s3.agl - s2.agl) < (name === 'pinch' ? 0.005 * s3.agl : 1), 'then the height is held (a pinch: within 0.5 %, section 4b)'); assert.equal(s3.speed, 0);
+-  }, name === 'pinch' ? {} : N1);
++  }, N1);   // without the law (train 3b) a cut flight's speed is a module cruise that takes seconds to fall
+ }
+ 
+ // ================================================================ 4. the speed law's ceiling, the height floor and the rail
+-- 
+2.43.0
+
