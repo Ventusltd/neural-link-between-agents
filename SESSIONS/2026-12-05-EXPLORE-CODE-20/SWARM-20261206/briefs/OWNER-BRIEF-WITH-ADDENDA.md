@@ -320,3 +320,9 @@ Coordinator: from now on, learning comes before making. All 20 agents study Grid
 "Make sure all learning is committed to neural repo so future Claude or ChatGPT agents can learn from it and apply a cvaa workflow documenting this in drone view folders and readme"
 
 Coordinator: see the 23:55 addition in orders/GRIDATLAS-SCHOOL.md. Lessons are committed through neural.py put; school/README.md is the way in; each invariant becomes a CVAA vaccine pinned in Drone View CI; Drone View gets DRONE-VIEW.md and READMEs in each folder.
+
+## Addendum 55 (23:44, owner, verbatim)
+
+"It's looking good, go large on the animation engine, create an .MJS file for it if that's the right term essentially we are creating an animation of the entire UK power grid using satellite photos and DNO and TSO and OSM coordinates and REPD"
+
+Coordinator: orders/ENGINE-1.md. One engine, grid-engine.mjs, gathering the existing pieces (no second engine), shipped the GridAtlas way as a cartridge and preview. ART-1 leads.
