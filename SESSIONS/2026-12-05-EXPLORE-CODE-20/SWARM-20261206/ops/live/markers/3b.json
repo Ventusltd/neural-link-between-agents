@@ -1,0 +1,16 @@
+{
+  "schema": "push2proof.markers.v1",
+  "train": "3b",
+  "about": "Markers of train 3b (cosmic 0be4eeb..d60192d, WP28 release means hover), from trains/3b.md. Only pilot-stick.js/.css ship; nothing new appears, so the served pilot-stick.js is the marker. Paths are relative to https://code.globalgrid2050.com/explore-code/.",
+  "files_present": ["pilot/pilot-stick.js", "pilot/pilot-stick.css", "pilot/pilot-view.js", "pilot/sw.js", "pilot/index.html"],
+  "files_absent": [],
+  "strings": [
+    {"file": "pilot/pilot-stick.js", "present": ["RELEASE = HOVER", "settleSeconds", "COAST_S"], "absent": ["hold back = slow down to a stop"]},
+    {"file": "pilot/pilot-view.js", "present": ["Pilot module \"view\" (WP13"], "absent": []}
+  ],
+  "page_tags": ["pilot-stick.js", "pilot-view.js", "pilot-highway.js", "pilot-back.js"],
+  "coordinator": [
+    {"file": "pilot/pilot-stick.js", "present": ["RELEASE = HOVER", "settleSeconds"], "absent": ["hold back = slow down to a stop"], "why": "WP28's header and settle law exist only from train 3b; the removed line proves the old file is gone"},
+    {"file": "pilot/pilot-view.js", "present": ["Pilot module \"view\" (WP13"], "why": "train 3 still in place"}
+  ]
+}
