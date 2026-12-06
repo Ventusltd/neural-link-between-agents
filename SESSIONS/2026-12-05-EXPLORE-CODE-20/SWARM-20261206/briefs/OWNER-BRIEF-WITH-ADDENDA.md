@@ -270,3 +270,9 @@ Coordinator: NIGHT.md at the root of this folder.
 "I hereby delegate all authority to you please don't wait on me and do the job we can always roll back I want the work CI tested and shipped within the next 5-7 hours max pls"
 
 Coordinator: deadline 03:30 to 05:30 on 7 December. The items NIGHT.md kept for the owner are now the coordinator's, each done only after its checks pass and with its way back written first: the CVAA fold (merge after selftest and inoculate on cosmic); GridAtlas PR 174 (preview-only) and the loading fix 171/172 only after a browser check of the preview at phone size, one at a time, each revertable by one commit. Still never: force pushes, history rewrites, secrets in public. If a tool or safety check refuses an action, it is reported, not worked around.
+
+## Addendum 47 (22:54, owner, verbatim)
+
+"At least have 2 of them as intellectual agents asking why what and how and get them to work as your helpers to maintain context and creative focus"
+
+Coordinator: two Opus helpers, H1 (why: intent and creative focus) and H2 (what and how: context and the next move), first at the next two free slots; they advise the coordinator and keep CONTEXT.md; they build nothing.
