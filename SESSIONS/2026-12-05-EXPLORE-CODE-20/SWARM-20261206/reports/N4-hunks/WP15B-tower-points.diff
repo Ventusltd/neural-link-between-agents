@@ -1,40 +1,43 @@
-N4 hunk for WP15B (its files; N4 does not edit them). Applies to cosmic pkg/WP15 at 40be476 with: git apply -p1 <this file>
-Keys: LIVE cosmic@1b975ca; W cosmic pkg/WP15@40be476; V7 globalgrid2050@bec6cdd6 repd_grid_atlasv7/data; V9 gridatlas@98b5004c atlas/releases/202608300453-atlas-v9/data.
+N4 hunk for WP15B's files, made on its READY tip (cosmic pkg/WP15 at d805f31). Apply with: git apply -p1 <this file>
+N4 did not commit it (the files are WP15B's); pilot-pylons.js works without it and with it.
+Keys: LIVE cosmic@1b975ca; W cosmic pkg/WP15@d805f31; V7 globalgrid2050@bec6cdd6 repd_grid_atlasv7/data; V9 gridatlas@98b5004c
+atlas/releases/202608300453-atlas-v9/data. Scripts: reports/N4-work/ (ends.py, busbar.py, truth.py, iface.js).
 
-WHY (measured on the pinned V7 and V9 files; scripts in reports/N4-work/):
-1. W tests a whole section: release vertex i must sit on source node i. Of the seen lines (power=line, not placed below
-   ground) it fails 2,378 of 3,690 at 400 kV, 1,924 of 2,570 at 275 kV, 3,357 of 4,769 at 132 kV and 549 of 755 at 66 kV,
-   and every one of them fails ONLY because the release moved an END vertex onto a substation's own point (3,999, 3,306,
-   5,709 and 948 moved ends; each sits exactly on a release substation point). No interior vertex is off its node in any
-   voltage. So at Abham, where the owner arrived, "Abham-Landulph" (87 of 88 points on their nodes) and "Abham - Exeter -
-   Langage" (158 of 160) get no tower: through W's own index and seenPoints, run in Node, Abham's 10 km window holds 59
-   towers, all 132 kV, none at 400 kV.
+WHY (measured on the pinned V7 and V9 files):
+1. Relay 1858 says the release moved its vertices off the source's nodes for two overhead sections in three (8,208), so
+   towers cannot be placed there until a side file of mapped points exists. Measured: all 8,208 fail W's test ONLY at an
+   END vertex, which the release moved onto a substation's own point (13,962 moved ends; every one sits exactly on a
+   release substation point). No interior vertex is off its source node in any voltage:
+     kV   seen lines   every vertex on its node   only an END moved   an interior vertex moved
+     400      3,690            1,312                    2,378                    0
+     275      2,570              646                    1,924                    0
+     132      4,769            1,412                    3,357                    0
+      66        755              206                      549                    0
+   So the release already holds the mapped points of every seen line. At Abham, where the owner arrived, "Abham-Landulph"
+   has 87 of 88 points on their nodes and "Abham - Exeter - Langage" 158 of 160; under W both get no tower, and Abham's
+   10 km window holds 59 towers, all 132 kV (W's own index and seenPoints, run in Node).
 2. Most seen 400 and 275 kV sections are plant inside a compound: the V7 way also carries line=busbar, line=bay or another
-   line=* value on 2,588 of 3,690 (400 kV), 1,604 of 2,570 (275 kV), 1,350 of 4,769 (132 kV) and 247 of 755 (66 kV).
-   A tower on a busbar is wrong; under W a busbar whose points are all on their nodes gets markers. These short sections
-   are also what the live 3D lines module drooped into the wavy shapes at Thorpe Marsh (recording C, 48.6 s): LIVE
-   pilot-lines3d.js:99-112 gives every segment the full class sag (10.8 m at 400 kV) and V9 has 72 mapped 400 kV segments
-   within 400 m of that substation, 49 of them shorter than 60 m. It was not the tour-place layer, whose towers were still
-   London's and are culled beyond 7 km (LIVE pilot.js:743-746).
+   line=* value on 2,588 of 3,690 (400 kV), 1,604 of 2,570 (275 kV), 1,350 of 4,769 (132 kV) and 247 of 755 (66 kV). A
+   tower on a busbar is wrong. Under W 1,422 of its 3,576 tower sections are such plant (1,755 markers).
+   These short sections are also what the live 3D lines module drooped into the wavy shapes at Thorpe Marsh (recording C,
+   48.6 s): LIVE pilot-lines3d.js:99-112 gives every segment the full class sag (10.8 m at 400 kV), and V9 has 72 mapped
+   400 kV segments within 400 m of that substation, 49 shorter than 60 m. It was not the tour-place layer, whose towers
+   were still London's and are culled beyond 7 km (LIVE pilot.js:743-746).
 
 WHAT (the rule): a tower point is a vertex of a seen power=line way with no line=* tag, except an end that the release
 moved onto a substation's point, where the line lands. In the files: the generator's node test skips such ends and records
 them per section (`ends`: 1 first, 2 last, 3 both); the `nodes` bit is cleared for plant; classify clears it for an own
 line=* tag; endsOf(); seenPoints returns `ends` and makes its typed-array view only for a section in the box; the fallback
-markers skip landed ends; the test numbers follow.
+markers skip landed ends; two test numbers follow.
 RESULT: tower sections 400 kV 1,102, 275 kV 966, 132 kV 3,419, 66 kV 508 (21,557, 12,379, 51,515 and 12,147 points);
-pilot_lines3d_place.py --check passes; Abham's window holds 133 towers after the 60 m merge (45 at 400 kV, 88 at 132 kV),
-Thorpe Marsh 370, Thurcroft (the densest 10 km window round any substation) 506. pilot-pylons.js works with W as it is
-and with this hunk (it honours `ends` when present and also drops any end within 3 m of a substation point).
-Also on W: test_pilot_lines3d.py::test_grid_hooks_and_inject_order fails at its line 79 (string predates `seen: S.seen[s]`);
-WP15B's working tree already fixes it, so this hunk leaves that line alone.
-Made on 40be476. WP15B's working tree has since moved attachLines() into packLines (the accessor answered nothing on the
-page because pilot-grid.js is tagged before pilot-lines3d.js; N4's first browser run saw the same). If this hunk's
-pilot-grid.js part then meets that edit, its two additions there are: `ends:` on the line object beside `pl:`, and the
-`endv` array after `var place = ...` (carried in LN[kind] and passed to strokeKind as its tenth argument).
+pilot_lines3d_place.py --check passes. Tower markers that can be placed truthfully, nationwide, after the 60 m merge and
+with shared points drawn once: 38,961 under W (1,755 of them on busbars or bays) and 89,057 with this hunk (400 kV 20,346,
+275 kV 9,399, 132 kV 47,891, 66 kV 11,421; none on plant). Abham's window: 59 under W, 133 with the hunk (45 at 400 kV).
+FOR WP39: a side file of mapped points is not needed to place towers; the only points the release lacks are the 13,962
+original end nodes of lines that land on a substation.
 
---- a/tools/explore/theme/pilot_lines3d_place.py	2026-12-06 18:38:18.000000000 +0000
-+++ b/tools/explore/theme/pilot_lines3d_place.py	2026-12-06 18:39:49.736770269 +0000
+--- a/tools/explore/theme/pilot_lines3d_place.py	2026-12-06 18:57:11.000000000 +0000
++++ b/tools/explore/theme/pilot_lines3d_place.py	2026-12-06 19:03:29.714220370 +0000
 @@ -18,9 +18,15 @@
    - a section is 'seen' when its v7 way is tagged power=line and neither a location tag (underground/underwater/
      subsea/tunnel) nor a tunnel tag puts it below ground, or when it is power=cable with an above-ground location tag
@@ -115,8 +118,8 @@ pilot-grid.js part then meets that edit, its two additions there are: `ends:` on
      vals, why = [], []
      for i, x in enumerate(a):
          t = sub_tag(x['properties'])
---- a/tools/explore/theme/pilot-lines3d.js	2026-12-06 18:38:18.000000000 +0000
-+++ b/tools/explore/theme/pilot-lines3d.js	2026-12-06 18:39:51.584708243 +0000
+--- a/tools/explore/theme/pilot-lines3d.js	2026-12-06 18:57:11.000000000 +0000
++++ b/tools/explore/theme/pilot-lines3d.js	2026-12-06 19:03:45.675793279 +0000
 @@ -64,10 +64,10 @@
    // SEEN-INDEX BEGIN (generated by pilot_lines3d_place.py; do not edit by hand)
    var SEEN_SRC = { v7: 'Ventusltd/globalgrid2050@bec6cdd6af5a', v9: 'Ventusltd/gridatlas@98b5004c5eda', arriveM: 300, nodeTol: 1e-05 };
@@ -201,8 +204,8 @@ pilot-grid.js part then meets that edit, its two additions there are: `ends:` on
      seenPoints: function (kind, box) { return linesSrc && linesSrc.on(String(kind)) ? linesSrc.seenPoints(String(kind), box) : []; },
      markers: function (x) { if (x != null) st.markers = !!x; return st.markers; },
      seenCounts: function () { var o = { subs: { n: SEEN_SUB.n, seen: SEEN_SUB.seen, hidden: SEEN_SUB.hidden }, sections: {} };
---- a/tools/explore/theme/pilot-grid.js	2026-12-06 18:38:18.000000000 +0000
-+++ b/tools/explore/theme/pilot-grid.js	2026-12-06 18:51:28.283847457 +0000
+--- a/tools/explore/theme/pilot-grid.js	2026-12-06 18:57:11.000000000 +0000
++++ b/tools/explore/theme/pilot-grid.js	2026-12-06 19:03:29.714832021 +0000
 @@ -95,7 +95,8 @@
        parts.forEach(function (c) {
          if (!c || c.length < 2) return;
@@ -221,9 +224,9 @@ pilot-grid.js part then meets that edit, its two additions there are: `ends:` on
 +    var endv = new Uint8Array(at); lines.forEach(function (L) { if (L.ends & 1) endv[L.s] = 1; if (L.ends & 2) endv[L.s + L.n - 1] = 1; });   // landed ends: no tower marker
 +    LN[kind] = { lines: lines, ll: ll, ok: segOK, owner: owner, cowner: cowner, place: place, endv: endv, fine: fine,
                   cll: new Float32Array(cll), cok: cOK, coarse: coarse, stamp: new Uint32Array(at), cstamp: new Uint32Array(cll.length / 2) };
+     attachLines();
      return lines.length;
-   }
-@@ -216,7 +218,7 @@
+@@ -217,7 +219,7 @@
          var L3 = P.lines3d && P.lines3d.active() ? P.lines3d : null;
          if (L3) {
            var own = useCoarse ? Lk.cowner : Lk.owner, plc = Lk.place;
@@ -232,7 +235,7 @@ pilot-grid.js part then meets that edit, its two additions there are: `ends:` on
          } else {
          // dark casing for contrast on imagery, then the voltage colour
          g.beginPath();
-@@ -534,9 +536,8 @@
+@@ -535,9 +537,8 @@
      var Lk = LN[kind], out = []; if (!Lk || !P.lines3d) return out;
      Lk.lines.forEach(function (L, li) {
        if (!P.lines3d.towerOK(L.pl)) return;
@@ -244,8 +247,8 @@ pilot-grid.js part then meets that edit, its two additions there are: `ends:` on
      });
      return out;
    }
---- a/tools/explore/theme/test_pilot_lines3d.py	2026-12-06 18:38:18.000000000 +0000
-+++ b/tools/explore/theme/test_pilot_lines3d.py	2026-12-06 18:40:07.421450338 +0000
+--- a/tools/explore/theme/test_pilot_lines3d.py	2026-12-06 18:57:11.000000000 +0000
++++ b/tools/explore/theme/test_pilot_lines3d.py	2026-12-06 19:03:43.472285373 +0000
 @@ -382,7 +382,7 @@
                A.lines(k).lines.forEach(l => { const s = PILOT.seen(l.pl); c[s === 'seen' ? 'seen' : s === 'hidden' ? 'hidden' : 'nr']++; if (L3.towerOK(l.pl)) c.towers++; }); o[k] = c; }
              const S = A.subs(), sc = [0, 0, 0]; for (let i = 0; i < S.n; i++) sc[S.seen[i]]++; o.subs = sc; o.idx = L3.seenCounts(); return o; })()""")
@@ -262,7 +265,7 @@ pilot-grid.js part then meets that edit, its two additions there are: `ends:` on
 -        assert sp == [1312, 400, 'seen', 0, 'seen'], sp              # the data the pylon module (N4) reads
 +        assert sp == [1102, 400, 'seen', 0, 'seen'], sp              # the data the pylon module (N4) reads
 +        en = pg.evaluate("(() => { const c = [0, 0, 0, 0]; PILOT.lines3d.seenPoints('400').forEach(s => c[s.ends]++); return c; })()")
-+        assert sum(en) == 1102 and en[0] < 1102 and en[1] + en[2] + en[3] > 500, en   # most 400 kV lines land on a substation at one end or both
++        assert sum(en) == 1102 and en[1] + en[2] + en[3] == 585, en   # 585 of the 1,102 land on a substation at one end or both
          pg.screenshot(path=str(SHOTS / 'lines3d-release-390x844.png'))
          errs = [e for e in errs if 'gridatlas.globalgrid2050.com' not in e]   # the new host was failed on purpose
          assert not errs, errs
