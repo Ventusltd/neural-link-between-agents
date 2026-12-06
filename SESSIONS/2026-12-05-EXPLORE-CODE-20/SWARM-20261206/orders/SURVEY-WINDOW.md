@@ -1,0 +1,25 @@
+# SURVEY-WINDOW (Fable design lane S1): GridAtlas as the central navigation system, Drone View as the immersive survey of a local window
+
+Owner addendum 20 in ../briefs/OWNER-BRIEF-WITH-ADDENDA.md, with what his fourth recording shows. Read it first, then addenda 14 to 19. Look at the contact sheets /tmp/vk/vid4/d01.jpg to d04.jpg (GridAtlas and Pipeline News on his phone) and c01.jpg, c02.jpg (Drone View on arrival at Thorpe Marsh).
+
+You design; you build nothing; no browser; no pull requests. You may run small read-only scripts over local data for real numbers. Read ../NEURAL-FIRST.md. Your run record is runs/S1.json: note when you begin, finish through the tool.
+
+## Read (local clones, read only)
+- /home/claude/gridatlas: follow its AGENTS.md; STATE.md and atlas/current.json are the current facts. The search, the layer list, the vicinity cartridge (straight lines to the nearest substations by voltage and distance), the project deep link that Pipeline News's MAP button uses, the basemap choice, SatNav.
+- /home/claude/src/globalgrid2050: the homepage's Pipeline News list and its MAP links; solar-design-studio site worlds (a site flown and walked over 1 m LiDAR: ../reports/GIFTS.md and ../../WALK-STUDY-20261206.md); energy-transition-simulator/202609282123 (overlay.html: pylons in 3D).
+- /home/claude/cosmic tools/explore/theme/pilot*: Drone View at base/2 (1b975ca): tiles, terrain, LiDAR module, the offline pack, the navigate contract; and the reports here: K07 (the SCADA screen; its choice of home is reopened), K08 (warp, then render), K09 (what can honestly be shown), KUIPER-STUDY, SEETHROUGH-STUDY, WP16 (landmarks), B06's order (satellite ground).
+- /home/claude/src/ventus-grid-engine (what the engines allow and forbid), /home/claude/src/data-centres-gb, /home/claude/src/lidar and /home/claude/src/world-lidar, /home/claude/src/site-energy, /home/claude/src/solar-panels, and any EV charging data or layers in the estate (GridAtlas lists EV layers).
+
+## Deliver: a report of at most 1,100 words at /tmp/vk/kuiper/S1.md, every claim with its key
+1. The window. Recommend its size and shape, with numbers: for 5, 10 and 20 km squares, how many satellite tiles at each zoom and their megabytes, terrain tiles, LiDAR at 1 m and coarser (cells, megabytes, what the Environment Agency coverage is), grid assets and secondaries inside, on a phone on 4G: seconds to first usable view and to full detail, and megabytes kept. Say what "maximum detail for the least weight" is, and how the window is kept (cache, the offline pack) so a second visit is instant.
+2. Entering and leaving. From GridAtlas into the window and back: which GridAtlas objects carry a "survey in 3D" link (a searched place, a project from Pipeline News, a vicinity, a substation), what the link carries (centre or box, size, layers, the project or node id) under the navigate contract, how Drone View lands (the warp, then a hover), and how "back to the map" returns to the same place and zoom. Say what needs a GridAtlas draft pull request and what Drone View can do alone today.
+3. Inside the window. What the user can do that a map cannot: hover and look, fly the line, see towers and compounds rise, read the ground from LiDAR (slope, water, the things the owner called out for civil planning), walk. What the edge of the window looks like and what happens when he flies to it.
+4. Planning a project on it. For the owner's three cases (a 10,000 acre survey for a 4,000 MW solar farm with a data centre; a region for EV charging clusters; a single site like Cleve Hill): which measures the estate can honestly give inside a window (area drawn by the user in acres and hectares; distance to the nearest substations by voltage, as vicinity does, labelled as straight-line; mapped circuits crossing the land; projects already there from REPD; secondary substations for EV clusters), which need a stated assumption (megawatts per acre: take it from what REPD records for Cleve Hill and similar sites and show the spread), and which must not be shown (K09's list: no firm capacity, no headroom, no cost from a straight line). It is a screening view, not a connection study.
+5. At most five work packages for builders, in order, each with files, an acceptance test, size, and which existing package or lane it extends (WP22, WP29, WP33, WP36, B06, N1 to N5, K07, K08). Say which existing packages become less important under this direction (for example whole-network flight at 50 km).
+6. Risks, unknowns, and up to three lessons.
+
+## Rules
+Mobile first, elegance over clutter, always dark, GridAtlas colours. Unknown, never zero. Public sources only, each with its key and licence. Nothing underground animated. No new estimator where the estate has one. GridAtlas production never changes without the owner's acceptance naming the generation.
+
+## Finish
+python3 /tmp/vk/build/bin/neural.py note S1 "..." when you begin; neural.py finish S1 --report /tmp/vk/kuiper/S1.md --status done --summary "<two sentences>" --lesson "..."; hand back ten lines.

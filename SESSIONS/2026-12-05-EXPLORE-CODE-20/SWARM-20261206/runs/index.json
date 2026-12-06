@@ -14,7 +14,7 @@
   "qa": 6,
   "recommendation builds": 10,
   "review": 10,
-  "scada design": 5,
+  "scada design": 6,
   "scope": 10,
   "starview": 5,
   "studies": 4
@@ -23,10 +23,10 @@
   "active": 21,
   "blocked": 1,
   "done": 35,
-  "queued": 43,
+  "queued": 44,
   "ready": 13
  },
- "generated": "2026-12-06T18:06:16Z",
+ "generated": "2026-12-06T18:06:19Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -1689,6 +1689,7 @@
    "updated": "2026-12-06T16:56:12Z",
    "used_by": [
     "GIFTS",
+    "S1",
     "WP28"
    ],
    "uses": []
@@ -1988,7 +1989,8 @@
    "turns": 1,
    "updated": "2026-12-06T17:28:06Z",
    "used_by": [
-    "N1"
+    "N1",
+    "S1"
    ],
    "uses": [
     "WALK"
@@ -3483,7 +3485,9 @@
    "title": "SCADA design: the view on one phone screen, and where it lives",
    "turns": 4,
    "updated": "2026-12-06T17:33:20Z",
-   "used_by": [],
+   "used_by": [
+    "S1"
+   ],
    "uses": [
     "KUIPER-STUDY",
     "SEETHROUGH-STUDY"
@@ -3538,6 +3542,7 @@
    "updated": "2026-12-06T17:43:00Z",
    "used_by": [
     "N3",
+    "S1",
     "WP12B"
    ],
    "uses": [
@@ -3583,7 +3588,9 @@
    "title": "SCADA design: bottlenecks, money and security of supply from public data",
    "turns": 2,
    "updated": "2026-12-06T17:55:35Z",
-   "used_by": [],
+   "used_by": [
+    "S1"
+   ],
    "uses": [
     "KUIPER-STUDY"
    ]
@@ -3657,6 +3664,7 @@
     "K10",
     "N3",
     "N4",
+    "S1",
     "WP15B"
    ],
    "uses": [
@@ -3895,6 +3903,34 @@
     "WP28",
     "B06",
     "R4"
+   ]
+  },
+  {
+   "c": 16,
+   "cj": 5,
+   "cluster": "scada design",
+   "ended": null,
+   "id": "S1",
+   "k": 1654047347,
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/S1.json",
+   "model": "fable",
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/SURVEY-WINDOW.md",
+   "role": "designer",
+   "schema": "swarm-run.v1",
+   "seq": 113,
+   "started": null,
+   "status": "queued",
+   "title": "Design: GridAtlas as the central navigation system, Drone View as the immersive survey of a local window",
+   "turns": 0,
+   "updated": "2026-12-06T18:06:19Z",
+   "used_by": [],
+   "uses": [
+    "K07",
+    "K08",
+    "K09",
+    "GIFTS",
+    "WALK",
+    "SEETHROUGH-STUDY"
    ]
   }
  ],
