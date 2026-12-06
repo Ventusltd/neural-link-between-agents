@@ -1,10 +1,15 @@
 {
  "approx": true,
  "cluster": "qa",
- "ended": null,
+ "ended": "2026-12-06T17:35:06Z",
  "id": "WP10",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP10.json",
  "lane": "QA",
+ "lessons": [
+  "Count drawing by voltage colour per canvas call, not by layer id",
+  "Mirrored switches flip each other: click one per round, judge the effect",
+  "brun waits count against outer timeouts: background and poll"
+ ],
  "model": "opus",
  "notes": [
   {
@@ -14,14 +19,25 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP10",
- "report": null,
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP10.patch",
+ "product": {
+  "base": "1c84d43c75c6ac7723660a5aa9a5728b5dcda3c6",
+  "base_tag": "base/1",
+  "branch": "pkg/WP10",
+  "commits": 5,
+  "head": "836fc8102a702b11ac766c01cb72736461dfc523",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP10.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 20,
  "started": "2026-12-06T15:37:00Z",
- "status": "active",
+ "status": "ready",
+ "summary": "Owner-rules test at 22 rules (H0-H21), pass/fail/xfail naming WPs; base/1 6/6/10, pkg/WP15 8/6/8 with GRID-off passing",
  "title": "Owner-rules test: the binding addenda 1 to 4 as 17 rules, run on every train",
- "updated": "2026-12-06T17:28:06Z",
+ "updated": "2026-12-06T17:35:06Z",
  "uses": [
   "SC-MASTER",
   "WP17",
