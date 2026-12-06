@@ -1,7 +1,7 @@
-From c9e2f3cefc47ae62e61e14d2c6a854210b0b64a9 Mon Sep 17 00:00:00 2001
+From 2533b3c4251cd14478cda5591a9968f7993b24a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 6 Dec 2026 16:26:35 +0000
-Subject: [PATCH 1/4] Drone View start and stamp (B09): app starts without
+Subject: [PATCH 1/5] Drone View start and stamp (B09): app starts without
  places.json (Retry note), build.json + page stamp, About build line,
  newer-build line, GitHub copy credit; raw pins
 
@@ -338,10 +338,10 @@ index 1acfa41..a4ba12a 100644
 2.43.0
 
 
-From 60a6d6a9e4957f6575451224f5fb23de1310f833 Mon Sep 17 00:00:00 2001
+From 7e8669665caa5a1591034b5580f61b0fd67edb69 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 6 Dec 2026 16:28:00 +0000
-Subject: [PATCH 2/4] B09: lasting note survives shorter notes; the flight
+Subject: [PATCH 2/5] B09: lasting note survives shorter notes; the flight
  begins after the first places failure, second try in the background
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -436,10 +436,10 @@ index a4ba12a..09c0bde 100644
 2.43.0
 
 
-From 0a0e3a5a999591c95857ba986dffcd027293d178 Mon Sep 17 00:00:00 2001
+From b775ec5ba08e41d288ad8c692e4a9e9821ab2d6c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 6 Dec 2026 16:29:58 +0000
-Subject: [PATCH 3/4] B09 test_pilot_stamp.py: raw pins, gridatlas pin
+Subject: [PATCH 3/5] B09 test_pilot_stamp.py: raw pins, gridatlas pin
  contents, build.json/stamp, places failure start and Retry, update line,
  offline, copy credit
 
@@ -776,10 +776,10 @@ index 0000000..91c4ecd
 2.43.0
 
 
-From cbfe1c4b5830e7a5c009efe7ce863c6d2c552a26 Mon Sep 17 00:00:00 2001
+From 2faf0e3a024d6c7a33786f3851632532b7301926 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 6 Dec 2026 16:45:10 +0000
-Subject: [PATCH 4/4] B09: fallback start uses B04's startAt (pose, hand-off)
+Subject: [PATCH 4/5] B09: fallback start uses B04's startAt (pose, hand-off)
  when present
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -804,6 +804,109 @@ index 09c0bde..7c0a830 100644
      warnOnce('places (first try)', e);
      new Promise(function (r) { setTimeout(r, 1500); }).then(placesOnce).then(placesLate, placesFailed);
    });
+-- 
+2.43.0
+
+
+From 117c2e2b9ffc36a00a73321529f693f1befb828f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:30:03 +0000
+Subject: [PATCH 5/5] B09: inject.py idempotent with the build stamp: the stamp
+ sits at the top of <head>, never beside the play tags; test runs inject twice
+ and compares every file's hash
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/inject.py           | 12 +++----
+ tools/explore/theme/test_pilot_stamp.py | 42 +++++++++++++++++++++++++
+ 2 files changed, 48 insertions(+), 6 deletions(-)
+
+diff --git a/tools/explore/theme/inject.py b/tools/explore/theme/inject.py
+index 4c89aab..b3a0f88 100644
+--- a/tools/explore/theme/inject.py
++++ b/tools/explore/theme/inject.py
+@@ -115,6 +115,8 @@ def pilot_module_html(page: str, here: Path = HERE) -> str:
+ # the page as <meta name="pilot-build"> (the build this page is). No clock is read here, so a re-run is byte-identical.
+ BUILD_META_RE = re.compile(r'<meta name="pilot-build"[^>]*>')
+ SHA_RE = re.compile(r'[0-9a-f]{40}')
++CHARSET_RE = re.compile(r'<meta\s+charset=[^>]*>', re.I)
++HEAD_OPEN_RE = re.compile(r'<head(?:\s[^>]*)?>', re.I)
+ UTC_RE = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z')
+ 
+ 
+@@ -126,14 +128,12 @@ def pilot_build(env=None) -> dict[str, str]:
+ 
+ 
+ def stamp_build(html: str, build: dict[str, str]) -> str:
++    """One <meta name="pilot-build"> at the top of <head> (after the charset tag when there is one). Never before </head>:
++    the play tags go there and are re-placed on every pass, so a stamp beside them would move on a second run."""
+     tag = f'<meta name="pilot-build" content="{build["sha"]}" data-built="{build["built_utc"]}">'
+     html = BUILD_META_RE.sub('', html)
+-    i = html.find('<meta charset="utf-8">')
+-    if i >= 0:
+-        i += len('<meta charset="utf-8">')
+-        return html[:i] + tag + html[i:]
+-    j = html.find(HEAD_END)
+-    return html if j < 0 else html[:j] + tag + html[j:]
++    m = CHARSET_RE.search(html) or HEAD_OPEN_RE.search(html)
++    return html if not m else html[:m.end()] + tag + html[m.end():]
+ 
+ 
+ def sync_pilot(site: Path, vers: dict[str, str]) -> None:
+diff --git a/tools/explore/theme/test_pilot_stamp.py b/tools/explore/theme/test_pilot_stamp.py
+index 91c4ecd..5a75e36 100644
+--- a/tools/explore/theme/test_pilot_stamp.py
++++ b/tools/explore/theme/test_pilot_stamp.py
+@@ -116,6 +116,48 @@ def test_sync_pilot_writes_build_json_and_stamp(tmp_path, monkeypatch):
+     assert (site / 'pilot' / 'index.html').read_text() == first, 'idempotent'
+ 
+ 
++def _tree_hashes(root: Path) -> dict[str, str]:
++    import hashlib
++    return {str(f.relative_to(root)): hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(root.rglob('*')) if f.is_file()}
++
++
++def _mini_site(root: Path) -> Path:
++    site = root / 'site'; (site / 's').mkdir(parents=True)
++    (site / 'index.html').write_text('<!doctype html><html><head><meta charset="utf-8"><title>Hub</title></head><body>hub</body></html>')
++    (site / 's' / '0001.html').write_text('<!doctype html><html><head><title>S</title></head><body>section</body></html>')
++    return site
++
++
++@pytest.mark.parametrize('env', [{}, {'PILOT_BUILD_SHA': SHA, 'PILOT_BUILT_UTC': BUILT}], ids=['local', 'ci'])
++@pytest.mark.parametrize('page', ['real', 'no-charset'])
++def test_inject_twice_is_byte_identical_to_once(tmp_path, monkeypatch, env, page):
++    """inject.run over the same tree a second time changes no file (hash of every file) and reports 0 changed, with the
++    real pilot.html and with a page that has no charset tag (the stamp must never sit beside the play tags)."""
++    inj = _inject()
++    for k in ('GITHUB_SHA', 'PILOT_BUILD_SHA', 'PILOT_BUILT_UTC'):
++        monkeypatch.delenv(k, raising=False)
++    for k, v in env.items():
++        monkeypatch.setenv(k, v)
++    if page == 'no-charset':
++        fake = tmp_path / 'theme'; fake.mkdir()
++        for n in ('play.css', 'play.js'):
++            shutil.copy(THEME / n, fake / n)
++        (fake / 'pilot.html').write_text('<!doctype html><html><head><title>P</title></head><body data-pl-nohud>Pilot</body></html>')
++        (fake / 'pilot.js').write_text('//p')
++        (fake / 'pilot-places.json').write_text('{}')
++        monkeypatch.setattr(inj, 'HERE', fake)
++    site = _mini_site(tmp_path)
++    inj.run(site, quiet=True)
++    once = _tree_hashes(site)
++    assert 'pilot/build.json' in once and 'pilot/index.html' in once
++    pg = (site / 'pilot' / 'index.html').read_text()
++    assert pg.count('name="pilot-build"') == 1 and pg.index('name="pilot-build"') < pg.index('data-ec-theme')
++    assert inj.run(site, quiet=True)['changed'] == 0
++    assert _tree_hashes(site) == once
++    inj.run(site, quiet=True)
++    assert _tree_hashes(site) == once
++
++
+ def test_start_does_not_hang_on_places():
+     js = (THEME / 'pilot.js').read_text(encoding='utf-8')
+     assert "fetch('places.json')" not in js, 'places.json through fetchAny with a deadline'
 -- 
 2.43.0
 
