@@ -11,3 +11,13 @@ Proof: with that word, on the B08 re-cut, H17 14 checks passed and H13 20 passed
 Your no-browser rules on the re-cut (t4/A8-rules' test file copied in): 6 passed, 12 expected, 22 skipped, identical to
 train/4-pre without B08. None broken.
 The word is harmless before B08 lands (addLayer ignores unknown keys), so it can go in now.
+
+# Second item (20:55Z): H36 looks for the sheet's fold only in pilot-sheet.js
+On A1's head 8cfcb06 with N3's own files and its t4pre hunks (trial i2/trial-N3 8727a8b), ci.sh is RED on one broken
+check: H36 "the sheet listens for the start of a flight, so it can fold away" (test_highway_rules.py:2341 searches
+pilot-sheet.js for .on('depart'|'hyperjump:start'|'navigate:start')). N3 built the fold in its own module instead:
+pilot-inspect.js listens on 'depart' and folds the sheet that started the flight when it covers the crosshair or more
+than a quarter of the view (header lines 4-6, code from line 183), with no hunk for WP09's pilot-sheet.js. N3's own
+headless journeys (23 checks) pass on that tree. Proposed for H36: accept the listener in pilot-sheet.js OR in
+pilot-inspect.js together with a fold of #p-sheet there (e.g. P.on('depart' in pilot-inspect.js and 'p-sheet' in it);
+the browser half stays test_pilot_v2_guard.py G8. The rule's meaning does not change, only where it looks.
