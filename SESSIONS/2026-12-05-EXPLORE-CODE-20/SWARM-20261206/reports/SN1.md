@@ -33,7 +33,7 @@ Most of SatNav's useful code is already in Drone View. One small but real gap wa
 
 ## What I built
 
-**`pilot-aim.js` (998 bytes, branch pkg/SN1, commit 07e38fc).** When SatNav builds a route, its destination becomes the compass's target. After **SUBS → Route** (or "Route here", or opening a SatNav link):
+**`pilot-aim.js` (1,000 bytes, branch pkg/SN1, commits 07e38fc and 01d38ba).** When SatNav builds a route, its destination becomes the compass's target. After **SUBS → Route** (or "Route here", or opening a SatNav link):
 - the magenta bug on the heading tape points at the place;
 - the compass row gives the true bearing and the straight-line distance.
 
@@ -46,7 +46,7 @@ So you can fly there by hand. It never steers, adds no button, and loads no data
 - a later flight takes over;
 - a SatNav-style link opens with the target already set.
 
-9 of 9 checks pass. On the candidate without the new file, the four target checks fail, which proves the gap was real. A2's own six test files still pass with the new file added. ci.sh result: see READY. It has not been seen on a phone. **To check it on your iPhone:** SUBS, type a substation, tap Route, close the panel, and turn. The magenta mark on the heading tape should stay over the place.
+9 of 9 checks pass. On the candidate without the new file, the four target checks fail, which proves the gap was real. A2's own six test files still pass with the new file added. The no-browser check of the whole tree (ci.sh) is green: 0 broken, 18 expected (other packages not yet merged). That run had the one line for the page file applied (`/tmp/vk/build/SN1/HUNKS/pilot.html.diff`). The page file belongs to WP01, so that line goes in as a hunk; without it, two order tests fail. It has not been seen on a phone. **To check it on your iPhone:** SUBS, type a substation, tap Route, close the panel, and turn. The magenta mark on the heading tape should stay over the place.
 
 ## Adopt, do not adopt, and the photon rule
 
@@ -63,7 +63,9 @@ So you can fly there by hand. It never steers, adds no button, and loads no data
 | The GridAtlas dock and SatNav dial | Do not adopt | They would add buttons or panels. Drone View's tape and sentence do the same job. |
 | The ground handoff ("walk there with SatNav") | Not yet | It would be valuable: Drone View picks the site and SatNav walks you to it. But the field-tested SatNav does not accept a destination in its link, and the standalone preview could not be checked without the web. Revisit once SatNav publishes a page that takes `?latitude=&longitude=`. Drone View already writes that link (`PILOT.nav.link()`). |
 
-**A side finding.** The outside review in SatNav's diary claimed that `nav/app.mjs` has syntax errors. They are not real. All three preview modules pass `node --check`. Not a vaccine: a one-off check of an outside claim.
+**A side finding.** The outside review in SatNav's diary claimed that `nav/app.mjs` has syntax errors. They are not real. All three preview modules pass `node --check`. not a vaccine: a one-off check of an outside claim.
+
+The finding that `pilot-nav.js` retyped SatNav code: not a vaccine: whether a header's "ported" or "adapted" means the code was edited is a judgement; a data check could only flag the words.
 
 ## Toward your acid test
 
