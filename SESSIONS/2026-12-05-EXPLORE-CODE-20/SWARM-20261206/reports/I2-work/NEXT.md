@@ -7,20 +7,18 @@ For whoever assembles train 5 (Z1 holds A1's role for the frozen train 4). Base:
 strict failures (on 5d8926e: 2 files, both waiting for B11).
 Maps and evidence: /tmp/vk/build/I2/PILOTJS.md (pilot.js, pilot-ukpn.js, the debt), READY-FOR-A1.md, B08-RECUT.md.
 
-## Settle first: the first-load code budget (test_pilot_static.py::test_photon_rule_file_sizes, 1,200,000 bytes)
-On 5d8926e the page's code (pilot*.js, .css, .html) is 1,183,283 bytes. B06 alone takes it to 1,200,312 (312 over);
-with N5 1,204,655. ci.sh --trial 5d8926e pkg/B06-recut 1b4ce35 a211910: head GREEN, then RED at B06 on this check only.
-Every package below adds code, so train 5 cannot be assembled under this limit as it stands. Moving blocks from
-pilot.js into modules (PILOTJS.md, the debt) does not help: every module loads at first paint. Choices, for the
-coordinator (and, as it is the owner's photon rule, for the owner):
-  (a) load the modules not needed at first paint on demand (largest: pilot-compass.js 61 kB, pilot-lightning.js 60 kB,
-      pilot-estate.js 58 kB, pilot-hyperjump.js 55 kB); a design lane of its own;
-  (b) minify what is served (the build copies sources byte for byte today);
-  (c) raise the limit, with the owner's word.
-Until one is chosen, B06 and everything after it is red on ci.sh.
+## The first-load code budget (test_pilot_static.py::test_photon_rule_file_sizes, 1,200,000 bytes): ruled, INDEX 52
+The limit stays. B14 makes room and goes first (step 0). Starting numbers for B14 (I2's measurements):
+- 5d8926e: the page's code (pilot*.js, .css, .html) is 1,183,283 bytes (16,717 left).
+- B06 (pkg/B06-recut b30258e) on it: 1,200,312, 312 over. With N5 (1b4ce35) as well: 1,204,655.
+- ci.sh --trial 5d8926e pkg/B06-recut 1b4ce35 a211910: head GREEN, then RED at B06 on this check only.
+Every later package is measured against the limit AFTER B14, on the tree as B14 leaves it.
 
 ## Order (each step names what it needs)
-1. B06, pkg/B06-recut b30258e (the satellite ground). Merges clean on 5d8926e; red only on the budget above.
+0. B14 (Opus, queued): inject.py strips comments when it assembles the page (sources in the repo unchanged), and modules not
+   needed for the first picture load when first needed (pylons on the first descent below 2.5 km, the wide layer's extra
+   code on the first climb above 25 km, the budget's law after the first frame). At the head of train 5, before B06.
+1. B06, pkg/B06-recut b30258e (the satellite ground). Merges clean on 5d8926e; red there only on the budget, which B14 is to clear.
    Browser: test_pilot_tiles.py (4 passed on 1661c36), then test_pilot_stick.py, test_pilot_law.py, test_pilot_flyhere.py.
 2. N2 (height and the pinch), pkg/N2 8f0201b, as INDEX point 49 says: first V1's /tmp/vk/build/V1/HUNKS/pilot.js.before-N2.diff
    (puts the rail line back to base/3's form, taking out WP28's optional (b) 7609de0; N2's side stands, INDEX 29),
