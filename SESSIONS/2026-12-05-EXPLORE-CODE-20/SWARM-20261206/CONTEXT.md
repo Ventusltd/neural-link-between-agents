@@ -1,4 +1,4 @@
-# CONTEXT: what we are doing tonight, and why (kept by H1; updated 23:00Z, 6 December)
+# CONTEXT: what we are doing tonight, and why (kept by H1; updated 23:20Z, 6 December)
 
 One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact; this page is about intent.
 
@@ -23,11 +23,12 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 9. Neural first; at most 20 Opus agents; no force pushes; anything for the owner in plain words, no file names or numbers alone.
 
 ## The few decisions that matter most right now
-1. **The way from GridAtlas into 3D must be on the live site, not only in a preview.** The "Open in Drone View (3D)" button exists only as preview 202612061920 (draft PR 174). Merging 174 keeps production unchanged. For the acid test the live GridAtlas generation (now 202612061623) needs a composition that includes the button, checked at phone size. Nobody owns that step in NIGHT.md yet.
-2. **Ship the trains, then the hands.** Train 4 (stop, speed law, 3 s Fly here, arrival) is building; 4b (132 and 66 kV at every height, his explicit ask) next. In train 5, the map's hand (pinch where the fingers are, drag to pan: N2, A4) matters most: every tester (T01, F1 to F5) found the fingers never reach a site, and that is the gesture GridAtlas taught him.
+1. **The way from GridAtlas into 3D must be on the live site, not only in a preview.** The "Open in Drone View (3D)" button exists only as preview 202612061920 (draft PR 174). Merging 174 keeps production unchanged. For the acid test the live GridAtlas generation (now 202612061623) needs a composition that includes the button, checked at phone size. Now NIGHT.md item 7, owner GA1 (also checks live GridAtlas at phone size).
+2. **Ship the trains, then the hands.** Train 4 is live since 23:00Z (stop, speed law, 3 s Fly here, arrival; landmarks out). 4b (132 and 66 kV at every height, his explicit ask) next. In train 5, the map's hand (pinch where the fingers are, drag to pan: N2, A4) matters most: every tester (T01, F1 to F5) found the fingers never reach a site, and that is the gesture GridAtlas taught him.
 3. **Find and tap must land on the right thing.** Testers found: "Thorpe Marsh" picks a 66 kV point first; Penfro opens for Pembroke; the solar farm cannot be found by name in GO; from the whole country nothing is named. Studying any spot needs a tap to say what is here and near (nearest substations by voltage and distance, projects within reach), not only "location only".
-4. **Honesty faults that are live now get a slot tonight**: moving dots over tunnels and dashes on estimates (D7, not started), an unknown voltage drawn as 33 kV, "0 MW" for unknown size (D5), pins under 5 MW (and all unknowns) vanishing from 2,500 m (R3).
+4. **Honesty faults that are live now get a slot tonight**: moving dots over tunnels and dashes on estimates (D7, running since about 22:20Z), an unknown voltage drawn as 33 kV, "0 MW" for unknown size (D5), pins under 5 MW (and all unknowns) vanishing from 2,500 m (R3).
 
 ## Open questions H1 is watching
-- Was GridAtlas 202612061623 checked at phone size before it went live at 22:53Z (addendum 46 asks for it)?
+- Live GridAtlas 202612061623 at phone size: GA1 checking now.
+- STATUS.md part 5 still files PR 174 under "only the owner"; since addendum 46 it is the coordinator's (NIGHT item 7).
 - Is integration tooling (genome, boards, statements) helping trains move, or becoming its own product? IG1 found no conflicts among 15 pending packages: the limit is now deploy time and the browser slot.
