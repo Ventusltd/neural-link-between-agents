@@ -35,12 +35,9 @@ def sliding(points, size=10):
 
 
 def describe(win, x0, y0, what):
-    nz = np.sort(win[win > 0])
-    iy, ix = np.unravel_index(int(win.argmax()), win.shape)
-    la, lo = (y0 + iy + 5) / KY, (x0 + ix + 5) / KX
-    print('  %-34s windows holding any: %6d; median %5d, 90th centile %5d, 99th %5d, most %5d (centre %.3f, %.3f)'
-          % (what, len(nz), nz[len(nz) // 2], nz[int(len(nz) * 0.9)], nz[int(len(nz) * 0.99)], nz[-1], la, lo))
-    return la, lo
+    nz = np.sort(win[win > 0])                            # counts only: where the fullest square lies is not reported
+    print('  %-34s windows holding any: %6d; median %5d, 90th centile %5d, 99th %5d, most %5d'
+          % (what, len(nz), nz[len(nz) // 2], nz[int(len(nz) * 0.9)], nz[int(len(nz) * 0.99)], nz[-1]))
 
 
 class Win:
@@ -64,7 +61,7 @@ def main():
     L = {k: load_lines(rel, k) for k in KINDS}
 
     print('== W1 how much one 10 km window holds (every 10 x 10 km square on a 1 km lattice)')
-    dla, dlo = describe(*sliding(upts), 'UKPN secondaries (54,558)')
+    describe(*sliding(upts), 'UKPN secondaries (54,558)')
     describe(*sliding([(s[0], s[1]) for s in subs]), 'substations 33 kV and above (5,800)')
     mids = []
     for k in KINDS:
@@ -77,7 +74,7 @@ def main():
     print('  the lowest quality step; substation markers 600 and 500; line segments 4,000, halved at the lowest quality step')
 
     print('\n== W2 named windows: what is inside, and what a phone may draw of it')
-    wins = [('densest for secondaries', dla, dlo), ('central London', 51.5074, -0.1278), ('Croydon', 51.3762, -0.0982), ('Cambridge', 52.2053, 0.1218),
+    wins = [('central London', 51.5074, -0.1278), ('Croydon', 51.3762, -0.0982), ('Cambridge', 52.2053, 0.1218),
             ('Norwich', 52.6309, 1.2974), ('Brighton', 50.8225, -0.1372), ('Cleve Hill solar (REPD 6502)', 51.338767, 0.913885),
             ('mid Suffolk', 52.25, 1.0), ('Thorpe Marsh (outside UKPN)', 53.5886, -1.0906)]
     inside = {}
@@ -95,7 +92,7 @@ def main():
     print('  even    = rank under the cut read from the window\'s points')
     print('  nearest = the 1,500 nearest the camera, here at the window centre (cosmic@1b975ca3 pilot-ukpn.js:348: today\'s detailed layer)')
     print('  counter = stop at the cap in index-cell order, south to north (how the grid module cuts its segment list)')
-    for name in ('densest for secondaries', 'central London', 'Croydon', 'Cleve Hill solar (REPD 6502)'):
+    for name in ('central London', 'Croydon', 'Cleve Hill solar (REPD 6502)'):
         w, sec, sb = inside[name]
         occ1 = {w.cell(*upts[i], 10) for i in sec}; occ4 = {w.cell(*upts[i], 40) for i in sec}
         d = {i: approx_m(w.la, w.lo, upts[i][0], upts[i][1]) for i in sec}
@@ -126,7 +123,7 @@ def main():
 
     print('\n== W4 flying inside the window: what is on screen from the centre, looking north, and what is drawn')
     print('  today = nearest 1,500 within the layer\'s radius, points under 6 km and at lod 0 or 1 only (pilot-ukpn.js:346-348,359)')
-    for name in ('densest for secondaries', 'central London', 'Croydon', 'Cleve Hill solar (REPD 6502)', 'Norwich'):
+    for name in ('central London', 'Croydon', 'Cleve Hill solar (REPD 6502)', 'Norwich'):
         w, sec, sb = inside[name]
         for agl in (120, 300, 1000, 2400):
             v = View(w.la, w.lo, agl)
@@ -190,7 +187,7 @@ def main():
                 row += ' | q%d shown %-17s nothing drawn for %s' % (q, '/'.join(str(shown[k]) for k in KINDS), lost or 'none')
             print(row)
 
-    print('\n== W7 if the registry issues its first ordinals along a space-filling curve (K04): the same law inside the densest window')
+    print('\n== W7 if the registry issues its first ordinals along a space-filling curve (K04): the same law inside the central London window')
     import importlib.util                                 # reports/KUIPER-STUDY-work/measure.py: hilbert_key(lat, lon)
     spec = importlib.util.spec_from_file_location('study_measure', os.path.join(sys.argv[3], 'measure.py'))
     study_measure = importlib.util.module_from_spec(spec); spec.loader.exec_module(study_measure)
@@ -198,7 +195,7 @@ def main():
     ordinal = [0] * len(upts)
     for pos, i in enumerate(order):
         ordinal[i] = pos
-    w, sec, sb = inside['densest for secondaries']
+    w, sec, sb = inside['central London']
     occ1 = {w.cell(*upts[i], 10) for i in sec}; occ4 = {w.cell(*upts[i], 40) for i in sec}
     for label, key in (('ordinal = row in site id order (today)', lambda i: rank(i)), ('ordinal issued along a Hilbert curve', lambda i: rank(ordinal[i]))):
         for cap in (1500, 3000):
