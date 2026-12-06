@@ -2,7 +2,7 @@
 # slot-selftest.sh [path to brun.sh]: tries the ticket slot with sleep commands only, in a scratch folder.
 # No browser, no build files, never the real lock. K02's four checks first, then the ones the build needed.
 set -u
-HERE=$(cd "$(dirname "$0")" && pwd)
+HERE=${SLOT_SRC:-$(cd "$(dirname "$0")" && pwd)}
 SRC=${1:-$HERE/brun-ticket.sh}
 OLD=${BRUN_OLD:-$HERE/brun-old.sh}
 S=$(mktemp -d /tmp/a3-slot-test.XXXXXX)
@@ -207,6 +207,14 @@ if [ -f "$HERE/gate-ticket.sh" ]; then
   cls=$(awk -F'\t' '{printf "%s:%s ", $5, $8}' "$L/ticket-runs.tsv")
   [ "$cls" = "R1:B gate-train-9:S gate-train-9:G W1:B " ] && [ $gb = 0 ] && [ ! -e "$L/GATE" ] && ok 15c "gate.sh B: one gate ticket, its browser step, then the builder who was waiting ($cls)" || bad 15c "rc=$gb $cls $(cat "$S/gb.txt")"
 fi
+
+# 16. for the first hour the script says the change itself at every ask, also a refused one; not in a gate's steps; not after the hour
+fresh 1; echo $(( $(date +%s) + 3600 )) > "$L/announce.until"
+bash "$X" Y1 true 2>"$S/y1.txt" >/dev/null; bash "$X" Y1 true 2>"$S/y2.txt" >/dev/null; y2=$?
+bash "$X" --gate g2 bash -c "bash $X g2 true" 2>"$S/y3.txt" >/dev/null
+echo $(( $(date +%s) - 1 )) > "$L/announce.until"; bash "$X" Y3 true 2>"$S/y4.txt" >/dev/null
+a=$(grep -c "brun: NEW\|--all <id>\|grant file" "$S/y1.txt"); b=$(grep -c "brun: NEW\|--all <id>\|grant file" "$S/y2.txt"); c=$(grep -c "brun: NEW" "$S/y3.txt"); d=$(grep -c "brun: NEW" "$S/y4.txt")
+[ "$a $b $c $d $y2" = "3 3 1 0 75" ] && ok 16 "three lines at an ask and at a refused ask, once for a gate and not for its steps, none after the hour" || bad 16 "$a $b $c $d $y2 $(cat "$S/y2.txt")"
 
 left=$(ls "$L/tickets" 2>/dev/null | wc -l)
 echo "ticket files left behind: $left"
