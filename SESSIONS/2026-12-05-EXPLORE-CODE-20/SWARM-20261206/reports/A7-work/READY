@@ -1,0 +1,76 @@
+A7 READY: the level-of-detail law, built (order ACCELERATE-10, amendment 1841Z; design K05 packages 1 and 3; relays 1930, 1935, 1939)
+Written 2026-12-06 20:33Z.
+
+Branch pkg/A7 at 6480dc4, worktree /tmp/vk/build/wt/A7, rebased on what is on main (base/3b, d60192d). Not pushed.
+Commits: c0ee34c (the law and its tests), 3612bc4 (hill allowance; the data box and the horizon counted), 6480dc4 (perf test accepts the new takes).
+
+WHAT CHANGES ON A PHONE: nothing until the hunks ride with it. pkg/A7 alone adds the law to PILOT.budget and no module
+calls it: the four-view check shows it draws stroke for stroke what train 3 draws. The 132 kV fix is four things in one
+train: pkg/A7, pkg/B11, B11's pilot-grid hunk, and A7's diff on that hunk (ruling 4 of relay 1939).
+
+Files changed (mine):
+- tools/explore/theme/pilot-budget.js      rank, cut, cutFloor, pick, pickFloor, screen, seen, seenSeg, seenAt, seenLL, seenSegLL,
+                                           left, takeEven, takeEvenN, share, fit, GRIDS, steady, thinRuns, even, words, evenText,
+                                           stats().even; subsMin 33 in every tier. Every name B11 calls is kept (take, takeThin, caps
+                                           and its fields, frameGiven, frameThin). Interface: /tmp/vk/build/A7/INTERFACE.md
+                                           (Neural reports/A7-work/INTERFACE.md).
+- tools/explore/theme/test_pilot_even.py   new, node only, real GridAtlas release and UKPN archive
+- tools/explore/theme/even_harness.js      new, the node harness it runs (not shipped: inject.py ships pilot-*.js only)
+- tools/explore/theme/test_pilot_hwy_perf.py   the take spy and the grid / wide checks know takeEven, takeEvenN and B11's evenShare
+
+Hunks wanted (not mine), /tmp/vk/build/A7/HUNKS, README.md names owner, order and counts (Neural reports/A7-hunks/):
+- pilot-grid.js-lines-on-B11.diff   WP15 / WP15B; on top of /tmp/vk/build/B11/HUNKS/pilot-grid.js.diff (relay 1935)
+- pilot-grid.js-markers.diff        WP15 / WP15B; every substation class on screen marked
+- pilot-grid.js-labels.diff         WP15 / WP15B; optional
+- pilot-lines3d.js.diff             WP15; beacons by the same law; strokeKind takes chords
+- pilot-ukpn.js.diff                WP23; secondaries on screen, not the nearest 1,500; "unknown", never 0
+- LICENSE-MANIFEST.md.diff          WP01 (hot file); one row for the law's expression (kuiper-belt@2bc002f1, Apache-2.0)
+All apply to base/3b; the four pilot-grid pieces apply in the order B11 hunk, lines, markers, labels.
+
+Tests (no browser unless said):
+- /tmp/vk/build/wt/L01/tools/explore/theme/ci.sh /tmp/vk/build/wt/A7   -> GREEN, 0 broken, 28 expected, 1 not run, 228 s (log /tmp/vk/build/A7/ci.out)
+- cd /tmp/vk/build/wt/A7 && python3 -m pytest -q tools/explore/theme/test_pilot_even.py   -> 23 passed (about 30 s at load 14)
+- test_pilot_static.py 94 passed; test_gridnav_core.mjs 26 checks; test_pilot_hwy_perf.py node cases 8 passed, 3 xfailed, 1 skipped
+- /tmp/vk/build/A7/mkthemes.sh (A7_LABELS=1) then node /tmp/vk/build/A7/headless/test_lines_four_views.mjs   -> all checks passed
+- PILOT_THEME=/tmp/vk/build/A7/themes/after/tools/explore/theme HEADLESS_STRICT=1 node /tmp/vk/build/A2/headless/test_wide_kinds.mjs
+    -> 29 checks passed, both views (default satellite view: 132 kV at 13 km over London 607 pieces by the grid layer)
+- node /tmp/vk/build/A7/headless/points.mjs <theme> (markers, beacons, secondaries); views.mjs (every K05 view, four headings)
+- Browser: 1 of 3 runs used (20:11Z, /tmp/vk/build/A7/perf-both.sh through brun.sh, exit 0): WP14's frame-time harness on train 3,
+  then on pkg/A7 + B11 + every hunk: 13 passed 4 xfailed, then 14 passed 3 xfailed; structural gates green both times.
+
+K05's numbers, before and now (segments at 400/275/132/66 kV; a 390 x 844 phone pitched 28 degrees; all four voltages on)
+"before" = train 3; "now" = pkg/A7 + B11 + hunks. Model = test_pilot_even.py; drawn = the real modules on A2's harness.
+- 13 km over 52.5, -1.5, north: charged 2629/1424/5121/979 for a pool of 3,000; on screen 496/489/1019/566.
+    before drawn 496/0/0/0 (501/4/0/0 strokes); now 496/489/1019/566. Lowest quality: before 261/0/0/0; now 385/380/792/440 by
+    the model and 385/379/785/437 strokes, every run drawn from end to end in fewer strokes.
+    east 314/0/0/0 -> 314/23/812/0; south 344/0/0/0 -> 344/29/477/91; west 366/289/0/0 -> 366/479/1004/134.
+- 13 km over London, north: before 338/0/0/0 (lowest quality 14/0/0/0); now 462/209/858/4 at both.
+    east 1107/0/0/0 -> 1107/179/896/9; south 185/0/0/0 -> 185/103/456/4; west 549/0/0/0 -> 549/69/732/11.
+- 300 km over 52.5, -1.5: on screen 2281/1465/832/165 on the budget's grids. Before: 400 and 275 kV only (1966/1030 strokes).
+    With the pool charged 400 kV first: 2281/219/832/165. By the law: all four whole on the 5 and 10 km grids (1130/721/832/165),
+    on 7 and 14 km at the lowest quality (780/497/569/93). As drawn with B11's wide layer: 1966/1030/1565/363.
+- 2,400 m over central London: charged 5,324; on screen 414/407/369/2. Before 414/407/0/0 (lowest quality 414/0/0/0); now all.
+- Thorpe Marsh, 2,400 m: on screen 175/13/124/257. Before 66 kV 0 of 257; now 257.
+- K05's 21 views: a switched-on voltage on screen got nothing in 16 (train 3), 10 (wired, box charged), 0 (law).
+- Markers, 31 views on the harness: a class on screen with no marker in 21 before, 0 now. 13 km over 52.5, -1.5: 19 markers -> 269.
+- Secondaries, 300 m over central London: 213 drawn before (the nearest 1,500), 535 now (all in view), one fill instead of 213.
+- Not fixed: below 25 km lines end at the data box. Pitched 28 degrees the top 70, 81 and 142 px of ground under the horizon
+  (6, 13, 24 km) carry no line; 8,000 to 12,000 segments of the 450 m copy lie there, 700 to 1,400 on the 5 km grid.
+
+Frame times
+- The law's own arithmetic, node, quiet moment: on-screen test over the 13 km data box (10,153 segments) 0.12 ms; takeEvenN under
+  0.001 ms; thinRuns over 1,019 segments 0.02 ms; pickFloor over 5,800 0.02 ms; pick over 54,558 0.09 ms. Heap left behind by a
+  call: 0 bytes for every array form (takeEven's object form: 48 bytes, the engine's key list).
+- Browser, WP14's harness, phone-equivalent p50 / p95 ms, before -> now, one slot, machine load 22 falling to 12 on 2 cores:
+  cruise 12 km 69 / 124 -> 109 / 190; whole network 37 / 75 -> 34 / 65; street with secondaries 31 / 88 -> 54 / 116;
+  star pose 137 / 220 -> 45 / 94; jump 7 / 31 -> 25 / 71. The swings go both ways with the load: not a verdict.
+- Page scripts only, node with A2's recording canvas, best of 12 batches at load 27, before -> now: 13 km over London 10.0 -> 16.3 ms;
+  13 km over 52.5, -1.5 6.2 -> 10.3; 2,400 m London 17.0 -> 20.9; 300 m London 14.5 -> 7.5; 1,500 m Croydon 13.3 -> 15.6.
+  More is drawn at 13 km over London (1,533 segments, about 150 markers, 115 beacons where 352, 19 and 19 were) and it costs; the pool, the marker cap
+  and the beacon cap bound it. A quiet-machine measurement is still owed (N5).
+
+Known limits
+- The hunks have run in a browser once, in the frame-time harness; nobody has looked at the picture. Beacons at 13 km go from 19
+  to 115 (the phone cap is 120): judge it by eye; the cap is one number in pilot-lines3d.js.
+- The label hunk changes which names win in a crowd (rank, not nearness): optional.
+- themes under /tmp/vk/build/A7/themes are scratch trees; mkthemes.sh rebuilds them.
