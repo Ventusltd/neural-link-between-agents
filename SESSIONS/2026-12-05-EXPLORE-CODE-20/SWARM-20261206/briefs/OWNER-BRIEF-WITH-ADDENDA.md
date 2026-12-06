@@ -246,3 +246,9 @@ Coordinator: ordered into N6 (one-hand flying, V1 finding 4), started now: the r
 "Drop to 2 build agents for a while and 18 integration agents and reverse ChatGPT criticism industrialise integration, clue use spiders repos and spiders genome and explore code and kuiper method in combination"
 
 Coordinator: ordered as INTEGRATE-18 (orders/INTEGRATE-18.md).
+
+## Addendum 43 (22:20, owner, verbatim)
+
+"Design Python scripts and CI CD testing to separate and develop unique code for drone view"
+
+Coordinator: ordered as IG13 in INTEGRATE-18, ahead of IG7 and IG8.
