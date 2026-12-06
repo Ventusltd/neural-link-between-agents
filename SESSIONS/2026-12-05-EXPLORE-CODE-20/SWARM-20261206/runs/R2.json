@@ -1,8 +1,12 @@
 {
  "cluster": "play",
- "ended": null,
+ "ended": "2026-12-06T22:54:16Z",
  "id": "R2",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/R2.json",
+ "lessons": [
+  "Code no first picture needs can go in PILOT.late (pilot.js hunk) under a name that is not pilot-<x>.js, which inject.py would tag as first-load; state its size separately.",
+  "In browser timing checks measure from navigation (resource startTime), not from the load event: on a host at load 19 the load event lags the app's own start by seconds."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -22,11 +26,23 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ADOPT-5.md#R2",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/R2.patch",
+ "product": {
+  "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+  "base_tag": "base/3b",
+  "branch": "pkg/R2-1",
+  "commits": 88,
+  "head": "8d4784bc339833717654be8e849d1dc2478eac09",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/R2.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 163,
  "started": "2026-12-06T20:58:13Z",
- "status": "active",
+ "status": "ready",
+ "summary": "Built two chapter-2 ideas on pkg/R2-1: the satellite credit now says the picture date is not recorded, and a late-loaded view in words gives screen readers the 3D view as one plain line (height, heading, nearest substation, voltage, side, seen from above), spoken once per settled hover. First-load cost 472 bytes, headless 19 passed, ci.sh green on both trees; the three browser runs each ended 1 failed, 1 passed on faults in my own test (fixed, not yet re-run).",
  "title": "Adopt and build the best of chapter 2: the world",
- "updated": "2026-12-06T21:52:10Z"
+ "updated": "2026-12-06T22:54:16Z"
 }
