@@ -48,6 +48,11 @@
    "n": 8,
    "t": "2026-12-06T21:57:12Z",
    "text": "L01b (Opus) took over: ci.sh lane (V4 ci_lib fixes, V2 reviews default, C1 cvaa pin) + folding CVAA PRs 6-10 into fold/20261206-vaccines"
+  },
+  {
+   "n": 9,
+   "t": "2026-12-06T22:46:05Z",
+   "text": "LIVE 22:45:54Z: new ci.sh installed by rename in /tmp/vk/build/wt/L01 (pkg/L01 0e0dd20). V4 fixes (no -x false green, NOSKIP, train-3 regression red, silent headless file red), --trial takes the lock, CI_LOCK_WAIT 3600 s then exit 2, holder cleared; headless/reviews run; CVAA inoculate pinned at fold 1278b447a7e6 with baselines from train/4-pre 62cdb35. Candidate 62cdb35: ci.sh GREEN 0 broken 18 expected 1 not run; cvaa GREEN. WARNING: trees still on base/3 go RED on cvaa self-grading-check (37 "
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/CICD-18.md#L01",
@@ -70,5 +75,5 @@
  "status": "ready",
  "summary": "ci.sh (pkg/L01 76b5ce5) runs every no-browser check (B10's gate, a syntax pass, the stubbed sweep against a checked baseline, A8's node rules, A2's harness, journeys, A7's four views) in one command, one line per broken check with its owner, expected and known reds apart, a proven browser tripwire and a --trial merge mode; base/3 and 3b are green, and it caught H38 broken on train/4-pre 0051190. The pre-push guard (tested on a scratch remote) and the workflow file are diffs in /tmp/vk/build/L01/HUNKS for WP08 and the owner.",
  "title": "One command for every change: the no-browser tier as ci.sh, a push guard",
- "updated": "2026-12-06T21:57:12Z"
+ "updated": "2026-12-06T22:46:05Z"
 }
