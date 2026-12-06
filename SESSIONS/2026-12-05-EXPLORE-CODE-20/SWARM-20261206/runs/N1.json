@@ -30,6 +30,11 @@
    "n": 4,
    "t": "2026-12-06T18:30:06Z",
    "text": "Committed on pkg/N1 (on pkg/WP28 a44c7ab): pure block PILOT.law in pilot.js + test_pilot_law.mjs, 24 no-browser checks. The live build's arithmetic reproduces the recordings (504 km/h in 4 s; runaway x1.63 per 2.44 s to 51 km; 10 s stop); the law gives 210 km/h at 233 m, 419 with FAST held, stop under 1 s at any height, no climb. Left: stick side (FAST hold, key listeners out) once WP28 is READY, browser test, report."
+  },
+  {
+   "n": 5,
+   "t": "2026-12-06T18:54:34Z",
+   "text": "Browser run 1 green: test_pilot_law.py 9 passed, test_pilot_stick.py 34 passed (264 s). Then the core hunk was moved clear of other lanes' lines (applies to train/4, B03, B04, B06, B08, WP12, WP13, WP15, N2; N1+N2+B04 apply in any order) and a no-browser page test added (10 scenarios on the real pilot.js and pilot-stick.js). Run 2 queued on the final code. Left: report, hunks, READY."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N1",
@@ -39,7 +44,7 @@
  "started": "2026-12-06T17:58:33Z",
  "status": "active",
  "title": "Fluid controls: hover and the speed law",
- "updated": "2026-12-06T18:30:06Z",
+ "updated": "2026-12-06T18:54:34Z",
  "uses": [
   "WP28",
   "F01",
