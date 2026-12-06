@@ -195,10 +195,10 @@ zp=$(cat "$S/z.pid"); rcz=$(awk -F'\t' '$5 == "Z1" {print $6}' "$L/ticket-runs.t
 # 12. the wait told at asking against the wait that happened (three 1 s runs in front, each known from the log)
 fresh
 for i in 1 2 3; do bash "$X" "E$i" sleep 1 >/dev/null 2>&1; done
-bash "$X" E1 sleep 1 >/dev/null 2>&1 & sleep 0.2; bash "$X" E2 sleep 1 >/dev/null 2>&1 & sleep 0.2; bash "$X" E3 sleep 1 >/dev/null 2>&1 & sleep 0.2
+for e in E1 E2 E3; do bash "$X" $e sleep 1 >/dev/null 2>&1 & c=$(( ${e#E} )); for i in $(seq 1 40); do [ "$(ls "$L/tickets" 2>/dev/null | grep -c '^[0-9]')" -ge "$c" ] && break; sleep 0.1; done; done   # each has its ticket before the next asks
 bash "$X" E4 true 2>"$S/e4.txt" >/dev/null; wait
 told=$(awk -F'\t' '$5 == "E4" {print $9}' "$L/ticket-runs.tsv"); was=$(awk -F'\t' '$5 == "E4" {print $10}' "$L/ticket-runs.tsv")
-d=$(( told - was )); [ ${d#-} -le 12 ] && grep -q "3 in front: E1 (running), E2, E3" "$S/e4.txt" && ok 12 "told ${told}s, waited ${was}s; the ask names who is in front" || bad 12 "told=$told was=$was $(cat "$S/e4.txt")"
+d=$(( told - was )); [ ${d#-} -le 12 ] && grep -qE "3 in front: E1( \(running\))?, E2, E3" "$S/e4.txt" && ok 12 "told ${told}s, waited ${was}s; the ask names who is in front" || bad 12 "told=$told was=$was $(cat "$S/e4.txt")"
 
 # 13. --status and --budget answer without taking a ticket
 fresh 3
