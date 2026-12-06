@@ -65,3 +65,8 @@ Browser results, I1, on 12013ea unless said:
 - stick + law: 40 passed, 3 failed (21:08Z, load 15 to 17): stick :756 settle 1.512 s vs 1.36 s bound; :793 both let go 1.646 s vs 1.45 s; :885 flight-feel effects all 0.0. node rules H22/H23/H31 pass on 12013ea (stop within 1.3 s in the law itself). Provisional reading: the machine (slow frames stretch a page-time settle, and the frame budget turns feel effects off). Rerun of the three alone queued (ticket 20, run 8 of 9) before anything is called red.
 - jump (hyperjump, graph, landmarks): queued (ticket 18). landmarks must be run again on 5d8926e (pilot-landmarks.js changed after 12013ea).
 - sheets (sheet, firstscreen, lines3d, dark): queued after jump. That is my run 9 of 9; anything more needs a grant or the final gate.
+
+## Update 22:45Z: head d87de44 (Z1's freeze fixes: e3b7528 R4+R5, 62cdb35 no play layer, 8e1e13e landmark tap, 03ab704 R4 hunk, d87de44 R6 hunk)
+- No browser on d87de44 (I1): A2 harness 6/6 green; my repros all hold: tour_hud (no arrival row over the card), tour_hud_control (row still shows with no card), dark_fold (no fold on an instant placement). ci.sh GREEN on 5d8926e plus my three hunks (0 broken, 18 expected).
+- Browser, still to confirm in Z1's gate on the final sha: test_pilot_sheet.py (R4), test_pilot_declutter.py (R5; reachability was 1/1 with the hunk), test_pilot_dark.py (R6), test_highway_rules.py (R7 waits for A8b's probe), and a quiet rerun of stick :763 and zoomout :326 (R8, R9: the machine).
+- My browser budget is spent (9 of 9).
