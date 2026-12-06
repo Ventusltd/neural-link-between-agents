@@ -276,3 +276,9 @@ Coordinator: deadline 03:30 to 05:30 on 7 December. The items NIGHT.md kept for 
 "At least have 2 of them as intellectual agents asking why what and how and get them to work as your helpers to maintain context and creative focus"
 
 Coordinator: two Opus helpers, H1 (why: intent and creative focus) and H2 (what and how: context and the next move), first at the next two free slots; they advise the coordinator and keep CONTEXT.md; they build nothing.
+
+## Addendum 48 (22:56, owner, verbatim)
+
+"And have 20 agents queue who test the app all night and apply any bug fixes so we can have have proper futuristic navigation grid app in order to survey land and grid with ease and also to study any spot on the map"
+
+Coordinator: ordered as TESTFIX-20 (orders/TESTFIX-20.md), run in waves within the twenty-agent limit.
