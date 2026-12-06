@@ -204,3 +204,9 @@ Coordinator: the owner authorises the swarm to add the workflow files that were 
 "Put 5 agents to test the drone view app and ask them to navigate to 5 different substations at least 50 miles a part and then all of then to go to Thorpe marsh substation and then cleve hill solar farm and ask them to come with report of what issues they find in the navigation"
 
 Coordinator: ordered as FLY-5 (orders/FLY-5.md), F1 to F5.
+
+## Addendum 36 (21:42, owner, verbatim)
+
+"Then ask another 5 agents to study the satnav app and advise which code can be adopted in drone view if any to help us navigate better and more easily and if a direction compass can help or not? A steering compass is a new app that we need to develop for drone view for example if we want to manually fly somewhere it should point in that direction"
+
+Coordinator: ordered as SATNAV-5 (orders/SATNAV-5.md), S1 to S5, queued after F3 to F5.
