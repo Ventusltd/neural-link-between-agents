@@ -308,3 +308,9 @@ Coordinator: ordered as PROTECT-1 (orders/PROTECT-1.md), lane GV1, first at the 
 "I found the structural difference: GridAtlas uses an immutable application shell, SHA-256-verified cartridges and a separate release pointer. Drone View still rebuilds from main. The N4 pylon recovery exists in Neural Link but has not yet reached that branch. Divert all agents to this"
 
 Coordinator: everything now serves two aims, in this order. (A) Get the pylons (N4, with B14 to fit) live as fast as possible, inside a protected release. (B) Give Drone View GridAtlas's structure: an immutable shell, SHA-256-verified modules ("cartridges"), and a separate release pointer, so a release is published once, never rebuilt from main, and rolled back by moving the pointer. Lanes: Z1 ships 4b and then 4c (N4 + B14 + B06 + A6 on 4b, smallest set that brings the pylons and the sharp ground) while GV1 builds the structure; IG6 turns its fast path into "publish a generation, move the pointer"; I3 prepares 4c's branch; all testers verify the pylons and the protected build in headless mobile browsers. Builders not on this pause after their current step.
+
+## Addendum 53 (23:37, owner, verbatim)
+
+"Learn Gridatlas process and test all night, Gridatlas is the industrialised way and spend all 20 opus budget learning how Gridatlas works and then agents can create without breaking things"
+
+Coordinator: from now on, learning comes before making. All 20 agents study GridAtlas's process (orders/GRIDATLAS-SCHOOL.md), write what they learned, and test all night against it. New features wait until GRIDATLAS-WAY.md exists and the lane has read it. The release lanes (Z1, I3, GV1, IG5, IG6) carry on, because they are putting the GridAtlas structure into Drone View. Pylons (4c) now go out the GridAtlas way: first as a preview generation with its own link, then live by moving the pointer, rather than straight to main. Train 4b, already pushed at 23:23Z, is allowed to finish.
