@@ -314,3 +314,9 @@ Coordinator: everything now serves two aims, in this order. (A) Get the pylons (
 "Learn Gridatlas process and test all night, Gridatlas is the industrialised way and spend all 20 opus budget learning how Gridatlas works and then agents can create without breaking things"
 
 Coordinator: from now on, learning comes before making. All 20 agents study GridAtlas's process (orders/GRIDATLAS-SCHOOL.md), write what they learned, and test all night against it. New features wait until GRIDATLAS-WAY.md exists and the lane has read it. The release lanes (Z1, I3, GV1, IG5, IG6) carry on, because they are putting the GridAtlas structure into Drone View. Pylons (4c) now go out the GridAtlas way: first as a preview generation with its own link, then live by moving the pointer, rather than straight to main. Train 4b, already pushed at 23:23Z, is allowed to finish.
+
+## Addendum 54 (23:41, owner, verbatim)
+
+"Make sure all learning is committed to neural repo so future Claude or ChatGPT agents can learn from it and apply a cvaa workflow documenting this in drone view folders and readme"
+
+Coordinator: see the 23:55 addition in orders/GRIDATLAS-SCHOOL.md. Lessons are committed through neural.py put; school/README.md is the way in; each invariant becomes a CVAA vaccine pinned in Drone View CI; Drone View gets DRONE-VIEW.md and READMEs in each folder.
