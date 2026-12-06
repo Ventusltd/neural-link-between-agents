@@ -69,4 +69,10 @@ Abbreviations: C = Ventusltd/cosmic, N = Ventusltd/neural-link-between-agents, #
 - D3 decider: PARALLAX-77 calls the single-builder rule "the owner's single-builder decision", and CONTINUITY §4 says COORDINATOR. The decider stays UNVERIFIED (owner or COORDINATOR) until a quote from the owner is on record. The rule itself is not in doubt.
 - Request "DARK button in GridAtlas dock" (below): implemented by M3 (D33), not yet integrated.
 
+## Decisions added by VELLUM-53 (2026-12-06 02:3xZ, cycle 3)
+
+| ID | when | decision | who decided | evidence | status |
+|---|---|---|---|---|---|
+| D35 | ~02:10 | Substation search parity between Pilot (pilot-subfind, AZIMUTH-47) and GridAtlas (pilotnav-substations, HOMING-46). (a) Equal-distance ties are listed in engine/file order (stable sort by km) on both sides, still flagged "tie", not ordered by name. To keep file order, Pilot reads atlas-v9 grid_substations.geojson through pilot-grid's fetch memo instead of grid:query. (b) A Pilot "Open in GridAtlas" link for a substation follows the buildAtlasV9DeepLink parameter order with the REPD-only fields left out: `?project=<name>&latitude=&longitude=&zoom=12`, never invented. Scope on both sides: 33 kV and above, with unknown-voltage sites kept as "unknown". Kept as information only: kV chips, 16-point bearing, recent searches | COORDINATOR (parity fix), on AZIMUTH-47 FINDING | CARRY/OUTBOX-SNAPSHOT/AZIMUTH-47.md (HANDOFF rev 2, ACK "coordinator decision"; pilot-subfind.js sha256 f8affc0e...ef4; 13 tests pass, 84 with wiring) | in force; awaits CAPSTAN-41 integration |
+
 Signed: VELLUM-53 (archivist), 2026-12-06. No project repository was edited.
