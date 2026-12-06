@@ -1,0 +1,90 @@
+A. INPUTS
+  substations 5800 (sha256 1e2d2b6123d9070e); by class {400: 278, 275: 211, 132: 1187, 66: 290, 33: 3834}; named 4460; with an operator tag 3264; with a content hash per feature 5800
+  permanent number in the release: feature_id empty in 5800 of 5800 rows; the row number is used below as the ordinal
+  graph (sha256 c87b8b416280637c): 2106 nodes = 1497 substations + 609 inferred tees; 2540 links (substation to substation 1284, to a tee 879, tee to tee 377)
+  with a recorded link: 1497 ({400: 261, 275: 198, 132: 952, 66: 10, 33: 76}); link not recorded: 4303 ({400: 17, 275: 13, 132: 235, 66: 280, 33: 3758})
+  links per linked substation: median 2, 90th percentile 5, most 11
+B. CLUSTERS, by the estate's own community code run unchanged on the grid graph (galaxy-communities-v1)
+  clusters 65; nodes per cluster: most 124, median 21, least 2; substations per cluster: most 102, median 13, least 0
+  links inside a cluster: 2427 of 2540 (95.6%); links between clusters: 113, joining 71 pairs of clusters (most between one pair 5)
+  for comparison, links inside when the cluster is the voltage class of the node: 43.6%
+  clusters holding more than one voltage class: 45 of 65; holding a 400 or 275 kV substation: 37
+  stability of a recomputed clustering (the same code, after a small change to the links):
+    1% of links removed  (seed 1, 2509 links left): clusters 72; substations whose cluster changed 182 of 1497 (12.2%)
+    1% of links removed  (seed 2, 2516 links left): clusters 64; substations whose cluster changed 265 of 1497 (17.7%)
+    5% of links removed  (seed 3, 2426 links left): clusters 83; substations whose cluster changed 444 of 1497 (29.7%)
+C. ONE PHONE FRAME, 390 x 678 px: can every substation be told apart?
+  map, by place (1.80 km per px)               bodies  5800 | 4.5 px clear   281 | 16 px clear     4 | gap min  0.00 median  0.95 px | distinct 2 px cells  3680, held  2120
+  one wafer, issued ordinal (unit 2.455 px)    bodies  5800 | 4.5 px clear     0 | 16 px clear     0 | gap min  3.80 median  4.16 px | distinct 2 px cells  5800, held     0
+  one die, hashed key (no ordinal issued)      bodies  5800 | 4.5 px clear   202 | 16 px clear     0 | gap min  0.04 median  2.06 px | distinct 2 px cells  5232, held   568
+  voltage classes as annuli of one wafer       bodies  5800 | 4.5 px clear     0 | 16 px clear     0 | gap min  3.80 median  4.16 px | distinct 2 px cells  5800, held     0
+    annulus outer radii in px: 400 kV 41, 275 kV 54, 132 kV 101, 66 kV 109, 33 kV 187
+  clusters that hold a substation (the Kuipers): 64 of 65; the other 1 hold inferred tees only
+  the design with the belt starting at key 1024: belt unit 2.411 px, core radius 74 px, die pitch 13.5 px, die radius 1.9 to 6.6 px
+      belt only (link not recorded)            bodies  4303 | 4.5 px clear     0 | 16 px clear     0 | gap min  4.04 median  4.08 px | distinct 2 px cells  4303, held     0
+      core only (inside 64 dies)               bodies  1497 | 4.5 px clear     0 | 16 px clear     0 | gap min  0.90 median  0.98 px | distinct 2 px cells   594, held   903
+      whole wafer                              bodies  5800 | 4.5 px clear     0 | 16 px clear     0 | gap min  0.90 median  4.06 px | distinct 2 px cells  4897, held   903
+    die centres: nearest other centre min 13.5 px, median 13.5 px (the engine's hit radius is 16 px)
+  the design with the belt starting at key 2048: belt unit 2.208 px, core radius 97 px, die pitch 17.7 px, die radius 2.5 to 8.7 px
+      belt only (link not recorded)            bodies  4303 | 4.5 px clear     0 | 16 px clear     0 | gap min  3.70 median  3.77 px | distinct 2 px cells  4303, held     0
+      core only (inside 64 dies)               bodies  1497 | 4.5 px clear     0 | 16 px clear     0 | gap min  1.18 median  1.28 px | distinct 2 px cells   843, held   654
+      whole wafer                              bodies  5800 | 4.5 px clear     0 | 16 px clear     0 | gap min  1.18 median  3.73 px | distinct 2 px cells  5146, held   654
+    die centres: nearest other centre min 17.7 px, median 17.7 px (the engine's hit radius is 16 px)
+  the design with the belt starting at key 4096: belt unit 1.920 px, core radius 120 px, die pitch 21.8 px, die radius 3.1 to 10.7 px
+      belt only (link not recorded)            bodies  4303 | 4.5 px clear     0 | 16 px clear     0 | gap min  3.23 median  3.28 px | distinct 2 px cells  4303, held     0
+      core only (inside 64 dies)               bodies  1497 | 4.5 px clear     0 | 16 px clear     0 | gap min  1.46 median  1.59 px | distinct 2 px cells  1150, held   347
+      whole wafer                              bodies  5800 | 4.5 px clear     0 | 16 px clear     0 | gap min  1.46 median  3.26 px | distinct 2 px cells  5453, held   347
+    die centres: nearest other centre min 21.8 px, median 21.8 px (the engine's hit radius is 16 px)
+  the design is measured below with the belt starting at key 2048
+  an opened Kuiper (one cluster filling the 187 px circle), by capacity:
+    capacity    2: 17 clusters; seats 239.4 px apart at least (median 239.4)
+    capacity    4:  9 clusters; seats 144.6 px apart at least (median 156.6)
+    capacity   16:  9 clusters; seats 72.3 px apart at least (median 78.2)
+    capacity   32:  6 clusters; seats 51.1 px apart at least (median 55.7)
+    capacity   64: 19 clusters; seats 36.1 px apart at least (median 39.3)
+    capacity  128:  4 clusters; seats 25.6 px apart at least (median 27.7)
+  belt keys 2048 to 6350; a key is never reused
+  the registry of issued numbers and seats (cluster number, capacity, member rows in seat order; belt rows in seat order): 28576 bytes, 13645 gzip
+  the belt needs a zoom of 4.2x for its bodies to stand 16 px apart (median gap 3.77 px)
+  law L12 on this frame: 264420 px; 5,800 bodies is one per 46 px (CSS), one per 182 device px at ratio 2, one per 410 at ratio 3
+  inside the wafer circle alone: one body per 18.9 px (CSS), 76 device px at ratio 2, 170 at ratio 3
+D. LINES AS CHORDS: the 2540 links drawn straight between their ends
+  map, by place                                chords crossing:     390 pairs | chord length median   2.3 px, total   11038 px
+  one wafer, issued ordinal                    chords crossing:  370507 pairs | chord length median  80.3 px, total  256898 px
+  voltage classes as annuli                    chords crossing:  369376 pairs | chord length median  49.6 px, total  155528 px | both ends in one ring 43.6%
+  the design: cluster dies and belt            chords crossing:   17680 pairs | chord length median   3.2 px, total   14232 px | both ends in one ring 95.6%
+  crossings counted inside each cluster and summed: the design 12418, the same links on the map 225; the worst cluster has 172 chords crossing 1948 times (23 on the map)
+  the median cluster has 25 chords crossing 24 times (0 on the map); clusters whose chords do not cross at all: 25 of 64 (on the map 34)
+  the chosen body alone: a linked substation has 2 chords at the median and 11 at most, so its own chords are always legible
+E. WHAT THE MAP NEEDS TO SHOW ONE SUBSTATION'S NEIGHBOURS
+  for 1497 linked substations with a joined substation: the farthest joined substation is 11.5 km away at the median (90th percentile 41.3 km);
+  a circle that wide holds 18 other substations at the median (90th percentile 133): 8 for each one it is joined to
+  in its opened Kuiper the same substation shares the screen with 12 other substations at the median (101 at most)
+  nearness: rank correlation between distance on screen and distance on the ground, 19996 random pairs: map 0.999, one wafer 0.034, the design -0.000
+F. STRAIGHT-LINE ESTIMATES (addendum 18): the nearest substation in each voltage class, as vicinity lists them
+  for the 4303 substations with no recorded link, at the default 10 km: classes with a substation in range: median 2, most 5; none in range for 119 (2.8%)
+  at the widest radius, 50 km: median 4 classes, none in range for 1
+  estimates at 10 km summed over all of them: 10795, of which 5423 (50%) end at a substation that has a recorded link
+  straight-line distance from one of them to the nearest substation of a higher class: median 4.5 km, 90th percentile 14.2 km (4286 have a higher class above them)
+G. WHAT HAS NO PLACE ON A MAP BUT HAS AN ADDRESS ON THE WAFER
+  NESO-named transmission sites at 132 kV and above: 886; with a joined position 489; with no published position 397
+  published circuits (Appendix B): 1392; between two different named sites 1233 (809 pairs of sites); within one site 159; an end not matched to a site 0
+  of the circuits between two sites: both ends have a position 848; at least one end has no published position 385 (31%)
+  sites in the network product 921, by owner {'SHET': 242, 'NGET': 330, 'SPT': 263, 'OFTO': 86}
+  UK Power Networks secondary sites: 56309 ({'EPN': 27347, 'LPN': 11650, 'SPN': 17312}); with no published position 1751 ({'EPN': 1158, 'SPN': 593})
+  SSEN register rows: 125961 ({'SEPD': 65744, 'SHEPD': 60217}); operating areas named 33; rows with no coordinate 33; the register's coordinate system is not confirmed, so none is on a map
+  SSEN rows by class (the six largest): 11kV/LV 114605, 11kV 4574, 33kV/LV 2622, No Voltage 1235, 6.6kV/LV 1028, 33kV/11kV 842
+  distribution licence areas with a secondary register in the estate: 5 of 14 (EPN, LPN, SPN, SEPD, SHEPD); the other 9 are not in the estate
+H. THE LOCAL WINDOW (addendum 20): a 10 km square centred on a substation; the country is navigated in GridAtlas
+  substations inside the window (the centre included), over all 5800 windows: median 6, 90th percentile 21, most 65
+  linked substations whose joined substations all lie inside their own window: 435 of 1497 (29%); with at least one outside: 1062 (71%)
+  a Kuiper on the ground: the longer side of the box round its substations is 51 km at the median, 294 km at most; 13 of 64 fit inside a 10 km window
+  placed secondary sites inside the window (counted on a 0.01 degree grid, so approximate), for the 1202 windows that hold any: median 353, 90th percentile 1900, most 5270
+I. CLOCKS READ FROM CODE (not timed; no browser was used)
+  GridAtlas search flight to any place: 1.2 s (gridatlas@98b5004c atlas/cartridges/202611132345-place-global-search-v9-5.js:411,570)
+  the Kuiper engine's camera move into a ring: 0.65 s (cosmic@1b975ca3 tools/explore/repokuiper/repokuiper.js:148)
+  Drone View, Next to a joined substation 11.5 km away at the contract's hyper speed: 1.86 s (cosmic@1b975ca3 tools/explore/theme/gridnav-core.js:67-73, pilot-hyperjump.js:273)
+  Drone View, a sheet flight on the median 260 km leg: 20.6 s (K08, reports/K08-work/results.txt section 3)
+Inputs: data-gridatlas@8bf88da9 202608291237-data-gridatlas/data/partitions/grid_substations.parquet; cosmic@1b975ca3 tools/explore/theme/pilot-graph.json and tools/explore/repokuiper/kuiper_galaxy.py; data-grid-gb@4a9cef6c derived/gb-transmission-network.v1.json, derived/connection-points.v3.json, ukpn-secondary/202612010912/ukpn_sites.parquet and grid_ukpn_secondary.parquet, ssen-substations/202612020918-46849525115/ssen_substations.parquet
+Run: python3 -I measure.py SUBS_PARQUET GRAPH_JSON NET_JSON POINTS_JSON UKPN_SITES_PARQUET SSEN_PARQUET GALAXY_PY UKPN_MAP_PARQUET (pyarrow 26.0.1, numpy 2.5.3). Two runs give identical text.
+Licences of the data: OpenStreetMap contributors, ODbL 1.0 (substations, links); UK Power Networks and SSEN, CC BY 4.0; NESO Electricity Ten Year Statement 2025 Appendix B, NESO's information, open licence not confirmed (data-grid-gb NOTICE:39-41).
