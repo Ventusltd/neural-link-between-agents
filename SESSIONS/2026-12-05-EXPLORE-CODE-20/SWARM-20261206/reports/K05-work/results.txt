@@ -156,6 +156,14 @@ inside Drone View's own caps and views, and inside a 10 km survey window (owner 
   London      looking south: in the box 3030/929/3732/50; q1 grants 400/275/132 = 3000/0/0; q3 grants 400/275/132 = 1500/0/0
   London      looking west : in the box 3057/923/4193/79; q1 grants 400/275/132 = 3000/0/0; q3 grants 400/275/132 = 1500/0/0
 
+== 300 km over 52.5, -1.5, the stop-gap's other test height: segments on screen and what each voltage gets (400/275/132/66)
+   camera as the core sets it there (cosmic@1b975ca3 pilot.js:921-923,928): pitched 1.25 rad down, focal length x 0.907; looking north
+   grids as the budget sets them under 400 km: 2.5 km for 400 and 275 kV, 10 km for 132 and 66 kV
+   on screen: 2281/1465/832/165
+   starting quality  pool 2500 + 1500 | alone: 132 kV 832 of 832, 66 kV 165 of 165 | with the pool charged 400 kV first: 2281/219/832/165 | even: all, 1130/721/832/165 on the 5 and 10 km grids
+   second step       pool 1875 + 1125 | alone: 132 kV 832 of 832, 66 kV 165 of 165 | with the pool charged 400 kV first: 1875/0/832/165 | even: all, 1130/721/832/165 on the 5 and 10 km grids
+   lowest quality    pool 1250 +  750 | alone: 132 kV 832 of 832, 66 kV 165 of 165 | with the pool charged 400 kV first: 1250/0/750/0 | even: all, 780/497/569/93 on the 7 and 14 km grids
+
 ################ ssen_window.py: the other secondary register the estate holds (drawn by no layer)
 SSEN register rows 125961 ; with a position 125928 ; without 33
   by status: {'Existing': 121940, 'Abandoned': 2010, 'Removed': 1978}
