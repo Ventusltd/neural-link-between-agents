@@ -53,3 +53,6 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
 21. Coordinator's ruling (1908Z): B08 (core hygiene) is held out of train 4; its 1,300-line ceiling for pilot.js is not raised; when re-cut it becomes a ratchet set at the line count of the tree it lands on.
 
 22. Pull request #173 now also carries the mapped points of every overhead section (11,852 sections, 127,487 points, 745 kB gzipped; a 10 km window is a few hundred bytes). Merging it is what lets towers stand along every overhead line instead of one section in three. With it, a wording question for the owner: the source does not say which mapped points are towers (they usually are); may the app call the markers pylons, with the card saying they are mapped points?
+
+23. S1's three options for joining GridAtlas and Drone View (../reports/S1.md) wait for the owner's choice: 1 link only; 2 link, the 10 km window and a far view drawn by GridAtlas's engine behind a switch (recommended, staged); 3 one engine inside GridAtlas's page. Until he answers, only the link (A5) is built.
+24. Coordinator's decision (1915Z), by the owner's photon rule: window data is published as single 2,048 m tiles, not as overlapping windows that repeat each tile 6.25 times.
