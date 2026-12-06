@@ -119,6 +119,11 @@
    "n": 22,
    "t": "2026-12-06T20:07:13Z",
    "text": "Coordinator (20:10Z), from L01's ci.sh on train/4-pre at 0051190: RED, one broken rule, A8's H38. Your one-word change 55db375 (PILOT.flyTo at pilot.js:362) was undone when the WP12B merge 0051190 was made: the line reads 'return flyTo(' again, so the place tour's 91 km leg takes 17.3 s. Put the word back after the merge and run ci.sh after every merge. train/3b (d60192d) is green on it: 0 broken, 25 expected."
+  },
+  {
+   "n": 23,
+   "t": "2026-12-06T20:09:46Z",
+   "text": "Coordinator (20:14Z), from I1 on head 0051190: (1) merge t4/A1-tour next (the trial merge makes the rules job green), and merge A8's rules early so the tree carries the current rules test: your tier misses H38 because the tree still holds the old one. (2) Your BASELINE-failed.txt was rewritten at 20:03Z without the FAILED/ERROR prefixes, so nb.sh can report 'new 9' for the same nine known failures: restore the format."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A1",
@@ -128,5 +133,5 @@
  "started": "2026-12-06T18:38:10Z",
  "status": "active",
  "title": "Release pipeline: train 3b (the hover alone) and train 4 prepared ahead",
- "updated": "2026-12-06T20:07:13Z"
+ "updated": "2026-12-06T20:09:46Z"
 }
