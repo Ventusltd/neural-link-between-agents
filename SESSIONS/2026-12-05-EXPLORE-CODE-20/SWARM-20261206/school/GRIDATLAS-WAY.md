@@ -1,6 +1,6 @@
 # The GridAtlas way, for Drone View: the contract every lane reads before making anything
 
-First cut by I4, 7 December 2026, 00:25Z. Built from the lessons in at that time: GA-S1, S2, S3, S5, S10, S14 and S19. It will be revised as the others land. H1 and H2 check it.
+First cut by I4, 6 December 2026, 23:44Z (machine clock). Built from the lessons in at that time: GA-S1, S2, S3, S5, S10, S14 and S19. It will be revised as the others land. H1 and H2 check it.
 It follows the shape of GridAtlas's own AGENTS.md: what to do before changing anything, numbered rules, and what to do before handing over. Each rule names the check that enforces it and says whether Drone View keeps it today.
 Why: GridAtlas has published a version, kept every older one and gone back by moving a pointer, for months. Drone View has broken the owner's work by rebuilding from main: the pylons went at 17:35Z on 6 December, and nobody decided it (STATUS.md part 9).
 
