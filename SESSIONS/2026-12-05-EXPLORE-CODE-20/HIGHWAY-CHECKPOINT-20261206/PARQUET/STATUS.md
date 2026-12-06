@@ -51,3 +51,6 @@
    - offlinePack.add receives 4 URLs
    - the broker slices are byte-identical (re-run build_gridatlas_duckdb.py and diff)
 2. Fix SQL issues the test finds. Then write inject.diff, the LICENSE-MANIFEST rows and READY for HWY-LEAD.
+
+## Coordinator decision (15:18)
+Follow the GridAtlas AGENTS.md rule: DuckDB/Parquet answers queries and search, but drawing must use a browser-native path. Query results go into cached typed arrays per tile and LOD, and the cloud layer draws only from those arrays. Measure frame time and memory at national and regional height on a phone profile before shipping; if over budget, ship search plus the arrival detail only and keep the existing JSON draw path.
