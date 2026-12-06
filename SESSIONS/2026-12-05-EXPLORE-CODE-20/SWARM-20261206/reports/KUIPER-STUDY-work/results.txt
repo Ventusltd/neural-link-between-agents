@@ -1,0 +1,74 @@
+substations 5800 sha256 1e2d2b6123d9070e
+classes [(33, 3834), (66, 290), (132, 1187), (275, 211), (400, 278)]
+identity: feature_id empty in 5800 of 5800 rows; the row number (feature_index) is the only number a substation has in this release
+
+== M1 Vogel shots over the substations, seed 20261206
+   8 shots, file order (numeric feature_index)   mean nearest-neighbour  124.5 km, min   67.8 km, beats  71.4% of 2000 random samples (random median 107.2 km)
+   8 shots, Hilbert order                        mean nearest-neighbour  122.4 km, min   70.5 km, beats  68.8% of 2000 random samples (random median 107.2 km)
+   8 shots, string sort of 's<N>'                mean nearest-neighbour   90.8 km, min   40.7 km, beats  29.4% of 2000 random samples (random median 107.2 km)
+     rotation 15400808211162030953 positions [4842, 2626, 411, 3996, 1780, 5365, 3149, 934] feature_index sample (file order) [4842, 2626, 411, 3996, 1780, 5365, 3149, 934]
+  16 shots, file order (numeric feature_index)   mean nearest-neighbour   84.1 km, min   39.5 km, beats  81.5% of 2000 random samples (random median  70.9 km)
+  16 shots, Hilbert order                        mean nearest-neighbour   86.3 km, min   21.6 km, beats  85.0% of 2000 random samples (random median  70.9 km)
+  16 shots, string sort of 's<N>'                mean nearest-neighbour   92.8 km, min   25.7 km, beats  92.8% of 2000 random samples (random median  70.9 km)
+  20 shots, file order (numeric feature_index)   mean nearest-neighbour   80.6 km, min   24.3 km, beats  93.9% of 2000 random samples (random median  62.4 km)
+  20 shots, Hilbert order                        mean nearest-neighbour   67.0 km, min   21.6 km, beats  65.0% of 2000 random samples (random median  62.4 km)
+  20 shots, string sort of 's<N>'                mean nearest-neighbour   76.7 km, min   17.5 km, beats  89.0% of 2000 random samples (random median  62.4 km)
+
+== M2a golden prefix over the substations (never hide a voltage)
+  n= 100 first n rows of the file       25 km cells covered   7.9%, rms z (100 km cells)  4.65, empty coarse cells 25 of 34, per class got/expected 33:96/66 66:0/5 132:4/20 275:0/4 400:0/5
+  n= 100 golden prefix, file order      25 km cells covered  16.6%, rms z (100 km cells)  0.90, empty coarse cells  8 of 34, per class got/expected 33:72/66 66:4/5 132:17/20 275:4/4 400:3/5
+  n= 100 golden prefix, Hilbert order   25 km cells covered  18.0%, rms z (100 km cells)  0.67, empty coarse cells  5 of 34, per class got/expected 33:60/66 66:6/5 132:26/20 275:1/4 400:7/5
+  n= 500 first n rows of the file       25 km cells covered  35.6%, rms z (100 km cells)  2.74, empty coarse cells  4 of 34, per class got/expected 33:250/331 66:5/25 132:167/102 275:28/18 400:50/24
+  n= 500 golden prefix, file order      25 km cells covered  50.3%, rms z (100 km cells)  0.89, empty coarse cells  0 of 34, per class got/expected 33:347/331 66:25/25 132:88/102 275:14/18 400:26/24
+  n= 500 golden prefix, Hilbert order   25 km cells covered  54.0%, rms z (100 km cells)  0.39, empty coarse cells  0 of 34, per class got/expected 33:336/331 66:21/25 132:94/102 275:19/18 400:30/24
+  n=2000 first n rows of the file       25 km cells covered  74.3%, rms z (100 km cells)  2.62, empty coarse cells  0 of 34, per class got/expected 33:901/1322 66:146/100 132:688/409 275:124/73 400:141/96
+  n=2000 golden prefix, file order      25 km cells covered  83.2%, rms z (100 km cells)  0.71, empty coarse cells  0 of 34, per class got/expected 33:1331/1322 66:101/100 132:395/409 275:73/73 400:100/96
+  n=2000 golden prefix, Hilbert order   25 km cells covered  85.1%, rms z (100 km cells)  0.37, empty coarse cells  0 of 34, per class got/expected 33:1325/1322 66:101/100 132:416/409 275:68/73 400:90/96
+
+== M2b golden prefix over UKPN secondaries 54558 sha256 32cb071845049e69
+  identity: site ids distinct True ; rows sorted by site id True ; empty ids 0
+  n= 1500 first n rows of the file             5 km cells covered   9.8%, rms z (20 km cells)  20.35, empty coarse cells  75 of 90
+  n= 1500 golden prefix, file (site id) order  5 km cells covered  44.4%, rms z (20 km cells)   0.67, empty coarse cells   2 of 90
+  n= 1500 golden prefix, Hilbert order         5 km cells covered  46.7%, rms z (20 km cells)   0.44, empty coarse cells   2 of 90
+  n= 1500 hash of site id, smallest n          5 km cells covered  45.1%, rms z (20 km cells)   0.97, empty coarse cells   0 of 90
+  n= 3000 first n rows of the file             5 km cells covered  16.7%, rms z (20 km cells)  20.52, empty coarse cells  65 of 90
+  n= 3000 golden prefix, file (site id) order  5 km cells covered  58.4%, rms z (20 km cells)   0.62, empty coarse cells   1 of 90
+  n= 3000 golden prefix, Hilbert order         5 km cells covered  63.0%, rms z (20 km cells)   0.36, empty coarse cells   0 of 90
+  n= 3000 hash of site id, smallest n          5 km cells covered  58.8%, rms z (20 km cells)   0.94, empty coarse cells   0 of 90
+  n= 4096 first n rows of the file             5 km cells covered  19.5%, rms z (20 km cells)  21.17, empty coarse cells  63 of 90
+  n= 4096 golden prefix, file (site id) order  5 km cells covered  65.0%, rms z (20 km cells)   0.66, empty coarse cells   0 of 90
+  n= 4096 golden prefix, Hilbert order         5 km cells covered  69.7%, rms z (20 km cells)   0.35, empty coarse cells   0 of 90
+  n= 4096 hash of site id, smallest n          5 km cells covered  64.8%, rms z (20 km cells)   0.89, empty coarse cells   0 of 90
+  n= 6000 first n rows of the file             5 km cells covered  26.6%, rms z (20 km cells)  21.88, empty coarse cells  52 of 90
+  n= 6000 golden prefix, file (site id) order  5 km cells covered  73.7%, rms z (20 km cells)   0.70, empty coarse cells   0 of 90
+  n= 6000 golden prefix, Hilbert order         5 km cells covered  78.1%, rms z (20 km cells)   0.31, empty coarse cells   0 of 90
+  n= 6000 hash of site id, smallest n          5 km cells covered  73.0%, rms z (20 km cells)   0.93, empty coarse cells   0 of 90
+  n=12000 first n rows of the file             5 km cells covered  49.5%, rms z (20 km cells)  23.40, empty coarse cells  40 of 90
+  n=12000 golden prefix, file (site id) order  5 km cells covered  85.4%, rms z (20 km cells)   0.64, empty coarse cells   0 of 90
+  n=12000 golden prefix, Hilbert order         5 km cells covered  89.3%, rms z (20 km cells)   0.26, empty coarse cells   0 of 90
+  n=12000 hash of site id, smallest n          5 km cells covered  84.0%, rms z (20 km cells)   0.93, empty coarse cells   0 of 90
+  n=20000 first n rows of the file             5 km cells covered  63.1%, rms z (20 km cells)  21.49, empty coarse cells  30 of 90
+  n=20000 golden prefix, file (site id) order  5 km cells covered  91.3%, rms z (20 km cells)   0.53, empty coarse cells   0 of 90
+  n=20000 golden prefix, Hilbert order         5 km cells covered  94.2%, rms z (20 km cells)   0.23, empty coarse cells   0 of 90
+  n=20000 hash of site id, smallest n          5 km cells covered  91.0%, rms z (20 km cells)   1.04, empty coarse cells   0 of 90
+  nested prefixes (1500 inside 6000, golden over site id order): True
+
+== M3 inferred links inside clusters (graph nodes incl. junctions)
+  nodes 2106 edges 2540 substations connected 1497 of 5800
+  by voltage class of the node: clusters 6, links inside 43.6%
+  by  50 km cell: clusters 125, links inside 81.0%
+  by 100 km cell: clusters 43, links inside 89.5%
+  by 200 km cell: clusters 16, links inside 94.9%
+  by greedy modularity (Clauset-Newman-Moore, networkx 3.7): clusters 63 (of size>1: 63), largest 106, links inside 95.0%, modularity 0.925
+
+== M4 Parquet row order (pyarrow 26.0.1, scratch copies, source untouched)
+source bytes 870439 rows 54558 row groups 1 codecs ['ZSTD']
+as published (site id order), one group          file  1046818 B, row groups   1, first group 1044922 B (54558 rows)
+Hilbert order, groups of 4096                    file  1306473 B, row groups  14, first group   93355 B (4096 rows)
+golden rank over site id order, groups of 4096   file  1565043 B, row groups  14, first group  116266 B (4096 rows)
+golden rank over Hilbert order, groups of 4096   file  1576795 B, row groups  14, first group  116756 B (4096 rows)
+
+Inputs: data-gridatlas@8bf88da9 202608291237-data-gridatlas/data/partitions/grid_substations.parquet; data-grid-gb@4a9cef6c ukpn-secondary/202612010912/grid_ukpn_secondary.parquet; cosmic@dd154210 tools/explore/theme/pilot-graph.json
+Run: python3 -I measure.py SUBS_PARQUET UKPN_PARQUET GRAPH_JSON ; python3 -I parquet_order.py UKPN_PARQUET (needs pyarrow; networkx for the last line of M3)
+rms z: per coarse cell with at least 20 items, (chosen - p*all) / sqrt(p*(1-p)*all), p = n/N; 1.0 is what a fair random thinning gives, lower is more even.
+Shots: seed 20261206 gives rotation 15400808211162030953 (Python random.Random(seed).getrandbits(64)); a port in another language must be given the rotation.
