@@ -1,25 +1,28 @@
 # CARRY manifest (VELLUM-53, archivist)
 
-Regenerated every carry cycle (about every 20 min) by VELLUM-53. Last cycle: 2026-12-06T01:34Z.
+Regenerated every carry cycle (about every 20 min) by VELLUM-53. Last cycle: 2026-12-06T01:55Z.
 Rule: a carried file names its session-local source and that source's sha256. If the source later changes, the next cycle re-carries it and the row changes here. Screen = the relay screen (secrets, non-public repository names, owner first name, religious terms; VEDIC and kuiper-belt allowed per coordinator).
 
 | carry file | kind | session-local source | source sha256 | bytes | carried at | author |
 |---|---|---|---|---|---|---|
+| AUDIT-INTEGRATION.md | verbatim | `/tmp/vk/audit/INTEGRATION.md` | `185224629b20be29d5c313f0bdc6bad2b03962981ecb6136d63e0d863cec5ccc` | 11195 | 2026-12-06T01:55Z | PARALLAX-77 |
 | KUIPER4-CONTRACT.md | verbatim | `/tmp/vk/kuiper4/CONTRACT.md` | `dde9bf5da5ee42c739d6274e3a0b7d715fc05fe0e4cea29295a8f3dd4026d1ad` | 8669 | 2026-12-05T21:40Z (KEEPSAKE-08) | BOLOMETER-17 |
 | KUIPER4-HANDOFF.md | verbatim | `/tmp/vk/kuiper4/HANDOFF.md` | `55352f02e5c3dfad89772cfbcc1d40720f7fe48f34ee6be01ef6d0c2eb8b64fc` | 1894 | 2026-12-06T01:34Z | K2 WAYFINDER-38, K3 ALBEDO-47, K4 ACCRETION-52 |
 | KUIPER5-LLMS-SECTION.md | verbatim | `/tmp/vk/kuiper5/llms-section.md` | `a28694a9d36044176c3ef7c0420edb5db786c4522aebb9f2c059afec73d26243` | 946 | 2026-12-06T01:34Z | TACHYON-29 |
 | LIDAR-TR06-TILE-BYTES.md | verbatim | `/tmp/vk/lidar/poc/synth/summary.md` | `e9840b097d3dd49482cb4f9240605f21e81158104ab6e111074231fab896e019` | 1131 | 2026-12-06T01:34Z | TRIGPOINT-62 |
 | LIDAR-VERDICT.md | verbatim | `/tmp/vk/lidar/VERDICT.md` | `14c469fb291affb32dcab26b7c86fedc6df376e7af99386acf5e60ee944339e1` | 10727 | 2026-12-05T21:40Z (KEEPSAKE-08) | PLUMBLINE-58 |
+| MARSHAL-STATUS.md | verbatim | `/tmp/vk/marshal/STATUS.md` | `b86a677469a86f982b387134531110b4337e569ee8ce69502d791ba706d3c9d9` | 2458 | 2026-12-06T01:55Z | MANOMETER-36 |
 | PILOT-CONTRACT.md | verbatim | `/tmp/vk/pilot200/CONTRACT.md` | `611a41a8d123ab419102e56534160de3cd36d954ca1a0b41ec9c4408df19fd88` | 10281 | 2026-12-05T21:40Z (KEEPSAKE-08) | ALTIMETER-58 |
 | PILOT-W10-ACK.md | verbatim | `/tmp/vk/pilot200/w10/ack.md` | `3d04459c114f0ce937980d491f118a1e67804db8fdad4d7e1c2e4c8b709ae9c1` | 3218 | 2026-12-06T01:34Z | CAPSTAN-41 |
 | PILOTNAV-BRIEF.md | verbatim | `/tmp/vk/pilotnav/BRIEF.md` | `93f954059b85512dcee5ceebec84e2c5e16d459792b349c12628ac22317679a0` | 3951 | 2026-12-05T21:40Z (KEEPSAKE-08) | COORDINATOR (owner brief) |
-| PILOTNAV-CONTRACT.md | verbatim | `/tmp/vk/pilotnav/CONTRACT.md` | `42cf99cf4efc89cc4f808c016ce7cb0c99e4f62a675c3b569cab151075730863` | 16489 | 2026-12-06T01:34Z | M1 SEXTANT-71 v1-v1.1; M5 GANTRY-91 v1.2+ |
+| PILOTNAV-CONTRACT.md | verbatim | `/tmp/vk/pilotnav/CONTRACT.md` | `92d6b3eb98d9d21fa74bc2a62caffe14911f0bcbe9d548035e5248b77fe1d7e8` | 22512 | 2026-12-06T01:55Z | M1 SEXTANT-71 v1-v1.1; M5 GANTRY-91 v1.2+ |
+| PILOTNAV-M2-HANDOFF.md | verbatim | `/tmp/vk/pilotnav/m2/HANDOFF.md` | `aea5a780966a3d96d39b0b81f48fdc6fa3a2b495334be45bc3bc3b161d04e912` | 5172 | 2026-12-06T01:55Z | Pilot+Nav M2 |
 | PILOTNAV-M4-HANDOFF.md | verbatim | `/tmp/vk/pilotnav/m4/HANDOFF.md` | `9dc5d249ebcfca8e4500f3e84bb9752724d3a602a13e090f3e27f7c388e0527d` | 4520 | 2026-12-06T01:34Z | Pilot+Nav M4 |
 | PILOTNAV-M4-INVENTORY.md | verbatim | `/tmp/vk/pilotnav/m4/INVENTORY.md` | `1dbcb7714716d836a82e0c7e32362313b17514e1d89ffa1292f74928770a9ec1` | 3090 | 2026-12-06T01:34Z | Pilot+Nav M4 |
 | PILOTNAV-M4-RUNTIME-PINS.md | verbatim | `/tmp/vk/pilotnav/m4/runtime-pins.json` | `b4229b5cd3209ff424a5d606d8283e5dc8ad6723e72ae317152fd365615cb188` | 1046 | 2026-12-06T01:34Z | Pilot+Nav M4 |
-| PILOTNAV-M5-PORTED-FROM.md | verbatim | `/tmp/vk/pilotnav/m5-stage/ported_from.json` | `092f807bef4416a7f9f39a94af29b44c1bcd77782098c497ac8f802dbd3b9869` | 1526 | 2026-12-06T01:34Z | M5 GANTRY-91 |
-| PILOTNAV-M5-RUNTIME-PINS.md | verbatim | `/tmp/vk/pilotnav/m5-stage/runtime-pins.txt` | `582bc3def1b4026da18d917392f35cec17a1f553316cf90b8bc1597129c4367f` | 722 | 2026-12-06T01:34Z | M5 GANTRY-91 |
-| PILOTNAV-PLAN.md | verbatim | `/tmp/vk/pilotnav/PLAN.md` | `b5ce7a0c2ad231cb660d4ef992c9520b9793501806fc806d76f9aafad3996701` | 16592 | 2026-12-05T21:40Z (KEEPSAKE-08) | M1 SEXTANT-71, owned by M5 GANTRY-91 from v1.2 |
+| PILOTNAV-M5-PORTED-FROM.md | verbatim | `/tmp/vk/pilotnav/m5-stage/ported_from.json` | `212febbb054d77e56e8d1d7b2097ecb35b1609d93187cc11772c8b501cf4cf6d` | 1985 | 2026-12-06T01:55Z | M5 GANTRY-91 |
+| PILOTNAV-M5-RUNTIME-PINS.md | verbatim | `/tmp/vk/pilotnav/m5-stage/runtime-pins.txt` | `a073708b4bceec28552a6fde7219914e8a852f57d17769090f26fbe1193b056c` | 843 | 2026-12-06T01:55Z | M5 GANTRY-91 |
+| PILOTNAV-PLAN.md | verbatim | `/tmp/vk/pilotnav/PLAN.md` | `01bc751dc3e831b5637ca5590f76b40b8c3cb7e158404337f219653d9dcae5f6` | 18845 | 2026-12-06T01:55Z | M1 SEXTANT-71, owned by M5 GANTRY-91 from v1.2 |
 | STAR-SUMMARY.md | verbatim | `/tmp/vk/reuse/STAR-SUMMARY.md` | `3d83a2d8abc7a61d71d80845516d12d65e30b5c4480037d7c3eed4697f7cd261` | 11411 | 2026-12-05T21:40Z (KEEPSAKE-08) | FULGURITE-35 |
 
 ## Watched, not carried (superseded or merged; sha256 kept so drift is visible)

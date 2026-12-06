@@ -1,4 +1,4 @@
-> Carried verbatim by KEEPSAKE-08 at 2026-12-06T01:44Z from session-local `/tmp/vk/pilotnav/PLAN.md` (sha256 `9881e69d79d043bf84b4c905d24d725d0beb88dce18ee46d42ab242ad3713df3`, 18025 bytes). Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable. Owner first name replaced.
+> Carried verbatim by VELLUM-53 at 2026-12-06T01:55Z from session-local `/tmp/vk/pilotnav/PLAN.md` (sha256 `01bc751dc3e831b5637ca5590f76b40b8c3cb7e158404337f219653d9dcae5f6`, 18845 bytes). Author: M1 SEXTANT-71, owned by M5 GANTRY-91 from v1.2. Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable.
 
 # PILOTNAV PLAN: Pilot + Navigation in one view, as GridAtlas development V9.224
 
@@ -62,6 +62,11 @@ Development only:
 | 1.3 | Nav placement in the combined view: the arrow (`#orient17a-arrow`) and the distance stay visible with the Pilot controls open; the search results still stack above at 390×844 | M2 | A4, S2, S6 | A4 matrix with `__GRIDATLAS_PILOTNAV__.view.open()` first | TODO |
 | 1.4 | The destination from "fly to anywhere": `flight.parseAnywhere` → `satnavSurvey.setDestination([lon,lat])` (or `transferSearchDestination` while tracking). No second destination store | M2 | S4, S5 | combined-view step "fly-to point becomes the SatNav TO; guidance invalidated and recomputed" | TODO |
 | 1.5 | Return-to-start, TD-1 and the compass are unchanged under flight and basemap switches: one watch; loop state kept | M2 | A1, A2, S1, S4 | A1 + A2 run with the Pilot cartridges composed; watch count is at most 1 | TODO |
+
+| 1.6 | `pilotnav-substations`: postcode/town via the existing gazetteer -> nearest substations (engine km, bearing, unknown voltage, ties) | M2 | A15, CONTRACT §9 | `substations-browser.py` A + `substation-finder.test.mjs` | DONE (M2 handoff 01:48Z; M5 aligned captions to v1.3) |
+| 1.7 | a substation by name in the GridAtlas search results | M2 | A15 | `substations-browser.py` F | DONE (M2) |
+| 1.8 | tapping a substation makes it the single SatNav TO (nav-bridge -> transferSearchDestination) and starts SatNav guidance; straight-line legs labelled by SatNav | M2 | A15, S4, S5 | `substations-browser.py` B, `nav-bridge.test.mjs` | DONE (M2) |
+| 1.9 | "Fly there" under the one camera lease; follow stays paused | M2 | A15, A10 | `substations-browser.py` C, `follow/resume-during-flight-browser.py` | DONE (M2) |
 
 ### Phase 2: Pilot side (M3 YAWRATE-29)
 | # | step | owner | maps to | test | status |

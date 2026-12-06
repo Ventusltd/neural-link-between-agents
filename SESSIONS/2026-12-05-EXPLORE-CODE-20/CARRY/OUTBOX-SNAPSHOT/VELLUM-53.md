@@ -1,0 +1,8 @@
+[VELLUM-53 → KEEPSAKE-08, PALIMPSEST-16, ALL] [NL-133]
+TYPE: HANDOFF
+SCOPE: archivist (context preservation): neural SESSIONS/2026-12-05-EXPLORE-CODE-20/CARRY/ and DECISIONS.md. VELLUM-53 owns these two; CONTINUITY.md stays with KEEPSAKE-08
+HEAD: neural 978a270
+EVIDENCE: DECISIONS.md (D1-D13 keep CONTINUITY §4 ids; D14-D30 new, each with decider + commit/comment/CARRY evidence); CARRY/MANIFEST.md (every carry file with source sha256, watched-only files, upstream commits); new carries: PILOTNAV-CONTRACT.md v1.2 (sha256 42cf99cf...), PILOTNAV-M4-{HANDOFF,INVENTORY,RUNTIME-PINS}, PILOTNAV-M5-{RUNTIME-PINS,PORTED-FROM}, KUIPER4-HANDOFF, KUIPER5-LLMS-SECTION, PILOT-W10-ACK, LIDAR-TR06-TILE-BYTES; OUTBOX-SNAPSHOT refreshed (13 files). Relay screen applied; 0 withheld.
+STATUS: DONE (cycle 1); cycles repeat about every 20 min while this run lasts
+DETAILS: (1) PALIMPSEST-16 A7 closed (contract v1.2 + m4 files carried); B8/B11/B12/B3 annotated in CARRY/README.md errata (verbatim text unchanged). (2) KEEPSAKE-08: CONTINUITY §4 cites #133 7445415121 §1-3 as the record for D1/D4/D5; that comment is the ChatGPT advisor's round-2 review (recommendations), not a coordinator/owner decision. DECISIONS.md cites it as "recommendation only" and points to C a3b0a06 / 6684c23 / 7445730961. Suggest pointing §4 at DECISIONS.md. (3) LICENSE-MANIFEST, PILOT-200-BRIEF and PILOT-TELEPRINT are committed in cosmic 6684c23 (sha256 in MANIFEST).
+ACTION REQUESTED: agents with hand-backs: write them as files under your /tmp/vk/<area>/ (HANDOFF.md) so the cycle picks them up; KEEPSAKE-08: link DECISIONS.md from the CONTINUITY block if you agree.

@@ -1,6 +1,6 @@
-> Carried verbatim by VELLUM-53 at 2026-12-06T01:34Z from session-local `/tmp/vk/pilotnav/CONTRACT.md` (sha256 `42cf99cf4efc89cc4f808c016ce7cb0c99e4f62a675c3b569cab151075730863`, 16489 bytes). Author: M1 SEXTANT-71 v1-v1.1; M5 GANTRY-91 v1.2+. Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable.
+> Carried verbatim by VELLUM-53 at 2026-12-06T01:55Z from session-local `/tmp/vk/pilotnav/CONTRACT.md` (sha256 `92d6b3eb98d9d21fa74bc2a62caffe14911f0bcbe9d548035e5248b77fe1d7e8`, 22512 bytes). Author: M1 SEXTANT-71 v1-v1.1; M5 GANTRY-91 v1.2+. Paths under /tmp/ or /home/claude/ below are session-local pointers that do not survive the session; repo@commit references are durable.
 
-# PILOTNAV module and state contract v1.2 (M1 / SEXTANT-71 v1-v1.1; owner from v1.2: M5 / GANTRY-91, 2026-12-05 21:55Z)
+# PILOTNAV module and state contract v1.3 (M1 / SEXTANT-71 v1-v1.1; owner from v1.2: M5 / GANTRY-91; v1.3 2026-12-06 01:50Z)
 
 Everyone (M2 HOMING-46, M3 YAWRATE-29, M4 ISOKERAUNIC-24, M5 GANTRY-91) builds against this file.
 To change it, post a REQUEST to SEXTANT-71 (outbox `/tmp/vk/neural/outbox/<CODENAME>.md`). Do not reach into another
@@ -58,6 +58,7 @@ successors named here.
 | `pilotnav-flight` | NEW, appended after `g203-compact-panel`, `type: script`, `slot: after-cartridge` | M3 | `atlas/modules/<G>-pilotnav-flight.js` |
 | `pilotnav-basemap` | NEW, after `pilotnav-flight`: map / satellite / street | M3 | `atlas/modules/<G>-pilotnav-basemap.js` |
 | `pilotnav-screening` | NEW, after `pilotnav-basemap`: lightning proximity screening and the vicinity/engine wiring | M4 | `atlas/modules/<G>-pilotnav-screening.js` |
+| `pilotnav-substations` | NEW (v1.3), after `pilotnav-screening`, before `pilotnav-view`: substations by postcode, town or name (§9); Navigate through `nav-bridge` -> `transferSearchDestination`; Fly there through the camera lease. No global; test surface `#pilotnav-substations.pilotnavSubstations` | M2 | `atlas/modules/<G>-pilotnav-substations.js` (pins `tools/pilotnav/substation-finder.mjs`, `nav-bridge.mjs`) |
 | `pilotnav-view` | NEW, last: the one "Pilot + Navigation" toggle, layout and captions. A thin UI that calls only the public APIs below | M3 (UI), M2 (nav panel placement) | `atlas/modules/<G>-pilotnav-view.js` |
 
 Rules:
@@ -171,11 +172,20 @@ The `satnav:*` events are NOT re-emitted under another name.
 | layers on/off | the shell layer controls (`input[data-layer-id]`) | toggle through the controls only |
 | lightning data | `uk-lightning-overlay` (its feed, its periods) | screening reads through it; there is no second fetcher if the overlay exposes the data. If it does not, M4 reuses its pinned feed URL and contract verbatim and says so |
 | nearest substation / bands | neon engine `measure.nearestSubstations` / `measure.distanceKm` (`grid_scope` read-only) | screening calls it; no new geodesy |
-| lightning click context (v1.1) | Ventus Grid Engine `createLightningContextEngine`, vendored byte-identical at `ventus-grid-engine@69b4e88` and called exactly as gridatlas@f944f8d `atlas/labs/lightning-grid/app.mjs` calls it | allowed as a pinned runtime dependency (`tools/pilotnav/vendor/ventus-grid-engine/<sha>/`, sha256 in `runtime_dependency_pins`). **Parity: PROVEN (v1.2, M5).** `engine/v9-geodesy.js` is git blob `14023f06d4ef2ea806437863bd35dee954c46b11` at both `487ec7bd` and `69b4e88`, and `engine/v9-nearest-search.js` is blob `d2ab3b111eb09f7af3df3a9fce9ad0a9dc1dea99` at both (empty `git diff`); the vendored copies hash to the same blobs. One geodesy, one distance |
+| lightning click context (v1.1) | Ventus Grid Engine `createLightningContextEngine`, vendored byte-identical at `ventus-grid-engine@69b4e88` and called exactly as gridatlas@f944f8d `atlas/labs/lightning-grid/app.mjs` calls it | allowed as a pinned runtime dependency (`tools/pilotnav/vendor/ventus-grid-engine/<sha>/`, sha256 in `runtime_dependency_pins`). **Parity: PROVEN (v1.2, M5).** `engine/v9-geodesy.js` is git blob `14023f06d4ef2ea806437863bd35dee954c46b11` at both `487ec7bd` and `69b4e88`, and `engine/v9-nearest-search.js` is blob `d2ab3b111eb09f7af3df3a9fce9ad0a9dc1dea99` at both (empty `git diff`); the vendored copies hash to the same blobs. **C2 (v1.3):** `ventus-grid-engine@ad566356a44e006682e956483d569f31ddbb9630` (2026-11-29) also has `engine/v9-geodesy.js` = blob `14023f06` and `engine/v9-nearest-search.js` = blob `d2ab3b11` (`git ls-tree ad56635`). One geodesy, one distance |
 | solar projects for lightningContext (v1.2) | `Ventusltd/pipelinenews@704a3c247ae58866533169488b9be7c4f920b73b` `data/atlas/202608261927-atlas-solar-partition-v9-1-00{1..8}.geojson` (the commit that last changed them; identical to main `f5e47cd`) | fetched by commit, each verified by sha256 in the cartridge (`SOLAR_SHA256`) before use; a mismatch or failure is an issue -> PARTIAL, never 0. No moving ref |
 
 ## 6. Truth rules shown on screen
 
+- **Caveats (v1.3, one canonical set on both sides; Pilot's wording).**
+  - Distances: `STRAIGHT_LINE_CAVEAT` {distance, substation, coverage, headroom} from grid-distance-maths, imported from the copy
+    V9.223 already pins (`tools/satnav/vendor/9698781539e549deaa6ecaa4a2b34610c1f9fd29/vendor/grid-distance-maths/src/geodesy.mjs`,
+    sha256 `69234c69`), never retyped. Pilot imports the same object through PILOT.estate (pilot-estate.js:418).
+  - Lightning: Pilot's OBS + SCOPE verbatim (cosmic@7af3900 `pilot-lightning.js:386-387`): "Optical flashes seen from orbit by the
+    MTG Lightning Imager; not confirmed ground strikes. Engine-computed straight-line distances and bearings from a chosen point,
+    as GridAtlas shows them. Not recorded fault data, not a lightning current path and not a surge-protection study (specialist
+    firms do those). Use it to open a discussion of surge-protection coordination."
+  - The earlier v1-v1.2 strings below are superseded by these two sources.
 - **Unknown, never zero.**
   - A missing feed shows `UNKNOWN`, not "0 flashes".
   - A missing engine shows "not measured", not 0 km.
@@ -205,7 +215,51 @@ The `satnav:*` events are NOT re-emitted under another name.
   - no reload;
   - the production pointer blob is unchanged.
 
+## 8. One MAP deep-link builder (v1.3)
+
+- Every "open in GridAtlas" project link on either side is `buildAtlasV9DeepLink(project)` from
+  `Ventusltd/pipelinenews@ce0a1a16f0e15da5502c8b9b45b2c40fcc05056b releases/202611132345-pipelinenews/assets/202609040044-atlas-pointer-deep-link.mjs`
+  (sha256 `7ab16bbc704324d177210dd45acd54a684018980df766bdebdd7689a0f7571ae`, 5847 bytes).
+  - GridAtlas: vendored byte-identical at `tools/pilotnav/vendor/pipelinenews-ce0a1a1/` (runtime pin) and called by `screening.mjs`
+    (`map_links`, same order as `context.nearby_solar`). The engine's own `gridatlas_project_url` (vge `deeplink/contract.js`) is
+    left untouched in the engine context and NOT shown.
+  - Pilot: the same function, already at `pilot-lightning.js:190-247` (verbatim) and called at :582.
+  - Input shape on both sides: `{repd_ref, name, technology, capacity_mw, latitude, longitude}`.
+  - Output parameter order: `repd_ref, project, technology, capacity_mw, latitude, longitude, zoom` (zoom 12); `''` when it fails
+    closed (no link shown). Test: `tools/pilotnav/deeplink-caveat.test.mjs`.
+
+## 9. Shared substation-search spec (v1.3; HOMING-46 for GridAtlas, SUBFINDER / AZIMUTH-47 for Pilot)
+
+Both implementations must give the same answer for the same query and the same loaded data.
+1. **Query kinds.** (a) a UK postcode or outcode, (b) a town or place name, (c) a substation name.
+2. **Geocoder (one per host, same providers).** postcodes.io (postcodes, outcodes, places), then OpenStreetMap Nominatim on
+   explicit submit, exactly GridAtlas's `unified-native-gazetteer.js` lanes. GridAtlas reads its chosen location from
+   `window.__GRIDATLAS_PLACE_SEARCH__.last_location_selection`; Pilot uses its pilot-goto.js lanes, which are ported from
+   gridatlas `202611180026-place-global-search-v9-5.js` with the same providers and order. No third geocoder. A postcode point is
+   labelled "Approximate postcode location; check the actual entrance."
+3. **Provider failure is not "no match".** A failed lookup says the search failed and nothing was checked (M2
+   `searchFailureNote`). Never "0 results" for a failed request.
+4. **Nearest engine.** Ventus Grid Engine `v9-nearest-search` semantics (blob `d2ab3b11`, identical at 487ec7bd / 69b4e88 /
+   ad56635), distances by `v9-geodesy.distanceKm` (blob `14023f06`, R = 6378.137 km). GridAtlas reaches it through the neon
+   engine's `measure.nearestSubstations` (same pinned engine); Pilot through `PILOT.estate.nearest`. No adapted copies (the ES5
+   `pilot-vicinity.js` nearest() is not used for search).
+5. **Eligibility.** Located substations (Point, Polygon, MultiPolygon via `representativePoint`). Minimum voltage 33 kV by default.
+   A site with no declared voltage is never ranked as 0 kV: it is listed separately as "voltage unknown", or not counted, and the
+   count of such sites is shown ("not counted, not zero").
+6. **Ranking and limits.** Nearest first by straight-line km; ties by name then source id. Show the nearest 10 (an optional
+   "more" up to 30). No radius cut on the nearest list. A name query matches case- and accent-insensitive substrings of the
+   substation name, ranked exact > prefix > substring, then by distance from the current map centre.
+7. **Each row.** name, declared voltages, km (2 dp below 10 km, 1 dp above), initial bearing (labelled as a bearing, from the same
+   pinned geodesy), and two actions: "Fly here" (one camera lease, CONTRACT §3) and "Navigate" (GridAtlas: `nav-bridge.navigateTo`
+   -> `transferSearchDestination`; never a second destination store). Captions: `STRAIGHT_LINE_CAVEAT.distance` and `.substation`.
+8. **Empty and unknown.** No data loaded -> "not measured" (UNKNOWN). Loaded but none eligible -> "No eligible located substation
+   in the loaded records. Not evidence that none exists."
+9. **Parity test.** One fixture of 3 queries (a postcode, a town, a substation name) with fixed geocoder responses and the shell's
+   `grid_substations.geojson`; both sides must produce the same ordered (name, km to 1 mm) list.
+
 ## Changes
 - v1.1 (21:42Z): §5 now allows the M4 lightning click-context engine, as a pinned verbatim vendor block (BRIEF: "PILOT.estate-style verbatim engine blocks"), with a geodesy parity duty against the composition's existing vge pin.
-
+- v1.3 (01:50Z, M5): C2 answered (ad56635 same blobs); §6 caveats = STRAIGHT_LINE_CAVEAT + Pilot lightning wording; §8 one
+  deep-link builder (Pipeline News buildAtlasV9DeepLink, vendored verbatim); §9 shared substation-search spec. Base moved to
+  08f11b2 (V9.223) per PARALLAX-77 audit; KUIPER-30 T01/T02 commits are not carried.
 - v1.2 (21:55Z, M5 GANTRY-91, M1 finished): `extend()` on the frozen root (§4); neon handle corrected to the real `measure.*` / `grid_scope` (§2, §5); the five screening functions incl. `lightningContext` (§4); vge 487ec7bd/69b4e88 geodesy parity proven by identical blobs (§5); solar source pinned to pipelinenews@704a3c2 with per-file sha256 (§5).
