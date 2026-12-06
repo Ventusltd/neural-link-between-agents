@@ -1,0 +1,207 @@
+From db7b542d76da52fb21b039343eccd0b73afaa242 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:08:42 +0000
+Subject: [PATCH] Drone View UKPN: back off after a failed archive load (2, 4,
+ 8 up to 60 s); Retry, data:retry and online ask at once (D1)
+
+While the UKPN host failed, every automatic ask (frame trigger, ukpn:query, the dark view's 2 Hz poll) started a new Worker
+and a new 2 MB request about every half second. Now the last failure is returned until the wait ends, the failed Worker
+is terminated, and asking by hand (panel, search, Random site, On map), data:retry and the browser coming back online
+ask at once. The status says "not loaded; next automatic try in N s", never that there are none.
+test_pilot_ukpn_backoff.py: no-browser test (node vm, stub PILOT, failing fetch, controlled clock).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-ukpn.js             | 28 +++++--
+ .../explore/theme/test_pilot_ukpn_backoff.py  | 80 +++++++++++++++++++
+ 2 files changed, 101 insertions(+), 7 deletions(-)
+ create mode 100644 tools/explore/theme/test_pilot_ukpn_backoff.py
+
+diff --git a/tools/explore/theme/pilot-ukpn.js b/tools/explore/theme/pilot-ukpn.js
+index 7205817..7841a25 100644
+--- a/tools/explore/theme/pilot-ukpn.js
++++ b/tools/explore/theme/pilot-ukpn.js
+@@ -160,10 +160,17 @@
+     if (!B || !B.allow || B.allow('ukpn')) return Promise.resolve();
+     return new Promise(function (res) { (function poll() { if (B.allow('ukpn')) res(); else setTimeout(poll, 250); })(); });
+   }
+-  function load() {
++  // Back-off after a failed load (D1; the same cure as the grid files, WP15B): automatic askers (the frame trigger,
++  // ukpn:query from other modules, the dark view's 2 Hz poll) get the last failure back without a new Worker or request
++  // until 2, 4, 8 ... 60 s have passed. Asking by hand (panel, search, Random site, On map), data:retry and the browser
++  // coming back online ask at once. While it waits the secondaries are "not loaded", never "none".
++  var fail = { n: 0, until: 0, p: null };
++  function backoffMs(n) { return Math.min(60000, 1000 * Math.pow(2, Math.max(1, n))); }
++  function load(force) {
+     if (DATA) return Promise.resolve(DATA);
+     if (loading) return loading;
+     if (P.offline) return Promise.reject(Error('Offline mode: UKPN secondary substations are not loaded'));
++    if (!force && fail.p && Date.now() < fail.until) return fail.p;
+     status('Loading UKPN secondary substations (2 MB, once)…');
+     loading = gateOpen().then(function () { return new Promise(function (resolve, reject) {
+       var url = null;
+@@ -182,13 +189,17 @@
+       worker.onerror = function () { worker = null; loadMain().then(resolve, reject); };
+       worker.postMessage({ op: 'load', url: ARCHIVE, sha: SHA, cell: CELL });
+     }); }).then(function (d) {
++      fail.n = 0; fail.until = 0; fail.p = null;
+       status(fmtN(d.n) + ' UKPN secondary substations loaded (' + fmtN(d.unplaced) + ' have no published location)');
+       P.emit && P.emit('ukpn:loaded', { count: d.n, sites: d.sites, unplaced: d.unplaced });
+       refreshNear(true); renderList();
+       return d;
+     }, function (err) {
+       loading = null;
+-      status('UKPN secondaries unavailable: ' + (err && err.message || err));
++      if (worker) { try { worker.terminate(); } catch (e) { /* gone */ } worker = null; }   // no Worker left behind per attempt
++      fail.n++; var wait = backoffMs(fail.n); fail.until = Date.now() + wait;
++      fail.p = Promise.reject(err); fail.p.catch(function () {});
++      status('UKPN secondaries unavailable: ' + (err && err.message || err) + ' (not loaded; next automatic try in ' + Math.round(wait / 1000) + ' s)');
+       throw err;
+     });
+     return loading;
+@@ -337,7 +348,7 @@
+       return list.length ? jump(list[0].i) : null;
+     }, function (e) { note(e.message); });
+   }
+-  function randomSite() { return load().then(function () { return jump(Math.floor(Math.random() * DATA.n)); }, function (e) { note(e.message); }); }
++  function randomSite() { return load(true).then(function () { return jump(Math.floor(Math.random() * DATA.n)); }, function (e) { note(e.message); }); }
+ 
+   /* ---------- drawing layer ---------- */
+   var drawn = [], cache = { at: 0, lat: 0, lon: 0, r: 0, list: [] };
+@@ -446,7 +457,7 @@
+       var on = bShow.getAttribute('aria-pressed') !== 'true';
+       bShow.setAttribute('aria-pressed', on ? 'true' : 'false');
+       if (P.setLayerVisible) P.setLayerVisible('ukpn', on); else layer.visible = on;
+-      if (on) load().catch(function () {});
++      if (on) load(true).catch(function () {});
+     });
+     acts.appendChild(bNext); acts.appendChild(bRand); acts.appendChild(bShow);
+     var head = el('p', 'p-ukpn-head', 'Nearest to you');
+@@ -458,7 +469,7 @@
+     body.appendChild(root);
+     var t = null;
+     inp.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { load().then(renderList, function () {}); }, 60); });
+-    form.addEventListener('submit', function (e) { e.preventDefault(); load().then(function () { var r = search(inp.value, dnoSel, 1); if (r.length) jump(r[0]); else renderList(); }, function () {}); });
++    form.addEventListener('submit', function (e) { e.preventDefault(); load(true).then(function () { var r = search(inp.value, dnoSel, 1); if (r.length) jump(r[0]); else renderList(); }, function () {}); });
+     inp.addEventListener('keydown', function (e) { e.stopPropagation(); });
+     ui = { body: body, status: st, input: inp, list: list, head: head, count: count };
+     return ui;
+@@ -486,7 +497,7 @@
+       li.appendChild(b); ui.list.appendChild(li);
+     });
+   }
+-  function openPanel() { buildPanel(); if (P.openPanel) P.openPanel('ukpn'); load().then(renderList, function () {}); }
++  function openPanel() { buildPanel(); if (P.openPanel) P.openPanel('ukpn'); load(true).then(renderList, function () {}); }
+ 
+   /* ---------- HUD, keys, triggers, events ---------- */
+   var triggerAt = 0;
+@@ -523,7 +534,9 @@
+     P.on('arrive', function () { refreshNear(true); if (ui && ui.input && !ui.input.value) renderList(); });
+     P.on('panel', function (p) { if (p && p.name === 'ukpn' && p.open) load().then(renderList, function () {}); });
+     P.on('origin', function () { cache.at = 0; });
++    P.on('data:retry', function () { if (fail.n && !DATA) load(true).catch(function () {}); });
+   }
++  if (W.addEventListener) W.addEventListener('online', function () { if (fail.n && !DATA) load(true).catch(function () {}); });
+   function start() {
+     if (P.addLayer) P.addLayer(layer);
+     buildPanel();
+@@ -540,7 +553,8 @@
+   }
+   if (P.ready) P.ready(start); else start();
+ 
+-  P.ukpn = { version: '1', load: load, loaded: function () { return !!DATA; }, count: function () { return DATA ? DATA.n : 0; },
++  P.ukpn = { version: '1', load: load, loaded: function () { return !!DATA; },
++    retry: function () { return load(true); }, backoff: function () { return { fails: fail.n, waitMs: Math.max(0, fail.until - Date.now()) }; }, count: function () { return DATA ? DATA.n : 0; },
+     near: near, cells: cells, search: search, site: site, find: byId,
+     jump: jump, details: details, cardHTML: cardHTML, detailsHTML: detailsHTML, open: openPanel, layer: layer,
+     kernel: kernel, _adopt: adopt, source: { archive: ARCHIVE, sha256: SHA, url: SOURCE_URL, credit: CREDIT } };
+diff --git a/tools/explore/theme/test_pilot_ukpn_backoff.py b/tools/explore/theme/test_pilot_ukpn_backoff.py
+new file mode 100644
+index 0000000..ce9d1ee
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_ukpn_backoff.py
+@@ -0,0 +1,80 @@
++"""No-browser test of the UKPN archive back-off in theme/pilot-ukpn.js (run D1).
++
++While the UKPN host fails, automatic askers (the frame trigger, ukpn:query from other modules, the dark view's 2 Hz poll)
++must not start a new Worker or request until 2, 4, 8 ... up to 60 s have passed; asking by hand, data:retry and the
++browser coming back online ask at once; the status says "not loaded", never that there are none.
++The module runs in node (vm) with a stub window.PILOT, a Worker that cannot start (so the main-thread path fetches) and a
++fetch that always fails, under a controllable clock. No network, no browser.
++Run: python3 -m pytest -q tools/explore/theme/test_pilot_ukpn_backoff.py
++"""
++from __future__ import annotations
++
++import json, shutil, subprocess
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++JS = HERE / 'pilot-ukpn.js'
++
++HARNESS = r"""
++const fs = require('fs'), vm = require('vm');
++const src = fs.readFileSync(process.argv[2], 'utf8');
++let now = 1e12; const RealDate = Date;
++class FakeDate extends RealDate { static now() { return now; } }
++const handlers = {}, statuses = []; let fetches = 0, workers = 0;
++const PILOT = {
++  module() {}, on(n, f) { (handlers[n] = handlers[n] || []).push(f); }, emit(n, d) { (handlers[n] || []).forEach(f => f(d)); },
++  hud(k, t) { if (t) statuses.push(t); }, ready() {}, offline: false,
++};
++const win = { PILOT, addEventListener(n, f) { (handlers['win:' + n] = handlers['win:' + n] || []).push(f); } };
++const ctx = { window: win, Date: FakeDate, Promise, setTimeout, clearTimeout, URL, Blob, Map, Set, Uint8Array, Float64Array,
++  Int32Array, Uint32Array, Float32Array, JSON, Math, Error, Array, Object, String, Number, isFinite, console,
++  Worker: function () { workers++; throw Error('no Worker here'); },
++  fetch: () => { fetches++; return Promise.reject(Error('HTTP 503 raw.githubusercontent.com')); } };
++win.fetch = ctx.fetch; win.Worker = ctx.Worker;
++vm.createContext(ctx); vm.runInContext(src, ctx);
++const U = PILOT.ukpn, tick = () => new Promise(r => setImmediate(r));
++async function ask() { let e = null; await U.load().catch(x => { e = x; }); return e; }
++async function query() { return new Promise(r => PILOT.emit('ukpn:query', { lat: 51.5, lon: -0.1, n: 1, reply: (l, m) => r([l, m]) })); }
++(async () => {
++  const out = {};
++  out.first = String(await ask()); out.f1 = fetches; out.b1 = U.backoff();
++  for (let i = 0; i < 20; i++) { await ask(); now += 50; }                 // 1 s of 20 Hz asking: no new request
++  const q = await query(); out.query = q[1]; out.f2 = fetches;
++  now += 1100; await ask(); out.f3 = fetches;                               // past the 2 s wait: one new request
++  out.b2 = U.backoff();
++  for (let i = 0; i < 30; i++) { await ask(); now += 100; }                 // 3 s inside the 4 s wait: none
++  out.f4 = fetches;
++  PILOT.emit('data:retry', {}); await tick(); await tick(); out.f5 = fetches; out.b3 = U.backoff();
++  (handlers['win:online'] || []).forEach(f => f()); await tick(); await tick(); out.f6 = fetches; out.b4 = U.backoff();
++  await U.retry().catch(() => 0); out.f7 = fetches;
++  for (let k = 0; k < 8; k++) await U.retry().catch(() => 0);
++  out.cap = U.backoff();
++  out.status = statuses[statuses.length - 1] || '';
++  out.workers = workers;
++  console.log(JSON.stringify(out));
++})().catch(e => { console.log(JSON.stringify({ crash: String(e && e.stack || e) })); });
++"""
++
++
++@pytest.mark.skipif(shutil.which('node') is None, reason='node not available')
++def test_ukpn_load_backs_off_and_retries_on_request(tmp_path):
++    h = tmp_path / 'harness.js'
++    h.write_text(HARNESS)
++    r = subprocess.run(['node', str(h), str(JS)], capture_output=True, text=True, timeout=60)
++    assert r.returncode == 0, r.stderr
++    o = json.loads(r.stdout.strip().splitlines()[-1])
++    assert 'crash' not in o, o
++    assert 'HTTP 503' in o['first'] and o['f1'] == 1 and o['b1']['fails'] == 1 and o['b1']['waitMs'] == 2000, o
++    assert o['f2'] == 1, o                                    # 20 automatic asks and a ukpn:query: no new request
++    assert o['query']['loaded'] is False and o['query']['state'] == 'error', o
++    assert o['f3'] == 2 and o['b2']['fails'] == 2 and o['b2']['waitMs'] == 4000, o
++    assert o['f4'] == 2, o
++    assert o['f5'] == 3 and o['b3']['fails'] == 3, o          # data:retry asks at once
++    assert o['f6'] == 4 and o['b4']['fails'] == 4, o          # the browser coming back online asks at once
++    assert o['f7'] == 5, o                                    # asking by hand asks at once
++    assert o['cap']['waitMs'] == 60000, o                     # the wait stops growing at 60 s
++    assert 'not loaded' in o['status'] and 'next automatic try in 60 s' in o['status'], o
++    assert ' 0 ' not in o['status'] and 'none' not in o['status'].lower(), o   # unknown, never zero
++    assert o['workers'] == o['f7'] + 8, o                     # one Worker attempt per real attempt, never more
+-- 
+2.43.0
+

@@ -1,8 +1,11 @@
 {
  "cluster": "defects",
- "ended": null,
+ "ended": "2026-12-06T20:55:14Z",
  "id": "D1",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/D1.json",
+ "lessons": [
+  "Before calling a red yours, run the same test on the base in the same slot run (A/B, alternating): two minutes of slot time settle what hours of reasoning cannot"
+ ],
  "model": "opus",
  "notes": [
   {
@@ -38,11 +41,23 @@
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/RELAY-1906.md#D1",
  "owns": "pilot-ukpn.js",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/D1.patch",
+ "product": {
+  "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+  "base_tag": "base/3b",
+  "branch": "pkg/D1",
+  "commits": 1,
+  "head": "db7b542d76da52fb21b039343eccd0b73afaa242",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/D1.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 123,
  "started": "2026-12-06T19:06:12Z",
- "status": "active",
+ "status": "ready",
+ "summary": "UKPN archive back-off (2, 4, 8 up to 60 s; Retry, data:retry, online clear it) on pkg/D1 db7b542 over main; no-browser test passes; ci.sh green; the vicinity 'timeout' red is on main too (A/B 2+2), caused by the fetch gate vs vicinity's 1.5 s wait, not by D1",
  "title": "Defect: the UKPN archive backs off after a failure instead of asking twice a second",
- "updated": "2026-12-06T20:09:55Z"
+ "updated": "2026-12-06T20:55:14Z"
 }
