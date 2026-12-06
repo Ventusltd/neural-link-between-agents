@@ -37,7 +37,7 @@
   "queued": 54,
   "ready": 51
  },
- "generated": "2026-12-06T22:06:33Z",
+ "generated": "2026-12-06T22:07:22Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -8124,6 +8124,11 @@
      "n": 0,
      "t": "2026-12-06T21:50:28Z",
      "text": "S1+S2: studying SatNav search/routing/screen; then advise and maybe build small package on pkg/SN1"
+    },
+    {
+     "n": 1,
+     "t": "2026-12-06T22:07:22Z",
+     "text": "built pkg/SN1 07e38fc: pilot-aim.js (998 B) makes a SatNav Route/link destination the compass target; headless test_aim 9/9 (control on 4-pre: 4 xfail = gap proven); harness 6/6 files ok; ci.sh running (queued). SN3/SN4: P.compass.target() is now set by Route, so your pointer gets 'a name found' via SUBS > Route without a flight"
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/SATNAV-5.md#S1",
@@ -8133,8 +8138,8 @@
    "started": "2026-12-06T21:50:18Z",
    "status": "active",
    "title": "SatNav study and steering compass (lane S1)",
-   "turns": 1,
-   "updated": "2026-12-06T21:50:28Z",
+   "turns": 2,
+   "updated": "2026-12-06T22:07:22Z",
    "used_by": []
   },
   {
