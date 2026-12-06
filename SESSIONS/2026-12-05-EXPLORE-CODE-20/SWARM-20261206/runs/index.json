@@ -31,13 +31,13 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 22,
+  "active": 21,
   "done": 55,
   "paused": 2,
   "queued": 54,
-  "ready": 51
+  "ready": 52
  },
- "generated": "2026-12-06T22:07:22Z",
+ "generated": "2026-12-06T22:07:34Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -4349,10 +4349,14 @@
    "cj": 1,
    "cluster": "fluid controls",
    "effort": "max",
-   "ended": null,
+   "ended": "2026-12-06T22:07:34Z",
    "id": "N2",
    "k": 4086996190,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/N2.json",
+   "lessons": [
+    "Cut hunks on the candidate as it stands and git-apply them on a fresh export, the way the integrator will; diffs cut on main and a table that predates a fix look right and do not apply.",
+    "The d634219 pinch-ease line has had no browser run; A4's test_pilot_maphand.mjs:83 pins the old line and needs one string changed (TO-A4.md)."
+   ],
    "model": "fable",
    "notes": [
     {
@@ -4427,14 +4431,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N2",
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/N2.patch",
+   "product": {
+    "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+    "base_tag": "base/3b",
+    "branch": "pkg/N2",
+    "commits": 12,
+    "head": "d634219e51d3cf36f219839edc782c434474edaa",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 3
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/N2.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 109,
    "started": "2026-12-06T18:01:35Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "N2 height (rail by height alone, no FAST floor, pinch about the fingers, Down chip 3 to 25 km) is READY at pkg/N2 d634219, with hunks recut on train/4-pre 683e2e3; browser run 4 '2 passed, 18 deselected', ci.sh green on the candidate and the worktree. V1 finding 3 fixed: the pinch's height now follows the fingers while they are down (80% after the lift down to 19%), headless only; rides the next version.",
    "title": "Fluid controls: height, up and down with ease",
    "turns": 14,
-   "updated": "2026-12-06T21:48:28Z",
+   "updated": "2026-12-06T22:07:34Z",
    "used_by": [],
    "uses": [
     "WP28",
