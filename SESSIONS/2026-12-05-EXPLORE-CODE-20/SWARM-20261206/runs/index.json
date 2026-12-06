@@ -19,13 +19,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 20,
+  "active": 19,
   "blocked": 1,
   "done": 30,
   "queued": 45,
-  "ready": 11
+  "ready": 12
  },
- "generated": "2026-12-06T17:37:31Z",
+ "generated": "2026-12-06T17:37:39Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -1580,10 +1580,15 @@
   {
    "approx": true,
    "cluster": "recommendation builds",
-   "ended": null,
+   "ended": "2026-12-06T17:37:39Z",
    "id": "B08",
    "k": 3056921778,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B08.json",
+   "lessons": [
+    "Playwright page.evaluate calls a string expression that evaluates to a function: end such strings with '; 0' or PILOT.on's unsubscribe runs.",
+    "Check event declarations after all modules load, not at the first emit: a module may send to one that loads later.",
+    "When owners are mid-edit, make hunks on their current trees (git merge-file) instead of base; 8 of 24 base hunks conflicted."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -1598,15 +1603,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B08",
-   "report": null,
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/B08.patch",
+   "product": {
+    "base": "1c84d43c75c6ac7723660a5aa9a5728b5dcda3c6",
+    "base_tag": "base/1",
+    "branch": "pkg/B08",
+    "commits": 4,
+    "head": "ca3fef9d6000c59ddb18dc6f5ccec0631a31c13e",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 24
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/B08.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 46,
    "started": "2026-12-06T16:17:30Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "GRID off draws nothing (core PILOT.grid + layer groups + ink counter), declared events in every module, data door for graph/lightning, one module list; tests test_pilot_gridoff.py (pass) and test_pilot_events.py (pass); product changes as hunks",
    "title": "Core hygiene: layer groups, grid-off rule, declared events",
    "turns": 2,
-   "updated": "2026-12-06T17:28:06Z",
+   "updated": "2026-12-06T17:37:39Z",
    "used_by": [],
    "uses": [
     "R6",
