@@ -1,0 +1,1875 @@
+From e8ee8a71645509109cee772a4b9db38395c4701f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:14:23 +0000
+Subject: [PATCH 1/5] Drone View, the hand and the frame (N5): no ids written
+ on the map, a quiet hover, REPD filters that load
+
+Secondary substations (pilot-ukpn.js). The UK Power Networks register has no site names, only functional
+locations (LPN-S000000031081). The layer wrote the six nearest as labels; a newcomer cannot read them. Now a
+secondary is a dot: the id stays on its card and in the list, and a source that carries names would get names.
+The nearest query ran again every 250 ms at a hover (the skip test joined its three conditions with "and");
+it now runs when the camera has moved, the origin has moved, or once a second for terrain that arrived late.
+The dots are one path and one fill a style, not a path and a fill a site (1,500 a frame in central London).
+Counted in node on the same hover: 32,112 distance calls and 720 id labels in 2 s before, 8,090 and none now;
+1,500 fills a frame before, 1 now.
+
+REPD (pilot-repd.js). Choosing Solar and Operational only stored the choice and the panel went on saying
+"Not loaded yet". A choice now loads the register, switches the layer on (never against a box the visitor
+has unticked) and, with nothing typed, lists the nearest sites that match. The nearest list is rebuilt only
+while its panel is open.
+
+Tests: test_pilot_fluid.mjs (no browser) and test_pilot_fluid.py (browser; also measures calls a frame by
+stage, DOM writes, the hand's delay and the frame at two pixel ratios for any tree it is pointed at).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-repd.js        |  40 +-
+ tools/explore/theme/pilot-ukpn.js        |  94 ++--
+ tools/explore/theme/test_pilot_fluid.mjs | 176 +++++++
+ tools/explore/theme/test_pilot_fluid.py  | 641 +++++++++++++++++++++++
+ 4 files changed, 912 insertions(+), 39 deletions(-)
+ create mode 100644 tools/explore/theme/test_pilot_fluid.mjs
+ create mode 100644 tools/explore/theme/test_pilot_fluid.py
+
+diff --git a/tools/explore/theme/pilot-repd.js b/tools/explore/theme/pilot-repd.js
+index ba2b946..91728f3 100644
+--- a/tools/explore/theme/pilot-repd.js
++++ b/tools/explore/theme/pilot-repd.js
+@@ -1,7 +1,8 @@
+ /* Pilot module W06 (TURBINE-46): REPD sites layer, search and jump-to. Contract: /tmp/vk/pilot200/CONTRACT.md v1.
+    Data: the GridAtlas browser registry of the Renewable Energy Planning Database (DESNZ), streamed from GridAtlas's published
+-   URL (PILOT.data.GA + data/repd_browser_registry_<generation>.json) only when the layer is switched on, the REPD search is
+-   used, or #repd=<ref> is in the address. Nothing is copied into cosmic; nothing loads before first paint.
++   URL (PILOT.data.GA + data/repd_browser_registry_<generation>.json) only when the layer is switched on, a filter is
++   chosen, the REPD search is used, or #repd=<ref> is in the address. Nothing is copied into cosmic; nothing loads before
++   first paint.
+    Search scoring is ported to plain script from GridAtlas (Ventusltd/gridatlas, Apache-2.0)
+    ui/cartridges/202608290716-repd-address-flyto.mjs @ f944f8dcbc09cd09c0895f0126682ec241cd576f
+    (normalizeSearchText, parseAtlasQuery, scoreRecord, rankRepdProjects). Every site shown is a REPD record at its published
+@@ -319,7 +320,7 @@
+ 
+   // ---- S11 / S13 panel UI (DOM built with textContent; no record text through innerHTML)
+   var ui = { state: function () {}, chips: function () {}, results: function () {}, nearest: function () {} };
+-  var body = null, els = {}, tab = 'results', qTimer = 0, lastNear = 0;
++  var body = null, els = {}, tab = 'results', qTimer = 0, lastNear = 0, userOff = false;
+   function el(tag, cls, text, attrs) {
+     var e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text;
+     if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e;
+@@ -348,7 +349,7 @@
+     [tog, els.state, els.retry, els.q, els.tchips, els.schips, tabs, els.list, legend, el('p', 'p-repd-small', TRUTH), els.credit].forEach(function (x) { w.appendChild(x); });
+     body.appendChild(w);
+ 
+-    els.on.addEventListener('change', function () { setVisible(els.on.checked); });
++    els.on.addEventListener('change', function () { userOff = !els.on.checked; setVisible(els.on.checked); });
+     els.retry.addEventListener('click', function () { load().then(function () { ui.results(); ui.nearest(true); }, function () {}); });
+     els.q.addEventListener('input', function () { tab = 'results'; clearTimeout(qTimer); qTimer = setTimeout(runSearch, 200); });
+     els.q.addEventListener('keydown', function (e) {
+@@ -357,13 +358,13 @@
+     });
+     w.addEventListener('click', function (e) {
+       var c = e.target.closest && e.target.closest('[data-p-repd-chip]'); if (!c) return;
+-      var kv = c.getAttribute('data-p-repd-chip').split(':'); setFilter(kv[0], kv[1]);
++      var kv = c.getAttribute('data-p-repd-chip').split(':'); setFilter(kv[0], kv[1]); chose();
+     });
+     els.tRes.addEventListener('click', function () { tab = 'results'; ui.results(); });
+     els.tNear.addEventListener('click', function () { tab = 'nearest'; ensure().then(function () { ui.nearest(true); }, function () {}); ui.tabs(); });
+ 
+     ui.state = function () {
+-      var t = state === 'idle' ? 'Not loaded yet. The register (about 1.7 MB) loads when you switch the layer on or search.'
++      var t = state === 'idle' ? 'Not loaded yet. The register (about 1.7 MB) loads when you switch the layer on, choose a filter or search.'
+         : state === 'loading' ? 'Loading the REPD register from GridAtlas…'
+         : state === 'ready' ? N.toLocaleString() + ' REPD sites ready' + (skipped ? ' (' + skipped + ' without usable coordinates left out)' : '') + '.'
+         : err;
+@@ -386,11 +387,18 @@
+       res.forEach(function (m) { els.list.appendChild(row(m.i, m.reasons.join(', '))); });
+     };
+     ui.nearest = function (force) {
+-      if (tab !== 'nearest' || state !== 'ready') return; ui.tabs();
++      if (tab !== 'nearest') return;
++      if (state !== 'ready') {   // the list waits for the register; the line above it says why (loading, or the failure)
++        if (force) { ui.tabs(); els.list.textContent = ''; if (state === 'loading') els.list.appendChild(el('li', 'p-repd-small', 'The nearest sites will be listed here once the register has loaded.')); }
++        return;
++      }
++      ui.tabs();
+       var now = Date.now(); if (!force && now - lastNear < 500) return; lastNear = now;
+       var c = P.camLL ? P.camLL() : null; if (!c) return;
+       els.list.textContent = '';
+-      nearest(c.lat, c.lon, 10).forEach(function (o) {
++      var got = nearest(c.lat, c.lon, 10);
++      if (!got.length) { els.list.appendChild(el('li', 'p-repd-small', 'No REPD site matches these filters.')); return; }
++      got.forEach(function (o) {
+         els.list.appendChild(row(o.i, fmtD(o.d) + ' ' + compass(P.bearing(c.lat, c.lon, LAT[o.i], LON[o.i]))));
+       });
+     };
+@@ -409,6 +417,16 @@
+   function fmtD(m) { return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' km'; }
+   function compass(deg) { return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(((deg % 360) + 360) % 360 / 45) % 8]; }
+   function ensure() { return state === 'ready' ? Promise.resolve(N) : load(); }
++  // Choosing a filter is asking to see those sites. In the owner's recording of 6 December 2026 he chose Solar and
++  // Operational and the panel still read "Not loaded yet": a chip only stored the choice. Now a choice loads the
++  // register, switches the layer on and, when nothing is typed in the search box, lists the nearest sites that match.
++  function chose() {
++    if (els.q && !els.q.value.trim()) tab = 'nearest';
++    if (!layer.visible && !userOff) setVisible(true);   // never against a box the visitor has just unticked
++    var p = ensure();
++    ui.nearest(true);
++    p.then(function () { ui.results(); ui.nearest(true); }, function () { ui.nearest(true); });
++  }
+   function runSearch(go) {
+     ensure().then(function () {
+       ui.results();
+@@ -449,7 +467,11 @@
+     var ref = q && String(q.ref); if (!ref) return;
+     ensure().then(function () { var i = byRef[ref]; if (i == null) P.note('REPD ref ' + ref + ' is not in the register.', 3500); else show(i, !!q.instant); }, function () {});
+   });
+-  P.onFrame(function () { if (tab === 'nearest' && body && state === 'ready') ui.nearest(false); });
++  // The nearest list follows the camera only while its panel is open. Before, once "Nearest to me" had been chosen it was
++  // rebuilt twice a second for the rest of the visit, panel shut or not: a distance to every site and ten new rows each time.
++  function shown() { return !P.openPanelName || P.openPanelName() === 'repd'; }
++  P.onFrame(function () { if (tab === 'nearest' && body && state === 'ready' && shown()) ui.nearest(false); });
++  P.on('panel', function (p) { if (p && p.name === 'repd' && p.open) ui.nearest(true); });
+ 
+   // ---- S17 deep link #repd=<ref>
+   var TEST = /[?&]repdtest=1/.test((W.location && W.location.search) || '');
+diff --git a/tools/explore/theme/pilot-ukpn.js b/tools/explore/theme/pilot-ukpn.js
+index 7205817..1bfd7a7 100644
+--- a/tools/explore/theme/pilot-ukpn.js
++++ b/tools/explore/theme/pilot-ukpn.js
+@@ -138,7 +138,9 @@
+   }
+   function adopt(o) {
+     DATA = { n: o.n, ids: o.ids.split('\n'), upper: o.upper.split('\n'), lat: o.lat, lon: o.lon, dno: o.dno, tc: o.tc, kvi: o.kvi, kvTab: o.kvTab,
+-      ix: o.ix, sites: o.sites, unplaced: o.unplaced, transformers: o.transformers, byIdMap: null };
++      ix: o.ix, sites: o.sites, unplaced: o.unplaced, transformers: o.transformers, byIdMap: null,
++      names: typeof o.names === 'string' ? o.names.split('\n') : null };   // this register publishes no site name: null
++    cache.at = 0;
+     return DATA;
+   }
+   function byId(id) {
+@@ -325,7 +327,7 @@
+     if (P.emit) P.emit('ukpn:select', { id: s.id, lat: s.lat, lon: s.lon });
+     if (P.hash) P.hash('ukpn', s.id);
+     if (!P.flyTo) { showCard(i); return Promise.resolve(s); }
+-    var pr = P.flyTo(s.lat, s.lon, { alt: 140, dist: 260, label: s.id, source: 'ukpn', id: s.id });
++    var pr = P.flyTo(s.lat, s.lon, { alt: 140, dist: 260, label: siteName(i), source: 'ukpn', id: s.id });   // a name if the source has one; the id is on the card
+     return Promise.resolve(pr).then(function () { if (selected === i) showCard(i); return s; }, function () { return null; });
+   }
+   function camLL() { var c = P.camLL ? P.camLL() : null; return c && isFinite(c.lat) ? c : null; }
+@@ -340,19 +342,44 @@
+   function randomSite() { return load().then(function () { return jump(Math.floor(Math.random() * DATA.n)); }, function (e) { note(e.message); }); }
+ 
+   /* ---------- drawing layer ---------- */
+-  var drawn = [], cache = { at: 0, lat: 0, lon: 0, r: 0, list: [] };
++  // The nearest sites round the camera, kept between frames: local metres (the core's floating origin), the ground under
++  // each, and the distance the list was built with. Rebuilt when the camera has moved a twentieth of the radius, the
++  // radius has changed by a fifth, the origin has moved, or after REFRESH_MS (terrain that arrived late). At a hover
++  // nothing is asked again in between: before, the whole query ran every 250 ms whether or not anything had moved.
++  var REFRESH_MS = 1000, MIN_GAP_MS = 250, LIST_MAX = 1500;
++  var cache = { at: 0, lat: 0, lon: 0, r: 0, list: [], n: 0, queries: 0, local: false, cap: 0, X: null, Y: null, Z: null, I: null, M: null };
++  var drawn = { n: 0, x: null, y: null, i: null };
++  function room(n) {   // typed arrays for the list, grown when a longer list is asked for (never per frame)
++    if (n <= cache.cap) return;
++    cache.cap = n; ['X', 'Y', 'Z', 'M'].forEach(function (k) { cache[k] = new Float32Array(n); }); cache.I = new Int32Array(n);
++    drawn.x = new Float32Array(n); drawn.y = new Float32Array(n); drawn.i = new Int32Array(n);
++  }
++  room(LIST_MAX);
+   function refreshNear(force, v) {
+     var c = v ? v.cam : camLL(); if (!c || !DATA) return;
+-    var r = v ? Math.max(500, Math.min(v.radius || 4000, 25000)) : 4000, now = Date.now();
+-    if (!force && now - cache.at < 250 && hav(c.lat, c.lon, cache.lat, cache.lon) < 0.05 * r && Math.abs(r - cache.r) < 0.2 * r) return;
+-    cache = { at: now, lat: c.lat, lon: c.lon, r: r, list: near(c.lat, c.lon, 1500, r) };
++    var r = v ? Math.max(500, Math.min(v.radius || 4000, 25000)) : 4000, now = Date.now(), age = now - cache.at;
++    if (!force) {
++      if (age < MIN_GAP_MS) return;
++      if (age < REFRESH_MS && hav(c.lat, c.lon, cache.lat, cache.lon) < 0.05 * r && Math.abs(r - cache.r) < 0.2 * r) return;
++    }
++    var list = near(c.lat, c.lon, LIST_MAX, r), n = list.length, toXY = P.fromLatLon, gnd = P.ground;
++    room(n);
++    for (var k = 0; k < n; k++) {
++      var i = list[k].i, q = toXY ? toXY(DATA.lat[i], DATA.lon[i]) : null;
++      cache.I[k] = i; cache.M[k] = list[k].m;
++      if (q) { cache.X[k] = q[0]; cache.Y[k] = q[1]; cache.Z[k] = gnd ? +gnd(DATA.lat[i], DATA.lon[i]) || 0 : 0; }
++    }
++    cache.at = now; cache.lat = c.lat; cache.lon = c.lon; cache.r = r; cache.list = list; cache.n = n; cache.local = !!toXY; cache.queries++;
+   }
+-  function overlaps(b, boxes) { for (var k = 0; k < boxes.length; k++) { var o = boxes[k]; if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return true; } return false; }
++  function siteName(i) { return DATA && DATA.names && DATA.names[i] ? String(DATA.names[i]) : ''; }
++  // one path and one fill for a run of dots [x, y, r, ...]: a thousand dots are one draw, not a thousand
++  function dots(g, a, n) { g.beginPath(); for (var k = 0; k < n; k += 3) { g.moveTo(a[k] + a[k + 2], a[k + 1]); g.arc(a[k], a[k + 1], a[k + 2], 0, 6.2832); } }
++  var nearA = [], farA = [], ringA = [];
+   var layer = {
+     id: 'ukpn', title: 'UKPN secondary substations', order: 50, visible: true,
+     credit: 'UKPN secondary substations: ' + CREDIT,
+     draw: function (g, v) {
+-      drawn = [];
++      drawn.n = 0;
+       if (!DATA || !v || !v.cam) return;
+       var agl = v.cam.agl != null ? v.cam.agl : v.cam.alt;
+       g.save();
+@@ -371,35 +398,41 @@
+         g.restore(); return;
+       }
+       refreshNear(false, v);
+-      var list = cache.list, boxes = [], labels = 0;
+-      g.lineWidth = 1.5;
+-      for (var k = 0; k < list.length; k++) {
+-        var i = list[k].i, p = v.project(DATA.lat[i], DATA.lon[i], null);
++      var n = cache.n, nn = 0, nf = 0, nr = 0, sel = null, xyz = cache.local && v.projectXYZ;
++      for (var k = 0; k < n; k++) {
++        var i = cache.I[k], p = xyz ? v.projectXYZ(cache.X[k], cache.Y[k], cache.Z[k]) : v.project(DATA.lat[i], DATA.lon[i], null);
+         if (!p || p.x < -10 || p.y < -10 || p.x > v.w + 10 || p.y > v.h + 10) continue;
+         var r = Math.max(1.6, Math.min(8, 1400 / p.d));
+-        g.globalAlpha = p.d < 8000 ? 1 : 0.6;
+-        g.fillStyle = i === selected ? '#ffffff' : COLOR;
+-        g.beginPath(); g.arc(p.x, p.y, r, 0, 6.2832); g.fill();
+-        if (r > 4) { g.strokeStyle = '#04271f'; g.stroke(); }
+-        drawn.push([p.x, p.y, i]);
++        if (i === selected) sel = [p.x, p.y, r];
++        else if (p.d < 8000) { nearA[nn++] = p.x; nearA[nn++] = p.y; nearA[nn++] = r; }
++        else { farA[nf++] = p.x; farA[nf++] = p.y; farA[nf++] = r; }
++        if (r > 4) { ringA[nr++] = p.x; ringA[nr++] = p.y; ringA[nr++] = r; }
++        var m = drawn.n++; drawn.x[m] = p.x; drawn.y[m] = p.y; drawn.i[m] = i;
+       }
+-      // FLOC labels on the 6 nearest within 700 m, de-overlapped.
+-      g.globalAlpha = 1; g.font = '600 11px ui-monospace, Menlo, monospace'; g.textBaseline = 'bottom';
+-      for (k = 0; k < list.length && labels < 6 && list[k].m <= 700; k++) {
+-        var j = list[k].i, q = v.project(DATA.lat[j], DATA.lon[j], null); if (!q || q.x < 0 || q.y < 16 || q.x > v.w || q.y > v.h) continue;
+-        if (P.label) { P.label(DATA.ids[j], q.x, q.y, { pri: j === selected ? 60 : 20, d: list[k].m, color: COLOR, r: 5, at: 'above', group: 'ukpn', key: 'uk:' + j }); labels++; continue; }   // UI2 LEGIBILITY
+-        var t = DATA.ids[j], tw = g.measureText(t).width, bx = [q.x - tw / 2 - 3, q.y - 22, q.x + tw / 2 + 3, q.y - 7];
+-        if (overlaps(bx, boxes)) continue;
+-        boxes.push(bx); labels++;
+-        g.fillStyle = 'rgba(0,20,16,.72)'; g.fillRect(bx[0], bx[1], bx[2] - bx[0], bx[3] - bx[1]);
+-        g.fillStyle = COLOR; g.textAlign = 'center'; g.fillText(t, q.x, q.y - 8);
++      g.fillStyle = COLOR;
++      if (nf) { g.globalAlpha = 0.6; dots(g, farA, nf); g.fill(); }
++      g.globalAlpha = 1;
++      if (nn) { dots(g, nearA, nn); g.fill(); }
++      if (sel) { g.fillStyle = '#ffffff'; dots(g, sel, 3); g.fill(); }
++      if (nr) { g.lineWidth = 1.5; g.strokeStyle = '#04271f'; dots(g, ringA, nr); g.stroke(); }
++      // Names, never ids (owner, 6 December 2026: "Names where there are names, nothing where there are not, the id on
++      // the card"). This register publishes no site name, only the functional location (LPN-S000000031081), which a
++      // newcomer cannot read: so nothing is written beside a dot, and the id is on the card and in the list. A source
++      // that carries names gets the six nearest within 700 m, through the core placer.
++      if (DATA.names && P.label) {
++        for (var labels = 0, q = 0; q < n && labels < 6 && cache.M[q] <= 700; q++) {
++          var j = cache.I[q], nm = siteName(j); if (!nm) continue;
++          var s = xyz ? v.projectXYZ(cache.X[q], cache.Y[q], cache.Z[q]) : v.project(DATA.lat[j], DATA.lon[j], null);
++          if (!s || s.x < 0 || s.y < 16 || s.x > v.w || s.y > v.h) continue;
++          if (P.label(nm, s.x, s.y, { pri: j === selected ? 60 : 20, d: cache.M[q], color: COLOR, r: 5, at: 'above', group: 'ukpn', key: 'uk:' + j })) labels++;
++        }
+       }
+       g.restore();
+     },
+     pick: function (sx, sy) {
+-      var best = null, bd = 22;
+-      for (var k = 0; k < drawn.length; k++) { var d = Math.hypot(drawn[k][0] - sx, drawn[k][1] - sy); if (d <= bd) { bd = d; best = drawn[k][2]; } }
+-      if (best == null) return null;
++      var best = -1, bd = 22;
++      for (var k = 0; k < drawn.n; k++) { var d = Math.hypot(drawn.x[k] - sx, drawn.y[k] - sy); if (d <= bd) { bd = d; best = drawn.i[k]; } }
++      if (best < 0) return null;
+       var s = site(best); selected = best;
+       if (P.emit) P.emit('ukpn:select', { id: s.id, lat: s.lat, lon: s.lon });
+       return { title: s.id, html: cardHTML(best), lat: s.lat, lon: s.lon, id: s.id, cap: 'UKPN SECONDARY SUBSTATION' };
+@@ -542,6 +575,7 @@
+ 
+   P.ukpn = { version: '1', load: load, loaded: function () { return !!DATA; }, count: function () { return DATA ? DATA.n : 0; },
+     near: near, cells: cells, search: search, site: site, find: byId,
++    stats: function () { return { queries: cache.queries, listed: cache.n, drawn: drawn.n, names: !!(DATA && DATA.names) }; },   // counts only (tests, the budget's read-out)
+     jump: jump, details: details, cardHTML: cardHTML, detailsHTML: detailsHTML, open: openPanel, layer: layer,
+     kernel: kernel, _adopt: adopt, source: { archive: ARCHIVE, sha256: SHA, url: SOURCE_URL, credit: CREDIT } };
+ })();
+diff --git a/tools/explore/theme/test_pilot_fluid.mjs b/tools/explore/theme/test_pilot_fluid.mjs
+new file mode 100644
+index 0000000..036005f
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_fluid.mjs
+@@ -0,0 +1,176 @@
++// No-browser checks for lane N5 of FLUID-5 (the hand and the frame). Run: node test_pilot_fluid.mjs [theme folder] [base theme folder]
++// It loads the shipped pilot-ukpn.js into a stand-in for window.PILOT with a 2D context that only counts, and, when the
++// core carries the labels block (N5's hunk for pilot.js, between LABELS:BEGIN and LABELS:END), runs that block as shipped.
++// With a second folder (the build before this lane) the same hover is played on it and both sets of numbers are printed.
++// Not a browser: no pixels and no layout. The browser twin is test_pilot_fluid.py.
++import { readFileSync, existsSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import path from 'node:path';
++import assert from 'node:assert/strict';
++
++const theme = process.argv[2] || path.dirname(fileURLToPath(import.meta.url));
++const base = process.argv[3] || process.env.FLUID_BASE_THEME || '';
++const RAD = Math.PI / 180;
++let passed = 0;
++function ok(name, fn) { try { fn(); passed++; console.log('ok   ' + name); } catch (e) { console.log('FAIL ' + name + '\n     ' + String(e.message).split('\n').join('\n     ')); process.exitCode = 1; } }
++
++// ---------------------------------------------------------------- a counting 2D context
++function counter() {
++  const n = {};
++  const g = new Proxy({ measureText: t => { n.measureText = (n.measureText || 0) + 1; return { width: String(t).length * 7 }; } }, {
++    get: (t, k) => (k in t ? t[k] : (t[k] = function () { n[k] = (n[k] || 0) + 1; })), set: (t, k, v) => { if (k === 'font') n.fontSet = (n.fontSet || 0) + 1; t[k] = v; return true; } });
++  return { g, n, reset() { for (const k of Object.keys(n)) delete n[k]; } };
++}
++
++// ---------------------------------------------------------------- the secondaries layer on a stand-in PILOT
++const ID_RX = /^[A-Z]{3}-[A-Z]?[0-9A-Z]{6,}/;
++function ukpn(dir, opts = {}) {
++  const st = { dist: 0, labels: [], layers: [], flights: [], clock: 1e6 };
++  const lat0 = 51.5105, lon0 = -0.13, kx = 111320 * Math.cos(lat0 * RAD);
++  const P = {
++    module() {}, bearing: () => 0, esc: s => String(s),
++    dist(la1, lo1, la2, lo2) { st.dist++; const a = Math.sin((la2 - la1) * RAD / 2), b = Math.sin((lo2 - lo1) * RAD / 2); const h = a * a + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * b * b; return 6378137 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)); },
++    fromLatLon: (la, lo) => [(lo - lon0) * kx, (la - lat0) * 111320], ground: () => 12,
++    label(t, x, y, o) { st.labels.push({ t: String(t), o }); return true; },
++    addLayer(l) { st.layers.push(l); return l; },
++    flyTo(la, lo, o) { st.flights.push(o); return Promise.resolve({}); },
++    card() {}, emit() {},
++    camLL: () => ({ lat: st.cam.lat, lon: st.cam.lon, agl: 233 }),
++  };
++  st.cam = { lat: lat0, lon: lon0, agl: 233 };
++  const realNow = Date.now; Date.now = () => st.clock;
++  try { new Function('window', readFileSync(path.join(dir, 'pilot-ukpn.js'), 'utf8'))({ PILOT: P, document: null }); } finally { Date.now = realNow; }
++  const U = P.ukpn, K = U.kernel(globalThis);
++  // 4,000 sites scattered within about 3 km of Leicester Square (deterministic), ids in the register's own form
++  let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
++  const n = 4000, r = { n, ids: [], lat: new Float64Array(n), lon: new Float64Array(n), dno: new Uint8Array(n), tc: new Uint16Array(n), kvi: new Uint16Array(n), kvTab: ['11 kV primary'], sites: n, unplaced: 0, transformers: n };
++  for (let i = 0; i < n; i++) { const a = rnd() * 6.2832, d = Math.sqrt(rnd()) * 3000; r.lat[i] = lat0 + Math.cos(a) * d / 111320; r.lon[i] = lon0 + Math.sin(a) * d / kx; r.ids.push('LPN-S' + String(30000000 + i).padStart(12, '0')); r.tc[i] = 1; r.dno[i] = 1; }
++  const o = K.pack(r, 0.02).o;
++  if (opts.names) o.names = r.ids.map((_, i) => (i % 3 === 0 ? 'Site name ' + i : '')).join('\n');
++  U._adopt(o);
++  const view = () => ({ cam: st.cam, lod: 0, radius: 2500 + 233 * 6, w: 390, h: 844, f: 523, bbox: null,
++    projectXYZ: (x, y, z) => { const dx = x - (st.cam.lon - lon0) * kx, dy = y - (st.cam.lat - lat0) * 111320, d = Math.hypot(dx, dy) + 60; return { x: 195 + dx * 0.06, y: 422 - dy * 0.12, d }; },
++    project(la, lo) { const q = P.fromLatLon(la, lo); return this.projectXYZ(q[0], q[1], 0); } });
++  const layer = st.layers.find(l => l.id === 'ukpn');
++  const C = counter();
++  return { st, P, U, layer, C, view,
++    frame(ms) { st.clock += ms == null ? 16.7 : ms; const realN = Date.now; Date.now = () => st.clock; try { layer.draw(C.g, view()); } finally { Date.now = realN; } } };
++}
++
++// one second of hover at 60 frames a second, after a first frame: what the layer asks and draws
++function hover(dir) {
++  const H = ukpn(dir); H.frame(1000); H.frame(300);
++  H.st.dist = 0; H.st.labels = []; H.C.reset();
++  for (let i = 0; i < 120; i++) H.frame(16.7);                       // 2 s
++  return { dist: H.st.dist, labels: H.st.labels.length, ids: H.st.labels.filter(l => ID_RX.test(l.t)).length, fills: (H.C.n.fill || 0) / 120, strokes: (H.C.n.stroke || 0) / 120,
++           arcs: (H.C.n.arc || 0) / 120, text: (H.C.n.fillText || 0) + (H.C.n.strokeText || 0), H };
++}
++
++const now = hover(theme);
++if (base && existsSync(path.join(base, 'pilot-ukpn.js'))) {
++  const was = hover(base);
++  console.log(`     before (${path.basename(base)}): 2 s of hover = ${was.dist} distance calls, ${was.labels} labels queued of which ${was.ids} are ids, ${was.fills.toFixed(0)} fills and ${was.arcs.toFixed(0)} dots a frame`);
++}
++console.log(`     this theme:        2 s of hover = ${now.dist} distance calls, ${now.labels} labels queued of which ${now.ids} are ids, ${now.fills.toFixed(1)} fills and ${now.arcs.toFixed(0)} dots a frame`);
++
++ok('secondaries: no identifier is queued as a label, and no text is drawn by the layer', () => {
++  assert.equal(now.ids, 0, 'ids queued as labels'); assert.equal(now.labels, 0, 'this register has no names: nothing is written'); assert.equal(now.text, 0);
++});
++ok('secondaries: the dots are a few draws a frame, not one a site', () => {
++  assert.ok(now.arcs >= 300, 'dots drawn: ' + now.arcs);
++  assert.ok(now.fills <= 3 && now.strokes <= 1, `fills ${now.fills}, strokes ${now.strokes} a frame for ${now.arcs} dots`);
++});
++ok('secondaries: a hover does not ask for the nearest list again and again', () => {
++  const s = now.H.U.stats();
++  assert.ok(now.dist <= 2 * 4200 + 300, `distance calls in 2 s of hover: ${now.dist} (two refreshes at most, for late terrain)`);
++  const q0 = s.queries; for (let i = 0; i < 30; i++) now.H.frame(16.7);      // half a second more
++  assert.ok(now.H.U.stats().queries - q0 <= 1);
++});
++ok('secondaries: moving a twentieth of the radius, or a moved origin, asks again; inside 250 ms nothing does', () => {
++  const H = ukpn(theme); H.frame(1000); H.frame(300);
++  const q = () => H.U.stats().queries;
++  const north = m => { H.st.cam = { lat: H.st.cam.lat + m / 111320, lon: H.st.cam.lon, agl: 233 }; };
++  let a = q(); north(400); H.frame(16.7); assert.equal(q(), a + 1, 'moved 400 m: asked again');
++  a = q(); north(400); H.frame(100); assert.equal(q(), a, 'moved again 100 ms later: inside the minimum gap, not asked');
++  H.frame(200); assert.equal(q(), a + 1, '300 ms after the last list: asked');
++  a = q(); H.layer.onOrigin(); H.frame(16.7); assert.equal(q(), a + 1, 'origin moved: asked again at once');
++  a = q(); for (let i = 0; i < 12; i++) H.frame(16.7); assert.equal(q(), a, 'still: not asked');
++});
++ok('secondaries: a tap still gives the card with the id; a flight to a site carries no id on its beacon', () => {
++  const H = ukpn(theme); H.frame(1000); H.frame(300);
++  const v = H.view(), s0 = H.U.site(H.U.near(H.st.cam.lat, H.st.cam.lon, 1, 0)[0].i), q = H.P.fromLatLon(s0.lat, s0.lon), p = v.projectXYZ(q[0], q[1], 0);
++  const c = H.layer.pick(p.x, p.y);
++  assert.ok(c && ID_RX.test(c.title) && /UKPN SECONDARY SUBSTATION/.test(c.cap) && c.html.length > 50, JSON.stringify(c && c.title));
++  H.U.jump(s0.i);
++  assert.equal(H.st.flights.length, 1); assert.equal(H.st.flights[0].label, '', 'the beacon label'); assert.ok(ID_RX.test(H.st.flights[0].id), 'the id still travels with the flight for the card');
++});
++ok('secondaries: a source that has names gets names, never ids, six at most', () => {
++  const H = ukpn(theme, { names: true }); H.frame(1000); H.frame(300);
++  H.st.labels = []; H.frame(16.7);
++  assert.ok(H.st.labels.length >= 1 && H.st.labels.length <= 6, 'labels: ' + H.st.labels.length);
++  assert.ok(H.st.labels.every(l => /^Site name \d+$/.test(l.t) && l.o.group === 'ukpn'), JSON.stringify(H.st.labels.slice(0, 3)));
++});
++
++// ---------------------------------------------------------------- the core's label placer, as shipped
++const core = readFileSync(path.join(theme, 'pilot.js'), 'utf8');
++const m = /\/\*LABELS:BEGIN\*\/([\s\S]*?)\/\*LABELS:END\*\//.exec(core);
++if (!m) console.log('skip the core carries no labels block yet (N5\'s hunk for pilot.js is not applied in this tree)');
++else {
++  const make = (cap = 8) => {
++    const C = counter();
++    const D = { documentElement: {}, querySelectorAll: () => [] };
++    const PILOT = { budget: { labelCap: () => cap } };
++    const f = new Function('D', 'W', 'PILOT', 'cx', 'getComputedStyle', m[1] + '\nreturn { flush: flushLabels, label: PILOT.label, stat: PILOT.labels, words: labelWords };');
++    const L = f(D, {}, PILOT, C.g, () => ({ getPropertyValue: () => '' }));
++    return { ...L, C, v: { w: 390, h: 844, lod: 0 } };
++  };
++  ok('labels: two layers naming one place get one label; the higher priority is the one kept', () => {
++    const L = make();
++    L.label('Shorts Gardens Substation', 150, 300, { pri: 41.3, key: 'gs:17', group: 'grid-subs' });
++    L.label('Shorts Gardens Substation', 150, 320, { pri: 30, key: 'pl:Shorts Gardens Substation', group: 'places', color: '#ffae00' });
++    L.label('Fisher Street Substation', 120, 420, { pri: 30, key: 'pl:Fisher Street Substation', group: 'places' });
++    L.flush(L.v, 0); const s = L.stat();
++    assert.deepEqual(s.drawn.map(d => d.t).sort(), ['Fisher Street Substation', 'Shorts Gardens Substation']);
++    assert.equal(s.drawn.find(d => d.t === 'Shorts Gardens Substation').group, 'grid-subs'); assert.equal(s.culled.same, 1);
++  });
++  ok('labels: the same words in another case or spacing are the same name; other names are untouched', () => {
++    const L = make();
++    L.label('Abham Substation', 100, 200, { pri: 100, key: 'beacon', group: 'beacon' });
++    L.label('ABHAM  substation', 100, 400, { pri: 44, key: 'gs:3', group: 'grid-subs' });
++    L.label('Thorpe Marsh 275', 100, 500, { pri: 42, key: 'gs:4' }); L.label('Thorpe Marsh', 100, 560, { pri: 40, key: 'gs:5' });
++    L.flush(L.v, 0); const s = L.stat();
++    assert.equal(s.drawn.length, 3); assert.equal(s.culled.same, 1); assert.equal(L.words(' Abham   SUBSTATION '), 'abham substation');
++  });
++  ok('labels: if the first copy cannot be placed, the second may be', () => {
++    const L = make();
++    L.label('Edge Substation', 389, 300, { pri: 50, key: 'a' });              // no room on any side at the right edge
++    L.label('Edge Substation', 120, 300, { pri: 30, key: 'b' });
++    L.flush({ w: 390, h: 22, lod: 0 }, 0);                                    // a view too short for any label: both fail
++    assert.equal(L.stat().drawn.length, 0);
++    L.label('Edge Substation', 5, 2, { pri: 50, key: 'a' }); L.label('Edge Substation', 120, 300, { pri: 30, key: 'b' });
++    L.flush(L.v, 0); const s = L.stat();
++    assert.equal(s.drawn.length, 1); assert.equal(s.culled.same + s.culled.edge + s.culled.overlap + s.culled.chrome, 1);
++  });
++  ok('labels: a name is measured once, not once a frame', () => {
++    const L = make();
++    for (let fr = 0; fr < 60; fr++) {
++      for (let i = 0; i < 5; i++) L.label('Substation ' + i, 60, 120 + i * 90, { pri: 10, key: 'k' + i });
++      L.flush(L.v, fr * 16.7);
++    }
++    assert.equal(L.stat().drawn.length, 5);
++    assert.equal(L.C.n.measureText, 5, 'measureText calls in 60 frames: ' + L.C.n.measureText);
++    assert.equal(L.C.n.strokeText, 300); assert.equal(L.C.n.fillText, 300);
++  });
++}
++
++// ---------------------------------------------------------------- REPD: read from the shipped text
++ok('REPD: a filter choice loads and shows; the idle line says so; the list is not rebuilt with the panel shut', () => {
++  const src = readFileSync(path.join(theme, 'pilot-repd.js'), 'utf8'), has = (re, what) => assert.ok(re.test(src), what);
++  has(/setFilter\(kv\[0\], kv\[1\]\); chose\(\);/, 'a chip calls chose()');
++  has(/function chose\(\) \{[\s\S]{0,400}setVisible\(true\)[\s\S]{0,200}ensure\(\)/, 'chose() switches the layer on and loads');
++  has(/loads when you switch the layer on, choose a filter or search\./, 'the idle line names the filter');
++  has(/No REPD site matches these filters\./, 'an empty nearest list says so');
++  has(/openPanelName\(\) === 'repd'/, 'the nearest list is rebuilt only with its panel open');
++});
++
++console.log(`${passed} checks passed${process.exitCode ? ', some FAILED' : ''}`);
+diff --git a/tools/explore/theme/test_pilot_fluid.py b/tools/explore/theme/test_pilot_fluid.py
+new file mode 100644
+index 0000000..9f80364
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_fluid.py
+@@ -0,0 +1,641 @@
++"""Drone View: the hand and the frame (lane N5 of FLUID-5; owner addendum 19: "I want to keep it lightweight but the controls
++are not really fluid").
++
++What it proves on the theme under test (PILOT_THEME, default: this folder):
++  1. No identifier is written on the map. The UK Power Networks register has no site names, only functional locations
++     (LPN-S000000031081), so a secondary substation is a dot; the id is on its card and in the list (RELAY-1812).
++  2. One name, once. Two layers that name the same place get one label (needs the core hunk for pilot.js; without it the
++     check is an expected failure that names the hunk).
++  3. A hover asks nothing again. With nothing moving, the secondaries' nearest query does not run again and again.
++  4. The secondaries are a few draws a frame, not one a site.
++  5. REPD: choosing a filter loads the register, switches the layer on and lists the nearest sites that match.
++What it measures and never fails on (numbers go to FLUID_OUT as JSON and to the log, with the host's load beside them):
++  for each tree in FLUID_TREES ("name=theme dir,name=theme dir"; default: the theme under test alone)
++  - canvas calls a frame by stage (the core's ground, sky and labels; each layer), counted, so the same on any host;
++  - DOM writes a frame at a hover and in flight; distance calls a second (the nearest query);
++  - script and raster time a frame, the gap between frames while flying, style / layout / paint and collector time from a
++    Chromium trace;
++  - the time and the frames from a pointer on the stick to the first frame whose camera has turned or moved;
++  - what each always-on thing costs: the frame with it switched off beside the frame with it on.
++  and, for the tree named in FLUID_DPR_TREE (RELAY-1902): the canvas size the page starts with beside the pixel ratio
++  the phone budget intends, when the first resize comes, and the frame at the 900 m pose at ratio 2 and at 1.5, with a
++  crop of each saved beside FLUID_OUT so the difference can be looked at.
++Every tree is measured with the budget's quality table held at its phone start (step 1, ratio 1.5), so the governor
++cannot step in the middle of a comparison. Times from a loaded two-core host are for comparing trees in one run, never a
++claim about a phone.
++
++Data: real GridAtlas atlas-v9 files, the pinned UK Power Networks archive and the REPD registry, served from local
++checkouts by request routing (HWY_GA_DIR, HWY_UKPN_ZIP); a test that needs a missing file is skipped, never faked.
++Satellite tiles are one fixed local JPEG. Every other host is blocked.
++Run (one browser slot, through brun.sh):  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_fluid.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, json, os, re, shutil, socketserver, subprocess, tempfile, threading, time
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++THEME = Path(os.environ.get('PILOT_THEME') or HERE)
++GA_DIR = Path(os.environ.get('HWY_GA_DIR', '/home/claude/gridatlas'))
++UKPN_ZIP = Path(os.environ.get('HWY_UKPN_ZIP', '/home/claude/src/data-grid-gb/ukpn-secondary/ukpn-secondary-site-transformers.zip'))
++NEWS = Path(os.environ.get('FLUID_NEWS', '/home/claude/src/globalgrid2050/uk_renewables_pipeline/202611222222/news/pipeline_headlines.snapshot.json'))
++OUT = Path(os.environ.get('FLUID_OUT', str(Path(tempfile.gettempdir()) / 'pilot-fluid-measure.json')))
++REL = 'atlas/releases/202608300453-atlas-v9/data/'
++LONDON = (51.5105, -0.1300)            # Leicester Square: where the owner's recordings A and F begin
++GA_HOSTS = re.compile(r'^https://(?:ventusltd\.github\.io/gridatlas|gridatlas\.globalgrid2050\.com|raw\.githubusercontent\.com/Ventusltd/gridatlas/[0-9a-f]+|raw\.githubusercontent\.com/Ventusltd/gridatlas/main)/(.*?)(\?.*)?$')
++SAT_TILE = re.compile(r'^https://server\.arcgisonline\.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/')
++ID_RX = r'^[A-Z]{3}-[A-Z]?[0-9A-Z]{6,}'   # a functional location such as LPN-S000000031081
++
++
++def _trees():
++    spec = os.environ.get('FLUID_TREES', '').strip()
++    if not spec:
++        return [('this', THEME)]
++    out = []
++    for part in spec.split(','):
++        name, _, d = part.partition('=')
++        if name and d and (Path(d) / 'pilot.js').is_file():
++            out.append((name.strip(), Path(d)))
++    return out or [('this', THEME)]
++
++
++# ------------------------------------------------------------------ no browser
++def _src(name, theme=None):
++    p = (theme or THEME) / name
++    return p.read_text(encoding='utf-8') if p.is_file() else ''
++
++
++def test_node_checks():
++    """The no-browser checks of this lane (test_pilot_fluid.mjs): the secondaries layer and the label placer, as shipped."""
++    mjs = HERE / 'test_pilot_fluid.mjs'
++    if not shutil.which('node') or not mjs.is_file():
++        pytest.skip('node or test_pilot_fluid.mjs missing')
++    r = subprocess.run(['node', str(mjs), str(THEME)], capture_output=True, text=True, timeout=120)
++    print(r.stdout[-3000:])
++    assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-2000:]
++
++
++def test_no_id_reaches_the_map_statically():
++    src = _src('pilot-ukpn.js')
++    assert src, 'pilot-ukpn.js missing'
++    assert 'P.label(DATA.ids[' not in src and 'fillText(' not in src, 'the secondaries layer writes ids on the map'
++    assert 'P.label(' in src, 'a source with names still goes through the core placer'
++    assert re.search(r'age < MIN_GAP_MS\) return;', src), 'the nearest list is not asked again inside the minimum gap'
++
++
++def test_repd_wording_says_a_filter_loads():
++    src = _src('pilot-repd.js')
++    assert 'choose a filter or search' in src and 'chose();' in src
++
++
++# ------------------------------------------------------------------ site + browser
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++browser_only = pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++need_ga = pytest.mark.skipif(not (GA_DIR / REL / 'grid_substations.geojson').is_file(), reason=f'GridAtlas data not at {GA_DIR}')
++need_ukpn = pytest.mark.skipif(not UKPN_ZIP.is_file(), reason=f'UK Power Networks archive not at {UKPN_ZIP}')
++
++_SITES = {}
++_SRV = []
++
++
++def _site(theme):
++    """Build and serve the page from one theme folder (its own inject.py); returns the page address."""
++    theme = Path(theme)
++    if theme in _SITES:
++        return _SITES[theme]
++    tree = Path(tempfile.mkdtemp(prefix='fluid-tree-')) / 'theme'
++    shutil.copytree(theme, tree, ignore=shutil.ignore_patterns('__pycache__', '.pytest_cache', 'test_*.py', 'test_*.mjs', 'headless'))
++    spec = importlib.util.spec_from_file_location('inject_fluid_' + str(len(_SITES)), tree / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    site = Path(tempfile.mkdtemp(prefix='fluid-site-'))
++    vers = inj.copy_assets(site); inj.sync_pilot(site, vers)
++    (site / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (site / 'favicon.ico').write_bytes(b'')
++    (site / 'theme').mkdir(exist_ok=True); (site / 'theme' / 'play-index.json').write_text('{}')
++
++    class Quiet(http.server.SimpleHTTPRequestHandler):
++        def log_message(self, *a):
++            pass
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(site)))
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    _SRV.append((srv, site, tree.parent))
++    _SITES[theme] = f'http://127.0.0.1:{srv.server_address[1]}/pilot/index.html'
++    return _SITES[theme]
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++    for srv, site, tree in _SRV:
++        srv.shutdown(); shutil.rmtree(site, ignore_errors=True); shutil.rmtree(tree, ignore_errors=True)
++
++
++_JPEG = None
++
++
++def _tile_jpeg():
++    global _JPEG
++    if _JPEG is None:
++        try:
++            import io, random
++            from PIL import Image
++            rnd = random.Random(7); im = Image.new('RGB', (256, 256))
++            im.putdata([(60 + rnd.randrange(60), 70 + rnd.randrange(60), 50 + rnd.randrange(40)) for _ in range(256 * 256)])
++            b = io.BytesIO(); im.save(b, 'JPEG', quality=80); _JPEG = b.getvalue()
++        except Exception:
++            _JPEG = b''
++    return _JPEG or None
++
++
++# Runs before the page's scripts: counters on the 2D context by stage, a frame record round every animation frame, DOM
++# writes, pointer times. Counting only: nothing here changes what the page draws.
++INIT = r"""
++(() => {
++  try { localStorage.setItem('p-stick-hint', '1'); localStorage.setItem('p-grid-on', JSON.stringify({ '400': true, '275': true, '132': false, '66': false, subs: true })); } catch (e) {}
++  const F = window.__fl = { on: false, flush: true, frames: [], cur: null, stage: 'core', ev: [], dist: 0, mut: 0, sz: [], first: null };
++  const size = why => { const c = document.getElementById('pv'); if (c) F.sz.push([why, Math.round(performance.now()), c.width, c.height, (window.PILOT && PILOT.dprCap) || null]); };
++  window.addEventListener('resize', () => setTimeout(() => size('resize'), 0));
++  const P2 = CanvasRenderingContext2D.prototype;
++  ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText', 'measureText', 'clip', 'save', 'setLineDash', 'createLinearGradient', 'createRadialGradient', 'arc', 'beginPath'].forEach(m => {
++    const f = P2[m]; if (!f) return;
++    P2[m] = function () { const c = F.cur; if (c) { const k = F.stage + '.' + m; c.calls[k] = (c.calls[k] || 0) + 1; } return f.apply(this, arguments); };
++  });
++  const sb = Object.getOwnPropertyDescriptor(P2, 'shadowBlur');
++  if (sb && sb.set) Object.defineProperty(P2, 'shadowBlur', { configurable: true, get() { return sb.get.call(this); },
++    set(v) { if (F.cur && v > 0) { const k = F.stage + '.shadowBlur'; F.cur.calls[k] = (F.cur.calls[k] || 0) + 1; } sb.set.call(this, v); } });
++  const raf = window.requestAnimationFrame.bind(window);
++  window.requestAnimationFrame = cb => raf(t => {
++    if (!F.first) { size('first frame'); F.first = 1; }
++    const rec = F.on ? { t: performance.now(), calls: {}, lay: {}, emit: 0 } : null;
++    F.cur = rec; F.stage = 'core';
++    const s = performance.now(); cb(t); const js = performance.now() - s;
++    if (rec) {
++      let fl = 0;
++      if (F.flush) { const c = document.getElementById('pv'), a = performance.now(); try { c && c.getContext('2d').getImageData(0, 0, 1, 1); } catch (e) {} fl = performance.now() - a; }
++      rec.js = js; rec.raster = fl; rec.mut = F.mut; F.mut = 0; rec.dist = F.dist; F.dist = 0;
++      const c = window.PILOT && PILOT.cam; if (c) { rec.yaw = c.yaw; rec.spd = c.speed; rec.x = c.x; rec.y = c.y; rec.z = c.z; rec.pitch = c.pitch; }
++      F.frames.push(rec);
++    }
++    F.cur = null;
++  });
++  const start = () => new MutationObserver(l => { F.mut += l.length; }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
++  if (document.documentElement) start(); else document.addEventListener('readystatechange', start, { once: true });
++  ['pointerdown', 'pointermove', 'pointerup'].forEach(n => document.addEventListener(n, e => { F.ev.push({ n, t: performance.now(), x: e.clientX, y: e.clientY }); }, true));
++})();
++"""
++
++# After the page is up: time every layer and the 'frame' listeners, count distance calls. Safe to call again (new layers).
++HOOK = r"""
++() => {
++  const F = __fl;
++  PILOT.layers().forEach(l => {
++    if (!l.draw || l.__fl) return; const d = l.draw; l.__fl = 1;
++    l.draw = function () { const prev = F.stage; F.stage = l.id; const s = performance.now(); try { return d.apply(this, arguments); } finally { if (F.cur) F.cur.lay[l.id] = (F.cur.lay[l.id] || 0) + performance.now() - s; F.stage = prev; } };
++  });
++  if (!PILOT.__flEmit) {
++    PILOT.__flEmit = 1;
++    const em = PILOT.emit;
++    PILOT.emit = function (n, d) { if (n !== 'frame' || !F.cur) return em.call(PILOT, n, d); const prev = F.stage; F.stage = 'listeners'; const s = performance.now(); try { return em.call(PILOT, n, d); } finally { F.cur.emit += performance.now() - s; F.stage = prev; } };
++    const di = PILOT.dist;
++    PILOT.dist = function () { F.dist++; return di.apply(PILOT, arguments); };
++  }
++  return PILOT.layers().length;
++}
++"""
++
++# Summary of the frames recorded since the last reset: medians a frame, calls a frame by stage, top layers.
++SUMMARY = r"""
++() => {
++  const F = __fl, fr = F.frames.slice(1); if (!fr.length) return null;
++  const pc = (a, q) => { a = a.slice().sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(a.length * q))] : 0; };
++  const r2 = x => Math.round(x * 100) / 100;
++  const sum = {}, lay = {};
++  fr.forEach(f => { for (const k in f.calls) sum[k] = (sum[k] || 0) + f.calls[k]; for (const k in f.lay) lay[k] = (lay[k] || 0) + f.lay[k]; });
++  const calls = {}; Object.keys(sum).forEach(k => { calls[k] = r2(sum[k] / fr.length); });
++  const by = {}; Object.keys(calls).forEach(k => { const m = k.split('.').pop(); by[m] = r2((by[m] || 0) + calls[k]); });
++  const layers = Object.keys(lay).map(k => [k, r2(lay[k] / fr.length)]).filter(x => x[1] >= 0.02).sort((a, b) => b[1] - a[1]);
++  const laySum = layers.reduce((s, x) => s + x[1], 0);
++  const gaps = fr.slice(1).map((f, i) => f.t - fr[i].t);
++  const secs = (fr[fr.length - 1].t - fr[0].t) / 1000 || 1;
++  const js = fr.map(f => f.js), ra = fr.map(f => f.raster), em = fr.map(f => f.emit);
++  return { frames: fr.length, seconds: r2(secs),
++    js_p50: r2(pc(js, .5)), js_p95: r2(pc(js, .95)), raster_p50: r2(pc(ra, .5)), raster_p95: r2(pc(ra, .95)),
++    work_p50: r2(pc(fr.map(f => f.js + f.raster), .5)), work_p95: r2(pc(fr.map(f => f.js + f.raster), .95)),
++    listeners_p50: r2(pc(em, .5)), layers_ms: r2(laySum), core_ms: r2(pc(js, .5) - laySum - pc(em, .5)),
++    gap_p50: r2(pc(gaps, .5)), gap_p95: r2(pc(gaps, .95)), gap_max: r2(Math.max.apply(null, gaps.concat([0]))),
++    dom_writes_per_frame: r2(fr.reduce((s, f) => s + f.mut, 0) / fr.length), dist_calls_per_s: Math.round(fr.reduce((s, f) => s + f.dist, 0) / secs),
++    calls_per_frame: by, calls_by_stage: calls, layers: layers.slice(0, 12) };
++}
++"""
++
++
++# Hold the phone budget still for a comparison: every quality step gets the values of one step and one pixel ratio, the
++# cap is set and a resize sent. Returns the canvas size and what the budget reports.
++FREEZE = r"""
++(o) => {
++  const b = PILOT.budget, Q = b && b.QUALITY;
++  if (Q && Q.length > 1) { const base = JSON.stringify(Q[Math.min(Q.length - 1, o.q)]); for (let i = 0; i < Q.length; i++) { Q[i] = JSON.parse(base); Q[i].dpr = o.dpr; } }
++  PILOT.dprCap = o.dpr; window.dispatchEvent(new Event('resize'));
++  const c = document.getElementById('pv');
++  return { w: c.width, h: c.height, cap: PILOT.dprCap, q: b ? b.quality() : null };
++}
++"""
++T0 = time.time()
++DEADLINE_S = float(os.environ.get('FLUID_DEADLINE_S', '420'))   # the browser slot allows 600 s: stop measuring well before
++
++
++def _time_left():
++    return DEADLINE_S - (time.time() - T0)
++
++
++def _open(browser, url, at, extra='', wait_ukpn=True, news=True, hold=True, query='', wait_grid=True):
++    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=False, is_mobile=False, device_scale_factor=3)
++    ctx.add_init_script(INIT)
++    reqs = []
++
++    def route(r):
++        u = r.request.url
++        m = GA_HOSTS.match(u)
++        if m and (GA_DIR / m.group(1)).is_file():
++            return r.fulfill(path=str(GA_DIR / m.group(1)), headers={'access-control-allow-origin': '*', 'content-type': 'application/json'})
++        if SAT_TILE.match(u) and _tile_jpeg():
++            return r.fulfill(body=_tile_jpeg(), headers={'access-control-allow-origin': '*', 'content-type': 'image/jpeg'})
++        if 'ukpn-secondary-site-transformers.zip' in u and UKPN_ZIP.is_file():
++            return r.fulfill(path=str(UKPN_ZIP), headers={'access-control-allow-origin': '*', 'content-type': 'application/zip'})
++        if 'pipeline_headlines' in u and news and NEWS.is_file():
++            return r.fulfill(path=str(NEWS), headers={'access-control-allow-origin': '*', 'content-type': 'application/json'})
++        return r.abort()
++    ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), route)
++    ctx.on('request', lambda q: reqs.append(q.url))
++    pg = ctx.new_page(); errs = []
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    pg.goto(url + query + f'#at={at[0]},{at[1]},{at[2]}{extra}', wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.layers && PILOT.layers().length > 8 && document.body.classList.contains("ready")', timeout=40000)
++    # the first arrival flight (the swoop), then a hover
++    pg.wait_for_function('!PILOT.debug().flight', timeout=30000)
++    pg.evaluate('PILOT.stop && PILOT.stop()')
++    if wait_ukpn and UKPN_ZIP.is_file():
++        pg.wait_for_function('PILOT.ukpn && PILOT.ukpn.loaded()', timeout=60000)
++    if wait_grid:
++        pg.wait_for_function("(() => { const l = PILOT.debug().layers.find(l => l.id === 'grid-subs'); return l && l.ms > 0; })()", timeout=60000)
++    pg.wait_for_timeout(1500)
++    pg.evaluate(HOOK)
++    if hold:
++        pg.evaluate(FREEZE, {'q': 1, 'dpr': 1.5})
++        pg.wait_for_timeout(300)
++    return ctx, pg, errs, reqs
++
++
++def _record(pg, seconds):
++    pg.evaluate('(() => { __fl.frames = []; __fl.mut = 0; __fl.dist = 0; __fl.on = true; })()')
++    pg.wait_for_timeout(int(seconds * 1000))
++    pg.evaluate('__fl.on = false')
++    return pg.evaluate(SUMMARY)
++
++
++def _mine(errs):
++    """Page errors that belong to this lane's files (other modules' errors with every host blocked are theirs to test)."""
++    return [e for e in errs if re.search(r'ukpn|repd|label|LABELS', e, re.I)]
++
++
++def _load():
++    try:
++        return round(os.getloadavg()[0], 2)
++    except OSError:
++        return None
++
++
++# ------------------------------------------------------------------ what must hold
++@browser_only
++@need_ga
++@need_ukpn
++def test_no_ids_on_the_map_and_a_quiet_hover(browser):
++    """London, 233 m, the secondaries loaded: no functional location is written on the map, the dots are a few draws a
++    frame, and with nothing moving the nearest query is not asked again and again."""
++    ctx, pg, errs, reqs = _open(browser, _site(THEME), (LONDON[0], LONDON[1], 233))
++    st = pg.evaluate("({ n: PILOT.ukpn.count(), lod: PILOT.debug().lod, agl: Math.round(PILOT.camLL().agl) })")
++    assert st['n'] == 54558 and st['lod'] == 0, st
++    seen = set()
++    for _ in range(6):
++        pg.wait_for_timeout(200)
++        seen.update(pg.evaluate('PILOT.labels().drawn.map(l => l.group + "|" + l.t)'))
++    ids = sorted(s for s in seen if re.match(ID_RX, s.split('|', 1)[1]))
++    assert not ids, f'identifiers written on the map as labels: {ids[:6]}'
++    assert not [s for s in seen if s.startswith('ukpn|')], f'the secondaries layer still labels: {sorted(seen)[:8]}'
++    s = _record(pg, 2.5)
++    assert s and s['frames'] >= 5, s
++    fills = s['calls_by_stage'].get('ukpn.fill', 0) + s['calls_by_stage'].get('ukpn.stroke', 0)
++    arcs = s['calls_by_stage'].get('ukpn.arc', 0)
++    assert arcs >= 50, f'the secondaries are not being drawn in this view: {s["calls_by_stage"]}'
++    assert fills <= 5, f'the secondaries take {fills} fills and strokes a frame for {arcs} dots (one path a style expected)'
++    assert s['calls_by_stage'].get('ukpn.fillText', 0) == 0 and s['calls_by_stage'].get('ukpn.strokeText', 0) == 0
++    # a hover: the nearest query must not run again and again (before: 4 a second; now one a second at most, for late terrain)
++    q0 = pg.evaluate('PILOT.ukpn.stats().queries'); pg.wait_for_timeout(2600); q1 = pg.evaluate('PILOT.ukpn.stats()')
++    assert q1['queries'] - q0 <= 4, f'{q1["queries"] - q0} nearest queries in 2.6 s of hover (4 a second before)'
++    assert q1['listed'] >= 50 and q1['drawn'] >= 50 and q1['names'] is False, q1
++    # the card still carries the id: pick the nearest dot
++    card = pg.evaluate("""(() => { const c = PILOT.camLL(), n = PILOT.ukpn.near(c.lat, c.lon, 1, 0)[0], s = PILOT.ukpn.site(n.i);
++      const p = PILOT.layer('ukpn'); return { id: s.id, html: PILOT.ukpn.cardHTML(n.i).length > 50 }; })()""")
++    assert re.match(ID_RX, card['id']) and card['html'], card
++    assert not _mine(errs), errs
++    ctx.close()
++
++
++@browser_only
++@need_ga
++def test_one_name_once(browser):
++    """Two layers that name the same place get one label; different names are untouched."""
++    ctx, pg, errs, reqs = _open(browser, _site(THEME), (LONDON[0], LONDON[1], 233), wait_ukpn=False)
++    if pg.evaluate('PILOT.labels().culled.same === undefined'):
++        ctx.close()
++        pytest.xfail('the core does not know one name once yet: apply N5\'s hunk for pilot.js (labels block) through WP01')
++    pg.evaluate(r"""() => {
++      PILOT.addLayer({ id: '__twice', order: 99, draw: (g, v) => {
++        const cx = v.w / 2, cy = v.h / 2 - 60;
++        PILOT.label('Shorts Gardens Substation', cx - 150, cy, { pri: 99, key: 't:1', group: 'grid-subs' });
++        PILOT.label('Shorts Gardens  substation', cx - 140, cy + 40, { pri: 98, key: 't:2', group: 'places', color: '#ffae00' });
++        PILOT.label('Fisher Street Substation', cx - 150, cy + 90, { pri: 97, key: 't:3', group: 'places', color: '#ffae00' });
++      } });
++    }""")
++    pg.wait_for_timeout(500)
++    got = pg.evaluate('(() => { const s = PILOT.labels(); return { names: s.drawn.map(l => l.t.toLowerCase().replace(/\\s+/g, " ")), same: s.culled.same, groups: s.drawn.map(l => l.group) }; })()')
++    assert got['names'].count('shorts gardens substation') == 1, got
++    assert 'fisher street substation' in got['names'], got
++    assert len(got['names']) == len(set(got['names'])), f'a name is on the screen twice: {got}'
++    assert got['same'] >= 1, got
++    assert not _mine(errs), errs
++    ctx.close()
++
++
++@browser_only
++@need_ga
++def test_repd_filter_choice_loads_and_shows(browser):
++    """The owner's recording: Solar, then Operational, and the panel still said "Not loaded yet"."""
++    reg = GA_DIR / 'data' / 'repd_browser_registry_202611132345.json'
++    if not reg.is_file():
++        pytest.skip(f'REPD registry not at {reg}')
++    ctx, pg, errs, reqs = _open(browser, _site(THEME), (LONDON[0], LONDON[1], 233), wait_ukpn=False)
++    pg.evaluate("PILOT.openPanel('repd')")
++    pg.wait_for_timeout(300)
++    before = pg.evaluate("document.querySelector('.p-repd-state').textContent")
++    assert 'Not loaded yet' in before and 'choose a filter' in before, before
++    assert not any('repd_browser_registry' in u for u in reqs), 'the register loaded before anything asked for it'
++    pg.evaluate("document.querySelector('[data-p-repd-chip=\"tech:solar\"]').click()")
++    pg.evaluate("document.querySelector('[data-p-repd-chip=\"status:operational\"]').click()")
++    pg.wait_for_function("PILOT.layer('repd')._api.state() === 'ready'", timeout=60000)
++    pg.wait_for_timeout(400)
++    r = pg.evaluate("""(() => { const A = PILOT.layer('repd')._api, rows = [...document.querySelectorAll('.p-repd-list .p-repd-row')];
++      return { state: document.querySelector('.p-repd-state').textContent, rows: rows.length, meta: rows.map(b => b.querySelector('.p-repd-meta').textContent),
++               box: document.querySelector('.p-repd-tog input').checked, visible: PILOT.layer('repd').visible !== false,
++               pressed: [...document.querySelectorAll('[data-p-repd-chip][aria-pressed="true"]')].map(b => b.getAttribute('data-p-repd-chip')),
++               near: document.querySelectorAll('.p-repd-tabs [aria-pressed="true"]')[0].textContent }; })()""")
++    assert any('repd_browser_registry' in u for u in reqs), 'choosing a filter did not ask for the register'
++    assert 'Not loaded yet' not in r['state'] and 'ready' in r['state'], r
++    assert r['rows'] >= 1 and all('Solar' in m and 'operational' in m for m in r['meta']), r
++    assert r['box'] and r['visible'], r
++    assert sorted(r['pressed']) == ['status:operational', 'tech:solar'] and r['near'] == 'Nearest to me', r
++    # an unticked box stays unticked when another filter is chosen
++    pg.evaluate("(() => { const b = document.querySelector('.p-repd-tog input'); b.checked = false; b.dispatchEvent(new Event('change', { bubbles: true })); })()")
++    pg.evaluate("document.querySelector('[data-p-repd-chip=\"tech:wind\"]').click()")
++    pg.wait_for_timeout(300)
++    r2 = pg.evaluate("({ box: document.querySelector('.p-repd-tog input').checked, visible: PILOT.layer('repd').visible !== false, rows: document.querySelectorAll('.p-repd-list .p-repd-row').length })")
++    assert not r2['box'] and not r2['visible'] and r2['rows'] >= 1, r2
++    assert not _mine(errs), errs
++    ctx.close()
++
++
++# ------------------------------------------------------------------ what is measured (never fails on a time)
++LATENCY = r"""
++(want) => {
++  // want: 'yaw' | 'move'. The first pointermove after the pointerdown, and the first recorded frame after it whose camera differs.
++  const F = __fl, ev = F.ev, fr = F.frames;
++  let d = -1; for (let i = ev.length - 1; i >= 0; i--) if (ev[i].n === 'pointerdown') { d = i; break; }
++  if (d < 0) return null;
++  const mv = ev.slice(d + 1).filter(e => e.n === 'pointermove'); if (!mv.length) return null;
++  const t0 = mv[mv.length - 1].t, i0 = fr.findIndex(f => f.t > t0); if (i0 < 1) return null;
++  const base = fr[i0 - 1], Fpx = Math.max(innerWidth, innerHeight) * 0.62;
++  const px = f => want === 'yaw' ? Math.abs(f.yaw - base.yaw) * Fpx
++    : Math.hypot(f.x - base.x, f.y - base.y) * Fpx * Math.pow(Math.sin(Math.max(0.05, -f.pitch)), 2) / Math.max(15, PILOT.camLL().agl);
++  const any = fr.findIndex((f, i) => i >= i0 && (want === 'yaw' ? f.yaw !== base.yaw : (f.x !== base.x || f.y !== base.y)));
++  const one = fr.findIndex((f, i) => i >= i0 && px(f) >= 1);
++  const end = f => f.t + f.js + f.raster;
++  const rate = i => want === 'yaw' ? Math.abs(fr[i].yaw - fr[i - 1].yaw) / Math.max(1e-3, (fr[i].t - fr[i - 1].t) / 1000) : fr[i].spd;
++  const last = fr.length - 1, fin = last > i0 + 3 ? (rate(last) + rate(last - 1) + rate(last - 2)) / 3 : 0;
++  const reach = q => { for (let i = Math.max(i0, 1); i <= last; i++) if (rate(i) >= fin * q) return Math.round(fr[i].t - t0); return null; };
++  return { event_to_first_frame_ms: any < 0 ? null : Math.round(end(fr[any]) - t0), frames_to_first_change: any < 0 ? null : any - i0 + 1,
++           event_to_one_pixel_ms: one < 0 ? null : Math.round(end(fr[one]) - t0), frames_to_one_pixel: one < 0 ? null : one - i0 + 1,
++           final_rate: Math.round(fin * 1000) / 1000, ms_to_half_rate: fin ? reach(0.5) : null, ms_to_nine_tenths: fin ? reach(0.9) : null,
++           frame_gap_ms: Math.round((fr[last].t - fr[i0].t) / Math.max(1, last - i0)) };
++}
++"""
++
++
++def _trace(browser, pg, seconds):
++    """Chromium's own timeline for a stretch: style, layout, paint and collector time a frame (None if tracing fails)."""
++    try:
++        browser.start_tracing(page=pg, categories=['devtools.timeline', 'v8', 'disabled-by-default-devtools.timeline'])
++        pg.wait_for_timeout(int(seconds * 1000))
++        data = json.loads(browser.stop_tracing())
++    except Exception as e:   # tracing is a convenience, not the proof
++        return {'error': str(e)[:120]}
++    ev = data.get('traceEvents', data) if isinstance(data, dict) else data
++    tot, frames = {}, 0
++    names = {'UpdateLayoutTree': 'style', 'Layout': 'layout', 'PrePaint': 'prepaint', 'Paint': 'paint', 'Layerize': 'layerize', 'Commit': 'commit',
++             'MinorGC': 'minor_gc', 'MajorGC': 'major_gc', 'FireAnimationFrame': 'raf', 'HitTest': 'hit_test', 'ParseHTML': 'parse_html'}
++    for e in ev:
++        n = e.get('name')
++        if e.get('ph') == 'X' and n in names:
++            tot[names[n]] = tot.get(names[n], 0) + e.get('dur', 0) / 1000.0
++            if n == 'FireAnimationFrame':
++                frames += 1
++    out = {'frames': frames, 'seconds': seconds}
++    for k, v in tot.items():
++        out[k + '_ms_per_frame'] = round(v / max(1, frames), 3)
++    return out
++
++
++def _pose(pg, agl, pitch=None):
++    pg.evaluate(f"(() => {{ const c = PILOT.camLL(); PILOT.cam.z = (c.alt - c.agl) + {agl}; {'PILOT.cam.pitch = ' + str(pitch) + ';' if pitch is not None else ''} }})()")
++
++
++def _measure_tree(browser, name, theme, full=True):
++    """One tree at London, 233 m, the budget held at its phone start. full=False keeps to the hover, the hand and 900 m."""
++    res = {'tree': name, 'theme': str(theme), 'full': full, 'load_before': _load()}
++    ctx, pg, errs, reqs = _open(browser, _site(theme), (LONDON[0], LONDON[1], 233))
++    res['canvas'] = pg.evaluate("(() => { const c = document.getElementById('pv'); return [c.width, c.height, PILOT.dprCap || null, PILOT.budget ? PILOT.budget.quality() : null]; })()")
++    res['ukpn_loaded'] = pg.evaluate('!!(PILOT.ukpn && PILOT.ukpn.loaded())')
++    res['label_names_hover'] = pg.evaluate('PILOT.labels().drawn.map(l => l.t)')
++    # 1. hover, London 233 m
++    res['hover_233m'] = _record(pg, 2.0)
++    if full:
++        res['hover_233m_trace'] = _trace(browser, pg, 1.2)
++    # 2. the hand: a turn (press the middle of the disc, slide 30 px right, hold)
++    box = pg.evaluate("(() => { const r = document.querySelector('#joy .p-stick-disc').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; })()")
++    res['disc_px'] = box[2]
++    pg.evaluate('(() => { __fl.frames = []; __fl.ev = []; __fl.on = true; })()')
++    pg.wait_for_timeout(300)
++    pg.mouse.move(box[0], box[1]); pg.mouse.down(); pg.mouse.move(box[0] + 30, box[1], steps=1)
++    pg.wait_for_timeout(1300)
++    res['turn_30px'] = pg.evaluate(LATENCY, 'yaw')
++    pg.mouse.up(); pg.wait_for_timeout(600)
++    pg.evaluate('__fl.on = false')
++    # 3. the hand: forward (slide 45 px up, hold: flying), then let go
++    pg.evaluate('(() => { __fl.frames = []; __fl.ev = []; __fl.on = true; })()')
++    pg.wait_for_timeout(300)
++    pg.mouse.move(box[0], box[1]); pg.mouse.down(); pg.mouse.move(box[0], box[1] - 45, steps=1)
++    pg.wait_for_timeout(2600)
++    res['forward_45px'] = pg.evaluate(LATENCY, 'move')
++    res['flying_233m'] = pg.evaluate(SUMMARY)
++    if full:
++        res['flying_233m_trace'] = _trace(browser, pg, 1.2)
++    res['speed_while_held_kmh'] = round(pg.evaluate('PILOT.cam.speed') * 3.6)
++    pg.mouse.up()
++    pg.wait_for_timeout(2000)
++    res['speed_2s_after_release_kmh'] = round(pg.evaluate('PILOT.cam.speed') * 3.6)
++    pg.evaluate('__fl.on = false; PILOT.stop && PILOT.stop()')
++    pg.wait_for_timeout(500)
++    # 4. what each always-on thing costs: the same hover with one thing off (the frame is redrawn whole every frame)
++    if full and _time_left() > 60:
++        pg.evaluate(HOOK)
++        costs = {'all_on': _record(pg, 1.3)}
++
++        def off(key, js_off, js_on):
++            pg.evaluate(js_off); pg.wait_for_timeout(250)
++            costs[key] = _record(pg, 1.3)
++            pg.evaluate(js_on); pg.wait_for_timeout(120)
++        off('secondaries_off', "PILOT.setLayerVisible('ukpn', false)", "PILOT.setLayerVisible('ukpn', true)")
++        off('labels_off', "(() => { window.__lab = PILOT.label; PILOT.label = () => false; })()", "PILOT.label = window.__lab")
++        off('ticker_off', "(() => { const e = document.getElementById('p-ticker-edge'); if (e) e.style.display = 'none'; })()",
++            "(() => { const e = document.getElementById('p-ticker-edge'); if (e) e.style.display = ''; })()")
++        off('wire_ground_off', "PILOT.layer('horizon') && PILOT.setLayerVisible('horizon', false)", "PILOT.layer('horizon') && PILOT.setLayerVisible('horizon', true)")
++        off('beacons_off', "PILOT.layer('lines3d-beacons') && PILOT.setLayerVisible('lines3d-beacons', false)", "PILOT.layer('lines3d-beacons') && PILOT.setLayerVisible('lines3d-beacons', true)")
++        off('satellite_off', "(() => { window.__mode = PILOT.mode(); PILOT.setMode('grid'); })()", "PILOT.setMode(window.__mode)")
++        res['ticker_present'] = pg.evaluate("!!document.getElementById('p-ticker-edge')")
++        keep = ('frames', 'js_p50', 'raster_p50', 'work_p50', 'work_p95', 'dom_writes_per_frame')
++        res['costs_hover_233m'] = {k: ({q: v[q] for q in keep} if v else None) for k, v in costs.items()}
++    # 5. other heights, at rest: the star pose (900 m, 28 degrees down), 12 km, 27.8 km (where recording A ends)
++    poses = (('star_900m', 900, -0.4887), ('cruise_12km', 12000, None), ('high_27_8km', 27815, None)) if full else (('star_900m', 900, -0.4887),)
++    for key, agl, pitch in poses:
++        if _time_left() < 30:
++            break
++        _pose(pg, agl, pitch)
++        pg.wait_for_timeout(1800)
++        pg.evaluate(HOOK)
++        res[key] = _record(pg, 1.6)
++        if res[key]:
++            res[key]['lod'] = pg.evaluate('PILOT.debug().lod')
++            res[key]['labels'] = pg.evaluate('PILOT.labels().drawn.length')
++    res['canvas_end'] = pg.evaluate("(() => { const c = document.getElementById('pv'); return [c.width, c.height, PILOT.dprCap || null, PILOT.budget ? PILOT.budget.quality() : null]; })()")
++    res['errors'] = errs[:5]
++    res['load_after'] = _load()
++    ctx.close()
++    return res
++
++
++def _sharp(png_bytes):
++    """Fine detail in a crop: the 99th centile of one-pixel steps and the spread of what a 5 px blur removes (0 to 255)."""
++    try:
++        import io
++        import numpy as np
++        from PIL import Image, ImageFilter
++        im = Image.open(io.BytesIO(png_bytes)).convert('L')
++        a = np.asarray(im, dtype=np.float32)
++        hi = a - np.asarray(im.filter(ImageFilter.GaussianBlur(2.5)), dtype=np.float32)
++        step = np.concatenate([np.abs(np.diff(a, axis=0)).ravel(), np.abs(np.diff(a, axis=1)).ravel()])
++        return {'step_p99': round(float(np.percentile(step, 99)), 1), 'fine_detail_rms': round(float(hi.std()), 2), 'size': list(im.size)}
++    except Exception as e:
++        return {'error': str(e)[:100]}
++
++
++def _measure_ratio(browser, name, theme):
++    """RELAY-1902: the canvas a phone page starts with, beside the ratio its budget intends; what first re-sizes it; and
++    the frame at the 900 m pose at ratio 2 and at 1.5 (same page, same pose, the budget's step held at 1 for both)."""
++    out = {'tree': name, 'load': _load()}
++    st = ("(() => { const c = document.getElementById('pv'); return { w: c.width, h: c.height, cap: PILOT.dprCap || null, q: PILOT.budget ? PILOT.budget.quality() : null, "
++          "ticker: !!document.getElementById('p-ticker-edge'), history: __fl.sz.slice(0, 12) }; })()")
++    # a. offline mode: no headline strip, so nothing sends a resize; the page shows what its first sizing gave it
++    ctx, pg, errs, reqs = _open(browser, _site(theme), (LONDON[0], LONDON[1], 233), wait_ukpn=False, news=False, hold=False, query='?offline=1', wait_grid=False)
++    out['offline_no_resize'] = pg.evaluate(st)
++    pg.evaluate("window.dispatchEvent(new Event('resize'))"); pg.wait_for_timeout(250)
++    out['offline_after_a_resize'] = pg.evaluate("(() => { const c = document.getElementById('pv'); return { w: c.width, h: c.height, cap: PILOT.dprCap || null }; })()")
++    ctx.close()
++    # b. the page as the live site runs it (headline feed served): the sizes it went through, then 6 s of hover left alone
++    ctx, pg, errs, reqs = _open(browser, _site(theme), (LONDON[0], LONDON[1], 233), wait_ukpn=False, news=True, hold=False)
++    out['live_like_at_start'] = pg.evaluate(st)
++    pg.wait_for_timeout(6000)
++    out['live_like_after_6s_hover'] = pg.evaluate(st)
++    # c. the 900 m pose at both ratios, twice each (2, 1.5, 2, 1.5), the budget's step held at 1
++    _pose(pg, 900, -0.4887); pg.wait_for_timeout(1800)
++    runs = []
++    for d in (2, 1.5, 2, 1.5):
++        if _time_left() < 25:
++            break
++        size = pg.evaluate(FREEZE, {'q': 1, 'dpr': d}); pg.wait_for_timeout(500)
++        r = _record(pg, 1.6) or {}
++        runs.append({'ratio': d, 'canvas': [size['w'], size['h']], **{k: r.get(k) for k in ('frames', 'js_p50', 'raster_p50', 'work_p50', 'work_p95')}})
++        if len(runs) <= 2:
++            try:
++                shot = pg.screenshot(clip={'x': 0, 'y': 300, 'width': 390, 'height': 330})
++                (OUT.parent / f'fluid-ratio-{name}-{str(d).replace(".", "_")}.png').write_bytes(shot)
++                runs[-1]['crop'] = _sharp(shot)
++            except Exception as e:
++                runs[-1]['crop'] = {'error': str(e)[:100]}
++    out['star_900m'] = runs
++    out['errors'] = errs[:3]
++    ctx.close()
++    return out
++
++
++@browser_only
++@need_ga
++@need_ukpn
++def test_measure_the_hand_and_the_frame(browser):
++    """Numbers only. For every tree in FLUID_TREES: calls a frame by stage, DOM writes, the hand's delay, the gap between
++    frames in flight, the cost of each always-on thing. Written to FLUID_OUT; the only failure is a tree that will not load."""
++    results = {'when': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'cpus': os.cpu_count(), 'viewport': '390x844 @3x',
++               'held': 'budget quality table held at step 1, pixel ratio 1.5, for every tree', 'trees': []}
++    brief = set(x for x in os.environ.get('FLUID_BRIEF', '').split(',') if x)
++    ratio_tree = os.environ.get('FLUID_DPR_TREE', '')
++
++    def save():
++        try:
++            OUT.write_text(json.dumps(results, indent=1))
++        except OSError:
++            pass
++    for name, theme in _trees():
++        if _time_left() < 70:
++            results.setdefault('skipped_for_time', []).append(name)
++            continue
++        r = _measure_tree(browser, name, theme, full=name not in brief)
++        results['trees'].append(r)
++        short = {k: r[k] for k in ('tree', 'load_before', 'canvas', 'turn_30px', 'forward_45px', 'speed_while_held_kmh', 'speed_2s_after_release_kmh', 'costs_hover_233m') if k in r}
++        for k in ('hover_233m', 'flying_233m', 'star_900m', 'cruise_12km', 'high_27_8km'):
++            v = r.get(k) or {}
++            short[k] = {q: v.get(q) for q in ('frames', 'js_p50', 'raster_p50', 'work_p50', 'work_p95', 'gap_p50', 'gap_p95', 'gap_max', 'core_ms', 'layers_ms', 'listeners_p50', 'dom_writes_per_frame', 'dist_calls_per_s', 'calls_per_frame', 'layers')}
++        print('FLUID ' + json.dumps(short))
++        save()
++    for name, theme in _trees():
++        if name == ratio_tree and _time_left() > 60:
++            results['pixel_ratio'] = _measure_ratio(browser, name, theme)
++            print('FLUID-RATIO ' + json.dumps(results['pixel_ratio']))
++            save()
++    results['seconds'] = round(time.time() - T0)
++    save()
++    assert results['trees'] and all(t.get('hover_233m') and t['hover_233m']['frames'] >= 3 for t in results['trees']), 'a tree did not draw'
+-- 
+2.43.0
+
+
+From 2a0b1f39f6d14e592925e9058e91a18a3da902f2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:39:56 +0000
+Subject: [PATCH 2/5] Drone View N5 tests: the owner's recordings replayed
+ without a browser, and timings made for a loaded host
+
+test_pilot_fluid_headless.mjs replays recordings A and F on A2's headless
+harness at 440 by 801 (the hover at 230 m, the climb to 1,091 m): no id is
+written on the map, the secondaries take three fills a frame, and no name is
+written twice once the core's labels hunk is in the tree (skipped by name
+when it is not).
+
+test_pilot_fluid.py: each measuring part is wrapped so that one failing part
+does not lose the others, a deadline keeps the run inside the browser slot,
+and a back-and-forth test (FLUID_AB=1) switches one page between two states
+window after window, so the host's drift falls on both.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_fluid.py       | 231 +++++++++++++-----
+ .../theme/test_pilot_fluid_headless.mjs       |  66 +++++
+ 2 files changed, 239 insertions(+), 58 deletions(-)
+ create mode 100644 tools/explore/theme/test_pilot_fluid_headless.mjs
+
+diff --git a/tools/explore/theme/test_pilot_fluid.py b/tools/explore/theme/test_pilot_fluid.py
+index 9f80364..4c764e5 100644
+--- a/tools/explore/theme/test_pilot_fluid.py
++++ b/tools/explore/theme/test_pilot_fluid.py
+@@ -476,49 +476,59 @@ def _pose(pg, agl, pitch=None):
+ 
+ 
+ def _measure_tree(browser, name, theme, full=True):
+-    """One tree at London, 233 m, the budget held at its phone start. full=False keeps to the hover, the hand and 900 m."""
++    """One tree at London, 233 m, the budget held at its phone start. full=False keeps to the hover, the hand and 900 m.
++    Each part is measured on its own: a part that fails is recorded as an error and the others still run."""
+     res = {'tree': name, 'theme': str(theme), 'full': full, 'load_before': _load()}
+     ctx, pg, errs, reqs = _open(browser, _site(theme), (LONDON[0], LONDON[1], 233))
+-    res['canvas'] = pg.evaluate("(() => { const c = document.getElementById('pv'); return [c.width, c.height, PILOT.dprCap || null, PILOT.budget ? PILOT.budget.quality() : null]; })()")
+-    res['ukpn_loaded'] = pg.evaluate('!!(PILOT.ukpn && PILOT.ukpn.loaded())')
+-    res['label_names_hover'] = pg.evaluate('PILOT.labels().drawn.map(l => l.t)')
+-    # 1. hover, London 233 m
+-    res['hover_233m'] = _record(pg, 2.0)
+-    if full:
+-        res['hover_233m_trace'] = _trace(browser, pg, 1.2)
+-    # 2. the hand: a turn (press the middle of the disc, slide 30 px right, hold)
+-    box = pg.evaluate("(() => { const r = document.querySelector('#joy .p-stick-disc').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; })()")
+-    res['disc_px'] = box[2]
+-    pg.evaluate('(() => { __fl.frames = []; __fl.ev = []; __fl.on = true; })()')
+-    pg.wait_for_timeout(300)
+-    pg.mouse.move(box[0], box[1]); pg.mouse.down(); pg.mouse.move(box[0] + 30, box[1], steps=1)
+-    pg.wait_for_timeout(1300)
+-    res['turn_30px'] = pg.evaluate(LATENCY, 'yaw')
+-    pg.mouse.up(); pg.wait_for_timeout(600)
+-    pg.evaluate('__fl.on = false')
+-    # 3. the hand: forward (slide 45 px up, hold: flying), then let go
+-    pg.evaluate('(() => { __fl.frames = []; __fl.ev = []; __fl.on = true; })()')
+-    pg.wait_for_timeout(300)
+-    pg.mouse.move(box[0], box[1]); pg.mouse.down(); pg.mouse.move(box[0], box[1] - 45, steps=1)
+-    pg.wait_for_timeout(2600)
+-    res['forward_45px'] = pg.evaluate(LATENCY, 'move')
+-    res['flying_233m'] = pg.evaluate(SUMMARY)
+-    if full:
+-        res['flying_233m_trace'] = _trace(browser, pg, 1.2)
+-    res['speed_while_held_kmh'] = round(pg.evaluate('PILOT.cam.speed') * 3.6)
+-    pg.mouse.up()
+-    pg.wait_for_timeout(2000)
+-    res['speed_2s_after_release_kmh'] = round(pg.evaluate('PILOT.cam.speed') * 3.6)
+-    pg.evaluate('__fl.on = false; PILOT.stop && PILOT.stop()')
+-    pg.wait_for_timeout(500)
+-    # 4. what each always-on thing costs: the same hover with one thing off (the frame is redrawn whole every frame)
+-    if full and _time_left() > 60:
++    size_js = "(() => { const c = document.getElementById('pv'); return [c.width, c.height, PILOT.dprCap || null, PILOT.budget ? PILOT.budget.quality() : null]; })()"
++
++    def part(key, fn):
++        try:
++            fn()
++        except Exception as e:   # a measuring part must never cost the others
++            res[key + '_error'] = repr(e)[:300]
++
++    def hover():
++        res['canvas'] = pg.evaluate(size_js)
++        res['ukpn_loaded'] = pg.evaluate('!!(PILOT.ukpn && PILOT.ukpn.loaded())')
++        res['label_names_hover'] = pg.evaluate('PILOT.labels().drawn.map(l => l.t)')
++        res['hover_233m'] = _record(pg, 1.6)
++        if full:
++            res['hover_233m_trace'] = _trace(browser, pg, 1.0)
++
++    def hand():
++        # a turn: press the middle of the disc, slide 30 px right, hold
++        box = pg.evaluate("(() => { const r = document.querySelector('#joy .p-stick-disc').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; })()")
++        res['disc_px'] = box[2]
++        pg.evaluate('(() => { __fl.frames = []; __fl.ev = []; __fl.on = true; })()')
++        pg.wait_for_timeout(300)
++        pg.mouse.move(box[0], box[1]); pg.mouse.down(); pg.mouse.move(box[0] + 30, box[1], steps=1)
++        pg.wait_for_timeout(1200)
++        res['turn_30px'] = pg.evaluate(LATENCY, 'yaw')
++        pg.mouse.up(); pg.wait_for_timeout(600)
++        pg.evaluate('__fl.on = false')
++        # forward: slide 45 px up, hold (flying), then let go
++        pg.evaluate('(() => { __fl.frames = []; __fl.ev = []; __fl.on = true; })()')
++        pg.wait_for_timeout(300)
++        pg.mouse.move(box[0], box[1]); pg.mouse.down(); pg.mouse.move(box[0], box[1] - 45, steps=1)
++        pg.wait_for_timeout(2300)
++        res['forward_45px'] = pg.evaluate(LATENCY, 'move')
++        res['flying_233m'] = pg.evaluate(SUMMARY)
++        if full:
++            res['flying_233m_trace'] = _trace(browser, pg, 1.0)
++        res['speed_while_held_kmh'] = round(pg.evaluate('PILOT.cam.speed') * 3.6)
++        pg.mouse.up()
++        pg.wait_for_timeout(2000)
++        res['speed_2s_after_release_kmh'] = round(pg.evaluate('PILOT.cam.speed') * 3.6)
++
++    def costs():
++        # what each always-on thing costs: the same hover with one thing off (the frame is redrawn whole every frame)
+         pg.evaluate(HOOK)
+-        costs = {'all_on': _record(pg, 1.3)}
++        c = {'all_on': _record(pg, 1.1)}
+ 
+         def off(key, js_off, js_on):
+             pg.evaluate(js_off); pg.wait_for_timeout(250)
+-            costs[key] = _record(pg, 1.3)
++            c[key] = _record(pg, 1.1)
+             pg.evaluate(js_on); pg.wait_for_timeout(120)
+         off('secondaries_off', "PILOT.setLayerVisible('ukpn', false)", "PILOT.setLayerVisible('ukpn', true)")
+         off('labels_off', "(() => { window.__lab = PILOT.label; PILOT.label = () => false; })()", "PILOT.label = window.__lab")
+@@ -529,20 +539,29 @@ def _measure_tree(browser, name, theme, full=True):
+         off('satellite_off', "(() => { window.__mode = PILOT.mode(); PILOT.setMode('grid'); })()", "PILOT.setMode(window.__mode)")
+         res['ticker_present'] = pg.evaluate("!!document.getElementById('p-ticker-edge')")
+         keep = ('frames', 'js_p50', 'raster_p50', 'work_p50', 'work_p95', 'dom_writes_per_frame')
+-        res['costs_hover_233m'] = {k: ({q: v[q] for q in keep} if v else None) for k, v in costs.items()}
+-    # 5. other heights, at rest: the star pose (900 m, 28 degrees down), 12 km, 27.8 km (where recording A ends)
+-    poses = (('star_900m', 900, -0.4887), ('cruise_12km', 12000, None), ('high_27_8km', 27815, None)) if full else (('star_900m', 900, -0.4887),)
+-    for key, agl, pitch in poses:
+-        if _time_left() < 30:
+-            break
+-        _pose(pg, agl, pitch)
+-        pg.wait_for_timeout(1800)
+-        pg.evaluate(HOOK)
+-        res[key] = _record(pg, 1.6)
+-        if res[key]:
+-            res[key]['lod'] = pg.evaluate('PILOT.debug().lod')
+-            res[key]['labels'] = pg.evaluate('PILOT.labels().drawn.length')
+-    res['canvas_end'] = pg.evaluate("(() => { const c = document.getElementById('pv'); return [c.width, c.height, PILOT.dprCap || null, PILOT.budget ? PILOT.budget.quality() : null]; })()")
++        res['costs_hover_233m'] = {k: ({q: v[q] for q in keep} if v else None) for k, v in c.items()}
++
++    def heights():
++        # other heights, at rest: the star pose (900 m, 28 degrees down), 12 km, 27.8 km (where recording A ends)
++        poses = (('star_900m', 900, -0.4887), ('cruise_12km', 12000, None), ('high_27_8km', 27815, None)) if full else (('star_900m', 900, -0.4887),)
++        for key, agl, pitch in poses:
++            if _time_left() < 30:
++                break
++            _pose(pg, agl, pitch)
++            pg.wait_for_timeout(1500)
++            pg.evaluate(HOOK)
++            res[key] = _record(pg, 1.4)
++            if res[key]:
++                res[key]['lod'] = pg.evaluate('PILOT.debug().lod')
++                res[key]['labels'] = pg.evaluate('PILOT.labels().drawn.length')
++
++    part('hover', hover)
++    part('hand', hand)
++    part('stop', lambda: (pg.mouse.up(), pg.evaluate('__fl.on = false; PILOT.stop && PILOT.stop()'), pg.wait_for_timeout(500)))
++    if full and _time_left() > 60:
++        part('costs', costs)
++    part('heights', heights)
++    part('end', lambda: res.update(canvas_end=pg.evaluate(size_js)))
+     res['errors'] = errs[:5]
+     res['load_after'] = _load()
+     ctx.close()
+@@ -619,11 +638,25 @@ def test_measure_the_hand_and_the_frame(browser):
+             OUT.write_text(json.dumps(results, indent=1))
+         except OSError:
+             pass
++    def ratio():
++        if 'pixel_ratio' in results or _time_left() < 60:
++            return
++        for name, theme in _trees():
++            if name == ratio_tree:
++                try:
++                    results['pixel_ratio'] = _measure_ratio(browser, name, theme)
++                except Exception as e:
++                    results['pixel_ratio'] = {'tree': name, 'error': repr(e)[:400]}
++                print('FLUID-RATIO ' + json.dumps(results['pixel_ratio']))
++                save()
+     for name, theme in _trees():
+         if _time_left() < 70:
+             results.setdefault('skipped_for_time', []).append(name)
+             continue
+-        r = _measure_tree(browser, name, theme, full=name not in brief)
++        try:
++            r = _measure_tree(browser, name, theme, full=name not in brief)
++        except Exception as e:   # a tree that will not load is recorded, and the next one is still measured
++            r = {'tree': name, 'error': repr(e)[:400]}
+         results['trees'].append(r)
+         short = {k: r[k] for k in ('tree', 'load_before', 'canvas', 'turn_30px', 'forward_45px', 'speed_while_held_kmh', 'speed_2s_after_release_kmh', 'costs_hover_233m') if k in r}
+         for k in ('hover_233m', 'flying_233m', 'star_900m', 'cruise_12km', 'high_27_8km'):
+@@ -631,11 +664,93 @@ def test_measure_the_hand_and_the_frame(browser):
+             short[k] = {q: v.get(q) for q in ('frames', 'js_p50', 'raster_p50', 'work_p50', 'work_p95', 'gap_p50', 'gap_p95', 'gap_max', 'core_ms', 'layers_ms', 'listeners_p50', 'dom_writes_per_frame', 'dist_calls_per_s', 'calls_per_frame', 'layers')}
+         print('FLUID ' + json.dumps(short))
+         save()
+-    for name, theme in _trees():
+-        if name == ratio_tree and _time_left() > 60:
+-            results['pixel_ratio'] = _measure_ratio(browser, name, theme)
+-            print('FLUID-RATIO ' + json.dumps(results['pixel_ratio']))
+-            save()
++        if len(results['trees']) == 2:
++            ratio()
++    ratio()
+     results['seconds'] = round(time.time() - T0)
+     save()
+-    assert results['trees'] and all(t.get('hover_233m') and t['hover_233m']['frames'] >= 3 for t in results['trees']), 'a tree did not draw'
++    bad = [t.get('tree') for t in results['trees'] if not (t.get('hover_233m') and t['hover_233m']['frames'] >= 3)]
++    assert results['trees'] and not bad, f'these trees did not load or draw: {bad} (see {OUT})'
++
++
++def _median(a):
++    a = sorted(x for x in a if x is not None)
++    return a[len(a) // 2] if a else None
++
++
++@browser_only
++@need_ga
++@need_ukpn
++def test_measure_back_and_forth(browser):
++    """Numbers only, made for a loaded host: one page switched back and forth between two states, window after window,
++    so that the host's own drift falls on both. Off unless FLUID_AB=1.
++    A. On FLUID_DPR_TREE at the 900 m pose: pixel ratio 2, then 1.5, six times each (RELAY-1902).
++    B. On each tree in FLUID_COST_TREES at the 233 m hover: everything on, then one thing off, for each always-on thing.
++    Written beside FLUID_OUT as <name>-ab.json."""
++    if os.environ.get('FLUID_AB') != '1':
++        pytest.skip('set FLUID_AB=1 to run the back-and-forth timings (a browser run of about two minutes)')
++    trees = dict(_trees())
++    out = {'when': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'cpus': os.cpu_count(), 'load_start': _load()}
++    path = OUT.with_name(OUT.stem + '-ab.json')
++
++    def save():
++        try:
++            path.write_text(json.dumps(out, indent=1))
++        except OSError:
++            pass
++    keep = ('frames', 'js_p50', 'raster_p50', 'work_p50', 'work_p95', 'gap_p50')
++    rt = os.environ.get('FLUID_DPR_TREE', '')
++    if rt in trees:
++        ctx, pg, errs, reqs = _open(browser, _site(trees[rt]), (LONDON[0], LONDON[1], 233))
++        _pose(pg, 900, -0.4887); pg.wait_for_timeout(1800)
++        wins = []
++        for i in range(6):
++            for d in (2, 1.5):
++                if _time_left() < 40:
++                    break
++                size = pg.evaluate(FREEZE, {'q': 1, 'dpr': d}); pg.wait_for_timeout(450)
++                r = _record(pg, 2.0) or {}
++                wins.append({'ratio': d, 'canvas': [size['w'], size['h']], **{k: r.get(k) for k in keep}})
++        by = {}
++        for d in (2, 1.5):
++            w = [x for x in wins if x['ratio'] == d]
++            by[str(d)] = {'windows': len(w), 'frames': sum(x['frames'] or 0 for x in w), 'work_p50_median': _median([x['work_p50'] for x in w]),
++                          'raster_p50_median': _median([x['raster_p50'] for x in w]), 'js_p50_median': _median([x['js_p50'] for x in w])}
++        out['pixel_ratio_900m'] = {'tree': rt, 'windows': wins, 'by_ratio': by, 'load': _load()}
++        print('FLUID-AB-RATIO ' + json.dumps(out['pixel_ratio_900m']['by_ratio']))
++        ctx.close(); save()
++    things = [
++        ('secondaries', "PILOT.setLayerVisible('ukpn', false)", "PILOT.setLayerVisible('ukpn', true)"),
++        ('satellite ground', "(() => { window.__mode = PILOT.mode(); PILOT.setMode('grid'); })()", "PILOT.setMode(window.__mode)"),
++        ('labels', "(() => { window.__lab = PILOT.label; PILOT.label = () => false; })()", "PILOT.label = window.__lab"),
++        ('wire ground', "PILOT.layer('horizon') && PILOT.setLayerVisible('horizon', false)", "PILOT.layer('horizon') && PILOT.setLayerVisible('horizon', true)"),
++        ('substations', "PILOT.setLayerVisible('grid-subs', false)", "PILOT.setLayerVisible('grid-subs', true)"),
++        ('lines', "PILOT.setLayerVisible('grid', false)", "PILOT.setLayerVisible('grid', true)"),
++        ('beacons', "PILOT.layer('lines3d-beacons') && PILOT.setLayerVisible('lines3d-beacons', false)", "PILOT.layer('lines3d-beacons') && PILOT.setLayerVisible('lines3d-beacons', true)"),
++        ('HUD strip shown', "document.getElementById('hud').style.display = 'none'", "document.getElementById('hud').style.display = ''"),
++        ('headline strip', "(() => { const e = document.getElementById('p-ticker-edge'); if (e) e.style.display = 'none'; })()",
++         "(() => { const e = document.getElementById('p-ticker-edge'); if (e) e.style.display = ''; })()"),
++    ]
++    out['costs_hover_233m'] = {}
++    for name in [x for x in os.environ.get('FLUID_COST_TREES', '').split(',') if x in trees]:
++        if _time_left() < 60:
++            break
++        ctx, pg, errs, reqs = _open(browser, _site(trees[name]), (LONDON[0], LONDON[1], 233))
++        res = {}
++        for key, js_off, js_on in things:
++            if _time_left() < 30:
++                break
++            a = _record(pg, 1.3) or {}
++            pg.evaluate(js_off); pg.wait_for_timeout(200)
++            b = _record(pg, 1.3) or {}
++            pg.evaluate(js_on); pg.wait_for_timeout(150)
++            c = _record(pg, 1.3) or {}
++            on = [x for x in (a.get('work_p50'), c.get('work_p50')) if x is not None]
++            res[key] = {'on_work_p50': [a.get('work_p50'), c.get('work_p50')], 'off_work_p50': b.get('work_p50'),
++                        'costs_ms': round(sum(on) / len(on) - b['work_p50'], 1) if on and b.get('work_p50') is not None else None,
++                        'frames': [a.get('frames'), b.get('frames'), c.get('frames')]}
++        out['costs_hover_233m'][name] = res
++        print('FLUID-AB-COSTS ' + name + ' ' + json.dumps({k: v['costs_ms'] for k, v in res.items()}))
++        ctx.close(); save()
++    out['load_end'] = _load(); out['seconds'] = round(time.time() - T0)
++    save()
+diff --git a/tools/explore/theme/test_pilot_fluid_headless.mjs b/tools/explore/theme/test_pilot_fluid_headless.mjs
+new file mode 100644
+index 0000000..1d8778e
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_fluid_headless.mjs
+@@ -0,0 +1,66 @@
++// The owner's recordings A and F, replayed without a browser on A2's headless harness (lane N5 of FLUID-5).
++// Run: node test_pilot_fluid_headless.mjs [theme folder] [base theme folder]
++// Place tour London on his phone's screen (440 by 801 CSS pixels), the secondaries loaded from the pinned archive:
++//   a hover at 230 m     recording A: three functional locations written on the map (LPN-S000000031081, ...887, ...021)
++//   the rail to 1,091 m  recording F: "Shorts Gardens Substation" twice, once from the tour layer, once from the grid layer
++// What must hold on the theme under test: no identifier is on the map; no name is on the screen twice (the second needs
++// the core's labels block, N5's hunk for pilot.js: without it that check is skipped by name); and the frame's make-up:
++// the secondaries are a few drawing calls, not one a dot. With a base folder the same views are printed for it.
++// The harness: tools/explore/theme/headless/ once A2's package is in the tree, else A2's stable copy on the build machine.
++// It proves what is drawn and which labels the placer chose. It does not prove pixels or timing: test_pilot_fluid.py does.
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import assert from 'node:assert/strict';
++
++const HERE = path.dirname(fileURLToPath(import.meta.url));
++const theme = path.resolve(process.argv[2] || process.env.PILOT_THEME || HERE), base = process.argv[3] || process.env.FLUID_BASE_THEME || '';
++const HARNESS = [path.join(HERE, 'headless', 'pilot-headless.mjs'), '/tmp/vk/build/A2/headless/pilot-headless.mjs'].find(f => fs.existsSync(f));
++const GA = process.env.GA_DATA || '/home/claude/gridatlas/atlas/releases/202608300453-atlas-v9/data';
++const ZIP = process.env.HWY_UKPN_ZIP || '/home/claude/src/data-grid-gb/ukpn-secondary/ukpn-secondary-site-transformers.zip';
++if (!HARNESS || !fs.existsSync(path.join(GA, 'grid_substations.geojson')) || !fs.existsSync(ZIP)) {
++  console.log(`skip headless replay: ${!HARNESS ? 'A2\'s harness is not in this tree or on this machine' : 'the GridAtlas release or the UK Power Networks archive is not on this machine'}`);
++  process.exit(0);
++}
++const { openPage } = await import(HARNESS);
++const ID_RX = /^[A-Z]{3}-[A-Z]?[0-9A-Z]{6,}/;
++
++async function replay(dir) {
++  const page = openPage({ theme: dir, width: 440, height: 801, images: 'ok', reducedMotion: true, allowErrors: true,
++    storage: { 'p-grid-on': { 400: true, 275: true, 132: true, 66: false, subs: true }, 'p-stick-hint': '1' }, ga: GA, url: '#place=0' });
++  page.until(() => PILOT.debug().ready && !PILOT.debug().flight, { frames: 900, what: 'ready and standing' });
++  page.until(() => PILOT.layer('grid-subs') && PILOT.layer('grid-subs')._drawn && PILOT.layer('grid-subs')._drawn.length > 0, { frames: 1500, what: 'substations drawn' });
++  // the module's own kernel unpacks the archive in node's realm; the page adopts the result
++  const stub = { PILOT: { module() {}, dist: () => 0, bearing: () => 0 }, document: null };
++  new Function('window', fs.readFileSync(path.join(dir, 'pilot-ukpn.js'), 'utf8'))(stub);
++  const K = stub.PILOT.ukpn.kernel(globalThis), buf = fs.readFileSync(ZIP), ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
++  page.g.PILOT.ukpn._adopt(K.pack(await K.verify(ab, stub.PILOT.ukpn.source.sha256).then(K.unpack), 0.02).o);
++  page.frames(20);
++  const view = () => {
++    const names = new Set(), twice = {}; let shot = null;
++    for (let i = 0; i < 6; i++) { shot = page.frames(5).shot(); for (const l of shot.labelsDrawn) names.add(l.group + ':' + l.t); Object.assign(twice, shot.duplicateLabels()); }
++    const by = shot.byLayer(), u = by.ukpn || { calls: 0, fills: 0, strokes: 0 };
++    return { agl: Math.round(page.cam().agl), labels: [...names], ids: [...names].filter(n => ID_RX.test(n.split(':')[1])), twice, ukpn: u, ink: Object.values(by).reduce((s, o) => s + o.calls, 0),
++             placer: page.eval(() => { const s = PILOT.labels(); return { cap: s.cap, same: s.culled.same }; }) };
++  };
++  const place = page.eval(() => (window.__pilot && __pilot.place() || {}).name);
++  const hover = view();
++  page.eval(() => { const c = PILOT.camLL(); PILOT.cam.z = (c.alt - c.agl) + 1091; }); page.frames(30);
++  const high = view();
++  const bad = (await page.done()).filter(b => /ukpn|label/i.test(b.message));
++  return { place, hover, high, bad };
++}
++const line = (who, r) => console.log(`     ${who}: hover ${r.hover.agl} m: ${r.hover.labels.length} labels, ${r.hover.ids.length} of them ids, secondaries ${r.hover.ukpn.calls} calls of ${r.hover.ink}; ` +
++  `at ${r.high.agl} m: ${r.high.labels.length} labels, twice: ${JSON.stringify(Object.keys(r.high.twice).concat(Object.keys(r.hover.twice)))}`);
++
++let n = 0;
++const ok = (name, fn) => { try { fn(); n++; console.log('ok   ' + name); } catch (e) { console.log('FAIL ' + name + '\n     ' + String(e.message).split('\n').slice(0, 6).join('\n     ')); process.exitCode = 1; } };
++if (base && fs.existsSync(path.join(base, 'pilot.js'))) line('before (' + path.basename(base) + ')', await replay(base));
++const r = await replay(theme); line('this theme', r);
++ok('the replay is the owner\'s: Place tour London, a hover near 230 m, then 1,091 m', () => { assert.equal(r.place, 'London'); assert.ok(Math.abs(r.hover.agl - 230) <= 20 && r.high.agl === 1091); });
++ok('recording A: no identifier is written on the map', () => { assert.deepEqual(r.hover.ids, []); assert.deepEqual(r.high.ids, []); assert.ok(r.hover.labels.some(l => /Substation$/.test(l)), 'names are still there'); });
++ok('the secondaries are a few drawing calls a frame', () => { assert.ok(r.hover.ukpn.calls >= 1 && r.hover.ukpn.calls <= 5, 'calls: ' + r.hover.ukpn.calls); });
++if (r.hover.placer.same === undefined) console.log('skip recording F (one name once): the core carries no labels block yet (N5\'s hunk for pilot.js, through WP01)');
++else ok('recording F: no name is on the screen twice, at the hover or at 1,091 m', () => { assert.deepEqual(r.hover.twice, {}); assert.deepEqual(r.high.twice, {}); });
++ok('nothing of this lane\'s went wrong on the page', () => assert.deepEqual(r.bad, []));
++console.log(`headless replay: ${n} checks passed${process.exitCode ? ', some FAILED' : ''}`);
+-- 
+2.43.0
+
+
+From e6a506cddbe6cc00ce221d436b3ad24c2ed4e9f4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:58:34 +0000
+Subject: [PATCH 3/5] Drone View N5 tests: back-and-forth timings for the pixel
+ ratio and the 300 km frame; a gate run is the checks only
+
+test_pilot_fluid.py: the back-and-forth test (FLUID_AB=1) now has three
+parts, each saved as it ends: pixel ratio 2 against 1.5 at the 900 m pose
+(RELAY-1902), four voltages against two at 300 km and 60 km (RELAY-1930),
+and every always-on thing on, off, on at the 233 m hover. The long
+measurement is off in a plain run (FLUID_MEASURE=1 or FLUID_TREES switches
+it on), so a gate run of this file is three browser checks, about a minute.
+
+test_pilot_fluid_headless.mjs: one reported line for the owner of
+pilot-budget.js: on a 3x phone screen the first frame's canvas is 780 px for
+390 where the budget's cap of 1.5 means 585. Reported as "todo", never failed
+here.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_fluid.py       | 208 +++++++++++++-----
+ .../theme/test_pilot_fluid_headless.mjs       |  11 +
+ 2 files changed, 160 insertions(+), 59 deletions(-)
+
+diff --git a/tools/explore/theme/test_pilot_fluid.py b/tools/explore/theme/test_pilot_fluid.py
+index 4c764e5..03405f7 100644
+--- a/tools/explore/theme/test_pilot_fluid.py
++++ b/tools/explore/theme/test_pilot_fluid.py
+@@ -9,7 +9,8 @@ What it proves on the theme under test (PILOT_THEME, default: this folder):
+   3. A hover asks nothing again. With nothing moving, the secondaries' nearest query does not run again and again.
+   4. The secondaries are a few draws a frame, not one a site.
+   5. REPD: choosing a filter loads the register, switches the layer on and lists the nearest sites that match.
+-What it measures and never fails on (numbers go to FLUID_OUT as JSON and to the log, with the host's load beside them):
++What it measures and never fails on (off in a plain run; FLUID_MEASURE=1 or FLUID_TREES switches it on; numbers go to
++FLUID_OUT as JSON and to the log, with the host's load beside them):
+   for each tree in FLUID_TREES ("name=theme dir,name=theme dir"; default: the theme under test alone)
+   - canvas calls a frame by stage (the core's ground, sky and labels; each layer), counted, so the same on any host;
+   - DOM writes a frame at a hover and in flight; distance calls a second (the nearest query);
+@@ -23,6 +24,9 @@ What it measures and never fails on (numbers go to FLUID_OUT as JSON and to the
+ Every tree is measured with the budget's quality table held at its phone start (step 1, ratio 1.5), so the governor
+ cannot step in the middle of a comparison. Times from a loaded two-core host are for comparing trees in one run, never a
+ claim about a phone.
++And, with FLUID_AB=1, the back-and-forth timings made for a loaded host (test_measure_back_and_forth): one page switched
++between two states window after window, so the host's drift falls on both: pixel ratio 2 against 1.5 at 900 m; four
++voltages against two at 300 km (RELAY-1930); every always-on thing on, off, on at the 233 m hover.
+ 
+ Data: real GridAtlas atlas-v9 files, the pinned UK Power Networks archive and the REPD registry, served from local
+ checkouts by request routing (HWY_GA_DIR, HWY_UKPN_ZIP); a test that needs a missing file is skipped, never faked.
+@@ -627,7 +631,10 @@ def _measure_ratio(browser, name, theme):
+ @need_ukpn
+ def test_measure_the_hand_and_the_frame(browser):
+     """Numbers only. For every tree in FLUID_TREES: calls a frame by stage, DOM writes, the hand's delay, the gap between
+-    frames in flight, the cost of each always-on thing. Written to FLUID_OUT; the only failure is a tree that will not load."""
++    frames in flight, the cost of each always-on thing. Written to FLUID_OUT; the only failure is a tree that will not load.
++    Off unless FLUID_TREES or FLUID_MEASURE=1 is set: a gate run of this file is the three checks above, about a minute."""
++    if not os.environ.get('FLUID_TREES', '').strip() and os.environ.get('FLUID_MEASURE') != '1':
++        pytest.skip('set FLUID_MEASURE=1 (this tree) or FLUID_TREES (several) to measure; numbers only, about 90 s a tree')
+     results = {'when': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'cpus': os.cpu_count(), 'viewport': '390x844 @3x',
+                'held': 'budget quality table held at step 1, pixel ratio 1.5, for every tree', 'trees': []}
+     brief = set(x for x in os.environ.get('FLUID_BRIEF', '').split(',') if x)
+@@ -678,6 +685,116 @@ def _median(a):
+     return a[len(a) // 2] if a else None
+ 
+ 
++AB_KEEP = ('frames', 'js_p50', 'raster_p50', 'work_p50', 'work_p95', 'gap_p50')
++WIDE_POSE = "([la, lo, agl]) => { PILOT.stop && PILOT.stop(); return PILOT.flyTo(la, lo, { instant: true, alt: agl, dist: 0, pitch: -1.45, hdg: 0, beacon: false, label: 'fluid test', source: 'test' }).then(() => PILOT.camLL().agl); }"
++WIDE_SET = "(on) => { const a = PILOT.layer('grid')._api; ['132', '66'].forEach(k => a.setOn(k, on)); return ['400', '275', '132', '66'].map(k => a.state[k].state); }"
++THINGS = [
++    ('secondaries', "PILOT.setLayerVisible('ukpn', false)", "PILOT.setLayerVisible('ukpn', true)"),
++    ('satellite ground', "(() => { window.__mode = PILOT.mode(); PILOT.setMode('grid'); })()", "PILOT.setMode(window.__mode)"),
++    ('labels', "(() => { window.__lab = PILOT.label; PILOT.label = () => false; })()", "PILOT.label = window.__lab"),
++    ('wire ground', "PILOT.layer('horizon') && PILOT.setLayerVisible('horizon', false)", "PILOT.layer('horizon') && PILOT.setLayerVisible('horizon', true)"),
++    ('substations', "PILOT.setLayerVisible('grid-subs', false)", "PILOT.setLayerVisible('grid-subs', true)"),
++    ('lines', "PILOT.setLayerVisible('grid', false)", "PILOT.setLayerVisible('grid', true)"),
++    ('beacons', "PILOT.layer('lines3d-beacons') && PILOT.setLayerVisible('lines3d-beacons', false)", "PILOT.layer('lines3d-beacons') && PILOT.setLayerVisible('lines3d-beacons', true)"),
++    ('HUD strip shown', "document.getElementById('hud').style.display = 'none'", "document.getElementById('hud').style.display = ''"),
++    ('headline strip', "(() => { const e = document.getElementById('p-ticker-edge'); if (e) e.style.display = 'none'; })()",
++     "(() => { const e = document.getElementById('p-ticker-edge'); if (e) e.style.display = ''; })()"),
++]
++
++
++def _by_state(wins, key, states):
++    by = {}
++    for st in states:
++        w = [x for x in wins if x[key] == st]
++        by[str(st)] = {'windows': len(w), 'frames': sum(x.get('frames') or 0 for x in w),
++                       **{k + '_median': _median([x.get(k) for x in w]) for k in ('work_p50', 'work_p95', 'raster_p50', 'js_p50', 'gap_p50')}}
++    return by
++
++
++def _ab_ratio(browser, name, theme, pairs=6):
++    """One page at the 900 m pose, 28 degrees down: the canvas at pixel ratio 2, then 1.5, window after window (RELAY-1902)."""
++    ctx, pg, errs, reqs = _open(browser, _site(theme), (LONDON[0], LONDON[1], 233))
++    try:
++        _pose(pg, 900, -0.4887); pg.wait_for_timeout(1800)
++        wins = []
++        for i in range(pairs):
++            for d in (2, 1.5):
++                if _time_left() < 40:
++                    break
++                size = pg.evaluate(FREEZE, {'q': 1, 'dpr': d}); pg.wait_for_timeout(450)
++                r = _record(pg, 2.0) or {}
++                wins.append({'ratio': d, 'canvas': [size['w'], size['h']], 'load': _load(), **{k: r.get(k) for k in AB_KEEP}})
++        return {'tree': name, 'windows': wins, 'by_ratio': _by_state(wins, 'ratio', (2, 1.5))}
++    finally:
++        ctx.close()
++
++
++def _bench(pg):
++    """WP14's convention for a phone-equivalent time: its own benchmark on this host against 160 ms on the reference phone."""
++    try:
++        spec = importlib.util.spec_from_file_location('fluid_perf_harness', HERE / 'test_pilot_hwy_perf.py')
++        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
++        host = min(pg.evaluate(m.BENCH_JS) for _ in range(5))
++        return {'host_bench_ms': round(host, 1), 'ref_phone_bench_ms': m.REF_PHONE_BENCH_MS, 'scale': round(m.REF_PHONE_BENCH_MS / host, 2)}
++    except Exception as e:   # the harness file is not in every tree
++        return {'error': str(e)[:160]}
++
++
++def _ab_wide(browser, name, theme, pairs=5):
++    """RELAY-1930: the frame at 300 km straight down over 52.5, -1.5, four voltages on against 132 and 66 kV off, window
++    after window in one page; then the same pair at 60 km. The governor is held at the phone's first step."""
++    ctx, pg, errs, reqs = _open(browser, _site(theme), (52.5, -1.5, 12000), wait_ukpn=False, wait_grid=False)
++    try:
++        pg.evaluate(WIDE_SET, True)
++        pg.wait_for_function("['400', '275', '132', '66'].every(k => PILOT.layer('grid')._api.state[k].state === 'ready')", timeout=90000)
++        res = {'tree': name, 'bench': _bench(pg)}
++        for tag, agl, n in (('300km', 300000, pairs), ('60km', 60000, 2)):
++            if _time_left() < 45:
++                break
++            got = pg.evaluate(WIDE_POSE, [52.5, -1.5, agl]); pg.wait_for_timeout(1500)
++            wins = []
++            for i in range(n):
++                for on in (True, False):
++                    if _time_left() < 30:
++                        break
++                    st = pg.evaluate(WIDE_SET, on); pg.wait_for_timeout(450)
++                    r = _record(pg, 2.0) or {}
++                    c = r.get('calls_per_frame') or {}
++                    wins.append({'four_on': on, 'states': st, 'load': _load(), **{k: r.get(k) for k in AB_KEEP},
++                                 'strokes': c.get('stroke'), 'lineTo': c.get('lineTo'), 'drawImage': c.get('drawImage'), 'layers': (r.get('layers') or [])[:4]})
++            by = _by_state(wins, 'four_on', (True, False))
++            a, b = by['True'].get('work_p50_median'), by['False'].get('work_p50_median')
++            res[tag] = {'agl': got, 'lod': pg.evaluate('PILOT.debug().lod'), 'windows': wins, 'four_on': by['True'], 'two_on': by['False'],
++                        'four_over_two': round(a / b, 2) if a and b else None,
++                        'zoom': pg.evaluate("PILOT.zoomout && PILOT.zoomout.stats ? PILOT.zoomout.stats().thin || null : null")}
++        res['errors'] = _mine(errs)
++        return res
++    finally:
++        ctx.close()
++
++
++def _ab_costs(browser, name, theme):
++    """One page at the 233 m hover: everything on, one thing off, everything on again, for each always-on thing."""
++    ctx, pg, errs, reqs = _open(browser, _site(theme), (LONDON[0], LONDON[1], 233))
++    try:
++        res = {}
++        for key, js_off, js_on in THINGS:
++            if _time_left() < 30:
++                break
++            a = _record(pg, 1.3) or {}
++            pg.evaluate(js_off); pg.wait_for_timeout(200)
++            b = _record(pg, 1.3) or {}
++            pg.evaluate(js_on); pg.wait_for_timeout(150)
++            c = _record(pg, 1.3) or {}
++            on = [x for x in (a.get('work_p50'), c.get('work_p50')) if x is not None]
++            res[key] = {'on_work_p50': [a.get('work_p50'), c.get('work_p50')], 'off_work_p50': b.get('work_p50'),
++                        'costs_ms': round(sum(on) / len(on) - b['work_p50'], 1) if on and b.get('work_p50') is not None else None,
++                        'frames': [a.get('frames'), b.get('frames'), c.get('frames')], 'load': _load()}
++        return res
++    finally:
++        ctx.close()
++
++
+ @browser_only
+ @need_ga
+ @need_ukpn
+@@ -685,72 +802,45 @@ def test_measure_back_and_forth(browser):
+     """Numbers only, made for a loaded host: one page switched back and forth between two states, window after window,
+     so that the host's own drift falls on both. Off unless FLUID_AB=1.
+     A. On FLUID_DPR_TREE at the 900 m pose: pixel ratio 2, then 1.5, six times each (RELAY-1902).
++    C. On each tree in FLUID_WIDE_TREES at 300 km: four voltages on, then 132 and 66 kV off, five times each (RELAY-1930).
+     B. On each tree in FLUID_COST_TREES at the 233 m hover: everything on, then one thing off, for each always-on thing.
+-    Written beside FLUID_OUT as <name>-ab.json."""
++    Written beside FLUID_OUT as <name>-ab.json after every part."""
+     if os.environ.get('FLUID_AB') != '1':
+-        pytest.skip('set FLUID_AB=1 to run the back-and-forth timings (a browser run of about two minutes)')
++        pytest.skip('set FLUID_AB=1 to run the back-and-forth timings (one browser run of about five minutes)')
+     trees = dict(_trees())
+-    out = {'when': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'cpus': os.cpu_count(), 'load_start': _load()}
++    out = {'when': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'cpus': os.cpu_count(), 'load_start': _load(), 'errors': {}}
+     path = OUT.with_name(OUT.stem + '-ab.json')
+ 
+-    def save():
++    def part(key, fn, *a):
++        if _time_left() < 50:
++            out['errors'][key] = 'not run: out of time'
++            return
++        try:
++            v = fn(browser, *a)
++        except Exception as e:   # one part failing must not lose the others
++            out['errors'][key] = (type(e).__name__ + ': ' + str(e))[:300]
++            v = None
++        if v is not None:
++            sec, _, name = key.partition(':')
++            if name:
++                out.setdefault(sec, {})[name] = v
++            else:
++                out[sec] = v
++        out['load_now'] = _load(); out['seconds'] = round(time.time() - T0)
+         try:
+             path.write_text(json.dumps(out, indent=1))
+         except OSError:
+             pass
+-    keep = ('frames', 'js_p50', 'raster_p50', 'work_p50', 'work_p95', 'gap_p50')
+     rt = os.environ.get('FLUID_DPR_TREE', '')
+     if rt in trees:
+-        ctx, pg, errs, reqs = _open(browser, _site(trees[rt]), (LONDON[0], LONDON[1], 233))
+-        _pose(pg, 900, -0.4887); pg.wait_for_timeout(1800)
+-        wins = []
+-        for i in range(6):
+-            for d in (2, 1.5):
+-                if _time_left() < 40:
+-                    break
+-                size = pg.evaluate(FREEZE, {'q': 1, 'dpr': d}); pg.wait_for_timeout(450)
+-                r = _record(pg, 2.0) or {}
+-                wins.append({'ratio': d, 'canvas': [size['w'], size['h']], **{k: r.get(k) for k in keep}})
+-        by = {}
+-        for d in (2, 1.5):
+-            w = [x for x in wins if x['ratio'] == d]
+-            by[str(d)] = {'windows': len(w), 'frames': sum(x['frames'] or 0 for x in w), 'work_p50_median': _median([x['work_p50'] for x in w]),
+-                          'raster_p50_median': _median([x['raster_p50'] for x in w]), 'js_p50_median': _median([x['js_p50'] for x in w])}
+-        out['pixel_ratio_900m'] = {'tree': rt, 'windows': wins, 'by_ratio': by, 'load': _load()}
+-        print('FLUID-AB-RATIO ' + json.dumps(out['pixel_ratio_900m']['by_ratio']))
+-        ctx.close(); save()
+-    things = [
+-        ('secondaries', "PILOT.setLayerVisible('ukpn', false)", "PILOT.setLayerVisible('ukpn', true)"),
+-        ('satellite ground', "(() => { window.__mode = PILOT.mode(); PILOT.setMode('grid'); })()", "PILOT.setMode(window.__mode)"),
+-        ('labels', "(() => { window.__lab = PILOT.label; PILOT.label = () => false; })()", "PILOT.label = window.__lab"),
+-        ('wire ground', "PILOT.layer('horizon') && PILOT.setLayerVisible('horizon', false)", "PILOT.layer('horizon') && PILOT.setLayerVisible('horizon', true)"),
+-        ('substations', "PILOT.setLayerVisible('grid-subs', false)", "PILOT.setLayerVisible('grid-subs', true)"),
+-        ('lines', "PILOT.setLayerVisible('grid', false)", "PILOT.setLayerVisible('grid', true)"),
+-        ('beacons', "PILOT.layer('lines3d-beacons') && PILOT.setLayerVisible('lines3d-beacons', false)", "PILOT.layer('lines3d-beacons') && PILOT.setLayerVisible('lines3d-beacons', true)"),
+-        ('HUD strip shown', "document.getElementById('hud').style.display = 'none'", "document.getElementById('hud').style.display = ''"),
+-        ('headline strip', "(() => { const e = document.getElementById('p-ticker-edge'); if (e) e.style.display = 'none'; })()",
+-         "(() => { const e = document.getElementById('p-ticker-edge'); if (e) e.style.display = ''; })()"),
+-    ]
+-    out['costs_hover_233m'] = {}
++        part('pixel_ratio_900m', _ab_ratio, rt, trees[rt])
++        print('FLUID-AB-RATIO ' + json.dumps((out.get('pixel_ratio_900m') or {}).get('by_ratio')))
++    for name in [x for x in os.environ.get('FLUID_WIDE_TREES', '').split(',') if x in trees]:
++        part('wide_300km:' + name, _ab_wide, name, trees[name])
++        w = (out.get('wide_300km') or {}).get(name) or {}
++        print('FLUID-AB-WIDE ' + name + ' ' + json.dumps({k: {x: w[k].get(x) for x in ('four_on', 'two_on', 'four_over_two')} for k in ('300km', '60km') if k in w}) + ' ' + json.dumps(w.get('bench')))
+     for name in [x for x in os.environ.get('FLUID_COST_TREES', '').split(',') if x in trees]:
+-        if _time_left() < 60:
+-            break
+-        ctx, pg, errs, reqs = _open(browser, _site(trees[name]), (LONDON[0], LONDON[1], 233))
+-        res = {}
+-        for key, js_off, js_on in things:
+-            if _time_left() < 30:
+-                break
+-            a = _record(pg, 1.3) or {}
+-            pg.evaluate(js_off); pg.wait_for_timeout(200)
+-            b = _record(pg, 1.3) or {}
+-            pg.evaluate(js_on); pg.wait_for_timeout(150)
+-            c = _record(pg, 1.3) or {}
+-            on = [x for x in (a.get('work_p50'), c.get('work_p50')) if x is not None]
+-            res[key] = {'on_work_p50': [a.get('work_p50'), c.get('work_p50')], 'off_work_p50': b.get('work_p50'),
+-                        'costs_ms': round(sum(on) / len(on) - b['work_p50'], 1) if on and b.get('work_p50') is not None else None,
+-                        'frames': [a.get('frames'), b.get('frames'), c.get('frames')]}
+-        out['costs_hover_233m'][name] = res
+-        print('FLUID-AB-COSTS ' + name + ' ' + json.dumps({k: v['costs_ms'] for k, v in res.items()}))
+-        ctx.close(); save()
+-    out['load_end'] = _load(); out['seconds'] = round(time.time() - T0)
+-    save()
++        part('costs_hover_233m:' + name, _ab_costs, name, trees[name])
++        c = (out.get('costs_hover_233m') or {}).get(name) or {}
++        print('FLUID-AB-COSTS ' + name + ' ' + json.dumps({k: v['costs_ms'] for k, v in c.items()}))
++    print('FLUID-AB-ERRORS ' + json.dumps(out['errors']))
+diff --git a/tools/explore/theme/test_pilot_fluid_headless.mjs b/tools/explore/theme/test_pilot_fluid_headless.mjs
+index 1d8778e..c6d5a35 100644
+--- a/tools/explore/theme/test_pilot_fluid_headless.mjs
++++ b/tools/explore/theme/test_pilot_fluid_headless.mjs
+@@ -63,4 +63,15 @@ ok('the secondaries are a few drawing calls a frame', () => { assert.ok(r.hover.
+ if (r.hover.placer.same === undefined) console.log('skip recording F (one name once): the core carries no labels block yet (N5\'s hunk for pilot.js, through WP01)');
+ else ok('recording F: no name is on the screen twice, at the hover or at 1,091 m', () => { assert.deepEqual(r.hover.twice, {}); assert.deepEqual(r.high.twice, {}); });
+ ok('nothing of this lane\'s went wrong on the page', () => assert.deepEqual(r.bad, []));
++// RELAY-1902, for the owner of pilot-budget.js (A7). On a 3x phone screen: the first frame's canvas against the budget's
++// cap. Reported as "todo", never failed here: the change is A7's (one resize where the cap is first set, or start a step up).
++{
++  const p = openPage({ theme, images: 'ok', allowErrors: true, width: 390, height: 844, dpr: 3, storage: { 'p-stick-hint': '1' }, ga: GA, url: '#at=51.5105,-0.13,233' });
++  p.frames(2);
++  const s = p.eval(() => { const c = document.getElementById('pv'); return { w: c.width, css: window.innerWidth, cap: (window.PILOT && PILOT.dprCap) || null }; });
++  await p.done();
++  const got = s.w / s.css, want = s.cap ? Math.min(2, s.cap) : 2;
++  console.log((Math.abs(got - want) > 0.01 ? 'todo ' : 'ok   ') + `first frame on a 3x phone: the canvas is ${s.w} px for ${s.css} (pixel ratio ${got}); the budget's cap says ${s.cap === null ? 'nothing' : s.cap}` +
++    (Math.abs(got - want) > 0.01 ? ` (${Math.round(100 * (got * got / (want * want) - 1))} % more pixels than the cap means; pilot-budget.js sets the cap after the core has sized the canvas)` : ''));
++}
+ console.log(`headless replay: ${n} checks passed${process.exitCode ? ', some FAILED' : ''}`);
+-- 
+2.43.0
+
+
+From 6955e99bb490821e2630c985cc6e57c0990b0cef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 20:32:03 +0000
+Subject: [PATCH 4/5] Drone View N5 test: the REPD check says why when the
+ register does not load
+
+In N5's third browser run the check passed on the worktree and timed out once
+on the same modules a minute later, with the host at a load of about 30 on two
+cores. The check now waits up to 150 s for the register to be ready or failed,
+and a failure carries the page's own state and words, the number of requests
+made and the host's load. What it proves is unchanged: a filter choice asks for
+the register, and the list then holds only sites that match.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_fluid.py | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/test_pilot_fluid.py b/tools/explore/theme/test_pilot_fluid.py
+index 03405f7..306ecb0 100644
+--- a/tools/explore/theme/test_pilot_fluid.py
++++ b/tools/explore/theme/test_pilot_fluid.py
+@@ -403,7 +403,16 @@ def test_repd_filter_choice_loads_and_shows(browser):
+     assert not any('repd_browser_registry' in u for u in reqs), 'the register loaded before anything asked for it'
+     pg.evaluate("document.querySelector('[data-p-repd-chip=\"tech:solar\"]').click()")
+     pg.evaluate("document.querySelector('[data-p-repd-chip=\"status:operational\"]').click()")
+-    pg.wait_for_function("PILOT.layer('repd')._api.state() === 'ready'", timeout=60000)
++    # ready, or failed with the page's own reason: on a starved host the data host's own deadlines can run out, and the
++    # failure should then say so (run 3 of N5: one timeout here at a host load of about 30 on two cores)
++    try:
++        pg.wait_for_function("['ready', 'failed'].includes(PILOT.layer('repd')._api.state())", timeout=150000)
++    except Exception:
++        pass
++    asked = [u for u in reqs if 'repd_browser_registry' in u]
++    st = pg.evaluate("({ state: PILOT.layer('repd')._api.state(), text: (document.querySelector('.p-repd-state') || {}).textContent || '' })")
++    assert asked, f'choosing a filter did not ask for the register: {st}'
++    assert st['state'] == 'ready', f'the register was asked for ({len(asked)} request(s)) but did not load: {st}; host load {_load()}'
+     pg.wait_for_timeout(400)
+     r = pg.evaluate("""(() => { const A = PILOT.layer('repd')._api, rows = [...document.querySelectorAll('.p-repd-list .p-repd-row')];
+       return { state: document.querySelector('.p-repd-state').textContent, rows: rows.length, meta: rows.map(b => b.querySelector('.p-repd-meta').textContent),
+-- 
+2.43.0
+
+
+From 1b4ce35e32887953788efeff1e7a50b6a65d3cf8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 20:33:54 +0000
+Subject: [PATCH 5/5] Drone View N5 test: a label may be any words
+
+One more check on the core's labels block as shipped: a label whose words are
+the name of something every object has ("Constructor", "valueOf") is placed
+like any other. The first revision of N5's hunk for pilot.js kept the names
+already written in a plain object and would have dropped such a label as a
+repeat; the hunk now uses an object with no inherited keys.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_fluid.mjs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/tools/explore/theme/test_pilot_fluid.mjs b/tools/explore/theme/test_pilot_fluid.mjs
+index 036005f..f3ccd1d 100644
+--- a/tools/explore/theme/test_pilot_fluid.mjs
++++ b/tools/explore/theme/test_pilot_fluid.mjs
+@@ -141,6 +141,13 @@ else {
+     L.flush(L.v, 0); const s = L.stat();
+     assert.equal(s.drawn.length, 3); assert.equal(s.culled.same, 1); assert.equal(L.words(' Abham   SUBSTATION '), 'abham substation');
+   });
++  ok('labels: a label may be any words, also the name of something every object has', () => {
++    const L = make();
++    L.label('Constructor', 100, 200, { pri: 50, key: 'a', group: 'places' });
++    L.label('valueOf', 100, 400, { pri: 40, key: 'b', group: 'places' });
++    L.flush(L.v, 0); const s = L.stat();
++    assert.deepEqual(s.drawn.map(d => d.t).sort(), ['Constructor', 'valueOf']); assert.equal(s.culled.same, 0);
++  });
+   ok('labels: if the first copy cannot be placed, the second may be', () => {
+     const L = make();
+     L.label('Edge Substation', 389, 300, { pri: 50, key: 'a' });              // no room on any side at the right edge
+-- 
+2.43.0
+
