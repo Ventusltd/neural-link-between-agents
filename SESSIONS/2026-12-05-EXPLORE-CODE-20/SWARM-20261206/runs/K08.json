@@ -24,6 +24,11 @@
    "n": 2,
    "t": "2026-12-06T17:15:13Z",
    "text": "Addenda 17 and 18 and RELAY-1730/1735 read. Done: See Through fall and 3D timings read from code (GO to card 10.0 s by script), index identity checked (See Through row = atlas-v9 feature index, 5,800 of 5,800), bytes and leg times measured. Left: put PILOT.seen and straight-line estimates into the render sequence, budgets against base/2 (1b975ca), write the report."
+  },
+  {
+   "n": 3,
+   "t": "2026-12-06T17:43:00Z",
+   "text": "Correction to my 17:15 note: See Through's fall reaches the substation at 8.0 s and arrive() fires at 10.0 s; its name and voltage card shows from about 3.5 s. The report and reports/K08-work/results.txt carry the corrected figures. Run finished; report filed."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K08",
@@ -35,7 +40,7 @@
  "status": "done",
  "summary": "navigate already flies the median 260 km leg in 2.65 s, but six sheets in stage 2 call the core flight (20.6 s) and See Through's scripted fall takes 8.0 s; the design gives one clock, lets any target that carries coordinates leave at once, and renders on arrival in a fixed ladder with a seconds budget and a test per phase. Four builder packages (one clock, leave at once, coarse first, arrival ladder); See Through's row index equals the atlas-v9 feature index for all 5,800, so its links can resolve in Drone View.",
  "title": "SCADA design: warp to any point, then render",
- "updated": "2026-12-06T17:42:45Z",
+ "updated": "2026-12-06T17:43:00Z",
  "uses": [
   "KUIPER-STUDY",
   "R4",
