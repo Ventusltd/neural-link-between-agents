@@ -1,0 +1,45 @@
+[rows] See Through substation table (descent.js:22) against the release grid_substations.geojson
+  table rows 5800; release features 5800; row i within 1e-5 deg of feature i: 5800; same voltage string: 5800; rows with no voltage: 0; features with a name: 4460
+  table fields: attribution, lat, lon, n, o, od, source, v, vd
+[props] property keys carried by the release files (no power, location, line, cables, substation or building key means no overhead / underground / outdoor evidence)
+  grid_400kv.geojson: 4106 features; keys {'name': 553, 'operator': 1073, 'source': 507, 'voltage': 4106}
+  grid_275kv.geojson: 2935 features; keys {'colour': 2, 'name': 328, 'operator': 1032, 'source': 582, 'voltage': 2935}
+  grid_220kv.geojson: 126 features; keys {'name': 45, 'operator': 2, 'source': 8, 'voltage': 126}
+  grid_132kv.geojson: 6227 features; keys {'brand': 170, 'capacity': 1, 'name': 865, 'operator': 1477, 'source': 1686, 'voltage': 6227}
+  grid_66kv.geojson: 1171 features; keys {'brand': 29, 'name': 43, 'operator': 271, 'source': 226, 'voltage': 1171}
+  grid_substations.geojson: 5800 features; keys {'brand': 1310, 'capacity': 15, 'colour': 3, 'name': 4460, 'operator': 3264, 'source': 684, 'type': 72, 'voltage': 5800}
+[nodes] release line vertices against the tagged v7 way of the same number
+  400 kV: {'features': 4106, 'tagged': 4106, 'line': 3691, 'vertices': 37506, 'same_count': 4106, 'identical': 32978, 'within_1e-5': 32984, 'ends_within_0.002': 4106, 'cable': 415, 'cable_vertices': 4242}
+  275 kV: {'features': 2935, 'tagged': 2935, 'line': 2570, 'vertices': 24856, 'same_count': 2935, 'identical': 21050, 'within_1e-5': 21059, 'ends_within_0.002': 2935, 'cable': 365, 'cable_vertices': 4797}
+  220 kV: {'features': 126, 'tagged': 126, 'cable': 74, 'vertices': 1875, 'cable_vertices': 1716, 'same_count': 126, 'identical': 1725, 'within_1e-5': 1725, 'ends_within_0.002': 126, 'line': 52}
+  132 kV: {'features': 6227, 'tagged': 6227, 'line': 4782, 'vertices': 81327, 'same_count': 6227, 'identical': 74109, 'within_1e-5': 74131, 'ends_within_0.002': 6227, 'cable': 1445, 'cable_vertices': 20922}
+  66 kV: {'features': 1171, 'tagged': 1171, 'line': 757, 'vertices': 18341, 'same_count': 1171, 'identical': 16988, 'within_1e-5': 16989, 'ends_within_0.002': 1171, 'cable': 414, 'cable_vertices': 4741}
+  ALL: {'features': 14565, 'tagged': 14565, 'line': 11852, 'vertices': 163905, 'same_count': 14565, 'identical': 146850, 'within_1e-5': 146888, 'ends_within_0.002': 14565, 'cable': 2713, 'cable_vertices': 36418}
+  ALL: 89.59% of release vertices are identical to the source node at the same index; 89.62% lie within 1e-5 degrees
+[same] See Through descent.js (CERN-OHL-S v2 "here", see-through/202611020012/NOTICE.md:10) against Learn the Kuiper
+       modules/descent.js (Apache-2.0 by learn-the-kuiper/202610050609/NOTICE.md:7-11): line blocks compared with trailing space ignored
+  wedge gradient                           ST 192-198 = LK 176-182 identical
+  camera                                   ST 261-273 = LK 242-254 identical
+  setTarget                                ST 274-283 = LK 255-264 identical
+  search (doSearch, bestMatch, goSearch)   ST 399-425 = LK 344-370 identical
+  flyTo                                    ST 427-435: 3 of 9 lines also occur in LK; not one identical block
+  flightDepth                              ST 438-447: 1 of 10 lines also occur in LK; not one identical block
+  arm angle                                ST 558-558 = LK 467-467 identical
+  star positions and gather                ST 600-609 = LK 500-509 identical
+  star layer and sweep light, whole        ST 621-675: 50 of 55 lines also occur in LK; not one identical block
+  star layer: cache test                   ST 625-631 = LK 519-525 identical
+  star layer: halo and core                ST 634-646 = LK 528-540 identical
+  sweep light: bearing buckets             ST 648-675 = LK 542-569 identical
+  search lights                            ST 676-681 = LK 570-575 identical
+  instruments: rings and ticks             ST 688-697 = LK 582-591 identical
+  sweep                                    ST 700-713 = LK 606-619 identical
+  drawLines                                ST 715-737 = LK 621-643 identical
+  rimLights                                ST 739-757 = LK 645-663 identical
+  drawTarget                               ST 759-771: 13 of 13 lines also occur in LK; not one identical block
+  drawSpider                               ST 773-810: 36 of 38 lines also occur in LK; not one identical block
+  tower glyph                              ST 811-818 = LK 727-734 identical
+  pick, whole                              ST 1026-1034: 8 of 9 lines also occur in LK; not one identical block
+  pick: nearest star within reach          ST 1026-1030 = LK 838-842 identical
+  pointer handlers (tap, pinch, grab)      ST 1117-1142 = LK 934-959 identical
+  wheel                                    ST 1143-1148 = LK 960-965 identical
+  haversine km                             ST 113-117 = LK 102-106 identical
