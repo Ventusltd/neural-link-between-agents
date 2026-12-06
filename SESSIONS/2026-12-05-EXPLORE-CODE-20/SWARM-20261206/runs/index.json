@@ -20,12 +20,12 @@
   "studies": 4
  },
  "counts": {
-  "active": 21,
+  "active": 20,
   "done": 38,
   "queued": 38,
-  "ready": 18
+  "ready": 19
  },
- "generated": "2026-12-06T18:32:30Z",
+ "generated": "2026-12-06T18:32:41Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -1792,11 +1792,16 @@
    "c": 14,
    "cj": 0,
    "cluster": "flight",
-   "ended": null,
+   "ended": "2026-12-06T18:32:41Z",
    "id": "WP28",
    "k": 3094315076,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP28.json",
    "lane": "FLIGHT",
+   "lessons": [
+    "Commit the urgent behaviour so it ships alone: the owner's 'Can't stop' needed one module, not the whole package.",
+    "Run long browser suites in the background with the maximum timeout. A foreground wait that times out can kill the run and waste one of the 3 runs.",
+    "Measure the feel from real camera motion and apply it as a canvas transform. Flights then get it for free and the HUD stays still."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -1826,15 +1831,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP28",
-   "report": null,
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP28.patch",
+   "product": {
+    "base": "1b975ca3888c95c172a166193172db8ee764a155",
+    "base_tag": "base/2",
+    "branch": "pkg/WP28",
+    "commits": 10,
+    "head": "5f7a7673372a6ac55abc98edee67e81c86e3e097",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP28.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 45,
    "started": "2026-12-06T16:17:00Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "Release = hover: the thumb is the velocity plus a short settle, under 1 m/s within 1.3 s (504 km/h case), height held, FAST on or off. Bounded first-person feel, off under reduced motion and budget q3. pkg/WP28 5f7a767 on base/2, test_pilot_stick.py 34 passed.",
    "title": "Stick feel and the Fly here finish (widened: first-person flight feel)",
    "turns": 5,
-   "updated": "2026-12-06T18:24:04Z",
+   "updated": "2026-12-06T18:32:41Z",
    "used_by": [
     "N1",
     "N2",
