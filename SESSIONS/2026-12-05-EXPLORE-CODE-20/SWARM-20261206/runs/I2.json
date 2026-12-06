@@ -1,8 +1,13 @@
 {
  "cluster": "integration",
- "ended": null,
+ "ended": "2026-12-06T22:03:21Z",
  "id": "I2",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/I2.json",
+ "lessons": [
+  "A whole-tree static test (B08's events and line ratchet) must land last in a train, or every package after it turns it red; set its ratchet at merge time.",
+  "A test palette or probe copied from an old tree can pass for nothing: read constants from their owner's file, and prove a negative check can fail before trusting it.",
+  "The headless harness runs scripts synchronously, so it cannot show faults that happen when the browser fires ready between script tags; keep one browser run for load-order claims."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -72,11 +77,23 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATION-2.md#I2",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/I2.patch",
+ "product": {
+  "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+  "base_tag": "base/3b",
+  "branch": "t4/B08-recut",
+  "commits": 35,
+  "head": "d99cac45299f0035645c559ebe3325f1dd77290c",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/I2.md",
  "role": "integrator",
  "schema": "swarm-run.v1",
  "seq": 127,
  "started": "2026-12-06T19:42:55Z",
- "status": "active",
+ "status": "done",
+ "summary": "I2 re-cut B08 (held to land last, ci.sh green, ratchet), re-cut B01 (merged) and cut D2, mapped every pilot.js and pilot-ukpn.js meeting point and trialled N3, N5, D5 and B06 on A1's head. NEXT.md gives train 5's order with B14 first.",
  "title": "Integration: packages made ready for the train (B08 re-cut, pilot.js conflicts, t4 branches)",
- "updated": "2026-12-06T21:41:04Z"
+ "updated": "2026-12-06T22:03:21Z"
 }
