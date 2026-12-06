@@ -192,3 +192,9 @@ Coordinator's reading: (1) design freeze now: no new features enter the release;
 "Study cvaa repo for context"
 
 Coordinator: the 1,000 words are reports/VACCINES-1000.md; the five lanes are orders/VACCINE-5.md (C1 to C5).
+
+## Addendum 34 (21:15, owner, verbatim)
+
+"Establish the workflow files no permissions needed!"
+
+Coordinator: the owner authorises the swarm to add the workflow files that were held for him in cosmic: L01's drone-view-ci.yml (ci.sh on every push and pull request), the CVAA inoculate consumer workflow pinned by SHA, WP07's live smoke, B09's and B10's hunks and the LiDAR publishing step. The push holder (Z1) applies them in a separate push AFTER the frozen version is live and proven, one workflow change per commit, each checked (YAML parses, actionlint where available) and its first run followed; any that breaks the deploy is reverted at once. If the token refuses workflow changes, that is reported plainly, not worked around. GridAtlas PRs 171 and 172 are unchanged by this: making a generation live stays the owner's.
