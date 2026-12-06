@@ -103,3 +103,32 @@ for name, la0, lo0 in (('52.5, -1.5', 52.5, -1.5), ('London', 51.5074, -0.1278))
                 g[k] = min(w[k], left); left -= g[k]
             out.append('q%d grants 400/275/132 = %d/%d/%d' % (q, g['400'], g['275'], g['132']))
         print('  %-11s looking %-5s: in the box %s; %s' % (name, hd, '/'.join(str(w[k]) for k in KINDS), '; '.join(out)))
+
+print('\n== 300 km over 52.5, -1.5, the stop-gap\'s other test height: segments on screen and what each voltage gets (400/275/132/66)')
+print('   camera as the core sets it there (cosmic@1b975ca3 pilot.js:921-923,928): pitched 1.25 rad down, focal length x 0.907; looking north')
+print('   grids as the budget sets them under 400 km: 2.5 km for 400 and 275 kV, 10 km for 132 and 66 kV')
+import measure as _m
+SNS = {k: {m: snap(ll[k], m) for m in (2500, 5000, 7000, 10000, 14000, 20000)} for k in KINDS}
+_m.PITCH = -1.25; _m.FOCAL = 0.62 * 844 * (1 - 0.28 * (300000 - 100000) / 600000)
+v = View(52.5, -1.5, 300000)
+v.sp, v.cp = math.sin(_m.PITCH), math.cos(_m.PITCH)
+
+
+def seen_n(segs):
+    return sum(1 for s in segs if v.on_screen(s[0], s[1], 50) or v.on_screen(s[2], s[3], 50))
+
+
+on = {'400': seen_n(SNS['400'][2500]), '275': seen_n(SNS['275'][2500]), '132': seen_n(SNS['132'][10000]), '66': seen_n(SNS['66'][10000])}
+print('   on screen: %s' % '/'.join(str(on[k]) for k in KINDS))
+for name, seg, thin in (('starting quality', 2500, 1500), ('second step', 1875, 1125), ('lowest quality', 1250, 750)):
+    g4 = min(on['400'], seg); g2 = min(on['275'], seg - g4); left = seg - g4 - g2
+    a1 = min(on['132'], thin); b1 = min(on['132'] - a1, left); left -= b1
+    a6 = min(on['66'], thin - a1); b6 = min(on['66'] - a6, left)
+    c1 = min(on['132'], thin); d1 = min(on['132'] - c1, seg); c6 = min(on['66'], thin - c1); d6 = min(on['66'] - c6, seg - d1)
+    G = seg + thin; ev = None
+    for mf, mt in ((2500, 10000), (5000, 10000), (7000, 14000), (10000, 20000), (20000, 20000)):
+        n = [seen_n(SNS['400'][mf]), seen_n(SNS['275'][mf]), seen_n(SNS['132'][mt]), seen_n(SNS['66'][mt])]
+        if sum(n) <= G:
+            ev = 'all, %s on the %g and %g km grids' % ('/'.join(map(str, n)), mf / 1000, mt / 1000); break
+    print('   %-17s pool %4d + %4d | alone: 132 kV %d of %d, 66 kV %d of %d | with the pool charged 400 kV first: %d/%d/%d/%d | even: %s'
+          % (name, seg, thin, c1 + d1, on['132'], c6 + d6, on['66'], g4, g2, a1 + b1, a6 + b6, ev))
