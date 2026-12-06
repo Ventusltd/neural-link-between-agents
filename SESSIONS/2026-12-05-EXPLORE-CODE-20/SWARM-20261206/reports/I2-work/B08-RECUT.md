@@ -1,4 +1,4 @@
-# B08 re-cut (I2): t4/B08-recut @ 741a5fe on train/4-pre 56ce7f9
+# B08 re-cut (I2): t4/B08-recut @ d99cac4 on train/4-pre 56ce7f9 (to be re-cut last on train 5: NEXT.md step 12)
 
 Held: merge it last (PILOTJS.md, "B08 lands last"); I2 re-cuts it on that head.
 
@@ -36,4 +36,12 @@ every layer grouped; GRID off draws nothing in a grid layer). A8's node rules un
 Needs other owners: A8 one word (FOR-A8.md: qa-probe group 'ui', else A2's H13 and H17 report a warning); A2's
 self-check reads inject.py's tuple (FOR-A2.md).
 Note for WP08 / the coordinator: once test_pilot_gridoff.py is in the tree, gate.sh A sends it to the browser for every package (RULES.md).
-Browser: test_pilot_gridoff.py + test_pilot_lines3d.py, one I2 run, ticket 3, queued 19:59Z.
+11. 790b536 (I2, B08's test): test_pilot_gridoff.py read the voltage colours of before the view fold; now read from pilot-grid.js.
+12. d99cac4 (I2, pilot.js): the undeclared-event check waits for window load (the parser may fire ready between script tags). Ratchet 1,447.
+
+## Browser runs (I2's budget: 2 of 3 used, 1 left, kept for the final re-cut on train 5)
+- Run 1 on 741a5fe: test_pilot_lines3d.py all passed (WP15's twin counter works with the ink fix); test_pilot_gridoff.py
+  failed at "every voltage colour inked with everything on": {} (the stale palette; fixed in 790b536).
+- Run 2 on 790b536, test_pilot_gridoff.py alone: every drawing check passed (all on, all off, 400 kV alone, PILOT.grid.set
+  from outside); failed only on the run-time warnings "undeclared event highway:focus / highway:set" (the timing; fixed in
+  d99cac4, proved on the harness: no warning from the modules, and an undeclared name still warns). Not yet re-run in a browser.
