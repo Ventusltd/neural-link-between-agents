@@ -1,48 +1,47 @@
 # NEXT: the next ten moves (kept by H2, WHAT and HOW)
 
-Pass 2, 23:42Z, 6 December (first pass after the server restart at about 23:30Z). Evidence: branch heads, the ledger
-(runs/*.json), the lock files in /tmp/vk/build/locks, gh run view, I3's notes, IG3's board. STATUS.md wins on facts.
+Pass 3, 00:10Z, 7 December (the machine clock reads about 12 minutes behind the coordinator's). Evidence: branch heads,
+the ledger, the lock files, gh, school/. STATUS.md wins on facts.
 
-## After the restart: who resumed (ledger note after 23:25Z)
-Resumed within 10 minutes (all 23:29 to 23:31Z): Z1, I3, I4, IG4 (its watch loop survived), IG5, IG6, GA1, PO1, FX1,
-N6, D7, T06, T10, TF1, TF3, ART-1, GE1, H1, H2. GV1 (protection) started 23:31Z.
-Not resumed, nothing needed: B14, SN3, IG13, IG3, IG9, A4 (READY; their work is done and waiting for I3), IG1 and L01b (done).
-Not resumed and still needed: none at 23:39Z.
-
-## Finish list (NIGHT.md), item by item
+## Finish list (NIGHT.md)
 | # | item | state | evidence |
 |---|---|---|---|
-| 1 | Train 4 live | DONE | ac0be44 live 23:00Z (LIVE-LOG) |
-| 2 | Train 4b live | DEPLOYING | Z1 pushed 23:23:12Z, ac0be44..d2988c0, ci.sh GREEN; deploy run 47715907708 in_progress at 23:41Z (gh). Read-back by Z1 and I4 next |
-| 3 | Workflow files one by one | READY, waiting on 4b read-back | IG5 rebased on d2988c0 as 7fde555 (37 suites, 6 shards, chromium-mobile + webkit); IG6 READY 6a74b2e (agreeing a generation folder scheme with GV1); L01 ci.sh done (0e0dd20, 974c8cf); CVAA fold PR 11 merged 23:22Z. LiDAR publishing: no package seen |
-| 4 | Train 5 live | SPLIT by I3 | train/4c-pre 39fcfe3 on 4b (B14 306c8ea, A2, B06-recut, A6, N4-recut; ci.sh running prio 2); train/5-pre 42d85f6 (157 commits over ac0be44, A4 in). PO1 85e6750 (badges and streaks out of Explore Code, chess 54 pass, 2385 pages clean; ci.sh running). B08, D2 still need re-cut |
-| 5 | Train 6 | IN PROGRESS | N6 READY 01de603; SN3 in train/5-pre; FX1 20cde3d (ci.sh running); D7 06f1b42 ci.sh red only on an old pin; IG13 READY (IG7 can start) |
-| 6 | STATUS hourly; owner summary at end | OK | STATUS updated 23:31Z by I4. End-of-night summary: no owner named |
-| 7 | GridAtlas live with the 3D button | READY for a decision | GA1: PRs 175 (preview 202612062305) and 176 (promotion) drafts, gates green; browser run 2 compose OK at both addresses; offtakers timed out in the sandbox on preview and live alike (environment). Left: phone-size proof, 175 then 176, revert written first |
-| 8 | A4, N2, FX1 first after B14 | MOVING | A4 READY 23:40Z and in train/5-pre; N2 in; FX1 not READY yet |
+| 1 | Train 4 | DONE | ac0be44 live 23:00Z |
+| 2 | Train 4b | DONE | d2988c0 live 23:41:10Z (run 47715907708; served pilot-grid.js has takeEvenN; read back by Z1 and I4) |
+| 3 | Workflow files | BLOCKED (owner) | Z1's workflow push was refused by the session's permission check. IG5 (cbdcedb), IG6 + IG6b (40d1654) and the generation pointer all wait for the owner to allow workflow changes. Product pushes (no workflow file) are not blocked |
+| 4 | Train 5 | NEXT PUSH = train 4c | I3 train/4c-pre 39fcfe3 on d2988c0 (B14, A2, B06-recut, A6, N4-recut); train/5-pre 42d85f6 holds the rest (A4 in; FX1 39fe662, PO1 not yet). B08, D2 re-cut unowned |
+| 5 | Train 6 | IN PROGRESS | N6 READY, D7 READY (new), SN3 in 5-pre, FX1 active; IG7 not started |
+| 6 | STATUS hourly | OK | I4 |
+| 7 | GridAtlas 3D button live | ORDERED | Coordinator: gridatlas #175 (after GA1's dock fix and recheck), then #176; globalgrid2050 PR 253 (guard), then GE1's 254 |
+| 8 | A4, N2, FX1 first | A4, N2 in 5-pre; FX1 not READY |
 
-## Stuck or unowned
-- ci.lock: 10 ci.sh runs at 23:40Z (D7 18 min, FX1, N6, PO1, TF1, I3-4c, TF3, IG4, T10). Priority rule asked of L01b (done since); check it holds.
-- B08 and D2 re-cut: no owner (queue item 1).
-- I3 now runs two candidates (train/4c-pre, train/5-pre); T5.md last written 23:20Z, so IG3's board lags.
-- Two GridAtlas-side changes move at once: GA1 (PRs 175/176) and GE1 (site PR 254, build 202612062324, homepage pin). One order needed.
+## At risk
+- **No push holder.** Z1's record is `done` (23:41Z: "Next: homepage listing, then IG5"). Only Z1 (WP01) may push cosmic, so train 4c has nobody to push it. Start a Z2 takeover from Z1's record, or confirm Z1 continues.
+- **The 03:41Z scheduled rebuild.** cosmic explore-code.yml has `schedule: cron '41 3 * * *'`. Inside the 03:30-05:30 window it rebuilds live from main with fresh clones and no commit, so live can change by itself. Changing the workflow is blocked tonight, so: nothing unproven on main by 03:30Z, and I4 reads live back after 04:00Z.
+- **No WebKit on this machine** (/opt/pw-browsers holds chromium only) and IG5 is blocked, so rule 6 of GRIDATLAS-WAY (WebKit proof) cannot run tonight. Say so in STATUS. Do not claim it.
+
+## School (addenda 53, 54): lessons committed through neural.py
+Committed: S1 I4, S2 H1, S3 H2, S5 PO1, S6 IG4, S7 FX1, S8 D7, S9 N6, S10 T10, S11 TF3, S12 TF1, S13 T06, S14 GE1,
+S18 (spare), S19 GV1/IG6. Missing: S4 ART-1 (due after its bench), S15 GA1 (due after #175's fix).
+GRIDATLAS-WAY.md first cut (6d83aec) checked by H2: only rules 4 and 9 have a runnable command tonight. Fixes went to I4,
+including a missing rule (no scheduled deploy changes live).
 
 ## The next ten moves, in order
-1. Z1 and I4: read back 4b when run 47715907708 ends; log in LIVE-LOG.
-2. Z1: IG5 7fde555 straight after (workflow file only, no site deploy); then IG6 alone once its folder scheme is agreed with GV1.
-3. I3: train/4c-pre (the ground train) ci.sh green, browser gate, hand to Z1: the next push after 4b.
-4. Coordinator: one GridAtlas order: GA1 175 then 176, and GE1 254, not in the same deploy window; each revert written first.
-5. PO1: READY after ci.sh; rides 4c or alone (item 4, Explore Code half).
-6. FX1: READY, then train/5-pre after A4 (completes item 8).
-7. B08 and D2 re-cut: next free builder, or I3 if small.
-8. I3: write T5.md (or a T4c.md) so the board and testers (T06 waits on 4c) see one plan.
-9. Start IG7 (pilot.js split step 1) on IG13's map (train 6).
-10. Name the writer of the owner's plain-words summary at the end of the night (suggest I4).
+1. Coordinator: name the cosmic push holder now (Z2 takeover from runs/Z1.json, or Z1 resumed).
+2. I3: train 4c to green (ci.sh, then the browser gate on 4c-pre), picture sheet, hand to the push holder; push and read back well before 03:30Z.
+3. Owner (via STATUS): allow workflow changes. Then IG5, then IG6 + IG6b, each alone.
+4. GA1: the dock fix, then #175 recheck at 390x844, then the coordinator merges #175, then #176. GA1 files S15 after.
+5. GE1: 254 on top of 253's guard; the coordinator merges in that order.
+6. PO1: READY (Explore Code badges and streaks out); ride 4c if ready in time, else train 5.
+7. FX1: READY, then train/5-pre (item 8 complete).
+8. Train 5 after 4c: the train/5-pre remainder plus D7, N6, PO1, FX1, rebased on 4c; ci.sh on the head first.
+9. B08 + D2 re-cut: next free builder, or I3.
+10. I4: revise GRIDATLAS-WAY with a command per rule; mark 6 to 8 "cannot run tonight" where true.
 
-## Lanes to start as slots free (in order; coordinator launches from the top)
-1. B08 + D2 re-cut on train/5-pre (or I3 if small). B08 is last in train 5.
-2. TF8 (find, with FX1), TF15 (GridAtlas and 3D), TF20 (honesty sweep): context helpers, addendum 49.
-3. IG7 (pilot.js split step 1; IG13 READY).
-4. TF2, TF4, TF5, TF6, TF7, TF9 to TF14, TF16 to TF19.
-5. SN2, SN4, SN5 (SATNAV-5).
-Slots freeing now (READY or done): IG3, IG9, IG13, IG1, B14, SN3, A4b, T10, N6.
+## Lanes to start as slots free (in order)
+1. Z2: push-holder takeover, if Z1 does not continue.
+2. B08 + D2 re-cut.
+3. TF8 (find, with FX1), TF15 (GridAtlas and 3D), TF20 (honesty sweep).
+4. IG7 (pilot.js split step 1 on IG13's map).
+5. TF2, TF4, TF5, TF6, TF7, TF9 to TF14, TF16 to TF19; then SN2, SN4, SN5.
+Free or freeing: Z1, GE1 (done), GA1 (ready), N6, D7, T06, T10, IG6, B14, SN3, IG13, IG3, IG9.
