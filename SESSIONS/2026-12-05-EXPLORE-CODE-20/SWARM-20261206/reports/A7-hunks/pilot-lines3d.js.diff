@@ -1,0 +1,60 @@
+--- a/tools/explore/theme/pilot-lines3d.js
++++ b/tools/explore/theme/pilot-lines3d.js
+@@ -116,12 +116,16 @@
+   var fr = null, frStamp = -1;
+   function frame(v, now) { if (!fr || frStamp !== now) { fr = newFrame(v); frStamp = now; st.stats = fr; } return fr; }
+ 
+-  function strokeKind(g, v, kind, segs, ll, placeOf, col, onPick, now) {
++  // ends (optional): the end vertex of each stroke, ends[i] for segs[i]. Without it a stroke runs to the next vertex.
++  // The grid module passes it when the phone budget's level-of-detail law (PILOT.budget.thinRuns) has thinned a
++  // voltage along the line: each chord runs from one kept mapped vertex to the next, so the line is drawn whole in
++  // fewer strokes instead of with gaps. Both ends of a chord are mapped vertices of the same line.
++  function strokeKind(g, v, kind, segs, ll, placeOf, col, onPick, now, ends) {
+     var F = frame(v, now), kv = cls(kind), G = GEO[kv], f = v.f || Math.max(v.w, v.h) * 0.62;
+     var paths = BANDS.map(function () { return new Path2D(); }), towers = null, seen = null;
+     var clipped = [], used = [0, 0, 0, 0];
+     for (var i = 0; i < segs.length; i++) {
+-      var s = segs[i], la1 = ll[s * 2], lo1 = ll[s * 2 + 1], la2 = ll[s * 2 + 2], lo2 = ll[s * 2 + 3];
++      var s = segs[i], e = ends ? ends[i] : s + 1, la1 = ll[s * 2], lo1 = ll[s * 2 + 1], la2 = ll[e * 2], lo2 = ll[e * 2 + 1];
+       var g1 = gnd(la1, lo1), g2 = gnd(la2, lo2);
+       var A = v.project(la1, lo1, g1), B = v.project(la2, lo2, g2);
+       if (!A || !B) { if (A || B) clipped.push([la1, lo1, g1, la2, lo2, g2]); continue; }
+@@ -132,7 +136,7 @@
+       // tower markers: own explicit overhead tag only, at the two MAPPED points of this segment, never between them
+       if (placeOf && F.towers < F.towerCap && G.top * f / Math.max(1, d) > 8 && towerTagged(placeOf(s))) {
+         towers = towers || new Path2D(); seen = seen || {};
+-        [[s, la1, lo1, g1, A], [s + 1, la2, lo2, g2, B]].forEach(function (t) {
++        [[s, la1, lo1, g1, A], [e, la2, lo2, g2, B]].forEach(function (t) {
+           if (seen[t[0]] || F.towers >= F.towerCap) return; seen[t[0]] = 1;
+           var top = v.project(t[1], t[2], t[3] + G.top); if (!top) return;
+           towers.moveTo(t[4].x, t[4].y); towers.lineTo(top.x, top.y);
+@@ -161,6 +165,7 @@
+   }
+ 
+   // ---- beacons: vertical light columns at drawn substations (reads what the grid substation layer drew this frame)
++  var BK = { key: new Int32Array(1024), cls: new Uint8Array(1024), out: new Int32Array(1024) };   // scratch for the cut, made once
+   var beaconLayer = { id: 'lines3d-beacons', title: 'Substation beacons (column height = voltage class, not capacity or load)', order: 52, visible: true,
+     _n: 0,
+     draw: function (g, v, now) {
+@@ -169,7 +174,20 @@
+       var sl = P.layer && P.layer('grid-subs'); if (!sl || !sl.visible || !sl._drawn || !sl._drawn.length) return;
+       var F = frame(v, now), cap = F.beaconCap;   // PERF fix 3: min(class cap, PILOT.budget.caps(v).nodes)
+       var list = sl._drawn.filter(function (o) { return o.c && o.la != null; });
+-      if (list.length > cap) { list.sort(function (a, b) { return b.c - a.c || a.d - b.d; }); list = list.slice(0, cap); }
++      if (list.length > cap) {
++        // level of detail (design K05, A7): the beacons are the markers under the same law at the smaller cap (the
++        // estate's rank, one kept for each class among them), so a class with a marker is never left with no beacon
++        // by a second sort by class. Without the budget's law: the old sort.
++        var PB = P.budget && P.budget.pickFloor ? P.budget : null;
++        if (PB) {
++          var n = list.length;
++          if (BK.key.length < n) { BK.key = new Int32Array(n * 2); BK.cls = new Uint8Array(n * 2); BK.out = new Int32Array(n * 2); }
++          for (var j = 0; j < n; j++) { var c0 = cls(list[j].c); BK.key[j] = list[j].i; BK.cls[j] = c0 >= 400 ? 0 : c0 >= 275 ? 1 : c0 >= 132 ? 2 : c0 >= 66 ? 3 : 4; }
++          var m = PB.pickFloor(BK.key, BK.cls, n, cap, BK.out), kept = new Array(m);
++          for (j = 0; j < m; j++) kept[j] = list[BK.out[j]];
++          list = kept;
++        } else { list.sort(function (a, b) { return b.c - a.c || a.d - b.d; }); list = list.slice(0, cap); }
++      }
+       var agl = Math.max(1, (v.cam && v.cam.agl) || 1), grow = Math.min(60, Math.max(1, agl / 1200));
+       var paths = {};   // class + near/far -> [halo, core, tip]
+       for (var i = 0; i < list.length; i++) {
