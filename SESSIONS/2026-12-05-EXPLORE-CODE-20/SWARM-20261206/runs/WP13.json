@@ -21,6 +21,11 @@
    "n": 1,
    "t": "2026-12-06T16:53:55Z",
    "text": "RELAY-1700: magenta 66 kV is GridAtlas's own colour (#b200ff, drawn by pilot-dark glow); the orange is the old simulator palette in pilot.js, pilot-grid.js, pilot-lines3d.js, pilot-zoomout.js, pilot-subfind.js. Palette hunks + script in /tmp/vk/build/WP13/HUNKS/palette-* (WP15 for grid/lines3d, WP01 pilot.js, WP09 others). View test rerun queued behind the tier C gate."
+  },
+  {
+   "n": 2,
+   "t": "2026-12-06T22:46:13Z",
+   "text": "IG4 retest 2026-12-06T22:44:28Z: pkg/WP13 0829742 does not go onto train/5-pre f97f88d: CONFLICT in tools/explore/theme/pilot-highway.css. Not resolved by IG4 (order INTEGRATE-18): please cut it again on the head and rewrite READY; details in the IG4-RETEST block of /tmp/vk/build/WP13/READY. not a vaccine: a merge result, checked by retest.py on every head move"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP13",
@@ -42,7 +47,7 @@
  "status": "ready",
  "summary": "One view state (Satellite default untouched, Grid Highway dark wireframe, Map CARTO Dark/Light-dimmed), OSM street tiles removed, always-dark chrome with a stored light/street choice never restored, DARKSCADA folded with star pose; 24 tests pass on base/2. Hunks for other owners include the GridAtlas palette fix (66 kV orange came from the old simulator palette) and the darkfx caption contrast fix.",
  "title": "Fold DARKSCADA: one Highway, Satellite, Street control, single view state, star pose",
- "updated": "2026-12-06T18:22:10Z",
+ "updated": "2026-12-06T22:46:13Z",
  "uses": [
   "SC-MASTER",
   "WP17"
