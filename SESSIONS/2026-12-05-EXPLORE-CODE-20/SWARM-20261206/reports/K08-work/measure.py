@@ -127,14 +127,36 @@ print()
 print('%-28s %7s | %-22s | %-26s | %s' % ('leg', 'km', 'navigate: hyper fast normal', 'core flyTo (sheets today)', 'See Through fall'))
 for name, km in [('nearest neighbour, median', nn[len(nn) // 2]), ('50 miles', LONG_LEG_KM), ('median leg', q(0.5)), ('London to Glasgow', hav((-0.1276, 51.5072), (-4.2518, 55.8642))),
                  ('p90 leg', q(0.9)), ('longest leg', best[0])]:
-    print('%-28s %7.1f | %6.2f %6.2f %6.2f s    | %6.1f s                   | 10.0 s to the card' % (name, km, dur_ms(km, 'hyper') / 1000, dur_ms(km, 'fast') / 1000, dur_ms(km, 'normal') / 1000, core_s(km)))
+    print('%-28s %7.1f | %6.2f %6.2f %6.2f s    | %6.1f s                   | 8.0 s at the substation, 10.0 s arrival' % (name, km, dur_ms(km, 'hyper') / 1000, dur_ms(km, 'fast') / 1000, dur_ms(km, 'normal') / 1000, core_s(km)))
 ease = lambda u: u * u * u * (u * (u * 6 - 15) + 10)
 print('long-leg profile (pilot.js:331,335): height reaches the cruise level at u=0.215 and leaves it at u=0.785; ground covered by then %.1f%% and %.1f%%; tiles paused for 0.15<u<0.85' % (100 * ease(0.215), 100 * ease(0.785)))
 for name, km in [('median leg', q(0.5)), ('longest leg', best[0])]:
     T = dur_ms(km, 'hyper') / 1000
     print('  %-12s hyper %.2f s: climb %.2f, cruise %.2f, drop %.2f; cruise height %.0f km; first arrival tile request today %.2f s before landing' % (name, T, 0.215 * T, 0.57 * T, 0.215 * T, peak_m(km) / 1000, 0.15 * T))
-print('See Through script (descent.js:438-447, :550-551): stars 1.0 s, gather to 3.3 s, zoom 9 at 4.0 s, held to 6.0 s, zoom 16 at 8.0 s, satellite at 8.0 s, card at 10.0 s; pauses 1.0 + 2.0 = 3.0 s')
-print('See Through 3D (see3d.js:185,216; model.js:54,451): camera tips 2.2 s; model clock starts up to 1.8 s early; pieces end between 4.6 and about 9.5 s on that clock: 2.8 to 7.7 s after its data is in')
+print('See Through script (descent.js:438-447, :550-551): stars 1.0 s, gather to 3.3 s, zoom 9 at 4.0 s, held to 6.0 s, zoom 16 (the substation) at 8.0 s, satellite switched on at 8.0 s, arrive() (link written, 3D begins) at 10.0 s; pauses 1.0 + 2.0 = 3.0 s')
+# when the one-line card (name and voltage) and the real map appear: descent.js:167-174 (zUK), :572 (map alpha), :576 (card at D > 2.6)
+sm = lambda x: (lambda y: y * y * (3 - 2 * y))(max(0.0, min(1.0, x)))
+mx = [((lo + 180) / 360, (1 - math.log(math.tan(math.pi / 4 + math.radians(max(-85.05, min(85.05, la))) / 2)) / math.pi) / 2) for lo, la in zip(lon, lat)]
+bx = [min(m[0] for m in mx), min(m[1] for m in mx), max(m[0] for m in mx), max(m[1] for m in mx)]
+def depth(sec, zuk):
+    mid = 2 + (9 - zuk) * 6.0 / (16 - zuk)
+    if sec <= 1: return 0.0
+    if sec <= 1.2: return sm((sec - 1) / 0.2)
+    if sec <= 3.3: return 1 + sm((sec - 1.2) / 2.1)
+    if sec <= 4: return 2 + (mid - 2) * sm((sec - 3.3) / 0.7)
+    if sec <= 6: return mid
+    if sec <= 8: return mid + (8 - mid) * sm((sec - 6) / 2)
+    return 8.0
+Wd, Hd = 390, 844
+Rpx = max(24, min(0.47 * min(Wd, Hd), (Hd - 312) / 2)); R2 = Rpx * 2 * 0.86
+zuk = math.log(min(R2 / (bx[2] - bx[0]), R2 / (bx[3] - bx[1])) / 512) / math.log(2)
+tc = 0.0
+while depth(tc, zuk) <= 2.6: tc += 0.005
+print('See Through on a 390x844 phone: the caption names the substation from 0 s; the name and voltage card shows at %.1f s; the real map shows through from about %.1f s' % (tc, tc))
+T_tow, T_end, T_rise, T_str = 4.1, 8.3, 0.7, 0.55                      # model.js:54
+ends = [max(T_tow + r * min(0.24, (T_end - T_tow) / r) + T_rise + T_str, 3.6 + 1) for r in range(1, 60)]   # model.js:416-417,451 (maxRank is at least 1)
+print('See Through 3D (see3d.js:185,216; model.js:54,416-417,451): camera tips 2.2 s; the model clock starts up to 1.8 s early; pieces end between %.2f and %.2f s on that clock: %.1f to %.1f s after its data is in' % (
+    min(ends), max(ends), min(ends) - 1.8, max(ends) - 1.8))
 
 print()
 print('== 4. the imagery window an arrival draws on a phone (rule: pkg/B06@b571c7d pilot.js:250-257, same as cosmic@1b975ca3 pilot.js:716-719)')
@@ -175,7 +197,7 @@ for fps in (60, 30):
     while D >= 0.06:
         step = (0 - D) * min(1, dt * 3.2); cap = 3.2 * dt
         D += max(-cap, min(cap, step)); t += dt
-    print('at %d frames a second: rise %.2f s, then the 10.0 s fall: card %.1f s after GO' % (fps, t, t + 10.0))
+    print('at %d frames a second: rise %.2f s, then the fall: at the next substation %.1f s after GO, arrive() at %.1f s' % (fps, t, t + 8.0, t + 10.0))
 print()
 print('== 6. the frame clock (cosmic@1b975ca3 pilot.js:894,898): a frame advances a flight by at most 0.1 s')
 for ms in (16.7, 50, 100, 125, 200):
