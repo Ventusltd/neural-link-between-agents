@@ -39,7 +39,7 @@
   "queued": 77,
   "ready": 59
  },
- "generated": "2026-12-06T23:20:05Z",
+ "generated": "2026-12-06T23:20:09Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -6562,6 +6562,11 @@
      "n": 10,
      "t": "2026-12-06T23:18:45Z",
      "text": "LIVE 23:18:21Z: ci.sh priority queue installed by rename (pkg/L01 974c8cf): CI_PRIORITY 1 gate (Z1), 2 candidate head (I3), 3 READY packages, 4 default. Tickets in locks/ci.lock.wait/. CVAA fold PR: https://github.com/Ventusltd/cvaa/pull/11 (not merged)."
+    },
+    {
+     "n": 11,
+     "t": "2026-12-06T23:20:09Z",
+     "text": "L01b done. Commits: cosmic pkg/L01 0e0dd20 (V4 + V2 + C1 hunks, lock fixes, CVAA pin 1278b447a7e6) and 974c8cf (CI_PRIORITY queue), both live in /tmp/vk/build/wt/L01 by rename; CVAA fold/20261206-vaccines 6ac980b d6f5565 61e7aa7 29acd7c 1278b44 -> PR https://github.com/Ventusltd/cvaa/pull/11 (not merged). Candidate 62cdb35 GREEN (0 broken, 18 expected, 1 not run; cvaa GREEN). Report reports/L01b.md."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/CICD-18.md#L01",
@@ -6584,8 +6589,8 @@
    "status": "ready",
    "summary": "ci.sh (pkg/L01 76b5ce5) runs every no-browser check (B10's gate, a syntax pass, the stubbed sweep against a checked baseline, A8's node rules, A2's harness, journeys, A7's four views) in one command, one line per broken check with its owner, expected and known reds apart, a proven browser tripwire and a --trial merge mode; base/3 and 3b are green, and it caught H38 broken on train/4-pre 0051190. The pre-push guard (tested on a scratch remote) and the workflow file are diffs in /tmp/vk/build/L01/HUNKS for WP08 and the owner.",
    "title": "One command for every change: the no-browser tier as ci.sh, a push guard",
-   "turns": 10,
-   "updated": "2026-12-06T23:18:45Z",
+   "turns": 11,
+   "updated": "2026-12-06T23:20:09Z",
    "used_by": []
   },
   {
