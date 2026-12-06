@@ -9,13 +9,12 @@ Lesson S7 of GRIDATLAS-SCHOOL. Written by FX1 on 6 December 2026, read-only from
     2. `tools/proofs/run-current.mjs`: reads `current.json`, finds every composed cartridge and runs `tools/proofs/<generation>-<id>.proof.mjs`. A cartridge with no proof counts as a failure, not a skip.
     3. The arrival-identity corpus and its mobile browser proof, and the "a docked mobile card cannot take a tap meant for a layer control" hit test.
     4. `tools/scope/loop.mjs lint` and `state`, then `git diff --exit-code -- STATE.md`. A stale STATE.md fails the gate.
-    5. Text files must be LF: no CRLF, and renormalising changes nothing.
-  - `user-layer-clicks`, at 1440 and 393 px wide: every published layer paints, takes a feature click, opens and closes its card, and switches off. It also checks the menus, search and exports. It keeps screenshots and receipts for 14 days.
-  - `vicinity-v9196-mobile`, in Chromium and WebKit: one feature's phone hit tests.
+    5. Every text file is LF.
+  - `user-layer-clicks`, at 1440 and 393 px wide: every published layer paints, takes a feature click, opens and closes its card, and switches off.
 - Every action is pinned by commit (checkout 11bd7190 is v4.2.2), never by a movable tag such as `@v4`.
 
 ## 2. Why it exists
-The comment at the top of the file gives the history. The scope loop had been retired, and verify-live did not watch `atlas/`. So a cartridge could be composed, hashed, pushed and served without anyone running its proof except its author. The proof is 253 checks, and each one encodes a fault that was really live, for example a marker hidden by the links that meet at it, or a layer that threw once per frame. Three later fixes are written into the file:
+The comment at the top of the file gives the history. The scope loop had been retired, and verify-live did not watch `atlas/`. So a cartridge could be composed, hashed, pushed and served without anyone running its proof except its author. The proof is 253 checks, and each one encodes a fault that was really live. Three later fixes are written into the file:
 - Its first run failed because the distance-maths repository was not beside it. The fix was to check it out, not to skip the check.
 - The v9.89 cut moved the composition without regenerating STATE.md. The gate caught it, but the fix touched only STATE.md, which was not in the path list, so the fix itself was never checked. Rule: a file the gate asserts must also wake the gate.
 - The three unpinned actions in the repository were all in this gate. Whatever the gate trusts, every generation it passes trusts too.
@@ -29,7 +28,6 @@ Nothing is published until an automatic check proves that the composition is exa
 - L01's `ci.sh` is the right set, in about 70 s with no browser. But it runs from a worktree (`/tmp/vk/build/wt/L01/tools/explore/theme/ci.sh`), not in GitHub. The held "L01 ci" workflow (addendum 34) has not landed yet.
 - There is no composition file to verify. The pointer (`pilot-live.json`, IG6) is not built yet.
 - Some checks skip when their input is missing, for example harness tests with no GridAtlas mirror. GridAtlas treats that as a failure.
-- Tonight's evidence: train 5 broke a static test (`test_pilot_graph.py::test_names_match_the_way_people_type`) through one line in a fix lane (FX1's pilot-graph.js). Only a hand run of ci.sh found it. A gate before deploy would have stopped it at the pull request.
 
 ## 5. A test
 Add a blocking `proof` job in front of `deploy` in explore-code.yml, with actions pinned by SHA:
