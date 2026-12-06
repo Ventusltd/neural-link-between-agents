@@ -1,0 +1,665 @@
+From 32f5db6e8c5509334861d00a51cf18879a1ed4e2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:25:10 +0000
+Subject: [PATCH 1/2] Drone View exits: phone Back steps out of panels then
+ back through positions, GO Back to start / previous position, dismiss tap
+ only dismisses, GO name search falls through to substation names, Fly there
+ scrolled clear (B03, R2 items 2-3, F02)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-back.js  | 177 +++++++++++++++++++++++++++++
+ tools/explore/theme/pilot-sheet.js |  71 ++++++++++++
+ tools/explore/theme/pilot.html     |   1 +
+ tools/explore/theme/pilot.js       |  15 ++-
+ 4 files changed, 261 insertions(+), 3 deletions(-)
+ create mode 100644 tools/explore/theme/pilot-back.js
+
+diff --git a/tools/explore/theme/pilot-back.js b/tools/explore/theme/pilot-back.js
+new file mode 100644
+index 0000000..56b3099
+--- /dev/null
++++ b/tools/explore/theme/pilot-back.js
+@@ -0,0 +1,177 @@
++/* Pilot module "back" (B03, review R2 item 2 and flight test F02): a way back.
++
++   1. Position history. The pose before every flight you start (GO, SUBS, Fly here, Next, a card's Fly here) is kept,
++      in this tab only, with the place you began the session as its first entry. GO shows two rows at the top of its
++      "Go to" group: "Back to previous position" and "Back to start", each with where it is and how far. Nothing new
++      on the flight screen.
++   2. The phone's Back (Android back gesture, iOS edge swipe, browser Back). One history entry of ours sits on top
++      while there is something to step back from; never at load, only after you have touched or typed. Back then:
++      a sub-panel goes to its category home (as the sheet's ‹), a sheet closes, the phone flight details fold, a
++      module's card folds (core PILOT.goBack, the same chain as Esc); with nothing open it flies back one position;
++      when nothing is left, Back leaves the page as before. Closing the sheet another way gives our entry back.
++      "‹ Explore Code" still leaves in one tap.
++
++   PILOT.posHistory = { list(), back(), start(), canBack(), prev(), first() }   (list() entries: {lat, lon, agl, hdg, pitch, label})
++   Needs core PILOT.flyTo, PILOT.on, PILOT.camLL. Uses PILOT.goBack and PILOT.cardMode when the core has them (B03
++   core hunk), else steps back through the sheet's own ‹ and close. Distances: PILOT.dist (shared haversine).
++   Apache-2.0. */
++(function () {
++  'use strict';
++  var D = document, W = window, P = W.PILOT;
++  if (!P) return;
++  if (!P.on || !P.flyTo || !P.camLL) return;
++  if (P.module) P.module('back', { version: '1', owner: 'B03' });
++  var NEAR_M = 300;          // a position closer than this to where you are is not a step back
++  var MAX = 12;              // entries kept (the start is never dropped)
++  var hist = [], armed = false, isReady = false, acted = false, pushed = false, ignorePop = 0, backDest = null, liveHref = location.href;
++  function noop() {}
++  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
++  function dist(a, b) { return P.dist ? P.dist(a.lat, a.lon, b.lat, b.lon) : 6378137 * Math.acos(Math.min(1, Math.sin(a.lat * Math.PI / 180) * Math.sin(b.lat * Math.PI / 180) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.cos((b.lon - a.lon) * Math.PI / 180))); }
++  function here() {
++    var c = P.camLL(); if (!c || !isFinite(c.lat) || !isFinite(c.lon)) return null;
++    return { lat: c.lat, lon: c.lon, agl: isFinite(c.agl) ? c.agl : 230, hdg: isFinite(c.hdg) ? c.hdg : 0, pitch: isFinite(c.pitch) ? c.pitch : -0.3 };
++  }
++  function ref() { return backDest || here(); }   // during a flight back, judge from where it is going
++  function nearName(e) {
++    var G = P.graph; if (!G || !G.ready || !G.nearest) return '';
++    try { var r = G.nearest(e.lat, e.lon); return r && r.node && r.node.name && r.km < 3 ? r.node.name : ''; } catch (x) { return ''; }
++  }
++  function label(e) { if (!e.label) e.label = nearName(e); return e.label; }
++
++  // ---------------------------------------------------------------- position history
++  function arm(p) { if (armed || !p) return; armed = true; p.label = ''; hist = [p]; changed(); }
++  function push(p) {
++    if (!p) return;
++    if (!armed) { arm(p); return; }
++    var top = hist[hist.length - 1];
++    if (top && dist(top, p) < NEAR_M) return;
++    p.label = ''; label(p); hist.push(p);
++    if (hist.length > MAX) hist.splice(1, 1);
++    changed();
++  }
++  function prevIdx() {   // newest entry (not the start) far enough from here
++    var r = ref(); if (!r) return -1;
++    for (var i = hist.length - 1; i >= 1; i--) if (dist(r, hist[i]) >= NEAR_M) return i;
++    return -1;
++  }
++  function startFar() { var r = ref(); return hist.length && r && dist(r, hist[0]) >= NEAR_M; }
++  function canBack() { return prevIdx() >= 0 || startFar(); }
++  function fly(e, lab) {
++    backDest = e;
++    var pr;
++    try { pr = P.flyTo(e.lat, e.lon, { dist: 0, alt: clamp(e.agl, 15, 12000), hdg: e.hdg, pitch: clamp(e.pitch, -1.45, 0.3), label: lab, source: 'back' }); }
++    catch (x) { backDest = null; return false; }
++    Promise.resolve(pr).then(function () { backDest = null; changed(); }, function () { backDest = null; changed(); });
++    changed();
++    return true;
++  }
++  function back() {
++    var i = prevIdx();
++    if (i >= 0) { var e = hist[i]; hist.length = i; return fly(e, label(e) ? 'Back near ' + e.label : 'Previous position'); }
++    if (startFar()) return toStart();
++    return false;
++  }
++  function toStart() { if (!hist.length) return false; var s = hist[0]; hist.length = 1; return fly(s, 'Back to start'); }
++
++  P.on('depart', function (d) {
++    if (d && d.source === 'back') return;
++    if (!isReady) return;                 // the load flight (place, deep link) is not a step
++    push(here());                         // depart fires before the camera moves: this is the pose you left
++  });
++  P.on('arrive', function () { liveHref = location.href; if (isReady && !armed) arm(here()); changed(); });
++  (P.ready || function (f) { f(); })(function () {
++    isReady = true;
++    setTimeout(function () { if (!armed) arm(here()); }, 6000);   // no arrival seen: wherever the view settled
++  });
++
++  // ---------------------------------------------------------------- GO rows (inside the sheet, never on the flight screen)
++  var rows = null;
++  function fmtKm(m) { return m < 1000 ? Math.round(m) + ' m' : m < 10000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 1000) + ' km'; }
++  var PTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
++  function where(e) {
++    var r = here(), s = label(e) ? 'near ' + e.label : e.lat.toFixed(4) + ', ' + e.lon.toFixed(4);
++    if (r && P.bearing) s += ' · ' + fmtKm(dist(r, e)) + ' ' + PTS[Math.round(((P.bearing(r.lat, r.lon, e.lat, e.lon) % 360) + 360) % 360 / 45) % 8];
++    else if (r) s += ' · ' + fmtKm(dist(r, e));
++    return s;
++  }
++  function buildRows() {
++    if (rows && D.contains(rows)) return rows;
++    var sec = D.querySelector('.p-sheet-home section[data-p-sheet-cat="go"]'); if (!sec) return null;
++    rows = D.createElement('div'); rows.className = 'p-back-rows';
++    rows.innerHTML =
++      '<button type="button" class="p-sheet-row" data-p-back="prev" hidden><span class="p-sheet-row-t">Back to previous position<small></small></span><i aria-hidden="true">‹</i></button>' +
++      '<button type="button" class="p-sheet-row" data-p-back="start" hidden><span class="p-sheet-row-t">Back to start<small></small></span><i aria-hidden="true">‹</i></button>';
++    var h = sec.querySelector('h3'); sec.insertBefore(rows, h ? h.nextSibling : sec.firstChild);
++    rows.addEventListener('click', function (e) {
++      var b = e.target.closest ? e.target.closest('[data-p-back]') : null; if (!b) return;
++      e.preventDefault(); e.stopPropagation();
++      if (P.closePanel) P.closePanel();
++      if (b.getAttribute('data-p-back') === 'start') toStart(); else back();
++    });
++    return rows;
++  }
++  function renderRows() {
++    var el = buildRows(); if (!el) return;
++    var pb = el.querySelector('[data-p-back="prev"]'), sb = el.querySelector('[data-p-back="start"]');
++    var i = prevIdx(), sf = startFar() && !backDest;
++    pb.hidden = i < 0 || !!backDest; if (!pb.hidden) { pb.querySelector('small').textContent = where(hist[i]); pb.setAttribute('aria-label', 'Back to previous position, ' + where(hist[i])); }
++    sb.hidden = !sf; if (sf) { sb.querySelector('small').textContent = 'Where this flight began · ' + where(hist[0]); sb.setAttribute('aria-label', 'Back to start, ' + where(hist[0])); }
++  }
++  function changed() { if (P.openPanelName && P.openPanelName()) renderRows(); ensure(); }
++
++  // ---------------------------------------------------------------- the phone's Back
++  function phone() { return W.innerWidth < 900; }
++  function cardUp() { return P.cardMode ? P.cardMode() === 'ext' : false; }
++  function uiOpen() { return !!(P.openPanelName && P.openPanelName()) || (phone() && D.body.classList.contains('p-hudx')) || cardUp(); }
++  function reasons() { return uiOpen() || canBack(); }
++  function ensure() {
++    if (pushed || !isReady || !acted || !reasons()) return;
++    try { liveHref = location.href; history.pushState({ pilotBack: 1 }, '', location.href); pushed = true; } catch (e) {}
++  }
++  function release() {
++    if (!pushed || reasons()) return;
++    pushed = false; ignorePop++;
++    try { history.back(); } catch (e) { ignorePop--; }
++  }
++  function closeOne() {
++    var bk = D.querySelector('#p-sheet .p-sheet-back');
++    if (bk && !bk.hidden && P.openPanelName && P.openPanelName()) { bk.click(); return; }   // sub-panel: to its category home
++    if (P.goBack) { P.goBack(); return; }
++    if (P.openPanelName && P.openPanelName()) { P.closePanel(); return; }
++    var hx = D.getElementById('b-hudx'); if (hx && D.body.classList.contains('p-hudx')) hx.click();
++  }
++  W.addEventListener('popstate', function () {
++    if (ignorePop > 0) { ignorePop--; return; }
++    if (!pushed) return;                  // not ours: let the page go
++    pushed = false;
++    try { history.replaceState(history.state, '', liveHref); } catch (e) {}   // the hash moved on while our entry was on top
++    if (uiOpen()) closeOne(); else if (!back()) { try { history.back(); } catch (e) {} return; }   // nothing left: leave, as before
++    setTimeout(ensure, 0);
++  });
++  ['pointerdown', 'keydown'].forEach(function (t) { D.addEventListener(t, function () { acted = true; }, true); });
++  P.on('panel', function (d) {
++    liveHref = location.href;
++    if (d && d.open && d.name === 'menu') renderRows();
++    setTimeout(function () { ensure(); release(); }, 0);   // a switch emits close then open: judge the settled state
++  });
++  P.on('pick', function () { setTimeout(ensure, 0); });
++  D.addEventListener('click', function (e) {
++    var t = e.target;
++    if (t && t.closest && t.closest('#b-hudx, #card')) setTimeout(function () { ensure(); release(); }, 0);
++    // "‹ Explore Code" leaves in one tap: step over our entry too
++    var bb = t && t.closest ? t.closest('#b-back') : null;
++    if (bb && pushed) {
++      e.preventDefault(); e.stopImmediatePropagation();
++      pushed = false;
++      if (history.length > 2 && D.referrer) history.go(-2); else location.href = bb.href;
++    }
++  }, true);
++
++  P.posHistory = {
++    list: function () { return hist.map(function (e) { return { lat: e.lat, lon: e.lon, agl: e.agl, hdg: e.hdg, pitch: e.pitch, label: e.label || '' }; }); },
++    back: back, start: toStart, canBack: canBack,
++    prev: function () { var i = prevIdx(); return i >= 0 ? hist[i] : null; },
++    first: function () { return hist[0] || null; },
++    _state: function () { return { pushed: pushed, armed: armed, acted: acted, ignorePop: ignorePop }; }
++  };
++})();
+diff --git a/tools/explore/theme/pilot-sheet.js b/tools/explore/theme/pilot-sheet.js
+index 0089074..9ddd34d 100644
+--- a/tools/explore/theme/pilot-sheet.js
++++ b/tools/explore/theme/pilot-sheet.js
+@@ -266,9 +266,80 @@
+     if (gq && gf && has('goto')) {
+       gq.value = t; cameFromMenu = true; P.openPanel('goto');
+       if (gf.requestSubmit) gf.requestSubmit(); else gf.dispatchEvent(new Event('submit', { cancelable: true }));
++      watchGoto(t);
+     } else findSubs(t);
+   });
++  // B03 (flight test F02): when the place search ends with nothing (postcodes.io and OpenStreetMap down, or no place of
++  // that name), GO does not dead-end: it tries substation names in the Grid Highway graph and lists them under the
++  // message in the same panel. One tap on a row flies there.
++  var gotoSeq = 0;
++  function watchGoto(t) {
++    var body = has('goto') ? P.panel('goto') : null, my = ++gotoSeq;
++    var st = body && body.querySelector('.p-goto-status'), list = body && body.querySelector('.p-goto-results');
++    if (!st || !list || !W.MutationObserver) return;
++    var mo = new MutationObserver(check), t0 = Date.now();
++    mo.observe(st, { childList: true, characterData: true, subtree: true });
++    setTimeout(check, 0);
++    function check() {
++      if (my !== gotoSeq || Date.now() - t0 > 60000) { mo.disconnect(); return; }
++      var m = st.textContent || '';
++      if (!m || /^Searching/.test(m)) return;
++      mo.disconnect();
++      if (/^Flying to/.test(m) || list.children.length) return;
++      graphNames(t, st, list, my);
++    }
++  }
++  function graphNames(t, st, list, my) {
++    var G = P.graph, base = st.textContent;
++    if (!G || !G.find) return;
++    st.textContent = base + ' Looking for a substation of that name…';
++    (G.ready ? Promise.resolve(G) : G.load({ all: false })).then(function () {
++      if (my !== gotoSeq) return;
++      var hits = G.find(t, 6), bare = t.replace(/\b(sub ?stations?|s\/s|grid supply point|gsp)\b/gi, ' ').replace(/\s+/g, ' ').trim();
++      if (!hits.length && bare && bare !== t) hits = G.find(bare, 6);
++      hits = hits.filter(function (n) { return n.name && n.kind !== 'junction'; });
++      if (!hits.length) { st.textContent = base + ' No substation of that name in the grid network either.'; return; }
++      st.textContent = base + ' Substations named “' + t + '”: ' + hits.length + '.';
++      var c = P.camLL && P.camLL();
++      hits.forEach(function (n) {
++        var li = D.createElement('li'), b = D.createElement('button'); b.type = 'button'; b.className = 'p-goto-res'; b.setAttribute('data-p-sheet-graph', n.nid || n.id);
++        var d = c && P.dist ? P.dist(c.lat, c.lon, n.lat, n.lon) : null;
++        b.innerHTML = '<b>' + esc(n.name) + '</b><span>' + esc(n.kv ? n.kv + ' kV' : 'kV unknown') + (d != null ? ' · ' + esc(d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km') + ' straight line' : '') + '</span>' +
++          '<small>Substation · Grid Highway network (OpenStreetMap via GridAtlas)</small>';
++        b.addEventListener('click', function () {
++          close();
++          P.card({ title: n.name, cap: 'SUBSTATION (OSM VIA GRIDATLAS)', lat: n.lat, lon: n.lon, html: '<p>' + esc(n.kv ? n.kv + ' kV' : 'kV unknown') + ' · found by name in the Grid Highway network</p>' });
++          var pr = P.flyTo(n.lat, n.lon, { label: n.name, source: 'goto', id: n.nid || n.id, dist: 600, alt: 220 }); if (pr && pr.catch) pr.catch(function () {});
++        });
++        li.appendChild(b); list.appendChild(li);
++      });
++    }, function () { if (my === gotoSeq) st.textContent = base + ' Substation names could not be loaded either.'; });
++  }
+   home.querySelector('[data-p-sheet-subs]').addEventListener('click', function () { findSubs(q.value.trim()); });
++  // B03 (flight test F02): after an explicit search the first result's Fly there is scrolled clear of the sheet's lower
++  // edge (it sat under the category row), and on a touch screen the field lets go so the keyboard drops.
++  var revealNext = false;
++  sheet.addEventListener('submit', function (e) { if (e.target && e.target.closest && e.target.closest('.p-subfind, [class*=subfind]')) revealNext = true; }, true);
++  P.on('subfind:search', function () { revealNext = true; });
++  P.on('subfind:results', function (d) {
++    if (!revealNext || !d || !d.rows) return;
++    setTimeout(function () {
++      var fb = sheet.querySelector('.p-subfind-fly, .p-subfind-row'); if (!fb) return;
++      revealNext = false;
++      var a = D.activeElement;
++      if (a && sheet.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && W.matchMedia && W.matchMedia('(pointer: coarse)').matches) a.blur();
++      reveal(fb.closest('.p-subfind-row') || fb, fb);
++    }, 0);
++  });
++  function reveal(rowEl, btn) {
++    if (sheet.hidden) return;
++    var sr = sheet.getBoundingClientRect(), hh = head ? head.getBoundingClientRect().height : 0, rr = rowEl.getBoundingClientRect(), br = btn.getBoundingClientRect();
++    var top = sr.top + hh + 4, bot = sr.bottom - 6;
++    if (br.bottom <= bot && rr.top >= top) return;
++    var delta = rr.top - top;                         // the row's top just under the sticky header
++    if (br.bottom - delta > bot) delta = br.bottom - bot;   // a tall row: Fly there wins over the row's first line
++    sheet.scrollTop += delta;
++  }
+   function findSubs(t) {
+     if (!has('subfind')) { if (P.note) P.note('Find substations is not loaded here.', 4000); return; }
+     if (!t) { var c = P.camLL && P.camLL(); if (c) t = c.lat.toFixed(5) + ', ' + c.lon.toFixed(5); }
+diff --git a/tools/explore/theme/pilot.html b/tools/explore/theme/pilot.html
+index 1b63f4a..3acbc9e 100644
+--- a/tools/explore/theme/pilot.html
++++ b/tools/explore/theme/pilot.html
+@@ -66,6 +66,7 @@
+ <script src="pilot-zoomout.js"></script>
+ <script src="pilot-hyperjump.js"></script>
+ <script src="pilot-arrival.js"></script>
++<script src="pilot-back.js"></script>
+ <script src="pilot-compass.js"></script>
+ <script src="pilot-offline.js"></script>
+ </body></html>
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index 1acfa41..7b49235 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -637,7 +637,7 @@
+       if (v == null || v === '') { if (i >= 0) ps.splice(i, 1); }
+       else { var enc = encodeURIComponent(String(v)).replace(/%2C/gi, ','); if (i >= 0) ps[i][1] = enc; else ps.push([k, enc]); }
+     });
+-    try { history.replaceState(null, '', location.pathname + location.search + (ps.length ? '#' + ps.map(function (p) { return p[0] + '=' + p[1]; }).join('&') : '')); } catch (e) {}
++    try { history.replaceState(history.state, '', location.pathname + location.search + (ps.length ? '#' + ps.map(function (p) { return p[0] + '=' + p[1]; }).join('&') : '')); } catch (e) {}
+   }
+   PILOT.hash = function (key, val) {
+     if (arguments.length < 2) { var ps = hashPairs(); for (var i = 0; i < ps.length; i++) if (ps[i][0] === key) { try { return decodeURIComponent(ps[i][1]); } catch (e) { return ps[i][1]; } } return null; }
+@@ -1054,6 +1054,8 @@
+     D.body.classList.add('p-card-off');   // UI v2: Esc only closes; it never leaves the page (the ‹ link does)
+   }
+   PILOT.key('escape', 'back', goBack, { owner: 'core' });
++  PILOT.goBack = function () { goBack(null); };   // B03 pilot-back.js: the phone's Back runs the same one-step chain as Esc
++  PILOT.cardMode = function () { return cardMode; };   // 'ext' while a module's card (substation, Go to) is up
+   PILOT.keyHint('tap or click the ground to inspect');
+ 
+   // tap (W01-S14): a short press without movement picks a layer item, else reports the ground point
+@@ -1078,7 +1080,12 @@
+   }
+   PILOT._tap = tapAt;
+   var down = null;
+-  cv.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), id: e.pointerId, moved: false }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
++  // B03 (R2 item 3): a tap that closes the sheet or the phone flight details only closes; it never also picks or raises
++  // Fly here. Read at pointerdown, so the answer does not depend on which pointerup listener runs first. The quick second
++  // tap of a double-tap dismiss is swallowed too (450 ms = pilot-goto's double-tap window), so it cannot start a flight.
++  var dismissT = -1e9;
++  function dismissing() { return !!openName || (W.innerWidth < 900 && D.body.classList.contains('p-hudx')); }
++  cv.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), id: e.pointerId, moved: false, dismiss: dismissing() || performance.now() - dismissT < 450 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+   cv.addEventListener('pointermove', function (e) {
+     if (!down || e.pointerId !== down.id) return;
+     if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) { down.moved = true; userTook(); }
+@@ -1086,7 +1093,9 @@
+     down.lx = e.clientX; down.ly = e.clientY;
+   });
+   cv.addEventListener('pointerup', function (e) {
+-    if (down && e.pointerId === down.id && !down.moved && performance.now() - down.t < 600) { var r = cv.getBoundingClientRect(); tapAt(e.clientX - r.left, e.clientY - r.top); }
++    if (down && e.pointerId === down.id && !down.moved && performance.now() - down.t < 600) {
++      if (down.dismiss) dismissT = performance.now(); else { var r = cv.getBoundingClientRect(); tapAt(e.clientX - r.left, e.clientY - r.top); }
++    }
+     down = null;
+   });
+   cv.addEventListener('pointercancel', function () { down = null; });
+-- 
+2.43.0
+
+
+From 2237d9d7b23e0f33a8e7dd1e2f1e4107857b1d76 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:44:38 +0000
+Subject: [PATCH 2/2] B03 test_pilot_back.py: phone Back through panels and
+ positions, GO back rows, dismiss tap, GO name fall-through, Fly there above
+ the dock
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_back.py | 293 +++++++++++++++++++++++++
+ 1 file changed, 293 insertions(+)
+ create mode 100644 tools/explore/theme/test_pilot_back.py
+
+diff --git a/tools/explore/theme/test_pilot_back.py b/tools/explore/theme/test_pilot_back.py
+new file mode 100644
+index 0000000..a81490a
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_back.py
+@@ -0,0 +1,293 @@
++"""Browser tests for the exits (B03): theme/pilot-back.js, the core dismiss-tap rule in pilot.js, and the GO / SUBS
++fixes in pilot-sheet.js. Review R2 items 2 and 3, flight test F02 items 1-3.
++
++- The phone's Back closes a sub-panel to its category home, then the sheet, then flies back one position at a time,
++  then leaves the page; the URL stays on the page while it does, and the history never grows by more than one entry.
++- GO shows "Back to start" and "Back to previous position" once you have flown somewhere.
++- A tap that closes the sheet does not also raise Fly here or pick, and a quick second tap does not fly.
++- GO's place search failing (postcodes.io and Nominatim answer 503) falls through to substation names in the graph.
++- After a SUBS search the first result's Fly there is fully inside the sheet, above the category row, and on top.
++
++Builds pilot/ with inject.py into a temp site served on 127.0.0.1; every other host is answered 503 or aborted.
++Run: /tmp/vk/build/bin/brun.sh B03 python3 -m pytest -q tools/explore/theme/test_pilot_back.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, json, os, shutil, socketserver, tempfile, threading
++from pathlib import Path
++from urllib.parse import urlparse
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++SHOTS = Path(os.environ.get('PILOT_SHOTS', '/tmp/vk/build/B03/shots'))
++
++
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++pytestmark = pytest.mark.skipif(CH is None or not (HERE / 'pilot-back.js').is_file(), reason='Playwright or pilot-back.js unavailable')
++
++
++def feat(name, voltage, lat, lon):
++    return {'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [lon, lat]},
++            'properties': {k: v for k, v in (('name', name), ('voltage', voltage)) if v is not None}}
++
++
++# Synthetic fixture (test only) plus the two real Sellindge points of the graph, so a name search has rows to show.
++SUBS = {'type': 'FeatureCollection', 'features': [
++    feat('Sellindge Substation', '400000;132000', 51.10571, 0.97221),
++    feat('Sellindge Converter Station', '400000', 51.10662, 0.97618),
++] + [feat('Fixture Sellindge Feeder %d' % i, '33000', 51.0 + i * 0.01, 0.9) for i in range(6)]}
++START = 'http://127.0.0.1'
++
++
++@pytest.fixture(scope='module')
++def served():
++    spec = importlib.util.spec_from_file_location('inject_back', HERE / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-back-test-'))
++    vers = inj.copy_assets(tmp)
++    inj.sync_pilot(tmp, vers)
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++    (tmp / 'fx').mkdir()
++    (tmp / 'fx' / 'grid_substations.geojson').write_text(json.dumps(SUBS))
++    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp))
++    handler.log_message = lambda *a, **k: None
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler)
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    yield f'http://127.0.0.1:{srv.server_address[1]}'
++    srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++def _open(browser, base, w=390, h=844):
++    """Hub page first, then Drone View, so a Back that leaves has somewhere to go."""
++    ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, is_mobile=w < 900, reduced_motion='reduce')
++    pg = ctx.new_page(); errs = []
++    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++
++    def router(route):
++        u = route.request.url
++        if u.startswith(START):
++            return route.continue_()
++        if urlparse(u).hostname in ('api.postcodes.io', 'nominatim.openstreetmap.org'):
++            return route.fulfill(status=503, headers={'access-control-allow-origin': '*'}, body='unavailable')
++        return route.abort()
++    pg.route('**/*', router)
++    pg.goto(base + '/index.html', wait_until='load')
++    pg.goto(base + '/pilot/index.html?ga=/fx/', wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.sheet && PILOT.posHistory && document.getElementById("p-cat-go")')
++    pg.wait_for_timeout(500)
++    return ctx, pg, errs
++
++
++def _shot(pg, name):
++    SHOTS.mkdir(parents=True, exist_ok=True)
++    pg.screenshot(path=str(SHOTS / f'{name}.png'))
++
++
++def _ll(pg):
++    return pg.evaluate('(() => { const c = PILOT.camLL(); return [c.lat, c.lon]; })()')
++
++
++def _m(a, b):
++    return pg_dist(a, b)
++
++
++def pg_dist(a, b):
++    import math
++    R = 6378137.0
++    p1, p2 = math.radians(a[0]), math.radians(b[0]); dp = p2 - p1; dl = math.radians(b[1] - a[1])
++    x = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
++    return 2 * R * math.asin(math.sqrt(x))
++
++
++def _fly(pg, lat, lon):
++    pg.evaluate(f'PILOT.flyTo({lat}, {lon}, {{ source: "goto", label: "test" }}).catch(() => {{}}); 0')
++    pg.wait_for_timeout(300)
++
++
++def _panel(pg):
++    return pg.evaluate('PILOT.openPanelName()')
++
++
++# ---------------------------------------------------------------- phone Back: panels first
++
++def test_back_steps_out_of_panels_and_never_leaves_while_open(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    ll0, h0 = _ll(pg), pg.evaluate('history.length')
++    pg.locator('#p-cat-go').tap(); pg.wait_for_timeout(250)
++    pg.locator('#p-sheet [data-p-panel="goto"]').tap(); pg.wait_for_timeout(250)
++    assert _panel(pg) == 'goto'
++    pg.go_back(); pg.wait_for_timeout(400)
++    assert '/pilot/' in pg.url, pg.url
++    assert _panel(pg) == 'menu', 'first Back shows the GO home view'
++    pg.go_back(); pg.wait_for_timeout(400)
++    assert '/pilot/' in pg.url, pg.url
++    assert _panel(pg) is None, 'second Back closes the sheet'
++    assert pg_dist(_ll(pg), ll0) < 5, 'camera unchanged'
++    assert pg.evaluate('history.length') <= h0 + 1
++    # with nothing open and nowhere flown, Back leaves as it does today
++    pg.go_back(); pg.wait_for_timeout(600)
++    assert pg.url.endswith('/index.html') and '/pilot/' not in pg.url, pg.url
++    assert not errs, errs
++    ctx.close()
++
++
++def test_open_close_five_times_adds_at_most_one_entry(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    h0 = pg.evaluate('history.length')
++    for _ in range(5):
++        pg.locator('#p-cat-go').tap(); pg.wait_for_timeout(200)
++        pg.locator('#p-sheet button[aria-label="Close panel"]').tap(); pg.wait_for_timeout(250)
++        assert _panel(pg) is None
++    assert pg.evaluate('history.length') <= h0 + 1
++    # a hash update while the sheet is open (a flight) does not break the next Back
++    pg.locator('#p-cat-go').tap(); pg.wait_for_timeout(200)
++    pg.evaluate('PILOT.hash("test", "1"); 0')
++    pg.go_back(); pg.wait_for_timeout(400)
++    assert '/pilot/' in pg.url and _panel(pg) is None
++    assert not errs, errs
++    ctx.close()
++
++
++# ---------------------------------------------------------------- position history: GO rows and phone Back
++
++def test_go_back_to_start_row(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    start = _ll(pg)
++    pg.keyboard.press('Shift')
++    pg.locator('#p-cat-go').tap(); pg.wait_for_timeout(200)
++    assert pg.locator('[data-p-back="start"]').is_hidden(), 'nothing to go back to yet'
++    pg.locator('#p-sheet button[aria-label="Close panel"]').tap(); pg.wait_for_timeout(200)
++    _fly(pg, 51.1057, 0.9722)            # Sellindge, ~88 km
++    _fly(pg, 51.20, 0.60)
++    assert pg_dist(_ll(pg), start) > 50000
++    pg.locator('#p-cat-go').tap(); pg.wait_for_timeout(300)
++    _shot(pg, 'go-back-rows')
++    sb, pb = pg.locator('[data-p-back="start"]'), pg.locator('[data-p-back="prev"]')
++    assert sb.is_visible() and pb.is_visible()
++    assert 'km' in sb.inner_text() and 'km' in pb.inner_text(), (sb.inner_text(), pb.inner_text())
++    box = sb.bounding_box(); assert box['height'] >= 43.5
++    sb.tap(); pg.wait_for_timeout(500)
++    assert _panel(pg) is None
++    assert pg_dist(_ll(pg), start) < 30, (_ll(pg), start)
++    assert not errs, errs
++    ctx.close()
++
++
++def test_phone_back_steps_through_positions_then_leaves(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    start = _ll(pg)
++    pg.keyboard.press('Shift')
++    _fly(pg, 51.1057, 0.9722); a = _ll(pg)
++    _fly(pg, 51.30, 0.20)
++    pg.locator('#p-cat-go').tap(); pg.wait_for_timeout(200)     # a panel first: Back closes it before any flight
++    pg.go_back(); pg.wait_for_timeout(400)
++    assert _panel(pg) is None and '/pilot/' in pg.url
++    assert pg_dist(_ll(pg), (51.30, 0.20)) < 2000, 'closing the sheet did not move the camera'
++    pg.go_back(); pg.wait_for_timeout(600)
++    assert '/pilot/' in pg.url and pg_dist(_ll(pg), a) < 30, ('back one position', _ll(pg), a)
++    pg.go_back(); pg.wait_for_timeout(600)
++    assert '/pilot/' in pg.url and pg_dist(_ll(pg), start) < 30, ('back to start', _ll(pg), start)
++    pg.go_back(); pg.wait_for_timeout(800)
++    assert '/pilot/' not in pg.url, 'nothing left: Back leaves the page'
++    assert not errs, errs
++    ctx.close()
++
++
++def test_explore_code_link_leaves_in_one_tap(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    pg.keyboard.press('Shift')
++    _fly(pg, 51.1057, 0.9722)
++    assert pg.evaluate('PILOT.posHistory._state().pushed')
++    pg.locator('#b-back').tap(); pg.wait_for_timeout(800)
++    assert '/pilot/' not in pg.url, pg.url
++    ctx.close()
++
++
++# ---------------------------------------------------------------- the dismissing tap (R2 item 3)
++
++def test_dismiss_tap_only_dismisses(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    pg.evaluate('window.__taps = 0; PILOT.on("tap", () => window.__taps++); PILOT.on("depart", () => window.__dep = (window.__dep || 0) + 1); 0')
++    card0 = pg.evaluate('document.getElementById("card").innerText')
++    pg.locator('#p-cat-go').tap(); pg.wait_for_timeout(250)
++    pg.touchscreen.tap(195, 200); pg.wait_for_timeout(500)
++    r = pg.evaluate('({ panel: PILOT.openPanelName(), taps: window.__taps, chip: !!document.querySelector(".p-goto-chip"), card: document.getElementById("card").innerText, mark: !!(PILOT.layer && PILOT.layer("goto-mark")) })')
++    assert r['panel'] is None and r['taps'] == 0 and not r['chip'] and not r['mark'] and r['card'] == card0, r
++    # double tap to dismiss: no flight
++    ll0 = _ll(pg)
++    pg.locator('#p-cat-go').tap(); pg.wait_for_timeout(250)
++    pg.touchscreen.tap(195, 200); pg.wait_for_timeout(120); pg.touchscreen.tap(195, 200); pg.wait_for_timeout(700)
++    r = pg.evaluate('({ panel: PILOT.openPanelName(), taps: window.__taps, dep: window.__dep || 0 })')
++    assert r['panel'] is None and r['taps'] == 0 and r['dep'] == 0, r
++    assert pg_dist(_ll(pg), ll0) < 5
++    # with nothing open, a tap still reaches the map
++    pg.wait_for_timeout(600)
++    pg.touchscreen.tap(195, 300); pg.wait_for_timeout(400)
++    assert pg.evaluate('window.__taps') == 1
++    assert not errs, errs
++    ctx.close()
++
++
++# ---------------------------------------------------------------- GO falls through to substation names (F02 item 2)
++
++def test_go_search_falls_through_to_substation_names(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    pg.locator('#p-cat-go').tap(); pg.wait_for_timeout(200)
++    pg.locator('#p-sheet-q').fill('Sellindge')
++    pg.locator('#p-sheet-q').press('Enter')
++    pg.wait_for_selector('[data-p-sheet-graph]', timeout=15000)
++    _shot(pg, 'go-fallthrough')
++    st = pg.locator('.p-goto-status').inner_text()
++    assert 'unavailable' in st and 'Substations named' in st, st
++    rows = pg.locator('[data-p-sheet-graph]')
++    assert rows.count() >= 1 and 'Sellindge' in rows.first.inner_text()
++    rows.first.tap(); pg.wait_for_timeout(600)
++    assert _panel(pg) is None
++    assert pg_dist(_ll(pg), (51.106, 0.974)) < 1500, _ll(pg)
++    assert 'Sellindge' in pg.locator('#c-name').inner_text()
++    assert not errs, errs
++    ctx.close()
++
++
++# ---------------------------------------------------------------- Fly there clear of the dock (F02 item 3)
++
++def test_subs_result_fly_there_is_visible_above_the_dock(served, browser):
++    ctx, pg, errs = _open(browser, served)
++    pg.locator('#p-cat-go').tap(); pg.wait_for_timeout(200)
++    pg.locator('#p-sheet-q').fill('Sellindge')
++    pg.locator('#p-sheet [data-p-sheet-subs]').tap()
++    pg.wait_for_selector('.p-subfind-fly', timeout=15000); pg.wait_for_timeout(400)
++    _shot(pg, 'subs-fly-there')
++    r = pg.evaluate('''(() => { const b = document.querySelector('.p-subfind-fly'), s = document.getElementById('p-sheet'), d = document.getElementById('p-sheet-dock');
++      const rb = b.getBoundingClientRect(), rs = s.getBoundingClientRect(), rd = d.getBoundingClientRect();
++      const t = document.elementFromPoint(rb.left + rb.width / 2, rb.top + rb.height / 2);
++      return { b: [rb.top, rb.bottom], s: [rs.top, rs.bottom], dock: rd.top, onTop: !!t && (t === b || b.contains(t)) }; })()''')
++    assert r['b'][1] <= r['s'][1] and r['b'][1] <= r['dock'] and r['onTop'], r
++    pg.locator('.p-subfind-fly').first.tap(); pg.wait_for_timeout(500)
++    assert pg_dist(_ll(pg), (51.106, 0.974)) < 1500
++    assert not errs, errs
++    ctx.close()
+-- 
+2.43.0
+
