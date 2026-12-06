@@ -1,0 +1,27 @@
+# NIGHT: the swarm runs through the night (owner, 22:30)
+
+Owner, verbatim: "OK set the workflow to run at max 20 agents, have 18 integration agents decide how many should be realised to build, and run all through the night and please finish the job"
+
+## What "finished" means tonight
+1. Train 4 live (frozen; landmarks out), proved by the live site.
+2. Train 4b live: 132 kV and 66 kV at every height (t4/B11-whole), proved.
+3. Workflow files applied one by one after 4b (addendum 34): ci.sh on GitHub, live smoke, deploy fixes, LiDAR publishing if written, CVAA inoculate pinned; browser tests on GitHub Actions (IG5); the fast Drone View deploy (IG6).
+4. Train 5 live: B14 first, then everything READY (T5.md), with the badges and streaks gone everywhere (addenda 38 to 40).
+5. Train 6 live: thumb controls (N6), steering compass (SN3), FX1's tap and Find fixes, D7, A6, A4, the integration lanes' first split of pilot.js.
+6. STATUS.md true at every hour; a plain-words summary for the owner at the end of the night.
+
+## Who decides
+- At most 20 agents at once, all Opus.
+- The integration lanes decide how many builders run: I4 (status) proposes each hour from the measures (READY not live, browser wait, integration failures); the coordinator applies it. The default is 2 builders; more only when fewer than 4 READY packages are waiting.
+- Every order, record and report stays in this repository first (neural first).
+
+## What stays the owner's, even overnight
+- Merging CVAA pull requests (6 to 10, or the fold).
+- Making a GridAtlas generation live (PRs 171, 172, 174 stay drafts or open).
+- Anything that cannot be undone and could go either way: stop at that step, write it up in STATUS.md, carry on with everything else.
+- No force pushes, no history rewrites, no secrets in this public repository.
+
+## How the night runs
+- The coordinator checks in on a schedule, reads STATUS.md and the ledger, launches the next lanes from the queues (INTEGRATE-18, SATNAV-5, CICD-18, B12, B13, takeovers), and keeps 20 busy.
+- Each push: manifest in trains/, ci.sh and the gate, push, prove live, log in ops/LIVE-LOG.md.
+- A lane that stops is taken over by Opus from its record.

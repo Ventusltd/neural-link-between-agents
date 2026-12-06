@@ -258,3 +258,9 @@ Coordinator: ordered as IG13 in INTEGRATE-18, ahead of IG7 and IG8.
 "And explore code visualisers can map dependencies too"
 
 Coordinator: added to INTEGRATE-18 for IG1, IG3 and IG13.
+
+## Addendum 45 (22:30, owner, verbatim)
+
+"OK set the workflow to run at max 20 agents, have 18 integration agents decide how many should be realised to build, and run all through the night and please finish the job"
+
+Coordinator: NIGHT.md at the root of this folder.
