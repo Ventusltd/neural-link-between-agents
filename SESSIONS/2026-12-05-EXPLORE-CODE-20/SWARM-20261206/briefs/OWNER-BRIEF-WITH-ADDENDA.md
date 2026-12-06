@@ -326,3 +326,9 @@ Coordinator: see the 23:55 addition in orders/GRIDATLAS-SCHOOL.md. Lessons are c
 "It's looking good, go large on the animation engine, create an .MJS file for it if that's the right term essentially we are creating an animation of the entire UK power grid using satellite photos and DNO and TSO and OSM coordinates and REPD"
 
 Coordinator: orders/ENGINE-1.md. One engine, grid-engine.mjs, gathering the existing pieces (no second engine), shipped the GridAtlas way as a cartridge and preview. ART-1 leads.
+
+## Addendum 56 (about 23:52, owner, answer in chat)
+
+Asked: "Do you allow pushes of workflow files to cosmic tonight?" Owner chose: "Yes, allow workflow pushes (Recommended)".
+
+Coordinator: Z1 pushes, in order: IG5 browser workflow (7fde555); IG6 (6a74b2e) with pilot-live.json pinning the generation of live 4b (d2988c0); then 4c as a preview generation. If a tool still refuses, report it; do not work around.
