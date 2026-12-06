@@ -5,6 +5,7 @@
   "data": 6,
   "flight": 3,
   "flight tests": 20,
+  "fluid controls": 5,
   "gridatlas": 4,
   "integration": 4,
   "kuiper engineering": 6,
@@ -21,11 +22,12 @@
  "counts": {
   "active": 17,
   "blocked": 1,
-  "done": 35,
-  "queued": 42,
-  "ready": 13
+  "done": 34,
+  "queued": 47,
+  "ready": 13,
+  "stopped": 1
  },
- "generated": "2026-12-06T17:57:30Z",
+ "generated": "2026-12-06T17:58:31Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -943,6 +945,7 @@
    "used_by": [
     "B06",
     "K05",
+    "N4",
     "WP01",
     "WP15"
    ],
@@ -1192,7 +1195,8 @@
    "used_by": [
     "B06",
     "B07",
-    "K08"
+    "K08",
+    "N5"
    ],
    "uses": []
   },
@@ -1301,7 +1305,7 @@
   {
    "approx": true,
    "cluster": "review",
-   "ended": "2026-12-06T17:56:22Z",
+   "ended": "2026-12-06T17:58:31Z",
    "id": "T1",
    "k": 3221447114,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/T1.json",
@@ -1326,6 +1330,11 @@
      "n": 2,
      "t": "2026-12-06T17:32:06Z",
      "text": "Review is in reports/T1.md now: dismissing tap CONFIRMED (one tap raises the chip, two taps fly 362 m); WP03 failure box does NOT cover the HUD at 390 px (y 54-162 vs 4-48) but the per-layer note shows through it and 80 failed fetches in 30 s need a look; keyboard: nothing to cover on main, a list under the GO field gets 63 px. Four recommendations: by-name result fold test for B02, one message under the HUD, route banner truth for WP37, one Fly here per card. Left: one base/1 run (layers off, F"
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T17:58:31Z",
+     "text": "Stopped by the coordinator at 19:00Z to free a slot for the owner's five fluid-control lanes. Its journeys are superseded by the owner's own recordings and flight reports F01 to F04. Partial results are in /tmp/vk/review2/T1/ on the build machine; it can be resumed from its transcript."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#T1",
@@ -1334,11 +1343,11 @@
    "schema": "swarm-run.v1",
    "seq": 36,
    "started": "2026-12-06T15:50:30Z",
-   "status": "done",
+   "status": "stopped",
    "summary": "Drove origin/main dd15421 as a phone (390x844, touch) through open, find, fly, Next, zoom, Back, layers. The journey works, but the searched result sits under the fold, Back and a dismissing tap misbehave (both confirmed), a 400 kV line stays with every GRID switch off and a reload loses the position; all with builders. New: with the dark view on, a failed substations file is asked for three times a second (80 failed fetches in 30 s in WP03's tree; its box does not cover the HUD), the route banner says 88 km to go at 179 km and loses its name on reload, and cards carry two Fly here buttons.",
    "title": "Tester: phone journeys on the current build",
-   "turns": 3,
-   "updated": "2026-12-06T17:56:22Z",
+   "turns": 4,
+   "updated": "2026-12-06T17:58:31Z",
    "used_by": [],
    "uses": []
   },
@@ -1393,6 +1402,7 @@
    "turns": 0,
    "updated": "2026-12-06T16:56:12Z",
    "used_by": [
+    "N1",
     "WP28"
    ],
    "uses": []
@@ -1449,6 +1459,7 @@
    "used_by": [
     "B02",
     "B03",
+    "N1",
     "WP12",
     "WP28"
    ],
@@ -1477,6 +1488,7 @@
    "turns": 0,
    "updated": "2026-12-06T16:56:12Z",
    "used_by": [
+    "N3",
     "WP28"
    ],
    "uses": []
@@ -1541,7 +1553,9 @@
    "title": "Never lost: Back down, place kept on reload, height in km",
    "turns": 1,
    "updated": "2026-12-06T17:28:06Z",
-   "used_by": [],
+   "used_by": [
+    "N2"
+   ],
    "uses": [
     "R3",
     "R7"
@@ -1606,7 +1620,11 @@
    "title": "Stick feel and the Fly here finish (widened: first-person flight feel)",
    "turns": 2,
    "updated": "2026-12-06T17:29:36Z",
-   "used_by": [],
+   "used_by": [
+    "N1",
+    "N2",
+    "N5"
+   ],
    "uses": [
     "SC-MASTER",
     "F01",
@@ -1853,7 +1871,9 @@
    "title": "Study: the small site world and the cable geometry visualiser",
    "turns": 1,
    "updated": "2026-12-06T17:28:06Z",
-   "used_by": [],
+   "used_by": [
+    "N1"
+   ],
    "uses": [
     "WALK"
    ]
@@ -2077,7 +2097,10 @@
    "title": "Satellite ground: arrival prefetch, fallback tiles, cull, tiles heal",
    "turns": 5,
    "updated": "2026-12-06T17:52:24Z",
-   "used_by": [],
+   "used_by": [
+    "N3",
+    "N5"
+   ],
    "uses": [
     "R4",
     "R5",
@@ -3267,6 +3290,7 @@
    "turns": 4,
    "updated": "2026-12-06T17:43:00Z",
    "used_by": [
+    "N3",
     "WP12B"
    ],
    "uses": [
@@ -3378,6 +3402,8 @@
     "K07",
     "K08",
     "K10",
+    "N3",
+    "N4",
     "WP15B"
    ],
    "uses": [
@@ -3413,7 +3439,9 @@
    "title": "Tower markers where the source says overhead line; cables still drawn; nothing underground animated (follow-up to WP15)",
    "turns": 2,
    "updated": "2026-12-06T17:28:06Z",
-   "used_by": [],
+   "used_by": [
+    "N4"
+   ],
    "uses": [
     "WP15",
     "SEETHROUGH-STUDY"
@@ -3443,11 +3471,135 @@
    "title": "One clock for every flight; jump events on the PILOT bus (follow-up to WP12)",
    "turns": 1,
    "updated": "2026-12-06T17:44:50Z",
-   "used_by": [],
+   "used_by": [
+    "N2"
+   ],
    "uses": [
     "WP12",
     "K08",
     "B08"
+   ]
+  },
+  {
+   "cluster": "fluid controls",
+   "effort": "max",
+   "ended": null,
+   "id": "N1",
+   "k": 4070047339,
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/N1.json",
+   "model": "fable",
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N1",
+   "role": "builder",
+   "schema": "swarm-run.v1",
+   "seq": 108,
+   "started": null,
+   "status": "queued",
+   "title": "Fluid controls: hover and the speed law",
+   "turns": 0,
+   "updated": "2026-12-06T17:58:31Z",
+   "used_by": [],
+   "uses": [
+    "WP28",
+    "F01",
+    "F03",
+    "GIFTS"
+   ]
+  },
+  {
+   "cluster": "fluid controls",
+   "effort": "max",
+   "ended": null,
+   "id": "N2",
+   "k": 4086996190,
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/N2.json",
+   "model": "fable",
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N2",
+   "role": "builder",
+   "schema": "swarm-run.v1",
+   "seq": 109,
+   "started": null,
+   "status": "queued",
+   "title": "Fluid controls: height, up and down with ease",
+   "turns": 0,
+   "updated": "2026-12-06T17:58:31Z",
+   "used_by": [],
+   "uses": [
+    "WP28",
+    "B04",
+    "WP12B"
+   ]
+  },
+  {
+   "cluster": "fluid controls",
+   "effort": "max",
+   "ended": null,
+   "id": "N3",
+   "k": 654797643,
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/N3.json",
+   "model": "fable",
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N3",
+   "role": "builder",
+   "schema": "swarm-run.v1",
+   "seq": 110,
+   "started": null,
+   "status": "queued",
+   "title": "Fluid controls: arrival and inspection, hover beside the asset",
+   "turns": 0,
+   "updated": "2026-12-06T17:58:31Z",
+   "used_by": [],
+   "uses": [
+    "K08",
+    "B06",
+    "F04",
+    "SEETHROUGH-STUDY"
+   ]
+  },
+  {
+   "cluster": "fluid controls",
+   "effort": "max",
+   "ended": null,
+   "id": "N4",
+   "k": 3586465929,
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/N4.json",
+   "model": "fable",
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N4",
+   "role": "builder",
+   "schema": "swarm-run.v1",
+   "seq": 111,
+   "started": null,
+   "status": "queued",
+   "title": "Fluid controls: pylons and substations that rise",
+   "turns": 0,
+   "updated": "2026-12-06T17:58:31Z",
+   "used_by": [],
+   "uses": [
+    "WP15B",
+    "SEETHROUGH-STUDY",
+    "WP14"
+   ]
+  },
+  {
+   "cluster": "fluid controls",
+   "effort": "max",
+   "ended": null,
+   "id": "N5",
+   "k": 4190352230,
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/N5.json",
+   "model": "fable",
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N5",
+   "role": "builder",
+   "schema": "swarm-run.v1",
+   "seq": 112,
+   "started": null,
+   "status": "queued",
+   "title": "Fluid controls: the hand and the frame, fluid and light",
+   "turns": 0,
+   "updated": "2026-12-06T17:58:31Z",
+   "used_by": [],
+   "uses": [
+    "WP28",
+    "B06",
+    "R4"
    ]
   }
  ],
