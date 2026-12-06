@@ -170,3 +170,9 @@ Order: ../orders/REVIEW-5.md (V1 to V5). They take the front of the queue for fr
 "We are out of fable let's switch it max 20 OPUS agents working in 20 separate lanes via neural to progress"
 
 Coordinator's reading: (1) the horizon is now 10,000 hours over 24 years to 2050, electrical engineering at every level, for everyone and for AI agents alike; the interface must grow with the learner and be usable without reading code. (2) From now on every new agent is Opus; at most 20 at once, each in its own lane, each working through the Neural Link repo. Fable agents still running finish if they can; any that stops is taken over by an Opus agent from its record, not relaunched as Fable. (3) The owner reads the product and the documents, not code: anything written for him carries no file names, line numbers or commit hashes in its body (they go in a separate appendix for agents).
+
+## Addendum 31 (20:53, owner, verbatim)
+
+"Use 5 opus agents to review the fable 20,000 words and adopt the best part and implement alongside my scope requests"
+
+Coordinator: ordered as ADOPT-5 (orders/ADOPT-5.md), R1 to R5, one chapter each; they go first in the queue as slots free.
