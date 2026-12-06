@@ -1,0 +1,12 @@
+# LIDAR-1: 3D models of the major substations from open LiDAR (owner addendum 57)
+
+Owner, 23:50, verbatim: "USE LiDAR to model every major substation and then draw it and use python to do it and put the data in data grid gb data repo of its too large but use it for drone view / LiDAR will give you accurate 3D models?"
+
+The honest answer goes on every product. Open airborne LiDAR gives accurate heights and shapes at about metre scale: buildings, gantries, transformer blocks, fences and pylons as massing. It does not give equipment-level engineering models. England: Environment Agency National LIDAR Programme, 1 m, point clouds as LAZ, about 1 point per square metre at 1 m resolution, vertical accuracy about +/-15 cm RMSE, Open Government Licence. Wales: Natural Resources Wales. Scotland: the Scottish Remote Sensing Portal. Each has its own licence, recorded per tile.
+
+Steps (study first; GRIDATLAS-WAY.md applies):
+1. Read what exists: the Explore Code LiDAR page (cosmic, the ../../lidar/ link from Drone View), any LiDAR code in cosmic, data-grid-gb's layout and conventions, data-gridatlas, ventus-grid-engine, and GridAtlas's data-plane rule (search and drawing are separate; large drawing layers need a browser-native path with measured budgets). Write school/LIDAR-1-STUDY.md and commit it with neural.py put.
+2. A Python pipeline in data-grid-gb, on a branch, via a pull request: for each substation footprint (OSM or GridAtlas polygons), fetch the LiDAR tiles, clip, classify (ground, structure, vegetation), and produce (a) a height raster and (b) a simplified mesh (glTF or a compact binary), each with a manifest giving source tile ids, survey dates, licence, point density, the SHA-256 and "estimated from LiDAR, not a survey". Pin every dependency.
+3. Pilot 5 sites first: Thorpe Marsh, Cleve Hill, Bicker Fen, and two of your choice, at least one in Wales or Scotland if data allows. Check against satellite pictures. Then extend to every 275 and 400 kV substation.
+4. Drone View use comes later, through ENGINE-1 (grid-engine.mjs), lazily loaded below about 2 km. It never counts against the first-load budget, and it ships as a cartridge and preview.
+Network: this machine's shell can reach only package registries and GitHub. If the LiDAR hosts are refused, run the fetch in a GitHub Actions workflow in data-grid-gb, and say so; don't work around the proxy. No pushes to main of any repo; pull requests only, and the coordinator merges. Nothing secret in public repos.
