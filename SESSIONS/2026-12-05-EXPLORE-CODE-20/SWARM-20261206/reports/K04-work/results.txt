@@ -1,0 +1,78 @@
+== A. Identity carried by each source
+A1 data plane grid partitions: 18 files, 41239 rows, feature_id empty in 41239; 719 features stand in more than one row (1440 rows)
+A2 substations 5800: named 4460, unnamed 1340 (contract id sub:ga-<row>), name and class clashes 95 (id carries ~<row>); no name and no reference tag in the tagged extract: 1306
+A3 tagged extract against the pinned release, row for row: substations at the identical point 5800 of 5800
+   lines 14565 rows: same voltage, name, operator and vertex count 14565; identical geometry 4411; only an end vertex moved 10154 (median 61 m, max 111 m); interior changed 0
+   so a hash of the geometry would have re-keyed 69.7% of line rows between two editions of one extract
+   genesis offsets for way ordinals (file order, then row): 400kv 0, 275kv 4106, 220kv 7041, 132kv 7167, 66kv 13394; 79 ways stand in two class files of the release
+A4 REPD, 75 editions 202609051156 to 202611280922: 7680 then 7775 projects; refs in both 7674, gone 6, new 101; union 7781; row position unchanged for 31 of 7674; refs all digits True, largest 21493
+A5 UKPN sites 56309: distinct site ids 56309, with a published position 54558, without 1751; one edition in the estate
+   SSEN register 125961 rows: operator number present on 122124, distinct 53426; rows unique by owner+number 52609, by owner+type+class+number 53191, by owner+number+position 121968; the only unique column is the portal row counter _id (125961 distinct)
+A6 NESO ETYS: 886 connection points with 886 distinct four-character site codes, 489 located; 1392 circuits on 1292 distinct node pairs (93 pairs carry more than one circuit)
+
+== B. First 32 bits of sha256(source key), the Kuiper universes rule: keys that collide
+   UKPN site ids            56309 keys: 0 keys share a hash (expected colliding pairs 0.37)
+   SSEN portal rows        125961 keys: 2 keys share a hash (expected colliding pairs 1.85)
+   REPD refs (union)         7781 keys: 0 keys share a hash (expected colliding pairs 0.01)
+   all three in one die    190051 keys: 6 keys share a hash (expected colliding pairs 4.20)
+   at 1,000,000 keys in one die the expected colliding pairs are 116; 64 bits gives 2.7e-08
+
+== C. One new edition of the substation file (seed 20261206): hold out 5%, then drop 5% and add the held-out 5%
+   edition A 5510 rows, edition B 5525 rows, in both 5235
+   address by row number: 5229 of 5235 unchanged substations get a new number (99.9%); by issued ordinal: 0
+   cap  100: drawn in A and still present: by row number 96, of which still drawn in B 1 (1.0%); by issued ordinal 96, still drawn 96 (100.0%)
+   cap  500: drawn in A and still present: by row number 467, of which still drawn in B 36 (7.7%); by issued ordinal 467, still drawn 467 (100.0%)
+   cap 2000: drawn in A and still present: by row number 1897, of which still drawn in B 665 (35.1%); by issued ordinal 1897, still drawn 1891 (99.7%)
+
+== D. Re-identifying assets across two editions without row numbers (tagged extract -> pinned release); truth = same row
+   lines ambiguous (held for review, never guessed): identical feature                   2
+   lines ambiguous (held for review, never guessed): same interior vertices             56
+   lines ambiguous (held for review, never guessed): two-vertex way, both ends within 150 m   2992
+   lines unique and right: identical feature                                          4409
+   lines unique and right: same interior vertices                                     6617
+   lines unique and right: two-vertex way, both ends within 150 m                      489
+   lines re-identified 11515 of 14565 (79.1%); wrong 0
+   substations twins at one point (held; source order breaks the tie)                    2
+   substations unique and right: point, class and name                                   4
+   substations unique and right: same point and class                                 5794
+
+== E. Storage by address: UKPN secondaries, k = published row (genesis), rank = (k x 2654435769) mod 2^32
+E1 the rank in three languages over 54558 ordinals: DuckDB SQL equals Python True; JavaScript Math.imul equals Python True
+   DuckDB UBIGINT product is exact up to k = 2^32 - 1: True
+E2 one file in rank order, 14 row groups of 4,096, 1526280 bytes (source 870439): finding one address among 1,000 sampled
+   by "rank = imul(k)" the group statistics leave 1.00 groups to read on average (max 1), about 112 kB; by "k = ?" they leave 14.00 of 14
+   check: address 2.38971 resolves to [(38971, 'SPN-S000000122667')] (the source row says SPN-S000000122667)
+E3  16 shards by the top 4 bits of the rank: rows per shard min 3408, max 3411 (even split 3409.9); the shard of an address is arithmetic, no index
+E3 256 shards by the top 8 bits of the rank: rows per shard min 212, max 215 (even split 213.1); the shard of an address is arithmetic, no index
+E4 append    1 new ordinals: shards rewritten of 16: 1, of 256: 1; row groups of 4,096 whose rows change: 5 of 14 (4 existing rows change group)
+E4 append   10 new ordinals: shards rewritten of 16: 10, of 256: 10; row groups of 4,096 whose rows change: 14 of 14 (70 existing rows change group)
+E4 append  100 new ordinals: shards rewritten of 16: 16, of 256: 100; row groups of 4,096 whose rows change: 14 of 14 (681 existing rows change group)
+E4 append 1000 new ordinals: shards rewritten of 16: 16, of 256: 256; row groups of 4,096 whose rows change: 14 of 14 (6720 existing rows change group)
+
+== G. Bytes to resolve one address, and seconds at the K08 test profile (assumed 4G: 150 ms a request, 1.6 Mbit/s)
+   today, a substation id: graph 168741 B (gzip 54541) then the whole list 1192748 B (gzip 150221): 1.3 s of transfer
+   after, one of 16 shards of the substation die (all properties kept): gzip median 9535 B, max 9752 B: 0.20 s; all 16: 152525 B
+   today, a UKPN secondary id in Drone View: the whole archive 2068796 B: 10.5 s of transfer
+   after, one of 16 shards of the UKPN die (every column kept): gzip median 72669 B, max 72843 B, all 1162820 B; a list of the shard hashes 598 B: 0.67 s with the list, 0.51 s once the list is held
+   after, one of 256 shards of the UKPN die (every column kept): gzip median 5345 B, max 5418 B, all 1368733 B; a list of the shard hashes 9169 B: 0.37 s with the list, 0.18 s once the list is held
+   the estate checks a whole file against its sha256 before use (cosmic pilot-ukpn.js:92-96), so a row group cannot be fetched alone: shards pinned one by one keep that check; the Parquet file stays whole for search
+
+== F. Cluster membership: what the sources publish, how steady a computed community is, and which key survives a rebuild
+   published with the rows: UKPN licence areas EPN 27347, LPN 11650, SPN 17312; SSEN owners 2 and operating areas 33 (named on 122776 of 125961 rows); REPD developments 6744 over 7775 projects (edition 202611280922)
+   graph 2106 nodes (1497 substations), 2540 links: 63 communities; after removing 115 links (5%, seeded): 107 communities
+   of sampled substation pairs that shared a community, 73.3% still share one after the rebuild
+   cluster key = address of the anchor (lowest ordinal): 1086 of 1497 substations keep the same key (72.5%); 59 of 63 cluster keys survive
+   cluster key = address of the anchor (highest voltage, then most links): 1064 of 1497 substations keep the same key (71.1%); 55 of 63 cluster keys survive
+
+== H. The survey window: everything inside about 10 by 10 km in one read (windows of 5 x 5 site tiles, stepped two tiles)
+   shared core (GRIDNAV.wgs84ToBng) against the easting and northing beside 7749 REPD positions: median 0.0 m, 99th centile 0.1 m, largest 0.7 m
+   windows holding anything: 14709; one file each (every column kept): gzip median 2191 B, 90th centile 7046 B, 99th 17207 B, largest 102813 B; all files 47.5 MB
+   the largest is 524288/176128/10240 with 4715 rows (substations 55, ways 85, UKPN sites 4553, REPD projects 22)
+   one read at the K08 profile: median 0.16 s, 99th centile 0.24 s, largest 0.66 s; today the same four layers are national files of 5.3 MB: 28 s
+   the window chosen for each of 71687 targets (nearest centre): least distance from the target to the window edge 3072 m, median 3677 m
+   SSEN register rows, taken as National Grid metres (the source does not state its CRS): windows holding any 5671, median 68 rows, largest 1828 rows
+   a body's tile is arithmetic from its position (GRIDNAV.wgs84ToBng, then floor to 2048 m): no registry, no index; tile pitch from ventus-grid-engine engine/site-tile.js:23
+
+Inputs: gridatlas@8a065b9f atlas/releases/202608300453-atlas-v9/data; globalgrid2050@9a12d0e2 repd_grid_atlasv7/data and uk_renewables_pipeline; data-gridatlas@8bf88da9 202608291237-data-gridatlas/data/partitions; data-grid-gb@4a9cef6c ukpn-secondary/202612010912, ssen-substations/202612020918-46849525115, derived; cosmic@dd154210 tools/explore/theme/pilot-graph.json
+Section H also reads cosmic@dd154210 tools/explore/theme/gridnav-core.js, ventus-grid-engine@ad566356 engine/site-tile.js and gridatlas@8a065b9f data/repd_browser_registry_202611132345.json
+Run: python3 -I measure.py V9_DATA V7_DATA PARTITIONS UKPN_DIR SSEN_PARQUET REPD_PIPELINE DERIVED GRAPH_JSON [CORE_JS TILE_JS REPD_REG] (pyarrow 26.0.1, duckdb 2.0.1, networkx 3.7, node 22)
