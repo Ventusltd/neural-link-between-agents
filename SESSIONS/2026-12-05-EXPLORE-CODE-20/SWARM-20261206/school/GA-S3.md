@@ -1,6 +1,7 @@
 # GA-S3: the immutable shell (atlas/releases/ and releases/), and how a shell id is made
 
 Lesson S3 of GRIDATLAS-SCHOOL, by H2, 23:55Z, 6 December. Read at gridatlas origin/main; read-only.
+Terms for a reader with no memory of that night: Drone View is the 3D page at code.globalgrid2050.com/explore-code/pilot/, built from the Ventusltd/cosmic repository by its explore-code workflow; a "train" is one numbered push of Drone View; IG6 and GV1 were the swarm lanes building Drone View's generation folders and its protection that night.
 
 ## 1. What it is
 - `atlas/releases/<id>/`: one folder per published application shell. 8 shells, from `202608291237-atlas-v9` to `202608300453-atlas-v9`, plus `atlas/releases/cartridges/<sha256>/` for shared data addressed by content (the 400 kV file sits under its own SHA-256).
