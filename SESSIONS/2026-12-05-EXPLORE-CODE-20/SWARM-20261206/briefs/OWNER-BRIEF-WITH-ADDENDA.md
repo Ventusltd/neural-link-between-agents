@@ -222,3 +222,9 @@ Coordinator's ruling (reversible): 132 kV goes live as the very next push after 
 "The badge earned stuff is rage bait nonsense get rid of it and keep the app professional not social media casino pls"
 
 Coordinator: standing rule from now: no badges, streaks, points, rewards, toasts that praise, or anything built to pull a person back. Drone View drops the play layer in the release now being shipped (one line in inject.py); Explore Code's pages drop its badges and streak toasts in the push straight after. Progress, where kept at all, is a private record in plain words.
+
+## Addendum 39 (21:53, owner, verbatim)
+
+"As well streak and all of that keep it neutral and large infrastructure government level focus"
+
+Coordinator: streaks, visit counts used as rewards, and all game devices go with the badges (addendum 38). Tone: neutral, the register of national infrastructure and government planning; plain facts, sources and dates; no hype, no casual or playful wording, no emoji in the product. Writing and features are judged against this (V-lanes and the pattern register).
