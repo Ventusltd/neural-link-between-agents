@@ -15,6 +15,11 @@
    "n": 1,
    "t": "2026-12-06T17:13:43Z",
    "text": "First pass written up as a draft in /tmp/vk/review2/T1/REVIEW.md (journeys, three reviewer checks on main, five defects no review names: route banner distance off route, route name lost on reload, note over the route banner, internal ids in SatNav, two Fly here on a card). Harness README is in ops/phone-harness/. Left: second pass (flights to arrival, dismissing tap, WP03 failure box at 390 px, base/1), waiting for the browser lock behind the gate since 16:51Z."
+  },
+  {
+   "n": 2,
+   "t": "2026-12-06T17:32:06Z",
+   "text": "Review is in reports/T1.md now: dismissing tap CONFIRMED (one tap raises the chip, two taps fly 362 m); WP03 failure box does NOT cover the HUD at 390 px (y 54-162 vs 4-48) but the per-layer note shows through it and 80 failed fetches in 30 s need a look; keyboard: nothing to cover on main, a list under the GO field gets 63 px. Four recommendations: by-name result fold test for B02, one message under the HUD, route banner truth for WP37, one Fly here per card. Left: one base/1 run (layers off, F"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#T1",
@@ -25,6 +30,6 @@
  "started": "2026-12-06T15:50:30Z",
  "status": "active",
  "title": "Tester: phone journeys on the current build",
- "updated": "2026-12-06T17:28:06Z",
+ "updated": "2026-12-06T17:32:06Z",
  "uses": []
 }

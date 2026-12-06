@@ -25,7 +25,7 @@
   "queued": 46,
   "ready": 10
  },
- "generated": "2026-12-06T17:32:04Z",
+ "generated": "2026-12-06T17:32:06Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -1243,6 +1243,11 @@
      "n": 1,
      "t": "2026-12-06T17:13:43Z",
      "text": "First pass written up as a draft in /tmp/vk/review2/T1/REVIEW.md (journeys, three reviewer checks on main, five defects no review names: route banner distance off route, route name lost on reload, note over the route banner, internal ids in SatNav, two Fly here on a card). Harness README is in ops/phone-harness/. Left: second pass (flights to arrival, dismissing tap, WP03 failure box at 390 px, base/1), waiting for the browser lock behind the gate since 16:51Z."
+    },
+    {
+     "n": 2,
+     "t": "2026-12-06T17:32:06Z",
+     "text": "Review is in reports/T1.md now: dismissing tap CONFIRMED (one tap raises the chip, two taps fly 362 m); WP03 failure box does NOT cover the HUD at 390 px (y 54-162 vs 4-48) but the per-layer note shows through it and 80 failed fetches in 30 s need a look; keyboard: nothing to cover on main, a list under the GO field gets 63 px. Four recommendations: by-name result fold test for B02, one message under the HUD, route banner truth for WP37, one Fly here per card. Left: one base/1 run (layers off, F"
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#T1",
@@ -1253,8 +1258,8 @@
    "started": "2026-12-06T15:50:30Z",
    "status": "active",
    "title": "Tester: phone journeys on the current build",
-   "turns": 2,
-   "updated": "2026-12-06T17:28:06Z",
+   "turns": 3,
+   "updated": "2026-12-06T17:32:06Z",
    "used_by": [],
    "uses": []
   },
