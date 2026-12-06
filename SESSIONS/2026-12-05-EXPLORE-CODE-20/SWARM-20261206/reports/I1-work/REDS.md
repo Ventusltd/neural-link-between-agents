@@ -38,3 +38,12 @@ Browser runs: none of mine has run yet. Three groups for 56ce7f9 are still waiti
 - Trial 16b62f7 = 852a1ab + t4/B01-recut, SUN-1, WP15B, A8-dark, A8-rules, A3-conftest (all clean merges): pilot_gate 160 passed; sweep = baseline; harness 6/6 green; rules no broken.
   ci.sh says RED there, but the only "broken" line is its sweep job "exited 1 without a failure ci.sh could name". Every failure in that log is one of the nine known base/3 reds, which ci.sh itself lists as EXPECTED (known). That is a ci.sh bug (L01), not a red in the train.
 - F3: B06's hunk /tmp/vk/build/B06/HUNKS/pilot.js.diff no longer applies after N1 (git apply --3way: conflicts in pilot.js). pkg/B06 itself (13 commits) merges cleanly. For I2 (PILOTJS.md) before B06 joins.
+
+## R3 (BROWSER, on 56ce7f9 and every later head): test_pilot_subfind.py::test_subs_opens_on_nearest_and_a_row_flies_two_taps
+- Run: I1 ticket, 20:50Z, 56ce7f9, group B02+WP09 (subfind, sheet, firstscreen): 1 failed, 16 passed (stopped at the first failure; sheet and firstscreen not reached).
+- Test and line: tools/explore/theme/test_pilot_subfind.py:493 `assert [r['hash'], r['recent']] == before` -> '#place=0&at=51.50013,-0.12968,230,10' != '#place=0'.
+- Brought by: merge bfb9f8c (B04: the pose in the address). B04's pilot.js writes #at=lat,lon,height,heading with replaceState once the camera has been still for 1 s. The test reads "before" at 300 ms, then taps SUBS and checks after about 2 s: the pose was written in between, without any tap. The written pose is London's own (the camera did not move).
+- Smallest repro, no browser (A2 harness): /tmp/vk/build/I1/bin/hash_b04.mjs, page '?offline=1#place=0', no input at all: on b0f1b78 (B02 only) the hash stays '#place=0' after 2.8 s; on bfb9f8c (B04 merged) it becomes '#place=0&at=51.50013,-0.12968,230,10'.
+- Not the machine: the wait is not the cause; the hash write is deterministic.
+- Judgement: the test, not the package. B04's address write is the reviewed behaviour (R3 item 3, R7 item 1); B02's check means "opening SUBS does not change the address". Smallest fix in the test: compare the hash without its at= key, or read "before" after the first pose write (more than 1 s of stillness). Owner of the test: B02 (via WP09, who folded it). Nothing in product files.
+- Consequence for the gate: subfind goes red on train 4 until the test is brought into line. Sheet and firstscreen still have to run.
