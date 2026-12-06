@@ -240,3 +240,9 @@ Coordinator: the line is drawn between reward devices and considered play. Out: 
 "Can we make the transparent controls to the middle of the screen like the joystick so it's naturally to human thumbs position?"
 
 Coordinator: ordered into N6 (one-hand flying, V1 finding 4), started now: the right-hand controls move in from the edge to where a right thumb rests, mirroring the joystick, measured at 390 by 844 and on larger phones; no new button; the screenshot shows register codes written as labels (LPN-S...), which N5 removes in the next version.
+
+## Addendum 42 (22:19, owner, verbatim)
+
+"Drop to 2 build agents for a while and 18 integration agents and reverse ChatGPT criticism industrialise integration, clue use spiders repos and spiders genome and explore code and kuiper method in combination"
+
+Coordinator: ordered as INTEGRATE-18 (orders/INTEGRATE-18.md).
