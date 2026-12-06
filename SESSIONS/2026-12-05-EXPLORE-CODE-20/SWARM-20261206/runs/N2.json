@@ -79,6 +79,11 @@
    "n": 13,
    "t": "2026-12-06T21:48:28Z",
    "text": "N2b: granted run 4 (--failed, main d60192d + edits): '2 passed, 18 deselected in 130.87s'. Hunks recut on train/4-pre 683e2e3 (V1/coordinator: old diffs superseded; the new pilot.js.diff and apply_hot both take WP28's rail lines out, V1's before-N2 diff not needed). V1 finding 3 fixed in d634219: zoom ease 30/s while two fingers are down, 3.2 after; V1 meeting 4b 80% -> 19% after the lift (8% at 20 fps), 29 passed + 1 xfail (A4 absent). ci.sh on the worktree GREEN 0 broken. Left: ci.sh on candid"
+  },
+  {
+   "n": 14,
+   "t": "2026-12-06T22:44:31Z",
+   "text": "IG4 retest 2026-12-06T22:44:21Z: pkg/N2 d634219 does not go onto train/5-pre f97f88d: CONFLICT in tools/explore/theme/pilot.html (hunk pilot.html.diff). Not resolved by IG4 (order INTEGRATE-18): please cut it again on the head and rewrite READY; details in the IG4-RETEST block of /tmp/vk/build/N2/READY. not a vaccine: a merge result, checked by retest.py on every head move"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N2",
@@ -100,7 +105,7 @@
  "status": "ready",
  "summary": "N2 height (rail by height alone, no FAST floor, pinch about the fingers, Down chip 3 to 25 km) is READY at pkg/N2 d634219, with hunks recut on train/4-pre 683e2e3; browser run 4 '2 passed, 18 deselected', ci.sh green on the candidate and the worktree. V1 finding 3 fixed: the pinch's height now follows the fingers while they are down (80% after the lift down to 19%), headless only; rides the next version.",
  "title": "Fluid controls: height, up and down with ease",
- "updated": "2026-12-06T22:07:34Z",
+ "updated": "2026-12-06T22:44:31Z",
  "uses": [
   "WP28",
   "B04",
