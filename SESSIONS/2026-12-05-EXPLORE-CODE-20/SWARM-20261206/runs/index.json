@@ -21,13 +21,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 19,
+  "active": 18,
   "done": 39,
   "paused": 2,
   "queued": 38,
-  "ready": 25
+  "ready": 26
  },
- "generated": "2026-12-06T18:55:15Z",
+ "generated": "2026-12-06T18:57:26Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -4095,11 +4095,15 @@
    "c": 3,
    "cj": 5,
    "cluster": "data",
-   "ended": null,
+   "ended": "2026-12-06T18:57:26Z",
    "id": "WP15B",
    "k": 3903788373,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP15B.json",
    "lane": "DATA",
+   "lessons": [
+    "Compare a derived geometry with its source vertex by vertex at the same index, not by nearest point: 'near some node' hides vertices that moved",
+    "A module that loads before another cannot register with it at startup; attach when the data is packed, and test the cross-module hook in a browser"
+   ],
    "model": "opus",
    "notes": [
     {
@@ -4114,14 +4118,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/WP15B.md",
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP15B.patch",
+   "product": {
+    "base": "1b975ca3888c95c172a166193172db8ee764a155",
+    "base_tag": "base/2",
+    "branch": "pkg/WP15",
+    "commits": 5,
+    "head": "d805f31fd4065ffa41d482105b69dfeddbdee601",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP15B.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 106,
    "started": "2026-12-06T17:14:10Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "PILOT.seen + SEEN-INDEX from v7 tags; towers only on seen overhead lines at source nodes (1312/646/1412/206 sections at 400/275/132/66 kV); subs 1591 seen, 853 hidden, 3356 not recorded; places defers to complete grid data; grid-file backoff; 17 passed + T2 repro",
    "title": "Tower markers where the source says overhead line; cables still drawn; nothing underground animated (follow-up to WP15)",
    "turns": 2,
-   "updated": "2026-12-06T17:28:06Z",
+   "updated": "2026-12-06T18:57:26Z",
    "used_by": [
     "N4"
    ],
