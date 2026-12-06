@@ -33,13 +33,13 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 22,
+  "active": 21,
   "done": 63,
   "paused": 2,
   "queued": 77,
-  "ready": 58
+  "ready": 59
  },
- "generated": "2026-12-06T23:17:35Z",
+ "generated": "2026-12-06T23:18:08Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -9128,10 +9128,13 @@
    "c": 2,
    "cj": 19,
    "cluster": "integration",
-   "ended": null,
+   "ended": "2026-12-06T23:18:08Z",
    "id": "IG13",
    "k": 302235932,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/IG13.json",
+   "lessons": [
+    "The ci lock was busy for 15 minutes on a loaded machine: prove a ci.sh hunk by planning its jobs in Python and running one tiny job, instead of queueing a full sweep behind other lanes."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -9146,14 +9149,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATE-18.md#IG13",
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/IG13.md",
    "role": "integrator",
    "schema": "swarm-run.v1",
    "seq": 202,
    "started": "2026-12-06T22:28:51Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "Drone View's code is mapped (dv_map.py: 116 Drone View, 7 shared, 7 Explore Code, 2 vendored files, 144 vendored functions with repo@sha; genome-spider duplication ported and proved identical; graph in Explore Code's contract for visualise.py), fenced (DRONE-VIEW-MANIFEST.json + dv_boundary.py, 27 tests with planted faults) and planned (DRONE-VIEW-SPLIT.md: six blocks of pilot.js with callers, callees, state and differential tests for IG7/IG8) on pkg/IG13 6fc30cc. ci.sh --drone-view (L01b) and drone-view.yml (IG5) are hunks in /tmp/vk/build/IG13/HUNKS; nothing moved.",
    "title": "Drone View own code: map, boundary, manifest and its own CI",
    "turns": 2,
-   "updated": "2026-12-06T22:57:50Z",
+   "updated": "2026-12-06T23:18:08Z",
    "used_by": []
   },
   {
