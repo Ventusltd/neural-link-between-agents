@@ -53,10 +53,13 @@ call when it does not inline it, so in a loop over thousands of items call the a
   class `c` to draw although its rank is not under `T`, or -1. `pickFloor` draws exactly that set.
 
 ### What is on screen (H3's first bullet; no call to `v.project`, no ground lookup)
-- `screen(v)` -> true when the view has a camera. It reads `v.cam.lat`, `v.cam.lon`, `v.cam.agl`, `v.cam.hdg`
-  (degrees), `v.cam.pitch` (radians), `v.f`, `v.w`, `v.h` and nothing else, and sets the flat-ground screen test
-  (ground level with the ground under the camera). The budget calls it itself at the start of every frame, before any
-  other layer draws; calling it again is harmless.
+- `screen(v, relief)` -> true when the view has a camera. It reads `v.cam.lat`, `v.cam.lon`, `v.cam.agl`,
+  `v.cam.hdg` (degrees), `v.cam.pitch` (radians), `v.f`, `v.w`, `v.h` and nothing else, and sets the flat-ground
+  screen test (ground level with the ground under the camera). The budget calls it itself at the start of every
+  frame, before any other layer draws; calling it again is harmless. Hills: the real ground is not flat, so every
+  margin is widened by what `relief` metres of ground (60 unless given) can move a point at that height: focal
+  length x relief / height pixels, 250 at most. That is about 100 px at a 300 m hover and about 2 px from 13 km
+  (20 more segments charged in 2,570). `screen(v, 0)` is the plain flat test, the one K's numbers use.
 - `seenSegLL(ll, s, m)` -> 1 or 0 (arrays). The segment from vertex `s` to vertex `s + 1` of a flat
   `[lat, lon, lat, lon, ...]` array (the grid module's `ll` and `cll`; for an array of `[la1, lo1, la2, lo2]` quads
   pass `2 x the segment number`). 0 only when the segment cannot touch the screen grown by `m` pixels: both ends
@@ -119,6 +122,9 @@ call when it does not inline it, so in a loop over thousands of items call the a
 
 ## How B11's two files use it
 
+Built: /tmp/vk/build/A7/HUNKS/pilot-grid.js-lines-on-B11.diff does the steps below on top of B11's hunk (relay 1935),
+checked by /tmp/vk/build/A7/headless/test_lines_four_views.mjs on A2's harness.
+
 pilot-grid.js, line layer (your hunk; H3's first bullet):
 1. Gather each kind's segments from the cells as today, then keep `s` only when
    `P.budget.seenSegLL(ll, s, 50)` (`ll` being `Lk.cll` or `Lk.ll`). No take yet.
@@ -162,3 +168,6 @@ Times are the machine's clock (`date -u`).
   One detail changed: `thinRuns` keeps the first segment of each run on screen, not of each line (reason above).
   `takeEven` now uses the reserve first, then the pool (it used the reserve for thin kinds only): grants are the same.
   `screen(v)` is called by the budget itself each frame.
+- 1948Z: committed on pkg/A7 (e11b309 on base/3). One detail added: `screen(v, relief)` widens every margin for hills
+  (above). The steps for pilot-grid.js exist as a diff on top of B11's hunk; the marker, beacon and secondaries hunks
+  are in /tmp/vk/build/A7/HUNKS with a README.
