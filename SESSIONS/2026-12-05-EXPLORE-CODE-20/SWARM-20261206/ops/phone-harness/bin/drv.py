@@ -4,7 +4,7 @@ import sys as _sys; _sys.dont_write_bytecode = True   # never write __pycache__ 
 import functools, hashlib, http.server, importlib.util, json, os, shutil, socketserver, ssl, sys, tempfile, threading, time, urllib.request
 from pathlib import Path
 
-T1 = Path('/tmp/vk/review2/T1'); CACHE = T1 / 'cache'; SHOTS = T1 / 'shots'
+T1 = Path('/tmp/vk/review2/T1'); CACHE = T1 / 'cache'; SHOTS = Path(os.environ.get('PILOT_SHOTS', str(T1 / 'shots')))   # PILOT_SHOTS=<your folder> for your own screenshots
 THEME = Path(os.environ.get('PILOT_THEME', str(T1 / 'wt/tools/explore/theme')))
 NETLOG = []
 
