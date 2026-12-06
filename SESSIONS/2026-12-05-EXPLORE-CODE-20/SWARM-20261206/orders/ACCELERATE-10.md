@@ -25,3 +25,12 @@ A6 Ground to the horizon on arrival (the scope's WP18, after WP13 lands; with B0
 A7 The whole-country view's remainder (the scope's WP19 after B11): substations aggregated, the coastline wire.
 A8 Review before the gate: read each READY package's diff against the owner's rules and turn what it finds into no-browser checks in WP10's test, so red runs stop taking the slot.
 A9 The same test in GridAtlas, automated: journey G1 as a side-by-side test (extends test_gridnav_parity.py), on A2's harness where it can be.
+
+
+## Correction 1839Z: the trees (binds A1; read by A2, A3, A4, B11)
+The coordinator named the wrong tree. The train 3 tree is /tmp/vk/build/WP01/t3 (branch wp01/train3; head 8aee006 at 1839Z and moving; it holds WP13's view fold as 985c783 and WP14's budget). /tmp/vk/hwy/wt (branch hwy-integration at f7d2096) is an ancestor of it, not the train. WP01 already keeps a train 4 tree: /tmp/vk/build/train (branch train/4, head f1628c0, with B02 and WP09's test fixes; a few commits each way from train 3). Both trees are WP01's: read only for everyone else.
+A1 therefore opens no second train 4. A1's work is:
+1. Train 3b as written above, on branch train/3b cut from wp01/train3's head and re-cut when that head moves.
+2. For train 4, one ready-to-merge branch per package (t4/<ID>), cut from train/4's head, with the package's commits and its hunks applied and the no-browser tier green, in this order: B04, B09, B08, WP06, WP28's two optional hunks, WP16 (wrapper and tags only), WP30 (documents), then B11, WP15B and the N lanes as they turn READY. Keep a table for WP01 in /tmp/vk/build/A1/T4.md: for each package the sha, the conflicts and how you resolved them, the tests you ran, what is left for the browser gate. WP01 merges. When train/4's head moves, re-cut.
+New lanes cut their worktrees from wp01/train3's head (git -C /home/claude/cosmic rev-parse wp01/train3), and rebase onto tag base/3 once WP01 has pushed train 3.
+Addendum 21 and WIDE-132.md call f7d2096 "the train 3 tree"; it is the integration tree that train 3 grew from. Their file and line numbers are for that tree and hold for it.
