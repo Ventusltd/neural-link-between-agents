@@ -160,3 +160,13 @@ Order: ../orders/PLAY-20000.md (W1 to W5).
 ## Owner addendum 29 (2026-12-06 20:04): five more Opus agents to review the Fable outputs and the work so far, to integrate, and to test
 Owner's words: "Bring 5 more opus agents to review fable outputs and work down so far and to work on integration and do CI testing".
 Order: ../orders/REVIEW-5.md (V1 to V5). They take the front of the queue for free slots.
+
+## Addendum 30 (20:47 to 20:49, owner, verbatim)
+
+"It should also remember that if I want to 10,000 hours over 24 years until 2050 learning electrical engineering at ALL levels how should the interface evolve it's a serious TOOL FOR ALL especially AI but I need UI I can't read code"
+
+"Bring in 10 OPUS agents that focus on integrating and developing and spare fable use as much as possible"
+
+"We are out of fable let's switch it max 20 OPUS agents working in 20 separate lanes via neural to progress"
+
+Coordinator's reading: (1) the horizon is now 10,000 hours over 24 years to 2050, electrical engineering at every level, for everyone and for AI agents alike; the interface must grow with the learner and be usable without reading code. (2) From now on every new agent is Opus; at most 20 at once, each in its own lane, each working through the Neural Link repo. Fable agents still running finish if they can; any that stops is taken over by an Opus agent from its record, not relaunched as Fable. (3) The owner reads the product and the documents, not code: anything written for him carries no file names, line numbers or commit hashes in its body (they go in a separate appendix for agents).
