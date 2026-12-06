@@ -1,0 +1,264 @@
+N4 hunk for WP15B (its files; N4 does not edit them). Applies to cosmic pkg/WP15 at 40be476 with: git apply -p1 <this file>
+Keys: LIVE cosmic@1b975ca; W cosmic pkg/WP15@40be476; V7 globalgrid2050@bec6cdd6 repd_grid_atlasv7/data; V9 gridatlas@98b5004c atlas/releases/202608300453-atlas-v9/data.
+
+WHY (measured on the pinned V7 and V9 files; scripts in reports/N4-work/):
+1. W tests a whole section: release vertex i must sit on source node i. Of the seen lines (power=line, not placed below
+   ground) it fails 2,378 of 3,690 at 400 kV, 1,924 of 2,570 at 275 kV, 3,357 of 4,769 at 132 kV and 549 of 755 at 66 kV,
+   and every one of them fails ONLY because the release moved an END vertex onto a substation's own point (3,999, 3,306,
+   5,709 and 948 moved ends; each sits exactly on a release substation point). No interior vertex is off its node in any
+   voltage. So at Abham, where the owner arrived, "Abham-Landulph" (87 of 88 points on their nodes) and "Abham - Exeter -
+   Langage" (158 of 160) get no tower: through W's own index and seenPoints, run in Node, Abham's 10 km window holds 59
+   towers, all 132 kV, none at 400 kV.
+2. Most seen 400 and 275 kV sections are plant inside a compound: the V7 way also carries line=busbar, line=bay or another
+   line=* value on 2,588 of 3,690 (400 kV), 1,604 of 2,570 (275 kV), 1,350 of 4,769 (132 kV) and 247 of 755 (66 kV).
+   A tower on a busbar is wrong; under W a busbar whose points are all on their nodes gets markers. These short sections
+   are also what the live 3D lines module drooped into the wavy shapes at Thorpe Marsh (recording C, 48.6 s): LIVE
+   pilot-lines3d.js:99-112 gives every segment the full class sag (10.8 m at 400 kV) and V9 has 72 mapped 400 kV segments
+   within 400 m of that substation, 49 of them shorter than 60 m. It was not the tour-place layer, whose towers were still
+   London's and are culled beyond 7 km (LIVE pilot.js:743-746).
+
+WHAT (the rule): a tower point is a vertex of a seen power=line way with no line=* tag, except an end that the release
+moved onto a substation's point, where the line lands. In the files: the generator's node test skips such ends and records
+them per section (`ends`: 1 first, 2 last, 3 both); the `nodes` bit is cleared for plant; classify clears it for an own
+line=* tag; endsOf(); seenPoints returns `ends` and makes its typed-array view only for a section in the box; the fallback
+markers skip landed ends; the test numbers follow.
+RESULT: tower sections 400 kV 1,102, 275 kV 966, 132 kV 3,419, 66 kV 508 (21,557, 12,379, 51,515 and 12,147 points);
+pilot_lines3d_place.py --check passes; Abham's window holds 133 towers after the 60 m merge (45 at 400 kV, 88 at 132 kV),
+Thorpe Marsh 370, Thurcroft (the densest 10 km window round any substation) 506. pilot-pylons.js works with W as it is
+and with this hunk (it honours `ends` when present and also drops any end within 3 m of a substation point).
+Also on W: test_pilot_lines3d.py::test_grid_hooks_and_inject_order fails at its line 79 (string predates `seen: S.seen[s]`);
+WP15B's working tree already fixes it, so this hunk leaves that line alone.
+
+--- a/tools/explore/theme/pilot_lines3d_place.py	2026-12-06 18:38:18.000000000 +0000
++++ b/tools/explore/theme/pilot_lines3d_place.py	2026-12-06 18:39:49.736770269 +0000
+@@ -18,9 +18,15 @@
+   - a section is 'seen' when its v7 way is tagged power=line and neither a location tag (underground/underwater/
+     subsea/tunnel) nor a tunnel tag puts it below ground, or when it is power=cable with an above-ground location tag
+     (overground/overhead/surface/bridge) and no tunnel tag (visible, but no towers: markers go on power=line only);
+-    every other release section is 'hidden' (cables, and lines recorded underground). Tower markers go only on 'seen' sections
+-    whose release points are the source way's own nodes, vertex i on node i (within 1e-5 degrees, i.e. rounding); for the rest the
+-    release geometry no longer sits on the source nodes, so no markers are drawn (counted in --report).
++    every other release section is 'hidden' (cables, and lines recorded underground). Tower points (the `nodes` bit) go only
++    on 'seen' power=line sections (a) whose source way carries no line=* tag (line=busbar / bay / substation / internal is
++    plant inside a compound: seen and drawn as its route, never a tower line) and (b) whose release points are the source
++    way's own nodes, vertex i on node i (within 1e-5 degrees, i.e. rounding), EXCEPT an end vertex that the release moved
++    onto a substation's own point: the release joins lines to substations there, so that end is where the line lands, not a
++    line point. Such ends are recorded per section in `ends` (1 = first vertex, 2 = last, 3 = both) and never carry a tower.
++    Measured on the pinned files (lane N4): every vertex that is off its node is such an end (66 kV 948, 132 kV 5,709,
++    275 kV 3,306, 400 kV 3,999 of them); no interior vertex is off its node in any voltage. A section with any other vertex
++    off its node gets no tower points (counted in --report).
+   - a substation (v9 feature i is v7 feature i: same count, identical coordinates and voltage, checked) is 'seen' when
+     tagged location=outdoor; 'hidden' when tagged location=indoor/underground, layer < 0 or building=* (not "no");
+     otherwise 'seen' when at least one 'seen' section ends within ARRIVE_M of it (the substation nearest that end),
+@@ -132,6 +138,7 @@
+         if x['geometry']['coordinates'] != y['geometry']['coordinates'] or x['properties'].get('voltage') != y['properties'].get('voltage'):
+             sys.exit(f'substation {i}: v7 and v9 differ (coordinates or voltage)')
+     subs = [(y['geometry']['coordinates'][1], y['geometry']['coordinates'][0]) for y in b]
++    on_sub = {(round(lo, 7), round(la, 7)) for la, lo in subs}   # the release's substation points, as [lon, lat] like a vertex
+     cell: dict = {}
+     for i, (la, lo) in enumerate(subs):
+         cell.setdefault((math.floor(la * 100), math.floor(lo * 100)), []).append(i)
+@@ -151,8 +158,9 @@
+     for k in KINDS:
+         p7, p9 = V7.format(k=k), V9.format(k=k)
+         A = feats(gg, sha, p7); B = feats(ga, ga_sha, p9)
+-        seen, nodes = [], []
+-        c = {'sections': len(A), 'seen': 0, 'hidden': 0, 'not_recorded': 0, 'marker_sections': 0, 'marker_points': 0, 'seen_off_nodes': 0, 'line_tagged_underground': 0}
++        seen, nodes, ends = [], [], []
++        c = {'sections': len(A), 'seen': 0, 'hidden': 0, 'not_recorded': 0, 'marker_sections': 0, 'marker_points': 0, 'seen_off_nodes': 0, 'line_tagged_underground': 0,
++             'plant_sections': 0, 'landed_ends': 0}
+         for x, y in zip(A, B):
+             px = x['properties']; pw = px.get('power'); loc = str(px.get('location') or '').lower()
+             tun = bool(px.get('tunnel')) and str(px.get('tunnel')).lower() != 'no'
+@@ -163,12 +171,26 @@
+                 c['cable_tagged_above_ground'] = c.get('cable_tagged_above_ground', 0) + 1
+             n7 = [q for pt in parts(x['geometry']) for q in pt]; pts9 = parts(y['geometry']); n9 = [q for pt in pts9 for q in pt]
+             # vertex i must be source node i (same number): a vertex is a line point, not a tower, so a point that has
+-            # moved off its own node is not evidence of anything (See Through study: 10.4% of release vertices differ)
+-            on = len(n7) == len(n9) and all(max(abs(q[0] - r[0]), abs(q[1] - r[1])) <= NODE_TOL * 1.01 for q, r in zip(n9, n7))
+-            seen.append(1 if sv else 0); nodes.append(1 if on else 0)
++            # moved off its own node is not evidence of anything. The one exception is an END vertex the release moved onto a
++            # substation's own point: the line lands there (recorded in `ends`, never a tower point).
++            e, on = 0, len(n7) == len(n9)
++            if on:
++                for i, (q, r) in enumerate(zip(n9, n7)):
++                    if max(abs(q[0] - r[0]), abs(q[1] - r[1])) <= NODE_TOL * 1.01:
++                        continue
++                    if i in (0, len(n9) - 1) and (round(q[0], 7), round(q[1], 7)) in on_sub:
++                        e |= 1 if i == 0 else 2
++                    else:
++                        on = False; break
++            if not on:
++                e = 0
++            plant = pw == 'line' and bool(str(px.get('line') or '').strip())   # busbar / bay / ...: conductors inside a compound
++            seen.append(1 if sv else 0); nodes.append(1 if (on and not plant) else 0); ends.append(e)
+             c['seen' if sv else 'hidden'] += 1
+-            if sv and pw == 'line' and on:
+-                c['marker_sections'] += 1; c['marker_points'] += sum(len(pt) for pt in pts9)
++            if sv and plant:
++                c['plant_sections'] += 1
++            elif sv and pw == 'line' and on:
++                c['marker_sections'] += 1; c['marker_points'] += sum(len(pt) for pt in pts9) - bin(e).count('1'); c['landed_ends'] += bin(e).count('1')
+             elif sv and pw == 'line':
+                 c['seen_off_nodes'] += 1
+             for pt in pts9:
+@@ -177,7 +199,7 @@
+                     if s >= 0:   # only a section tagged as an overhead line counts as "an overhead line arrives"
+                         arrive[s][0 if (sv and pw == 'line') else 1] += 1
+         rep['sections'][k] = c
+-        rows.append(f"    '{k}': {{ n: {len(A)}, seen: '{b64bits(seen)}', nodes: '{b64bits(nodes)}' }}")
++        rows.append(f"    '{k}': {{ n: {len(A)}, seen: '{b64bits(seen)}', nodes: '{b64bits(nodes)}', ends: '{b64two(ends)}' }}")
+     vals, why = [], []
+     for i, x in enumerate(a):
+         t = sub_tag(x['properties'])
+--- a/tools/explore/theme/pilot-lines3d.js	2026-12-06 18:38:18.000000000 +0000
++++ b/tools/explore/theme/pilot-lines3d.js	2026-12-06 18:39:51.584708243 +0000
+@@ -64,10 +64,10 @@
+   // SEEN-INDEX BEGIN (generated by pilot_lines3d_place.py; do not edit by hand)
+   var SEEN_SRC = { v7: 'Ventusltd/globalgrid2050@bec6cdd6af5a', v9: 'Ventusltd/gridatlas@98b5004c5eda', arriveM: 300, nodeTol: 1e-05 };
+   var SEEN_SEC = {
+-    '66': { n: 1171, seen: '////33e/j//5///3T/t2638/v578xD3uvz7s//syvYT8+3+37/92mxOE/30/3w5+v//9f/zm//3/w/0DAAAAn//NghK+EAAJAAIAABgA/lgPrLsCAACB73/9HwDw938fOH//z+c4DwJdAEBQBNK//wn///8Bf8jn/YDP///hw/////8P/vv/a4D8///n//v5//8H', nodes: 'zPdRx3/3Uwt/HyEEgPaAAHEBANaQNQDcQ9EcAJADG9Uc76QIAyAA4ZVfgIQAAeDBjSJAnr+BAwSyEET0AAAIY+DBjQEDEGIp9AIAAAAAEEAF+YsM8htIAAAAYAAKANgABoEA2AIFgMdODMDTxyUgAFYAAAACwBAABAAwAPz/H8ABgAMAAAAAgD7+AAQAiAAAAAAH' },
+-    '132': { n: 6227, seen: '/9f9/3/+//////9//////v////////fv////3///////+/f//77///+u////////z/P////////9////fv///9/7///f//f///9///t/3///9//b/////////+/////v//v/v59b/3/f////////7//f//v///f//+////////+//+///0f////8/////W///////f////+/9/////2//9Pv33/vb88T3/nPv/9//x/+sPz9////9z/////Y//////fz////3/////+//9tz//+32f/34f///vn/397+////qd35/9/u7+T//////b////v////v//n////////////////////////////9/f////f//9//7/2//77+/fv/93d/13/+5///2f////9//9fv///93//9/////x+2/+P/fwAAAADQ/6v35X7/h///Dxgw5j/ihz/8CcWHv/L//P//////d7///////////72z+/////9/jePcz/L///3Hf/z3H//+/z/8//2HvP73u+UF/4APcGKjf08AyAYAgGcPAu/8///vfP1j5CECIJD/r18AAdj7f3v9+L+f/weAAAIAAAAAEAAAGtCA+MQP+HweYP///+/3///t/3Onx//6++/8////fN//B3f4/9udT/Yf7/8bzs9nwT/tP7Bef/784I+Wkf////rvO0dYQ0xh/j8AAC/uU3x/3/+v//+t/92d/09A//////v/lMzw4///fwwe+5v++98ePJ9/EP9v8APwEP////8BBnf//////////we1/j/+/9Of/l+W/30b/////+/3f1Sdj8AfHAD///+f8P/z//8fzP//H1/gvx/g/+dvIPzNVwD+gf///wPg9///AUYDAAA//8//3x/+3w8AAAD+/x/AAJgxBgAAwAPw7fv//zPOAfxZIPv///////+A6I5r+/////+f/7v5+v/AA8ADgP9/4AEADP4DwP/PADj8//37HgAAAPj//wEA/PYD4Bn9/////+LA436CgYr/8P/////n/wc=', nodes: 'msAUdAXMAACyBAGeSYCX2G54tanDiUCEUToDcq0LQdl+NYy/efaxGwgivkEoA4wnBBAACnkCAGBeDSsdDMGR+29S/uap4wsAXWjcORYkDOKEScVhHASQQoAiv7TABX9sEWgAAhihADygS0PwuOD6m/iO5AyTKSzzmQmq4wEo5h2+LDMHgZqupRZhgTQYf/AXAGCH0CCwQ0EM1An0EjIQAogQCgASBnwmIAjB+QdoAKoLgAMHABAEBhcAAHCnnEUIAEh8QAAAgPSmxjygEmAAADAcAwAAYiYF2clpVHcdCELAnhUKAE4SATAgDsqbOX8BBBACAPQFGAEAFEgABBMBIQwAgLHIfgEACAAJ/ZCZBBkWFAjAAZCAYABAYPSi4gIAAKD/aQDAAQCAyQYAEA8AAAAAbgAAAIAgAAAEAAEAAGAwAQABAAIyAFwM/kEAAEDATx+ICAAUMAADhAZigzIA0GAeQIAADgKXvSAAAjwAABjBDxzgAwAABcBfAAT8P/w4IAAEACDfAYABAIEEEEC0mIXBAIBINAB4BDwgAQMA4CMfAiDkB8AZEAD0AyIAJCgAsgEAABQCAAAN7NkNAACANwcAODAAAAQBENBxAAMAAAAYJgDocwAAAADgAwJ4AIAHgAEBAAOAgBUAAoGhD9zhAup5+Q84AxwIHDDihANeK/4AmgBEQAAAgAEQLB4AAAAAZsD/vwQACGABAADA/L8PAACAyArAmR8A4AAAP/QCAAAAIABA+D3UAwEBkECAfQAC+PvxIPD/AAAOAAz4P/95+O3/fwAAAAAAAADQAACAAID//+H/3wcA/giDSNgf/P/A/P//f/4T5/7jMAwAAAAcAAAWAB/g4v18bwAACgAAgP0AAIAfWgH4fwBAAAAA/AMCPOz/EQAAMMA/jwAA4P/HPv+P/Q/+//9/AOEHAA8ABgAQBAAA0AgYBAADAAAAYACABwAw/gcUeAAAAAAAYAE0GAAAAAAAAAMEAP7/PwAAAAAAAAUAAIIDAAAAgBzK5/+bAA4AAAAAAAAAAAA=' },
+-    '275': { n: 2935, seen: '/7//////////////////++///////////////7//v//////////+////////P4L9//f7v//f//9f+///////////////8/////+///////8//vf/////////37n9//////c////////Px///////////////z////+/////////////////f/////7f3fjgfEOH///8fhp/7f9///+H/X/0/+fvP//8xZuKPgeD/79fw//+9//9Tvfz//5+Av//3/7v/P3Dx/efx//8PPuDT////////H/7/+P//7/P/R/Ex/v8Z4sP/A///j89//////////+H/v9/d8f//9/9DDvz/AMPHwf////v/////AAAA/v///3/I//j/88////////H//////+8/wP//////////2//////7fz8A////////87v/8PP//////////////h/8///f//8///////////////9//v////+/////fw==', nodes: 'ThIkwiPE/yN7g2BALsA52QPba8HhAYACCx5wVHg4AAMpxCoWAgmAfI3DBBBQwskxEBAIAIABICo6+gYAAAAAAACGcQGupUEBHgYBADDiAAUBABDgQGR4APTgByAAQAYAgAACAA4AAAGAk4gBAAAAAAAAAAAAACAAAAAgDAIAdo0BAAMAGACgwB8AAAgBARwZHAAAgAAQBQAAACgAgAEAgIcAAPD9hRGEYAColB0ZAAQSAQCAAQAAsAAEAKCgKoBCgLhBwCAADAFgBgBAAAAUQwhP8PkfIAIgwAdI8ANwAow/HsABIAAAAACkzIg/zgIAoAsAABAAOAAAAADw//8BAAAAAAAAAPP/AQAAAMCH/4cf/h8AAAAAAAYAEA2AHwAeJgAAAAAAAAAAAAAAAAAAAAAA+A/gBAAAAAAAAQBhAAAAAAAAAID///8fAALg////////AAAggAP/4AAAAAAAAAD+/wBwAHwAgP9//P9/QA==' },
+-    '400': { n: 4106, seen: '///////5////+///////v//7/////////////////////+////7/v3/s/8f/7////////////////f9//j/wH/z///+//4f///3/L////////8////////////////////////////////////////7////////////////+9//////3/+f//////////8v//wf4//////9/fsDv/w6H////////zv//v///z////////////////////9///////////5///v//////Hz8ADL9+3P////8H9u3/78///////////wf+A//5//////////9//v///ie5O/T/33f////h///v/1+P/f//8f//////3+ud//b/8+v8/v+f/vvz73n/////8////////T9/////8//r/83/+3/fA/j/////j////////3/9///v/8f//79/P/7/5+f/w////wE/fgD4j///////////////////////////////z/z///9Y///////////P/P+B/wf+//////8D//////7/8f///zH/////////////////////////////h+P///////9//P///////w///////+f8f////////+7//7v////////////5+f8f//v////7/8//8////f///////z84zs//////Aw==', nodes: '+4km5pxheVpaOt2O1M93SFL9yb7t5d/CcHHLxKNF7IBYxQsgnD+8A//KhE6+p/S7NwGI0y5DDV0Ln151DzY4G0keEzgGAAACgBeAAQIoGgII8EKxULBwhihEAvyoRuoGAB4B/w0gAESfAIQaBvxmkASwAAAAgFBwVm8XmTwYwhcACL7HJhAABgCAH4AEwAgCGBScggYAAAAAjsMBAAD4/////38c////PwAAAA4AAAAAAAAAAAAAAADAgd+PAD4AwH8APpAOjv8/APxHAELfwACAf2AgAaAbADz4r0AAJh8gwCAAAPj///8PwAHAvN8AAnCAgTAYYoCFQ/QXIDjMYECFAwQAAAgaEOgPAEAAAAAAIACAQgA8AAAAwAMAAAA8DwAAAAAADwAAAAAAAAAAyv+CAT0AAAD4X3f8/f8AxwGAef7//3/g50H8QR9g8AcjAABA6A8Q4GcA4AcAAAAAAOD/D4DAPgCA//kFgP+xAwAAAAAAAAICAAAAAAADAAKIAf//A///HwABAAAAAAD+/////x8AAAD+//D/B/z/wP8AAABwAADw/weNAwzgAMD+/3j8/z8AAAAAcO4f+PwDDA0AAAAAP0AAAAAAAACMMQAAAMACAAAAAIAP/P////8/EAAAAAAAAAAAAADg/P//8///H0AABAAAAAAAAMD/A/h/AA==' }
++    '66': { n: 1171, seen: '////33e/j//5///3T/t2638/v578xD3uvz7s//syvYT8+3+37/92mxOE/30/3w5+v//9f/zm//3/w/0DAAAAn//NghK+EAAJAAIAABgA/lgPrLsCAACB73/9HwDw938fOH//z+c4DwJdAEBQBNK//wn///8Bf8jn/YDP///hw/////8P/vv/a4D8///n//v5//8H', nodes: '//////////////////////////////////8fAf7/////////k3z///////////+F4DLT/////5/////+////7/////////////////////////////////8P4P/////wx/8A+P/H/////////z9wBv8AAAD+/z8eBn8wDAAe/B8AAATwAQSAn///AHwYiAcHAwAH', ends: 'BQ9AAKiIgAUAwIAAsIwQ9QCAAHSksYX/fzVBAH0/mmvcQLT3VmdBDNooTODp9wsEoEn0CAX8fv+3JPB9EFxICAp8AALGIya+8H/v0//ffAPEPADM/x/LP////N//AuwPDDvz8v2PATwAMHw28P9LveMwpfzKxscA/9/9fx3foMNfApQKBBrU1pBll6hiQRiSTwDiq6/6Wq2qfv1nnmjqhUyvKAAgJwVVUQAQVB+F//////f//8P//xH/f/8/DP9lwf/4P///Pwjy/sj//xmABgPHB9r/C3AIgAaI8f/T//9DTP////////G7/w9/9P/9y//////w//8PAAAAAPz/D/z//yvQ////////////vz0D0AMA///P7///Pz/5/////f///wA=' },
++    '132': { n: 6227, seen: '/9f9/3/+//////9//////v////////fv////3///////+/f//77///+u////////z/P////////9////fv///9/7///f//f///9///t/3///9//b/////////+/////v//v/v59b/3/f////////7//f//v///f//+////////+//+///0f////8/////W///////f////+/9/////2//9Pv33/vb88T3/nPv/9//x/+sPz9////9z/////Y//////fz////3/////+//9tz//+32f/34f///vn/397+////qd35/9/u7+T//////b////v////v//n////////////////////////////9/f////f//9//7/2//77+/fv/93d/13/+5///2f////9//9fv///93//9/////x+2/+P/fwAAAADQ/6v35X7/h///Dxgw5j/ihz/8CcWHv/L//P//////d7///////////72z+/////9/jePcz/L///3Hf/z3H//+/z/8//2HvP73u+UF/4APcGKjf08AyAYAgGcPAu/8///vfP1j5CECIJD/r18AAdj7f3v9+L+f/weAAAIAAAAAEAAAGtCA+MQP+HweYP///+/3///t/3Onx//6++/8////fN//B3f4/9udT/Yf7/8bzs9nwT/tP7Bef/784I+Wkf////rvO0dYQ0xh/j8AAC/uU3x/3/+v//+t/92d/09A//////v/lMzw4///fwwe+5v++98ePJ9/EP9v8APwEP////8BBnf//////////we1/j/+/9Of/l+W/30b/////+/3f1Sdj8AfHAD///+f8P/z//8fzP//H1/gvx/g/+dvIPzNVwD+gf///wPg9///AUYDAAA//8//3x/+3w8AAAD+/x/AAJgxBgAAwAPw7fv//zPOAfxZIPv///////+A6I5r+/////+f/7v5+v/AA8ADgP9/4AEADP4DwP/PADj8//37HgAAAPj//wEA/PYD4Bn9/////+LA436CgYr/8P/////n/wc=', nodes: '//////v/////////9/////////////////////////v/////////////////////9////////////////9b//////////////+//v/////////////////9/////f///////////////////+/////////y///////////f/////////3///////////////Evj///////f////////////////////////9//////////////9//////wPn/////vv/f/f///////////////////7/f/7////////////h////+/////////8f/u+////z////f//uv///////////////////Kf///////1///////////0fA/f////8///v//9/n/v/r5x+ESGzH///////7dz9u////////////////////k///H4EDeOAA8P//H8D/f+D/////////D/7++sD//28PAPG/zz//9///v/7/N571//////8DAIL///f///v/p/+Xw4f/////////AP/z//////////////////8fAP7//3/+//////+H8+n///8HgIwP////Qf7/////////////////////B////4D5fxA4GPjzY47/+fznjxEr88/8n/////////9/+P//////fz+8/sDz/f//74HP/////wEAsA88/P//////f/D///sfLuOBYABQBwBaACbiBPC/JADA/weAf/f/nwHAgPP//2QB9D/z72CA/4CT/////wAAAh7/+Y8BAAAAAAAAAPjKAcEDADz8AeD/APL8ACAQ2B8O/uvjfD/m//8wHwDwDwD8/wH8M5xh5qAfwP8/jD////////8B/q/wif8fCAAA/r/////V83AD/OP/P/7////5PP4////P+f////+P/58AgP9//uP33wwAAAD8/wP/93ecDAAPABh+YETmBwA//z/8/2CAH/7/8zP/PwDw//8TgD8H/////wcAgP//Aw/8H+YDAADgD9//H4H//38ADwAGAAAYAAA=', ends: 'MSxvCkZ0iYCI1w0G/7r6/3MQx//8+wMcNEVuN0AcPQQBgSdASCAYIlAKKD/XzYs9+EQy8FBVo4AEIjDZXIk8CAOAhFANLgAwKMDBAFgQEPQqmVNRAyDUhydhcFULJYDyz7pluN96I+cUgFHtX7n5wgGECOsgYgSsB358D7gUMAAAgXPEAQBCAigx4AEQ/f//CIQnwwUIFLBB1M/TC3ZhAso/OMZEBqzCBfhFW3kYk4fnK/PiABDJEHcGyPsAgAaDlHQVgqXu498fvPgyf/8FcL0SMEnwT90APyD3AzEAEDgnAAMdxQIP7/A0OPMO4qAAODg01TEyUAH8fzvxQwMEqAEwD/PQoIB97D8jPAMhSDKClHSDvCWP8CroAMCbAIB8ff9/w4AZ3wT/k+ow0Mv8hw5Zhgw03s0A8pzyoLfsc783KffkIVr7n1P8gZoPgEPjm2Iae5wKKACA/y+C/3YSIyD37z9w78D///7/3M/3gd9AvP+v///XQEAiCyiEyyv6//8/zw+A/8b////+/z+KAIMSgwYJoP4j4rTmw3///3u/8A+88J///X//YsLDs8j/JAg8DTyDz4jAgAjsNf/zx/8PAzREaBJ/+vcDytO8/L+/8P/zA78SCiAsJHAAgFj/z//n/PJ/u6qKAMj/O/j0//+fyvw/i6X9yq9wrPTd7LIL+5Xb+x/0MD8PA0C0v/3/P/vvfzyvCAC7KCgoy3887IP8z/g///8LWO+qOP83acPv///P/8LNAOEx8wHyf9//d+//MgAAOEP/v/kP1P7///8/PA6C//9/v+wA5/+f////v++/A0P2m/f/+/23G3ux39v/f4b+/9/Yt5n+f//vw3dw/N9+/fyVb/1y/+Og/70FTA/6AgC8RW/Wb///y/8PAEoAVBUbPf2VWYWoWdD/X9D/xxWC+VOBoDnj0P//nwj/wwP8/4//H626Ar/y38A0BBCasv//8/8P8P/93/823PQKAPYL9PcC0P37//9/yP+fCwDI//+Ofw8AAFAFADrw/ePn/4///9r58wAE6P//O/j////8P83/29jZx08gLzyIN5QG//+pKSpKTbBe+yfAj68NsK9SuP/Q+/tXvgLgoQBcUfn28sUDwP//CxT0VVT//4sA8L5zc/tvh3E/4f+/8jB8m6b/ruZFqGH5/X9vvwRfCgE8CAzV//9X9b0dgHBAdb39JlC1UN/92WeL37ze1ZSVBPhAr39Q/////////xdYgWP//z8DUMD//v/3//////cC8P+j/z/A////P8D/bz/8//z/V2nw//8//j+E9P//c268L6giAP8PCPgDs1oxAjyAKAAA/xbwoNoP9D9+D/j/oPEDzS/QfwNMMKMCAPb/Izz/7clHvk///////z9k/1/0D/ID6K/7////27/qwcP/DwAAABCP////H/f/g/x///////8NBQAAEAD////7+/8XLw8T/28PHDgA/P9//wP6//9/AODFAPL///////////P///+PKwAMkIYI8P/8//z/+zz/z9U3DED//5P+PwAQAKwA/+GvAAAA/v///wP///8Pfz4AAPAAABSAKgAIAwAAAMB/6f///f/9//////9f9/8M//////8/////GQAAAADcAwAAAAjA/v//AwA///A/H88vCAD4CwAAAP8PDwAAAAAAAMADAPD8wAMBAPAB/fAP/f//////dw38/////0P8/78A+P8DYQIEAAuAAMG7+///E/7rd////z4MAL/9//+/PgD8I0y8tSoAAIBe//+P////dvn/DwDw/+P/D/APAQAAtPz/+/////D/DwDwAD7+////vwMAAIAHAfAAAAA/DAAA/wIAAAAAAADA//v8A8Br/58A/3/9Qfn//5/8z//////33wwm/z/8T////7D/3////3///8Pf3/8/wP////bwAQBA/0/0N8D//////////v///0L8/8/QLfz////2+f9//////7/Q98v///sCAAAAAFD/////////n6dm/1uE/////+tzG/D//////////x8PfDIKQAMAACAYu64C////bv////////////////8/' },
++    '275': { n: 2935, seen: '/7//////////////////++///////////////7//v//////////+////////P4L9//f7v//f//9f+///////////////8/////+///////8//vf/////////37n9//////c////////Px///////////////z////+/////////////////f/////7f3fjgfEOH///8fhp/7f9///+H/X/0/+fvP//8xZuKPgeD/79fw//+9//9Tvfz//5+Av//3/7v/P3Dx/efx//8PPuDT////////H/7/+P//7/P/R/Ex/v8Z4sP/A///j89//////////+H/v9/d8f//9/9DDvz/AMPHwf////v/////AAAA/v///3/I//j/88////////H//////+8/wP//////////2//////7fz8A////////87v/8PP//////////////h/8///f//8///////////////9//v////+/////fw==', nodes: '//79///n+f////2v//9//z9f6v3/4f//j3//////////WAr+//5//v/L////////3/j/WYA/tSqy/g8ICiBMAAD+///////f9wPA///vof/h////H/z//3/+/3fvDfzH/8za/tW7FxG3v38+AAAAAAAAAAAAMABAADBgTHf3f0Nx988XALenQgAAMEt+3////x/G/A/gf+AfiTj8gB/wv//ABsw1BPH/+R/4/h8f8P//AQD+wMWu4g+Egvr/f/zemN8DwM8/P/z/NwDw9388AAAAAAAA4AGgR8h2EA/wv87+Bwj+/z8A/AACe/C/kwMgg+EBAB8AQCAiDgAACAC+8QMB/zw4PgAAAAQAAAAA////AQAAAIA3AAcAPDAAAAAAIA4AAAAAABDAPwAAAAAAAAAAJAAABwAEgMD/BwA/AAAADEQADwwAAAAAAAAAAAAAAeADAAAgAADAAAAAAAAAAAAAAACAAQAAAABAAAAAYA==', ends: 'AoWzeM9xUg9QYUUJAADgcSBAcB61Qe/JA1H+BhTwNAig9xAMMMOUBuwC9O+5P5O+EH8C1GfAS0w9wBagZ3/wpxyizwYx80PkUv40a+0bCoAEL/APxv+mZKrM4Qk8CXjwu9z/9Cv/f92/P7z9/vEj8yPQIgDC/////////////////4M+9MCs+gIzTCL4yvjfAfzD//z/9//+4PMDr//M//x/6////P8C/0uKwivAt/+PAHsCwOZ/o/f/b8nD//dv5yv///P/f28D//97Z/3svv45cDwvKdT7/////////3/1//////////////9r81/d/6+q9+VRBdrS/ur9w4AIL/zf/f9Q/9r+P/jrf/0z+g8A/P+vqv0/59Tq7L0JuCRcBvjZV/2/XxWl3/98xNf/+/r+//8/8v///z/8/////z/AP/3///l/AAgAiB98/M8vt0Pd/T8ShzwI6BT8//+Hv/K8/P////sfvP/d////3zCu/8+/3+v7Iu0jEfKvKvJOvz4/IPTL/w/28///D//8v63Cg7////+F/t///Y6UUEUuvQBNvwAsAAD8/+Nz/3/z3Q+A9z/J/wDw//+Acr4HPwDgA+i/Cuj/a/P/9f/f/7///8syBQ8/LwDwAw7y/////zMgaf3/////3Nf/GvD/////////q/4AAAAAAPz///////7//////////59gAAAAmKn5b/7/////D8A/AADAHwD4AwAA/P////////////9B9f///1QE+/8qAFTl/wO8QfP/////6f////////////////7////V/2d/Vanq////////PwAA//8Dz+////3//////////P//b/zD/////1f/////////////PwAAAAAAAACY1b/z//8DAAAAAAAAAAAAAAAA/////6/y/z+gqgAA/wPqr/3V/5um9f///////wMAAADWX1ZAZ30PQOr//z0AAABABQAAAADA/ws=' },
++    '400': { n: 4106, seen: '///////5////+///////v//7/////////////////////+////7/v3/s/8f/7////////////////f9//j/wH/z///+//4f///3/L////////8////////////////////////////////////////7////////////////+9//////3/+f//////////8v//wf4//////9/fsDv/w6H////////zv//v///z////////////////////9///////////5///v//////Hz8ADL9+3P////8H9u3/78///////////wf+A//5//////////9//v///ie5O/T/33f////h///v/1+P/f//8f//////3+ud//b/8+v8/v+f/vvz73n/////8////////T9/////8//r/83/+3/fA/j/////j////////3/9///v/8f//79/P/7/5+f/w////wE/fgD4j///////////////////////////////z/z///9Y///////////P/P+B/wf+//////8D//////7/8f///zH/////////////////////////////h+P///////9//P///////w///////+f8f////////+7//7v////////////5+f8f//v////7/8//8////f///////z84zs//////Aw==', nodes: '/97////////9//+P////7v//f///////////9PH+R+/5///4/1/v////5f/+/+///3///df+fX+P3/zP//2/68d+FjhAxv/P+ScA+L+KSPj/f3a1wICgogAo8v/v1urXCB4Af2wAAPxfqeZTL/7+/yv6F1DA7///VyHz/8+Z3/8D6P+/It6zgALw+QCzATQAAP4PnwEAAACAgT8QAPF4AAAAAAAAMQAAQAAAMAAAAAAA3AAAAAAAAAAAACCAAAAAAAAAxm9QAQAAAADw////8/nxI2CAHcD//z8A8DAACvABwoIAAPgB/ACGAAAAAAAAAHD/AQAAAfz/z/8HP+jIPwB/BgAQAP53dgD+/0/QOf2OL9z//x8APBQDAQBgAQUMH4YADP9vrQEAAAAAAM+ABfjPjz83APIh/P/h/w8AAFACeAAAAAAAAIADQCEc+z9sAHDg+oMA+H9g/AcAAP7A/////8cAAABoAD4GAAABAAAAAAAAAAICAAAA8AMAAACnAQAAAAAAAPD/AwB+APgBAAAAAAD/AIABAAEADgAAAM4AAADwMAAAAAAAAAAAAAAAAAAAACAAeBwAAAAAAACABwAAAAAAAPBAAAAAABjDtwAAAMACABEAAEQAAAAAAAAAEAAGBgDgAAQAAAAEADAADAAAAgAAAAAAAMDHMTAAAAAAAA==', ends: 'EAAcHkHyQQIPKLxCGIASiBNEMWAECAI/TQQACUBAF8thjAwALAoBEAgChAMACGMFpoD0QBAFzQ7gI0iFBQFVHz1ITAcg9f9xBhgA4AsQ4LYAADIFzicDzwMQgCOKACAgwNCcqj8poAQBYmBGCO0IyCC/ABgDjMjAAOmCsB+wEJgYjwJ0sGgpUMGf9eb2v/Jv/S6A/O8/7P+j9x3xMuyx+z///wDjz/ww/4z/EP2Awzk180/Pop8HADsywo4zA8P++/8C1KT2AAAM6/6y7v+NjgAs7muKLjL8g/8LAIOCqhiH+98w/23/3ff/7y+ujPXAwcwAwoD8NCgOsCms4g+ApP//P68CMMAKg/Pr7Jv/wv////89APTfPs//7g8m//L3P/RL3Aoocj3C////////////Az/wD/z+v/ZX/yoAAAAAAAAAAAAAwA/8AAAAAAAAAPD///////oD//////////////+v/pVa/f9v/f+v/v//mv8PVD8ACAAV/18B0P9XVQUAwP+rAfD/GALfAz8AAACg//8PAMDPf5/TRQAI9gfmnn0nAMDvQ7+R3O9WMzD82nkG8D8AABL/j///wtMA/P+j+w/bsf3///8eAAAAAAAAAAD//w9U//8PDzAADP/W0///gO4//Dv/4Dv888PvH0wmYI/NAED0//I/4A8N/sL/T8g74L/P/7+v/389uzL8b9Q/AwD/////z///f/7//++//fL/rv8/889+1wbw///v////nw/w//7//////wfgAP//////v/+6/f//AHv9//////////////9V//9/Ig8AAPMv6K8EoK/7////bz4AAIhAQA4ADAAAAP7vwA/8/381PMADAAAAAAAAQJkBQAKsyQkA/I8A9P/DfwBA+aDT/3/////POwIAv//0qwJAwf/n/wPA//////////////9fAQAAANXvH+oFAnD1//8vAAAcAMj//z8AAKggoKv/3//q////n/7///+jWfP//7f7////////fvD+///z/x82fGUAAAAA8FcAAAAAAPz/+ayv/////////////wMAAAAAAAAAAAAA/P//////fwEAAAD+AAAAgP8PAAAAvwoAAPZ/ZWb///+A//9ZlpUAAABAlQQlUPYPfpoBm+qvBgIAAAA/QAUAAAAA8P//v+n//////0ABAwD8PwAHAFD/D1UIt/9X1f///59VAPCry+Xv///V///V////qw8//PD//////1fVD/P/////////////PwBVCQAAAAAAAAAAAADw/6jV////////6f//////v/r//////38CCgAAAAAA8AAAAAAAAPz/T/nqj/r////////V////////DwAA8P8qAABABQ==' }
+   };
+   var SEEN_SUB = { n: 5800, seen: 1591, hidden: 853, b: 'qgAAAAAAAAAAAAAEAAAAAAAAAAAQAAAAQAAEAAAAAAAAAAAAAAAAAAAAAAEAUECFVVVlFVUlRFURVZVFVVFVVVBVVVVVVVRUVVVFZRUZVVFVpRlWlQVEUJGYVKVVVVWVUJFZVVUJFQQFqghZZZBCFoJVSFRVGUVVAUWFhWFVVVRlVUVVVVFURVFVVUVFUGVVVVQVVVVhIFQAUFVVQVZURVFUVRVUVVgVGFUFVQVUVFWlVVVURVRVVFFURlUZUBQAVRQJBBUEgSlJUSBUFCRVUVAEVEYmZWBAVRVJRVVUoQVYIoVQFUQQEBGERhSABVQBVBKkRBRZEUQBQUaQVABUVUWRVVVSBUVVVVVUUREVYFQBBRUEFFhFEkACVRUWYREQFFFUAUEAZVWEKFJCGVVBBFUJBWQZKGgBEEFVkBBFhRIKUEAEAAFFVRABlBhAQFUJkSWIClQVVhhCAQBRBFBFBIEYQAFQkBgVEQABECRVQFFmgFVVQQVVlQBUFIKpYASYBAAFQAVVRRBEKUCBJEUCAhRZlhCWQUkQUFVRBEgQUUVQaEhQZRRVUQFRBUViEUSUkUJAmVQFBipAQBEGKZSAEEFEQRVVABkASQBERoBQRUIJAUICiAAgVARVRUkBUaVAQRVVUCEEIKCBRCEEFEhUGRVgWVVVBQBQVVVUGFQiVVUVSihVUUUVAQYkYCWWgIBkiAAIAKBQCABBAGRCIBAEgABUUREQAQkBUFWQQYUVAQhAAIEVCQAhBFVIUBUAgBQBBFQAAJABAAESBAAAQAoAGAAAQAgAQCCGCAAQQWCAqgqqqGpqmqlKCqoKgACAEAAGACAAAIJBAECQYCIBQAACAAEAQAEEAAEgJAAohFRVgUIIIAQYACAAEAAAAESWohpJAKCRgAWUAoQAAJQAAABQAQAIAAAAAEBIAQBAAlRBAACAABAAAAGAIABUCARAAVQoAAAAIJKSoYWVQRpBRAIJIARAAACBglmVGFlQgBlZUKqGBQABSSoIhIISCAAAAAAAAAAAAFBlAABUAoAAAJAJVFIVIIAKAIAACABAAAAAgAAkAAggAAgAIVQBEAABJSKAAAAAAAIAAAAAAABAYCWggRUEkAgEEgKASIAAABkEAEIAqiIIAiZKBAAAAEiGFlABVQCAkAoCCBQQAAAAIAAAEBZaFUIqCAiAlQABAACAAAAAABACBogIAAIAgQCAUGoEQAIgAQAAAAAgAAASAAAAAIgAgACQAAAAAAAACAgAQQEAAYAAASQAEAABAAAAACAKAAAAAAAAgAAAAAAAASAAAAAAAAAAAAUACQCAQEKBAAAAAGRAUCYASAAAAYAAISggIACAAAEghAAAAAEAAAABAICACARAAAAAAAAAAAAAJABQBEEBCAAAAQAAAAAAAGCkqAIIACiAKioiAoIAAIAAAAAAAiAAAiCIAKiqApKoKgKAAgAAAAAIAACAAAIgCKAACIgAKAAAEgQqqqigAqIoKYipIaqqiqCKqqqiiqqqqgIKACAgqKAKgAqIKqiiiqqqqqqqqKqqqiqKqqqACoCIKgCgAAAAiAAAogAqQRAABpAoEAAAUAEFgAAAghIAAAAAAAAAAAAAAAAAAAAECABAAAESCAIAAAiAAUIAAAEAAAAACAIAAAACQAAAJiSAAACFiGoAABWAkggAQCSgYapqBSCAhSABYgCEQACBUAQAiVACABRAIACECAAAAAAAAFAAEkChUlVAYAhUVQECaFVAaSWUAkARJAAAAAAAAFAAAAQAAAipAQIAAAAAAgCggqoKIBAAAABAAAAkAAARAhVCVSqUIqIqaiIgKIgCBQFAAQoqiABgGBAAAAAAYEQAQAAAIAAAAAAgIIAIAAioAAAAQkABIBAYUQBVVREFQFgRQgEEBQEEBGAVRRFVVVZVRWVUVVVFVVVRQhFQVA==' };
+   // SEEN-INDEX END
+@@ -107,8 +107,10 @@
+   // one feature of a grid file: its own tags first; else, for the atlas-v9 release file with the expected feature
+   // count, PLACE-INDEX by feature number. Returns place | src << 2 (one byte per line in pilot-grid.js).
+   // ---- "can this be seen on the satellite ground?" (owner addenda 16 and 17), decided from the source tags only.
+-  // A line code packs: bits 0-1 place, 2-3 source, 4-5 seen (0 not recorded, 1 seen, 2 hidden), bit 6 = the drawn
+-  // points are the source way's own nodes (tower markers allowed there).
++  // A line code packs: bits 0-1 place, 2-3 source, 4-5 seen (0 not recorded, 1 seen, 2 hidden), bit 6 = tower points
++  // allowed: a seen overhead line that is not plant inside a compound (no line=busbar / bay tag) and whose drawn points
++  // are the source way's own nodes. An END the release moved onto a substation's point is where the line lands, never
++  // a tower point: endsOf() gives 1 (first point), 2 (last), 3 (both) for the section.
+   var SEEN = { nr: 0, seen: 1, hidden: 2 }, SEEN_NAME = ['not recorded', 'seen', 'hidden'], NODES = 64;
+   var UNDER = /^(underground|underwater|subsea|submarine|tunnel)$/, ABOVE = /^(overground|overhead|surface|bridge)$/;
+   var bitsMemo = {};
+@@ -124,7 +126,7 @@
+     if (pl) {   // own tags: an overhead line not placed below ground, or a cable tagged above ground (no towers on that)
+       var loc = String(pr.location || '').toLowerCase(), tun = !!pr.tunnel && String(pr.tunnel).toLowerCase() !== 'no';
+       var sv = !tun && ((pl === PLACE.overhead && !UNDER.test(loc)) || (pl === PLACE.cable && ABOVE.test(loc))) ? SEEN.seen : SEEN.hidden;
+-      return pl | SRC.tag << 2 | sv << 4 | NODES;
++      return pl | SRC.tag << 2 | sv << 4 | (pl === PLACE.overhead && pr.line ? 0 : NODES);   // line=busbar / bay: plant, not a tower line
+     }
+     var e = PLACE_IDX[kind], q = SEEN_SEC[kind];
+     if (release && e && nFeat === e.n && fi >= 0 && fi < e.n) {
+@@ -136,6 +138,11 @@
+     return PLACE.unknown;
+   }
+   function seenOf(code) { return SEEN_NAME[(code >> 4) & 3]; }
++  // which ends of release section fi land on a substation's own point (SEEN-INDEX `ends`): 0 none, 1 first, 2 last, 3 both
++  function endsOf(kind, fi, nFeat, release) {
++    var q = SEEN_SEC[kind]; if (!release || !q || !q.ends || q.n !== nFeat || !(fi >= 0 && fi < q.n)) return 0;
++    return (bits(kind + 'e', q.ends)[fi >> 2] >> ((fi & 3) * 2)) & 3;
++  }
+   // a substation's own tags (the generator's sub_tag rule): 1 seen, 2 hidden, 0 silent
+   function subTag(pr) {
+     pr = pr || {};
+@@ -199,7 +206,8 @@
+     var r = rise[kind]; if (!r || now - r.last > 1000) r = rise[kind] = { t0: now, last: now }; r.last = now;
+     return Math.min(1, (now - r.t0) / RISE_MS);
+   }
+-  function strokeKind(g, v, kind, segs, ll, placeOf, col, onPick, now) {
++  // noTower: optional Uint8Array by point number, 1 where the point is a landed end (no marker there)
++  function strokeKind(g, v, kind, segs, ll, placeOf, col, onPick, now, noTower) {
+     var F = frame(v, now), kv = cls(kind), G = GEO[kv], f = v.f || Math.max(v.w, v.h) * 0.62, share = -1;
+     var paths = BANDS.map(function () { return new Path2D(); }), towers = null, seen = null;
+     var clipped = [], used = [0, 0, 0, 0];
+@@ -217,7 +225,7 @@
+         towers = towers || new Path2D(); seen = seen || {};
+         if (share < 0) { share = riseShare(kind, now); if (share < 1) F.rising++; }
+         [[s, la1, lo1, g1, A], [s + 1, la2, lo2, g2, B]].forEach(function (t) {
+-          if (seen[t[0]] || F.towers >= F.towerCap) return; seen[t[0]] = 1;
++          if (seen[t[0]] || F.towers >= F.towerCap || (noTower && noTower[t[0]])) return; seen[t[0]] = 1;
+           var top = v.project(t[1], t[2], t[3] + G.top * Math.max(0.05, share)); if (!top) return;
+           towers.moveTo(t[4].x, t[4].y); towers.lineTo(top.x, top.y);
+           var arm = Math.max(2, (t[4].y - top.y) * 0.18); towers.moveTo(top.x - arm, top.y + arm * 0.6); towers.lineTo(top.x + arm, top.y + arm * 0.6);
+@@ -305,11 +313,12 @@
+   P.lines3d = {
+     on: function () { return st.on; }, set: set, active: function () { return st.on; },
+     unknownRaised: function () { return false; },   // v1 option; v2 never lifts a line (owner addendum 5)
+-    placement: placement, classify: classify, seen: seen, seenOf: seenOf, towerOK: towerOK, subCode: subCode, subTag: subTag,
++    placement: placement, classify: classify, seen: seen, seenOf: seenOf, towerOK: towerOK, endsOf: endsOf, subCode: subCode, subTag: subTag,
+     attachSubs: function (src) { subsSrc = src || null; },
+     attachLines: function (src) { linesSrc = src || null; },
+-    // for the pylon module: [{id, kind, kv, name, seen: 'seen', pts: Float32Array [lat, lon, ...]}] of the sections that
+-    // may carry tower markers (seen, points on the source nodes), for a voltage switched on in GRID; box {s, n, w, e} optional
++    // for the pylon module: [{id, kind, kv, name, seen: 'seen', ends, pts: Float32Array [lat, lon, ...]}] of the sections that
++    // may carry towers (seen overhead lines that are not plant, points on the source nodes), for a voltage switched on in
++    // GRID; ends: 1 = the first point, 2 = the last, lands on a substation (no tower there); box {s, n, w, e} optional
+     seenPoints: function (kind, box) { return linesSrc && linesSrc.on(String(kind)) ? linesSrc.seenPoints(String(kind), box) : []; },
+     markers: function (x) { if (x != null) st.markers = !!x; return st.markers; },
+     seenCounts: function () { var o = { subs: { n: SEEN_SUB.n, seen: SEEN_SUB.seen, hidden: SEEN_SUB.hidden }, sections: {} };
+--- a/tools/explore/theme/pilot-grid.js	2026-12-06 18:38:18.000000000 +0000
++++ b/tools/explore/theme/pilot-grid.js	2026-12-06 18:39:49.740180861 +0000
+@@ -95,7 +95,8 @@
+       parts.forEach(function (c) {
+         if (!c || c.length < 2) return;
+         var L = { name: pr.name || '', op: pr.operator || '', v: pr.voltage || '', kind: kind, s: at, n: c.length, cs: cll.length / 2, cn: 0,
+-                  pl: P.lines3d ? P.lines3d.classify(kind, pr, fi, fs.length, release) : 0 };   // LINES3D: place | source << 2 | seen << 4 | nodes 64 (PILOT.seen)
++                  pl: P.lines3d ? P.lines3d.classify(kind, pr, fi, fs.length, release) : 0,   // LINES3D: place | source << 2 | seen << 4 | nodes 64 (PILOT.seen)
++                  ends: P.lines3d && P.lines3d.endsOf ? P.lines3d.endsOf(kind, fi, fs.length, release) : 0 };   // 1 / 2: the first / last point lands on a substation
+         var li = lines.length; lines.push(L);
+         for (var i = 0; i < c.length; i++) {
+           ll[at * 2] = c[i][1]; ll[at * 2 + 1] = c[i][0];
+@@ -121,7 +122,8 @@
+     var owner = new Int32Array(at); lines.forEach(function (L, li) { for (var i = L.s; i < L.s + L.n; i++) owner[i] = li; });
+     var cowner = new Int32Array(cll.length / 2); lines.forEach(function (L, li) { for (var i = L.cs; i < L.cs + L.cn; i++) cowner[i] = li; });
+     var place = new Uint8Array(lines.length); lines.forEach(function (L, li) { place[li] = L.pl; });
+-    LN[kind] = { lines: lines, ll: ll, ok: segOK, owner: owner, cowner: cowner, place: place, fine: fine,
++    var endv = new Uint8Array(at); lines.forEach(function (L) { if (L.ends & 1) endv[L.s] = 1; if (L.ends & 2) endv[L.s + L.n - 1] = 1; });   // landed ends: no tower marker
++    LN[kind] = { lines: lines, ll: ll, ok: segOK, owner: owner, cowner: cowner, place: place, endv: endv, fine: fine,
+                  cll: new Float32Array(cll), cok: cOK, coarse: coarse, stamp: new Uint32Array(at), cstamp: new Uint32Array(cll.length / 2) };
+     return lines.length;
+   }
+@@ -216,7 +218,7 @@
+         var L3 = P.lines3d && P.lines3d.active() ? P.lines3d : null;
+         if (L3) {
+           var own = useCoarse ? Lk.cowner : Lk.owner, plc = Lk.place;
+-          L3.strokeKind(g, v, k, segs, ll, useCoarse ? function (s) { return plc[own[s]] & ~64; } : function (s) { return plc[own[s]]; }, K[k].col, function (x1, y1, x2, y2, s) { pts.push(x1, y1, x2, y2, s); }, now);   // coarse points are not source nodes: no tower markers
++          L3.strokeKind(g, v, k, segs, ll, useCoarse ? function (s) { return plc[own[s]] & ~64; } : function (s) { return plc[own[s]]; }, K[k].col, function (x1, y1, x2, y2, s) { pts.push(x1, y1, x2, y2, s); }, now, useCoarse ? null : Lk.endv);   // coarse points are not source nodes: no tower markers
+         } else {
+         // dark casing for contrast on imagery, then the voltage colour
+         g.beginPath();
+@@ -534,9 +536,8 @@
+     var Lk = LN[kind], out = []; if (!Lk || !P.lines3d) return out;
+     Lk.lines.forEach(function (L, li) {
+       if (!P.lines3d.towerOK(L.pl)) return;
+-      var pts = Lk.ll.subarray(L.s * 2, (L.s + L.n) * 2);
+-      if (box) { var hit = false; for (var i = 0; i < pts.length && !hit; i += 2) hit = pts[i] >= box.s && pts[i] <= box.n && pts[i + 1] >= box.w && pts[i + 1] <= box.e; if (!hit) return; }
+-      out.push({ id: 'grid-' + kind + '-' + li, kind: kind, kv: +kind, name: L.name, seen: 'seen', pts: pts });
++      if (box) { var hit = false, ll = Lk.ll; for (var i = L.s * 2, e = (L.s + L.n) * 2; i < e && !hit; i += 2) hit = ll[i] >= box.s && ll[i] <= box.n && ll[i + 1] >= box.w && ll[i + 1] <= box.e; if (!hit) return; }
++      out.push({ id: 'grid-' + kind + '-' + li, kind: kind, kv: +kind, name: L.name, seen: 'seen', ends: L.ends | 0, pts: Lk.ll.subarray(L.s * 2, (L.s + L.n) * 2) });   // the view is made only for a section in the box
+     });
+     return out;
+   }
+--- a/tools/explore/theme/test_pilot_lines3d.py	2026-12-06 18:38:18.000000000 +0000
++++ b/tools/explore/theme/test_pilot_lines3d.py	2026-12-06 18:40:07.421450338 +0000
+@@ -382,7 +382,7 @@
+               A.lines(k).lines.forEach(l => { const s = PILOT.seen(l.pl); c[s === 'seen' ? 'seen' : s === 'hidden' ? 'hidden' : 'nr']++; if (L3.towerOK(l.pl)) c.towers++; }); o[k] = c; }
+             const S = A.subs(), sc = [0, 0, 0]; for (let i = 0; i < S.n; i++) sc[S.seen[i]]++; o.subs = sc; o.idx = L3.seenCounts(); return o; })()""")
+         assert cnt['subs'] == [3356, 1591, 853], cnt['subs']          # not recorded, seen, hidden of the 5,800
+-        for k, (seen, hidden, mk) in {'66': (755, 416, 206), '132': (4772, 1455, 1412), '275': (2571, 364, 646), '400': (3749, 357, 1312)}.items():
++        for k, (seen, hidden, mk) in {'66': (755, 416, 508), '132': (4772, 1455, 3419), '275': (2571, 364, 966), '400': (3749, 357, 1102)}.items():   # mk: seen lines that are not plant (no line=* tag), points on their nodes bar landed ends
+             assert (cnt[k]['seen'], cnt[k]['hidden'], cnt[k]['nr'], cnt[k]['towers']) == (seen, hidden, 0, mk), (k, cnt[k])
+         sv = pg.evaluate("""[PILOT.seen({type: 'substation', index: 2425}), PILOT.seen({type: 'substation', lat: 51.5304051, lon: -0.0958493}),
+             PILOT.seen({type: 'substation', index: 2445})]""")
+@@ -404,7 +404,9 @@
+         s = pg.evaluate("PILOT.lines3d.stats()")
+         assert s['towers'] >= 2 and s['rising'] == 0, (at, s)        # reduced motion: no rise animation
+         sp = pg.evaluate("(() => { const a = PILOT.lines3d.seenPoints('400'); return [a.length, a[0].kv, a[0].seen, a[0].pts.length % 2, PILOT.seen({type: 'section', code: PILOT.layer('grid')._api.lines('400').lines[+a[0].id.split('-')[2]].pl})]; })()")
+-        assert sp == [1312, 400, 'seen', 0, 'seen'], sp              # the data the pylon module (N4) reads
++        assert sp == [1102, 400, 'seen', 0, 'seen'], sp              # the data the pylon module (N4) reads
++        en = pg.evaluate("(() => { const c = [0, 0, 0, 0]; PILOT.lines3d.seenPoints('400').forEach(s => c[s.ends]++); return c; })()")
++        assert sum(en) == 1102 and en[0] < 1102 and en[1] + en[2] + en[3] > 500, en   # most 400 kV lines land on a substation at one end or both
+         pg.screenshot(path=str(SHOTS / 'lines3d-release-390x844.png'))
+         errs = [e for e in errs if 'gridatlas.globalgrid2050.com' not in e]   # the new host was failed on purpose
+         assert not errs, errs
