@@ -55,3 +55,6 @@ Verdict: train 3 is live. This section is L02's worked example of push2proof on 
 - Served https://code.globalgrid2050.com/explore-code/pilot/pilot-stick.js?rb=d60192d carries all four of the manifest's markers, each absent on train 3: the module line with version '3' and owner 'GIMBAL-38 + WP28'; SETTLE_MPS = 233; DIP_PER_MS = 1.43; and "let go to hover" in the help text.
 - Read by the coordinator through its page fetch tool. Not read: the page's own tags, and anything on a real phone.
 Verdict: train 3b is live. Known and shipped as recorded in ../trains/3b.md: a tap on FAST still flies off and a held stick with FAST still climbs, until N1's speed law ships in train 4.
+
+22:42Z GridAtlas PR 171 merged by the owner (merge commit bf5ad7d1): preview 202612060240 added; production unchanged.
+22:53Z GridAtlas PR 172 merged by the coordinator on the owner's delegated authority (addenda 46; the owner asked "Normally Claude can merge direct?"): merge commit 8a36eba8; live generation becomes 202612061623 (V9.197 composition plus the base-path module). Way back: revert 8a36eba8.
