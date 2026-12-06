@@ -44,3 +44,14 @@ File reds for the owning lane. Change no tests to expect worse behaviour.
 
 ## Rules kept
 No push to cosmic except by Z1 (WP01). No force push. Nothing secret in this public repo, and no owner's name. Use the browser queue (brun.sh) with your grant. Unknown is never zero. The lesson files are public: write for the owner and for any future agent.
+
+## Addition, 23:50: ChatGPT's preservation letter (owner relayed, 23:40)
+Evidence file: SESSIONS/2026-12-05-EXPLORE-CODE-20/CHATGPT-DRONE-VIEW-PRESERVATION-20261206.md at e815b2f. It is an outside review, not an order, but the owner sent it and it agrees with this order. These parts are adopted:
+- Read gridatlas atlas/README.md alongside atlas/current.json (S2 and S3).
+- Step 3 tests use phone sizes 360x800, 390x844 and 430x932, plus one landscape, in Chromium and WebKit. Check touch, flight, arrival, layer switches, reduced motion, failures and repeated visits.
+- The visual comparison is September (energy-transition-simulator/202609282123), October (pylons-real.js at globalgrid2050 9a12d0e2), production and the candidate, using the same camera poses, not the same MapLibre zoom. Do it at Abham, Thorpe Marsh and representative corridors, at 40, 100, 233, 294, 500, 800, 1500 and 2500 m above the ground. Capture animation sequences as well as still pictures.
+- Geographical honesty: overhead-line vertices are not surveyed pylon positions, so label estimated geometry.
+- lodOf receives speed in metres per second, not kilometres per hour. I3 checks every caller in 4c.
+- No claim without evidence: record full commit and artifact hashes, CI links, frames, measurements, open failures and the way back. A green suite alone is not visual acceptance. No physical-device acceptance is claimed tonight.
+- Grid Explorer: globalgrid2050 draft PR 253 (eafba7c) pins twelve dated releases by Git tree and adds guards. GE1 builds on it rather than in parallel.
+- Coordination issue: neural-link-between-agents#134.
