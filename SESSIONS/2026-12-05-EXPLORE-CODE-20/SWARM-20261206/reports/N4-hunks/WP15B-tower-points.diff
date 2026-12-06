@@ -28,6 +28,10 @@ Thorpe Marsh 370, Thurcroft (the densest 10 km window round any substation) 506.
 and with this hunk (it honours `ends` when present and also drops any end within 3 m of a substation point).
 Also on W: test_pilot_lines3d.py::test_grid_hooks_and_inject_order fails at its line 79 (string predates `seen: S.seen[s]`);
 WP15B's working tree already fixes it, so this hunk leaves that line alone.
+Made on 40be476. WP15B's working tree has since moved attachLines() into packLines (the accessor answered nothing on the
+page because pilot-grid.js is tagged before pilot-lines3d.js; N4's first browser run saw the same). If this hunk's
+pilot-grid.js part then meets that edit, its two additions there are: `ends:` on the line object beside `pl:`, and the
+`endv` array after `var place = ...` (carried in LN[kind] and passed to strokeKind as its tenth argument).
 
 --- a/tools/explore/theme/pilot_lines3d_place.py	2026-12-06 18:38:18.000000000 +0000
 +++ b/tools/explore/theme/pilot_lines3d_place.py	2026-12-06 18:39:49.736770269 +0000
@@ -198,7 +202,7 @@ WP15B's working tree already fixes it, so this hunk leaves that line alone.
      markers: function (x) { if (x != null) st.markers = !!x; return st.markers; },
      seenCounts: function () { var o = { subs: { n: SEEN_SUB.n, seen: SEEN_SUB.seen, hidden: SEEN_SUB.hidden }, sections: {} };
 --- a/tools/explore/theme/pilot-grid.js	2026-12-06 18:38:18.000000000 +0000
-+++ b/tools/explore/theme/pilot-grid.js	2026-12-06 18:39:49.740180861 +0000
++++ b/tools/explore/theme/pilot-grid.js	2026-12-06 18:51:28.283847457 +0000
 @@ -95,7 +95,8 @@
        parts.forEach(function (c) {
          if (!c || c.length < 2) return;
