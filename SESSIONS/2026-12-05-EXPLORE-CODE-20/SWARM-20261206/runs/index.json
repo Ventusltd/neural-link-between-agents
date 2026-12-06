@@ -21,14 +21,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 18,
-  "blocked": 1,
+  "active": 19,
   "done": 39,
   "paused": 2,
   "queued": 38,
   "ready": 25
  },
- "generated": "2026-12-06T18:49:22Z",
+ "generated": "2026-12-06T18:50:13Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -2453,6 +2452,11 @@
      "n": 7,
      "t": "2026-12-06T18:37:08Z",
      "text": "Run 2: arrival/coarse-first green; cancel red was real (live cover requests starved the arrival prefetch), fixed: arrival tiles first in a flight. Run 3 of 3 queued"
+    },
+    {
+     "n": 8,
+     "t": "2026-12-06T18:50:13Z",
+     "text": "Coordinator: one more browser run granted (orders/RELAY-1850.md): test_pilot_tiles.py on e69f3e0 with PILOT_TILES_DUMP set; green means enqueue; red means send the two images, no more guesses."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B06",
@@ -2471,11 +2475,11 @@
    "schema": "swarm-run.v1",
    "seq": 55,
    "started": "2026-12-06T16:46:22Z",
-   "status": "blocked",
+   "status": "active",
    "summary": "Satellite ground built on pkg/B06 (e69f3e0): coarse-first arrival prefetch with cancel, ancestor fallback, cull and vertex grid, retry/pause/heal, bilinear unknown-safe terrain, and a survey window (z18/z17/z16 at 50/100/300 m on a phone, was z15; z13 cover). All functional browser tests green in run 3; the base-comparison test is red at one pose with a suspected test-setup cause, fix committed but unverified (browser budget spent).",
    "title": "Satellite ground: arrival prefetch, fallback tiles, cull, tiles heal",
-   "turns": 8,
-   "updated": "2026-12-06T18:49:22Z",
+   "turns": 9,
+   "updated": "2026-12-06T18:50:13Z",
    "used_by": [
     "N3",
     "N5"
@@ -4320,6 +4324,11 @@
      "n": 4,
      "t": "2026-12-06T18:44:38Z",
      "text": "Resumed after the limit stop. Where N3 is: root causes read from 1b975ca and the recordings (sheet never folds: nothing closes #p-sheet on depart, pilot-grid.js:405-408; pose 320 m/900 m by class, pilot-grid.js:290; beacon label plus grid label, pilot.js:794 and pilot-grid.js:269; FASTV[0]=140 m/s at 35 m/s2, pilot.js:93,905; Fly here from 390 km holds 403,731 m = start + arc peak, pilot.js:332). Written, not yet committed: tools/explore/theme/pilot-inspect.js (fold on depart, framing pose at th"
+    },
+    {
+     "n": 5,
+     "t": "2026-12-06T18:50:13Z",
+     "text": "Coordinator: read orders/RELAY-1850.md (B06: arrival tiles fetched during the flight)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N3",
@@ -4330,8 +4339,8 @@
    "started": "2026-12-06T18:01:37Z",
    "status": "active",
    "title": "Fluid controls: arrival and inspection, hover beside the asset",
-   "turns": 5,
-   "updated": "2026-12-06T18:45:16Z",
+   "turns": 6,
+   "updated": "2026-12-06T18:50:13Z",
    "used_by": [],
    "uses": [
     "K08",
@@ -4423,6 +4432,11 @@
      "n": 3,
      "t": "2026-12-06T18:39:00Z",
      "text": "Diagnosis under way, no edits yet. Real-device finding from the owner's own 60 fps recording A (London, 233 m, secondaries and labels on): 408 of 417 recorded frames carry a new picture (58.8 fps, 8 gaps of 33 ms, none longer), so the frame rate is not the first cause; the hand is (dead zone, curve, lag). Root causes found in code so far: pilot-ukpn.js:388-390 labels the 6 nearest secondaries with their FLOC ids; pilot.js:776 and pilot-grid.js:269 both name the same substation (two layers, two k"
+    },
+    {
+     "n": 4,
+     "t": "2026-12-06T18:50:13Z",
+     "text": "Coordinator: read orders/RELAY-1850.md (B06: drawImage calls per frame 611 to about 215 at 900 m)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N5",
@@ -4432,8 +4446,8 @@
    "started": "2026-12-06T18:24:14Z",
    "status": "active",
    "title": "Fluid controls: the hand and the frame, fluid and light",
-   "turns": 4,
-   "updated": "2026-12-06T18:39:00Z",
+   "turns": 5,
+   "updated": "2026-12-06T18:50:13Z",
    "used_by": [],
    "uses": [
     "WP28",
@@ -4739,6 +4753,11 @@
      "n": 0,
      "t": "2026-12-06T18:44:42Z",
      "text": "A6 started: reading the order, WP18, addenda 6-9, 11, 19-24 and the train 3 tree; root cause of the empty dark hover at 178 m comes first, then the smallest change in pilot-horizon.js; nothing built yet"
+    },
+    {
+     "n": 1,
+     "t": "2026-12-06T18:50:13Z",
+     "text": "Coordinator: read orders/RELAY-1850.md (B06: a wider lit ring below 3 km; measure from pkg/B06 before you design)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A6",
@@ -4749,8 +4768,8 @@
    "started": "2026-12-06T18:41:48Z",
    "status": "active",
    "title": "Ground to the horizon on arrival: no empty dark screen at a hover (the scope's WP18)",
-   "turns": 1,
-   "updated": "2026-12-06T18:44:42Z",
+   "turns": 2,
+   "updated": "2026-12-06T18:50:13Z",
    "used_by": []
   },
   {

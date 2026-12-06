@@ -49,6 +49,11 @@
    "n": 7,
    "t": "2026-12-06T18:37:08Z",
    "text": "Run 2: arrival/coarse-first green; cancel red was real (live cover requests starved the arrival prefetch), fixed: arrival tiles first in a flight. Run 3 of 3 queued"
+  },
+  {
+   "n": 8,
+   "t": "2026-12-06T18:50:13Z",
+   "text": "Coordinator: one more browser run granted (orders/RELAY-1850.md): test_pilot_tiles.py on e69f3e0 with PILOT_TILES_DUMP set; green means enqueue; red means send the two images, no more guesses."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B06",
@@ -67,10 +72,10 @@
  "schema": "swarm-run.v1",
  "seq": 55,
  "started": "2026-12-06T16:46:22Z",
- "status": "blocked",
+ "status": "active",
  "summary": "Satellite ground built on pkg/B06 (e69f3e0): coarse-first arrival prefetch with cancel, ancestor fallback, cull and vertex grid, retry/pause/heal, bilinear unknown-safe terrain, and a survey window (z18/z17/z16 at 50/100/300 m on a phone, was z15; z13 cover). All functional browser tests green in run 3; the base-comparison test is red at one pose with a suspected test-setup cause, fix committed but unverified (browser budget spent).",
  "title": "Satellite ground: arrival prefetch, fallback tiles, cull, tiles heal",
- "updated": "2026-12-06T18:49:22Z",
+ "updated": "2026-12-06T18:50:13Z",
  "uses": [
   "R4",
   "R5",
