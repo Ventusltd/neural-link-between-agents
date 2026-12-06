@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 22:42Z, 6 December. Read top to bottom; each part is a few lines.
+Kept by I4. Updated 22:46Z, 6 December. Read top to bottom; each part is a few lines.
 
 ## 1. Live now
 - The live Drone View is **version 3b**: letting go of the stick makes the aircraft hover. Pushed 19:58Z.
@@ -9,10 +9,10 @@ Kept by I4. Updated 22:42Z, 6 December. Read top to bottom; each part is a few l
 - Live GridAtlas is unchanged (generation 202611222343).
 
 ## 2. Ships next
-- **Train 4 (the design freeze)**, by Z1. Candidate at d87de44. What it adds: the speed law (FAST no longer flies off or climbs by itself), Fly here in about three seconds, arrival and inspection beside the asset, landmarks with a tap that picks the substation under the finger, the build stamp, Next and Previous along the network, finding names as people type them, Back that never loses you, and no play layer on the Drone View page (no badges, streaks or praise).
-- Where it is: the browser gate has run; six reds were traced by I1 and the two real ones fixed (the card's close button covered after the place tour; the place tour pushed off a phone screen by Landmarks). The push was held at 22:23Z on tester F4's finding (a landmark taking a tap meant for a substation). Z1 has fixed it: a landmark now answers only on its own diamond and never when a substation is within reach. The arrival row now stays empty while a card is open, and a scripted placement no longer folds the sheet. Candidate now d87de44. Last browser checks and ci.sh are running. Push expected about 22:55Z.
+- **Train 4 (Drone View 4) was pushed at 22:42Z** by Z1 and is now building on GitHub. A build usually takes about 17 minutes, so expect it live about 23:00Z; I4 then checks the served files. What it adds: the speed law (FAST no longer flies off or climbs by itself), Fly here in about three seconds, arrival and inspection beside the asset, the build stamp, Next and Previous along the network, finding names as people type them, Back that never loses you, and no play layer on the Drone View page (no badges, streaks or praise).
+- **Landmarks were taken out of train 4** (coordinator's ruling, 22:32Z): testers kept finding new ways for a landmark to take a tap meant for a substation (F4, then F2). They ride a later train once fixed.
 - **Train 4b**, straight after: 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
-- How I4 will know each is live: train 4, the served landmarks file with the substation-first tap and the speed law in the core file; the build stamp in the page head; train 4b, the new one-share-for-every-voltage rule in the grid file.
+- How I4 will know each is live: train 4, the new inspection and stamp files served, the speed law in the core file, the build stamp in the page head, and no landmarks file; train 4b, the new one-share-for-every-voltage rule in the grid file.
 
 ## 3. Ready and waiting (for train 5, assembled by I3 on branch train/5-pre)
 Order (I2's plan, now I3's): first B14 makes room under the 1.2 MB first-load limit (built: trial stack 1,145,869 bytes with ground, hand, 132 kV and pylons in), then the satellite ground (B06), height and the pinch (N2), the map's hand from high (A4), the hand and the frame (N5), the arrival height cap (V1's pair), megawatts not stated (D5), the UKPN back-off (D1), the secondaries (A7), Nearest grid at once (D2), the overview map on CARTO dark (D3), core hygiene last (B08).
@@ -32,7 +32,8 @@ I3 has started: train/5-pre holds the 132 kV branch on top of the train 4 candid
 Not yours any more: the held workflow files (addendum 34 lets Z1 commit them after train 4 is live and proven).
 
 ## 6. Open faults, by name
-- FAST runs away and a held stick climbs: live today; fixed in train 4.
+- FAST runs away and a held stick climbs: fixed in train 4 (building now).
+- A landmark can take a tap meant for a substation: landmarks taken out of train 4; open for a later train (WP16's owner).
 - 132 and 66 kV missing from height: live today; fixed in train 4b.
 - A project with no stated size reads "0 MW" (1,126 pins): D5, train 5.
 - Projects under 5 MW vanish from 2,500 m up, which hides those of unknown size: R3, train 5 (needs B14 first).
