@@ -1,9 +1,12 @@
 {
  "cluster": "logic integration",
- "ended": null,
+ "ended": "2026-12-06T20:41:06Z",
  "id": "L01",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/L01.json",
  "launch": 1,
+ "lessons": [
+  "Wall-clock targets on this 2-core machine depend on the load (95 s at 11.5, 290 s at 27, same tree); quote CPU seconds with the load, and queue no-browser runs too (locks/ci.lock)."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -34,11 +37,23 @@
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/CICD-18.md#L01",
  "owns": "ci.sh,ci_lib.py,ci_baseline.txt",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/L01.patch",
+ "product": {
+  "base": "0be4eeb04e58141011479d0314a691b279feff83",
+  "base_tag": "base/3",
+  "branch": "pkg/L01",
+  "commits": 6,
+  "head": "76b5ce52c927e40f62465d2549315ef88007ea51",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/L01.md",
  "role": "integrator",
  "schema": "swarm-run.v1",
  "seq": 128,
  "started": "2026-12-06T19:51:33Z",
- "status": "active",
+ "status": "ready",
+ "summary": "ci.sh (pkg/L01 76b5ce5) runs every no-browser check (B10's gate, a syntax pass, the stubbed sweep against a checked baseline, A8's node rules, A2's harness, journeys, A7's four views) in one command, one line per broken check with its owner, expected and known reds apart, a proven browser tripwire and a --trial merge mode; base/3 and 3b are green, and it caught H38 broken on train/4-pre 0051190. The pre-push guard (tested on a scratch remote) and the workflow file are diffs in /tmp/vk/build/L01/HUNKS for WP08 and the owner.",
  "title": "One command for every change: the no-browser tier as ci.sh, a push guard",
- "updated": "2026-12-06T20:40:16Z"
+ "updated": "2026-12-06T20:41:06Z"
 }
