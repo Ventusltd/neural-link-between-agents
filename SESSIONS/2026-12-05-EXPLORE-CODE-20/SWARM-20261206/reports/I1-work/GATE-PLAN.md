@@ -57,3 +57,11 @@ Queued now on 12013ea, one --all run each (my runs 3 to 6 of 9):
 3. jump: hyperjump, graph, landmarks (WP12B, B01, B02, WP16)
 4. sheets: sheet, firstscreen, lines3d, dark (B02, WP09, WP15B, A8-dark)
 Left for the final gate (or my last 3 runs): test_pilot_subfind.py after R3's test fix; test_pilot_arrival.py + test_pilot_inspect.py (N3); SUN-1's Kuiper suites (tools/explore/repokuiper/test_repokuiper_galaxy.py, test_repokuiper_speed.py, verify_playwright.py, tools/explore/swarm/test_swarm_browser.py); test_highway_rules.py browser rules; the rest of WP01's train 3 list (back, perf, horizon, compass, offline, view+highway, darkfx, declutter, v2_guard, ide, parity), which no train 4 merge has met in a browser.
+
+## Update 21:20Z: head 5d8926e (+ A8-rules2 2f6d21a tests only; + 683e2e3 I1's subfind hunk; + 5d8926e landmarks tap fix)
+Browser results, I1, on 12013ea unless said:
+- flight (zoomout incl. frame time, pose, flyhere): GREEN 20 passed (20:58Z, load about 14). Valid on 5d8926e (no later change to their files).
+- subfind (with the R3 hunk, now 683e2e3) + arrival + inspect: GREEN 40 passed, 1 skipped (21:01Z). Valid on 5d8926e.
+- stick + law: 40 passed, 3 failed (21:08Z, load 15 to 17): stick :756 settle 1.512 s vs 1.36 s bound; :793 both let go 1.646 s vs 1.45 s; :885 flight-feel effects all 0.0. node rules H22/H23/H31 pass on 12013ea (stop within 1.3 s in the law itself). Provisional reading: the machine (slow frames stretch a page-time settle, and the frame budget turns feel effects off). Rerun of the three alone queued (ticket 20, run 8 of 9) before anything is called red.
+- jump (hyperjump, graph, landmarks): queued (ticket 18). landmarks must be run again on 5d8926e (pilot-landmarks.js changed after 12013ea).
+- sheets (sheet, firstscreen, lines3d, dark): queued after jump. That is my run 9 of 9; anything more needs a grant or the final gate.
