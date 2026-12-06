@@ -14,6 +14,11 @@
    "n": 1,
    "t": "2026-12-06T22:51:32Z",
    "text": "IG4 retest.py built (/tmp/vk/build/bin/retest.py, overrides IG4/packages.json). Merge-only round on train/5-pre df335f7: clean 10, conflict 5 (B08, D2, R3, R4, WP09), in-head 37, no-package 7; conflicts noted to owners; stale old-train READYs (>=80% of added lines in head) classed in-head. Watch loop with ci.sh started 22:51Z (--watch --forecast --until 05:30); table IG4/RETEST.md"
+  },
+  {
+   "n": 2,
+   "t": "2026-12-06T23:10:48Z",
+   "text": "Coordinator's step added: after every retest round, retest.py runs IG3's build_board.py and logs its summary line (IG4/retest.log 'board rc'). The watch loop now restarts itself when retest.py changes. Head train/5-pre 8b459f5 alone: ci.sh RED: 7 broken, 15 expected, 1 not run; 471.8 s, so packages are judged by broken new vs head as well as the strict status."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATE-18.md#IG4",
@@ -23,5 +28,5 @@
  "started": "2026-12-06T22:39:13Z",
  "status": "active",
  "title": "Industrial integration lane IG4",
- "updated": "2026-12-06T22:51:32Z"
+ "updated": "2026-12-06T23:10:48Z"
 }
