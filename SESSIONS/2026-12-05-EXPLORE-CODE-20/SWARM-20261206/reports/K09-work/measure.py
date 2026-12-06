@@ -160,6 +160,7 @@ print("    distinct NESO project names %d for %d rows; names bound to more than 
 
 
 def fam(text):
+    """Kinds of plant named in a REPD technology or a NESO plant type (a NESO row may name several)."""
     t = (text or "").lower()
     out = set()
     if "offshore" in t:
@@ -170,14 +171,25 @@ def fam(text):
         out.add("solar")
     if "storage" in t or t == "bess":
         out.add("bess")
+    if "hydro" in t or "pump" in t:
+        out.add("hydro")
+    if "biomass" in t or "waste" in t or t == "act":
+        out.add("thermal")
     return out
 
 
+def kind_agrees(r):
+    a, b = fam(r.get("technology")), fam(r.get("plant_type"))
+    if not a or not r.get("plant_type"):
+        return None
+    return bool(a & b)
+
+
 for conf in ("HIGH", "MEDIUM"):
-    sel = [r for r in rec if r.get("match_confidence") == conf and fam(r.get("technology")) and r.get("plant_type")]
-    agree = sum(1 for r in sel if fam(r["technology"]) & fam(r["plant_type"]))
-    print("    %s matches where REPD names solar, storage or wind: %d; NESO plant type includes the same kind: %d (%.0f%%)" % (
-        conf, len(sel), agree, 100.0 * agree / len(sel) if sel else 0))
+    sel = [r for r in rec if r.get("match_confidence") == conf]
+    c = collections.Counter(kind_agrees(r) for r in sel)
+    print("    %s matches %d: the NESO plant type includes the REPD kind of plant for %d (%.0f%%); differs for %d; not comparable %d" % (
+        conf, len(sel), c[True], 100.0 * c[True] / len(sel), c[False], c[None]))
 
 # ---------------------------------------------------------------- B. planned changes
 print("B. PLANNED CHANGES AT CONNECTION POINTS (rows NESO publishes for a future year; not commitments, not delivery dates)")
@@ -236,6 +248,15 @@ for t in ("solar", "bess", "wind_onshore", "wind_offshore"):
     if v:
         print("  operational since 2021, %-13s %4d projects: permission to operation median %.1f years (10th to 90th centile %.1f to %.1f)" % (
             t, len(v), statistics.median(v), pct(v, 0.1), pct(v, 0.9)))
+
+_live = [r for r in rows if r["status"] in LIVE]
+_dev = collections.defaultdict(list)
+for r in _live:
+    _dev[r.get("gg_development_id")].append(r)
+_multi = [v for v in _dev.values() if len(v) > 1]
+print("  megawatts are sums of register rows: %d live rows in %d developments; %d developments hold more than one live row (%d rows, %.0f MW), "
+      "for example solar and storage on one site, so a sum counts rows, not sites" % (
+          len(_live), len(_dev), len(_multi), sum(len(v) for v in _multi), sum(r["capacity_mw"] for v in _multi for r in v)))
 
 # ---------------------------------------------------------------- D. pipeline near located connection points
 print("D. PIPELINE WITHIN %.0f km STRAIGHT LINE OF A LOCATED CONNECTION POINT (a screening count; where a project connects is not recorded in REPD)" % RADIUS_KM)
@@ -336,6 +357,9 @@ hi1 = [r for r in rec if r.get("match_confidence") == "HIGH" and len(r.get("conn
 print("  HIGH confidence rows %d; with one named site %d; of those the file marks the site as on the map for %d and not on the map for %d" % (
     sum(1 for r in rec if r.get("match_confidence") == "HIGH"), len(hi1),
     sum(1 for r in hi1 if r["connection_site_placeable"][0]), sum(1 for r in hi1 if not r["connection_site_placeable"][0])))
+print("  of those %d on the map, the kind of plant agrees for %d (the rows a declared-connection edge can honestly use today)" % (
+    sum(1 for r in hi1 if r["connection_site_placeable"][0]),
+    sum(1 for r in hi1 if r["connection_site_placeable"][0] and kind_agrees(r))))
 print("  not compared: %s" % dict(skipped))
 for k, v in sorted(res.items()):
     print("  %-13s %3d projects: the named site is the nearest mapped substation of its class or above for %d (%.0f%%); among the nearest three for %d; "
