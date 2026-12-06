@@ -25,13 +25,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 26,
+  "active": 25,
   "done": 43,
   "paused": 2,
   "queued": 56,
-  "ready": 30
+  "ready": 31
  },
- "generated": "2026-12-06T20:17:46Z",
+ "generated": "2026-12-06T20:17:49Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -5920,11 +5920,14 @@
    "c": 20,
    "cj": 1,
    "cluster": "logic integration",
-   "ended": null,
+   "ended": "2026-12-06T20:17:49Z",
    "id": "L02",
    "k": 3885189613,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/L02.json",
    "launch": 2,
+   "lessons": [
+    "The artifact zip is refused (blob host) but the build job log is readable: upload-pages-artifact's tar -cv lists every file in the artifact, so read the file list there."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -5939,14 +5942,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/CICD-18.md#L02",
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/L02.md",
    "role": "integrator",
    "schema": "swarm-run.v1",
    "seq": 129,
    "started": "2026-12-06T19:51:33Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "push2proof.py follows an explore-code run, proves the build from the run's own log (file list, digest, checkout) plus a rebuild at the sha, appends to LIVE-LOG and dry-runs the way back on a scratch clone. Proved on train 3 (27/27) and live on train 3b (21/21, deployed 20:16:14Z), with the coordinator's part cut to two to five fetches.",
    "title": "From push to proof: deploy followed, built site read back, live log, way back proved",
    "turns": 2,
-   "updated": "2026-12-06T20:03:10Z",
+   "updated": "2026-12-06T20:17:49Z",
    "used_by": []
   },
   {

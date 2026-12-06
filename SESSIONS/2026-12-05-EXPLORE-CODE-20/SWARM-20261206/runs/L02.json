@@ -1,9 +1,12 @@
 {
  "cluster": "logic integration",
- "ended": null,
+ "ended": "2026-12-06T20:17:49Z",
  "id": "L02",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/L02.json",
  "launch": 2,
+ "lessons": [
+  "The artifact zip is refused (blob host) but the build job log is readable: upload-pages-artifact's tar -cv lists every file in the artifact, so read the file list there."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -18,11 +21,13 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/CICD-18.md#L02",
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/L02.md",
  "role": "integrator",
  "schema": "swarm-run.v1",
  "seq": 129,
  "started": "2026-12-06T19:51:33Z",
- "status": "active",
+ "status": "ready",
+ "summary": "push2proof.py follows an explore-code run, proves the build from the run's own log (file list, digest, checkout) plus a rebuild at the sha, appends to LIVE-LOG and dry-runs the way back on a scratch clone. Proved on train 3 (27/27) and live on train 3b (21/21, deployed 20:16:14Z), with the coordinator's part cut to two to five fetches.",
  "title": "From push to proof: deploy followed, built site read back, live log, way back proved",
- "updated": "2026-12-06T20:03:10Z"
+ "updated": "2026-12-06T20:17:49Z"
 }
