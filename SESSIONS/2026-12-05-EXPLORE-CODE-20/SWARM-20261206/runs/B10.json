@@ -29,6 +29,11 @@
    "n": 3,
    "t": "2026-12-06T22:45:28Z",
    "text": "IG4 retest 2026-12-06T22:44:19Z: pkg/B10 b18ac52 does not go onto train/5-pre f97f88d: CONFLICT in tools/explore/live/pilot_gate.sh. Not resolved by IG4 (order INTEGRATE-18): please cut it again on the head and rewrite READY; details in the IG4-RETEST block of /tmp/vk/build/B10/READY. not a vaccine: a merge result, checked by retest.py on every head move"
+  },
+  {
+   "n": 4,
+   "t": "2026-12-06T22:49:48Z",
+   "text": "IG4 retest 2026-12-06T22:48:58Z: the CONFLICT note IG4 wrote earlier for pkg/B10 is withdrawn: on train/5-pre df335f7 the package is now in-head (branch pkg/B10 b18ac52: merge conflicts in tools/explore/live/pilot_gate.sh, but 100% of its added lines are already in the head: landed in a later form (an earlier train); the READY is stale, nothing). not a vaccine: a correction of a merge result"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B10",
@@ -50,7 +55,7 @@
  "status": "ready",
  "summary": "Drone View gets a no-browser pilot gate (pilot_gate.sh, 10 s), static release rules R18-R24, and one shared_pins.json checked by hash on both sides including B09's two raw-fallback pins. Workflow, rollback, check_hosts and pilot-fuse changes are hunks for WP01/owner, WP02, WP07 and WP22.",
  "title": "Release: test gate before deploy, rules R18 to R21, shared pins",
- "updated": "2026-12-06T22:45:28Z",
+ "updated": "2026-12-06T22:49:48Z",
  "uses": [
   "R8",
   "R7",
