@@ -1,0 +1,361 @@
+K05 results (read only; no browser). Scripts beside this file: measure.py, window.py, near_check.py, parity.mjs.
+The ordering itself is the study's (reports/KUIPER-STUDY.md C1; KUIPER-STUDY-work/results.txt M2a, M2b); these runs measure what it gives
+inside Drone View's own caps and views, and inside a 10 km survey window (owner addendum 20).
+
+################ window.py: the survey window (addendum 20)
+== W1 how much one 10 km window holds (every 10 x 10 km square on a 1 km lattice)
+  UKPN secondaries (54,558)          windows holding any:  33193; median    73, 90th centile   375, 99th  1516, most  4501 (centre 51.506, -0.133)
+  substations 33 kV and above (5,800) windows holding any: 176449; median     2, 90th centile     7, 99th    21, most    65 (centre 51.488, -0.074)
+  mapped line segments, 66 to 400 kV windows holding any: 157794; median    53, 90th centile   210, 99th   685, most  1671 (centre 52.510, -1.904)
+  phone caps below 2.5 km (cosmic@5a8ffe15 pilot-budget.js:64-67,89-92): secondaries 6,000 under 800 m and 8,000 under 2.5 km, halved at
+  the lowest quality step; substation markers 600 and 500; line segments 4,000, halved at the lowest quality step
+
+== W2 named windows: what is inside, and what a phone may draw of it
+  densest for secondaries        secondaries  4428; substations  60 (2/0/30/12/16 by class 400/275/132/66/33); line segments 550/314/441/49 = 1354
+  central London                 secondaries  4445; substations  63 (3/1/29/12/18 by class 400/275/132/66/33); line segments 544/307/432/49 = 1332
+  Croydon                        secondaries  1207; substations  32 (1/0/8/0/23 by class 400/275/132/66/33); line segments 341/381/25/0 =  747
+  Cambridge                      secondaries   483; substations  12 (0/0/4/0/8 by class 400/275/132/66/33); line segments 0/0/193/0 =  193
+  Norwich                        secondaries   647; substations  14 (0/0/4/0/10 by class 400/275/132/66/33); line segments 8/0/167/0 =  175
+  Brighton                       secondaries   533; substations   7 (0/0/2/0/5 by class 400/275/132/66/33); line segments 0/0/44/0 =   44
+  Cleve Hill solar (REPD 6502)   secondaries    70; substations   8 (3/0/4/0/1 by class 400/275/132/66/33); line segments 70/0/0/0 =   70
+  mid Suffolk                    secondaries    17; substations   1 (0/0/0/0/1 by class 400/275/132/66/33); line segments 8/0/39/0 =   47
+  Thorpe Marsh (outside UKPN)    secondaries     0 (no source registered here: unknown, not zero); substations  12 (2/2/0/7/1 by class 400/275/132/66/33); line segments 133/30/0/448 =  611
+
+== W3 the whole window on screen at once (the survey overview): secondaries under a cap
+  even    = rank under the cut read from the window's points
+  nearest = the 1,500 nearest the camera, here at the window centre (cosmic@1b975ca3 pilot-ukpn.js:348: today's detailed layer)
+  counter = stop at the cap in index-cell order, south to north (how the grid module cuts its segment list)
+  densest for secondaries: 4428 secondaries in 100 of 100 one-km cells and 1359 of 1,600 quarter-km cells
+    nearest 1,500: reaches 2481 m from the centre; 1 km cells  32/100; 250 m cells  280/1359
+    cap 1500: even draws 1499; 1 km cells 100/100; 250 m cells  888/1359; rms z over 1 km cells 0.95 | counter: 1 km cells  52/100
+    cap 3000: even draws 2997; 1 km cells 100/100; 250 m cells 1227/1359; rms z over 1 km cells 0.81 | counter: 1 km cells  70/100
+    cap 4000: even draws 4000; 1 km cells 100/100; 250 m cells 1329/1359; rms z over 1 km cells 0.89 | counter: 1 km cells  90/100
+    cap 6000: even draws 4428; 1 km cells 100/100; 250 m cells 1359/1359; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
+    cap 8000: even draws 4428; 1 km cells 100/100; 250 m cells 1359/1359; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
+    each smaller cap is inside the next: True
+  central London: 4445 secondaries in 100 of 100 one-km cells and 1369 of 1,600 quarter-km cells
+    nearest 1,500: reaches 2429 m from the centre; 1 km cells  32/100; 250 m cells  275/1369
+    cap 1500: even draws 1498; 1 km cells 100/100; 250 m cells  881/1369; rms z over 1 km cells 1.05 | counter: 1 km cells  56/100
+    cap 3000: even draws 2997; 1 km cells 100/100; 250 m cells 1219/1369; rms z over 1 km cells 0.87 | counter: 1 km cells  72/100
+    cap 4000: even draws 3997; 1 km cells 100/100; 250 m cells 1329/1369; rms z over 1 km cells 0.86 | counter: 1 km cells  90/100
+    cap 6000: even draws 4445; 1 km cells 100/100; 250 m cells 1369/1369; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
+    cap 8000: even draws 4445; 1 km cells 100/100; 250 m cells 1369/1369; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
+    each smaller cap is inside the next: True
+  Croydon: 1207 secondaries in 100 of 100 one-km cells and 850 of 1,600 quarter-km cells
+    nearest 1,500: reaches 6890 m from the centre; 1 km cells 100/100; 250 m cells  850/ 850
+    cap 1500: even draws 1207; 1 km cells 100/100; 250 m cells  850/ 850; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
+    cap 3000: even draws 1207; 1 km cells 100/100; 250 m cells  850/ 850; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
+    cap 4000: even draws 1207; 1 km cells 100/100; 250 m cells  850/ 850; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
+    cap 6000: even draws 1207; 1 km cells 100/100; 250 m cells  850/ 850; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
+    cap 8000: even draws 1207; 1 km cells 100/100; 250 m cells  850/ 850; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
+    each smaller cap is inside the next: True
+  Cleve Hill solar (REPD 6502): 70 secondaries in 18 of 100 one-km cells and 58 of 1,600 quarter-km cells
+    nearest 1,500: reaches 6679 m from the centre; 1 km cells  18/ 18; 250 m cells   58/  58
+    cap 1500: even draws   70; 1 km cells  18/ 18; 250 m cells   58/  58; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells  18/ 18
+    cap 3000: even draws   70; 1 km cells  18/ 18; 250 m cells   58/  58; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells  18/ 18
+    cap 4000: even draws   70; 1 km cells  18/ 18; 250 m cells   58/  58; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells  18/ 18
+    cap 6000: even draws   70; 1 km cells  18/ 18; 250 m cells   58/  58; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells  18/ 18
+    cap 8000: even draws   70; 1 km cells  18/ 18; 250 m cells   58/  58; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells  18/ 18
+    each smaller cap is inside the next: True
+
+== W4 flying inside the window: what is on screen from the centre, looking north, and what is drawn
+  today = nearest 1,500 within the layer's radius, points under 6 km and at lod 0 or 1 only (pilot-ukpn.js:346-348,359)
+  densest for secondaries         120 m lod 0: secondaries on screen  476 | today  256, none beyond 2474 m | even q1 cap 6000 draws  476, q3 cap 3000 draws  476 | substations on screen  4, markers today  4, even  4
+  densest for secondaries         300 m lod 0: secondaries on screen  498 | today  274, none beyond 2474 m | even q1 cap 6000 draws  498, q3 cap 3000 draws  498 | substations on screen  4, markers today  4, even  4
+  densest for secondaries        1000 m lod 1: secondaries on screen  576 | today  328, none beyond 2474 m | even q1 cap 8000 draws  576, q3 cap 4000 draws  576 | substations on screen  6, markers today  6, even  6
+  densest for secondaries        2400 m lod 1: secondaries on screen  572 | today  296, none beyond 2475 m | even q1 cap 8000 draws  572, q3 cap 4000 draws  572 | substations on screen  6, markers today  5, even  6
+  central London                  120 m lod 0: secondaries on screen  408 | today  193, none beyond 2428 m | even q1 cap 6000 draws  408, q3 cap 3000 draws  408 | substations on screen  4, markers today  4, even  4
+  central London                  300 m lod 0: secondaries on screen  430 | today  213, none beyond 2428 m | even q1 cap 6000 draws  430, q3 cap 3000 draws  430 | substations on screen  5, markers today  5, even  5
+  central London                 1000 m lod 1: secondaries on screen  510 | today  264, none beyond 2428 m | even q1 cap 8000 draws  510, q3 cap 4000 draws  510 | substations on screen  5, markers today  4, even  5
+  central London                 2400 m lod 1: secondaries on screen  536 | today  243, none beyond 2428 m | even q1 cap 8000 draws  536, q3 cap 4000 draws  536 | substations on screen  5, markers today  4, even  5
+  Croydon                         120 m lod 0: secondaries on screen  147 | today   69, none beyond 3178 m | even q1 cap 6000 draws  147, q3 cap 3000 draws  147 | substations on screen  2, markers today  2, even  2
+  Croydon                         300 m lod 0: secondaries on screen  151 | today  110, none beyond 4281 m | even q1 cap 6000 draws  151, q3 cap 3000 draws  151 | substations on screen  2, markers today  2, even  2
+  Croydon                        1000 m lod 1: secondaries on screen  164 | today  164, none beyond 5247 m | even q1 cap 8000 draws  164, q3 cap 4000 draws  164 | substations on screen  4, markers today  0, even  4
+  Croydon                        2400 m lod 1: secondaries on screen  198 | today  198, none beyond 5426 m | even q1 cap 8000 draws  198, q3 cap 4000 draws  198 | substations on screen  3, markers today  0, even  3
+  Cleve Hill solar (REPD 6502)    120 m lod 0: secondaries on screen    0 | today    0, none beyond    0 m | even q1 cap 6000 draws    0, q3 cap 3000 draws    0 | substations on screen  0, markers today  0, even  0
+  Cleve Hill solar (REPD 6502)    300 m lod 0: secondaries on screen    0 | today    0, none beyond    0 m | even q1 cap 6000 draws    0, q3 cap 3000 draws    0 | substations on screen  0, markers today  0, even  0
+  Cleve Hill solar (REPD 6502)   1000 m lod 1: secondaries on screen    0 | today    0, none beyond    0 m | even q1 cap 8000 draws    0, q3 cap 4000 draws    0 | substations on screen  0, markers today  0, even  0
+  Cleve Hill solar (REPD 6502)   2400 m lod 1: secondaries on screen    0 | today    0, none beyond    0 m | even q1 cap 8000 draws    0, q3 cap 4000 draws    0 | substations on screen  0, markers today  0, even  0
+  Norwich                         120 m lod 0: secondaries on screen   96 | today   49, none beyond 3161 m | even q1 cap 6000 draws   96, q3 cap 3000 draws   96 | substations on screen  1, markers today  1, even  1
+  Norwich                         300 m lod 0: secondaries on screen  100 | today   91, none beyond 4267 m | even q1 cap 6000 draws  100, q3 cap 3000 draws  100 | substations on screen  1, markers today  1, even  1
+  Norwich                        1000 m lod 1: secondaries on screen  118 | today  118, none beyond 4722 m | even q1 cap 8000 draws  118, q3 cap 4000 draws  118 | substations on screen  1, markers today  0, even  1
+  Norwich                        2400 m lod 1: secondaries on screen  121 | today  121, none beyond 4969 m | even q1 cap 8000 draws  121, q3 cap 4000 draws  121 | substations on screen  1, markers today  0, even  1
+
+== W5 lines inside the window: charged to the pool today against what the window holds
+  central London                  300 m lod 0: charged to the pool today  2116 (the data box,   9 km wide); in the window 1332; of those on screen  212; pool 4000, 2000 at the lowest quality step
+  central London                 1000 m lod 1: charged to the pool today  2755 (the data box,  17 km wide); in the window 1332; of those on screen  232; pool 4000, 2000 at the lowest quality step
+  central London                 2400 m lod 1: charged to the pool today  5324 (the data box,  34 km wide); in the window 1332; of those on screen  264; pool 4000, 2000 at the lowest quality step
+  Croydon                         300 m lod 0: charged to the pool today  1854 (the data box,   9 km wide); in the window  747; of those on screen    0; pool 4000, 2000 at the lowest quality step
+  Croydon                        1000 m lod 1: charged to the pool today  2023 (the data box,  17 km wide); in the window  747; of those on screen    0; pool 4000, 2000 at the lowest quality step
+  Croydon                        2400 m lod 1: charged to the pool today  4241 (the data box,  34 km wide); in the window  747; of those on screen    0; pool 4000, 2000 at the lowest quality step
+  Cleve Hill solar (REPD 6502)    300 m lod 0: charged to the pool today    83 (the data box,   9 km wide); in the window   70; of those on screen    0; pool 4000, 2000 at the lowest quality step
+  Cleve Hill solar (REPD 6502)   1000 m lod 1: charged to the pool today   836 (the data box,  17 km wide); in the window   70; of those on screen    0; pool 4000, 2000 at the lowest quality step
+  Cleve Hill solar (REPD 6502)   2400 m lod 1: charged to the pool today  1085 (the data box,  34 km wide); in the window   70; of those on screen    0; pool 4000, 2000 at the lowest quality step
+  Norwich                         300 m lod 0: charged to the pool today   142 (the data box,   9 km wide); in the window  175; of those on screen    0; pool 4000, 2000 at the lowest quality step
+  Norwich                        1000 m lod 1: charged to the pool today   672 (the data box,  17 km wide); in the window  175; of those on screen    0; pool 4000, 2000 at the lowest quality step
+  Norwich                        2400 m lod 1: charged to the pool today   772 (the data box,  34 km wide); in the window  175; of those on screen    0; pool 4000, 2000 at the lowest quality step
+
+== W6 lines at survey heights: what today's cut shows of what is on screen (budget v2 as scoped; as measure.py M6)
+  central London  300 m lod 0: charged  2116; on screen 158/48/38/2       =  246 (inside the window  212) | q1 shown 158/48/38/2       nothing drawn for none | q3 shown 158/48/38/0       nothing drawn for ['66']
+  central London 1000 m lod 1: charged  2756; on screen 164/126/156/2     =  448 (inside the window  232) | q1 shown 164/126/156/2     nothing drawn for none | q3 shown 164/126/0/0       nothing drawn for ['132', '66']
+  central London 2400 m lod 1: charged  5324; on screen 414/407/369/2     = 1192 (inside the window  264) | q1 shown 414/407/0/0       nothing drawn for ['132', '66'] | q3 shown 414/0/0/0         nothing drawn for ['275', '132', '66']
+  Birmingham      300 m lod 0: charged  2418; on screen 43/69/223/0       =  335 (inside the window  210) | q1 shown 43/69/223/0       nothing drawn for none | q3 shown 43/69/163/0       nothing drawn for none
+  Birmingham     1000 m lod 1: charged  4500; on screen 45/71/269/0       =  385 (inside the window  253) | q1 shown 45/71/253/0       nothing drawn for none | q3 shown 45/71/0/0         nothing drawn for ['132']
+  Birmingham     2400 m lod 1: charged  6372; on screen 139/129/374/0     =  642 (inside the window  255) | q1 shown 139/129/92/0      nothing drawn for none | q3 shown 139/129/0/0       nothing drawn for ['132']
+  Croydon         300 m lod 0: charged  1854; on screen 12/257/130/10     =  409 (inside the window    0) | q1 shown 12/257/130/10     nothing drawn for none | q3 shown 12/257/130/10     nothing drawn for none
+  Croydon        1000 m lod 1: charged  2023; on screen 14/263/133/10     =  420 (inside the window    0) | q1 shown 14/263/133/10     nothing drawn for none | q3 shown 14/263/133/0      nothing drawn for ['66']
+  Croydon        2400 m lod 1: charged  4242; on screen 808/387/518/64    = 1777 (inside the window    0) | q1 shown 808/387/437/0     nothing drawn for ['66'] | q3 shown 808/0/0/0         nothing drawn for ['275', '132', '66']
+  Thorpe Marsh    300 m lod 0: charged  1133; on screen 46/0/0/6          =   52 (inside the window   15) | q1 shown 46/0/0/6          nothing drawn for none | q3 shown 46/0/0/6          nothing drawn for none
+  Thorpe Marsh   1000 m lod 1: charged  1820; on screen 47/0/0/8          =   55 (inside the window   16) | q1 shown 47/0/0/8          nothing drawn for none | q3 shown 47/0/0/8          nothing drawn for none
+  Thorpe Marsh   2400 m lod 1: charged  5804; on screen 175/13/124/257    =  569 (inside the window   14) | q1 shown 175/13/124/0      nothing drawn for ['66'] | q3 shown 175/13/11/0       nothing drawn for ['66']
+
+== W7 if the registry issues its first ordinals along a space-filling curve (K04): the same law inside the densest window
+  ordinal = row in site id order (today)   cap 1500: drawn 1499; 1 km cells 100/100; 250 m cells  888/1359; rms z over 1 km cells 0.95
+  ordinal = row in site id order (today)   cap 3000: drawn 2997; 1 km cells 100/100; 250 m cells 1227/1359; rms z over 1 km cells 0.81
+  ordinal issued along a Hilbert curve     cap 1500: drawn 1497; 1 km cells 100/100; 250 m cells  928/1359; rms z over 1 km cells 0.44
+  ordinal issued along a Hilbert curve     cap 3000: drawn 2997; 1 km cells 100/100; 250 m cells 1229/1359; rms z over 1 km cells 0.50
+
+== W8 the wire: where one window's secondaries sit when rows are stored by rank (K04: 16 shards by the rank's top bits)
+  central London                 4445 sites: in 16 of 16 rank shards (264 to 291 a shard); a window needs every shard that holds one of its sites
+  Cleve Hill solar (REPD 6502)     70 sites: in 16 of 16 rank shards (2 to 8 a shard); a window needs every shard that holds one of its sites
+  bytes a row in rank order: 28.4 (KUIPER-STUDY-work/results.txt M4: 116,266 B for the first 4,096 rows)
+
+################ near_check.py: the nearest-1,500 cut of the detailed secondaries layer
+London    300 m lod 0: within the  4300 m radius  3104; on screen   535; today (nearest 1,500) draws  213 of them, none beyond  2428 m; even at cap 6000 draws 535
+London   1500 m lod 1: within the 11500 m radius  9577; on screen  1759; today (nearest 1,500) draws  264 of them, none beyond  2428 m; even at cap 8000 draws 1759
+Croydon   300 m lod 0: within the  4300 m radius   770; on screen   211; today (nearest 1,500) draws  110 of them, none beyond  4281 m; even at cap 6000 draws 211
+Croydon  1500 m lod 1: within the 11500 m radius  4306; on screen  3345; today (nearest 1,500) draws  252 of them, none beyond  6329 m; even at cap 8000 draws 3345
+Norwich   300 m lod 0: within the  4300 m radius   537; on screen   104; today (nearest 1,500) draws   91 of them, none beyond  4267 m; even at cap 6000 draws 104
+Norwich  1500 m lod 1: within the 11500 m radius  1041; on screen   170; today (nearest 1,500) draws  150 of them, none beyond 11411 m; even at cap 8000 draws 170
+Brighton  300 m lod 0: within the  4300 m radius   435; on screen   101; today (nearest 1,500) draws   80 of them, none beyond  4296 m; even at cap 6000 draws 101
+Brighton 1500 m lod 1: within the 11500 m radius   837; on screen   283; today (nearest 1,500) draws  137 of them, none beyond 11492 m; even at cap 8000 draws 283
+
+################ measure.py: the cut, markers, labels, the cloud and lines in the core's views
+== M0 the law, and a parity vector for the browser test
+  rank(i) = (i * 2654435769) mod 2^32 ; i = 0..7 -> [0, 2654435769, 1013904242, 3668340011, 2027808484, 387276957, 3041712726, 1401181199]
+  rank(5799) = 4205202863 ; rank(54557) = 344962805
+  sha256 of ranks 0..5799 as little-endian uint32: 4bd9e717be6dd0da ; of 0..54557: e8400eb4ad4c86fb
+  ranks distinct below 54,558: True
+
+== M1 the order Drone View holds is the order the study measured
+  substations 5800 ; release GeoJSON order equals the parquet feature_index order: True
+  GeoJSON ids are "grid_substations:<row>" for every row: True
+  classes {400: 278, 275: 211, 132: 1187, 66: 290, 33: 3834}
+
+== M2 the cut never passes its cap (whole layer)
+  plain: T = floor(2^32 x cap / n).  read: T read from the candidates in steps of 2^22 (1,024 steps)
+  n= 5800 plain cap:drawn-cap  80:+1 100:+1 150:+1 250:+1 300:+2 400:+1 500:+1 600:+2 2000:+1
+  n= 5800 read  cap:drawn-cap  80:+0 100:-3 150:-2 250:-5 300:-5 400:-3 500:-1 600:-4 2000:-6
+  n=54558 plain cap:drawn-cap  750:+0 1500:+0 3000:+1 4096:+0 6000:+1 8000:+1 10000:+1 12000:+0 15000:+0 16000:+1 20000:+0
+  n=54558 read  cap:drawn-cap  750:-4 1500:-8 3000:-16 4096:-47 6000:-32 8000:-8 10000:-37 12000:-12 15000:-28 16000:-15 20000:-20
+
+== M3 substation markers on screen (classes are listed 400/275/132/66/33)
+  today = budget v2 as scoped (cosmic@5a8ffe15 pilot-budget.js:64-75; cosmic@f55b395 pilot-grid.js:253-264): classes under
+          subsMin get no marker, then class first, nearest first
+  even  = rank under the cut read from the markers on screen; each class on screen keeps at least its lowest rank
+  London       300 m lod 0: on screen    7 0/0/7/0/0         cap 600 | today   7 0/0/7/0/0     no marker for none          screen cells  5/ 5 | even   7 0/0/7/0/0        no marker for none, floor 0, cells  5/ 5
+  London      1500 m lod 1: on screen   25 1/0/10/1/13       cap 500 | today  12 1/0/10/1/0    no marker for [33]          screen cells  8/13 | even  25 1/0/10/1/13      no marker for none, floor 0, cells 13/13
+  London      4000 m lod 2: on screen   57 5/4/18/1/29       cap 400 | today  27 5/4/18/0/0    no marker for [66, 33]      screen cells 10/17 | even  57 5/4/18/1/29      no marker for none, floor 0, cells 17/17
+  London     12000 m lod 3: on screen  142 9/10/35/2/86      cap 300 | today  19 9/10/0/0/0    no marker for [132, 66, 33] screen cells  8/27 | even 142 9/10/35/2/86     no marker for none, floor 0, cells 27/27
+  Birmingham   300 m lod 0: on screen    1 0/1/0/0/0         cap 600 | today   1 0/1/0/0/0     no marker for none          screen cells  1/ 1 | even   1 0/1/0/0/0        no marker for none, floor 0, cells  1/ 1
+  Birmingham  1500 m lod 1: on screen    3 0/1/2/0/0         cap 500 | today   3 0/1/2/0/0     no marker for none          screen cells  3/ 3 | even   3 0/1/2/0/0        no marker for none, floor 0, cells  3/ 3
+  Birmingham  4000 m lod 2: on screen    9 1/2/6/0/0         cap 400 | today   9 1/2/6/0/0     no marker for none          screen cells  6/ 6 | even   9 1/2/6/0/0        no marker for none, floor 0, cells  6/ 6
+  Birmingham 12000 m lod 3: on screen  114 6/3/27/2/76       cap 300 | today   9 6/3/0/0/0     no marker for [132, 66, 33] screen cells  5/18 | even 114 6/3/27/2/76      no marker for none, floor 0, cells 18/18
+  Manchester  1500 m lod 1: on screen    6 1/0/4/0/1         cap 500 | today   5 1/0/4/0/0     no marker for [33]          screen cells  4/ 4 | even   6 1/0/4/0/1        no marker for none, floor 0, cells  4/ 4
+  Manchester  4000 m lod 2: on screen   16 2/0/8/0/6         cap 400 | today  10 2/0/8/0/0     no marker for [33]          screen cells  6/ 8 | even  16 2/0/8/0/6        no marker for none, floor 0, cells  8/ 8
+  Manchester 12000 m lod 3: on screen   38 3/0/12/0/23       cap 300 | today   3 3/0/0/0/0     no marker for [132, 33]     screen cells  3/14 | even  38 3/0/12/0/23      no marker for none, floor 0, cells 14/14
+  Glasgow      300 m lod 0: on screen    2 0/2/0/0/0         cap 600 | today   2 0/2/0/0/0     no marker for none          screen cells  2/ 2 | even   2 0/2/0/0/0        no marker for none, floor 0, cells  2/ 2
+  Glasgow     1500 m lod 1: on screen    2 0/2/0/0/0         cap 500 | today   2 0/2/0/0/0     no marker for none          screen cells  2/ 2 | even   2 0/2/0/0/0        no marker for none, floor 0, cells  2/ 2
+  Glasgow     4000 m lod 2: on screen    3 0/1/0/0/2         cap 400 | today   1 0/1/0/0/0     no marker for [33]          screen cells  1/ 3 | even   3 0/1/0/0/2        no marker for none, floor 0, cells  3/ 3
+  Glasgow    12000 m lod 3: on screen   20 0/2/7/0/11        cap 300 | today   2 0/2/0/0/0     no marker for [132, 33]     screen cells  1/10 | even  20 0/2/7/0/11       no marker for none, floor 0, cells 10/10
+  Norwich      300 m lod 0: on screen    1 0/0/0/0/1         cap 600 | today   1 0/0/0/0/1     no marker for none          screen cells  1/ 1 | even   1 0/0/0/0/1        no marker for none, floor 0, cells  1/ 1
+  Norwich     1500 m lod 1: on screen    6 0/0/0/0/6         cap 500 | today   0 0/0/0/0/0     no marker for [33]          screen cells  0/ 3 | even   6 0/0/0/0/6        no marker for none, floor 0, cells  3/ 3
+  Norwich     4000 m lod 2: on screen   12 0/0/0/0/12        cap 400 | today   0 0/0/0/0/0     no marker for [33]          screen cells  0/ 8 | even  12 0/0/0/0/12       no marker for none, floor 0, cells  8/ 8
+  Norwich    12000 m lod 3: on screen   14 0/0/2/0/12        cap 300 | today   0 0/0/0/0/0     no marker for [132, 33]     screen cells  0/ 8 | even  14 0/0/2/0/12       no marker for none, floor 0, cells  8/ 8
+  Cardiff      300 m lod 0: on screen    5 0/0/1/0/4         cap 600 | today   5 0/0/1/0/4     no marker for none          screen cells  4/ 4 | even   5 0/0/1/0/4        no marker for none, floor 0, cells  4/ 4
+  Cardiff     1500 m lod 1: on screen   12 0/0/2/0/10        cap 500 | today   2 0/0/2/0/0     no marker for [33]          screen cells  2/ 9 | even  12 0/0/2/0/10       no marker for none, floor 0, cells  9/ 9
+  Cardiff     4000 m lod 2: on screen   40 1/0/8/2/29        cap 400 | today   9 1/0/8/0/0     no marker for [66, 33]      screen cells  6/16 | even  40 1/0/8/2/29       no marker for none, floor 0, cells 16/16
+  Cardiff    12000 m lod 3: on screen   57 2/0/10/18/27      cap 300 | today   2 2/0/0/0/0     no marker for [132, 66, 33] screen cells  2/20 | even  57 2/0/10/18/27     no marker for none, floor 0, cells 20/20
+  Inverness   1500 m lod 1: on screen    2 0/0/0/0/2         cap 500 | today   0 0/0/0/0/0     no marker for [33]          screen cells  0/ 2 | even   2 0/0/0/0/2        no marker for none, floor 0, cells  2/ 2
+  Inverness   4000 m lod 2: on screen   11 0/1/1/0/9         cap 400 | today   2 0/1/1/0/0     no marker for [33]          screen cells  2/ 8 | even  11 0/1/1/0/9        no marker for none, floor 0, cells  8/ 8
+  Inverness  12000 m lod 3: on screen   24 0/4/7/0/13        cap 300 | today   4 0/4/0/0/0     no marker for [132, 33]     screen cells  3/13 | even  24 0/4/7/0/13       no marker for none, floor 0, cells 13/13
+  26 views: a class on screen with no marker: today 18 views, even 0; even markers over the cap in 0 views
+
+== M3b whole network on screen (5,800): markers at lod 4, lod 5 and in a jump
+  lod 4 region    cap 250: today (class first) 250/0/0/0/0   100 km cells 28/56 | even 245: 13/10/41/12/169 floor 0, 100 km cells 42/56
+  lod 5 national  cap 150: today (class first) 150/0/0/0/0   100 km cells 26/56 | even 142: 7/4/25/5/101    floor 0, 100 km cells 36/56
+  jump            cap  80: today (class first) 80/0/0/0/0    100 km cells 22/56 | even  74: 1/3/13/3/54     floor 0, 100 km cells 28/56
+
+== M4 labels under the phone cap (the order handed to the core placer; its overlap rejections are not modelled)
+  today = named markers within 3 km (6 km for 275 kV class and above), priority 40 + class/100, then nearest
+          (cosmic@f55b395 pilot-grid.js:272-276; cosmic@1b975ca3 pilot.js:850)
+  even  = the same window; the lowest rank of each class first, highest voltage first, then the rest by rank
+  London       300 m lod 0 cap 8: named in the window   3, classes 1 | today 0/0/3/0/0  | even 0/0/3/0/0
+  London      1500 m lod 1 cap 6: named in the window   3, classes 2 | today 0/0/2/0/1  | even 0/0/2/0/1
+  Birmingham   300 m lod 0 cap 8: named in the window   1, classes 1 | today 0/1/0/0/0  | even 0/1/0/0/0
+  Birmingham  1500 m lod 1 cap 6: named in the window   2, classes 2 | today 0/1/1/0/0  | even 0/1/1/0/0
+  Birmingham  4000 m lod 2 cap 5: named in the window   1, classes 1 | today 0/1/0/0/0  | even 0/1/0/0/0
+  Manchester  1500 m lod 1 cap 6: named in the window   1, classes 1 | today 0/0/1/0/0  | even 0/0/1/0/0
+  Glasgow      300 m lod 0 cap 8: named in the window   2, classes 1 | today 0/2/0/0/0  | even 0/2/0/0/0
+  Glasgow     1500 m lod 1 cap 6: named in the window   2, classes 1 | today 0/2/0/0/0  | even 0/2/0/0/0
+  Glasgow     4000 m lod 2 cap 5: named in the window   1, classes 1 | today 0/1/0/0/0  | even 0/1/0/0/0
+  Norwich      300 m lod 0 cap 8: named in the window   1, classes 1 | today 0/0/0/0/1  | even 0/0/0/0/1
+  Norwich     1500 m lod 1 cap 6: named in the window   1, classes 1 | today 0/0/0/0/1  | even 0/0/0/0/1
+  Cardiff      300 m lod 0 cap 8: named in the window   1, classes 1 | today 0/0/0/0/1  | even 0/0/0/0/1
+  Cardiff     1500 m lod 1 cap 6: named in the window   2, classes 1 | today 0/0/0/0/2  | even 0/0/0/0/2
+  13 views with a named marker in the window: a class there with no name: today 0, even 0
+
+== M5 the secondaries cloud
+  UKPN sites 54558 ; rows in site id order: True
+  even = rank under the cut read from the points on screen.  counter = stop at the cap in index-cell order, south to north
+         (not in the tree: the cloud is not built; it is how the grid module cuts its segment list today)
+  whole footprint on screen    cap 20000: on screen 54558 | even draws 19980 (-20), 5 km cells kept 1075/1177 =  91.3% | counter keeps  360/1177 =  30.6%
+  whole footprint on screen    cap 15000: on screen 54558 | even draws 14972 (-28), 5 km cells kept 1036/1177 =  88.0% | counter keeps  333/1177 =  28.3%
+  whole footprint on screen    cap 10000: on screen 54558 | even draws  9963 (-37), 5 km cells kept  968/1177 =  82.2% | counter keeps  280/1177 =  23.8%
+  whole footprint on screen    cap  1500: on screen 54558 | even draws  1492 (-8), 5 km cells kept  521/1177 =  44.3% | counter keeps   24/1177 =   2.0%
+  London 4000 m lod 2          cap 12000: on screen  3081 | even draws  3081 (+0), 5 km cells kept   31/  31 = 100.0% | counter keeps   31/  31 = 100.0%
+  London 4000 m lod 2          cap  9000: on screen  3081 | even draws  3081 (+0), 5 km cells kept   31/  31 = 100.0% | counter keeps   31/  31 = 100.0%
+  London 4000 m lod 2          cap  6000: on screen  3081 | even draws  3081 (+0), 5 km cells kept   31/  31 = 100.0% | counter keeps   31/  31 = 100.0%
+  London 12000 m lod 3         cap 16000: on screen  6413 | even draws  6413 (+0), 5 km cells kept  150/ 150 = 100.0% | counter keeps  150/ 150 = 100.0%
+  London 12000 m lod 3         cap 12000: on screen  6413 | even draws  6413 (+0), 5 km cells kept  150/ 150 = 100.0% | counter keeps  150/ 150 = 100.0%
+  London 12000 m lod 3         cap  8000: on screen  6413 | even draws  6413 (+0), 5 km cells kept  150/ 150 = 100.0% | counter keeps  150/ 150 = 100.0%
+  Norwich 4000 m lod 2         cap 12000: on screen   419 | even draws   419 (+0), 5 km cells kept   22/  22 = 100.0% | counter keeps   22/  22 = 100.0%
+  Norwich 4000 m lod 2         cap  9000: on screen   419 | even draws   419 (+0), 5 km cells kept   22/  22 = 100.0% | counter keeps   22/  22 = 100.0%
+  Norwich 4000 m lod 2         cap  6000: on screen   419 | even draws   419 (+0), 5 km cells kept   22/  22 = 100.0% | counter keeps   22/  22 = 100.0%
+  Norwich 12000 m lod 3        cap 16000: on screen   337 | even draws   337 (+0), 5 km cells kept   24/  24 = 100.0% | counter keeps   24/  24 = 100.0%
+  Norwich 12000 m lod 3        cap 12000: on screen   337 | even draws   337 (+0), 5 km cells kept   24/  24 = 100.0% | counter keeps   24/  24 = 100.0%
+  Norwich 12000 m lod 3        cap  8000: on screen   337 | even draws   337 (+0), 5 km cells kept   24/  24 = 100.0% | counter keeps   24/  24 = 100.0%
+
+== M6 lines below 25 km: where the pool goes today
+  today = budget v2 as scoped (cosmic@f55b395 pilot-grid.js:193-200): every segment in the data box is charged to the pool
+          before any is projected; 400 kV first, then 275, 132, 66 (66 kV has a reserve from lod 2); each list is cut where
+          the pool ends, in cell order (south to north, west to east)
+  400 kV: lines  4106, vertices  37506, segments  33400, 450 m segments  14096
+  275 kV: lines  2935, vertices  24856, segments  21921, 450 m segments   8597
+  132 kV: lines  6227, vertices  81327, segments  75100, 450 m segments  27374
+   66 kV: lines  1171, vertices  18341, segments  17170, 450 m segments   4570
+  London       300 m lod 0: in the box 952/469/617/78        =  2116, on screen 158/48/38/2         =  246 (12%) | q1 pool 4000+   0: shown 158/48/38/2         =  246, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 158/48/38/0         =  244, voltage on screen with nothing drawn: ['66']
+  London      1500 m lod 1: in the box 1279/703/960/104      =  3046, on screen 176/134/161/2       =  473 (16%) | q1 pool 4000+   0: shown 176/134/161/2       =  473, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 176/134/0/0         =  310, voltage on screen with nothing drawn: ['132', '66']
+  London      4000 m lod 2: in the box 870/817/882/50        =  2619, on screen 132/188/177/3       =  500 (19%) | q1 pool 3500+1000: shown 132/188/177/3       =  500, voltage on screen with nothing drawn: none | q3 pool 1750+ 500: shown 132/188/0/3         =  323, voltage on screen with nothing drawn: ['132']
+  London     12000 m lod 3: in the box 2948/923/3732/50      =  7653, on screen 457/211/851/5       = 1524 (20%) | q1 pool 3000+1000: shown 457/0/0/5           =  462, voltage on screen with nothing drawn: ['275', '132'] | q3 pool 1500+ 500: shown 14/0/0/5            =   19, voltage on screen with nothing drawn: ['275', '132']
+  Birmingham   300 m lod 0: in the box 67/304/2047/0         =  2418, on screen 43/69/223/0         =  335 (14%) | q1 pool 4000+   0: shown 43/69/223/0         =  335, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 43/69/163/0         =  275, voltage on screen with nothing drawn: none
+  Birmingham  1500 m lod 1: in the box 464/1024/3436/0       =  4924, on screen 135/121/342/0       =  598 (12%) | q1 pool 4000+   0: shown 135/121/226/0       =  482, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 135/121/0/0         =  256, voltage on screen with nothing drawn: ['132']
+  Birmingham  4000 m lod 2: in the box 592/670/1496/62       =  2820, on screen 145/82/193/0        =  420 (15%) | q1 pool 3500+1000: shown 145/82/193/0        =  420, voltage on screen with nothing drawn: none | q3 pool 1750+ 500: shown 145/82/5/0          =  232, voltage on screen with nothing drawn: none
+  Birmingham 12000 m lod 3: in the box 2279/1212/4376/796    =  8663, on screen 355/279/739/124     = 1497 (17%) | q1 pool 3000+1000: shown 355/73/0/124        =  552, voltage on screen with nothing drawn: ['132'] | q3 pool 1500+ 500: shown 191/0/0/0           =  191, voltage on screen with nothing drawn: ['275', '132', '66']
+  Manchester   300 m lod 0: in the box 153/294/312/0         =   759, on screen 0/31/8/0            =   39 ( 5%) | q1 pool 4000+   0: shown 0/31/8/0            =   39, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 0/31/8/0            =   39, voltage on screen with nothing drawn: none
+  Manchester  1500 m lod 1: in the box 410/666/892/0         =  1968, on screen 44/71/165/0         =  280 (14%) | q1 pool 4000+   0: shown 44/71/165/0         =  280, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 44/71/165/0         =  280, voltage on screen with nothing drawn: none
+  Manchester  4000 m lod 2: in the box 477/366/948/0         =  1791, on screen 111/43/201/0        =  355 (20%) | q1 pool 3500+1000: shown 111/43/201/0        =  355, voltage on screen with nothing drawn: none | q3 pool 1750+ 500: shown 111/43/201/0        =  355, voltage on screen with nothing drawn: none
+  Manchester 12000 m lod 3: in the box 1767/1335/3726/943    =  7771, on screen 192/57/333/0        =  582 ( 7%) | q1 pool 3000+1000: shown 192/57/0/0          =  249, voltage on screen with nothing drawn: ['132'] | q3 pool 1500+ 500: shown 130/0/0/0           =  130, voltage on screen with nothing drawn: ['275', '132']
+  Glasgow      300 m lod 0: in the box 8/783/1446/0          =  2237, on screen 0/222/0/0           =  222 (10%) | q1 pool 4000+   0: shown 0/222/0/0           =  222, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 0/222/0/0           =  222, voltage on screen with nothing drawn: none
+  Glasgow     1500 m lod 1: in the box 83/1022/1815/0        =  2920, on screen 0/238/0/0           =  238 ( 8%) | q1 pool 4000+   0: shown 0/238/0/0           =  238, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 0/238/0/0           =  238, voltage on screen with nothing drawn: none
+  Glasgow     4000 m lod 2: in the box 270/677/444/0         =  1391, on screen 0/75/0/0            =   75 ( 5%) | q1 pool 3500+1000: shown 0/75/0/0            =   75, voltage on screen with nothing drawn: none | q3 pool 1750+ 500: shown 0/75/0/0            =   75, voltage on screen with nothing drawn: none
+  Glasgow    12000 m lod 3: in the box 722/1651/2023/0       =  4396, on screen 88/187/334/0        =  609 (14%) | q1 pool 3000+1000: shown 88/187/0/0          =  275, voltage on screen with nothing drawn: ['132'] | q3 pool 1500+ 500: shown 88/48/0/0           =  136, voltage on screen with nothing drawn: ['132']
+  Norwich      300 m lod 0: in the box 7/0/135/0             =   142, on screen 0/0/0/0             =    0 ( 0%) | q1 pool 4000+   0: shown 0/0/0/0             =    0, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 0/0/0/0             =    0, voltage on screen with nothing drawn: none
+  Norwich     1500 m lod 1: in the box 136/0/536/0           =   672, on screen 0/0/0/0             =    0 ( 0%) | q1 pool 4000+   0: shown 0/0/0/0             =    0, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 0/0/0/0             =    0, voltage on screen with nothing drawn: none
+  Norwich     4000 m lod 2: in the box 94/0/322/0            =   416, on screen 0/0/13/0            =   13 ( 3%) | q1 pool 3500+1000: shown 0/0/13/0            =   13, voltage on screen with nothing drawn: none | q3 pool 1750+ 500: shown 0/0/13/0            =   13, voltage on screen with nothing drawn: none
+  Norwich    12000 m lod 3: in the box 371/0/1013/0          =  1384, on screen 0/0/20/0            =   20 ( 1%) | q1 pool 3000+1000: shown 0/0/20/0            =   20, voltage on screen with nothing drawn: none | q3 pool 1500+ 500: shown 0/0/20/0            =   20, voltage on screen with nothing drawn: none
+  Cardiff      300 m lod 0: in the box 35/118/1308/2         =  1463, on screen 29/31/206/2         =  268 (18%) | q1 pool 4000+   0: shown 29/31/206/2         =  268, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 29/31/206/2         =  268, voltage on screen with nothing drawn: none
+  Cardiff     1500 m lod 1: in the box 244/310/2000/341      =  2895, on screen 55/34/388/60        =  537 (19%) | q1 pool 4000+   0: shown 55/34/388/60        =  537, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 55/34/97/0          =  186, voltage on screen with nothing drawn: ['66']
+  Cardiff     4000 m lod 2: in the box 390/424/1291/301      =  2406, on screen 95/21/289/170       =  575 (24%) | q1 pool 3500+1000: shown 95/21/289/170       =  575, voltage on screen with nothing drawn: none | q3 pool 1750+ 500: shown 95/21/110/170       =  396, voltage on screen with nothing drawn: none
+  Cardiff    12000 m lod 3: in the box 1551/762/3486/1060    =  6859, on screen 148/41/349/688      = 1226 (18%) | q1 pool 3000+1000: shown 148/41/0/681        =  870, voltage on screen with nothing drawn: ['132'] | q3 pool 1500+ 500: shown 148/0/0/299         =  447, voltage on screen with nothing drawn: ['275', '132']
+  Inverness    300 m lod 0: in the box 0/302/271/0           =   573, on screen 0/0/0/0             =    0 ( 0%) | q1 pool 4000+   0: shown 0/0/0/0             =    0, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 0/0/0/0             =    0, voltage on screen with nothing drawn: none
+  Inverness   1500 m lod 1: in the box 17/611/762/0          =  1390, on screen 0/39/68/0           =  107 ( 8%) | q1 pool 4000+   0: shown 0/39/68/0           =  107, voltage on screen with nothing drawn: none | q3 pool 2000+   0: shown 0/39/68/0           =  107, voltage on screen with nothing drawn: none
+  Inverness   4000 m lod 2: in the box 37/358/474/0          =   869, on screen 0/64/75/0           =  139 (16%) | q1 pool 3500+1000: shown 0/64/75/0           =  139, voltage on screen with nothing drawn: none | q3 pool 1750+ 500: shown 0/64/75/0           =  139, voltage on screen with nothing drawn: none
+  Inverness  12000 m lod 3: in the box 181/738/1398/0        =  2317, on screen 0/204/322/0         =  526 (23%) | q1 pool 3000+1000: shown 0/204/322/0         =  526, voltage on screen with nothing drawn: none | q3 pool 1500+ 500: shown 0/204/0/0           =  204, voltage on screen with nothing drawn: ['132']
+  q1, 28 views: pool spent in 6; something on screen not drawn in 6; a voltage on screen dropped whole in 5; what is on screen fits the pool in 28
+  q3, 28 views: pool spent in 16; something on screen not drawn in 14; a voltage on screen dropped whole in 11; what is on screen fits the pool in 28
+  share of charged segments that are on screen: median 14%, range 0% to 24%
+
+== M6c a pool forced short of what is on screen: one ratio, thinned along the line (London and Birmingham, 12,000 m)
+  grant = wanted x pool / all wanted, at least 1; a vertex on screen is kept when rank(vertex) is under the cut read at
+  grant less the lines on screen, or when it is the first of its line on screen; a chord runs to the next kept vertex
+  London     pool 1524 of 1524 on screen: 400 kV 457 of 457 chords, 153 of 153 lines; 275 kV 211 of 211 chords, 128 of 128 lines; 132 kV 851 of 851 chords, 234 of 234 lines; 66 kV 5 of 5 chords, 5 of 5 lines; drawn 1524
+  London     pool  800 of 1524 on screen: 400 kV 239 of 457 chords, 153 of 153 lines; 275 kV 109 of 211 chords, 109 of 128 lines; 132 kV 446 of 851 chords, 234 of 234 lines; 66 kV 2 of 5 chords, 2 of 5 lines; drawn 796
+  London     pool  400 of 1524 on screen: 400 kV 119 of 457 chords, 119 of 153 lines; 275 kV 55 of 211 chords, 55 of 128 lines; 132 kV 223 of 851 chords, 223 of 234 lines; 66 kV 1 of 5 chords, 1 of 5 lines; drawn 398
+  Birmingham pool 1497 of 1497 on screen: 400 kV 355 of 355 chords, 41 of 41 lines; 275 kV 279 of 279 chords, 80 of 80 lines; 132 kV 739 of 739 chords, 184 of 184 lines; 66 kV 124 of 124 chords, 29 of 29 lines; drawn 1497
+  Birmingham pool  800 of 1497 on screen: 400 kV 189 of 355 chords, 41 of 41 lines; 275 kV 149 of 279 chords, 80 of 80 lines; 132 kV 394 of 739 chords, 184 of 184 lines; 66 kV 66 of 124 chords, 29 of 29 lines; drawn 798
+  Birmingham pool  400 of 1497 on screen: 400 kV 94 of 355 chords, 41 of 41 lines; 275 kV 74 of 279 chords, 74 of 80 lines; 132 kV 197 of 739 chords, 184 of 184 lines; 66 kV 33 of 124 chords, 29 of 29 lines; drawn 398
+
+== M6b thinning along the line: how far the drawn chord strays from the vertices it skips (all GB, mapped vertices)
+  keep a vertex when rank(vertex) < keep x 2^32 or it starts or ends its line
+  keep 50% 400 kV:  18742 chords for  33400 segments (56.1%; the line ends hold it above 50%), longest skip  2 vertices, stray p50   2.2 m, p95  103.8 m, max   611.7 m
+  keep 50% 275 kV:  12413 chords for  21921 segments (56.6%; the line ends hold it above 50%), longest skip  2 vertices, stray p50   2.0 m, p95  106.2 m, max   304.6 m
+  keep 50% 132 kV:  40647 chords for  75100 segments (54.1%; the line ends hold it above 50%), longest skip  2 vertices, stray p50   2.2 m, p95   89.6 m, max  1682.3 m
+  keep 50%  66 kV:   9169 chords for  17170 segments (53.4%; the line ends hold it above 50%), longest skip  2 vertices, stray p50   1.8 m, p95   55.7 m, max  1368.3 m
+  keep 25% 400 kV:  11391 chords for  33400 segments (34.1%; the line ends hold it above 25%), longest skip  4 vertices, stray p50   9.3 m, p95  200.8 m, max   761.8 m
+  keep 25% 275 kV:   7677 chords for  21921 segments (35.0%; the line ends hold it above 25%), longest skip  4 vertices, stray p50  13.2 m, p95  205.2 m, max   597.4 m
+  keep 25% 132 kV:  23417 chords for  75100 segments (31.2%; the line ends hold it above 25%), longest skip  4 vertices, stray p50  12.1 m, p95  177.0 m, max  2968.4 m
+  keep 25%  66 kV:   5163 chords for  17170 segments (30.1%; the line ends hold it above 25%), longest skip  4 vertices, stray p50  10.9 m, p95  112.3 m, max  2676.6 m
+  keep 10% 400 kV:   6997 chords for  33400 segments (20.9%; the line ends hold it above 10%), longest skip 12 vertices, stray p50  50.6 m, p95  548.6 m, max  1622.4 m
+  keep 10% 275 kV:   4809 chords for  21921 segments (21.9%; the line ends hold it above 10%), longest skip 12 vertices, stray p50  52.0 m, p95  525.3 m, max  1540.8 m
+  keep 10% 132 kV:  13089 chords for  75100 segments (17.4%; the line ends hold it above 10%), longest skip 12 vertices, stray p50  59.2 m, p95  459.5 m, max  6301.7 m
+  keep 10%  66 kV:   2768 chords for  17170 segments (16.1%; the line ends hold it above 10%), longest skip 12 vertices, stray p50  45.4 m, p95  302.2 m, max  6077.2 m
+
+== M7 lines from 25 km: the grid ladder, and what a short pool does
+  400 kV snapped segments, all GB: 1 km 7439, 1.4 km 5455, 2.5 km 3031, 3.5 km 2151, 5 km 1489, 7 km 1035, 10 km 707, 14 km 487, 20 km 315
+  275 kV snapped segments, all GB: 1 km 4393, 1.4 km 3183, 2.5 km 1795, 3.5 km 1278, 5 km 885, 7 km 612, 10 km 419, 14 km 272, 20 km 185
+  132 kV snapped segments, all GB: 1 km 14305, 1.4 km 10269, 2.5 km 5630, 3.5 km 3964, 5 km 2678, 7 km 1812, 10 km 1214, 14 km 813, 20 km 512
+   66 kV snapped segments, all GB: 1 km 2146, 1.4 km 1524, 2.5 km 825, 3.5 km 565, 5 km 354, 7 km 238, 10 km 167, 14 km 95, 20 km 67
+  whole network on screen. Scoped today (cosmic@5a8ffe15 pilot-budget.js:74,79; execution scope WP19: "fill the cap 400 kV first"):
+  the 5 km grid above 400 km and the 2.5 km grid under it for 400 and 275 kV, the 10 km grid for 132 and 66 kV; cut in file order
+  q1      pool 2500 + 1500 | scoped, above 400 km: 400 kV 1489 of 1489 (100 km cells 31/33), 275 kV 885 of 885 (cells 28/28), 132 kV 1214 of 1214, 66 kV 167 of 167
+                           | scoped, under 400 km: 400 kV 2500 of 3031 (100 km cells 30/33), 275 kV 0 of 1795 (cells 0/28), 132 kV 1214 of 1214, 66 kV 167 of 167
+                           | even, the finest grid that fits: 5 km grid: 400 kV 1489 (cells 31/33), 275 kV 885 (cells 28/28); thin on 10 km: 132 kV 1214, 66 kV 167
+  q2      pool 1875 + 1125 | scoped, above 400 km: 400 kV 1489 of 1489 (100 km cells 31/33), 275 kV 386 of 885 (cells 22/28), 132 kV 1125 of 1214, 66 kV 0 of 167
+                           | scoped, under 400 km: 400 kV 1875 of 3031 (100 km cells 28/33), 275 kV 0 of 1795 (cells 0/28), 132 kV 1125 of 1214, 66 kV 0 of 167
+                           | even, the finest grid that fits: 7 km grid: 400 kV 1035 (cells 32/33), 275 kV 612 (cells 28/28); thin on 14 km: 132 kV 813, 66 kV 95
+  q3      pool 1250 +  750 | scoped, above 400 km: 400 kV 1250 of 1489 (100 km cells 29/33), 275 kV 0 of 885 (cells 0/28), 132 kV 750 of 1214, 66 kV 0 of 167
+                           | scoped, under 400 km: 400 kV 1250 of 3031 (100 km cells 24/33), 275 kV 0 of 1795 (cells 0/28), 132 kV 750 of 1214, 66 kV 0 of 167
+                           | even, the finest grid that fits: 10 km grid: 400 kV 707 (cells 30/33), 275 kV 419 (cells 28/28); thin on 20 km: 132 kV 512, 66 kV 67
+  jump q1 pool 1500 +  600 | scoped, above 400 km: 400 kV 1489 of 1489 (100 km cells 31/33), 275 kV 11 of 885 (cells 3/28), 132 kV 600 of 1214, 66 kV 0 of 167
+                           | scoped, under 400 km: 400 kV 1500 of 3031 (100 km cells 25/33), 275 kV 0 of 1795 (cells 0/28), 132 kV 600 of 1214, 66 kV 0 of 167
+                           | even, the finest grid that fits: 10 km grid: 400 kV 707 (cells 30/33), 275 kV 419 (cells 28/28); thin on 20 km: 132 kV 512, 66 kV 67
+  jump q3 pool  750 +  300 | scoped, above 400 km: 400 kV 750 of 1489 (100 km cells 26/33), 275 kV 0 of 885 (cells 0/28), 132 kV 300 of 1214, 66 kV 0 of 167
+                           | scoped, under 400 km: 400 kV 750 of 3031 (100 km cells 17/33), 275 kV 0 of 1795 (cells 0/28), 132 kV 300 of 1214, 66 kV 0 of 167
+                           | even, the finest grid that fits: 20 km grid: 400 kV 315 (cells 30/33), 275 kV 185 (cells 25/28); thin, 20 km grid by rank: 132 kV 265 of 512, 66 kV 35 of 67
+  one grid kept and the pool short (2.5 km grid, 400 and 275 kV together): first rows against rank
+    cap 2500 of 4826: first rows keep 30/39 100 km cells and    0 of the 1795 275 kV segments | by rank 2499 drawn (400 kV 1568, 275 kV 931), cells 39/39
+    cap 1250 of 4826: first rows keep 24/39 100 km cells and    0 of the 1795 275 kV segments | by rank 1250 drawn (400 kV 784, 275 kV 466), cells 39/39
+    cap  750 of 4826: first rows keep 17/39 100 km cells and    0 of the 1795 275 kV segments | by rank  750 drawn (400 kV 470, 275 kV 280), cells 38/39
+
+== M8 the study's acceptance numbers, re-read with the cut this lane specifies (T read from the candidates)
+  substations cap  100: drawn   97, 25 km cells covered  16.1%, rms z (100 km cells) 0.91, empty coarse cells 8 of 34, classes 2/4/16/4/71
+  substations cap  500: drawn  499, 25 km cells covered  50.1%, rms z (100 km cells) 0.87, empty coarse cells 0 of 34, classes 26/14/88/25/346
+  substations cap 2000: drawn 1994, 25 km cells covered  83.0%, rms z (100 km cells) 0.70, empty coarse cells 0 of 34, classes 100/73/395/101/1325
+  UKPN cap  1500: drawn  1492, 5 km cells covered  44.3%, rms z (20 km cells) 0.67, empty coarse cells 2 of 90
+  UKPN cap  3000: drawn  2984, 5 km cells covered  58.3%, rms z (20 km cells) 0.62, empty coarse cells 1 of 90
+  UKPN cap  4096: drawn  4049, 5 km cells covered  64.8%, rms z (20 km cells) 0.68, empty coarse cells 0 of 90
+  UKPN cap  6000: drawn  5968, 5 km cells covered  73.6%, rms z (20 km cells) 0.70, empty coarse cells 0 of 90
+  UKPN cap 12000: drawn 11988, 5 km cells covered  85.4%, rms z (20 km cells) 0.63, empty coarse cells 0 of 90
+  UKPN cap 20000: drawn 19980, 5 km cells covered  91.3%, rms z (20 km cells) 0.53, empty coarse cells 0 of 90
+  each smaller cap is inside the next: True
+
+################ parity.mjs: the law and the cut in JavaScript
+rank 0..7 0 2654435769 1013904242 3668340011 2027808484 387276957 3041712726 1401181199
+rank(5799) 4205202863 rank(54557) 344962805
+sha256 of ranks as little-endian uint32: 0..5799 4bd9e717be6dd0da ; 0..54557 e8400eb4ad4c86fb
+n 5800 80:0 150:-2 250:-5 300:-5 600:-4
+n 54558 1500:-8 4096:-47 10000:-37 20000:-20
+cut + filter over 54,558 ranks: 0.191 ms a frame on this host (node v22.23.5, 2 shared cores); kept 10173
+
+################ inputs, keys and how to run
+gridatlas atlas/releases/202608300453-atlas-v9/data/ (OpenStreetMap contributors, ODbL, as GridAtlas publishes it), sha256:
+  grid_substations.geojson 87976435766a58dd  grid_400kv.geojson 5f5fbec83f9ce307  grid_275kv.geojson b72ddfe4c58e4d3f
+  grid_132kv.geojson 2ffe85e52c0c9b6b  grid_66kv.geojson eb875e641d9f70a2
+data-gridatlas@8bf88da9 202608291237-data-gridatlas/data/partitions/grid_substations.parquet (sha256 1e2d2b6123d9070e)
+data-grid-gb@4a9cef6c ukpn-secondary/202612010912/grid_ukpn_secondary.parquet (sha256 32cb071845049e69; UK Power Networks, CC BY 4.0)
+Cleve Hill position: REPD ref 6502 (DESNZ, OGL v3) as in cosmic@80b41ef tools/explore/theme/pilot-landmarks.json
+Code read: cosmic@1b975ca3 (stage 2: pilot.js, pilot-zoomout.js, pilot-ukpn.js), cosmic@5a8ffe15 (pilot-budget.js v2, WP14),
+  cosmic@f55b395 (pilot-grid.js, WP15), kuiper-belt@2bc002f1 index.html:251 (the law, Apache-2.0)
+Run:
+  python3 -I measure.py    REL_DIR SUBS_PARQUET UKPN_PARQUET STUDY_WORK_DIR
+  python3 -I window.py     REL_DIR UKPN_PARQUET STUDY_WORK_DIR
+  python3 -I near_check.py UKPN_PARQUET
+  node parity.mjs
+  (python 3.13, pyarrow 26.0.1, numpy 2.5.3, node 22; a few seconds each)
+What "on screen" is: a model, not a browser run. The core's own view arithmetic (pilot.js:193-226,675) for a 390 x 844 phone,
+  camera looking north and pitched 28 degrees down (the star pose), flat ground. Other headings and pitches give other counts.
+What "today" is for lines and markers: the code as it stands with all four voltages switched on (owner addendum 2) and the
+  budget v2 caps of WP14; 132 and 66 kV are off by default in pilot-grid.js:56.
+rms z: per cell with at least 20 items, (chosen - p x all) / sqrt(p x (1 - p) x all), p = drawn / all; 1.0 is what a fair random
+  thinning gives, lower is more even (the study's measure, taken from its own script).
