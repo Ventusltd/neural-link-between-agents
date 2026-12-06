@@ -1,11 +1,11 @@
 {
  "counts": {
-  "active": 21,
+  "active": 20,
   "done": 27,
   "queued": 42,
-  "ready": 5
+  "ready": 6
  },
- "generated": "2026-12-06T16:45:40Z",
+ "generated": "2026-12-06T16:45:45Z",
  "law": {
   "angle": "seq * golden angle (pi * (3 - sqrt(5)))",
   "name": "Kuiper placement after H. Vogel (1979)",
@@ -995,9 +995,14 @@
   },
   {
    "approx": true,
-   "ended": null,
+   "ended": "2026-12-06T16:45:45Z",
    "id": "B09",
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B09.json",
+   "lessons": [
+    "Any hot-file edit that rewrites another package's lines can merge silently wrong: trial it with git merge-file against each clashing branch, and write code that works either way (B04 startAt via typeof).",
+    "Stamp builds from env, not the clock, so inject stays byte-identical on re-runs and its idempotency tests keep passing.",
+    "A browser slot wait of about 14 minutes is normal: run the gate in the background and write hunks and READY while it waits."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -1006,14 +1011,25 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B09",
-   "report": null,
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/B09.patch",
+   "product": {
+    "base": "1c84d43c75c6ac7723660a5aa9a5728b5dcda3c6",
+    "base_tag": "base/1",
+    "branch": "pkg/B09",
+    "commits": 4,
+    "head": "cbfe1c4b5830e7a5c009efe7ce863c6d2c552a26",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/B09.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 48,
    "started": "2026-12-06T16:19:00Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "App starts without places.json (lasting Retry note); build.json + page stamp, About build line, tap-to-reload newer-build line; raw URLs pinned to 40-hex; GitHub-copy credit. Gate A green, 1 browser run.",
    "title": "Start and stamp: start without places.json, pinned fallback, build stamp",
-   "updated": "2026-12-06T16:45:10Z"
+   "updated": "2026-12-06T16:45:45Z"
   },
   {
    "ended": null,

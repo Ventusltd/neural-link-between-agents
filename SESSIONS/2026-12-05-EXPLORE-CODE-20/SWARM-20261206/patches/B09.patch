@@ -1,0 +1,809 @@
+From c9e2f3cefc47ae62e61e14d2c6a854210b0b64a9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:26:35 +0000
+Subject: [PATCH 1/4] Drone View start and stamp (B09): app starts without
+ places.json (Retry note), build.json + page stamp, About build line,
+ newer-build line, GitHub copy credit; raw pins
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/inject.py          |  34 +++++-
+ tools/explore/theme/pilot-lightning.js |   2 +-
+ tools/explore/theme/pilot-stamp.js     | 138 +++++++++++++++++++++++++
+ tools/explore/theme/pilot.css          |   1 +
+ tools/explore/theme/pilot.html         |   1 +
+ tools/explore/theme/pilot.js           |  51 +++++++--
+ 6 files changed, 217 insertions(+), 10 deletions(-)
+ create mode 100644 tools/explore/theme/pilot-stamp.js
+
+diff --git a/tools/explore/theme/inject.py b/tools/explore/theme/inject.py
+index b6e060c..4c89aab 100644
+--- a/tools/explore/theme/inject.py
++++ b/tools/explore/theme/inject.py
+@@ -109,6 +109,33 @@ def pilot_module_html(page: str, here: Path = HERE) -> str:
+     return page
+ 
+ 
++# Build stamp (B09, review R8 item 2): which build a phone is flying. The workflow passes the commit (GITHUB_SHA, or
++# PILOT_BUILD_SHA) and one UTC time for the run (PILOT_BUILT_UTC); a local build has neither and says "unknown" (unknown,
++# never zero). Both go into pilot/build.json (fetched with no-store by pilot-stamp.js to spot a newer live build) and into
++# the page as <meta name="pilot-build"> (the build this page is). No clock is read here, so a re-run is byte-identical.
++BUILD_META_RE = re.compile(r'<meta name="pilot-build"[^>]*>')
++SHA_RE = re.compile(r'[0-9a-f]{40}')
++UTC_RE = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z')
++
++
++def pilot_build(env=None) -> dict[str, str]:
++    env = os.environ if env is None else env
++    sha = (env.get('PILOT_BUILD_SHA') or env.get('GITHUB_SHA') or '').strip().lower()
++    built = (env.get('PILOT_BUILT_UTC') or '').strip()
++    return {'sha': sha if SHA_RE.fullmatch(sha) else 'unknown', 'built_utc': built if UTC_RE.fullmatch(built) else 'unknown'}
++
++
++def stamp_build(html: str, build: dict[str, str]) -> str:
++    tag = f'<meta name="pilot-build" content="{build["sha"]}" data-built="{build["built_utc"]}">'
++    html = BUILD_META_RE.sub('', html)
++    i = html.find('<meta charset="utf-8">')
++    if i >= 0:
++        i += len('<meta charset="utf-8">')
++        return html[:i] + tag + html[i:]
++    j = html.find(HEAD_END)
++    return html if j < 0 else html[:j] + tag + html[j:]
++
++
+ def sync_pilot(site: Path, vers: dict[str, str]) -> None:
+     """Copy the Pilot page files; the page itself gets the same play tags as every other page."""
+     src_page = HERE / PILOT_PAGE[0]
+@@ -124,9 +151,14 @@ def sync_pilot(site: Path, vers: dict[str, str]) -> None:
+                 shutil.copyfile(src, dst)
+     dst = site / PILOT_PAGE[1]
+     dst.parent.mkdir(parents=True, exist_ok=True)
+-    new = inject_html(pilot_module_html(src_page.read_text(encoding='utf-8'), HERE), page_tags(PILOT_PAGE[1], '../', vers))
++    build = pilot_build()
++    new = stamp_build(inject_html(pilot_module_html(src_page.read_text(encoding='utf-8'), HERE), page_tags(PILOT_PAGE[1], '../', vers)), build)
+     if not dst.exists() or dst.read_text(encoding='utf-8') != new:
+         dst.write_text(new, encoding='utf-8')
++    bj = dst.parent / 'build.json'
++    body = json.dumps(build, sort_keys=True) + '\n'
++    if not bj.exists() or bj.read_text(encoding='utf-8') != body:
++        bj.write_text(body, encoding='utf-8')
+ 
+ 
+ def build_index(site: Path) -> dict | None:
+diff --git a/tools/explore/theme/pilot-lightning.js b/tools/explore/theme/pilot-lightning.js
+index 9957098..5f4e896 100644
+--- a/tools/explore/theme/pilot-lightning.js
++++ b/tools/explore/theme/pilot-lightning.js
+@@ -239,7 +239,7 @@ const STRAIGHT_LINE_CAVEAT = P.geo.STRAIGHT_LINE_CAVEAT;   // grid-distance-math
+   /* ---------- sources (photon rule: streamed, never copied) ---------- */
+   var RAW = 'https://raw.githubusercontent.com/Ventusltd/lightning/main/data/';
+   var GA_REL = 'atlas/releases/202608300453-atlas-v9/data/';
+-  var PN_RAW = 'https://raw.githubusercontent.com/Ventusltd/pipelinenews/main/data/atlas/202608261927-atlas-solar-partition-v9-1-';
++  var PN_RAW = 'https://raw.githubusercontent.com/Ventusltd/pipelinenews/704a3c247ae58866533169488b9be7c4f920b73b/data/atlas/202608261927-atlas-solar-partition-v9-1-';   // dated archive, pinned (B09, R8 item 4); byte-identical on main
+   var PN_SITE = 'https://globalgrid2050.com/uk_renewables_pipeline/202611221850/';
+   var TITLE = 'Lightning proximity: distance to nearest substations (risk screening, not a surge study)';
+   var SCOPE = 'Engine-computed straight-line distances and bearings from a chosen point, as GridAtlas shows them. Not recorded fault data, not a lightning current path and not a surge-protection study (specialist firms do those). Use it to open a discussion of surge-protection coordination.';
+diff --git a/tools/explore/theme/pilot-stamp.js b/tools/explore/theme/pilot-stamp.js
+new file mode 100644
+index 0000000..6fa66b4
+--- /dev/null
++++ b/tools/explore/theme/pilot-stamp.js
+@@ -0,0 +1,138 @@
++/* Drone View build stamp and data copy line (B09; reviews R8 items 2 and 4).
++   - Which build this page is: inject.py stamps <meta name="pilot-build" content="<40-hex sha>" data-built="<UTC>"> into
++     the page and writes pilot/build.json with the same values. A local build says "unknown" (unknown, never zero).
++     PILOT.build = { sha, short, built_utc, line(), state(), check() }.
++   - MORE > About gets one line, e.g. "Build dd15421, 6 Dec 15:25 UTC". No new button.
++   - Newer build live: when the page becomes visible again, and at most every 10 minutes, build.json is fetched with
++     cache: 'no-store'. If its sha differs from this page's, one quiet line goes through the existing HUD alert:
++     "New version available: tap to reload". It is never shown while a flight, follow, route or jump owns the camera
++     (it waits for the hover), shown once per new build, and the page never reloads by itself: only a tap reloads.
++     ?offline=1 never fetches: the line reads "(update check: unknown)".
++   - Which copy served the grid (R8 item 4): when the GridAtlas data came from the pinned GitHub raw copy rather than the
++     GridAtlas domain, the credit line says so: "Grid data: GridAtlas, GitHub copy 98b5004". Reads WP03's
++     PILOT.data.status() and 'data:host' event; does nothing when they are absent.
++   Licence: Apache-2.0 (as the theme). */
++(function () {
++  'use strict';
++  var W = window, D = document, P = W.PILOT;
++  if (!P) return;
++  if (P.module) P.module('stamp', { version: '1', owner: 'B09' });
++
++  var CHECK_MS = 600000, FETCH_MS = 8000, WAIT_MS = 4000;
++  var UPDATE_TEXT = 'New version available: tap to reload';
++  var SHA = /^[0-9a-f]{40}$/, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
++
++  function readMeta() {
++    var m = D.querySelector('meta[name="pilot-build"]'), sha = m ? String(m.getAttribute('content') || '').toLowerCase() : '';
++    var t = m ? String(m.getAttribute('data-built') || '') : '';
++    return { sha: SHA.test(sha) ? sha : 'unknown', built_utc: /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?Z$/.test(t) ? t : 'unknown' };
++  }
++  function when(t) {
++    var d = new Date(t); if (!isFinite(d.getTime())) return '';
++    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
++    return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ' UTC';
++  }
++  var page = readMeta();
++  // live: null = not checked; {sha} = what build.json said; 'error' = the check failed
++  var S = { live: null, checked: 0, shownFor: null, pending: null, waitT: 0, inflight: null };
++
++  function state() {
++    if (P.offline || S.live === 'error' || !S.live) return 'unknown';
++    if (page.sha === 'unknown' || S.live.sha === 'unknown') return 'unknown';
++    return S.live.sha === page.sha ? 'current' : 'newer';
++  }
++  function line() {
++    var s = page.sha === 'unknown' ? 'Build unknown' : 'Build ' + page.sha.slice(0, 7) + (page.built_utc !== 'unknown' ? ', ' + when(page.built_utc) : '');
++    var st = state();
++    return s + (st === 'newer' ? '. ' + UPDATE_TEXT : st === 'current' ? ' (latest)' : ' (update check: unknown)');
++  }
++
++  // ---- the About line (MORE > About, before the Add to Home Screen hint); filled again after every check
++  function aboutEl() {
++    var el = D.querySelector('[data-p-build]');
++    if (el) return el;
++    var hint = D.querySelector('[data-p-a2hs]'), sec = hint ? hint.parentNode : D.querySelector('[aria-labelledby="p-sheet-h-about"]');
++    if (!sec) return null;
++    el = D.createElement('p'); el.className = 'p-sheet-dim p-stamp-line'; el.setAttribute('data-p-build', '');
++    sec.insertBefore(el, hint || null);
++    el.addEventListener('click', function () { if (state() === 'newer') reload(); });
++    return el;
++  }
++  function render() {
++    var el = aboutEl(); if (!el) return;
++    el.textContent = line();
++    var newer = state() === 'newer';
++    el.setAttribute('role', newer ? 'button' : 'note');
++    if (newer) el.setAttribute('tabindex', '0'); else el.removeAttribute('tabindex');
++    el.style.cursor = newer ? 'pointer' : '';
++  }
++
++  // ---- who owns the camera: no update line during a flight, follow, SatNav route or jump
++  function busy() {
++    try {
++      if (typeof P.busy === 'function' ? P.busy() : P.busy === true) return true;
++      if (P.flying && P.flying()) return true;
++      if (P.hyperjump && P.hyperjump.busy && P.hyperjump.busy()) return true;
++      var n = P.nav && P.nav.state && P.nav.state(); if (n && n.following && !n.paused && !n.arrived) return true;
++    } catch (e) {}
++    return false;
++  }
++  function reload() { try { W.location.reload(); } catch (e) {} }
++  function alertEl() { return D.getElementById('hud-alert'); }
++  function offer() {
++    clearTimeout(S.waitT); S.waitT = 0;
++    if (!S.pending || S.shownFor === S.pending) { S.pending = null; return; }
++    if (D.hidden || busy()) { S.waitT = setTimeout(offer, WAIT_MS); return; }   // wait for the hover
++    S.shownFor = S.pending; S.pending = null;
++    if (P.hudAlert) P.hudAlert(UPDATE_TEXT, 20000);
++    P.emit('build:newer', { sha: S.shownFor, page: page.sha });
++  }
++  var al = alertEl();
++  if (al) al.addEventListener('click', function () { if (al.textContent === UPDATE_TEXT) reload(); });
++  P.on('arrive', function () { if (S.pending) offer(); });
++
++  // ---- the check
++  function check(force) {
++    if (P.offline) { render(); return Promise.resolve(state()); }   // ?offline=1 never asks: the check stays unknown
++    if (S.inflight) return S.inflight;
++    if (!force && S.checked && Date.now() - S.checked < CHECK_MS) return Promise.resolve(state());
++    S.checked = Date.now();
++    var ctl = W.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, FETCH_MS);
++    S.inflight = fetch('build.json', { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
++      if (!r.ok) throw new Error('HTTP ' + r.status);
++      return r.json();
++    }).then(function (d) {
++      var sha = d && typeof d.sha === 'string' ? d.sha.toLowerCase() : '';
++      S.live = { sha: SHA.test(sha) ? sha : 'unknown', built_utc: d && d.built_utc || 'unknown' };
++    }, function () { S.live = 'error'; }).then(function () {
++      clearTimeout(tm); S.inflight = null; render();
++      if (state() === 'newer' && S.shownFor !== S.live.sha) { S.pending = S.live.sha; offer(); }
++      return state();
++    });
++    return S.inflight;
++  }
++  D.addEventListener('visibilitychange', function () { if (!D.hidden) check(false); });
++  setInterval(function () { if (!D.hidden) check(false); }, CHECK_MS);
++
++  // ---- which copy served the grid (R8 item 4)
++  var GA_COPY = 'ga-copy';
++  function copyLine(host) {
++    var d = P.data || {}, raw = d.GA_RAW || '', m = /\/gridatlas\/([0-9a-f]{40})\//.exec(raw);
++    if (!host || !d.GA || host === d.GA) return null;
++    if (raw && host === raw) return 'Grid data: GridAtlas, GitHub copy ' + (m ? m[1].slice(0, 7) : 'unknown');
++    if (d.GA_FALLBACK && host === d.GA_FALLBACK) return 'Grid data: GridAtlas, old address (GitHub Pages)';
++    return null;
++  }
++  function servedBy() { try { return P.data && P.data.status ? P.data.status().host : null; } catch (e) { return null; } }
++  function copyCredit(host) { if (P.credit) P.credit(GA_COPY, copyLine(host)); }
++  P.on('data:host', function (e) { copyCredit(e && e.host); });
++  if (P.data) P.data.servedBy = servedBy;
++
++  P.build = { sha: page.sha, short: page.sha === 'unknown' ? 'unknown' : page.sha.slice(0, 7), built_utc: page.built_utc,
++    line: line, state: state, check: function () { return check(true); }, text: UPDATE_TEXT, copyLine: copyLine,
++    _busy: busy };
++  P.ready(function () {
++    render(); copyCredit(servedBy());
++    setTimeout(function () { check(false); }, 3000);   // after the first screen, not competing with it
++  });
++})();
+diff --git a/tools/explore/theme/pilot.css b/tools/explore/theme/pilot.css
+index 18da0d1..3d4fa7e 100644
+--- a/tools/explore/theme/pilot.css
++++ b/tools/explore/theme/pilot.css
+@@ -103,6 +103,7 @@ a { color: var(--link); }
+ #c-files li { margin: 4px 0; }
+ #c-files code { display: block; font-size: 10px; color: var(--sky); overflow-wrap: anywhere; opacity: .85; }
+ #note { position: fixed; z-index: 7; left: 50%; top: calc(var(--p-top) + 56px); transform: translateX(-50%); max-width: min(92vw, 560px); background: #05070b; border: 1px solid var(--warn); color: #fff; padding: 8px 12px; border-radius: 4px; }
++#note .note-btn { min-width: 44px; min-height: 44px; margin: 0 0 0 8px; padding: 0 12px; border: 1px solid var(--warn); border-radius: 4px; background: #11151c; color: #fff; font: inherit; font-weight: 700; cursor: pointer; vertical-align: middle; }
+ #keys { display: none; position: fixed; z-index: 4; right: 10px; bottom: 26px; max-width: 520px; text-align: right; margin: 0; }
+ #credit { position: fixed; z-index: 7; left: 0; right: 0; bottom: 0; min-height: 20px; padding: 2px calc(8px + var(--p-r)) calc(2px + env(safe-area-inset-bottom, 0px)) calc(8px + var(--p-l)); font-size: 10px; color: var(--dim); background: #000c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; }
+ @media (min-width: 900px) {
+diff --git a/tools/explore/theme/pilot.html b/tools/explore/theme/pilot.html
+index 1b63f4a..e70584c 100644
+--- a/tools/explore/theme/pilot.html
++++ b/tools/explore/theme/pilot.html
+@@ -68,4 +68,5 @@
+ <script src="pilot-arrival.js"></script>
+ <script src="pilot-compass.js"></script>
+ <script src="pilot-offline.js"></script>
++<script src="pilot-stamp.js"></script>
+ </body></html>
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index 1acfa41..a4ba12a 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -463,7 +463,16 @@
+   }
+   PILOT.card = function (o) { return showCard(o || null, false); };
+   var noteT = 0;
+-  PILOT.note = function (text, ms) { var n = $('note'); n.textContent = String(text); n.hidden = false; clearTimeout(noteT); noteT = setTimeout(function () { n.hidden = true; }, ms || 5000); };
++  // PILOT.note(text, ms, act): ms 0 = stays until dismissed (a close button is added); act {label, run} adds one action button
++  // (B09: "The tour places could not be loaded... Retry"). Without act and with ms > 0 it behaves as before.
++  PILOT.note = function (text, ms, act) {
++    var n = $('note'); n.textContent = String(text); n.hidden = false; clearTimeout(noteT);
++    function btn(label, aria, fn) { var b = D.createElement('button'); b.type = 'button'; b.className = 'note-btn'; b.textContent = label; if (aria) b.setAttribute('aria-label', aria);
++      b.addEventListener('click', function (e) { e.stopPropagation(); try { fn(); } catch (x) { warnOnce('note action', x); } }); n.appendChild(b); return b; }
++    if (act && act.label && typeof act.run === 'function') btn(act.label, null, act.run).setAttribute('data-note-act', '');
++    if (ms === 0) btn('\u00d7', 'Dismiss', function () { n.hidden = true; }).setAttribute('data-note-close', '');
++    else noteT = setTimeout(function () { n.hidden = true; }, ms || 5000);
++  };
+ 
+   // ---- HUD slots (W01-S16)
+   var slots = {};
+@@ -612,8 +621,10 @@
+   // cross-origin redirect that browsers can refuse, so read from the new host and fall back to the old once.
+   var GA_NEW = 'https://gridatlas.globalgrid2050.com/', GA_OLD = 'https://ventusltd.github.io/gridatlas/';
+   function gaFix(url) { return String(url).indexOf(GA_OLD) === 0 ? GA_NEW + String(url).slice(GA_OLD.length) : url; }
+-  // Order: new host (short wait), then the same file pinned on GitHub raw (CORS open), then the old host.
+-  var GA_RAW = 'https://raw.githubusercontent.com/Ventusltd/gridatlas/main/';
++  // Order: new host, then the same files pinned on GitHub raw (CORS open, text/plain, rate-limited per address), then
++  // the old host. The raw copy is pinned to gridatlas@98b5004c, which holds atlas/releases/202608300453-atlas-v9 and
++  // data/repd_browser_registry_202611132345.json byte-identical to main (releases are immutable).
++  var GA_RAW = 'https://raw.githubusercontent.com/Ventusltd/gridatlas/98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5/';
+   function fetchGA(url, o, kind) {
+     var u = gaFix(url);
+     if (String(u).indexOf(GA_NEW) !== 0) return fetchAny(u, o, kind);
+@@ -945,6 +956,7 @@
+   // ---- steer hook (W09 request): a module flies continuously; any user input hands control back
+   var steerFn = null;
+   function userTook() { cancelFlight('cancelled'); if (steerFn) { steerFn = null; PILOT.emit('steer:cancel', {}); } }
++  PILOT.flying = function () { return !!flight || !!steerFn; };   // a flight or a follow owns the camera (B09: no update line then)
+   PILOT.steer = function (fn) { steerFn = typeof fn === 'function' ? fn : null; if (steerFn) cancelFlight('cancelled'); return !!steerFn; };
+   function steerStep(dt) {
+     var r; try { r = steerFn(dt); } catch (e) { warnOnce('steer', e); r = null; }
+@@ -1203,12 +1215,35 @@
+   resize(); W.addEventListener('resize', resize);
+   if (W.visualViewport) W.visualViewport.addEventListener('resize', resize);   // iOS toolbars and standalone launch change 100dvh without a window resize
+   credits();
+-  fetch('places.json').then(function (r) { if (!r.ok) throw new Error('places.json ' + r.status); return r.json(); }).then(function (d) {
+-    if (!d.places || !d.places.length) throw new Error('no places');
++  // B09 (review R5 item 3): the app always starts. places.json is only the place tour: grid data, GO, SUBS and find do not need
++  // it. It is fetched with an 8 s deadline, twice (the second 1.5 s later). If both fail the flight begins anyway, at the
++  // address pose or at the place a normal start picks first (London), and a note that stays offers Retry, which fills the
++  // tour without restarting the flight.
++  var PLACES_START = [51.5072, -0.1276];
++  function loadPlaces() {
++    function once() { return fetchAny('places.json', { timeout: 8000, cache: false }, 'json').then(function (d) { if (!d || !d.places || !d.places.length) throw new Error('no places'); return d; }); }
++    return once().catch(function () { return new Promise(function (r) { setTimeout(r, 1500); }).then(once); });
++  }
++  function nearestPlace() {
++    var c = camLL(), best = 0, bd = Infinity;
++    DATA.places.forEach(function (p, i) { var dy = p.lat - c.lat, dx = (p.lon - c.lon) * Math.cos(c.lat * RAD), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } });
++    return best;
++  }
++  function placesFailed(e) {
++    warnOnce('places', e);
++    PILOT.note('The tour places could not be loaded. The grid still works.', 0, { label: 'Retry', run: function () {
++      PILOT.note('Loading the tour places\u2026', 8000);
++      loadPlaces().then(function (d) {
++        DATA = d; idx = nearestPlace(); P = DATA.places[idx];   // the tour continues from the nearest place; the flight is not restarted
++        $('note').hidden = true; PILOT.emit('places', { count: DATA.places.length });
++      }, placesFailed);
++    } });
++  }
++  loadPlaces().then(function (d) {
+     DATA = d; begin(pick());
+-  }).catch(function (e) {
++  }, function (e) {
+     var at = atParam(params());
+-    PILOT.note('Pilot could not load its places (' + e.message + ').' + (at ? '' : ''), 9000);
+-    if (at && !isReady) begin({ at: at });
++    if (!isReady) begin({ at: at || PLACES_START });
++    placesFailed(e);
+   });
+ })();
+-- 
+2.43.0
+
+
+From 60a6d6a9e4957f6575451224f5fb23de1310f833 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:28:00 +0000
+Subject: [PATCH 2/4] B09: lasting note survives shorter notes; the flight
+ begins after the first places failure, second try in the background
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.js | 43 ++++++++++++++++++++++--------------
+ 1 file changed, 26 insertions(+), 17 deletions(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index a4ba12a..09c0bde 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -463,16 +463,24 @@
+   }
+   PILOT.card = function (o) { return showCard(o || null, false); };
+   var noteT = 0;
+-  // PILOT.note(text, ms, act): ms 0 = stays until dismissed (a close button is added); act {label, run} adds one action button
+-  // (B09: "The tour places could not be loaded... Retry"). Without act and with ms > 0 it behaves as before.
+-  PILOT.note = function (text, ms, act) {
++  // PILOT.note(text, ms, act): ms 0 = stays until dismissed (a close button is added) and comes back after any shorter note
++  // that covers it; act {label, run} adds one action button (B09: "The tour places could not be loaded... Retry").
++  // PILOT.note(null) / the close button / PILOT.noteClear() remove the lasting note. Any other ms (or none) behaves as before.
++  var noteKeep = null;
++  function noteShow(text, ms, act) {
+     var n = $('note'); n.textContent = String(text); n.hidden = false; clearTimeout(noteT);
+     function btn(label, aria, fn) { var b = D.createElement('button'); b.type = 'button'; b.className = 'note-btn'; b.textContent = label; if (aria) b.setAttribute('aria-label', aria);
+       b.addEventListener('click', function (e) { e.stopPropagation(); try { fn(); } catch (x) { warnOnce('note action', x); } }); n.appendChild(b); return b; }
+     if (act && act.label && typeof act.run === 'function') btn(act.label, null, act.run).setAttribute('data-note-act', '');
+-    if (ms === 0) btn('\u00d7', 'Dismiss', function () { n.hidden = true; }).setAttribute('data-note-close', '');
+-    else noteT = setTimeout(function () { n.hidden = true; }, ms || 5000);
++    if (ms === 0) btn('\u00d7', 'Dismiss', function () { PILOT.noteClear(); }).setAttribute('data-note-close', '');
++    else noteT = setTimeout(function () { if (noteKeep) noteShow(noteKeep.text, 0, noteKeep.act); else n.hidden = true; }, ms || 5000);
++  }
++  PILOT.note = function (text, ms, act) {
++    if (text == null) { PILOT.noteClear(); return; }
++    if (ms === 0) noteKeep = { text: String(text), act: act };
++    noteShow(text, ms, act);
+   };
++  PILOT.noteClear = function () { noteKeep = null; clearTimeout(noteT); $('note').hidden = true; };
+ 
+   // ---- HUD slots (W01-S16)
+   var slots = {};
+@@ -1216,34 +1224,35 @@
+   if (W.visualViewport) W.visualViewport.addEventListener('resize', resize);   // iOS toolbars and standalone launch change 100dvh without a window resize
+   credits();
+   // B09 (review R5 item 3): the app always starts. places.json is only the place tour: grid data, GO, SUBS and find do not need
+-  // it. It is fetched with an 8 s deadline, twice (the second 1.5 s later). If both fail the flight begins anyway, at the
+-  // address pose or at the place a normal start picks first (London), and a note that stays offers Retry, which fills the
+-  // tour without restarting the flight.
++  // it. It is fetched with an 8 s deadline. If that fails the flight begins at once, at the address pose or at the place a
++  // normal start picks first (London), and it is asked once more 1.5 s later; if that fails too, a note that stays offers
++  // Retry, which fills the tour without restarting the flight.
+   var PLACES_START = [51.5072, -0.1276];
+-  function loadPlaces() {
+-    function once() { return fetchAny('places.json', { timeout: 8000, cache: false }, 'json').then(function (d) { if (!d || !d.places || !d.places.length) throw new Error('no places'); return d; }); }
+-    return once().catch(function () { return new Promise(function (r) { setTimeout(r, 1500); }).then(once); });
++  function placesOnce() {
++    return fetchAny('places.json', { timeout: 8000, cache: false }, 'json').then(function (d) { if (!d || !d.places || !d.places.length) throw new Error('no places'); return d; });
+   }
+   function nearestPlace() {
+     var c = camLL(), best = 0, bd = Infinity;
+     DATA.places.forEach(function (p, i) { var dy = p.lat - c.lat, dx = (p.lon - c.lon) * Math.cos(c.lat * RAD), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } });
+     return best;
+   }
++  function placesLate(d) {   // the tour arrived after the flight began: the tour continues from the nearest place
++    DATA = d; idx = nearestPlace(); P = DATA.places[idx];
++    PILOT.noteClear(); PILOT.emit('places', { count: DATA.places.length });
++  }
+   function placesFailed(e) {
+     warnOnce('places', e);
+     PILOT.note('The tour places could not be loaded. The grid still works.', 0, { label: 'Retry', run: function () {
+       PILOT.note('Loading the tour places\u2026', 8000);
+-      loadPlaces().then(function (d) {
+-        DATA = d; idx = nearestPlace(); P = DATA.places[idx];   // the tour continues from the nearest place; the flight is not restarted
+-        $('note').hidden = true; PILOT.emit('places', { count: DATA.places.length });
+-      }, placesFailed);
++      placesOnce().then(placesLate, placesFailed);
+     } });
+   }
+-  loadPlaces().then(function (d) {
++  placesOnce().then(function (d) {
+     DATA = d; begin(pick());
+   }, function (e) {
+     var at = atParam(params());
+     if (!isReady) begin({ at: at || PLACES_START });
+-    placesFailed(e);
++    warnOnce('places (first try)', e);
++    new Promise(function (r) { setTimeout(r, 1500); }).then(placesOnce).then(placesLate, placesFailed);
+   });
+ })();
+-- 
+2.43.0
+
+
+From 0a0e3a5a999591c95857ba986dffcd027293d178 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:29:58 +0000
+Subject: [PATCH 3/4] B09 test_pilot_stamp.py: raw pins, gridatlas pin
+ contents, build.json/stamp, places failure start and Retry, update line,
+ offline, copy credit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_stamp.py | 316 ++++++++++++++++++++++++
+ 1 file changed, 316 insertions(+)
+ create mode 100644 tools/explore/theme/test_pilot_stamp.py
+
+diff --git a/tools/explore/theme/test_pilot_stamp.py b/tools/explore/theme/test_pilot_stamp.py
+new file mode 100644
+index 0000000..91c4ecd
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_stamp.py
+@@ -0,0 +1,316 @@
++"""Start and stamp (B09; reviews R5 item 3, R8 items 2 and 4, R5 item 1c).
++
++No browser:
++  * every raw.githubusercontent.com URL to a named repo in the page and its scripts carries a 40-hex commit, except a short
++    list of live feeds (each with its reason); the GridAtlas raw copy is pinned to a commit that holds every file Drone View
++    reads from GridAtlas (checked against a local gridatlas clone when one is present);
++  * inject.py writes pilot/build.json and <meta name="pilot-build"> from GITHUB_SHA / PILOT_BUILD_SHA and PILOT_BUILT_UTC,
++    "unknown" for a local build, byte-identical on a re-run;
++  * the start no longer depends on a bare fetch of places.json.
++Browser (one run, 390 x 844, every non-local request aborted, grid layers from local fixtures through ?ga=):
++  * places.json 503: the app is ready, the 400 kV layer loads, a lasting note offers Retry (and survives a shorter note);
++    Retry fills the tour without restarting the flight;
++  * places.json never answers: ready within 12 s;
++  * build line in MORE > About; a newer build.json shows "New version available: tap to reload" once, never while the
++    camera is steered, and a tap reloads; ?offline=1 reads "(update check: unknown)" and never asks;
++  * the credit line names the GitHub copy only when the GitHub copy served the grid.
++Run: python3 -m pytest -q -x tools/explore/theme/test_pilot_stamp.py   (or PILOT_THEME=<theme dir> from elsewhere)
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, json, os, re, shutil, socketserver, subprocess, tempfile, threading, time
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++THEME = HERE if (HERE / 'inject.py').exists() else Path(os.environ.get('PILOT_THEME', '/home/claude/cosmic/tools/explore/theme'))
++GRIDATLAS = Path(os.environ.get('GRIDATLAS_CLONE', '/home/claude/gridatlas'))
++MOD_RE = re.compile(r'^pilot-([a-z0-9]+)\.js$')
++PAGE_FILES = [THEME / 'pilot.html', THEME / 'pilot.js', THEME / 'sw.js'] + sorted(p for p in THEME.iterdir() if MOD_RE.match(p.name))
++RAW_RE = re.compile(r'https://raw\.githubusercontent\.com/([\w.-]+)/([\w.-]+)/([\w.-]+)/')
++# Live feeds: read from a moving branch on purpose (each is shown with its date, never as a fixed release).
++LIVE_FEEDS = {
++    ('Ventusltd', 'lightning', 'main'): 'live lightning flash feed, refreshed by its own workflow; shown with its observation time',
++    ('Ventusltd', 'globalgrid2050', 'pipeline-news-data'): 'live headline ticker branch; a pinned snapshot is the fallback',
++}
++SHA = 'a' * 40
++NEW_SHA = 'b' * 40
++BUILT = '2026-12-06T15:25:00Z'
++UPDATE = 'New version available: tap to reload'
++
++
++def _inject():
++    spec = importlib.util.spec_from_file_location('inject_b09', THEME / 'inject.py')
++    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
++    return mod
++
++
++# ---------------------------------------------------------------- no browser
++def test_raw_urls_are_pinned_to_a_commit():
++    bad = []
++    for p in PAGE_FILES:
++        for owner, repo, ref in RAW_RE.findall(p.read_text(encoding='utf-8')):
++            if re.fullmatch(r'[0-9a-f]{40}', ref) or (owner, repo, ref) in LIVE_FEEDS:
++                continue
++            bad.append(f'{p.name}: {owner}/{repo}@{ref}')
++    assert not bad, f'pin these to a 40-hex commit (or list a live feed with its reason): {bad}'
++    assert 'gridatlas/main/' not in (THEME / 'pilot.js').read_text(encoding='utf-8')
++
++
++def _ga_raw_sha():
++    m = re.search(r"GA_RAW = 'https://raw\.githubusercontent\.com/Ventusltd/gridatlas/([0-9a-f]{40})/'", (THEME / 'pilot.js').read_text(encoding='utf-8'))
++    assert m, 'GA_RAW must be a pinned gridatlas commit'
++    return m.group(1)
++
++
++def test_gridatlas_pin_holds_every_file_drone_view_reads():
++    sha = _ga_raw_sha()
++    if not (GRIDATLAS / '.git').exists():
++        pytest.skip('no local gridatlas clone (set GRIDATLAS_CLONE)')
++    if subprocess.run(['git', '-C', str(GRIDATLAS), 'cat-file', '-e', sha + '^{commit}'], capture_output=True).returncode:
++        pytest.skip(f'gridatlas clone does not have {sha[:12]} yet (fetch it)')
++    grid = re.findall(r"file: '(grid_\w+\.geojson)'", (THEME / 'pilot-grid.js').read_text(encoding='utf-8'))
++    rel = re.search(r"var REL = '(atlas/releases/[\w.-]+/data/)'", (THEME / 'pilot-grid.js').read_text(encoding='utf-8'))
++    assert grid and rel, 'pilot-grid.js layout changed: update this test'
++    want = [rel.group(1) + f for f in grid]
++    repd = re.search(r"(data/repd_browser_registry_)['\"]?\s*\+?\s*['\"]?(\d{12})", (THEME / 'pilot-repd.js').read_text(encoding='utf-8'))
++    gen = re.search(r"\bGEN\s*=\s*'(\d{12})'", (THEME / 'pilot-repd.js').read_text(encoding='utf-8'))
++    if gen:
++        want.append(f'data/repd_browser_registry_{gen.group(1)}.json')
++    elif repd:
++        want.append(f'{repd.group(1)}{repd.group(2)}.json')
++    missing = [f for f in want if subprocess.run(['git', '-C', str(GRIDATLAS), 'cat-file', '-e', f'{sha}:{f}'], capture_output=True).returncode]
++    assert not missing, f'gridatlas@{sha[:12]} lacks {missing}'
++
++
++def test_pipelinenews_archive_is_pinned():
++    js = (THEME / 'pilot-lightning.js').read_text(encoding='utf-8')
++    assert re.search(r"PN_RAW = 'https://raw\.githubusercontent\.com/Ventusltd/pipelinenews/[0-9a-f]{40}/data/atlas/", js)
++
++
++def test_pilot_build_reads_the_run_or_says_unknown():
++    inj = _inject()
++    assert inj.pilot_build({}) == {'sha': 'unknown', 'built_utc': 'unknown'}
++    assert inj.pilot_build({'GITHUB_SHA': SHA.upper(), 'PILOT_BUILT_UTC': BUILT}) == {'sha': SHA, 'built_utc': BUILT}
++    assert inj.pilot_build({'GITHUB_SHA': SHA, 'PILOT_BUILD_SHA': NEW_SHA})['sha'] == NEW_SHA
++    assert inj.pilot_build({'GITHUB_SHA': 'dd15421', 'PILOT_BUILT_UTC': '0'}) == {'sha': 'unknown', 'built_utc': 'unknown'}, 'never a short or made-up value'
++
++
++def test_sync_pilot_writes_build_json_and_stamp(tmp_path, monkeypatch):
++    inj = _inject()
++    site = tmp_path / 'site'; site.mkdir()
++    vers = inj.copy_assets(site)
++    monkeypatch.delenv('GITHUB_SHA', raising=False); monkeypatch.delenv('PILOT_BUILD_SHA', raising=False); monkeypatch.delenv('PILOT_BUILT_UTC', raising=False)
++    inj.sync_pilot(site, vers)
++    assert json.loads((site / 'pilot' / 'build.json').read_text()) == {'sha': 'unknown', 'built_utc': 'unknown'}
++    page = (site / 'pilot' / 'index.html').read_text()
++    assert page.count('<meta name="pilot-build" content="unknown" data-built="unknown">') == 1
++    monkeypatch.setenv('GITHUB_SHA', SHA); monkeypatch.setenv('PILOT_BUILT_UTC', BUILT)
++    inj.sync_pilot(site, vers)
++    first = (site / 'pilot' / 'index.html').read_text()
++    assert first.count('name="pilot-build"') == 1 and f'content="{SHA}" data-built="{BUILT}"' in first
++    assert first.index('name="pilot-build"') < first.index('</head>')
++    assert json.loads((site / 'pilot' / 'build.json').read_text()) == {'sha': SHA, 'built_utc': BUILT}
++    inj.sync_pilot(site, vers)
++    assert (site / 'pilot' / 'index.html').read_text() == first, 'idempotent'
++
++
++def test_start_does_not_hang_on_places():
++    js = (THEME / 'pilot.js').read_text(encoding='utf-8')
++    assert "fetch('places.json')" not in js, 'places.json through fetchAny with a deadline'
++    assert re.search(r"fetchAny\('places\.json', \{ timeout: 8000, cache: false \}", js)
++    assert "(at ? '' : '')" not in js
++    assert 'The tour places could not be loaded. The grid still works.' in js
++
++
++# ---------------------------------------------------------------- browser
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++pw = pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++
++
++def _fixture_ga(root: Path):
++    d = root / 'ga'; d.mkdir()
++    line = lambda kv, lat: {'type': 'Feature', 'properties': {'name': f'Fixture {kv} kV', 'voltage': str(kv * 1000)},
++                            'geometry': {'type': 'LineString', 'coordinates': [[-0.20, lat], [-0.10, lat + 0.01], [0.0, lat + 0.02]]}}
++    for kv, lat in ((400, 51.50), (275, 51.52), (132, 51.54), (66, 51.56)):
++        (d / f'grid_{kv}kv.geojson').write_text(json.dumps({'type': 'FeatureCollection', 'features': [line(kv, lat)]}))
++    subs = [{'type': 'Feature', 'properties': {'name': 'Fixture substation', 'voltage': '400000'}, 'geometry': {'type': 'Point', 'coordinates': [-0.12, 51.51]}}]
++    (d / 'grid_substations.geojson').write_text(json.dumps({'type': 'FeatureCollection', 'features': subs}))
++
++
++@pytest.fixture(scope='module')
++def served():
++    inj = _inject()
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-stamp-'))
++    vers = inj.copy_assets(tmp)
++    old = {k: os.environ.get(k) for k in ('GITHUB_SHA', 'PILOT_BUILD_SHA', 'PILOT_BUILT_UTC')}
++    os.environ['PILOT_BUILD_SHA'] = SHA; os.environ['PILOT_BUILT_UTC'] = BUILT
++    try:
++        inj.sync_pilot(tmp, vers)
++    finally:
++        for k, v in old.items():
++            if v is None: os.environ.pop(k, None)
++            else: os.environ[k] = v
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++    _fixture_ga(tmp)
++    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp))
++    handler.log_message = lambda *a, **k: None
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler)
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    base = f'http://127.0.0.1:{srv.server_address[1]}'
++    yield base + '/pilot/index.html', base + '/ga/'
++    srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++def _ctx(browser, places=None):
++    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2)
++    ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
++    if places == 503:
++        ctx.route(re.compile(r'.*/pilot/places\.json(\?.*)?$'), lambda r: r.fulfill(status=503, body='busy'))
++    elif places == 'hang':
++        ctx.route(re.compile(r'.*/pilot/places\.json(\?.*)?$'), lambda r: None)   # never answered
++    pg = ctx.new_page(); errs = []
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    return ctx, pg, errs
++
++
++def _ready(pg, ms):
++    pg.wait_for_function("document.body.classList.contains('ready')", timeout=ms)
++
++
++NOTE_VIS = "(() => { const n = document.getElementById('note'); return !!n && !n.hidden && n.getBoundingClientRect().height > 0; })()"
++
++
++@pw
++def test_places_503_still_starts_and_retry_fills_the_tour(served, browser):
++    url, ga = served
++    ctx, pg, errs = _ctx(browser, places=503)
++    try:
++        t0 = time.time()
++        pg.goto(f'{url}?ga={ga}', wait_until='load')
++        _ready(pg, 12000)
++        assert time.time() - t0 < 12
++        pg.wait_for_function("(() => { const l = PILOT.layer('grid'); return l && l._api.state['400'].state === 'ready'; })()", timeout=15000)
++        pg.wait_for_function(NOTE_VIS + " && /could not be loaded/.test(document.getElementById('note').textContent)", timeout=8000)
++        note = pg.locator('#note')
++        assert 'The grid still works' in note.inner_text()
++        assert note.locator('[data-note-act]').inner_text() == 'Retry'
++        box = note.locator('[data-note-act]').bounding_box(); assert box['height'] >= 44 and box['width'] >= 44
++        assert pg.evaluate('PILOT.places().length') == 0 and pg.evaluate('__pilot.place()') is None
++        # a shorter note does not lose it
++        pg.evaluate("PILOT.note('Short note', 400)"); pg.wait_for_timeout(900)
++        assert pg.evaluate(NOTE_VIS) and 'could not be loaded' in note.inner_text()
++        # still there at 15 s
++        pg.wait_for_timeout(max(0, int(15000 - (time.time() - t0) * 1000)))
++        assert pg.evaluate(NOTE_VIS) and note.locator('[data-note-act]').count() == 1
++        pg.evaluate('window.__pilot.__mark = 1')   # begin() replaces window.__pilot: the mark survives only if the flight is not restarted
++        ctx.unroute(re.compile(r'.*/pilot/places\.json(\?.*)?$'))
++        note.locator('[data-note-act]').tap()
++        pg.wait_for_function('PILOT.places().length > 0', timeout=10000)
++        pg.wait_for_function('!(' + NOTE_VIS + ')', timeout=3000)
++        assert pg.evaluate('__pilot.place() && __pilot.place().name')
++        assert pg.evaluate('window.__pilot.__mark') == 1, 'Retry must not restart the flight'
++        assert pg.evaluate("document.querySelectorAll('body.ready').length") == 1
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++@pw
++def test_places_hang_still_starts(served, browser):
++    url, ga = served
++    ctx, pg, errs = _ctx(browser, places='hang')
++    try:
++        pg.goto(f'{url}?ga={ga}', wait_until='load')
++        _ready(pg, 12000)
++        assert pg.evaluate("PILOT.layer('grid') != null")
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++@pw
++def test_build_line_update_line_and_copy_credit(served, browser):
++    url, ga = served
++    ctx, pg, errs = _ctx(browser)
++    try:
++        asks = []
++        pg.on('request', lambda r: asks.append(r.url) if r.url.endswith('/pilot/build.json') else None)
++        pg.goto(f'{url}?ga={ga}', wait_until='load')
++        _ready(pg, 15000)
++        b = pg.evaluate('({sha: PILOT.build.sha, short: PILOT.build.short, t: PILOT.build.built_utc})')
++        assert b == {'sha': SHA, 'short': SHA[:7], 't': BUILT}
++        pg.wait_for_timeout(3600)   # the first check runs 3 s after ready
++        assert asks, 'build.json asked after the first screen'
++        line = pg.evaluate("document.querySelector('[data-p-build]').textContent")
++        assert line == f'Build {SHA[:7]}, 6 Dec 15:25 UTC (latest)', line
++        assert pg.evaluate("!!document.querySelector('[data-p-build]').closest('[aria-labelledby=\"p-sheet-h-about\"]')")
++        # a newer build is live, while the camera is steered: no line yet
++        ctx.route(re.compile(r'.*/pilot/build\.json$'), lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'sha': NEW_SHA, 'built_utc': BUILT})))
++        pg.evaluate("window.__newer = 0; PILOT.on('build:newer', () => window.__newer++); PILOT.steer(() => ({ speed: 0 }))")
++        assert pg.evaluate('PILOT.flying()') is True
++        assert pg.evaluate('PILOT.build.check()') == 'newer'
++        pg.wait_for_timeout(1500)
++        assert pg.evaluate("document.getElementById('hud-alert').textContent") != UPDATE and pg.evaluate('window.__newer') == 0
++        # hovering again: the line comes once
++        pg.evaluate('PILOT.stop()')
++        pg.wait_for_function(f"document.getElementById('hud-alert').textContent === {UPDATE!r} && !document.getElementById('hud-alert').hidden", timeout=7000)
++        assert pg.evaluate("document.querySelector('[data-p-build]').textContent").endswith(UPDATE)
++        pg.evaluate('PILOT.build.check()'); pg.wait_for_timeout(500)
++        assert pg.evaluate('window.__newer') == 1, 'once per new build'
++        # which copy served the grid
++        raw = 'https://raw.githubusercontent.com/Ventusltd/gridatlas/98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5/'
++        pg.evaluate(f"PILOT.data.GA_RAW = PILOT.data.GA_RAW || {raw!r}; PILOT.emit('data:host', {{ host: PILOT.data.GA_RAW }})")
++        cr = pg.evaluate("document.getElementById('credit').textContent")
++        assert re.search(r'Grid data: GridAtlas, GitHub copy [0-9a-f]{7}', cr), cr
++        pg.evaluate("PILOT.emit('data:host', { host: PILOT.data.GA })")
++        assert 'GitHub copy' not in pg.evaluate("document.getElementById('credit').textContent")
++        # a tap on the line reloads; nothing reloads by itself
++        n0 = pg.evaluate('performance.timeOrigin')
++        with pg.expect_navigation(timeout=10000):
++            pg.locator('#hud-alert').tap()
++        assert pg.evaluate('performance.timeOrigin') != n0
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++@pw
++def test_offline_never_asks_and_says_unknown(served, browser):
++    url, ga = served
++    ctx, pg, errs = _ctx(browser)
++    try:
++        asks = []
++        pg.on('request', lambda r: asks.append(r.url) if 'build.json' in r.url else None)
++        pg.goto(f'{url}?offline=1', wait_until='load')
++        _ready(pg, 15000)
++        pg.wait_for_timeout(3600)
++        assert pg.evaluate("document.querySelector('[data-p-build]').textContent") == f'Build {SHA[:7]}, 6 Dec 15:25 UTC (update check: unknown)'
++        assert pg.evaluate('PILOT.build.check()') == 'unknown'
++        assert not asks, asks
++        assert not errs, errs
++    finally:
++        ctx.close()
+-- 
+2.43.0
+
+
+From cbfe1c4b5830e7a5c009efe7ce863c6d2c552a26 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:45:10 +0000
+Subject: [PATCH 4/4] B09: fallback start uses B04's startAt (pose, hand-off)
+ when present
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index 09c0bde..7c0a830 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -1250,8 +1250,9 @@
+   placesOnce().then(function (d) {
+     DATA = d; begin(pick());
+   }, function (e) {
+-    var at = atParam(params());
+-    if (!isReady) begin({ at: at || PLACES_START });
++    var o = params(), at = atParam(o);
++    var st = typeof startAt === 'function' ? startAt(o) : at ? { at: at } : null;   // B04's startAt (pose, GridAtlas hand-off) when present
++    if (!isReady) begin(st || { at: PLACES_START });
+     warnOnce('places (first try)', e);
+     new Promise(function (r) { setTimeout(r, 1500); }).then(placesOnce).then(placesLate, placesFailed);
+   });
+-- 
+2.43.0
+
