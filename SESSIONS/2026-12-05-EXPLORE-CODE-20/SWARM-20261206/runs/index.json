@@ -31,13 +31,13 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 22,
+  "active": 21,
   "done": 60,
   "paused": 2,
   "queued": 61,
-  "ready": 53
+  "ready": 54
  },
- "generated": "2026-12-06T22:41:14Z",
+ "generated": "2026-12-06T22:41:34Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -5750,10 +5750,15 @@
    "c": 18,
    "cj": 7,
    "cluster": "accelerate",
-   "ended": null,
+   "ended": "2026-12-06T22:41:34Z",
    "id": "A8",
    "k": 3110274831,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/A8.json",
+   "lessons": [
+    "Never let a check decide its own expected-or-broken; and do not add a code mark for a package that has already shipped: a lost marked file turns a loss back into a wait. Use SHIPPED and train merges instead.",
+    "After each live train, grow SHIPPED from that train's results: python3 test_highway_rules.py shipped <results.json>.",
+    "ci.sh's queue was 30 to 60 minutes at 22Z; start it early, with no timeout around it (a timeout kills it while it waits)."
+   ],
    "model": "fable",
    "notes": [
     {
@@ -5839,14 +5844,26 @@
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A8",
    "owns": "test_highway_rules.py",
+   "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/A8.patch",
+   "product": {
+    "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+    "base_tag": "base/3b",
+    "branch": "pkg/A8",
+    "commits": 12,
+    "head": "ddebcd5c10e3304695524794ae8268ad9918b1b0",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/A8.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 122,
    "started": "2026-12-06T18:45:29Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "The rules test now reads whether a package is built from the tree (marks, history, train merges, SHIPPED), never from the check's result. A drill test proves every lost shipped check reads BROKEN, and H36 finds the fold wherever it lives. H13 reads BROKEN on base/3, main and train 4 (unknown voltage drawn as 33 kV) until D6, and its 66 kV probe now takes pilot-grid.js's colours. Hunk /tmp/vk/build/A8/HUNKS/t4-verdict.diff goes into train 5 with pkg/D6.",
    "title": "The owner's rules, kept true: the rules test brought up to addendum 24; review before the gate",
    "turns": 16,
-   "updated": "2026-12-06T22:13:19Z",
+   "updated": "2026-12-06T22:41:34Z",
    "used_by": []
   },
   {
