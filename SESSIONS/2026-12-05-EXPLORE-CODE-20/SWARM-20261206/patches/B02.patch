@@ -1,0 +1,1693 @@
+From b4c27dd6da0dbcf569e1038364413e21876edbd1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 15:42:29 +0000
+Subject: [PATCH 1/6] Grid Highway graph: nidFor, coverage and ids for all
+ 5,800 substations (WP11, NAV-3)
+
+- PILOT.graph.nidFor(lat, lon, name) / nidFor(row with ix): contract id of the GridAtlas substation
+  at that point (1 m; name or feature index breaks ties), null before the full list is joined and
+  when ambiguous (never a guess).
+- PILOT.graph.coverage(): counts null while unknown, never 0; nearest(..., {all:true}) is
+  substations only across all 5,800.
+- Caveat now says 66 kV links are not in the graph: unknown, not absent.
+- build_graph.py cls_of: no mapped voltage is None, never class 33 (traced: atlas-v9 has no empty
+  voltage; pilot-graph.json is byte-identical to a rebuild, sha c87b8b41 unchanged).
+- Tests: unique ids and byId round trip for all 5,800, nidFor 5,800 of 5,800 by row, kv parity
+  loader vs builder, and the id rule compared with the GridAtlas preview module (0 mismatches).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/build_graph.py      |   7 +
+ tools/explore/theme/pilot-graph.js      |  51 +++++-
+ tools/explore/theme/test_pilot_graph.py | 216 ++++++++++++++++++++++++
+ 3 files changed, 268 insertions(+), 6 deletions(-)
+
+diff --git a/tools/explore/theme/build_graph.py b/tools/explore/theme/build_graph.py
+index 10d54a3..56b1ee6 100644
+--- a/tools/explore/theme/build_graph.py
++++ b/tools/explore/theme/build_graph.py
+@@ -19,6 +19,8 @@ Method (an illustrative model from public map data, not a connection study, not
+  4. Ways that start and end on the same substation are dropped (counted). Parallel ways between the same two nodes
+     and class collapse into one edge with a circuit count 'c' (ways, not verified circuits).
+ Lengths are along mapped vertices, great-circle on R = 6378.137 km (grid-distance-maths R_ATLAS).
++No 66 kV line file is read: 66 kV connections are unknown in this graph, not absent (the loader's caveat says so).
++A substation with no mapped voltage gets kv null (unknown), never 33; pilot-graph.js clsOf follows the same rule.
+ 
+ Usage:
+     python3 -I build_graph.py [--src DIR_OR_URL] [--out pilot-graph.json]
+@@ -81,6 +83,11 @@ def slug(t):
+ 
+ 
+ def cls_of(mx):
++    """Voltage class of the highest mapped voltage in volts. No mapped voltage (None, 0 or below) is None: unknown,
++    never the 33 kV class (lead decision 7). The 33 class covers mapped voltages above 0 and below 50 kV; the atlas-v9
++    file is 33 kV and above (traced 2026-12-06: all 5,800 features carry a parseable voltage of at least 33 kV)."""
++    if mx is None or not mx > 0:
++        return None
+     return 400 if mx >= 350000 else 275 if mx >= 200000 else 132 if mx >= 100000 else 66 if mx >= 50000 else 33
+ 
+ 
+diff --git a/tools/explore/theme/pilot-graph.js b/tools/explore/theme/pilot-graph.js
+index 9581f2d..b513dd2 100644
+--- a/tools/explore/theme/pilot-graph.js
++++ b/tools/explore/theme/pilot-graph.js
+@@ -20,7 +20,11 @@
+      path(a, b, o)         shortest route by mapped line length: {ids, nodes, coords:[[lat,lon]...], km, hops, kv:[...]}
+                            or null (graph.why says why). a/b: node id, node record or {lat, lon} (snapped to the
+                            nearest graph node). o.kv: use only edges of at least this class (e.g. 275).
+-     find(q, n)            nodes whose name contains q (case-insensitive), named nodes first
++     find(q, n)            nodes whose name contains q (case-insensitive), named nodes first; all 5,800 after the join
++     nidFor(lat, lon, name) contract id of the GridAtlas substation at that point (within 1 m; name breaks ties), or
++     nidFor(row)           by row.ix (GridAtlas feature index, as pilot-subfind.js rows carry); null until the full list
++                           is joined (status.all 'ready'), and null when no or several substations match (never a guess)
++     coverage()            {substations, connected, unconnected, all}: counts are null while unknown, never 0
+      stats, caveat, credit, src, ready, why
+    }
+    Data: theme/pilot-graph.json (served as pilot/graph.json), DERIVED by /tmp/vk/hwy/GRAPH/build_graph.py from the
+@@ -38,6 +42,9 @@
+   var URL_GRAPH = 'graph.json';
+   var REL = 'atlas/releases/202608300453-atlas-v9/data/', SUBS_FILE = 'grid_substations.geojson';
+   var CAVEAT = 'Illustrative network model from public map data; not live; not a connection study. A missing link is unknown, never zero.';
++  // graph.json (frozen, pinned by gridatlas#169) carries its own caveat; this line is always added to it
++  var CAVEAT_66 = '66 kV links are not in this graph (no 66 kV line file was used): a 66 kV connection is unknown, not absent.';
++  var NID_M = 1.0;   // nidFor match radius in metres (graph.json rounds points to 5 decimals, at most 0.7 m)
+   var RAD = Math.PI / 180, R_KM = 6378.137, CELL = 10;   // 0.1 degree index cells
+ 
+   function km(la1, lo1, la2, lo2) {
+@@ -67,7 +74,7 @@
+     nodes: [], ready: false, why: '', caveat: CAVEAT, credit: 'Data © OpenStreetMap contributors (ODbL), via GridAtlas atlas-v9',
+     stats: null, src: null, status: { graph: 'off', all: 'off' }
+   };
+-  var byId = {}, clash = {}, adj = [], idx = {}, loadP = null, allP = null;
++  var byId = {}, clash = {}, adj = [], idx = {}, ixMap = [], loadP = null, allP = null;
+ 
+   function addIdx(i) { var n = G.nodes[i], k = Math.floor(n.lat * CELL) * 100000 + Math.floor(n.lon * CELL); (idx[k] = idx[k] || []).push(i); }
+   function slug(s) { return String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120); }   // = GRIDNAV.slug
+@@ -99,8 +106,9 @@
+       adj[a.i].push({ to: b.i, kv: m.kv, km: m.km, ways: m.ways, voltageMatch: m.voltageMatch });
+       adj[b.i].push({ to: a.i, kv: m.kv, km: m.km, ways: m.ways, voltageMatch: m.voltageMatch });
+     });
+-    G.stats = d.stats || null; G.src = d.src || null; if (d.caveat) G.caveat = d.caveat;
++    G.stats = d.stats || null; G.src = d.src || null; G.caveat = (d.caveat || CAVEAT) + ' ' + CAVEAT_66;
+   }
++  // = build_graph.py voltages()/cls_of(): highest mapped voltage -> class; NO mapped voltage -> null (unknown), never 33
+   function clsOf(v) {
+     var mx = 0; String(v == null ? '' : v).split(/[;,:]/).forEach(function (t) { var x = parseFloat(t); if (x > mx) mx = x; });
+     return mx >= 350000 ? 400 : mx >= 200000 ? 275 : mx >= 100000 ? 132 : mx >= 50000 ? 66 : mx > 0 ? 33 : null;
+@@ -109,9 +117,10 @@
+     var added = 0;
+     (gj && gj.features || []).forEach(function (f, k) {
+       var id = 's' + (String(f.id || '').split(':').pop() || k);
+-      if (byId[id] || !f.geometry || f.geometry.type !== 'Point') return;
++      if (byId[id]) { if (byId[id].kind === 'substation') ixMap[k] = byId[id]; return; }
++      if (!f.geometry || f.geometry.type !== 'Point') return;
+       var c = f.geometry.coordinates, p = f.properties || {};
+-      addNode({ id: id, lat: +c[1], lon: +c[0], kv: clsOf(p.voltage), name: (p.name && String(p.name).trim()) || null,
++      ixMap[k] = addNode({ id: id, lat: +c[1], lon: +c[0], kv: clsOf(p.voltage), name: (p.name && String(p.name).trim()) || null,
+                 unknownEnds: 0, kind: 'substation', conn: 'unknown' });
+       added++;
+     });
+@@ -154,7 +163,7 @@
+     o = o || {}; lat = +lat; lon = +lon;
+     if (!G.nodes.length || !isFinite(lat) || !isFinite(lon)) return o.n > 1 ? [] : null;
+     var want = Math.max(1, o.n | 0), out = [], seen = {}, ca = Math.floor(lat * CELL), co = Math.floor(lon * CELL);
+-    function ok(n) { return (!o.graph || adj[n.i].length) && (!o.kv || (n.kv || 0) >= o.kv); }
++    function ok(n) { return (!o.graph || adj[n.i].length) && (!o.all || n.kind === 'substation') && (!o.kv || (n.kv || 0) >= o.kv); }
+     function ring(r) {
+       for (var a = ca - r; a <= ca + r; a++) for (var b = co - r; b <= co + r; b++) {
+         if (Math.abs(a - ca) !== r && Math.abs(b - co) !== r) continue;
+@@ -238,6 +247,36 @@
+                : 'OpenStreetMap via GridAtlas atlas-v9; links inferred (illustrative, not live)',
+              graphId: n.id, unknownEnds: n.unknownEnds };
+   };
++  // ---- nidFor: SUBS / subfind rows (osm-sub:lat,lon) -> contract ids. Lead decision 2; WP21 and WP12 call it.
++  function nameKey(s) { s = String(s == null ? '' : s).trim(); return /unnamed/i.test(s) ? '' : slug(s); }
++  G.nidFor = function (lat, lon, name) {
++    var row = null;
++    if (lat && typeof lat === 'object') { row = lat; lat = row.lat; lon = row.lon; name = row.name; }
++    if (G.status.all !== 'ready') return null;
++    var hasLL = lat != null && lon != null && lat !== '' && lon !== '' && isFinite(lat) && isFinite(lon);
++    lat = +lat; lon = +lon;
++    var ix = row ? (row.ix != null ? row.ix : row.index) : null;
++    if (ix != null && ix !== '' && isFinite(ix) && ixMap[+ix]) {
++      var n = ixMap[+ix];
++      if (!hasLL || km(lat, lon, n.lat, n.lon) * 1000 <= NID_M) return n.nid;
++    }
++    if (!hasLL) return null;
++    var ca = Math.floor(lat * CELL), co = Math.floor(lon * CELL), hits = [];
++    for (var a = ca - 1; a <= ca + 1; a++) for (var b = co - 1; b <= co + 1; b++) {
++      var l = idx[a * 100000 + b]; if (!l) continue;
++      for (var j = 0; j < l.length; j++) { var m = G.nodes[l[j]]; if (m.kind === 'substation' && km(lat, lon, m.lat, m.lon) * 1000 <= NID_M) hits.push(m); }
++    }
++    // several sites at one point (24 co-located pairs in atlas-v9): only a given name may choose; no name = unknown
++    if (hits.length > 1) { if (name == null) return null; var want = nameKey(name); hits = hits.filter(function (m) { return nameKey(m.name) === want; }); }
++    return hits.length === 1 ? hits[0].nid : null;
++  };
++  G.coverage = function () {
++    var conn = G.ready && G.stats && isFinite(G.stats.substations_connected) ? G.stats.substations_connected : null;
++    var all = String(G.status.all || 'off'), st = all.indexOf('failed') === 0 ? 'failed' : all;
++    var subs = null;
++    if (st === 'ready') { subs = 0; for (var i = 0; i < G.nodes.length; i++) if (G.nodes[i].kind === 'substation') subs++; }
++    return { substations: subs, connected: conn, unconnected: subs != null && conn != null ? subs - conn : null, all: st };
++  };
+   G.byId = function (nid) { return G.ready ? G.record(nid) : null; };
+   G.byName = function (q) { return G.find(q, 10).map(function (n) { return G.record(n); }); };
+ 
+diff --git a/tools/explore/theme/test_pilot_graph.py b/tools/explore/theme/test_pilot_graph.py
+index 30dbc4c..6d16c3b 100644
+--- a/tools/explore/theme/test_pilot_graph.py
++++ b/tools/explore/theme/test_pilot_graph.py
+@@ -210,3 +210,219 @@ def test_loader_offline_stays_graph_only(tmp_path, graph):
+     assert R['status']['graph'] == 'ready' and R['status']['all'].startswith('failed')
+     assert R['unknown'] == 0 and R['n'] == len(graph['nodes'])
+     assert R['p'] and R['p']['last'] == 's5779'
++
++
++# ---------------------------------------------------------------- WP11 (NAV-3): ids for all 5,800, nidFor, coverage
++# Lead decision 2: both apps use GRAPH's id rule sub:<slug(name)>-<kv>, ~N on clashes, sub:ga-N unnamed, pt:lat,lon.
++# Lead decision 7: unknown voltage is never the 33 kV class.
++GA_PREVIEW = Path(os.environ.get('GA_PREVIEW', '/tmp/vk/hwy/GATLAS/wt'))
++GA_NAV = GA_PREVIEW / 'atlas/modules/202612061500-gridnav-navigate.js'
++NID_RE = re.compile(r'^sub:(ga-\d+|[a-z0-9]+(-[a-z0-9]+)*-(400|275|132|66|33)(~\d+)?|[a-z0-9]+(-[a-z0-9]+)*(~\d+)?)$')
++
++HARNESS_IDS = r"""
++const fs = require('fs'), vm = require('vm');
++const [js, data, subs, mode] = process.argv.slice(2);
++const offline = mode === 'offline';
++const PILOT = { module() { return this; }, emit() {},
++  data: { GA: 'https://gridatlas.globalgrid2050.com/', fetchJSON(url) {
++    if (url === 'graph.json') return Promise.resolve(JSON.parse(fs.readFileSync(data, 'utf8')));
++    if (/grid_substations\.geojson$/.test(url) && !offline) return Promise.resolve(JSON.parse(fs.readFileSync(subs, 'utf8')));
++    return Promise.reject(new Error('offline: not fetching ' + url)); } } };
++const ctx = { window: { PILOT }, location: { search: '', href: 'http://localhost/pilot/' }, URL, Math, Promise, Float64Array, Int32Array, Uint8Array, console };
++vm.createContext(ctx); vm.runInContext(fs.readFileSync(js, 'utf8'), ctx);
++const G = PILOT.graph, R = {};
++const gj = JSON.parse(fs.readFileSync(subs, 'utf8')), F = gj.features;
++const row = k => ({ lat: F[k].geometry.coordinates[1], lon: F[k].geometry.coordinates[0], name: F[k].properties.name, ix: k });
++R.before = { nidFor: G.nidFor(row(0)), nidForLL: G.nidFor(row(0).lat, row(0).lon, row(0).name), cov: G.coverage() };
++const p = G.load({ all: false }).then(() => { R.graphOnly = { nidFor: G.nidFor(row(194)), cov: G.coverage() }; return G.load(); });
++p.then(() => {
++  R.cov = G.coverage(); R.caveat = G.caveat;
++  R.nidForBad = [G.nidFor(null, null), G.nidFor(0, 0), G.nidFor(), G.nidFor({}), G.nidFor({ ix: 999999 })];
++  R.rows = F.map((f, k) => {
++    const n = G.get('s' + String(f.id).split(':').pop()), r = row(k), back = n && G.byId(n.nid);
++    return [k, n ? n.id : null, n ? n.nid : null, n ? n.kv : null, back ? back.graphId : null,
++            G.nidFor(r), G.nidFor(r.lat, r.lon, r.name), G.nidFor(r.lat, r.lon), n ? n.conn : null];
++  });
++  R.nearAll = [[53.736, -0.992], [51.5, -0.12], [57.47, -4.49], [50.9171, -1.0398]].map(([a, b]) => {
++    const h = G.nearest(a, b, { all: true }); return h && h.node.kind; });
++  R.nearAllN = G.nearest(51.5, -0.12, { all: true, n: 25 }).every(x => x.node.kind === 'substation');
++  R.junctions = G.nodes.filter(n => n.kind === 'junction').length;
++  process.stdout.write(JSON.stringify(R));
++}, e => { process.stdout.write(JSON.stringify({ error: String(e), R })); });
++"""
++
++
++def run_ids(tmp_path, mode='all'):
++    if not shutil.which('node'):
++        pytest.skip('node not installed')
++    subs = GA / 'data' / 'grid_substations.geojson'
++    if not subs.exists():
++        pytest.skip('no local GridAtlas release')
++    h = tmp_path / 'ids.js'
++    h.write_text(HARNESS_IDS)
++    r = subprocess.run(['node', str(h), str(JS), str(DATA), str(subs), mode], capture_output=True, text=True, timeout=300)
++    assert r.returncode == 0, r.stderr
++    out = json.loads(r.stdout)
++    assert 'error' not in out, out
++    return out
++
++
++def _bg():
++    import importlib.util
++    spec = importlib.util.spec_from_file_location('build_graph_wp11', Path(__file__).resolve().parent / 'build_graph.py')
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    return m
++
++
++@pytest.fixture(scope='module')
++def ids(tmp_path_factory):
++    return run_ids(tmp_path_factory.mktemp('ids'))
++
++
++def test_nidfor_and_coverage_unknown_before_join(ids):
++    b = ids['before']
++    assert b['nidFor'] is None and b['nidForLL'] is None
++    assert b['cov'] == {'substations': None, 'connected': None, 'unconnected': None, 'all': 'off'}
++    g = ids['graphOnly']   # graph.json loaded, full list not yet joined
++    assert g['nidFor'] is None
++    assert g['cov']['substations'] is None and g['cov']['unconnected'] is None and g['cov']['connected'] == 1497
++
++
++def test_coverage_after_join_and_66kv_caveat(ids):
++    assert ids['cov'] == {'substations': 5800, 'connected': 1497, 'unconnected': 4303, 'all': 'ready'}
++    assert '66 kV' in ids['caveat'] and 'unknown, not absent' in ids['caveat'] and re.search(r'not live', ids['caveat'], re.I)
++
++
++def test_every_substation_has_unique_id_and_round_trips(ids):
++    rows = ids['rows']
++    assert len(rows) == 5800
++    assert all(r[1] == 's%d' % r[0] for r in rows), 'every source feature joined (graph or unknown)'
++    nids = [r[2] for r in rows]
++    assert len(set(nids)) == 5800, [n for n in nids if nids.count(n) > 1][:10]
++    bad = [n for n in nids if not NID_RE.match(n)]
++    assert bad == [], bad[:10]
++    assert [r for r in rows if r[4] != r[1]] == [], 'byId(nid) -> same feature for all 5,800'
++    assert sum(1 for r in rows if r[8] == 'unknown') == 4303 and sum(1 for r in rows if r[8] == 'inferred') == 1497
++
++
++def test_nidfor_resolves_every_substation(ids):
++    rows = ids['rows']
++    by_row = [r for r in rows if r[5] != r[2]]
++    assert by_row == [], by_row[:5]                       # subfind row {lat, lon, name, ix}: 5,800 of 5,800
++    by_point_name = [r for r in rows if r[6] != r[2]]
++    # point + name: only co-located sites with the same name stay ambiguous, and they give null, never a wrong id
++    assert all(r[6] is None for r in by_point_name) and len(by_point_name) <= 6, by_point_name   # 5 in atlas-v9
++    wrong = [r for r in rows if r[7] is not None and r[7] != r[2]]
++    assert wrong == [], 'point only: an id or null, never another site'
++    assert sum(1 for r in rows if r[7] == r[2]) > 5750
++    assert ids['nidForBad'] == [None] * 5
++
++
++def test_nearest_all_is_substations_only(ids):
++    assert ids['junctions'] > 0
++    assert ids['nearAll'] == ['substation'] * 4 and ids['nearAllN']
++
++
++def test_unknown_voltage_is_never_class_33(ids, tmp_path):
++    bg = _bg()
++    assert bg.cls_of(None) is None and bg.cls_of(0) is None and bg.cls_of(-5) is None
++    assert bg.cls_of(33000) == 33 and bg.cls_of(66000) == 66 and bg.cls_of(400000) == 400
++    # every one of the 5,800: loader class == builder class, and an empty source voltage is null
++    F = json.loads((GA / 'data' / 'grid_substations.geojson').read_text())['features']
++    for k, n, nid, kv, *_ in ids['rows']:
++        vs = bg.voltages((F[k].get('properties') or {}).get('voltage'))
++        want = bg.cls_of(max(vs)) if vs else None
++        assert kv == want, (k, F[k]['properties'].get('voltage'), kv, want)
++        if not vs:
++            assert kv is None
++    # synthetic release: a connected substation with an empty voltage is stored as kv null by the builder
++    rel = tmp_path / 'rel'
++    (rel / 'data').mkdir(parents=True)
++    pt = lambda i, lon, lat, v, name: {'type': 'Feature', 'id': 'grid_substations:%d' % i,
++                                       'geometry': {'type': 'Point', 'coordinates': [lon, lat]},
++                                       'properties': {'name': name, 'voltage': v}}
++    fc = lambda fs: json.dumps({'type': 'FeatureCollection', 'features': fs})
++    (rel / 'data' / 'grid_substations.geojson').write_text(fc([pt(0, -1.0, 52.0, '', 'Blank A'), pt(1, -1.1, 52.0, '400000', 'Full B')]))
++    line = {'type': 'Feature', 'geometry': {'type': 'LineString', 'coordinates': [[-1.0, 52.0], [-1.05, 52.0], [-1.1, 52.0]]}, 'properties': {}}
++    (rel / 'data' / 'grid_400kv.geojson').write_text(fc([line]))
++    (rel / 'data' / 'grid_275kv.geojson').write_text(fc([]))
++    (rel / 'data' / 'grid_132kv.geojson').write_text(fc([]))
++    (rel / 'sha256sums.txt').write_text('')
++    g = bg.build(str(rel))
++    kv = {n[0]: n[3] for n in g['nodes']}
++    assert kv == {'s0': None, 's1': 400}
++
++
++GA_HARNESS = r"""
++const fs = require('fs'), vm = require('vm'), crypto = require('crypto');
++const [core, nav, graph, subs, dvjs] = process.argv.slice(2);
++// GridAtlas preview: run its own network-model block verbatim (network model .. resolver hooks) on local files
++const src = fs.readFileSync(nav, 'utf8');
++const a = src.indexOf('// ------------------------------------------------------------------ network model');
++const b = src.indexOf('// ------------------------------------------------------------------ resolver hooks');
++if (a < 0 || b < a) throw new Error('preview module markers not found');
++const files = { 'http://ga/tools/gridnav/pilot-graph.json': graph, 'http://ga/data/grid_substations.geojson': subs };
++const W = {};
++const ctx = { window: W, self: W, Math, Promise, Uint8Array, Map, Set, Array, String, JSON, TextDecoder, console, Object, setTimeout,
++  crypto: { subtle: crypto.webcrypto.subtle },
++  fetch: async u => { const buf = fs.readFileSync(files[u]); return { ok: true, status: 200, arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) }; } };
++vm.createContext(ctx);
++vm.runInContext(fs.readFileSync(core, 'utf8'), ctx);
++const body = `(function(){ 'use strict'; const W = window, G = window.GRIDNAV;
++  const GRAPH_URL = 'http://ga/tools/gridnav/pilot-graph.json', SUBS_URL = 'http://ga/data/grid_substations.geojson';
++  const GRAPH_SHA256 = 'c87b8b416280637c71cc72dd0b8108ef1731bc17dd53acae8fe626391c3b5be0';
++  const SUBS_SOURCE = '', JUNCTION_SOURCE = '';
++  const status = { errors: [] }; const note = e => status.errors.push(String(e && e.message || e));
++  ${src.slice(a, b)}
++  window.__ga = { loadModel, M, nodeByNid, status }; })();`;
++vm.runInContext(body, ctx);
++// Drone View loader on the same files
++const PILOT = { module() { return this; }, emit() {}, data: { GA: 'x/', fetchJSON(url) {
++  return Promise.resolve(JSON.parse(fs.readFileSync(url === 'graph.json' ? graph : subs, 'utf8'))); } } };
++const dctx = { window: { PILOT }, location: { search: '', href: 'http://localhost/pilot/' }, URL, Math, Promise, Float64Array, Int32Array, Uint8Array, console };
++vm.createContext(dctx); vm.runInContext(fs.readFileSync(dvjs, 'utf8'), dctx);
++Promise.all([W.__ga.loadModel(), PILOT.graph.load()]).then(() => {
++  const ga = {}, dv = {}, out = { mismatches: [], gaOnly: [], dvOnly: [], gaStatus: W.__ga.status };
++  W.__ga.M.nodes.forEach(n => { ga[n.gid] = n.nid; });
++  PILOT.graph.nodes.forEach(n => { dv[n.id] = n.nid; });
++  for (const k in dv) { if (!(k in ga)) out.dvOnly.push(k); else if (ga[k] !== dv[k]) out.mismatches.push([k, dv[k], ga[k]]); }
++  for (const k in ga) if (!(k in dv)) out.gaOnly.push(k);
++  out.compared = Object.keys(dv).filter(k => k in ga).length;
++  out.substations = Object.keys(dv).filter(k => k[0] === 's' && k in ga).length;
++  // the preview resolves every Drone View substation id to the same GridAtlas feature
++  out.resolveMiss = PILOT.graph.nodes.filter(n => n.kind === 'substation').filter(n => { const g = W.__ga.nodeByNid(n.nid); return !g || g.gid !== n.id; }).map(n => n.nid).slice(0, 20);
++  out.clashSamples = PILOT.graph.nodes.filter(n => /~\d+$/.test(n.nid)).slice(0, 3).map(n => [n.nid, ga[n.id]]);
++  out.iver = PILOT.graph.nodes.filter(n => /^iver\b/i.test(n.name || '')).map(n => [n.id, n.nid, ga[n.id]]);
++  process.stdout.write(JSON.stringify(out));
++}, e => { process.stdout.write(JSON.stringify({ error: String(e && e.stack || e) })); });
++"""
++
++
++@pytest.mark.skipif(not GA_NAV.exists(), reason='no GridAtlas preview worktree (GA_PREVIEW)')
++def test_id_rule_matches_gridatlas_preview(tmp_path):
++    """NAV-3 step 4: ids built by the GridAtlas preview module's own code and by pilot-graph.js, for all 5,800
++    substations plus junctions, from the same atlas-v9 file. Prints the mismatch count; read only on the GridAtlas side."""
++    if not shutil.which('node'):
++        pytest.skip('node not installed')
++    subs = GA / 'data' / 'grid_substations.geojson'
++    if not subs.exists():
++        pytest.skip('no local GridAtlas release')
++    ga_graph = GA_PREVIEW / 'tools/gridnav/pilot-graph.json'
++    assert hashlib.sha256(ga_graph.read_bytes()).hexdigest() == hashlib.sha256(DATA.read_bytes()).hexdigest(), \
++        'GridAtlas preview pins a different graph.json'
++    h = tmp_path / 'ga.js'
++    h.write_text(GA_HARNESS)
++    r = subprocess.run(['node', str(h), str(GA_PREVIEW / 'atlas/modules/gridnav-core.js'), str(GA_NAV), str(ga_graph),
++                        str(subs), str(JS)], capture_output=True, text=True, timeout=300)
++    assert r.returncode == 0, r.stderr
++    out = json.loads(r.stdout)
++    assert 'error' not in out, out
++    print('id-rule comparison: compared %d nodes (%d substations); mismatches %d; only in Drone View %d; only in '
++          'GridAtlas %d; resolve misses %d' % (out['compared'], out['substations'], len(out['mismatches']),
++                                               len(out['dvOnly']), len(out['gaOnly']), len(out['resolveMiss'])))
++    assert out['gaStatus']['errors'] == [], out['gaStatus']
++    assert out['substations'] == 5800
++    assert out['mismatches'] == [] and out['dvOnly'] == [] and out['gaOnly'] == [], out
++    assert out['resolveMiss'] == [], out['resolveMiss']
++    assert out['clashSamples'] and all(a == b for a, b in out['clashSamples'])
+-- 
+2.43.0
+
+
+From 99fd66a2172c452f92991fd33f7404c5f8c4ad9d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:05:28 +0000
+Subject: [PATCH 2/6] Grid Highway graph: default GridAtlas host is
+ gridatlas.globalgrid2050.com (WP03 host-line hunk)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-graph.js      | 2 +-
+ tools/explore/theme/test_pilot_graph.py | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-graph.js b/tools/explore/theme/pilot-graph.js
+index b513dd2..bc246d5 100644
+--- a/tools/explore/theme/pilot-graph.js
++++ b/tools/explore/theme/pilot-graph.js
+@@ -63,7 +63,7 @@
+           return u.href.replace(/\/?$/, '/');
+       } catch (e) { /* ignore a bad override */ }
+     }
+-    return ((P.data && P.data.GA) || 'https://ventusltd.github.io/gridatlas/') + REL;
++    return ((P.data && P.data.GA) || 'https://gridatlas.globalgrid2050.com/') + REL;
+   }
+   function fetchJSON(url, o) {
+     if (P.data && P.data.fetchJSON) return P.data.fetchJSON(url, o);   // honours ?offline=1 (never leaves this origin)
+diff --git a/tools/explore/theme/test_pilot_graph.py b/tools/explore/theme/test_pilot_graph.py
+index 6d16c3b..617b611 100644
+--- a/tools/explore/theme/test_pilot_graph.py
++++ b/tools/explore/theme/test_pilot_graph.py
+@@ -92,7 +92,7 @@ const [js, data, subs, mode] = process.argv.slice(2);
+ const files = { 'graph.json': data };
+ const offline = mode === 'offline';
+ const PILOT = { mods: [], module(n, i) { this.mods.push(n); return this; }, emit(n, d) { (this.ev = this.ev || []).push(n); },
+-  data: { GA: 'https://ventusltd.github.io/gridatlas/', fetchJSON(url) {
++  data: { GA: 'https://gridatlas.globalgrid2050.com/', fetchJSON(url) {
+     if (files[url]) return Promise.resolve(JSON.parse(fs.readFileSync(files[url], 'utf8')));
+     if (/grid_substations\.geojson$/.test(url) && !offline && subs !== '-') return Promise.resolve(JSON.parse(fs.readFileSync(subs, 'utf8')));
+     return Promise.reject(new Error('offline: not fetching ' + url)); } } };
+-- 
+2.43.0
+
+
+From acc930891368addc4423909dc03eb9654dfb1d04 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:09:39 +0000
+Subject: [PATCH 3/6] Drone View data host (WP03): link targets on
+ gridatlas.globalgrid2050.com, one Retry for failed layers, host test
+
+- pilot-subfind.js, pilot-lightning.js: "Open in GridAtlas" links point at the new host; the vendored MAP contract
+  output is rewritten at the call site (PILOT.data.gaLink), the verbatim block is unchanged.
+- pilot-subfind.js, pilot-repd.js, pilot-vicinity.js, pilot-lightning.js: fallback base is the new host.
+- pilot-subfind.js, pilot-repd.js: listen for data:retry from the core failure message.
+- test_pilot_datahost.py (new): routed host outcomes, slow-but-healthy host, host memory and 60 s re-try,
+  failure message and Retry, offline, link targets, pinned raw copy. Needs the pilot.js hunk (WP01) and the
+  pilot-grid.js hunk (WP15).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-lightning.js     |  10 +-
+ tools/explore/theme/pilot-repd.js          |   4 +-
+ tools/explore/theme/pilot-subfind.js       |  12 +-
+ tools/explore/theme/pilot-vicinity.js      |   2 +-
+ tools/explore/theme/test_pilot_datahost.py | 388 +++++++++++++++++++++
+ tools/explore/theme/test_pilot_subfind.py  |   2 +-
+ 6 files changed, 409 insertions(+), 9 deletions(-)
+ create mode 100644 tools/explore/theme/test_pilot_datahost.py
+
+diff --git a/tools/explore/theme/pilot-lightning.js b/tools/explore/theme/pilot-lightning.js
+index 9957098..71d0e26 100644
+--- a/tools/explore/theme/pilot-lightning.js
++++ b/tools/explore/theme/pilot-lightning.js
+@@ -249,6 +249,10 @@ const STRAIGHT_LINE_CAVEAT = P.geo.STRAIGHT_LINE_CAVEAT;   // grid-distance-math
+   var BOX = { w: -11.0, s: 49.5, e: 3.0, n: 61.5 };
+   var DAY = 864e5;
+ 
++  // GridAtlas on its own domain (DATA-1). Links: the vendored MAP contract above names the old address, so its output is
++  // rewritten here at the call site (PILOT.data.gaLink), never inside the verbatim block.
++  var GA_HOME = 'https://gridatlas.globalgrid2050.com/';
++  function gaLink(url) { if (!url) return url; if (P.data && P.data.gaLink) return P.data.gaLink(url); var o = RECEIVER.base_url.replace(/atlas\/$/, ''); return url.indexOf(o) === 0 ? GA_HOME + url.slice(o.length) : url; }
+   function q(name) { try { return new URLSearchParams(location.search).get(name); } catch (e) { return null; } }
+   function safeBase(v) {
+     if (!v) return null;
+@@ -259,7 +263,7 @@ const STRAIGHT_LINE_CAVEAT = P.geo.STRAIGHT_LINE_CAVEAT;   // grid-distance-math
+     } catch (e) { return null; }
+   }
+   var LGB = safeBase(q('lgbase')) || RAW;
+-  var GAB = safeBase(q('lgga')) || ((P.data && P.data.GA) || 'https://ventusltd.github.io/gridatlas/') + GA_REL;
++  var GAB = safeBase(q('lgga')) || ((P.data && P.data.GA) || GA_HOME) + GA_REL;
+   var PNB = safeBase(q('lgpn')) ? safeBase(q('lgpn')) + '202608261927-atlas-solar-partition-v9-1-' : PN_RAW;
+   var src = {
+     feed: function () { return LGB + 'uk_lightning.geojson'; },
+@@ -437,7 +441,7 @@ const STRAIGHT_LINE_CAVEAT = P.geo.STRAIGHT_LINE_CAVEAT;   // grid-distance-math
+       .slice(0, SOLAR_LIMIT)
+       .map(function (p) {
+         // the Pipeline News MAP link format GridAtlas receives (buildAtlasV9DeepLink; '' when fail-closed)
+-        var ga = buildAtlasV9DeepLink({ repd_ref: p.repd_ref, name: p.name, technology: p.technology, capacity_mw: p.capacity_mw, latitude: p.location.lat, longitude: p.location.lon });
++        var ga = gaLink(buildAtlasV9DeepLink({ repd_ref: p.repd_ref, name: p.name, technology: p.technology, capacity_mw: p.capacity_mw, latitude: p.location.lat, longitude: p.location.lon }));
+         var pn = new URL(PN_SITE); pn.searchParams.set('technology', 'solar'); pn.searchParams.set('q', p.name);
+         return Object.assign({}, p, { gridatlas_project_url: ga, pipelinenews_url: pn.href });
+       });
+@@ -678,7 +682,7 @@ const STRAIGHT_LINE_CAVEAT = P.geo.STRAIGHT_LINE_CAVEAT;   // grid-distance-math
+     if (S.solar) h += solarHtml(R);
+     else h += ' <button type="button" class="p-lightning-btn" data-p-lightning="solar">Nearby REPD solar + GridAtlas / Pipeline News links (8 files, 1.3 MB)</button>';
+     h += '<p class="p-lightning-dim">' + esc(STRAIGHT_LINE_CAVEAT.distance) + ' ' + esc(STRAIGHT_LINE_CAVEAT.headroom) + '</p>';
+-    h += '<p class="p-lightning-dim">Open in GridAtlas: <a href="https://ventusltd.github.io/gridatlas/atlas/" target="_blank" rel="noopener">GridAtlas</a> (switch on Lightning Flashes (Optical), 12M, tap the same cell). GridAtlas and Pipeline News deep links carry a REPD project (repd_ref, technology, latitude, longitude, zoom); neither format has a bearing parameter or a point-only form.</p>';
++    h += '<p class="p-lightning-dim">Open in GridAtlas: <a href="' + esc(gaLink(GA_HOME + 'atlas/')) + '" target="_blank" rel="noopener">GridAtlas</a> (switch on Lightning Flashes (Optical), 12M, tap the same cell). GridAtlas and Pipeline News deep links carry a REPD project (repd_ref, technology, latitude, longitude, zoom); neither format has a bearing parameter or a point-only form.</p>';
+     h += provHtml();
+     return h;
+   }
+diff --git a/tools/explore/theme/pilot-repd.js b/tools/explore/theme/pilot-repd.js
+index 39462c2..ba2b946 100644
+--- a/tools/explore/theme/pilot-repd.js
++++ b/tools/explore/theme/pilot-repd.js
+@@ -15,7 +15,7 @@
+ 
+   // ---- S02 source
+   var GEN = '202611132345', SCHEMA = 'gridatlas.browser-registry.v1', EXPECT = 11329;
+-  var GA = (P.data && P.data.GA) || 'https://ventusltd.github.io/gridatlas/';
++  var GA = (P.data && P.data.GA) || 'https://gridatlas.globalgrid2050.com/';   // GridAtlas on its own domain (DATA-1)
+   function safeSrc(search, href) {
+     var m = /[?&]repdsrc=([^&#]+)/.exec(search || '');
+     if (!m) return null;
+@@ -462,4 +462,6 @@
+     }, function () {});
+     if (TEST) console.log('[repd] module ready; src', SRC);
+   });
++  // DATA-1: the core "Grid data could not be loaded" Retry also retries a failed REPD register (same as this panel's Retry)
++  P.on('data:retry', function () { if (state === 'failed' && !P.offline) load().then(function () { ui.results(); ui.nearest(true); }, function () {}); });
+ })();
+diff --git a/tools/explore/theme/pilot-subfind.js b/tools/explore/theme/pilot-subfind.js
+index e12da41..eeac4f9 100644
+--- a/tools/explore/theme/pilot-subfind.js
++++ b/tools/explore/theme/pilot-subfind.js
+@@ -28,7 +28,11 @@
+   var KV_COL = { 400: '#4080ff', 275: '#ff4d4d', 132: '#33e666', 66: '#ffab2e', 33: '#d9d9d9', u: '#8a93a3', ukpn: '#35e6bb' };
+   var RADII = [5, 10, 25];
+   var LIMIT = 20, NAMED_MAX = 8, UKPN_N = 200, UKPN_DEFAULT_KM = 10, RKEY = 'p-subfind-recent';
+-  var RECEIVER = 'https://ventusltd.github.io/gridatlas/atlas/';
++  // Link receiver: GridAtlas on its own domain. The Pipeline News format names the old address (header); PILOT.data.gaLink
++  // rewrites any old-host link to the new host, and the default below is already the new host.
++  var GA_HOME = 'https://gridatlas.globalgrid2050.com/';
++  var RECEIVER = ((P.data && P.data.GA) || GA_HOME) + 'atlas/';
++  function gaLink(url) { return url && P.data && P.data.gaLink ? P.data.gaLink(url) : url; }
+   var REL = 'atlas/releases/202608300453-atlas-v9/data/', SUBS_FILE = 'grid_substations.geojson';
+   var SUBS_CREDIT = 'Substations: Data © OpenStreetMap contributors (ODbL), via GridAtlas atlas-v9';
+   var LEAD = 'Screening only: straight-line distance, not a road or cable route, not a connection offer, not capacity.';
+@@ -71,7 +75,7 @@
+     u.searchParams.set('latitude', String(r.lat));
+     u.searchParams.set('longitude', String(r.lon));
+     u.searchParams.set('zoom', '12');
+-    return u.href;
++    return gaLink(u.href);
+   }
+ 
+   // ---------------------------------------------------------------- data
+@@ -80,7 +84,7 @@
+     var m = /[?&]ga=([^&#]+)/.exec(location.search);
+     if (m) { try { var u = new URL(decodeURIComponent(m[1]), location.href);
+       if (/^https?:$/.test(u.protocol) && (u.origin === location.origin || /^(localhost|127\.0\.0\.1)$/.test(u.hostname))) return u.href.replace(/\/?$/, '/'); } catch (e) {} }
+-    return ((P.data && P.data.GA) || 'https://ventusltd.github.io/gridatlas/') + REL;
++    return ((P.data && P.data.GA) || GA_HOME) + REL;
+   }
+   // Scope as the GridAtlas engine (and PILOTNAV M2 substation-finder.mjs MIN_KV): 33 kV and above. A site whose recorded
+   // voltages are all below 32.5 kV is outside that scope and left out; a site with NO recorded voltage stays, as unknown.
+@@ -451,6 +455,8 @@
+   }
+   P.on('subfind:search', function (d) { if (d && d.q) { if (ui.q) ui.q.value = d.q; openFind(); run(d.q); } });
+   P.on('subfind:open', openFind);
++  // DATA-1: the core "Grid data could not be loaded" Retry: run the last search again if its substation list failed
++  P.on('data:retry', function () { gridP = null; if (S.gridErr && !S.busy) { if (S.origin) setOrigin(S.origin); else if (S.q) run(S.q); } });
+   if (P.key) P.key('b', 'find substations', openFind, { owner: 'subfind', el: '[data-p-panel="subfind"], #p-tab-subfind' });
+   if (P.ready) P.ready(start); else start();
+ 
+diff --git a/tools/explore/theme/pilot-vicinity.js b/tools/explore/theme/pilot-vicinity.js
+index 3f73600..e8a852e 100644
+--- a/tools/explore/theme/pilot-vicinity.js
++++ b/tools/explore/theme/pilot-vicinity.js
+@@ -163,7 +163,7 @@
+   var TEST = /[?&]victest=1/.test(location.search);
+ 
+   // ---- data source for the fallback (photon rule: streamed, lazy, once)
+-  var GA = P.data && P.data.GA || 'https://ventusltd.github.io/gridatlas/';
++  var GA = P.data && P.data.GA || 'https://gridatlas.globalgrid2050.com/';   // GridAtlas on its own domain (DATA-1)
+   (function () {   // ?ga= override for local tests: same origin or localhost only
+     var m = location.search.match(/[?&]ga=([^&]+)/); if (!m) return;
+     try { var u = new URL(decodeURIComponent(m[1]), location.href);
+diff --git a/tools/explore/theme/test_pilot_datahost.py b/tools/explore/theme/test_pilot_datahost.py
+new file mode 100644
+index 0000000..969320b
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_datahost.py
+@@ -0,0 +1,388 @@
++"""Browser tests for the GridAtlas data host order in Drone View (DATA-1, WP03).
++
++PILOT.data reads GridAtlas files from three hosts in order: the new host (gridatlas.globalgrid2050.com, short first
++wait), the pinned GitHub raw copy, then the old host (ventusltd.github.io/gridatlas). Each host outcome is played with
++Playwright routes; no request leaves the machine (every other external host is aborted). The data is a SYNTHETIC fixture
++(invented names, not real data). Covers: new host serves; new host fails so raw serves; new and raw fail so the old host
++serves; all fail so the honest message and one Retry show, and Retry reloads the layers; an old-host URL passed by a
++module is read from the new host first; offline mode never leaves this origin; link targets point at the new host; the
++old host name appears in pilot*.js only in the two verbatim blocks, the host list and comments.
++Needs the pilot.js data hunk (PILOT.data.status/gaLink/retry) and, for "Retry reloads the layers", the pilot-grid.js
++data:retry hunk. Skips without Playwright/Chromium.
++Run: python3 -m pytest -q tools/explore/theme/test_pilot_datahost.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, json, re, shutil, socketserver, tempfile, threading
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++NEW = 'https://gridatlas.globalgrid2050.com/'
++RAW = 'https://raw.githubusercontent.com/Ventusltd/gridatlas/'
++OLD = 'https://ventusltd.github.io/gridatlas/'
++REL = 'atlas/releases/202608300453-atlas-v9/data/'
++FAIL_TEXT = 'Grid data could not be loaded (host unreachable). Lines and substations are unknown, not absent.'
++
++
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++browser_only = pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++
++
++def _pt(name, voltage, lat, lon):
++    return {'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [lon, lat]}, 'properties': {'name': name, 'voltage': voltage}}
++
++
++def _ln(name, voltage, coords):
++    return {'type': 'Feature', 'geometry': {'type': 'LineString', 'coordinates': coords}, 'properties': {'name': name, 'voltage': voltage}}
++
++
++# Synthetic fixture (test only): names are invented.
++SUBS = {'type': 'FeatureCollection', 'features': [_pt('Fixture North', '400000', 52.0, -1.0), _pt('Fixture South', '132000;33000', 51.5, -0.5),
++                                                  _pt('Fixture East', '275000', 51.8, 0.3)]}
++LINE = {'type': 'FeatureCollection', 'features': [_ln('Fixture line', '400000', [[-1.0, 52.0], [-0.5, 51.5], [0.3, 51.8]])]}
++EMPTY = {'type': 'FeatureCollection', 'features': []}
++
++
++def _host(url):
++    for k, base in (('new', NEW), ('raw', RAW), ('old', OLD)):
++        if url.startswith(base):
++            return k
++    return None
++
++
++def _body(url):
++    f = url.split('?')[0].rsplit('/', 1)[-1]
++    if f == 'grid_substations.geojson':
++        return SUBS
++    if re.fullmatch(r'grid_\d+kv\.geojson', f):
++        return LINE
++    return EMPTY if f.endswith('.geojson') else {}
++
++
++@pytest.fixture(scope='module')
++def served():
++    spec = importlib.util.spec_from_file_location('inject', HERE / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-datahost-test-'))
++    vers = inj.copy_assets(tmp)
++    inj.sync_pilot(tmp, vers)
++    (tmp / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (tmp / 'favicon.ico').write_bytes(b'')
++    (tmp / 'theme' / 'play-index.json').write_text('{}')
++    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp))
++    handler.log_message = lambda *a, **k: None
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler)
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    yield f'http://127.0.0.1:{srv.server_address[1]}/pilot/index.html'
++    srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++# Page-side slow link for the new host: headers at once, then the body in small pieces over TRICKLE_MS (route.fulfill
++# cannot stream, so window.fetch is wrapped before any module runs). Exercises the first-byte / body deadline split.
++TRICKLE_JS = '''(() => { const NEW = %s, of = window.fetch.bind(window);
++  window.fetch = (u, o) => { const s = String(u && u.url || u);
++    if (!window.__trickle || !s.startsWith(NEW)) return of(u, o);
++    return of(u, o).then(r => r.text()).then(t => { const enc = new TextEncoder().encode(t), n = 24, step = window.__trickle / n, sig = o && o.signal;
++      const body = new ReadableStream({ start(c) { let i = 0; const tick = () => { if (sig && sig.aborted) { c.error(new DOMException('aborted', 'AbortError')); return; }
++        if (i >= n) { c.close(); return; } c.enqueue(enc.slice(Math.floor(i * enc.length / n), Math.floor((i + 1) * enc.length / n))); i++; setTimeout(tick, step); }; tick(); } });
++      return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } }); }); };
++})()''' % json.dumps(NEW)
++
++
++def _open(browser, url, ok, query='', w=390, h=844, hang=(), trickle_ms=0):
++    """ok: set of host keys ('new', 'raw', 'old') that serve; the others abort (unreachable). Mutable during the test.
++    hang: host keys that never answer (the request is held, never fulfilled). trickle_ms: the new host's body takes this long."""
++    ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=w < 900, is_mobile=w < 900, reduced_motion='reduce')
++    if trickle_ms:
++        ctx.add_init_script('window.__trickle = %d;' % trickle_ms)
++        ctx.add_init_script(TRICKLE_JS)
++    pg = ctx.new_page(); errs, hits, away, held = [], [], [], []
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    cors = {'access-control-allow-origin': '*'}
++
++    def router(route):
++        u = route.request.url
++        if u.startswith('http://127.0.0.1'):
++            return route.continue_()
++        away.append(u)
++        k = _host(u)
++        if k is None:
++            return route.abort()
++        hits.append((k, u))
++        if k in hang:
++            held.append(route); return None                       # never answered
++        if k not in ok:
++            return route.abort('connectionrefused')
++        ct = 'text/plain; charset=utf-8' if k == 'raw' else 'application/json'   # raw serves text/plain, as the real host
++        return route.fulfill(status=200, content_type=ct, headers=cors, body=json.dumps(_body(u)))
++    pg.route('**/*', router)
++    pg._held = held
++    pg.goto(url + query, wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.data && PILOT.layer && PILOT.layer("grid")')
++    assert pg.evaluate('typeof PILOT.data.status === "function" && typeof PILOT.data.gaLink === "function" && typeof PILOT.data.retry === "function"'), \
++        'pilot.js data hunk (PILOT.data.status / gaLink / retry) not applied'
++    return ctx, pg, errs, hits, away
++
++
++SUBS_STATE = 'PILOT.layer("grid")._api.state.subs.state'
++
++
++def _settle(pg, want=('ready', 'failed'), timeout=30000):
++    pg.wait_for_function('(w) => w.indexOf(%s) >= 0' % SUBS_STATE, arg=list(want), timeout=timeout)
++    pg.wait_for_timeout(300)
++    return pg.evaluate(SUBS_STATE)
++
++
++def _banner(pg):
++    return pg.evaluate('''(() => { const b = document.getElementById("p-datafail");
++      if (!b || b.hidden) return null; const r = b.getBoundingClientRect(), btn = b.querySelector("button");
++      const hud = document.getElementById("hud"), hr = hud ? hud.getBoundingClientRect() : null;
++      return {text: b.querySelector(".p-datafail-text").textContent, why: b.querySelector(".p-datafail-why").textContent, role: b.getAttribute("role"),
++              btn: btn && btn.textContent, bh: btn && btn.getBoundingClientRect().height, top: r.top, bottom: r.bottom, left: r.left, right: r.right,
++              hudBottom: hr && hr.height ? hr.bottom : null}; })()''')
++
++
++def _ga_hosts(hits):
++    return [k for k, _ in hits]
++
++
++# ---------------------------------------------------------------- host outcomes
++
++@browser_only
++def test_new_host_serves(served, browser):
++    ctx, pg, errs, hits, _ = _open(browser, served, {'new', 'raw', 'old'})
++    assert _settle(pg) == 'ready'
++    st = pg.evaluate('PILOT.data.status()')
++    assert st['state'] == 'ok' and st['host'] == NEW, st
++    assert st['hosts'][0] == NEW and st['hosts'][1].startswith(RAW) and st['hosts'][2] == OLD, st['hosts']
++    assert set(_ga_hosts(hits)) == {'new'}, hits                       # no fallback request when the new host answers
++    assert any(u.endswith('grid_substations.geojson') for _, u in hits), hits
++    assert _banner(pg) is None
++    assert pg.evaluate('PILOT.layer("grid")._api.state.subs.count') == 3
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_new_host_fails_raw_serves(served, browser):
++    ctx, pg, errs, hits, _ = _open(browser, served, {'raw', 'old'})
++    assert _settle(pg) == 'ready'
++    st = pg.evaluate('PILOT.data.status()')
++    assert st['state'] == 'ok' and st['host'].startswith(RAW), st
++    ks = _ga_hosts(hits)
++    assert 'new' in ks and 'raw' in ks and 'old' not in ks, hits
++    assert ks.index('new') < ks.index('raw'), ks                       # order: new first
++    assert _banner(pg) is None
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_new_and_raw_fail_old_serves(served, browser):
++    ctx, pg, errs, hits, _ = _open(browser, served, {'old'})
++    assert _settle(pg) == 'ready'
++    st = pg.evaluate('PILOT.data.status()')
++    assert st['state'] == 'ok' and st['host'] == OLD, st
++    subs = [k for k, u in hits if u.split('?')[0].endswith('grid_substations.geojson')]
++    assert subs[:3] == ['new', 'raw', 'old'], subs                     # one file walks the whole order
++    assert _banner(pg) is None
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_all_hosts_fail_message_and_retry_reloads(served, browser):
++    ok = set()
++    ctx, pg, errs, hits, _ = _open(browser, served, ok)
++    assert _settle(pg) == 'failed'
++    pg.wait_for_function('!!document.getElementById("p-datafail") && !document.getElementById("p-datafail").hidden', timeout=10000)
++    b = _banner(pg)
++    assert b and b['text'] == FAIL_TEXT and b['role'] == 'alert' and b['btn'] == 'Retry', b
++    assert b['bh'] >= 44, b                                           # touch target
++    assert b['hudBottom'] is not None and b['top'] >= b['hudBottom'], b   # under the HUD strip, never over it (390 px)
++    assert b['right'] <= 390 and b['left'] >= 0, b
++    print('failure box at 390x844: top %.0f bottom %.0f (HUD bottom %.0f)' % (b['top'], b['bottom'], b['hudBottom']))
++    st = pg.evaluate('PILOT.data.status()')
++    assert st['state'] == 'failed' and st['host'] is None and [t['host'] for t in st['tried']] == st['hosts'], st
++    assert all(t['why'] for t in st['tried']) and b['why'].count(' · ') == 2, (st['tried'], b['why'])   # every host's reason kept
++    assert {'new', 'raw', 'old'} <= set(_ga_hosts(hits)), hits
++    # the hosts come back; one Retry reloads the layers
++    ok.update({'new'}); n0 = len(hits)
++    pg.evaluate('window.__retry = 0; PILOT.on("data:retry", () => window.__retry++)')
++    pg.click('#p-datafail .p-datafail-retry')
++    assert pg.evaluate('window.__retry') == 1
++    assert _settle(pg, want=('ready',)) == 'ready'
++    pg.wait_for_function('document.getElementById("p-datafail").hidden', timeout=10000)
++    st = pg.evaluate('PILOT.data.status()')
++    assert st['state'] == 'ok' and st['host'] == NEW, st
++    again = [u for k, u in hits[n0:] if k == 'new']
++    assert not any('r=' in u.split('?', 1)[-1] for u in again if '?' in u), again   # no cache-busting query (offline pack)
++    assert any('grid_substations.geojson' in u for u in again) and any(re.search(r'grid_\d+kv\.geojson', u) for u in again), again
++    assert pg.evaluate('PILOT.layer("grid")._api.state["400"].state') == 'ready'
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_slow_but_healthy_new_host_is_not_abandoned(served, browser):
++    # headers at once, body trickles for 12 s (longer than the 6 s first-byte deadline): read from the new host, no fallback
++    ctx, pg, errs, hits, _ = _open(browser, served, {'new', 'raw', 'old'}, trickle_ms=12000)
++    assert _settle(pg, timeout=60000) == 'ready'
++    st = pg.evaluate('PILOT.data.status()')
++    assert st['host'] == NEW and pg.evaluate('PILOT.data.FIRST_BYTE_MS') == 6000, st
++    assert set(_ga_hosts(hits)) == {'new'}, hits                       # zero requests to raw or the old host
++    subs = [u for k, u in hits if 'grid_substations' in u]
++    assert len(subs) == 1, subs                                        # fetched once, not aborted and fetched again
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_silent_new_host_moves_on_and_is_remembered_then_retried(served, browser):
++    ctx, pg, errs, hits, _ = _open(browser, served, {'raw', 'old'}, hang=('new',))
++    t0 = pg.evaluate('performance.now()')
++    assert _settle(pg, timeout=30000) == 'ready'
++    st = pg.evaluate('PILOT.data.status()')
++    assert st['host'].startswith(RAW) and st['order'][0].startswith(RAW), st   # session memory: the new host is skipped
++    assert 'old' not in _ga_hosts(hits), hits
++    # a layer switched on afterwards asks raw first, not the silent host
++    n0 = len(hits)
++    pg.evaluate('PILOT.layer("grid")._api.load("132")')
++    pg.wait_for_function('PILOT.layer("grid")._api.state["132"].state === "ready"', timeout=15000)
++    first = [k for k, u in hits[n0:] if 'grid_132kv' in u]
++    assert first[:1] == ['raw'], hits[n0:]
++    # 60 s later (fake clock) the new host is asked first again
++    pg.evaluate('PILOT.data._clock(() => Date.now() + 61000)')
++    assert pg.evaluate('PILOT.data.status().order[0]') == NEW
++    n1 = len(hits)
++    pg.evaluate('PILOT.layer("grid")._api.load("66")')
++    pg.wait_for_function('PILOT.layer("grid")._api.state["66"].state === "ready"', timeout=20000)
++    nxt = [k for k, u in hits[n1:] if 'grid_66kv' in u]
++    assert nxt[:2] == ['new', 'raw'], hits[n1:]
++    pg.evaluate('PILOT.data._clock(null)')
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_old_host_url_from_a_module_is_read_from_new_host(served, browser):
++    ctx, pg, errs, hits, _ = _open(browser, served, {'new'})
++    _settle(pg)
++    n0 = len(hits)
++    got = pg.evaluate('(u) => PILOT.data.fetchJSON(u, {cache: false}).then(d => d.features.length)', OLD + REL + 'grid_substations.geojson')
++    assert got == 3
++    assert [k for k, _ in hits[n0:]] == ['new'], hits[n0:]
++    assert pg.evaluate('(u) => PILOT.data.gaLink(u)', OLD + 'atlas/?latitude=51.5') == NEW + 'atlas/?latitude=51.5'
++    assert pg.evaluate('(u) => PILOT.data.gaLink(u)', 'https://example.org/x') == 'https://example.org/x'
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_offline_mode_never_leaves_origin(served, browser):
++    ctx, pg, errs, hits, away = _open(browser, served, {'new', 'raw', 'old'}, query='?offline=1')
++    pg.wait_for_timeout(4000)
++    r = pg.evaluate('PILOT.data.fetchJSON("%s").then(() => "fetched", e => String(e.message))' % (NEW + REL + 'grid_substations.geojson'))
++    assert r.startswith('offline'), r
++    assert hits == [], hits                                            # no GridAtlas request on any host
++    assert pg.evaluate('PILOT.data.status().state') in ('idle', 'offline')
++    assert _banner(pg) is None                                         # offline is not "host unreachable"
++    assert not errs, errs
++    ctx.close()
++
++
++@browser_only
++def test_link_targets_point_at_new_host(served, browser):
++    ctx, pg, errs, _, _ = _open(browser, served, {'new'})
++    pg.wait_for_function('window.PILOT.subfind')
++    sub = pg.evaluate('PILOT.subfind.atlasLink({name: "Fixture North", lat: 52, lon: -1})')
++    assert sub.startswith(NEW + 'atlas/?'), sub
++    api = pg.evaluate('!!(PILOT.layer("lightning") && PILOT.layer("lightning")._api)')
++    if api:   # Pipeline News MAP link from the vendored contract, rewritten at the call site
++        solar = [{'repd_ref': '1234', 'name': 'Fixture Solar', 'technology': 'solar', 'capacity_mw': 10, 'location': {'lat': 51.5, 'lon': -0.5}}]
++        rows = pg.evaluate('(s) => PILOT.layer("lightning")._api.nearbySolar(-0.5, 51.5, s).map(r => r.gridatlas_project_url)', solar)
++        assert rows and rows[0].startswith(NEW + 'atlas/?repd_ref=1234'), rows
++    assert not errs, errs
++    ctx.close()
++
++
++# ---------------------------------------------------------------- source checks (no browser)
++
++ALLOWED = {
++    'pilot-lightning.js': 'verbatim RECEIVER block (pipelinenews MAP contract)',
++    'pilot-estate.js': 'verbatim deeplink contract block',
++}
++HUNK_OWNER = {'pilot-graph.js': 'WP11', 'pilot-grid.js': 'WP15', 'pilot-offline.js': 'WP36'}
++WP03_FILES = ('pilot-subfind.js', 'pilot-repd.js', 'pilot-vicinity.js', 'pilot-lightning.js')
++
++
++def _code_hits(path):
++    out = []
++    for i, line in enumerate(path.read_text().splitlines(), 1):
++        if 'ventusltd.github.io/gridatlas' not in line:
++            continue
++        code = line.split('//')[0] if not line.lstrip().startswith(('/*', '*')) else ''
++        if 'ventusltd.github.io/gridatlas' not in code or re.match(r'^\s+\(pipelinenews@', line):
++            continue   # comment
++        out.append((i, line.strip()))
++    return out
++
++
++def test_old_host_only_in_allowed_places():
++    pending = []
++    for p in sorted(HERE.glob('pilot*.js')):
++        for i, line in _code_hits(p):
++            if p.name == 'pilot.js' and 'GA_OLD =' in line:
++                continue                                             # the host list
++            if p.name == 'pilot-lightning.js' and 'base_url:' in line:
++                continue                                             # verbatim block
++            if p.name == 'pilot-estate.js' and 'CANONICAL_RECEIVER =' in line:
++                continue                                             # verbatim block
++            assert p.name not in WP03_FILES and p.name not in ('pilot.js',), f'{p.name}:{i}: {line}'
++            pending.append(f'{p.name}:{i} (hunk to {HUNK_OWNER.get(p.name, "?")})')
++    if pending:
++        pytest.xfail('old host literal awaits other owners\' hunks: ' + '; '.join(pending))
++
++
++def test_raw_fallback_is_pinned_to_a_commit():
++    js = (HERE / 'pilot.js').read_text()
++    assert 'gridatlas/main/' not in js
++    m = re.search(r"GA_RAW = '(https://raw\.githubusercontent\.com/Ventusltd/gridatlas/([0-9a-f]{40})/)'", js)
++    assert m, 'GA_RAW must name a full commit'
++    ga = Path('/home/claude/gridatlas')
++    if (ga / '.git').exists():   # where the clone exists, the commit must hold the release and the REPD registry
++        import subprocess
++        out = subprocess.run(['git', '-C', str(ga), 'ls-tree', '--name-only', m.group(2), '--', REL + 'grid_substations.geojson',
++                              'data/repd_browser_registry_202611132345.json'], capture_output=True, text=True)
++        if out.returncode == 0:
++            assert len(out.stdout.split()) == 2, out.stdout
++
++
++def test_lightning_static_link_uses_new_host():
++    js = (HERE / 'pilot-lightning.js').read_text()
++    assert "gaLink(GA_HOME + 'atlas/')" in js
++    assert 'gaLink(buildAtlasV9DeepLink(' in js                       # call-site rewrite, outside the verbatim block
++    block = js[js.index('const RECEIVER = Object.freeze({'):js.index('const CANONICAL_PROJECT_TECHNOLOGIES')]
++    assert 'base_url: "https://ventusltd.github.io/gridatlas/atlas/"' in block   # vendored text untouched
+diff --git a/tools/explore/theme/test_pilot_subfind.py b/tools/explore/theme/test_pilot_subfind.py
+index 66b78d4..b81759f 100644
+--- a/tools/explore/theme/test_pilot_subfind.py
++++ b/tools/explore/theme/test_pilot_subfind.py
+@@ -19,7 +19,7 @@ import pytest
+ 
+ HERE = Path(__file__).resolve().parent
+ SHOTS = Path(os.environ.get('PILOT_SHOTS', '/tmp/vk/pilot200/shots'))
+-RECEIVER = 'https://ventusltd.github.io/gridatlas/atlas/'
++RECEIVER = 'https://gridatlas.globalgrid2050.com/atlas/'   # GridAtlas on its own domain (DATA-1 link targets)
+ # Search point for the mocked postcode: exactly representable, so the two tie fixtures are exactly equidistant.
+ PC_LAT, PC_LON = 51.5, -0.125
+ 
+-- 
+2.43.0
+
+
+From 7854203ee6feb8870f48da68ce385105dc24ff40 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:38:59 +0000
+Subject: [PATCH 4/6] Drone View data host (WP03): Retry test waits for the box
+ to settle and reports the click target
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_datahost.py | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/test_pilot_datahost.py b/tools/explore/theme/test_pilot_datahost.py
+index 969320b..ffd0c91 100644
+--- a/tools/explore/theme/test_pilot_datahost.py
++++ b/tools/explore/theme/test_pilot_datahost.py
+@@ -230,8 +230,15 @@ def test_all_hosts_fail_message_and_retry_reloads(served, browser):
+     assert {'new', 'raw', 'old'} <= set(_ga_hosts(hits)), hits
+     # the hosts come back; one Retry reloads the layers
+     ok.update({'new'}); n0 = len(hits)
+-    pg.evaluate('window.__retry = 0; PILOT.on("data:retry", () => window.__retry++)')
+-    pg.click('#p-datafail .p-datafail-retry')
++    pg.evaluate('window.__retry = 0; PILOT.on("data:retry", () => window.__retry++); window.__clk = [];'
++                'document.addEventListener("click", e => __clk.push(String(e.target.className || e.target.id || e.target.tagName)), true)')
++    btn = pg.locator('#p-datafail .p-datafail-retry')
++    btn.wait_for(state='visible'); pg.wait_for_timeout(300)           # let the box settle under the HUD
++    btn.click()
++    try:
++        pg.wait_for_function('window.__retry >= 1', timeout=5000)
++    except Exception:
++        raise AssertionError('Retry click did not reach the button: %r' % pg.evaluate('({clk: __clk, box: document.getElementById("p-datafail").getBoundingClientRect().toJSON()})'))
+     assert pg.evaluate('window.__retry') == 1
+     assert _settle(pg, want=('ready',)) == 'ready'
+     pg.wait_for_function('document.getElementById("p-datafail").hidden', timeout=10000)
+-- 
+2.43.0
+
+
+From 480814c6909768c5e3cc6775357dda1a6480e9ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:47:29 +0000
+Subject: [PATCH 5/6] Grid Highway graph: names match the way people type (B02,
+ review R1 item 2)
+
+find(): apostrophes dropped, punctuation is a word break, each query word must start a word of the name;
+ranked equal, equal without a trailing 'substation', prefix, then the rest. byName(): names equal under
+the first two ranks win outright (one resolves, several stay AMBIGUOUS with all of them).
+Node test on the real atlas-v9 file: 4,435 of 4,460 named substations found in the first 10 by their
+name without punctuation; the 25 others are placeholder names ('______ 33 kV Substation').
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-graph.js      | 49 ++++++++++++-----
+ tools/explore/theme/test_pilot_graph.py | 73 +++++++++++++++++++++++++
+ 2 files changed, 109 insertions(+), 13 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-graph.js b/tools/explore/theme/pilot-graph.js
+index bc246d5..a15454a 100644
+--- a/tools/explore/theme/pilot-graph.js
++++ b/tools/explore/theme/pilot-graph.js
+@@ -15,12 +15,13 @@
+                            UNKNOWN (no link inferred: never "not connected"), for an unknown id, or before load.
+                            Never [] (CONTRACT: [] would claim "known to have none")
+      record(id)            CONTRACT 3.2 node record {id:nid, name, kind, kv, lat, lon, neighbours:[nid]|null, source}
+-     byId(nid), byName(q)  CONTRACT 3.1 resolve hooks (records; byName returns up to 10)
++     byId(nid), byName(q)  CONTRACT 3.1 resolve hooks (records; byName returns every equal name, else up to 10)
+      nearest(lat, lon, o)  {node, km} (o.n > 1: array); o.graph: only nodes with inferred links; o.kv: minimum class
+      path(a, b, o)         shortest route by mapped line length: {ids, nodes, coords:[[lat,lon]...], km, hops, kv:[...]}
+                            or null (graph.why says why). a/b: node id, node record or {lat, lon} (snapped to the
+                            nearest graph node). o.kv: use only edges of at least this class (e.g. 275).
+-     find(q, n)            nodes whose name contains q (case-insensitive), named nodes first; all 5,800 after the join
++     find(q, n)            named nodes matched as typed (apostrophes dropped; each query word starts a word of the name),
++                           ranked equal, equal without a trailing 'substation', prefix, then the rest; all 5,800 after the join
+      nidFor(lat, lon, name) contract id of the GridAtlas substation at that point (within 1 m; name breaks ties), or
+      nidFor(row)           by row.ix (GridAtlas feature index, as pilot-subfind.js rows carry); null until the full list
+                            is joined (status.all 'ready'), and null when no or several substations match (never a guess)
+@@ -85,7 +86,7 @@
+     return 'sub:' + sl + (r.kv ? '-' + r.kv : '') + (clash[n] ? '~' + n : '');
+   }
+   function addNode(rec) {
+-    var i = G.nodes.length; rec.i = i; rec.nid = nidOf(rec); G.nodes.push(rec);
++    var i = G.nodes.length; rec.i = i; rec.nid = nidOf(rec); rec.key = rec.name ? typedKey(rec.name) : ''; G.nodes.push(rec);
+     byId[rec.id] = rec; if (!byId[rec.nid]) byId[rec.nid] = rec;
+     adj[i] = adj[i] || []; addIdx(i); return rec;
+   }
+@@ -227,16 +228,33 @@
+              km: dist[B.i], hops: seq.length - 1, kv: kvs };
+   };
+ 
+-  G.find = function (q, n) {
+-    q = String(q == null ? '' : q).trim().toLowerCase(); if (!q) return [];
+-    var hits = G.nodes.filter(function (x) { return x.name && x.name.toLowerCase().indexOf(q) >= 0; });
+-    hits.sort(function (a, b) {
+-      var la = a.name.toLowerCase(), lb = b.name.toLowerCase();
+-      var sa = la === q ? 0 : la.indexOf(q) === 0 ? 1 : 2, sb = lb === q ? 0 : lb.indexOf(q) === 0 ? 1 : 2;
+-      return sa - sb || (adj[b.i].length ? 1 : 0) - (adj[a.i].length ? 1 : 0) || (b.kv || 0) - (a.kv || 0) || a.name.length - b.name.length;
++  // Names as people type them on a phone (review R1 item 2): apostrophes dropped (St John's -> st johns), every other
++  // punctuation run is a word break, and each query word must START a word of the name, in any order.
++  // Rank: 0 key equal, 1 equal once a trailing "substation" is dropped (from either side), 2 key starts with the query,
++  // 3 every word matched elsewhere; then connected first, higher class, shorter name (the earlier order).
++  function typedKey(s) { return slug(String(s == null ? '' : s).replace(/['\u2019\u2018`]/g, '')).replace(/-/g, ' '); }
++  function bare(k) { return k.replace(/(^| )substation$/, '').trim(); }
++  function ranked(q) {
++    var k = typedKey(q); if (!k) return [];
++    var words = k.split(' '), kb = bare(k), out = [];
++    G.nodes.forEach(function (x) {
++      if (!x.name) return;
++      var key = x.key || '', kw = key.split(' ');
++      for (var i = 0; i < words.length; i++) {
++        var w = words[i], hit = false;
++        for (var j = 0; j < kw.length; j++) if (kw[j].indexOf(w) === 0) { hit = true; break; }
++        if (!hit) return;
++      }
++      var r = key === k ? 0 : (kb && bare(key) === kb) ? 1 : key.indexOf(k) === 0 ? 2 : 3;
++      out.push({ n: x, r: r });
+     });
+-    return hits.slice(0, n || 10);
+-  };
++    out.sort(function (a, b) {
++      return a.r - b.r || (adj[b.n.i].length ? 1 : 0) - (adj[a.n.i].length ? 1 : 0) || (b.n.kv || 0) - (a.n.kv || 0) || a.n.name.length - b.n.name.length || a.n.i - b.n.i;
++    });
++    return out;
++  }
++  G.typedKey = typedKey;
++  G.find = function (q, n) { return ranked(q).slice(0, n || 10).map(function (h) { return h.n; }); };
+ 
+   G.record = function (id) {
+     var n = G.get(id); if (!n) return null;
+@@ -278,7 +296,12 @@
+     return { substations: subs, connected: conn, unconnected: subs != null && conn != null ? subs - conn : null, all: st };
+   };
+   G.byId = function (nid) { return G.ready ? G.record(nid) : null; };
+-  G.byName = function (q) { return G.find(q, 10).map(function (n) { return G.record(n); }); };
++  // byName: names equal under rank 0 or 1 win outright: one such hit resolves ("Kemsley" -> "Kemsley Substation"),
++  // several stay AMBIGUOUS with all of them (a name shared by several sites is true ambiguity). Otherwise up to 10.
++  G.byName = function (q) {
++    var h = ranked(q), eq = h.filter(function (x) { return x.r <= 1; });
++    return (eq.length ? eq : h.slice(0, 10)).map(function (x) { return G.record(x.n); });
++  };
+ 
+   P.graph = G;
+ })();
+diff --git a/tools/explore/theme/test_pilot_graph.py b/tools/explore/theme/test_pilot_graph.py
+index 617b611..e4fb916 100644
+--- a/tools/explore/theme/test_pilot_graph.py
++++ b/tools/explore/theme/test_pilot_graph.py
+@@ -426,3 +426,76 @@ def test_id_rule_matches_gridatlas_preview(tmp_path):
+     assert out['mismatches'] == [] and out['dvOnly'] == [] and out['gaOnly'] == [], out
+     assert out['resolveMiss'] == [], out['resolveMiss']
+     assert out['clashSamples'] and all(a == b for a, b in out['clashSamples'])
++
++
++# ---------------------------------------------------------------- names as people type them (review R1 item 2, B02)
++HARNESS_NAMES = r"""
++const fs = require('fs'), vm = require('vm');
++const [js, data, subs] = process.argv.slice(2);
++const files = { 'graph.json': data };
++const PILOT = { module() { return this; }, emit() {}, data: { GA: 'https://gridatlas.globalgrid2050.com/', fetchJSON(url) {
++  if (files[url]) return Promise.resolve(JSON.parse(fs.readFileSync(files[url], 'utf8')));
++  if (/grid_substations\.geojson$/.test(url)) return Promise.resolve(JSON.parse(fs.readFileSync(subs, 'utf8')));
++  return Promise.reject(new Error('offline: not fetching ' + url)); } } };
++const ctx = { window: { PILOT }, location: { search: '', href: 'http://localhost/pilot/' }, URL, Math, Promise, Float64Array, Int32Array, Uint8Array, console };
++vm.createContext(ctx); vm.runInContext(fs.readFileSync(js, 'utf8'), ctx);
++const G = PILOT.graph, R = {};
++G.load().then(() => {
++  const named = G.nodes.filter(n => n.kind === 'substation' && n.name);
++  R.named = named.length; R.status = G.status.all;
++  R.sjw = G.find('st johns wood', 3).map(n => n.name);
++  R.bs = G.find('bishops stortford', 3).map(n => n.name);
++  R.anyOrder = G.find('stortford bish', 3).map(n => n.name);
++  R.midWord = G.find('ortford', 3).map(n => n.name);            // a query word must START a word of the name
++  R.keys = ["St John's Wood substation", 'Bishop’s Stortford', 'A & B-C  Sub/Station'].map(G.typedKey);
++  R.empty = [G.find('').length, G.find('   ').length, G.find("'").length];
++  // every named substation: its name without punctuation finds it in the first 10
++  const miss = [];
++  for (const n of named) {
++    const q = n.name.replace(/['’‘`]/g, '').replace(/[^A-Za-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
++    if (!G.find(q, 10).includes(n)) miss.push(n.name);
++  }
++  R.miss = miss;
++  // byName: a name shared by several features returns all of them (AMBIGUOUS stays); an "X Substation" alone resolves "X"
++  const cnt = {}; named.forEach(n => { cnt[n.name] = (cnt[n.name] || 0) + 1; });
++  R.shared = Object.entries(cnt).filter(([k, v]) => v > 1 && /^[A-Za-z]/.test(k)).slice(0, 12).map(([k, v]) => {
++    const want = named.filter(n => n.name === k).map(n => n.nid).sort(), got = G.byName(k).map(r => r.id).sort();
++    return [k, v, want.every(x => got.includes(x)), got.length];
++  });
++  R.kemsley = G.byName('Kemsley').map(r => [r.id, r.name]);
++  R.kemsleyFull = G.byName('kemsley substation').map(r => r.id);
++  R.lovedean = G.byName('Lovedean').map(r => r.id);
++  process.stdout.write(JSON.stringify(R));
++}, e => { process.stdout.write(JSON.stringify({ error: String(e) })); });
++"""
++
++
++@pytest.mark.skipif(not GA.exists(), reason='no local GridAtlas release')
++def test_names_match_the_way_people_type(tmp_path):
++    if not shutil.which('node'):
++        pytest.skip('node not installed')
++    h = tmp_path / 'names.js'
++    h.write_text(HARNESS_NAMES)
++    r = subprocess.run(['node', str(h), str(JS), str(DATA), str(GA / 'data' / 'grid_substations.geojson')],
++                       capture_output=True, text=True, timeout=300)
++    assert r.returncode == 0, r.stderr
++    R = json.loads(r.stdout)
++    assert 'error' not in R, R
++    assert R['status'] == 'ready'
++    assert R['sjw'][0] == "St John's Wood substation", R['sjw']
++    assert R['bs'][0] == "Bishop's Stortford Substation", R['bs']
++    assert R['anyOrder'][0] == "Bishop's Stortford Substation", R['anyOrder']
++    assert "Bishop's Stortford Substation" not in R['midWord'], R['midWord']
++    assert R['keys'] == ['st johns wood substation', 'bishops stortford', 'a and b c sub station'], R['keys']
++    assert R['empty'] == [0, 0, 0]
++    found = R['named'] - len(R['miss'])
++    print(f"\ntyped-name check: {found} of {R['named']} named substations found in the first 10 by their name without punctuation;"
++          f" {len(R['miss'])} not: {sorted(set(R['miss']))[:6]}")
++    # the only misses allowed are placeholder names with no words of their own (e.g. "______ 33 kV Substation"), which
++    # reduce to the same few words as dozens of other sites: true ambiguity, not a matching fault
++    assert all(not re.sub(r'(?i)\b(\d+\s*kv|substation)\b', '', re.sub(r'[^A-Za-z0-9 ]', ' ', m)).strip() for m in R['miss']), R['miss'][:10]
++    assert found >= 4400, found
++    assert R['shared'] and all(ok and n >= v for _, v, ok, n in R['shared']), R['shared']
++    assert R['kemsley'] == [['sub:kemsley-substation-400', 'Kemsley Substation']], R['kemsley']
++    assert R['kemsleyFull'] == ['sub:kemsley-substation-400'], R['kemsleyFull']
++    assert R['lovedean'] == ['sub:lovedean-substation-400'], R['lovedean']
+-- 
+2.43.0
+
+
+From 815aff3696faef6f628550801eb7677502a79c6a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:51:42 +0000
+Subject: [PATCH 6/6] Drone View SUBS: opens on the nearest list round the
+ view, filters below, the whole row flies (B02, review R2 item 1, flight
+ report F03)
+
+pilot-subfind.js: subfind:near event and PILOT.subfind.near: nearest list from PILOT.camLL with no geocode, no
+recent entry, no hash write, no field focus and nothing typed into the box ('position unknown' lists nothing).
+Results first, then kV chips, then the search field; on phones the radius chips fold behind one Filter chip
+once a list shows. Phone rows are one 48 px line (rank, name, top kV or 'kV unknown', distance, compass point)
+and the whole row flies; Route there and Open in GridAtlas move to the card. Apostrophes are dropped in name
+matching. Slot .p-subfind-extras for the sheet's UKPN / Vicinity chips.
+The SUBS button itself needs the pilot-sheet.js hunk (WP09): /tmp/vk/build/B02/HUNKS/WP09-pilot-sheet.js.diff.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-subfind.css     |  13 +++
+ tools/explore/theme/pilot-subfind.js      | 112 +++++++++++++++----
+ tools/explore/theme/test_pilot_subfind.py | 127 ++++++++++++++++++++--
+ 3 files changed, 220 insertions(+), 32 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-subfind.css b/tools/explore/theme/pilot-subfind.css
+index 31fc10a..fb7e6fb 100644
+--- a/tools/explore/theme/pilot-subfind.css
++++ b/tools/explore/theme/pilot-subfind.css
+@@ -46,5 +46,18 @@ p.p-subfind-error, p.p-subfind-warn, p.p-subfind-none { margin: 6px 0; overflow-
+ .p-subfind-cav { font-size: 10px; color: var(--dim, #a6adbb); margin: 10px 0 0; overflow-wrap: anywhere; }
+ .p-subfind-cmeta { margin: 2px 0; overflow-wrap: anywhere; }
+ .p-subfind-link { display: inline-flex; align-items: center; min-height: 44px; }
++/* B02 (review R2 item 1, flight report F03): results first, filters below; phones get one-line rows that fly on tap */
++.p-subfind-chip[hidden], .p-subfind-fold[hidden] { display: none; }
++.p-subfind-form { margin-top: 10px; }
++.p-subfind-extras:empty { display: none; }
++.p-subfind-filt[aria-pressed="true"] { border-color: var(--acc, #00ffff); color: var(--acc, #00ffff); }
++.p-subfind-row1 { padding: 0; }
++.p-subfind-row1 .p-subfind-rowfly { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; box-sizing: border-box; padding: 0 10px;
++  font: inherit; color: #d8dde6; background: none; border: 0; border-radius: 6px; text-align: left; cursor: pointer; touch-action: manipulation; }
++.p-subfind-row1 .p-subfind-rowfly:active { background: rgba(0, 255, 255, .12); }
++.p-subfind-row1 .p-subfind-rowfly:focus-visible { outline: 2px solid var(--acc, #00ffff); outline-offset: -2px; }
++.p-subfind-row1 .p-subfind-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++.p-subfind-row1 .p-subfind-kv { flex: 0 0 auto; font-size: 11px; white-space: nowrap; }
++.p-subfind-row1 .p-subfind-tie { align-self: center; }
+ @media (max-width: 899px) { .p-subfind-wide, #p-subfind-hint { display: none; } .p-subfind-chips { gap: 5px; margin-top: 6px; } .p-subfind-chip { padding: 0 10px; } }
+ @media (prefers-reduced-motion: reduce) { .p-subfind-chip, .p-subfind-row { transition: none; animation: none; } }
+diff --git a/tools/explore/theme/pilot-subfind.js b/tools/explore/theme/pilot-subfind.js
+index eeac4f9..1ef41d9 100644
+--- a/tools/explore/theme/pilot-subfind.js
++++ b/tools/explore/theme/pilot-subfind.js
+@@ -45,7 +45,10 @@
+     if (P.estate && P.estate.voltagesKv) return P.estate.voltagesKv({ voltage: raw });
+     return [];   // without the engine's parser the voltage is unknown, not guessed
+   }
++  // names as people type them (review R1 item 2): an apostrophe is dropped, not turned into a word break, so
++  // "bishops stortford" finds "Bishop's Stortford"; the engine's normaliser (vendored verbatim) does the rest
+   function norm(s) {
++    s = String(s == null ? '' : s).replace(/['\u2019\u2018`]/g, '');
+     if (P.estate && P.estate.nearest) return P.estate.nearest.normalise(s);
+     return String(s || '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).join(' ');
+   }
+@@ -135,7 +138,7 @@
+   }
+ 
+   // ---------------------------------------------------------------- state
+-  var S = { q: '', serial: 0, busy: false, origin: null, alts: [], named: null, namedErr: '', grid: null, gridErr: '', ukpn: null,
++  var S = { q: '', near: false, serial: 0, busy: false, origin: null, alts: [], named: null, namedErr: '', grid: null, gridErr: '', ukpn: null,
+             kv: {}, ukpnOn: false, rKm: 0, msg: '', msgKind: '', rows: [], hidden: 0 };
+   function recent() { try { var a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(function (r) { return r && typeof r.q === 'string'; }).slice(0, 8) : []; } catch (e) { return []; } }
+   function remember(r) {
+@@ -198,7 +201,7 @@
+     text = String(text == null ? '' : text).trim().replace(/\s+/g, ' ');
+     var my = ++S.serial;
+     if (P.setLayerVisible) P.setLayerVisible('subfind', false);
+-    S.q = text; S.named = null; S.namedFrom = ''; S.namedErr = ''; S.alts = []; S.origin = null; S.grid = null; S.gridErr = ''; S.ukpn = null; S.rows = []; S.total = 0;
++    S.q = text; S.near = false; S.named = null; S.namedFrom = ''; S.namedErr = ''; S.alts = []; S.origin = null; S.grid = null; S.gridErr = ''; S.ukpn = null; S.rows = []; S.total = 0;
+     if (text.length < 2) { S.busy = false; setMsg('Type a postcode, town, place or substation name.', 'info'); render(); return Promise.resolve(); }
+     S.busy = true; setMsg('Searching for “' + text + '”…', 'busy'); render();
+     if (P.hash) try { P.hash('subfind', text); } catch (e) {}
+@@ -243,8 +246,24 @@
+       render(); publish();
+     });
+   }
++  // SUBS opens here (review R2 item 1, flight report F03): the nearest list round the current view, with no typed
++  // search behind it: no geocode, no recent entry, no hash write, and nothing put in the search box.
++  function near() {
++    var my = ++S.serial;
++    S.q = ''; S.near = true; S.named = null; S.namedFrom = ''; S.namedErr = ''; S.alts = []; S.origin = null; S.grid = null; S.gridErr = ''; S.ukpn = null; S.rows = []; S.total = 0;
++    if (ui.q) ui.q.value = '';
++    var c = P.camLL ? P.camLL() : null;
++    if (!c || !okLL(+c.lat, +c.lon)) {
++      S.busy = false; if (P.setLayerVisible) P.setLayerVisible('subfind', false);
++      setMsg('Current view: position unknown, so the nearest substations are unknown (not none). Search by name or place below.', 'none');
++      render(); publish(); return Promise.resolve();
++    }
++    setMsg('', '');
++    return setOrigin({ lat: +c.lat, lon: +c.lon, label: 'Current view' }, { serial: my });
++  }
++  function originName() { return S.near ? 'the current view' : S.origin ? S.origin.label : ''; }
+   function publish() {
+-    P.emit('subfind:results', { q: S.q, origin: S.origin, state: S.msgKind || (S.gridErr ? 'error' : 'ok'), total: S.total || 0,
++    P.emit('subfind:results', { q: S.q, near: S.near, origin: S.origin, state: S.msgKind || (S.gridErr ? 'error' : 'ok'), total: S.total || 0,
+       rows: S.rows.map(function (r) { return { kind: r.kind, name: r.name, kv: r.kvs, operator: r.operator, lat: r.lat, lon: r.lon, m: r.m, brg: r.brg, id: r.id }; }) });
+   }
+ 
+@@ -272,33 +291,54 @@
+     return P.flyTo(o.lat, o.lon, { label: o.label, source: 'subfind', fast: 'auto', dist: 1500, alt: 700 }).catch(function () {});
+   }
+   function cardHtml(r) {
+-    var o = S.origin, rel = o && r.m != null ? fmtD(r.m) + ' ' + compass(r.brg) + ' (' + Math.round(r.brg) + '°) from ' + esc(o.label) : '';
++    var o = S.origin, rel = o && r.m != null ? fmtD(r.m) + ' ' + compass(r.brg) + ' (' + Math.round(r.brg) + '°) from ' + esc(originName()) : '';
+     var link = atlasLink(r);
+     return '<p class="p-subfind-cmeta">' + esc(r.kind === 'ukpn' ? r.kvLabel : kvText(r.kvs)) + (r.operator ? ' · ' + esc(r.operator) : ' · operator not mapped') + '</p>' +
+       (rel ? '<p class="p-subfind-cmeta">' + rel + ' (straight line)</p>' : '') +
+       (link ? '<p><a class="p-subfind-link" href="' + esc(link) + '" target="_blank" rel="noopener">Open in GridAtlas</a></p>' : '') +
++      // phones: the one-line result row only flies, so "Route there" lives on this card (review R2 item 1)
++      (phone() && r.id ? '<p><button type="button" class="pbtn" data-p-subfind-route="' + esc(r.id) + '" aria-label="Route there by straight air legs: ' + esc(r.name) + '">Route there</button></p>' : '') +
+       '<p class="p-subfind-cav">' + esc(LEAD) + '</p>';
+   }
+ 
+   // ---------------------------------------------------------------- UI
+   var body = null, ui = {};
++  // Order (flight report F03, review R2 item 1): results first, then the filters, then the search field. On phones the
++  // radius chips and the hint fold behind one "Filter" chip once a list is showing.
+   function panelHtml() {
+-    return '<form class="p-subfind-form" role="search" autocomplete="off">' +
+-      '<label class="p-subfind-sr" for="p-subfind-q">Find substations by postcode, town, place or substation name</label>' +
+-      '<div class="p-subfind-bar"><input id="p-subfind-q" class="p-subfind-q" type="search" enterkeyhint="search" spellcheck="false" autocapitalize="characters" ' +
+-      'placeholder="Postcode, town or substation" aria-describedby="p-subfind-hint">' +
+-      '<button type="submit" class="pbtn p-subfind-go">Find</button></div>' +
+-      '<p id="p-subfind-hint" class="p-subfind-dim">e.g. SW1A 1AA · Peterborough · Walpole · TL 2 9</p></form>' +
++    return '<p class="p-subfind-status" role="status" aria-live="polite"></p>' +
++      '<div class="p-subfind-out"></div>' +
+       '<div class="p-subfind-chips" role="group" aria-label="Filter by voltage or network">' +
+       KV.map(function (k, i) { return '<button type="button" class="p-subfind-chip" data-p-subfind-kv="' + k + '" aria-pressed="false" aria-label="' + k + ' kV"><i style="background:' + KV_COL[k] + '"></i>' + k + (i === KV.length - 1 ? ' kV' : '') + '</button>'; }).join('') +
+-      '<button type="button" class="p-subfind-chip" data-p-subfind-ukpn aria-pressed="false" aria-label="UKPN secondary substations"><i style="background:' + KV_COL.ukpn + '"></i>UKPN<span class="p-subfind-wide"> secondaries</span></button></div>' +
++      '<button type="button" class="p-subfind-chip" data-p-subfind-ukpn aria-pressed="false" aria-label="UKPN secondary substations"><i style="background:' + KV_COL.ukpn + '"></i>UKPN<span class="p-subfind-wide"> secondaries</span></button>' +
++      '<button type="button" class="p-subfind-chip p-subfind-filt" data-p-subfind-act="filters" aria-expanded="false" aria-controls="p-subfind-more" hidden>Filter</button></div>' +
++      '<div class="p-subfind-fold" id="p-subfind-more">' +
+       '<div class="p-subfind-chips" role="group" aria-label="Filter by straight-line distance">' +
+       RADII.map(function (r) { return '<button type="button" class="p-subfind-chip" data-p-subfind-r="' + r + '" aria-pressed="false" aria-label="within ' + r + ' km"><span class="p-subfind-wide">within </span>' + r + ' km</button>'; }).join('') + '</div>' +
+-      '<p class="p-subfind-status" role="status" aria-live="polite"></p>' +
+-      '<div class="p-subfind-out"></div>' +
++      '<p id="p-subfind-hint" class="p-subfind-dim">e.g. SW1A 1AA · Peterborough · Walpole · TL 2 9</p></div>' +
++      '<div class="p-subfind-extras"></div>' +
++      '<form class="p-subfind-form" role="search" autocomplete="off">' +
++      '<label class="p-subfind-sr" for="p-subfind-q">Find substations by postcode, town, place or substation name</label>' +
++      '<div class="p-subfind-bar"><input id="p-subfind-q" class="p-subfind-q" type="search" enterkeyhint="search" spellcheck="false" autocapitalize="characters" ' +
++      'placeholder="Postcode, town or substation" aria-describedby="p-subfind-hint">' +
++      '<button type="submit" class="pbtn p-subfind-go">Find</button></div></form>' +
+       '<div class="p-subfind-recent"></div>' +
+       '<p class="p-subfind-cav p-subfind-foot"></p>';
+   }
++  // phones: one line per result (rank dot, name, top kV or "kV unknown", distance and compass point), 48 px tall, and
++  // the whole row is the Fly button. Route there and Open in GridAtlas are on the card that opens on arrival.
++  function rowHtml1(r, i) {
++    var col = KV_COL[r.lv] || KV_COL.u, unk = r.kind === 'ukpn' ? !r.raw : !r.kvs.length;
++    var kv = unk ? 'kV unknown' : r.kind === 'ukpn' ? r.kvLabel : kvText(r.kvs.slice(0, 1));
++    var d = r.m != null ? fmtD(r.m) : '', b = r.m != null ? compass(r.brg) : '';
++    return '<li class="p-subfind-row p-subfind-row1" data-p-subfind-id="' + esc(r.id) + '">' +
++      '<button type="button" class="p-subfind-rowfly" data-p-subfind-act="fly" aria-label="Fly to ' + esc(r.name) + ', ' + esc(kv) + (d ? ', ' + esc(d) + ' ' + esc(b) + ' (straight line)' : '') + '">' +
++      '<span class="p-subfind-rank" style="border-color:' + col + '">' + (i + 1) + '</span><span class="p-subfind-name">' + esc(r.name) + '</span>' +
++      '<span class="p-subfind-kv' + (unk ? ' p-subfind-unk' : '') + '">' + esc(kv) + '</span>' +
++      (r.tie ? '<span class="p-subfind-tie" title="Same straight-line distance as the next or previous row">tie</span>' : '') +
++      (d ? '<b class="p-subfind-d">' + d + '</b><span class="p-subfind-brg">' + b + '</span>' : '') + '</button></li>';
++  }
++  function rowFor(r, i) { return phone() ? rowHtml1(r, i) : rowHtml(r, i); }
+   function rowHtml(r, i) {
+     var col = KV_COL[r.lv] || KV_COL.u, link = atlasLink(r);
+     var kv = r.kind === 'ukpn' ? r.kvLabel : kvText(r.kvs);
+@@ -319,9 +359,11 @@
+     var h = '';
+     if (S.named && S.named.length) {
+       h += '<h3 class="p-subfind-h">Substations named “' + esc(S.q) + '” <small>' + S.named.length + (S.named.length > NAMED_MAX ? ', showing ' + NAMED_MAX : '') + (S.namedFrom && !S.origin ? ' · straight line ' + S.namedFrom : '') + '</small></h3>' +
+-        '<ol class="p-subfind-list p-subfind-named">' + S.named.slice(0, NAMED_MAX).map(rowHtml).join('') + '</ol>';
++        '<ol class="p-subfind-list p-subfind-named">' + S.named.slice(0, NAMED_MAX).map(rowFor).join('') + '</ol>';
+     }
+-    if (S.origin) {
++    if (S.origin && S.near) {
++      h += '<h3 class="p-subfind-h">Nearest to the current view ' + summary() + '</h3>';
++    } else if (S.origin) {
+       var o = S.origin;
+       h += '<div class="p-subfind-origin"><div><span class="p-subfind-pin" aria-hidden="true"></span><b>' + esc(o.label) + '</b>' +
+         (o.sub ? '<small> · ' + esc(o.sub) + '</small>' : '') + '<br><small class="p-subfind-dim">' + o.lat.toFixed(5) + ', ' + o.lon.toFixed(5) +
+@@ -330,6 +372,8 @@
+       if (S.alts.length > 1) h += '<div class="p-subfind-alts" role="group" aria-label="Other places that match"><small class="p-subfind-dim">Not this place?</small>' +
+         S.alts.slice(1).map(function (a, i) { return '<button type="button" class="p-subfind-chip" data-p-subfind-alt="' + (i + 1) + '">' + esc(a.label) + (a.sublabel ? ' <small>' + esc(String(a.sublabel).split(/[,·]/)[0]) + '</small>' : '') + '</button>'; }).join('') + '</div>';
+       h += '<h3 class="p-subfind-h">Nearest substations ' + summary() + '</h3>';
++    }
++    if (S.origin) {
+       if (S.busy) h += '<p class="p-subfind-dim">Measuring straight-line distances…</p>';
+       else {
+         var notes = [];
+@@ -343,7 +387,7 @@
+         }
+         if (S.hidden) notes.push('<p class="p-subfind-dim">' + S.hidden + ' substation' + (S.hidden === 1 ? '' : 's') + ' with unknown voltage hidden by the kV filter.</p>');
+         h += notes.join('');
+-        if (S.rows.length) h += '<ol class="p-subfind-list p-subfind-near">' + S.rows.map(rowHtml).join('') + '</ol>';
++        if (S.rows.length) h += '<ol class="p-subfind-list p-subfind-near">' + S.rows.map(rowFor).join('') + '</ol>';
+         else if (!S.gridErr || !wantGrid) {
+           var anyData = (wantGrid && S.grid) || (S.ukpnOn && S.ukpn && S.ukpn.state === 'ok');
+           if (anyData) h += '<p class="p-subfind-none">No mapped substation matches these filters' + (S.rKm ? ' within ' + S.rKm + ' km' : '') + '. Absence from a mapped layer is not absence on the ground.</p>';
+@@ -351,9 +395,9 @@
+       }
+     }
+     out.innerHTML = h;
+-    renderChips(); renderRecent();
++    renderChips(); renderRecent(); renderFold();
+     ui.foot.textContent = caveat();
+-    P.hud('status:subfind', S.origin && S.rows.length && !S.busy ? 'Nearest to ' + esc(S.origin.label) + ': <b>' + esc(S.rows[0].name) + '</b> ' + fmtD(S.rows[0].m) + ' ' + compass(S.rows[0].brg) + ' (straight line)' : '');
++    P.hud('status:subfind', S.origin && S.rows.length && !S.busy ? 'Nearest to ' + esc(originName()) + ': <b>' + esc(S.rows[0].name) + '</b> ' + fmtD(S.rows[0].m) + ' ' + compass(S.rows[0].brg) + ' (straight line)' : '');
+   }
+   function summary() {
+     var parts = [], ks = kvOn();
+@@ -368,6 +412,17 @@
+     body.querySelectorAll('[data-p-subfind-r]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-p-subfind-r') === S.rKm)); });
+     var u = body.querySelector('[data-p-subfind-ukpn]'); if (u) u.setAttribute('aria-pressed', String(S.ukpnOn));
+   }
++  // the "Filter" chip: phones only, once a list is showing; it opens the radius chips and says which radius is on
++  var foldOpen = false;
++  function renderFold() {
++    var f = body.querySelector('[data-p-subfind-act="filters"]'), more = body.querySelector('.p-subfind-fold'); if (!f || !more) return;
++    var fold = phone() && !!(S.rows.length || (S.named && S.named.length));
++    f.hidden = !fold;
++    f.textContent = S.rKm ? 'Filter · ≤ ' + S.rKm + ' km' : 'Filter';
++    f.setAttribute('aria-expanded', String(!fold || foldOpen));
++    f.setAttribute('aria-pressed', String(!!S.rKm));
++    more.hidden = fold && !foldOpen;
++  }
+   function renderRecent() {
+     var a = recent();
+     ui.recent.innerHTML = a.length ? '<div class="p-subfind-rhead"><span class="p-subfind-lab">RECENT</span><button type="button" class="pbtn" data-p-subfind-act="clear">Clear</button></div>' +
+@@ -390,12 +445,13 @@
+       if ((v = b.getAttribute('data-p-subfind-r'))) { S.rKm = S.rKm === +v ? 0 : +v; refilter(true); return; }
+       if ((v = b.getAttribute('data-p-subfind-recent')) != null) {
+         var r = recent()[+v]; if (!r) return; ui.q.value = r.q;
+-        if (okLL(+r.lat, +r.lon)) { S.q = r.q; S.named = null; S.alts = []; setMsg('', ''); if (P.hash) try { P.hash('subfind', r.q); } catch (x) {} setOrigin({ lat: +r.lat, lon: +r.lon, label: r.label, sublabel: r.sub, provider: 'recent search' }); }
++        if (okLL(+r.lat, +r.lon)) { S.q = r.q; S.near = false; S.named = null; S.alts = []; setMsg('', ''); if (P.hash) try { P.hash('subfind', r.q); } catch (x) {} setOrigin({ lat: +r.lat, lon: +r.lon, label: r.label, sublabel: r.sub, provider: 'recent search' }); }
+         else run(r.q);
+         return;
+       }
+       if ((v = b.getAttribute('data-p-subfind-alt'))) { var a = S.alts[+v]; if (a) { S.alts = [a].concat(S.alts.filter(function (x) { return x !== a; })); setOrigin(a); } return; }
+       var act = b.getAttribute('data-p-subfind-act');
++      if (act === 'filters') { foldOpen = !foldOpen; renderFold(); return; }
+       if (act === 'clear') { try { localStorage.removeItem(RKEY); } catch (x) {} renderRecent(); return; }
+       if (act === 'retry') { if (S.origin) setOrigin(S.origin); else run(S.q); return; }
+       if (act === 'origin') { flyOrigin(); return; }
+@@ -404,6 +460,19 @@
+       if (act === 'fly') fly(row); else if (act === 'route') route(row);
+     });
+   }
++  D.addEventListener('click', function (e) {
++    var b = e.target.closest && e.target.closest('[data-p-subfind-route]'); if (!b) return;
++    var row = rowById(b.getAttribute('data-p-subfind-route')); if (row) route(row);
++  });
++  var wasPhone = phone();
++  W.addEventListener('resize', function () { if (phone() !== wasPhone) { wasPhone = phone(); render(); } });
++  // SUBS (the category button, an empty GO box, "Nearest to view"): open on the nearest list round the view without
++  // focusing the field, so the phone keyboard stays down. A typed search already showing is kept unless d.force.
++  function openNear(d) {
++    P.openPanel('subfind');
++    if ((d && d.force) || !S.q || S.near) return near();
++    return Promise.resolve();
++  }
+   function openFind() {
+     P.openPanel('subfind');
+     setTimeout(function () { if (ui.q) { ui.q.focus(); if (ui.q.select) ui.q.select(); } }, 40);
+@@ -430,7 +499,7 @@
+         g.fillStyle = '#fff'; g.fillText(String(i + 1), p.x, p.y + 0.5);
+         marks.push({ x: p.x, y: p.y, r: r });
+       });
+-      if (po) {
++      if (po && !S.near) {   // near the view: the aircraft is the search point, so no pin under it
+         g.fillStyle = '#00ffff'; g.strokeStyle = '#000'; g.lineWidth = 2;
+         g.beginPath(); g.moveTo(po.x, po.y); g.lineTo(po.x - 7, po.y - 14); g.lineTo(po.x + 7, po.y - 14); g.closePath(); g.fill(); g.stroke();
+         g.textAlign = 'left'; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 3;
+@@ -455,11 +524,12 @@
+   }
+   P.on('subfind:search', function (d) { if (d && d.q) { if (ui.q) ui.q.value = d.q; openFind(); run(d.q); } });
+   P.on('subfind:open', openFind);
++  P.on('subfind:near', openNear);
+   // DATA-1: the core "Grid data could not be loaded" Retry: run the last search again if its substation list failed
+   P.on('data:retry', function () { gridP = null; if (S.gridErr && !S.busy) { if (S.origin) setOrigin(S.origin); else if (S.q) run(S.q); } });
+   if (P.key) P.key('b', 'find substations', openFind, { owner: 'subfind', el: '[data-p-panel="subfind"], #p-tab-subfind' });
+   if (P.ready) P.ready(start); else start();
+ 
+   // test hooks and a small API (through PILOT only)
+-  P.subfind = { version: '1', run: run, open: openFind, state: function () { return S; }, atlasLink: atlasLink, compass: compass, level: level, layer: layer };
++  P.subfind = { version: '1', run: run, open: openFind, near: openNear, state: function () { return S; }, atlasLink: atlasLink, compass: compass, level: level, layer: layer };
+ })();
+diff --git a/tools/explore/theme/test_pilot_subfind.py b/tools/explore/theme/test_pilot_subfind.py
+index b81759f..f9645bd 100644
+--- a/tools/explore/theme/test_pilot_subfind.py
++++ b/tools/explore/theme/test_pilot_subfind.py
+@@ -55,6 +55,7 @@ SUBS = {'type': 'FeatureCollection', 'features': [
+     feat('Peterborough Central', '132000;33000', 52.58, -0.25, 'Fixture Networks'),
+     feat(None, '33000', 55.0, -3.0),
+     feat('Railway Traction Feeder', '750', PC_LAT + 0.001, PC_LON),               # 0.75 kV only: outside the 33 kV+ scope
++    feat("St Fixture's Wood Substation", '66000', 54.0, -1.5),                      # apostrophe name, typed without it (B02)
+ ]}
+ 
+ PC = {'/postcodes/SW1A1AA': {'status': 200, 'result': {'postcode': 'SW1A 1AA', 'latitude': PC_LAT, 'longitude': PC_LON,
+@@ -152,7 +153,7 @@ def _status(pg):
+ # ---------------------------------------------------------------- search kinds
+ 
+ def test_postcode_with_space_ranks_nearest_with_ties_and_caveat(served, browser):
+-    ctx, pg, errs, hits = _open(browser, served)
++    ctx, pg, errs, hits = _open(browser, served, 1366, 768)   # the full desktop row; phones: test_phone_rows_* (B02)
+     _search(pg, 'sw1a 1aa')
+     assert any(h.endswith('/postcodes/SW1A1AA') for h in hits), hits
+     assert 'SW1A 1AA' in pg.inner_text('.p-subfind-origin')
+@@ -197,7 +198,7 @@ def test_town_name_gives_point_then_list(served, browser):
+ 
+ 
+ def test_substation_name_matches_directly(served, browser):
+-    ctx, pg, errs, _ = _open(browser, served)
++    ctx, pg, errs, _ = _open(browser, served, 1366, 768)
+     _search(pg, 'walpole')
+     named = _rows(pg, '.p-subfind-named')
+     assert [x['name'] for x in named] == ['Walpole 400kV Substation'], named
+@@ -260,12 +261,16 @@ def test_voltage_and_radius_filters(served, browser):
+     assert '1 substation with unknown voltage hidden' in pg.inner_text('.p-subfind-out')
+     pg.click('[data-p-subfind-kv="400"]'); pg.click('[data-p-subfind-kv="132"]')
+     assert [x['name'] for x in _rows(pg)] == ['Beta Substation', 'Alpha Grid Substation', 'Peterborough Central', 'Walpole 400kV Substation']
++    # phones: with a list showing, the radius chips sit behind one "Filter" chip (B02, review R2 item 1)
++    assert not pg.is_visible('[data-p-subfind-r="5"]') and pg.is_visible('[data-p-subfind-act="filters"]')
++    pg.click('[data-p-subfind-act="filters"]')
+     pg.click('[data-p-subfind-r="5"]')
+     assert [x['name'] for x in _rows(pg)] == ['Beta Substation', 'Alpha Grid Substation']   # 4.35 km each, file order
+     pg.click('[data-p-subfind-kv="132"]'); pg.click('[data-p-subfind-kv="275"]')
+     assert not _rows(pg) and 'No mapped substation matches these filters within 5 km' in pg.inner_text('.p-subfind-out')
+     pg.click('[data-p-subfind-r="25"]')
+     assert [x['name'] for x in _rows(pg)] == ['Gamma 275']
++    assert pg.inner_text('[data-p-subfind-act="filters"]') == 'Filter · ≤ 25 km'
+     assert pg.get_attribute('[data-p-subfind-r="25"]', 'aria-pressed') == 'true' and pg.get_attribute('[data-p-subfind-r="5"]', 'aria-pressed') == 'false'
+     assert not errs, errs
+     ctx.close()
+@@ -276,21 +281,20 @@ def test_voltage_and_radius_filters(served, browser):
+ def test_fly_route_and_recent(served, browser):
+     ctx, pg, errs, _ = _open(browser, served, reduced=True)
+     _search(pg, 'SW1A 1AA')
+-    pg.evaluate('window.__navs = []; PILOT.on("nav:route", d => window.__navs.push(d)); 0')
+-    pg.locator('.p-subfind-near .p-subfind-row').nth(2).locator('[data-p-subfind-act="route"]').click()
+-    pg.wait_for_function('window.__navs.length > 0', timeout=5000)
+-    nav = pg.evaluate('window.__navs')
+-    assert len(nav) == 1 and nav[0]['name'] == 'Alpha Grid Substation' and nav[0]['source'] == 'subfind:grid', nav
+-    assert 'air legs' in pg.inner_text('#note')
+-    pg.evaluate('PILOT.openPanel("subfind")')
+-    pg.evaluate('window.__arr = []; PILOT.on("arrive", d => window.__arr.push(d)); 0')
+-    pg.locator('.p-subfind-near .p-subfind-row').nth(2).locator('[data-p-subfind-act="fly"]').click()
++    pg.evaluate('window.__navs = []; PILOT.on("nav:route", d => window.__navs.push(d)); window.__arr = []; PILOT.on("arrive", d => window.__arr.push(d)); 0')
++    # phone: the whole one-line row flies; Route there and Open in GridAtlas are on the card (B02, review R2 item 1)
++    pg.locator('.p-subfind-near .p-subfind-row').nth(2).click()
+     pg.wait_for_function('window.__arr.length > 0', timeout=5000)
+     c = pg.evaluate('PILOT.camLL()')
+     d = pg.evaluate(f'PILOT.dist({c["lat"]}, {c["lon"]}, {PC_LAT}, {PC_LON + 0.0625})')
+     assert d < 1500, (c, d)                                                             # reduced motion: instant jump, stand-off 600 m
+     assert 'Alpha Grid Substation' in pg.inner_text('#card') and 'Open in GridAtlas' in pg.inner_text('#card')
+     assert pg.evaluate('document.getElementById("p-sheet").hidden')                     # phone: panel closes to show the view
++    pg.click('#card [data-p-subfind-route]')
++    pg.wait_for_function('window.__navs.length > 0', timeout=5000)
++    nav = pg.evaluate('window.__navs')
++    assert len(nav) == 1 and nav[0]['name'] == 'Alpha Grid Substation' and nav[0]['source'] == 'subfind:grid', nav
++    assert 'air legs' in pg.inner_text('#note')
+     # recent searches survive a reload and re-run from the stored point without a new geocode
+     pg.reload(); pg.wait_for_function('window.PILOT && PILOT.subfind && document.querySelector("#p-subfind-q")')
+     pg.evaluate('PILOT.openPanel("subfind")')
+@@ -320,6 +324,9 @@ def _subs_entry(pg):
+         if pg.locator(cat).first.get_attribute('data-p-panel') == 'subfind':
+             return cat
+         pg.click(cat); pg.wait_for_timeout(300)
++        if pg.evaluate('PILOT.openPanelName()') == 'subfind':                        # SUBS opens the panel itself (B02)
++            pg.evaluate('PILOT.closePanel()'); pg.wait_for_timeout(100)
++            return cat
+     row = '#p-sheet [data-p-panel="subfind"]'
+     if not (pg.locator(row).count() and pg.locator(row).first.is_visible()):
+         pg.evaluate('window.PILOT && PILOT.sheet && PILOT.sheet.open && PILOT.sheet.open()'); pg.wait_for_timeout(300)
+@@ -401,3 +408,101 @@ def test_reduced_motion_fly_is_instant_and_motion_fly_animates(served, browser):
+     c = pg.evaluate('PILOT.camLL()')
+     assert pg.evaluate(f'PILOT.dist({c["lat"]}, {c["lon"]}, 52.58, -0.25)') > 5000, c  # long hop: still on its arc
+     ctx.close()
++
++
++# ---------------------------------------------------------------- SUBS opens on the nearest list (B02: review R2 item 1, flight report F03)
++
++NEAR_JS = '''() => { const s = document.getElementById('p-sheet'), sb = s.getBoundingClientRect();
++  const rows = [...document.querySelectorAll('.p-subfind-near .p-subfind-row')];
++  const seen = rows.filter(li => { const b = li.getBoundingClientRect(); return b.height > 0 && b.top >= sb.top - 0.5 && b.bottom <= Math.min(sb.bottom, innerHeight) + 0.5; });
++  const a = document.activeElement;
++  return { rows: rows.length, seen: seen.length, h: rows.slice(0, 5).map(li => Math.round(li.getBoundingClientRect().height)),
++    focusInput: !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName), q: document.getElementById('p-subfind-q').value,
++    out: document.querySelector('.p-subfind-out').innerText, kv: rows.map(li => li.querySelector('.p-subfind-kv').textContent),
++    open: PILOT.openPanelName(), near: PILOT.subfind.state().near, hash: location.hash,
++    recent: localStorage.getItem('p-subfind-recent'), sheetHidden: s.hidden }; }'''
++
++
++def _sheet_has_near():
++    p = HERE / 'pilot-sheet.js'
++    return p.is_file() and 'subfind:near' in p.read_text(encoding='utf-8')
++
++
++def test_near_event_lists_round_the_view_without_a_typed_search(served, browser):
++    """subfind:near (the SUBS button, an empty GO box, "Nearest to view"): nearest list, no geocode, no recent entry,
++    no hash write, nothing typed into the box, no raw coordinates, unknown voltage shown as "kV unknown"."""
++    ctx, pg, errs, hits = _open(browser, served)
++    before = pg.evaluate('[location.hash, localStorage.getItem("p-subfind-recent")]')
++    pg.evaluate('PILOT.emit("subfind:near", {})')
++    pg.wait_for_function('PILOT.subfind.state().near && !PILOT.subfind.state().busy && PILOT.subfind.state().rows.length > 0', timeout=5000)
++    r = pg.evaluate(NEAR_JS)
++    assert r['open'] == 'subfind' and r['q'] == '' and not r['focusInput'], r
++    assert [r['hash'], r['recent']] == before, (r, before)
++    assert 'Nearest to the current view' in r['out'] and 'typed coordinate' not in r['out'].lower(), r['out']
++    import re as _re
++    assert not _re.search(r'-?\d+\.\d{5}', r['out']), 'no raw coordinates in the list'
++    assert 'kV unknown' in r['kv'] and not [k for k in r['kv'] if k.startswith('0 ')], r['kv']   # unknown, never zero
++    assert all(48 <= h <= 56 for h in r['h']), r['h']                                         # one line, 48 px target
++    assert not [h for h in hits if 'postcodes.io' in h or 'nominatim' in h], hits             # no geocode
++    # position unknown: say so, list nothing
++    pg.evaluate('PILOT.camLL = () => null; PILOT.emit("subfind:near", {force: true})')
++    pg.wait_for_timeout(200)
++    st = _status(pg)
++    assert 'position unknown' in st['text'] and not _rows(pg), st
++    assert not errs, errs
++    ctx.close()
++
++
++def test_near_with_grid_file_failing_shows_retry_and_no_rows(served, browser):
++    ctx, pg, errs, _ = _open(browser, served, ga='/missing/')
++    pg.evaluate('PILOT.emit("subfind:near", {})')
++    pg.wait_for_function('PILOT.subfind.state().near && !PILOT.subfind.state().busy', timeout=20000)
++    out = pg.inner_text('.p-subfind-out')
++    assert 'could not load' in out and 'unknown, not zero' in out, out
++    assert pg.locator('[data-p-subfind-act="retry"]').count() == 1 and not _rows(pg)
++    ctx.close()
++
++
++def test_phone_rows_typed_apostrophe_name_one_line(served, browser):
++    ctx, pg, errs, _ = _open(browser, served)
++    _search(pg, 'st fixtures wood')                                                   # typed without the apostrophe
++    named = _rows(pg, '.p-subfind-named')
++    assert [x['name'] for x in named] == ["St Fixture's Wood Substation"], named
++    assert named[0]['kv'] == '66 kV' and named[0]['acts'] == [], named                # phone: one line, the row is the button
++    h = pg.evaluate('document.querySelector(".p-subfind-named .p-subfind-row").getBoundingClientRect().height')
++    assert 48 <= h <= 56, h
++    assert not errs, errs
++    ctx.close()
++
++
++@pytest.mark.skipif(not _sheet_has_near(), reason='needs the pilot-sheet.js hunk /tmp/vk/build/B02/HUNKS/WP09-pilot-sheet.js.diff (WP09 owns the file)')
++def test_subs_opens_on_nearest_and_a_row_flies_two_taps(served, browser):
++    """Acceptance (review R2 item 1), 390x844: from rest, tap SUBS: within 2 s at least 5 rows visible without
++    scrolling, no input focused; tap row 1: sheet closes, flight starts, card names it. Two taps. Hash and recent
++    searches unchanged by opening SUBS."""
++    ctx, pg, errs, _ = _open(browser, served, reduced=True)
++    pg.wait_for_timeout(300)
++    before = pg.evaluate('[location.hash, localStorage.getItem("p-subfind-recent")]')
++    pg.evaluate('window.__dep = []; PILOT.on("depart", d => window.__dep.push(d)); window.__arr = []; PILOT.on("arrive", d => window.__arr.push(d)); 0')
++    pg.click('#p-cat-subs')                                                              # tap 1
++    pg.wait_for_function('document.querySelectorAll(".p-subfind-near .p-subfind-row").length >= 5', timeout=2000)
++    pg.wait_for_timeout(150)
++    r = pg.evaluate(NEAR_JS)
++    assert r['open'] == 'subfind' and r['near'] and r['seen'] >= 5, r
++    assert not r['focusInput'] and r['q'] == '', r
++    assert [r['hash'], r['recent']] == before, (r, before)
++    SHOTS.mkdir(parents=True, exist_ok=True)
++    pg.screenshot(path=str(SHOTS / 'pilot-subfind-subs-near-390x844.png'))
++    first = pg.evaluate('PILOT.subfind.state().rows[0].name')
++    pg.locator('.p-subfind-near .p-subfind-row').first.click()                         # tap 2
++    pg.wait_for_function('window.__dep.length > 0 || window.__arr.length > 0', timeout=5000)
++    assert pg.evaluate('document.getElementById("p-sheet").hidden')
++    assert first in pg.inner_text('#card')
++    # an empty GO box with its SUBS button also lists round the view, never typing coordinates into the field (F03)
++    pg.click('#p-cat-go'); pg.wait_for_timeout(200)
++    pg.fill('#p-sheet-q', ''); pg.click('[data-p-sheet-subs]')
++    pg.wait_for_function('PILOT.subfind.state().near && !PILOT.subfind.state().busy', timeout=5000)
++    r = pg.evaluate(NEAR_JS)
++    assert r['open'] == 'subfind' and r['q'] == '' and 'typed coordinate' not in r['out'].lower(), r
++    assert not errs, errs
++    ctx.close()
+-- 
+2.43.0
+
