@@ -128,15 +128,14 @@ fronts() { # what is in front of ticket $n of class $CLASS: "F\t<id>\t<seconds r
     else printf 'F\toutside\t-1\tX\t\n'; fi
   done < <(outside_waiters)
 }
-estimate() { # stdin: fronts. prints "<seconds>\t<count>\t<names>": each at its last run length, else the usual run
+estimate() { # stdin: fronts. prints "<seconds>\t<count>\t<names>": each at its last run length, else the usual (mean) run
   awk -F'\t' '
     $1 == "F" { nf++; fid[nf] = $2; fel[nf] = $3 + 0; fcl[nf] = $4; fcmd[nf] = $5; next }
     $1 ~ /^[0-9]+$/ { if (NF < 13 || $8 == "S") next; last[$5 SUBSEP $13] = $7 + 0; lid[$5] = $7 + 0; next }
     NF >= 5 { last[$2 SUBSEP $5] = $4 + 0; lid[$2] = $4 + 0; hist[++nh] = $4 + 0 }
     END {
-      m = 0; lo = nh > 60 ? nh - 59 : 1; for (i = lo; i <= nh; i++) v[++m] = hist[i]
-      for (i = 2; i <= m; i++) { x = v[i]; for (j = i - 1; j >= 1 && v[j] > x; j--) v[j + 1] = v[j]; v[j + 1] = x }
-      usual = m ? v[int((m + 1) / 2)] : 60
+      m = 0; sum = 0; lo = nh > 40 ? nh - 39 : 1; for (i = lo; i <= nh; i++) { sum += hist[i]; m++ }
+      usual = m ? sum / m : 60                                # the mean of the last 40 runs: waits add up, so the mean, not the median
       for (i = 1; i <= nf; i++) {
         k = fid[i] SUBSEP fcmd[i]
         e = (k in last) ? last[k] : ((fid[i] in lid) ? lid[fid[i]] : (fcl[i] == "G" ? 540 : usual))
