@@ -50,3 +50,14 @@ Inventory the public data already in the estate (data-grid-gb's transmission net
 
 ### K10 Teaching the public, briefing government
 Design the learning path: the first 60 seconds and the first five minutes; missions built from the landmarks (../reports/WP16.md) and K09's measures; plain-language cards using /home/claude/src/grid-dictionary; a briefing link that is a sequence of warps, each stop with one finding and its source, shareable with an official and printable. Define five standard questions and the seconds to answer each as the measure of success. Tie to WP30 and WP31.
+
+## Addendum 15 (owner, 16:52; binds every lane): clusters of Kuipers, Vogel coherence
+The owner pointed at two live pages and sent a recording: the Estate map (/explore-code/visual/index.html#view=map) and the Kuiper universes (/explore-code/kuiper/index.html). His words and what the recording shows are in ../briefs/OWNER-BRIEF-WITH-ADDENDA.md, addendum 15. Look at the contact sheet /tmp/vk/vid3/sheet.jpg and the screenshot /mnt/user-data/uploads/a36a3fc0-image.png. Sources: cosmic tools/explore/repokuiper/ (repokuiper.js and its galaxy, nav and overlays modules, kuiper_api.py), tools/explore/visualise.py layout_map, tools/explore/visual/app.js.
+Use one grammar in every design: galaxy, cluster, body, turn, edge, travel in. What it changes:
+- K01: the ledger now carries `cluster`, `uses`, `used_by` and `turns` (the notes). Design them properly: keys, ordinals for turns, content hashes; additive.
+- K02: organise the turns. Agents who never see each other take turns at random times; say who writes when, how a turn gets its ordinal, and how 20 slots and one browser slot are shared so the picture stays coherent.
+- K03: measure coherence: how much of the swarm's work is joined by edges, which runs are orphans, which lessons were reused.
+- K04: cluster membership of a grid asset is data with a key, so the same grammar works for the grid.
+- K06 and K07: test this grammar as the SCADA view of the grid. The network as a galaxy; clusters of substations as Kuipers (candidates: voltage class, grid supply point group, DNO region, ETYS boundary zone; choose by what the public data supports); lines as edges; a substation's card with its key and ordinal. Say honestly where geography must stay (the dark map) and where the cluster view teaches faster.
+- K08: "travel in" is the warp, from a body in the cluster view to the place in Drone View, then the rendering.
+- K10: the learning path uses the same three moves everywhere: tap a body, open its Kuiper, travel in.

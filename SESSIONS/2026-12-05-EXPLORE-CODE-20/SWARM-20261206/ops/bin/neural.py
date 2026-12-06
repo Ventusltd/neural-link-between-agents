@@ -148,11 +148,17 @@ def save(rec):
 def build_index():
     runs = [load(i) for i in run_ids()]
     runs.sort(key=lambda r: (r.get('seq', 1 << 30), r['id']))
-    counts = {}
+    counts, clusters, used_by = {}, {}, {}
     for r in runs:
         counts[r.get('status', 'queued')] = counts.get(r.get('status', 'queued'), 0) + 1
-        if len(r.get('notes') or []) > 5:
-            r['notes'] = r['notes'][-5:]
+        clusters[r.get('cluster') or 'unclustered'] = clusters.get(r.get('cluster') or 'unclustered', 0) + 1
+        for u in r.get('uses') or []:
+            used_by.setdefault(u, []).append(r['id'])
+        if len(r.get('notes') or []) > 40:       # a note is a turn: a seed on the run's own sunflower
+            r['notes'] = r['notes'][-40:]
+    for r in runs:
+        r['used_by'] = sorted(used_by.get(r['id'], []))
+        r['turns'] = len(r.get('notes') or [])
     doc = {
         'schema': 'swarm-runs.v1',
         'generated': now(),
@@ -162,7 +168,10 @@ def build_index():
                 'angle': 'seq * golden angle (pi * (3 - sqrt(5)))', 'stored': False},
         'note': ('Recorded by the agents and the coordinator. "approx" marks times estimated by the coordinator. '
                  'A run with no end time is not assumed finished. Unknown is null, never zero.'),
+        'grammar': ('A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on '
+                    'the run\'s own sunflower; uses and used_by are its edges; order and report are where you travel in.'),
         'counts': counts,
+        'clusters': clusters,
         'runs': runs,
     }
     return write('runs/index.json', json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + '\n')
