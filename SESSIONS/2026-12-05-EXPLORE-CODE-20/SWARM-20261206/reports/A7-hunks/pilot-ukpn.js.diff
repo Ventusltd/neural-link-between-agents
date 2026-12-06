@@ -1,0 +1,146 @@
+--- a/tools/explore/theme/pilot-ukpn.js
++++ b/tools/explore/theme/pilot-ukpn.js
+@@ -341,11 +341,42 @@
+ 
+   /* ---------- drawing layer ---------- */
+   var drawn = [], cache = { at: 0, lat: 0, lon: 0, r: 0, list: [] };
+-  function refreshNear(force, v) {
++  function refreshNear(force, v, n) {
+     var c = v ? v.cam : camLL(); if (!c || !DATA) return;
+     var r = v ? Math.max(500, Math.min(v.radius || 4000, 25000)) : 4000, now = Date.now();
+     if (!force && now - cache.at < 250 && hav(c.lat, c.lon, cache.lat, cache.lon) < 0.05 * r && Math.abs(r - cache.r) < 0.2 * r) return;
+-    cache = { at: now, lat: c.lat, lon: c.lon, r: r, list: near(c.lat, c.lon, 1500, r) };
++    cache = { at: now, lat: c.lat, lon: c.lon, r: r, list: near(c.lat, c.lon, n || 1500, n ? 700 : r) };
++  }
++  // Level of detail (owner addenda 20 to 23; design K05 H2, built by A7). The secondaries drawn are those on screen,
++  // not the 1,500 nearest the camera (over central London that was a disc of 2.4 km: 32 of the 100 km squares of a
++  // 10 km survey window). Only if they outnumber the phone budget's cap are they thinned, evenly, by the estate's rank
++  // on the site's row in site id order (PILOT.budget.pick): a count never passes the cap and no part of the screen is
++  // left bare. What is in view is said in plain words; where this register has no site in view the answer is
++  // "unknown", never 0. Without the budget's law the old nearest-1,500 list is drawn.
++  var CAND = new Int32Array(8192), PICK = new Int32Array(8192), inView = { on: 0, drawn: 0, at: 0, text: '' };
++  function candidates(v, B) {   // sites in the core's data box that the budget's screen test keeps (no projection, no ground lookup)
++    var d = DATA, ix = d.ix, b = v.bbox, n = 0; if (!b) return 0;
++    var r0 = Math.max(0, Math.floor((b.s - ix.s) / ix.cy)), r1 = Math.min(ix.rows - 1, Math.floor((b.n - ix.s) / ix.cy)),
++      c0 = Math.max(0, Math.floor((b.w - ix.w) / ix.cx)), c1 = Math.min(ix.cols - 1, Math.floor((b.e - ix.w) / ix.cx));
++    for (var y = r0; y <= r1; y++) for (var x = c0; x <= c1; x++) {
++      var q = y * ix.cols + x;
++      for (var k = ix.start[q]; k < ix.start[q + 1]; k++) {
++        var i = ix.order[k], la = d.lat[i], lo = d.lon[i];
++        if (la < b.s || la > b.n || lo < b.w || lo > b.e || !B.seenAt(d.lat, d.lon, i, 10)) continue;
++        if (n >= CAND.length) { var grown = new Int32Array(CAND.length * 2); grown.set(CAND); CAND = grown; }
++        CAND[n++] = i;
++      }
++    }
++    return n;
++  }
++  // what the layer shows of the secondaries in view, for the panel and for tests. Outside the register's footprint,
++  // or with none of its sites in view, the count is unknown, not zero: other operators' sites are not in this source.
++  // '' while the dots are not being drawn (higher up the layer draws counts by cell, or it is switched off).
++  function inViewText(c) {
++    if (!c || !(c.lat > COVER.s && c.lat < COVER.n && c.lon > COVER.w && c.lon < COVER.e)) return 'unknown (no source registered for this area)';
++    if (!DATA || Date.now() - inView.at > 1500) return '';
++    if (!inView.on) return 'none of UK Power Networks\' sites in view; other operators\' sites: unknown (no source registered)';
++    return (P.budget && P.budget.words ? P.budget.words(inView.on, inView.drawn) : '') || fmtN(inView.on) + ' in view, all shown';
+   }
+   function overlaps(b, boxes) { for (var k = 0; k < boxes.length; k++) { var o = boxes[k]; if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return true; } return false; }
+   var layer = {
+@@ -370,19 +401,48 @@
+         });
+         g.restore(); return;
+       }
+-      refreshNear(false, v);
++      var B = P.budget && P.budget.pick && P.budget.seenAt ? P.budget : null, i, p, r;
++      refreshNear(false, v, B ? 200 : 0);   // with the law the near list only serves the labels (the nearest within 700 m)
+       var list = cache.list, boxes = [], labels = 0;
+       g.lineWidth = 1.5;
+-      for (var k = 0; k < list.length; k++) {
+-        var i = list[k].i, p = v.project(DATA.lat[i], DATA.lon[i], null);
++      if (B) {
++        var n = candidates(v, B), cap = B.caps(v).aggregate.secMax, sel = null, ring = null, nearP = new Path2D(), farP = new Path2D(), nNear = 0, nFar = 0;
++        if (PICK.length < CAND.length) PICK = new Int32Array(CAND.length);
++        var m = B.pick(CAND, n, cap, PICK);
++        for (var k = 0; k < m; k++) {
++          i = CAND[PICK[k]]; p = v.project(DATA.lat[i], DATA.lon[i], null);
++          if (!p || p.x < -10 || p.y < -10 || p.x > v.w + 10 || p.y > v.h + 10) continue;
++          r = Math.max(1.6, Math.min(8, 1400 / p.d));
++          if (i === selected) sel = [p.x, p.y, r, p.d];
++          else {
++            var path = p.d < 8000 ? nearP : farP; if (p.d < 8000) nNear++; else nFar++;
++            if (r < 2.2) path.rect(p.x - r, p.y - r, r * 2, r * 2);   // beyond about 640 m a dot is 3 px: a square reads the same and costs less
++            else { path.moveTo(p.x + r, p.y); path.arc(p.x, p.y, r, 0, 6.2832); }
++          }
++          if (r > 4) { ring = ring || new Path2D(); ring.moveTo(p.x + r, p.y); ring.arc(p.x, p.y, r, 0, 6.2832); }
++          drawn.push([p.x, p.y, i]);
++        }
++        // one fill for the near dots and one for the far ones, not one a site
++        g.fillStyle = COLOR;
++        if (nNear) { g.globalAlpha = 1; g.fill(nearP); }
++        if (nFar) { g.globalAlpha = 0.6; g.fill(farP); }
++        if (sel) { g.globalAlpha = sel[3] < 8000 ? 1 : 0.6; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(sel[0], sel[1], sel[2], 0, 6.2832); g.fill(); }
++        if (ring) { g.globalAlpha = 1; g.strokeStyle = '#04271f'; g.stroke(ring); }
++        // counted after the exact projection: all shown, or (thinned) the same share of what is in view
++        inView.drawn = drawn.length; inView.on = m >= n ? drawn.length : Math.round(drawn.length * n / Math.max(1, m)); inView.at = Date.now();
++        if (B.even) B.even('ukpn', inView.on, inView.drawn);
++      } else {
++      for (k = 0; k < list.length; k++) {
++        i = list[k].i; p = v.project(DATA.lat[i], DATA.lon[i], null);
+         if (!p || p.x < -10 || p.y < -10 || p.x > v.w + 10 || p.y > v.h + 10) continue;
+-        var r = Math.max(1.6, Math.min(8, 1400 / p.d));
++        r = Math.max(1.6, Math.min(8, 1400 / p.d));
+         g.globalAlpha = p.d < 8000 ? 1 : 0.6;
+         g.fillStyle = i === selected ? '#ffffff' : COLOR;
+         g.beginPath(); g.arc(p.x, p.y, r, 0, 6.2832); g.fill();
+         if (r > 4) { g.strokeStyle = '#04271f'; g.stroke(); }
+         drawn.push([p.x, p.y, i]);
+       }
++      }
+       // FLOC labels on the 6 nearest within 700 m, de-overlapped.
+       g.globalAlpha = 1; g.font = '600 11px ui-monospace, Menlo, monospace'; g.textBaseline = 'bottom';
+       for (k = 0; k < list.length && labels < 6 && list[k].m <= 700; k++) {
+@@ -449,18 +509,19 @@
+       if (on) load().catch(function () {});
+     });
+     acts.appendChild(bNext); acts.appendChild(bRand); acts.appendChild(bShow);
++    var seen = el('p', 'p-ukpn-dim p-ukpn-view'); seen.setAttribute('data-p-ukpn-view', '');
+     var head = el('p', 'p-ukpn-head', 'Nearest to you');
+     var count = el('p', 'p-ukpn-sr'); count.setAttribute('aria-live', 'polite');
+     var list = el('ol', 'p-ukpn-list');
+     var foot = el('p', 'p-ukpn-dim');
+     foot.innerHTML = 'Secondary site transformer register; 1,751 sites have no published location and cannot be flown to. Installed ratings are not available capacity. ' + creditHTML();
+-    [st, form, chips, acts, head, count, list, foot].forEach(function (x) { root.appendChild(x); });
++    [st, seen, form, chips, acts, head, count, list, foot].forEach(function (x) { root.appendChild(x); });
+     body.appendChild(root);
+     var t = null;
+     inp.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { load().then(renderList, function () {}); }, 60); });
+     form.addEventListener('submit', function (e) { e.preventDefault(); load().then(function () { var r = search(inp.value, dnoSel, 1); if (r.length) jump(r[0]); else renderList(); }, function () {}); });
+     inp.addEventListener('keydown', function (e) { e.stopPropagation(); });
+-    ui = { body: body, status: st, input: inp, list: list, head: head, count: count };
++    ui = { body: body, status: st, input: inp, list: list, head: head, count: count, seen: seen };
+     return ui;
+   }
+   function renderList() {
+@@ -489,9 +550,15 @@
+   function openPanel() { buildPanel(); if (P.openPanel) P.openPanel('ukpn'); load().then(renderList, function () {}); }
+ 
+   /* ---------- HUD, keys, triggers, events ---------- */
+-  var triggerAt = 0;
++  var triggerAt = 0, seenAt = 0;
+   function tick() {
+     var now = Date.now();
++    if (ui && ui.seen && now - seenAt > 1000) {   // secondaries in view, in words: "unknown" where this register has none, never 0
++      seenAt = now;
++      var cv = camLL(), t = cv ? inViewText(cv) : '';
++      if (t) t = 'Secondary substations here: ' + t;
++      if (ui.seen.textContent !== t) ui.seen.textContent = t;
++    }
+     if (!DATA) {
+       if (now - triggerAt < 1000 || loading || P.offline) return;
+       triggerAt = now;
+@@ -543,5 +610,6 @@
+   P.ukpn = { version: '1', load: load, loaded: function () { return !!DATA; }, count: function () { return DATA ? DATA.n : 0; },
+     near: near, cells: cells, search: search, site: site, find: byId,
+     jump: jump, details: details, cardHTML: cardHTML, detailsHTML: detailsHTML, open: openPanel, layer: layer,
++    inView: function () { var c = camLL(), live = Date.now() - inView.at <= 1500; return { on: live ? inView.on : null, drawn: live ? inView.drawn : null, text: c ? inViewText(c) : '' }; },
+     kernel: kernel, _adopt: adopt, source: { archive: ARCHIVE, sha256: SHA, url: SOURCE_URL, credit: CREDIT } };
+ })();
