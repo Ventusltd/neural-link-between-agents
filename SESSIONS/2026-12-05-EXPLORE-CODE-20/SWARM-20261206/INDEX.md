@@ -77,3 +77,9 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
    - Drawn by lot, six substations all came out "not recorded" for whether they can be seen from above; four of their six windows hold pylons (17 to 84) and two hold none. Where nothing rises, the photograph has to carry the scene.
    - The WALK study is filed one folder up, as WALK-STUDY-20261206.md, not in reports/.
    - Proposed, each without a new button: a picture date on the credit line ("not recorded" where it is not); a plainer LiDAR chip; one descent from the country to eye height; a "view in words" line for screen readers.
+
+32. From W4 (the fourth chapter, reports/W4.md, filed 20:23Z; 4,194 words), findings that are work:
+   - The two apps' command rows differ. GridAtlas: SATNAV, GRID, SUBS, LAYERS, where GRID and SUBS are one-tap switches. Drone View: GO, VIEW, SUBS, GRID, MORE, where both open panels. Coordinator's decision, by the owner's words (GridAtlas is the navigator and head-up display; when in doubt do as GridAtlas does): Drone View's row takes GridAtlas's order and first meaning; the lane is ordered after train 4, with V1's review first.
+   - The top strip could speak plain words at a hover ("near Quorn Substation, 300 m up, facing north"), from the existing NEAREST line; no new button.
+   - GridAtlas's four-button dock and its layer search are in its source or previews, not confirmed in its live composition; which generation the owner's recording shows is not known.
+   - GridAtlas's shell page sets user-scalable=no and its dock type is 11 px: a draft for the owner so panels follow the phone's own text size.
