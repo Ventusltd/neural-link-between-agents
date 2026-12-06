@@ -1,0 +1,36 @@
+1 PASS: 30 of 30 served in the order asked
+1b PASS: every ask is in tickets.tsv before its run; no run granted before it was asked
+2 PASS: the killed waiter K3 is skipped, order kept: K1 K2 K4 K5 
+3 PASS: plain order: G1 G2, the gate's three steps, then G3 G4
+3b PASS: gates first: the running R1 ends, the gate's steps, then W1 W2 W3 in order
+3c PASS: the gate's marker is gone when it ends
+4 PASS: fourth refused (75); one grant line = one run; a line '2 ...' = two; another id is not touched
+4b PASS: the refusal names the grant file and each refused ask is logged
+4c PASS: runs in the old log count (also as gate-<id>); locks/budget.from sets where the count starts
+4d PASS: one ticket run and two old-script runs make three; a held ticket with two steps is one
+5 PASS: -x by default; none with --all or BRUN_ALL=1; none in a gate's steps; added after the caller's own options
+6 PASS: default stops at the first failure (1 failed, 1 passed); --failed reruns that one alone; --all shows both failures; --failed --all runs the two; --failed alone selects the two and stops at the first
+6b PASS: a red run tells the builder how to ask for each
+6c PASS: --failed with no red run on record uses no run
+7 PASS: a builder waits while the old marker's gate lives, runs when it goes, and is told why
+7b PASS: a marker whose writer is gone does not hold anyone
+7c PASS: a marker with no pid and no living gate behind it holds nobody (and is left where it is)
+7d PASS: the same marker is honoured while a gate script is alive, then for the grace time, then let go (7 s)
+8 PASS: three suites of a gate that locks directly run back to back, then the tickets in order
+8b PASS: the builder is told, and the direct locker is logged in outside.tsv
+8c PASS: a ticket gives way to every process already blocked on the lock, and says who
+9 PASS: old-script runs in flight finish first and exit 0; then the tickets in order
+10 PASS: three steps under one held ticket count as one run (classes SSSBBB)
+10b PASS: a BRUN_TICKET that is not live is not trusted: the run takes its own ticket
+10c PASS: a held ticket inside a held ticket: one ticket, the steps run, nothing hangs (SSSG)
+11 PASS: TERM to brun.sh kills its command, logs exit 143, and the next ticket runs
+12 PASS: told 3s, waited 3s; the ask names who is in front
+13 PASS: status shows the runner and the waiter; budget shows the count
+14 PASS: stdin passes through; exit code is the command's; a timeout exits 124 and says so
+15 PASS: gate.sh A: gridoff green, events red, own test skipped; one held ticket booked to B77 as one run
+15b PASS: BRUN_ALL=1 gate.sh A runs every browser step
+15c PASS: gate.sh B: one gate ticket, its browser step, then the builder who was waiting (R1:B gate-train-9:S gate-train-9:G W1:B )
+16 PASS: three lines at an ask and at a refused ask, once for a gate and not for its steps, none after the hour
+ticket files left behind: 0
+ALL PASS
+rc=0
