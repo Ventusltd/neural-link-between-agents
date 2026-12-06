@@ -1,17 +1,16 @@
-K05 results (read only; no browser). Scripts beside this file: measure.py, window.py, near_check.py, parity.mjs.
+K05 results (read only; no browser). Scripts beside this file: measure.py, window.py, wide132_check.py, ssen_window.py, near_check.py, parity.mjs.
 The ordering itself is the study's (reports/KUIPER-STUDY.md C1; KUIPER-STUDY-work/results.txt M2a, M2b); these runs measure what it gives
 inside Drone View's own caps and views, and inside a 10 km survey window (owner addendum 20).
 
 ################ window.py: the survey window (addendum 20)
 == W1 how much one 10 km window holds (every 10 x 10 km square on a 1 km lattice)
-  UKPN secondaries (54,558)          windows holding any:  33193; median    73, 90th centile   375, 99th  1516, most  4501 (centre 51.506, -0.133)
-  substations 33 kV and above (5,800) windows holding any: 176449; median     2, 90th centile     7, 99th    21, most    65 (centre 51.488, -0.074)
-  mapped line segments, 66 to 400 kV windows holding any: 157794; median    53, 90th centile   210, 99th   685, most  1671 (centre 52.510, -1.904)
+  UKPN secondaries (54,558)          windows holding any:  33193; median    73, 90th centile   375, 99th  1516, most  4501
+  substations 33 kV and above (5,800) windows holding any: 176449; median     2, 90th centile     7, 99th    21, most    65
+  mapped line segments, 66 to 400 kV windows holding any: 157794; median    53, 90th centile   210, 99th   685, most  1671
   phone caps below 2.5 km (cosmic@5a8ffe15 pilot-budget.js:64-67,89-92): secondaries 6,000 under 800 m and 8,000 under 2.5 km, halved at
   the lowest quality step; substation markers 600 and 500; line segments 4,000, halved at the lowest quality step
 
 == W2 named windows: what is inside, and what a phone may draw of it
-  densest for secondaries        secondaries  4428; substations  60 (2/0/30/12/16 by class 400/275/132/66/33); line segments 550/314/441/49 = 1354
   central London                 secondaries  4445; substations  63 (3/1/29/12/18 by class 400/275/132/66/33); line segments 544/307/432/49 = 1332
   Croydon                        secondaries  1207; substations  32 (1/0/8/0/23 by class 400/275/132/66/33); line segments 341/381/25/0 =  747
   Cambridge                      secondaries   483; substations  12 (0/0/4/0/8 by class 400/275/132/66/33); line segments 0/0/193/0 =  193
@@ -25,14 +24,6 @@ inside Drone View's own caps and views, and inside a 10 km survey window (owner 
   even    = rank under the cut read from the window's points
   nearest = the 1,500 nearest the camera, here at the window centre (cosmic@1b975ca3 pilot-ukpn.js:348: today's detailed layer)
   counter = stop at the cap in index-cell order, south to north (how the grid module cuts its segment list)
-  densest for secondaries: 4428 secondaries in 100 of 100 one-km cells and 1359 of 1,600 quarter-km cells
-    nearest 1,500: reaches 2481 m from the centre; 1 km cells  32/100; 250 m cells  280/1359
-    cap 1500: even draws 1499; 1 km cells 100/100; 250 m cells  888/1359; rms z over 1 km cells 0.95 | counter: 1 km cells  52/100
-    cap 3000: even draws 2997; 1 km cells 100/100; 250 m cells 1227/1359; rms z over 1 km cells 0.81 | counter: 1 km cells  70/100
-    cap 4000: even draws 4000; 1 km cells 100/100; 250 m cells 1329/1359; rms z over 1 km cells 0.89 | counter: 1 km cells  90/100
-    cap 6000: even draws 4428; 1 km cells 100/100; 250 m cells 1359/1359; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
-    cap 8000: even draws 4428; 1 km cells 100/100; 250 m cells 1359/1359; rms z over 1 km cells n/a (all drawn) | counter: 1 km cells 100/100
-    each smaller cap is inside the next: True
   central London: 4445 secondaries in 100 of 100 one-km cells and 1369 of 1,600 quarter-km cells
     nearest 1,500: reaches 2429 m from the centre; 1 km cells  32/100; 250 m cells  275/1369
     cap 1500: even draws 1498; 1 km cells 100/100; 250 m cells  881/1369; rms z over 1 km cells 1.05 | counter: 1 km cells  56/100
@@ -60,10 +51,6 @@ inside Drone View's own caps and views, and inside a 10 km survey window (owner 
 
 == W4 flying inside the window: what is on screen from the centre, looking north, and what is drawn
   today = nearest 1,500 within the layer's radius, points under 6 km and at lod 0 or 1 only (pilot-ukpn.js:346-348,359)
-  densest for secondaries         120 m lod 0: secondaries on screen  476 | today  256, none beyond 2474 m | even q1 cap 6000 draws  476, q3 cap 3000 draws  476 | substations on screen  4, markers today  4, even  4
-  densest for secondaries         300 m lod 0: secondaries on screen  498 | today  274, none beyond 2474 m | even q1 cap 6000 draws  498, q3 cap 3000 draws  498 | substations on screen  4, markers today  4, even  4
-  densest for secondaries        1000 m lod 1: secondaries on screen  576 | today  328, none beyond 2474 m | even q1 cap 8000 draws  576, q3 cap 4000 draws  576 | substations on screen  6, markers today  6, even  6
-  densest for secondaries        2400 m lod 1: secondaries on screen  572 | today  296, none beyond 2475 m | even q1 cap 8000 draws  572, q3 cap 4000 draws  572 | substations on screen  6, markers today  5, even  6
   central London                  120 m lod 0: secondaries on screen  408 | today  193, none beyond 2428 m | even q1 cap 6000 draws  408, q3 cap 3000 draws  408 | substations on screen  4, markers today  4, even  4
   central London                  300 m lod 0: secondaries on screen  430 | today  213, none beyond 2428 m | even q1 cap 6000 draws  430, q3 cap 3000 draws  430 | substations on screen  5, markers today  5, even  5
   central London                 1000 m lod 1: secondaries on screen  510 | today  264, none beyond 2428 m | even q1 cap 8000 draws  510, q3 cap 4000 draws  510 | substations on screen  5, markers today  4, even  5
@@ -109,16 +96,73 @@ inside Drone View's own caps and views, and inside a 10 km survey window (owner 
   Thorpe Marsh   1000 m lod 1: charged  1820; on screen 47/0/0/8          =   55 (inside the window   16) | q1 shown 47/0/0/8          nothing drawn for none | q3 shown 47/0/0/8          nothing drawn for none
   Thorpe Marsh   2400 m lod 1: charged  5804; on screen 175/13/124/257    =  569 (inside the window   14) | q1 shown 175/13/124/0      nothing drawn for ['66'] | q3 shown 175/13/11/0       nothing drawn for ['66']
 
-== W7 if the registry issues its first ordinals along a space-filling curve (K04): the same law inside the densest window
-  ordinal = row in site id order (today)   cap 1500: drawn 1499; 1 km cells 100/100; 250 m cells  888/1359; rms z over 1 km cells 0.95
-  ordinal = row in site id order (today)   cap 3000: drawn 2997; 1 km cells 100/100; 250 m cells 1227/1359; rms z over 1 km cells 0.81
-  ordinal issued along a Hilbert curve     cap 1500: drawn 1497; 1 km cells 100/100; 250 m cells  928/1359; rms z over 1 km cells 0.44
-  ordinal issued along a Hilbert curve     cap 3000: drawn 2997; 1 km cells 100/100; 250 m cells 1229/1359; rms z over 1 km cells 0.50
+== W7 if the registry issues its first ordinals along a space-filling curve (K04): the same law inside the central London window
+  ordinal = row in site id order (today)   cap 1500: drawn 1498; 1 km cells 100/100; 250 m cells  881/1369; rms z over 1 km cells 1.05
+  ordinal = row in site id order (today)   cap 3000: drawn 2997; 1 km cells 100/100; 250 m cells 1219/1369; rms z over 1 km cells 0.87
+  ordinal issued along a Hilbert curve     cap 1500: drawn 1498; 1 km cells 100/100; 250 m cells  927/1369; rms z over 1 km cells 0.45
+  ordinal issued along a Hilbert curve     cap 3000: drawn 3000; 1 km cells 100/100; 250 m cells 1241/1369; rms z over 1 km cells 0.51
 
 == W8 the wire: where one window's secondaries sit when rows are stored by rank (K04: 16 shards by the rank's top bits)
   central London                 4445 sites: in 16 of 16 rank shards (264 to 291 a shard); a window needs every shard that holds one of its sites
   Cleve Hill solar (REPD 6502)     70 sites: in 16 of 16 rank shards (2 to 8 a shard); a window needs every shard that holds one of its sites
   bytes a row in rank order: 28.4 (KUIPER-STUDY-work/results.txt M4: 116,266 B for the first 4,096 rows)
+
+################ wide132_check.py: owner addendum 21 and the stop-gap of orders/WIDE-132.md, against the even rule
+== below 25 km, all four voltages on: segments on screen, and segments of them drawn (400/275/132/66)
+   stop-gap = kinds and thin from the budget, pool charged for the data box, 400 kV first
+   even     = pool charged for what is on screen, one ratio
+  52.5, -1.5 (the stop-gap test point)  4000 m lod 2: charged  2321; on screen 282/67/268/0      | q1 stop-gap 282/67/268/0      nothing for none                   even 282/67/268/0 | q3 stop-gap 282/67/0/0        nothing for ['132']                even 282/67/268/0
+  52.5, -1.5 (the stop-gap test point) 13000 m lod 3: charged 10153; on screen 496/489/1019/566  | q1 stop-gap 496/0/0/566       nothing for ['275', '132']         even 496/489/1019/566 | q3 stop-gap 261/0/0/87        nothing for ['275', '132']         even 385/380/792/440
+  52.5, -1.5 (the stop-gap test point) 24000 m lod 3: charged 10153; on screen 543/514/1144/566  | q1 stop-gap 543/0/0/566       nothing for ['275', '132']         even 543/514/1144/566 | q3 stop-gap 286/0/0/87        nothing for ['275', '132']         even 392/371/826/409
+  London                                4000 m lod 2: charged  2619; on screen 132/188/177/3     | q1 stop-gap 132/188/177/3     nothing for none                   even 132/188/177/3 | q3 stop-gap 132/188/0/3       nothing for ['132']                even 132/188/177/3
+  London                               13000 m lod 3: charged  8463; on screen 462/209/858/4     | q1 stop-gap 338/0/0/4         nothing for ['275', '132']         even 462/209/858/4 | q3 stop-gap 14/0/0/4          nothing for ['275', '132']         even 462/209/858/4
+  London                               24000 m lod 3: charged  8463; on screen 494/230/951/2     | q1 stop-gap 360/0/0/2         nothing for ['275', '132']         even 494/230/951/2 | q3 stop-gap 4/0/0/2           nothing for ['275', '132']         even 494/230/951/2
+  Manchester                            4000 m lod 2: charged  1791; on screen 111/43/201/0      | q1 stop-gap 111/43/201/0      nothing for none                   even 111/43/201/0 | q3 stop-gap 111/43/201/0      nothing for none                   even 111/43/201/0
+  Manchester                           13000 m lod 3: charged  8446; on screen 195/59/338/0      | q1 stop-gap 195/59/0/0        nothing for ['132']                even 195/59/338/0 | q3 stop-gap 132/0/0/0         nothing for ['275', '132']         even 195/59/338/0
+  Manchester                           24000 m lod 3: charged  8446; on screen 229/46/395/0      | q1 stop-gap 229/46/0/0        nothing for ['132']                even 229/46/395/0 | q3 stop-gap 162/0/0/0         nothing for ['275', '132']         even 229/46/395/0
+  Glasgow                               4000 m lod 2: charged  1391; on screen 0/75/0/0          | q1 stop-gap 0/75/0/0          nothing for none                   even 0/75/0/0 | q3 stop-gap 0/75/0/0          nothing for none                   even 0/75/0/0
+  Glasgow                              13000 m lod 3: charged  4644; on screen 88/197/335/0      | q1 stop-gap 88/197/0/0        nothing for ['132']                even 88/197/335/0 | q3 stop-gap 88/54/0/0         nothing for ['132']                even 88/197/335/0
+  Glasgow                              24000 m lod 3: charged  4644; on screen 119/244/349/0     | q1 stop-gap 119/244/0/0       nothing for ['132']                even 119/244/349/0 | q3 stop-gap 119/50/0/0        nothing for ['132']                even 119/244/349/0
+  Cardiff                               4000 m lod 2: charged  2406; on screen 95/21/289/170     | q1 stop-gap 95/21/289/170     nothing for none                   even 95/21/289/170 | q3 stop-gap 95/21/110/170     nothing for none                   even 95/21/289/170
+  Cardiff                              13000 m lod 3: charged  7023; on screen 149/41/356/694    | q1 stop-gap 149/41/0/687      nothing for ['132']                even 149/41/356/694 | q3 stop-gap 149/0/0/304       nothing for ['275', '132']         even 149/41/356/694
+  Cardiff                              24000 m lod 3: charged  7023; on screen 167/30/464/739    | q1 stop-gap 167/30/0/732      nothing for ['132']                even 167/30/464/739 | q3 stop-gap 167/0/0/336       nothing for ['275', '132']         even 167/30/464/739
+  Norwich                               4000 m lod 2: charged   416; on screen 0/0/13/0          | q1 stop-gap 0/0/13/0          nothing for none                   even 0/0/13/0 | q3 stop-gap 0/0/13/0          nothing for none                   even 0/0/13/0
+  Norwich                              13000 m lod 3: charged  1624; on screen 0/0/20/0          | q1 stop-gap 0/0/20/0          nothing for none                   even 0/0/20/0 | q3 stop-gap 0/0/0/0           nothing for ['132']                even 0/0/20/0
+  Norwich                              24000 m lod 3: charged  1624; on screen 0/0/34/0          | q1 stop-gap 0/0/34/0          nothing for none                   even 0/0/34/0 | q3 stop-gap 0/0/10/0          nothing for none                   even 0/0/34/0
+  Inverness                             4000 m lod 2: charged   869; on screen 0/64/75/0         | q1 stop-gap 0/64/75/0         nothing for none                   even 0/64/75/0 | q3 stop-gap 0/64/75/0         nothing for none                   even 0/64/75/0
+  Inverness                            13000 m lod 3: charged  2384; on screen 0/204/323/0       | q1 stop-gap 0/204/323/0       nothing for none                   even 0/204/323/0 | q3 stop-gap 0/204/0/0         nothing for ['132']                even 0/204/323/0
+  Inverness                            24000 m lod 3: charged  2384; on screen 0/208/337/0       | q1 stop-gap 0/208/337/0       nothing for none                   even 0/208/337/0 | q3 stop-gap 0/208/0/0         nothing for ['132']                even 0/208/337/0
+  21 views: a switched-on voltage that is on screen gets nothing in 10 at the starting quality and 15 at the lowest (stop-gap); 0 and 0 (even)
+
+== from 25 km, whole network on screen: segments each voltage gets (400/275/132/66)
+   alone    = the stop-gap as ordered: 132 and 66 kV by takeThin on the thin grid; 400 and 275 kV are not charged to the pool
+              by the wide layer today (cosmic@1b975ca3 pilot-zoomout.js:141-156), so the thin strokes may use all of it
+   scoped   = the same once the wide layer takes from the pool, 400 kV first (execution scope STARVIEW.md:100)
+   even     = the finest grid of 1, 1.4, 2.5, 3.5, 5, 7, 10, 14, 20 km on which all four fit the pool and the reserve together
+  above 400 km, starting quality   pool 2500 + 1500 | alone uncharged / uncharged / 1214 of 1214 / 167 of 167 | scoped 1489 of 1489 / 885 of 885 / 1214 of 1214 / 167 of 167 | even all of every voltage: 1489/885 on the 5 km grid, 1214/167 on the 10 km grid (3755 of 4000)
+  above 400 km, second step        pool 1875 + 1125 | alone uncharged / uncharged / 1214 of 1214 / 167 of 167 | scoped 1489 of 1489 / 386 of 885 / 1125 of 1214 / 0 of 167 | even all of every voltage: 1035/612 on the 7 km grid, 813/95 on the 14 km grid (2555 of 3000)
+  above 400 km, lowest quality     pool 1250 +  750 | alone uncharged / uncharged / 1214 of 1214 / 167 of 167 | scoped 1250 of 1489 / 0 of 885 / 750 of 1214 / 0 of 167 | even all of every voltage: 707/419 on the 10 km grid, 512/67 on the 20 km grid (1705 of 2000)
+  in a jump, starting quality      pool 1500 +  600 | alone uncharged / uncharged / 1214 of 1214 / 167 of 167 | scoped 1489 of 1489 / 11 of 885 / 600 of 1214 / 0 of 167 | even all of every voltage: 707/419 on the 10 km grid, 512/67 on the 20 km grid (1705 of 2100)
+  in a jump, lowest quality        pool  750 +  300 | alone uncharged / uncharged / 1050 of 1214 / 0 of 167  | scoped 750 of 1489 / 0 of 885 / 300 of 1214 / 0 of 167 | even the 20 km grid by rank at one ratio 0.97: 306/180/498/65
+
+== the stop-gap's own ink test below 25 km: what the pool grants 132 kV at 13 km, whichever way the camera looks
+   (the data box is centred 0.4 R ahead of the camera; grants are made on the box, so no pose changes a grant of 0)
+  52.5, -1.5  looking north: in the box 2629/1424/5121/979; q1 grants 400/275/132 = 2629/371/0; q3 grants 400/275/132 = 1500/0/0
+  52.5, -1.5  looking east : in the box 2836/1130/5204/381; q1 grants 400/275/132 = 2836/164/0; q3 grants 400/275/132 = 1500/0/0
+  52.5, -1.5  looking south: in the box 2599/1050/4728/437; q1 grants 400/275/132 = 2599/401/0; q3 grants 400/275/132 = 1500/0/0
+  52.5, -1.5  looking west : in the box 2533/1026/4705/743; q1 grants 400/275/132 = 2533/467/0; q3 grants 400/275/132 = 1500/0/0
+  London      looking north: in the box 3237/923/4253/50; q1 grants 400/275/132 = 3000/0/0; q3 grants 400/275/132 = 1500/0/0
+  London      looking east : in the box 2886/929/4157/50; q1 grants 400/275/132 = 2886/114/0; q3 grants 400/275/132 = 1500/0/0
+  London      looking south: in the box 3030/929/3732/50; q1 grants 400/275/132 = 3000/0/0; q3 grants 400/275/132 = 1500/0/0
+  London      looking west : in the box 3057/923/4193/79; q1 grants 400/275/132 = 3000/0/0; q3 grants 400/275/132 = 1500/0/0
+
+################ ssen_window.py: the other secondary register the estate holds (drawn by no layer)
+SSEN register rows 125961 ; with a position 125928 ; without 33
+  by status: {'Existing': 121940, 'Abandoned': 2010, 'Removed': 1978}
+  by type: {'Pole Mounted Distribution': 77214, 'Ground Mounted Distribution': 42261, 'Switching Station': 3622, 'Primary': 1176, 'Site Only': 1086, 'Secondary': 252, 'Secondary (Pad Mounted)': 182, 'Pillar Distribution': 86}
+  all rows with a position                       125928 rows; 10 km squares holding any  94432; median   65, 90th centile   330, 99th   914, most  1902
+  status Existing                                121940 rows; 10 km squares holding any  94406; median   61, 90th centile   323, 99th   890, most  1844
+  status Existing, type contains Distribution    115769 rows; 10 km squares holding any  94188; median   60, 90th centile   310, 99th   788, most  1535
 
 ################ near_check.py: the nearest-1,500 cut of the detailed secondaries layer
 London    300 m lod 0: within the  4300 m radius  3104; on screen   535; today (nearest 1,500) draws  213 of them, none beyond  2428 m; even at cap 6000 draws 535
@@ -336,7 +380,7 @@ rank(5799) 4205202863 rank(54557) 344962805
 sha256 of ranks as little-endian uint32: 0..5799 4bd9e717be6dd0da ; 0..54557 e8400eb4ad4c86fb
 n 5800 80:0 150:-2 250:-5 300:-5 600:-4
 n 54558 1500:-8 4096:-47 10000:-37 20000:-20
-cut + filter over 54,558 ranks: 0.191 ms a frame on this host (node v22.23.5, 2 shared cores); kept 10173
+cut + filter over 54,558 ranks: 0.139 ms a frame on this host (node v22.23.5, 2 shared cores); kept 10173
 
 ################ inputs, keys and how to run
 gridatlas atlas/releases/202608300453-atlas-v9/data/ (OpenStreetMap contributors, ODbL, as GridAtlas publishes it), sha256:
@@ -344,18 +388,22 @@ gridatlas atlas/releases/202608300453-atlas-v9/data/ (OpenStreetMap contributors
   grid_132kv.geojson 2ffe85e52c0c9b6b  grid_66kv.geojson eb875e641d9f70a2
 data-gridatlas@8bf88da9 202608291237-data-gridatlas/data/partitions/grid_substations.parquet (sha256 1e2d2b6123d9070e)
 data-grid-gb@4a9cef6c ukpn-secondary/202612010912/grid_ukpn_secondary.parquet (sha256 32cb071845049e69; UK Power Networks, CC BY 4.0)
+data-grid-gb@4a9cef6c ssen-substations/202612020918-46849525115/ssen_substations.parquet (sha256 9061d0cef0250817; SSEN Distribution, CC BY 4.0)
 Cleve Hill position: REPD ref 6502 (DESNZ, OGL v3) as in cosmic@80b41ef tools/explore/theme/pilot-landmarks.json
 Code read: cosmic@1b975ca3 (stage 2: pilot.js, pilot-zoomout.js, pilot-ukpn.js), cosmic@5a8ffe15 (pilot-budget.js v2, WP14),
-  cosmic@f55b395 (pilot-grid.js, WP15), kuiper-belt@2bc002f1 index.html:251 (the law, Apache-2.0)
+  cosmic@f55b395 (pilot-grid.js, pilot-lines3d.js, WP15), kuiper-belt@2bc002f1 index.html:251 (the law, Apache-2.0)
 Run:
-  python3 -I measure.py    REL_DIR SUBS_PARQUET UKPN_PARQUET STUDY_WORK_DIR
-  python3 -I window.py     REL_DIR UKPN_PARQUET STUDY_WORK_DIR
-  python3 -I near_check.py UKPN_PARQUET
+  python3 -I measure.py     REL_DIR SUBS_PARQUET UKPN_PARQUET STUDY_WORK_DIR
+  python3 -I window.py      REL_DIR UKPN_PARQUET STUDY_WORK_DIR
+  python3 -I wide132_check.py REL_DIR
+  python3 -I ssen_window.py SSEN_PARQUET
+  python3 -I near_check.py  UKPN_PARQUET
   node parity.mjs
   (python 3.13, pyarrow 26.0.1, numpy 2.5.3, node 22; a few seconds each)
 What "on screen" is: a model, not a browser run. The core's own view arithmetic (pilot.js:193-226,675) for a 390 x 844 phone,
   camera looking north and pitched 28 degrees down (the star pose), flat ground. Other headings and pitches give other counts.
 What "today" is for lines and markers: the code as it stands with all four voltages switched on (owner addendum 2) and the
   budget v2 caps of WP14; 132 and 66 kV are off by default in pilot-grid.js:56.
+Counts are of public records, for drawing budgets only. Where the fullest square lies is not reported; no asset is ranked.
 rms z: per cell with at least 20 items, (chosen - p x all) / sqrt(p x (1 - p) x all), p = drawn / all; 1.0 is what a fair random
   thinning gives, lower is more even (the study's measure, taken from its own script).
