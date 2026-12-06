@@ -159,7 +159,7 @@ print('See Through 3D (see3d.js:185,216; model.js:54,416-417,451): camera tips 2
     min(ends), max(ends), min(ends) - 1.8, max(ends) - 1.8))
 
 print()
-print('== 4. the imagery window an arrival draws on a phone (rule: pkg/B06@b571c7d pilot.js:250-257, same as cosmic@1b975ca3 pilot.js:716-719)')
+print('== 4. the imagery window an arrival draws on a phone (rule: cosmic pkg/B06@45b0843 pilot.js:254-261, same as cosmic@1b975ca3 pilot.js:716-719)')
 def clamp(x, a, b): return a if x < a else b if x > b else x
 def tile_xy(la, lo, z):
     k = 2 ** z; r = math.radians(la); return ((lo + 180) / 360 * k, (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * k)
