@@ -8,7 +8,7 @@
   "gridatlas": 4,
   "integration": 4,
   "kuiper engineering": 6,
-  "navigation": 5,
+  "navigation": 6,
   "polish": 4,
   "qa": 6,
   "recommendation builds": 10,
@@ -22,10 +22,10 @@
   "active": 20,
   "blocked": 1,
   "done": 31,
-  "queued": 42,
+  "queued": 43,
   "ready": 13
  },
- "generated": "2026-12-06T17:44:19Z",
+ "generated": "2026-12-06T17:44:22Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -848,7 +848,9 @@
    "title": "Hyperjump finish: focus and ready events, one step control, honest step at unconnected substations",
    "turns": 1,
    "updated": "2026-12-06T17:38:58Z",
-   "used_by": [],
+   "used_by": [
+    "WP12B"
+   ],
    "uses": [
     "SC-MASTER",
     "F03",
@@ -1644,7 +1646,9 @@
    "title": "Core hygiene: layer groups, grid-off rule, declared events",
    "turns": 2,
    "updated": "2026-12-06T17:37:39Z",
-   "used_by": [],
+   "used_by": [
+    "WP12B"
+   ],
    "uses": [
     "R6",
     "T2",
@@ -3224,7 +3228,9 @@
    "title": "SCADA design: warp to any point, then render",
    "turns": 4,
    "updated": "2026-12-06T17:43:00Z",
-   "used_by": [],
+   "used_by": [
+    "WP12B"
+   ],
    "uses": [
     "KUIPER-STUDY",
     "R4",
@@ -3349,6 +3355,30 @@
    "uses": [
     "WP15",
     "SEETHROUGH-STUDY"
+   ]
+  },
+  {
+   "cluster": "navigation",
+   "ended": null,
+   "id": "WP12B",
+   "k": 2203838998,
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP12B.json",
+   "lane": "NAVIGATION",
+   "model": "opus",
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/WP12B.md",
+   "role": "builder",
+   "schema": "swarm-run.v1",
+   "seq": 107,
+   "started": null,
+   "status": "queued",
+   "title": "One clock for every flight; jump events on the PILOT bus (follow-up to WP12)",
+   "turns": 0,
+   "updated": "2026-12-06T17:44:22Z",
+   "used_by": [],
+   "uses": [
+    "WP12",
+    "K08",
+    "B08"
    ]
   }
  ],
