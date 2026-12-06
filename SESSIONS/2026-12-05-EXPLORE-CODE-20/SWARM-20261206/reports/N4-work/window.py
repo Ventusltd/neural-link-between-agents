@@ -1,7 +1,8 @@
 """N4 measurement (owner addendum 20, relay 1806): how many towers stand in a 10 x 10 km survey window?
-Rule counted: a tower at every release vertex of a section whose source way is tagged power=line and is not placed
-below ground (WP15B's 'seen'), except (a) an END vertex that the release moved onto a substation point (the line lands
-there) and (b) a vertex closer than 60 m to the previous kept tower on the same section (pylons-real.js MERGE_M).
+Rule counted (the one pilot-pylons.js plans by): a tower at every release vertex of a section whose source way is tagged
+power=line, is not placed below ground (WP15B's 'seen') and carries no line=* tag (busbars, bays), except (a) an END
+vertex on a substation point (the line lands there) and (b) a vertex closer than 60 m to the last kept tower, or to the
+landing, on the same section (pylons-real.js MERGE_M). A point shared by two sections carries one tower.
 Windows: a 10 km square centred on each of the 5,800 release substations. Reads the pinned sources, read only."""
 import json, math, subprocess, sys, collections, bisect
 GG = '/home/claude/globalgrid2050'; REF = 'bec6cdd6af5aa0fa7a8c7abaf3a1f57dfbe851bc'
@@ -16,7 +17,12 @@ subs = show(GA, GREF, 'atlas/releases/202608300453-atlas-v9/data/grid_substation
 SP = [(f['geometry']['coordinates'][1], f['geometry']['coordinates'][0], f['properties'].get('name') or '') for f in subs]
 SUBSET = set((round(lo, 7), round(la, 7)) for la, lo, _ in SP)
 towers = []   # (lat, lon, kind)
-plant = collections.Counter(); DED = set(); dup = collections.Counter()
+plant = collections.Counter(); DED = set(); dup = collections.Counter(); LASTKEY = [None]
+class Pairs(set):
+    def add_new(self, k):
+        if k in self or k[0] == k[1]: return False
+        self.add(k); return True
+PAIR = Pairs()
 per_kind = collections.Counter(); spans = collections.Counter(); merged = collections.Counter(); landed = collections.Counter()
 for k in ('400', '275', '132', '66'):
     v7 = show(GG, REF, 'repd_grid_atlasv7/data/grid_%skv.geojson' % k)
@@ -27,13 +33,13 @@ for k in ('400', '275', '132', '66'):
         if not (pr.get('power') == 'line' and loc not in UNDER and tun in ('', 'no')): continue
         if str(pr.get('line') or '').strip(): plant[k] += 1; continue   # line=busbar / bay / ...: plant inside a compound
         for c in parts(b['geometry']):
-            last = None; run = 0
+            last = None; anchor = None   # last: the last kept tower (a span starts there); anchor: it, or the landing point
             for i, p in enumerate(c):
-                if (i == 0 or i == len(c) - 1) and (round(p[0], 7), round(p[1], 7)) in SUBSET: landed[k] += 1; last = None; continue
-                if last is not None and approx(last[1], last[0], p[1], p[0]) < MERGE: merged[k] += 1; continue
+                if (i == 0 or i == len(c) - 1) and (round(p[0], 7), round(p[1], 7)) in SUBSET: landed[k] += 1; last = None; anchor = p; continue
+                if anchor is not None and approx(anchor[1], anchor[0], p[1], p[0]) < MERGE: merged[k] += 1; continue
                 key = (round(p[1], 5), round(p[0], 5))
-                if last is not None: spans[k] += 1
-                last = p
+                if last is not None and PAIR.add_new(tuple(sorted((LASTKEY[0], key)))): spans[k] += 1
+                last = p; anchor = p; LASTKEY[0] = key
                 if key in DED: dup[k] += 1; continue
                 DED.add(key); towers.append((p[1], p[0], k)); per_kind[k] += 1
 print('towers nationwide by kind', dict(per_kind), 'total', len(towers))
