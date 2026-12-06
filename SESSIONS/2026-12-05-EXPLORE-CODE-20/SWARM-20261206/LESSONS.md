@@ -28,5 +28,12 @@ These are what the parallel agents learned between them. Each is one sentence of
 19. Writing state to the URL without reading it on load is worse than not writing it.
 20. A plain revert can delete the offline worker and strand phones. Keep a self-removing worker ready.
 
+## Added at 16:40
+21. Neural first (owner rule). An order, an owner instruction, a report or a lesson that exists only on the machine or in a chat is unfinished. Until 16:30 the eight reviews sat only in /tmp through two restarts.
+22. Spread parallel runs by Vogel shots, not by hand: a seeded rotation plus golden-ratio steps over a stable order of ids covers the space evenly and never collides (vedic- vogel_shots; neural.py shots gives the same sample).
+23. Give each run a permanent ordinal when it is first written and draw from the ordinal; never store positions (the Kuiper).
+24. Tell the owner the real numbers: agents at once, minutes waited for the browser, pushes an hour. Knowing them, he chose to wait.
+25. Flight testers agree on the first fix: release must mean hover, there must be a way back, and Fly here must arrive at the point keeping the pilot's pitch.
+
 ## Where things are
 Owner brief with all addenda: briefs/OWNER-BRIEF-WITH-ADDENDA.md. Reviews: reviews/. Flight reports: ../FLIGHT-REPORTS-20261206/. Site walk study: ../WALK-STUDY-20261206.md. Execution scope: ../EXECUTION-SCOPE-20261206/. Operating notes: ops/.

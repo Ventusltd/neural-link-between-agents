@@ -1,0 +1,3 @@
+<!-- WP16 (ARR-1): proposed row for tools/explore/theme/LICENSE-MANIFEST.md (data seed, derived; the manifest header says data
+     sources are credited on screen, so the integrator may instead keep this as a data note under the table). -->
+| Ventusltd/gridatlas | 98b5004c5eda9f2ed915fb6fca4b9bbcaa426ca5 | data/repd_browser_registry_202611132345.json | af75816987eee41fec3c8e2be2bedf409924bc9f | pilot-landmarks.json (30 records selected by build_landmarks.py; file sha256 fdda9b6e4fd14cb234cdc7baaac9a6c0f45c5594179c2eaa4b58e874ac6d8f58; REPD Q3 2026, October 2026 extract, cleaned; DESNZ) | Open Government Licence v3.0 (Renewable Energy Planning Database, DESNZ) |

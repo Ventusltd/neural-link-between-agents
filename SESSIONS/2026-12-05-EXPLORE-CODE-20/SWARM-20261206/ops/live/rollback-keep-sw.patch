@@ -1,0 +1,46 @@
+From 286f3512ad6382cafbd08f3984f85d214c879f1f Mon Sep 17 00:00:00 2001
+From: drill <drill@local>
+Date: Sun, 6 Dec 2026 15:49:12 +0000
+Subject: [PATCH] DRILL ONLY (never pushed): keep sw.js as a self-removing
+ worker after reverting stage 2
+
+---
+ tools/explore/theme/inject.py |  1 +
+ tools/explore/theme/sw.js     | 13 +++++++++++++
+ 2 files changed, 14 insertions(+)
+ create mode 100644 tools/explore/theme/sw.js
+
+diff --git a/tools/explore/theme/inject.py b/tools/explore/theme/inject.py
+index facd7f0..682b1d0 100644
+--- a/tools/explore/theme/inject.py
++++ b/tools/explore/theme/inject.py
+@@ -31,6 +31,7 @@ IDE_GLOB = re.compile(r'^s/[^/]+\.html$')  # pages that also get the IDE layer (
+ # The Pilot page (owned by bonus agent B, HOTBAR-36): byte copies when the sources exist.
+ PILOT_FILES = (('pilot.css', 'pilot/pilot.css'), ('pilot.js', 'pilot/pilot.js'), ('pilot-places.json', 'pilot/places.json'),
+                ('pilot-graph.json', 'pilot/graph.json'),   # Grid Highway network graph (derived cache; build_graph.py)
++               ('sw.js', 'pilot/sw.js'),   # withdrawn worker kept so installed copies remove themselves (ROLLBACK.md)
+                ('gridnav-core.js', 'pilot/gridnav-core.js'),   # Grid Highway: shared navigate core, vendored verbatim (NAVIGATE-CONTRACT.md)
+                ('pilot.webmanifest', 'pilot/manifest.webmanifest'),   # Drone View UI v2: home-screen launches run full screen
+                # home-screen icons (FIRSTSCREEN lane): apple-touch-icon for iOS, 192/512 + maskable for the manifest
+diff --git a/tools/explore/theme/sw.js b/tools/explore/theme/sw.js
+new file mode 100644
+index 0000000..37b8993
+--- /dev/null
++++ b/tools/explore/theme/sw.js
+@@ -0,0 +1,13 @@
++/* Drone View offline service worker: WITHDRAWN (rollback). Kept at explore-code/pilot/sw.js on purpose: a deleted
++   worker file would leave installed workers serving old caches. This version deletes only its own pilot-offline-*
++   caches, never touches other caches, never answers fetches, and unregisters itself. Licence: Apache-2.0 (as the theme). */
++'use strict';
++var PREFIX = 'pilot-offline-';
++self.addEventListener('install', function () { self.skipWaiting(); });
++self.addEventListener('activate', function (e) {
++  e.waitUntil(caches.keys().then(function (ks) {
++    return Promise.all(ks.filter(function (k) { return k.indexOf(PREFIX) === 0; }).map(function (k) { return caches.delete(k); }));
++  }).then(function () { return self.registration.unregister(); })
++    .then(function () { return self.clients.matchAll({ type: 'window' }); })
++    .then(function (cs) { cs.forEach(function (c) { try { c.navigate(c.url); } catch (err) { /* reload is best effort */ } }); }));
++});
+-- 
+2.43.0
+

@@ -1,0 +1,840 @@
+From 216442578bb50706f39cb35f5bbeb08afd155791 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 15:47:56 +0000
+Subject: [PATCH] CI: data-host check (no browser) and live smoke after every
+ deploy (WP07, QA-3)
+
+tools/explore/live/check_hosts.py: standard library only. For every request in
+live_urls.json (WP06's single list) asks the hosts in the app's order with the
+Drone View Origin, follows redirects by hand and records each hop, the
+certificate, allow-origin, bytes and feature count. FAIL on non-200,
+cross-origin redirect, missing allow-origin, HTML or wrong file type, below the
+floor, bad certificate or refused connection; WARN when only a fallback works
+(FAIL with --require-first); UNKNOWN when this machine's proxy refuses (exit 2,
+never a pass). Three tries 20 s apart; table to the job summary. Includes
+--smoke-summary (layer table from live_smoke.json, red when a grid layer has no
+features) and --self-test (local fake hosts, no network).
+
+.github/workflows/pilot-live-smoke.yml: runs after each successful explore-code
+run and by hand; waits up to 15 min until LIVE serves this commit's pilot.js
+(SHA-256), runs check_hosts.py and smoke_live.py (Chromium and WebKit),
+uploads live_smoke_out/ and host_check.json, red on any failure. contents:
+read only; actions pinned by commit SHA. A check on the deploy, not a gate.
+
+The one-step gate for explore-code.yml is delivered as a diff for WP01.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .github/workflows/pilot-live-smoke.yml | 131 +++++
+ tools/explore/live/check_hosts.py      | 660 +++++++++++++++++++++++++
+ 2 files changed, 791 insertions(+)
+ create mode 100644 .github/workflows/pilot-live-smoke.yml
+ create mode 100644 tools/explore/live/check_hosts.py
+
+diff --git a/.github/workflows/pilot-live-smoke.yml b/.github/workflows/pilot-live-smoke.yml
+new file mode 100644
+index 0000000..fa628b9
+--- /dev/null
++++ b/.github/workflows/pilot-live-smoke.yml
+@@ -0,0 +1,131 @@
++name: pilot-live-smoke
++
++# Live smoke of Drone View on the DEPLOYED site, in real browsers, with no mirror and no route interception.
++#
++# When it runs: after every successful explore-code run (push, nightly or by hand), and by hand from the Actions tab.
++#
++# What red means: the deploy has ALREADY happened. This is a check on the deploy, not a gate before it (the gate is
++# the "Data hosts answer (Drone View)" step in explore-code). Red tells the integrator to roll back or fix:
++#   - "Data hosts" red: a data request the page makes does not answer cleanly to a plain client (status, redirect
++#     across origins, missing allow-origin header, HTML instead of data, below the byte floor, bad certificate);
++#   - "Live smoke" red: in Chromium or WebKit a grid layer has no features, a data request never reached a readable
++#     2xx (a CORS refusal is reported as "blocked by browser", never as zero), or the page shows "could not load";
++#   - "could not run" (exit 2) is red too: an untested site is never reported as a pass.
++# A request served only by a fallback host is a loud warning, not red: the page still loads, after the 8 s first wait.
++#
++# Honesty: this proves what headless Chromium and Linux WebKit see from a GitHub runner. WebKit on Linux is not Safari
++# on an iPhone; the owner's phone check (docs/testers/GO-NO-GO.md) covers that. The map data is illustrative public
++# data, not live telemetry.
++#
++# Note: workflow_run only fires for workflow files on the default branch, so this does nothing until merged to main.
++
++on:
++  workflow_run:
++    workflows: [explore-code]
++    types: [completed]
++  workflow_dispatch:
++    inputs:
++      url:
++        description: Drone View address to test
++        required: false
++        default: https://code.globalgrid2050.com/explore-code/pilot/
++      wait_for_commit:
++        description: Wait (up to 15 min) until the site serves this branch's pilot.js before testing
++        type: boolean
++        default: false
++
++permissions:
++  contents: read
++
++concurrency:
++  group: pilot-live-smoke
++  cancel-in-progress: true
++
++jobs:
++  smoke:
++    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
++    runs-on: ubuntu-latest
++    timeout-minutes: 50
++    env:
++      LIVE: ${{ inputs.url || vars.PILOT_LIVE_URL || 'https://code.globalgrid2050.com/explore-code/pilot/' }}
++      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
++      WAIT_FOR_COMMIT: ${{ github.event_name == 'workflow_run' || inputs.wait_for_commit }}
++    steps:
++      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          ref: ${{ env.SHA }}
++          persist-credentials: false
++
++      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
++        with:
++          python-version: '3.12'
++
++      - name: Wait until the site serves this commit's pilot.js (Pages lag, up to 15 min)
++        id: marker
++        run: |
++          # inject.py copies theme/pilot.js byte for byte, so the commit's marker is the file's SHA-256.
++          want="$(sha256sum tools/explore/theme/pilot.js | cut -d' ' -f1)"
++          deadline=$(( $(date +%s) + 900 ))
++          got=unknown
++          while :; do
++            got="$(curl -fsSL --max-time 30 -H 'Cache-Control: no-cache' "${LIVE%/}/pilot.js?ci=${GITHUB_RUN_ID}-$(date +%s)" \
++                   | sha256sum | cut -d' ' -f1)" || got=unknown
++            if [ "$got" = "$want" ]; then break; fi
++            if [ "$WAIT_FOR_COMMIT" != "true" ] || [ "$(date +%s)" -ge "$deadline" ]; then break; fi
++            echo "LIVE pilot.js is $got, waiting for $want"; sleep 30
++          done
++          if [ "$got" = "$want" ]; then
++            match=yes; msg="LIVE serves pilot.js of ${SHA} (sha256 ${want:0:12})."
++          else
++            match=no; msg="LIVE pilot.js (sha256 ${got:0:12}) is not the one in ${SHA} (${want:0:12}); testing what is live."
++            echo "::warning::$msg"
++          fi
++          { echo "want=$want"; echo "got=$got"; echo "match=$match"; } >> "$GITHUB_OUTPUT"
++          echo "**$msg**" >> "$GITHUB_STEP_SUMMARY"
++
++      - name: Data hosts answer (no browser)
++        id: hosts
++        continue-on-error: true
++        run: python tools/explore/live/check_hosts.py --page "$LIVE" --mode fail --out host_check.json
++
++      - name: Install Playwright with Chromium and WebKit
++        run: |
++          python -m pip install --disable-pip-version-check 'playwright==1.63.0'   # the version smoke_live.py was written against
++          python -m playwright install --with-deps chromium webkit
++
++      - name: Live smoke (Chromium and WebKit, no mirror)
++        id: smoke
++        continue-on-error: true
++        # All three profiles: Chromium desktop 1366x768, Chromium Pixel 7, WebKit iPhone 390x844.
++        # The commit marker is checked above by SHA-256 of pilot.js, so no --expect-marker here.
++        run: python tools/explore/live/smoke_live.py --url "$LIVE" --out live_smoke_out
++
++      - name: Request and layer table
++        id: table
++        if: always()
++        continue-on-error: true
++        run: python tools/explore/live/check_hosts.py --smoke-summary live_smoke_out/live_smoke.json
++
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
++        if: always()
++        with:
++          name: live-smoke-${{ github.run_id }}
++          path: |
++            live_smoke_out/
++            host_check.json
++          if-no-files-found: warn
++          retention-days: 30
++
++      - name: Verdict
++        if: always()
++        env:
++          HOSTS: ${{ steps.hosts.outcome }}
++          SMOKE: ${{ steps.smoke.outcome }}
++          LAYERS: ${{ steps.table.outcome }}
++          MATCH: ${{ steps.marker.outputs.match }}
++        run: |
++          echo "Data hosts: $HOSTS; live smoke: $SMOKE; every grid layer has features: $LAYERS; LIVE serves this commit: $MATCH"
++          if [ "$HOSTS" != "success" ] || [ "$SMOKE" != "success" ] || [ "$LAYERS" != "success" ]; then
++            echo "::error::Drone View live check is red (data hosts: $HOSTS, live smoke: $SMOKE, layers: $LAYERS). The deploy is already out: roll back or fix."
++            exit 1
++          fi
+diff --git a/tools/explore/live/check_hosts.py b/tools/explore/live/check_hosts.py
+new file mode 100644
+index 0000000..81c5d08
+--- /dev/null
++++ b/tools/explore/live/check_hosts.py
+@@ -0,0 +1,660 @@
++#!/usr/bin/env python3
++"""Data hosts answer (Drone View): a no-browser check of every data request in live_urls.json.
++
++Standard library only. live_urls.json (schema drone-view.live-urls.v1) is the one list of data requests, owned by
++smoke_live.py (QA-2); this script only reads it. For each request it asks the hosts in the app's order, the way the
++page would, with `Origin: https://code.globalgrid2050.com`, follows redirects by hand and records every hop (status,
++Location, access-control-allow-origin), the TLS certificate (trusted or not, days left), bytes and feature count.
++
++A host attempt FAILS when it:
++  - does not end in 200 (404, 5xx, timeout, refused connection, bad certificate),
++  - redirects to another origin (browsers can refuse a cross-origin redirect: the "could not load" fault),
++  - lacks an access-control-allow-origin header that covers the Drone View origin,
++  - returns HTML where data is expected, a file of the wrong type, or fewer bytes or features than the floor.
++
++Per request:
++  PASS     first-choice host passes.
++  WARN     only a fallback passes (the page loads, after the 8 s first wait); FAIL instead with --require-first.
++           Also: a failing request marked "required": false, or a certificate that expires within 14 days.
++  FAIL     no host passes.
++  UNKNOWN  this machine's own proxy refused the connection (agent sandbox): nothing is known about the host.
++  SKIP     one-file-per-month patterns (only the browser knows which months), and same-origin files with
++           --skip-same-origin (before a deploy they are not live yet).
++Requests that do not pass are tried again: three tries, 20 s apart (Pages and CDN lag).
++
++Exit codes: 0 = pass (warnings allowed), 1 = at least one FAIL, 2 = could not run (a request UNKNOWN, no data host
++answered at all, or live_urls.json unreadable). Exit 2 is never a pass. --mode warn (or DATA_HOST_CHECK=warn) prints
++failures as warnings and exits 0; the table still says FAIL. The table goes to stdout and to $GITHUB_STEP_SUMMARY.
++
++Also: --smoke-summary LIVE_SMOKE_JSON renders smoke_live.py's output as the job-summary table and exits 1 when any
++grid layer has no features (missing or zero); --self-test runs everything above against local fake hosts.
++
++This is a plain HTTP client, not a browser: it does not prove rendering or Safari. smoke_live.py is the browser
++evidence. Map data is illustrative public data, not live telemetry.
++"""
++from __future__ import annotations
++
++import argparse
++import datetime as dt
++import http.client
++import json
++import os
++import socket
++import ssl
++import sys
++import time
++from pathlib import Path
++from urllib.parse import urljoin, urlsplit
++
++HERE = Path(__file__).resolve().parent
++DEFAULT_ORIGIN = 'https://code.globalgrid2050.com'
++MAX_HOPS = 8
++MAX_BODY = 64 * 1024 * 1024
++CERT_WARN_DAYS = 14
++UA = 'gridatlas-data-host-check/1 (+https://github.com/Ventusltd/cosmic)'
++
++
++# ---------------------------------------------------------------- list loading
++def load_entries(path: Path, page_url: str | None = None, skip_same_origin: bool = False) -> tuple[list[dict], dict]:
++    """Read live_urls.json (schema drone-view.live-urls.v1, owned by smoke_live.py / QA-2; one list, edited there).
++
++    Returns ([{id, urls: [first, fallback...], min_bytes, min_features, count, kind, required, skip}], doc).
++    Host keys come from "hosts", their order per group from "host_order"; the key "page" is the page's own folder
++    (same origin). An entry with "path_pattern" (one file per month) is listed as SKIP: only the browser smoke can
++    know which months the page asks for."""
++    doc = json.loads(path.read_text(encoding='utf-8'))
++    if not isinstance(doc, dict) or not isinstance(doc.get('requests'), list):
++        raise ValueError('no "requests" list (expected schema drone-view.live-urls.v1)')
++    hosts, order = doc.get('hosts') or {}, doc.get('host_order') or {}
++    page = page_url or (doc.get('page') or {}).get('url') or ''
++    page_dir = page if page.endswith('/') else page.rsplit('/', 1)[0] + '/'
++    out = []
++    for i, e in enumerate(doc['requests']):
++        eid = str(e.get('id') or f'entry {i}')
++        group = e.get('group')
++        if group not in order:
++            raise ValueError(f'{eid}: group {group!r} has no host_order')
++        keys = order[group]
++        unknown = [k for k in keys if k != 'page' and k not in hosts]
++        if unknown:
++            raise ValueError(f'{eid}: host key(s) {unknown} not in "hosts"')
++        rel = e.get('path') or e.get('path_pattern') or ''
++        urls = [(page_dir if k == 'page' else hosts[k]).rstrip('/') + '/' + rel.lstrip('/') for k in keys]
++        skip = None
++        if 'path' not in e:
++            skip = 'one file per month (path pattern): checked by the browser smoke only'
++        elif skip_same_origin and 'page' in keys:
++            skip = 'same origin as the page: checked after the deploy, not before'
++        out.append({'id': eid, 'urls': urls, 'host_keys': list(keys),
++                    'min_bytes': int(e.get('min_bytes') or 0),
++                    'min_features': e.get('min_features'),
++                    'count': e.get('count'),
++                    'kind': _kind_from(rel, e.get('count')),
++                    'required': e.get('required', True) is not False,
++                    'skip': skip})
++    return out, doc
++
++
++def _kind_from(rel: str, count) -> str:
++    p = rel.lower()
++    if p.endswith('.parquet'):
++        return 'parquet'
++    if p.endswith('.zip'):
++        return 'zip'
++    if count or p.endswith('.json') or p.endswith('.geojson'):
++        return 'json'
++    return 'data'
++
++
++# ---------------------------------------------------------------- one request
++def _origin_of(url: str) -> str:
++    s = urlsplit(url)
++    port = s.port
++    default = {'http': 80, 'https': 443}.get(s.scheme)
++    return f'{s.scheme}://{s.hostname}' + (f':{port}' if port and port != default else '')
++
++
++def _proxy_for(scheme: str, host: str):
++    """The proxy the environment asks for (https_proxy / http_proxy), honouring no_proxy. Loopback never proxied."""
++    if host in ('localhost', '127.0.0.1', '::1') or host.startswith('127.'):
++        return None
++    no = os.environ.get('no_proxy') or os.environ.get('NO_PROXY') or ''
++    for n in (x.strip().lstrip('.') for x in no.split(',') if x.strip()):
++        if n == '*' or host == n or host.endswith('.' + n):
++            return None
++    p = os.environ.get(f'{scheme}_proxy') or os.environ.get(f'{scheme.upper()}_PROXY')
++    return urlsplit(p) if p else None
++
++
++class Unreachable(Exception):
++    """Could not talk to the host at all from this machine (DNS, refused, proxy refusal)."""
++
++
++def _ssl_context(cafile: str | None) -> ssl.SSLContext:
++    ctx = ssl.create_default_context(cafile=cafile) if cafile else ssl.create_default_context()
++    if not cafile:
++        for env in ('SSL_CERT_FILE', 'REQUESTS_CA_BUNDLE'):
++            if os.environ.get(env) and Path(os.environ[env]).is_file():
++                ctx.load_verify_locations(os.environ[env])
++    return ctx
++
++
++def fetch_once(url: str, origin: str, timeout: float, cafile: str | None) -> dict:
++    """GET without following redirects. Returns status, headers (lower-case), body bytes, cert info."""
++    s = urlsplit(url)
++    host, port = s.hostname, s.port or (443 if s.scheme == 'https' else 80)
++    path = (s.path or '/') + (f'?{s.query}' if s.query else '')
++    proxy = _proxy_for(s.scheme, host)
++    try:
++        if s.scheme == 'https':
++            ctx = _ssl_context(cafile)
++            if proxy:
++                conn = http.client.HTTPSConnection(proxy.hostname, proxy.port or 3128, timeout=timeout, context=ctx)
++                conn.set_tunnel(host, port)
++            else:
++                conn = http.client.HTTPSConnection(host, port, timeout=timeout, context=ctx)
++        elif s.scheme == 'http':
++            if proxy:
++                conn = http.client.HTTPConnection(proxy.hostname, proxy.port or 3128, timeout=timeout)
++                path = url
++            else:
++                conn = http.client.HTTPConnection(host, port, timeout=timeout)
++        else:
++            return {'error': f'unsupported scheme {s.scheme}', 'kind': 'bad-url'}
++        conn.request('GET', path, headers={'Origin': origin, 'User-Agent': UA, 'Accept': '*/*',
++                                           'Accept-Encoding': 'identity', 'Cache-Control': 'no-cache'})
++        cert = None
++        if s.scheme == 'https' and conn.sock is not None:
++            pc = conn.sock.getpeercert()
++            if pc and pc.get('notAfter'):
++                exp = dt.datetime.fromtimestamp(ssl.cert_time_to_seconds(pc['notAfter']), dt.timezone.utc)
++                cert = {'trusted': True, 'not_after': exp.strftime('%Y-%m-%d'),
++                        'days_left': (exp - dt.datetime.now(dt.timezone.utc)).days}
++        r = conn.getresponse()
++        headers = {k.lower(): v for k, v in r.getheaders()}
++        body = r.read(MAX_BODY + 1)
++        conn.close()
++        return {'status': r.status, 'headers': headers, 'body': body, 'cert': cert}
++    except ssl.SSLCertVerificationError as ex:
++        return {'error': f'certificate not valid: {ex.verify_message or ex}', 'kind': 'cert',
++                'cert': {'trusted': False, 'error': str(ex.verify_message or ex)}}
++    except ssl.SSLError as ex:
++        return {'error': f'TLS failed: {ex}', 'kind': 'tls'}
++    except (socket.timeout, TimeoutError):
++        return {'error': f'timed out after {timeout:g} s', 'kind': 'timeout'}
++    except OSError as ex:
++        msg = str(ex)
++        if proxy is not None and ('Tunnel connection failed' in msg or 'proxy' in msg.lower()):
++            # The machine's own proxy refused: says nothing about the host (agent sandbox). Unknown, not a fail.
++            raise Unreachable(msg) from ex
++        # DNS failure, refused or reset connection: on a runner with open internet the host is broken.
++        return {'error': f'connection failed: {msg}', 'kind': 'connect'}
++    except http.client.HTTPException as ex:
++        return {'error': f'bad HTTP response: {ex}', 'kind': 'http'}
++
++
++def acao_ok(value: str | None, origin: str) -> bool:
++    if not value:
++        return False
++    v = value.strip()
++    return v == '*' or v.rstrip('/') == origin.rstrip('/')
++
++
++def looks_html(headers: dict, body: bytes) -> bool:
++    ct = headers.get('content-type', '').lower()
++    if 'text/html' in ct:
++        return True
++    head = body[:256].lstrip().lower()
++    return head.startswith(b'<!doctype html') or head.startswith(b'<html')
++
++
++def count_features(body: bytes, count_key: str):
++    """Length of the list under the entry's "count" key (as smoke_live.count_of does); None = unknown."""
++    try:
++        doc = json.loads(body)
++    except ValueError:
++        return None
++    v = doc.get(count_key) if isinstance(doc, dict) else None
++    return len(v) if isinstance(v, list) else None
++
++
++def check_url(url: str, entry: dict, origin: str, timeout: float, cafile: str | None) -> dict:
++    """Follow redirects by hand. Verdict 'pass' or 'fail' with a reason; raises Unreachable."""
++    res = {'url': url, 'hops': [], 'final_url': url, 'status': None, 'acao': None, 'bytes': None,
++           'features': None, 'cert': None, 'verdict': 'fail', 'reason': ''}
++    start_origin = _origin_of(url)
++    cur = url
++    t0 = time.monotonic()
++    for _ in range(MAX_HOPS + 1):
++        r = fetch_once(cur, origin, timeout, cafile)
++        if res['cert'] is None and r.get('cert'):
++            res['cert'] = r['cert']
++        if 'error' in r:
++            res['hops'].append({'url': cur, 'error': r['error']})
++            res['reason'], res['error_kind'] = r['error'], r.get('kind')
++            return res
++        h = r['headers']
++        hop = {'url': cur, 'status': r['status'], 'acao': h.get('access-control-allow-origin')}
++        if 300 <= r['status'] < 400 and h.get('location'):
++            nxt = urljoin(cur, h['location'])
++            hop['location'] = nxt
++            res['hops'].append(hop)
++            if _origin_of(nxt) != start_origin:
++                res['final_url'] = nxt
++                res['status'] = r['status']
++                res['reason'] = (f'redirect to another origin ({_origin_of(cur)} -> {_origin_of(nxt)}); '
++                                 'browsers can refuse it')
++                return res
++            cur = nxt
++            continue
++        res['hops'].append(hop)
++        break
++    else:
++        res['reason'] = f'more than {MAX_HOPS} redirects'
++        return res
++    res['ms'] = int((time.monotonic() - t0) * 1000)
++    body = r['body']
++    res.update(final_url=cur, status=r['status'], acao=h.get('access-control-allow-origin'), bytes=len(body),
++               content_type=h.get('content-type'))
++    if r['status'] != 200:
++        res['reason'] = f'HTTP {r["status"]}'
++        return res
++    if not acao_ok(res['acao'], origin):
++        res['reason'] = (f'no access-control-allow-origin for {origin}' if not res['acao']
++                         else f'access-control-allow-origin is {res["acao"]!r}, not {origin}')
++        return res
++    if looks_html(h, body):
++        res['reason'] = 'HTML returned where data is expected'
++        return res
++    if entry['kind'] == 'parquet' and not body.startswith(b'PAR1'):
++        res['reason'] = 'not a Parquet file (no PAR1 header)'
++        return res
++    if entry['kind'] == 'zip' and not body.startswith(b'PK'):
++        res['reason'] = 'not a zip archive (no PK header)'
++        return res
++    if len(body) > MAX_BODY:
++        res['reason'] = f'body larger than {MAX_BODY} bytes, not read'
++        return res
++    if len(body) < entry['min_bytes']:
++        res['reason'] = f'{len(body)} bytes, floor is {entry["min_bytes"]}'
++        return res
++    if entry['kind'] == 'json':
++        try:
++            json.loads(body)
++        except ValueError:
++            res['reason'] = 'body is not JSON'
++            return res
++    if entry.get('count'):
++        n = count_features(body, entry['count'])
++        res['features'] = n
++        if entry.get('min_features') is not None:
++            if n is None:
++                res['reason'] = f'{entry["count"]} count unknown (no "{entry["count"]}" list in the body)'
++                return res
++            if n < int(entry['min_features']):
++                res['reason'] = f'{n} {entry["count"]}, floor is {entry["min_features"]}'
++                return res
++    res['verdict'] = 'pass'
++    if res['cert'] and res['cert'].get('days_left') is not None and res['cert']['days_left'] < CERT_WARN_DAYS:
++        res['reason'] = f'certificate expires in {res["cert"]["days_left"]} days'
++    return res
++
++
++def check_entry(entry: dict, origin: str, timeout: float, cafile: str | None, require_first: bool) -> dict:
++    """PASS, WARN, FAIL, SKIP, or UNKNOWN (no host of this entry reachable from this machine: never a pass)."""
++    base = {'id': entry['id'], 'required': entry['required'], 'first_url': entry['urls'][0]}
++    if entry.get('skip'):
++        return dict(base, status='SKIP', reason=entry['skip'], served_by=None, tries=[], all_unreachable=False)
++    tried = []
++    for i, url in enumerate(entry['urls']):
++        try:
++            r = check_url(url, entry, origin, timeout, cafile)
++        except Unreachable as ex:
++            r = {'url': url, 'hops': [{'url': url, 'error': str(ex)}], 'verdict': 'unreachable',
++                 'reason': f'host not reachable from this machine: {ex}'}
++        r['choice'] = 'first choice' if i == 0 else f'fallback {i} ({entry["host_keys"][i]})'
++        tried.append(r)
++        if r['verdict'] == 'pass':
++            break
++    first, used = tried[0], tried[-1]
++    unreachable = all(t['verdict'] == 'unreachable' for t in tried)
++    if first['verdict'] == 'pass':
++        reason = first.get('reason') or ''
++        status = 'WARN' if reason else 'PASS'
++    elif used['verdict'] == 'pass' and first['verdict'] == 'unreachable':
++        status = 'UNKNOWN' if require_first else 'WARN'
++        reason = f'first choice not testable from this machine ({first["reason"]}); {used["choice"]} works'
++    elif used['verdict'] == 'pass':
++        status = 'FAIL' if require_first else 'WARN'
++        reason = f'first choice failed ({first["reason"]}); {used["choice"]} works'
++    elif unreachable:
++        status, reason = 'UNKNOWN', first['reason']
++    else:
++        status = 'FAIL'
++        reason = '; '.join(f'{t["choice"]}: {t["reason"]}' for t in tried) if len(tried) > 1 else first['reason']
++    if status == 'FAIL' and not entry['required']:
++        status, reason = 'WARN', f'optional request: {reason}'
++    return dict(base, status=status, reason=reason, served_by=used['url'] if used['verdict'] == 'pass' else None,
++                tries=tried, all_unreachable=unreachable)
++
++
++# ---------------------------------------------------------------- report
++def table(rows: list[dict], origin: str, when: str) -> str:
++    out = ['### Data hosts answer (Drone View)', '',
++           f'Checked {when} with `Origin: {origin}`. Plain HTTP client, no browser: not proof of rendering or Safari.', '',
++           '| Result | Request | Served by | Hops | Status | allow-origin | Bytes | Count | Cert | Reason |',
++           '|---|---|---|---|---|---|---|---|---|---|']
++    val = lambda v: 'unknown' if v is None else v
++    for r in rows:
++        if not r['tries']:
++            out.append(f'| {r["status"]} | `{r["id"]}` | - | - | - | - | - | - | - | {r["reason"]} |')
++            continue
++        t = next((x for x in r['tries'] if x['verdict'] == 'pass'), r['tries'][0])
++        hops = ' > '.join(str(h.get('status', 'x')) for h in t.get('hops', [])) or '-'
++        cert = t.get('cert') or {}
++        cert_s = ('untrusted' if cert.get('trusted') is False else
++                  f'{cert["days_left"]} d left' if cert.get('days_left') is not None else '-')
++        host = urlsplit(r['served_by']).netloc if r['served_by'] else 'none'
++        out.append(f'| **{r["status"]}** | `{r["id"]}` | {host} | {hops} | {val(t.get("status"))} | '
++                   f'{t.get("acao") or "none"} | {val(t.get("bytes"))} | {val(t.get("features"))} | {cert_s} | '
++                   f'{(r["reason"] or "").replace("|", "/")} |')
++    return '\n'.join(out) + '\n'
++
++
++def smoke_summary(path: Path) -> int:
++    """Render live_smoke.json (smoke_live.py, schema drone-view.live-smoke.v1) as Markdown for the job summary.
++    Exit 1 when, in any profile that ran, a grid layer has no features (missing or zero), even if the smoke itself
++    passed; exit 2 when the file is missing (the smoke did not run: never a pass)."""
++    out = ['### Drone View live smoke (real browsers, no mirror)', '']
++    code = 0
++    try:
++        doc = json.loads(path.read_text(encoding='utf-8'))
++    except (OSError, ValueError) as ex:
++        out.append(f'**COULD NOT RUN: no readable {path.name} ({ex}). Not a pass.**')
++        doc, code = None, 2
++    if doc is not None:
++        val = lambda v: 'unknown' if v is None else v
++        out += [f'URL `{doc.get("url")}`, {doc.get("started")} to {doc.get("ended")}, verdict **{doc.get("verdict")}** '
++                f'(exit {doc.get("exit_code")}).', '', f'_{doc.get("honesty", "")}_', '']
++        for p in doc.get('profiles', []):
++            out.append(f'#### {p.get("profile")} ({p.get("engine")})')
++            if p.get('could_not_run'):
++                out += [f'COULD NOT RUN: {p["could_not_run"]}', '']
++                continue
++            files = [f for f in p.get('files', []) if f.get('verdict') != 'NOT REQUESTED']
++            if files:
++                out += ['| Result | Request | Final host | Status | allow-origin | Bytes | Count | Reason |', '|---|---|---|---|---|---|---|---|']
++                for f in files:
++                    out.append(f'| {f.get("verdict")} | `{f.get("id")}` | {f.get("served_by") or "none"} | {val(f.get("status"))} | '
++                               f'{f.get("acao") or "none"} | {val(f.get("bytes"))} | {val(f.get("features"))} | '
++                               f'{str(f.get("reason") or "").replace("|", "/")} |')
++                out.append('')
++            layers = p.get('layers', [])
++            if layers:
++                out += ['| Layer | Result | Features | Floor | Draw ops | Reason |', '|---|---|---|---|---|---|']
++                for l in layers:
++                    out.append(f'| {l.get("layer")} | {l.get("verdict")} | {val(l.get("features"))} | {val(l.get("floor"))} | '
++                               f'{val(l.get("draw_ops"))} | {str(l.get("reason") or "").replace("|", "/")} |')
++                    if p.get('ran', True) and not l.get('features'):
++                        code = max(code, 1)
++                        out.append(f'| | **FAIL** | grid layer {l.get("layer")} has no features '
++                                   f'({"unknown" if l.get("features") is None else 0}) | | | |')
++                out.append('')
++            elif p.get('ran', True):
++                code = max(code, 1)
++                out += ['**FAIL: no grid layer state recorded for this profile.**', '']
++        profs = doc.get('profiles', [])
++        if not profs or all(p.get('could_not_run') for p in profs):
++            code = max(code, 2)
++            out += ['**COULD NOT RUN: no profile reached the site, so no layer was seen. Not a pass.**', '']
++        for pr, w in doc.get('warnings', []):
++            out.append(f'- WARNING [{pr}] {w}')
++        for pr, f in doc.get('fails', []):
++            out.append(f'- FAIL [{pr}] {f}')
++        for pr, c in doc.get('could_not_run', []):
++            out.append(f'- COULD NOT RUN [{pr}] {c}')
++    md = '\n'.join(out) + '\n'
++    print(md)
++    if os.environ.get('GITHUB_STEP_SUMMARY'):
++        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as fh:
++            fh.write(md + '\n')
++    return code
++
++
++def self_test() -> int:
++    """Local fake hosts, no network: cross-origin redirect, no CORS header, 404, HTML for JSON, bad certificate
++    (when openssl is present) must FAIL with the right reason; healthy must PASS; fallback-only must WARN."""
++    import shutil
++    import subprocess
++    import tempfile
++    import threading
++    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++
++    feats = json.dumps({'type': 'FeatureCollection', 'features': [{'type': 'Feature'}] * 3}).encode()
++
++    class H(BaseHTTPRequestHandler):
++        def log_message(self, *a):
++            pass
++
++        def send(self, code, body=b'', ctype='application/geo+json', acao='*', extra=()):
++            self.send_response(code)
++            self.send_header('Content-Type', ctype)
++            if acao:
++                self.send_header('Access-Control-Allow-Origin', acao)
++            for k, v in extra:
++                self.send_header(k, v)
++            self.send_header('Content-Length', str(len(body)))
++            self.end_headers()
++            self.wfile.write(body)
++
++        def do_GET(self):
++            p = self.path.split('?')[0]
++            if p == '/healthy.geojson':
++                self.send(200, feats)
++            elif p == '/redirect.geojson':
++                self.send(301, b'', 'text/html', None, [('Location', f'{OTHER}/healthy.geojson')])
++            elif p == '/samehop.geojson':
++                self.send(302, b'', 'text/html', None, [('Location', '/healthy.geojson')])
++            elif p == '/nocors.geojson':
++                self.send(200, feats, acao=None)
++            elif p == '/html.geojson':
++                self.send(200, b'<!DOCTYPE html><html><body>Not here</body></html>' + b' ' * 200, 'text/html')
++            elif p == '/small.geojson':
++                self.send(200, b'{"features":[]}' + b' ' * 30)
++            elif p == '/fallback.geojson' and self.server.server_address[1] == PORTS['b']:
++                self.send(200, feats)
++            else:
++                self.send(404, b'not found', 'text/plain')
++
++    servers, PORTS = [], {}
++
++    def serve(ctx=None):
++        s = ThreadingHTTPServer(('127.0.0.1', 0), H)
++        if ctx:
++            s.socket = ctx.wrap_socket(s.socket, server_side=True)
++        threading.Thread(target=s.serve_forever, daemon=True).start()
++        servers.append(s)
++        return s.server_address[1]
++
++    PORTS['a'], PORTS['b'] = serve(), serve()
++    A, OTHER = f'http://127.0.0.1:{PORTS["a"]}', f'http://127.0.0.1:{PORTS["b"]}'
++    tmp = Path(tempfile.mkdtemp(prefix='check_hosts_selftest_'))
++    # (id, group, path, extra, want status, reason must contain)
++    cases = [
++        ('redirect', 'one', 'redirect.geojson', {}, 'FAIL', 'redirect to another origin'),
++        ('no-cors', 'one', 'nocors.geojson', {}, 'FAIL', 'no access-control-allow-origin'),
++        ('missing', 'one', 'missing.geojson', {}, 'FAIL', 'HTTP 404'),
++        ('html', 'one', 'html.geojson', {}, 'FAIL', 'HTML returned'),
++        ('below-floor', 'one', 'small.geojson', {}, 'FAIL', '0 features, floor is 1'),
++        ('healthy', 'one', 'healthy.geojson', {}, 'PASS', ''),
++        ('same-origin-hop', 'one', 'samehop.geojson', {}, 'PASS', ''),
++        ('fallback-only', 'two', 'fallback.geojson', {}, 'WARN', 'fallback 1 (b) works'),
++        ('optional-missing', 'one', 'missing.geojson', {'required': False}, 'WARN', 'optional request'),
++        ('month-pattern', 'one', None, {'path_pattern': 'grid/{YYYY-MM}.json'}, 'SKIP', 'path pattern'),
++    ]
++    probe = socket.socket()
++    probe.bind(('127.0.0.1', 0))
++    dead = probe.getsockname()[1]
++    probe.close()   # nothing listens there now: connection refused
++    cases.append(('refused', 'dead', 'healthy.geojson', {}, 'FAIL', 'connection failed'))
++    hosts = {'a': A + '/', 'b': OTHER + '/', 'dead': f'http://127.0.0.1:{dead}/'}
++    order = {'one': ['a'], 'two': ['a', 'b'], 'dead': ['dead']}
++    if shutil.which('openssl'):
++        key, crt = tmp / 'k.pem', tmp / 'c.pem'
++        made = subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj',
++                               '/CN=127.0.0.1', '-keyout', str(key), '-out', str(crt)], capture_output=True)
++        if made.returncode == 0:
++            sctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
++            sctx.load_cert_chain(str(crt), str(key))
++            hosts['tls'] = f'https://127.0.0.1:{serve(sctx)}/'
++            order['tls'] = ['tls']
++            cases.append(('bad-cert', 'tls', 'healthy.geojson', {}, 'FAIL', 'certificate not valid'))
++    reqs = []
++    for n, g, path_, extra, _, _ in cases:
++        r = {'id': n, 'group': g, 'count': 'features', 'min_bytes': 20, 'min_features': 1}
++        if path_:
++            r['path'] = path_
++        r.update(extra)
++        reqs.append(r)
++    urls = {'schema': 'drone-view.live-urls.v1', 'page': {'url': A + '/pilot/', 'origin': 'https://code.globalgrid2050.com'},
++            'hosts': hosts, 'host_order': order, 'requests': reqs}
++    (tmp / 'live_urls.json').write_text(json.dumps(urls))
++    old_summary = os.environ.pop('GITHUB_STEP_SUMMARY', None)
++    try:
++        code = main(['--urls', str(tmp / 'live_urls.json'), '--tries', '1', '--timeout', '5', '--mode', 'fail',
++                     '--out', str(tmp / 'host_check.json')])
++    finally:
++        if old_summary is not None:
++            os.environ['GITHUB_STEP_SUMMARY'] = old_summary
++        for s in servers:
++            s.shutdown()
++    rep = {r['id']: r for r in json.loads((tmp / 'host_check.json').read_text())['rows']}
++    bad = 0
++    for n, _, _, _, want, why in cases:
++        got = rep[n]
++        ok = got['status'] == want and why in (got['reason'] or '')
++        bad += not ok
++        print(f'self-test {"ok  " if ok else "BAD "} {n:16} want {want:4} {why!r:34} got {got["status"]:4} {got["reason"]!r}')
++    if code != 1:
++        print(f'self-test BAD  exit code {code}, want 1 (there are failing entries)')
++        bad += 1
++    # --require-first turns fallback-only into FAIL; --mode warn reports but exits 0.
++    for s_ in servers:
++        threading.Thread(target=s_.serve_forever, daemon=True).start()
++    try:
++        code2 = main(['--urls', str(tmp / 'live_urls.json'), '--tries', '1', '--timeout', '5', '--mode', 'warn',
++                      '--require-first', '--out', str(tmp / 'host_check2.json')])
++    finally:
++        for s_ in servers:
++            s_.shutdown()
++    fb = {r['id']: r for r in json.loads((tmp / 'host_check2.json').read_text())['rows']}['fallback-only']
++    ok = fb['status'] == 'FAIL' and code2 == 0
++    bad += not ok
++    print(f'self-test {"ok  " if ok else "BAD "} require-first + warn: fallback-only {fb["status"]} (want FAIL), exit {code2} (want 0)')
++    # --smoke-summary: a grid layer with unknown features is red even if the smoke said PASS; no file = could not run.
++    smoke = {'url': 'x', 'verdict': 'PASS', 'exit_code': 0, 'profiles': [{'profile': 'chromium-desktop', 'engine': 'chromium',
++             'ran': True, 'files': [], 'layers': [{'layer': '400 kV lines', 'verdict': 'PASS', 'features': 4000, 'draw_ops': 9},
++                                                  {'layer': '66 kV lines', 'verdict': 'PASS', 'features': None, 'draw_ops': 9}]}]}
++    (tmp / 'live_smoke.json').write_text(json.dumps(smoke))
++    c3, c4 = smoke_summary(tmp / 'live_smoke.json'), smoke_summary(tmp / 'absent.json')
++    smoke['profiles'][0]['layers'].pop()
++    (tmp / 'live_smoke.json').write_text(json.dumps(smoke))
++    c5 = smoke_summary(tmp / 'live_smoke.json')
++    ok = (c3, c4, c5) == (1, 2, 0)
++    bad += not ok
++    print(f'self-test {"ok  " if ok else "BAD "} smoke summary: empty layer {c3} (want 1), no file {c4} (want 2), healthy {c5} (want 0)')
++    shutil.rmtree(tmp, ignore_errors=True)
++    print(f'self-test: {"FAILED, " + str(bad) + " wrong" if bad else "all " + str(len(cases)) + " cases right"}')
++    return 1 if bad else 0
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
++    ap.add_argument('--urls', default=str(HERE / 'live_urls.json'), help='the list of data requests (QA-2)')
++    ap.add_argument('--origin', default=None, help='the page origin the browser sends (default: page.origin in the list)')
++    ap.add_argument('--page', default=None, help='the Drone View page, for same-origin requests (default: page.url in the list)')
++    ap.add_argument('--skip-same-origin', action='store_true',
++                    help='skip requests served from the page itself (use before the deploy: the new files are not live yet)')
++    ap.add_argument('--tries', type=int, default=3)
++    ap.add_argument('--wait', type=float, default=20.0, help='seconds between tries')
++    ap.add_argument('--timeout', type=float, default=30.0)
++    ap.add_argument('--cafile', default=None, help='extra CA bundle (tests only)')
++    ap.add_argument('--require-first', action='store_true', help='a fallback-only entry is FAIL, not WARN')
++    env_mode = (os.environ.get('DATA_HOST_CHECK') or '').strip().lower()
++    ap.add_argument('--mode', choices=('fail', 'warn'), default='warn' if env_mode == 'warn' else 'fail',
++                    help='warn: report but exit 0 (default from DATA_HOST_CHECK)')
++    ap.add_argument('--out', default='host_check.json', help='JSON report path ("" for none)')
++    ap.add_argument('--self-test', action='store_true', help='run against local fake hosts (no network) and exit')
++    ap.add_argument('--smoke-summary', metavar='LIVE_SMOKE_JSON', default=None,
++                    help="write smoke_live.py's request and layer table to the job summary; exit 1 if a grid layer has no features")
++    a = ap.parse_args(argv)
++    if a.self_test:
++        return self_test()
++    if a.smoke_summary:
++        return smoke_summary(Path(a.smoke_summary))
++    gha = os.environ.get('GITHUB_ACTIONS') == 'true'
++
++    try:
++        entries, doc = load_entries(Path(a.urls), a.page, a.skip_same_origin)
++    except (OSError, ValueError, KeyError) as ex:
++        print(f'could not run: {a.urls}: {ex}', file=sys.stderr)
++        if gha:
++            print(f'::error::data host check could not run: {ex}')
++        return 2
++    if not entries:
++        print('could not run: live_urls.json lists no requests', file=sys.stderr)
++        return 2
++    a.origin = a.origin or (doc.get('page') or {}).get('origin') or DEFAULT_ORIGIN
++
++    results: dict[str, dict] = {}
++    pending = list(entries)
++    for attempt in range(1, max(1, a.tries) + 1):
++        for e in pending:
++            results[e['id']] = dict(check_entry(e, a.origin, a.timeout, a.cafile, a.require_first), attempt=attempt)
++        pending = [e for e in pending if results[e['id']]['status'] not in ('PASS', 'SKIP')]
++        if not pending or attempt == a.tries:
++            break
++        print(f'try {attempt}: {len(pending)} not passing; again in {a.wait:g} s', file=sys.stderr)
++        time.sleep(a.wait)
++
++    rows = [results[e['id']] for e in entries]
++    when = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%SZ')
++    md = table(rows, a.origin, when)
++    fails = [r for r in rows if r['status'] == 'FAIL']
++    warns = [r for r in rows if r['status'] == 'WARN']
++    unknown = [r for r in rows if r['status'] == 'UNKNOWN']
++    tested = [r for r in rows if r['tries']]
++    no_network = bool(tested) and all(t.get('error_kind') == 'connect' or t['verdict'] == 'unreachable'
++                                      for r in tested for t in r['tries'])
++    if no_network:
++        verdict, code = 'COULD NOT RUN: no data host answered at all from this machine (no network?). Not a pass.', 2
++    elif fails:
++        verdict, code = f'FAIL: {len(fails)} of {len(rows)} data requests' + (f'; {len(unknown)} unknown (not reachable from this machine)' if unknown else ''), 1
++    elif unknown:
++        verdict, code = (f'COULD NOT RUN: {len(unknown)} of {len(rows)} data requests not reachable from this machine '
++                         '(unknown, not a pass)'), 2
++    else:
++        skipped = sum(r['status'] == 'SKIP' for r in rows)
++        verdict, code = (f'PASS: {len(rows) - skipped} data requests' + (f', {len(warns)} with warnings' if warns else '')
++                         + (f', {skipped} skipped' if skipped else '')), 0
++    md += f'\n**{verdict}**' + (' (mode warn: not stopping the job)' if code and a.mode == 'warn' else '') + '\n'
++    print(md)
++    if os.environ.get('GITHUB_STEP_SUMMARY'):
++        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
++            f.write(md + '\n')
++    if gha:
++        level = 'warning' if a.mode == 'warn' else 'error'
++        for r in fails:
++            print(f'::{level}::data host FAIL {r["id"]}: {r["reason"]}')
++        for r in warns:
++            print(f'::warning::data host WARN {r["id"]}: {r["reason"]}')
++        for r in unknown:
++            print(f'::{level}::data host UNKNOWN {r["id"]}: {r["reason"]}')
++    if a.out:
++        Path(a.out).write_text(json.dumps({'checked': when, 'origin': a.origin, 'verdict': verdict, 'exit': code,
++                                           'mode': a.mode, 'rows': rows}, indent=1, default=str), encoding='utf-8')
++    return 0 if a.mode == 'warn' else code
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+-- 
+2.43.0
+

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Drone View build push guard (installed by WP08/INT-3; local only, not committed).
+# Refuses any push unless COSMIC_PUSH_HOLDER equals the holder named (first word) in /tmp/vk/build/PUSH.lock.
+# Also refuses non-fast-forward (force) updates and branch deletions.
+LOCK=/tmp/vk/build/PUSH.lock
+holder=$(awk 'NR==1{print $1}' "$LOCK" 2>/dev/null)
+if [ -z "$holder" ]; then echo "pre-push: REFUSED - $LOCK missing or empty; nobody holds the push token." >&2; exit 1; fi
+if [ "${COSMIC_PUSH_HOLDER:-}" != "$holder" ]; then
+  echo "pre-push: REFUSED - push token is held by '$holder' (PUSH.lock); COSMIC_PUSH_HOLDER='${COSMIC_PUSH_HOLDER:-}'." >&2
+  echo "pre-push: builders never push. The holder pushes with: COSMIC_PUSH_HOLDER=$holder git push ..." >&2
+  exit 1
+fi
+Z=0000000000000000000000000000000000000000
+while read -r lref lsha rref rsha; do
+  if [ "$lsha" = "$Z" ]; then echo "pre-push: REFUSED - deleting $rref is not allowed." >&2; exit 1; fi
+  if [ "$rsha" != "$Z" ] && ! git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
+    echo "pre-push: REFUSED - $rref would not fast-forward ($rsha -> $lsha). No force-push, ever; fetch and rebase." >&2; exit 1
+  fi
+done
+echo "pre-push: allowed for holder $holder. Remember the PUSH-LOG.md line." >&2
+exit 0

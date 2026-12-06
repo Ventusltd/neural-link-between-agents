@@ -1,8 +1,19 @@
 # Swarm record, 6 December 2026: Drone View (Pilot) and the Grid Highway
 
-Read LESSONS.md first. Then briefs/OWNER-BRIEF-WITH-ADDENDA.md, which is the binding statement of what the owner wants.
+Read NEURAL-FIRST.md (the owner's rule and the protocol), then LESSONS.md, then briefs/OWNER-BRIEF-WITH-ADDENDA.md, the binding statement of what the owner wants (addenda 1 to 13).
 
-reviews/R1 navigation engine, R2 phone navigation, R3 orientation, R4 rendering, R5 data resilience, R6 architecture, R7 GridAtlas fusion, R8 release and honesty, T2 test suite audit.
-briefs/ the instructions each group of agents was given.
-ops/ start note, resume note, gate rules, live log, rollback note.
-State at the time of writing (16:30 UTC): live Drone View is cosmic dd15421; stage 2 unpublished; packages READY: WP02, WP05, WP07, WP08, WP11, WP16.
+- runs/: one record per agent run; runs/index.json is the whole ledger (schema swarm-runs.v1). `seq` is each run's permanent ordinal.
+- orders/: orders written after the execution scope (KUIPER-STUDY, SUN-1). The 40 packages are in ../EXECUTION-SCOPE-20261206/PACKAGES.json; the ten recommendation builds in briefs/RECOMMENDATION-BUILDS.md.
+- briefs/: the instructions each group of agents was given.
+- reviews/: R1 navigation engine, R2 phone navigation, R3 orientation, R4 rendering, R5 data resilience, R6 architecture, R7 GridAtlas fusion, R8 release and honesty, T2 test suite audit.
+- reports/: what finished agents left; patches/: checkpoint patches of READY branches and of the unpublished stage 2 branch (checkpoints, not a second home for code).
+- ops/: start note, resume note, gate rules, live log, rollback note, the machine tools (ops/bin) and the rollback worker (ops/live).
+- Flight reports: ../FLIGHT-REPORTS-20261206/. Site walk study: ../WALK-STUDY-20261206.md.
+
+## Coordinator decisions, 16:30Z
+1. The data-host check stays a hard fail on push; the owner's 15:41Z recording shows the first host healthy.
+2. An open category button's accent highlight is a selected state, not a light theme, provided it uses the GridAtlas accent colour.
+3. The sixteen remaining flight testers wait for stage 2 to be published (one browser slot). Their start places will be drawn by Vogel shots over the 5,800 substations, seed written in the order.
+4. WP14's fix-3 hunk for WP15 keeps only the shared pool and the beacon cap; the dashes and implied towers it mentions are removed by addendum 5.
+
+State at 16:40Z: live Drone View is cosmic dd15421 (15:56Z); stage 2 unpublished.

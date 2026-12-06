@@ -1,22 +1,16 @@
 <!-- CVAA:CONTINUITY:START -->
-# CONTINUITY 2026-12-06 02:57Z (KEEPSAKE-08, ~15 min)
-Start here, then CARRY/README.md. SHAs read back with gh at 02:57Z.
-OWNER PRIORITY (new): find substations by postcode or town, in Pilot (AZIMUTH-47) AND the GridAtlas merge (GANTRY-91 team).
+# CONTINUITY 2026-12-06 16:40Z (COORDINATOR)
+Start here, then SWARM-20261206/INDEX.md and LESSONS.md. Sections 1 to 9 below are as of 02:57Z.
+OWNER RULE (16:24Z): neural first. Orders, owner words, run records, reports and lessons exist here before anything is actioned on the machine: SWARM-20261206/NEURAL-FIRST.md; tool ops/bin/neural.py; ledger runs/index.json.
+OWNER BRIEF: SWARM-20261206/briefs/OWNER-BRIEF-WITH-ADDENDA.md, addenda 1 to 13: satellite near the camera with the dark wire to the horizon is the default; LiDAR only after arrival; no overhead or underground claims; CARTO not OSM, always dark, GridAtlas colours; a helicopter doing grid work, first person; over 50 miles climb, supersonic cruise, drop to a hover; the Kuiper is Vogel plus the mod method.
 LIVE:
-- cosmic main 51bebf8, live 82adfca (explore-code run 47597515136 green): https://ventusltd.github.io/cosmic/explore-code/ (pilot/, drone/)
-- globalgrid2050.com: homepage 551a762, pin 0aca512, SDS labels renamed (owner)
-- vedic- 1c95ee7. GridAtlas production V9.197, main f944f8d; Pilot+Nav V9.224 = PR #168 (dev only)
-- last relay: see RELAY-LOG.md tail
-COMMITS: CAPSTAN-41 Pilot; BOLOMETER-17 Kuiper (cosmic); GANTRY-91 gridatlas preview PR only; COORDINATOR else; neural: COORDINATOR; KEEPSAKE-08 relay+block; VELLUM-53 CARRY/.
-RULES: radius 6378.137 km, one geodesy (PILOT.estate); vendor VERBATIM (drop `export` only); one MAP link builder (4600); lightning = risk screening, not surge/fault study; CERN-OHL-S keeps licence + Apache-2.0 grant "to the extent it holds the rights" (theme/LICENSE-MANIFEST.md, in 6684c23), never "Apache-only"; photon rule; unknown, never zero; mobile first 390 px/44 px; no religious terms in generated wording.
-OWNER DECISIONS OPEN: 2 licence signatory; 3 engine README/essay drafts; 4 DNS code.globalgrid2050.com; 5 Pilot+Nav promotion; 6 LiDAR R2 after PoC; 7 release gate; 8 one lightning stale threshold.
-IN FLIGHT (briefs in CARRY/; all agents: ROSTER.md, newest last):
-- Pilot lanes (AZIMUTH-47 finder, GANGWAY-46, YOKE-27 declutter, ticker, dark): PILOT-200-BRIEF -> CAPSTAN-41
-- Kuiper (TACHYON-29): KUIPER4-CONTRACT -> BOLOMETER-17
-- LiDAR TRIGPOINT-62: LIDAR-VERDICT
-- Pilot+Nav PR #168: PILOTNAV-BRIEF/PLAN -> GANTRY-91
-- cvaa: 10 multi-agent vaccines 202612060144..153 (CORBEL-29); 6 fire on SESSIONS
-- Oversight: VELLUM-53 CARRY, PALIMPSEST-16 reader, MANOMETER-36 tests, PARALLAX-77 audit, SEMAPHORE-81 queue
+- cosmic main dd15421, live 15:56Z (explore-code run 47666823904): https://code.globalgrid2050.com/explore-code/pilot/ ; the grid loads on the owner's phone (15:41Z recording)
+- GridAtlas https://gridatlas.globalgrid2050.com/ ; draft PRs #168 #169 #170 wait for the owner; production unchanged
+- homepage section 14 Drone View: homepage cba43d2, globalgrid2050 bec6cdd
+NOT LIVE: Grid Highway stage 2 (zoom out, hyperjump, arrival countdown, compass, offline). Local tag base/1 = 1c84d43; checkpoint SWARM-20261206/patches/STAGE2-hwy-integration.patch.
+SWARM: 40 packages (EXECUTION-SCOPE-20261206/PACKAGES.json), 10 recommendation builds, 8 reviews and a test audit, flight reports. State of every run: SWARM-20261206/runs/index.json.
+COMMITS: only WP01 pushes cosmic (pre-push hook); GridAtlas by draft PR only; neural through ops/bin/neural.py.
+LIMITS: 20 agents at once; one browser slot on 2 cores; the session server restarted twice today (resume by agent id, ops/RESUME.md).
 <!-- CVAA:CONTINUITY:END -->
 
 ## 1. Why this file exists

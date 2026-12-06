@@ -1,0 +1,19 @@
+--- a/tools/explore/theme/pilot-offline.js
++++ b/tools/explore/theme/pilot-offline.js
+@@ -219,7 +219,15 @@
+               g.fail++; job.fail++;
+             }).then(function () { job.done++; renderProgress(); });
+         }
+-        function worker() { if (ctl && ctl.signal.aborted) return Promise.reject(new Error('cancelled')); var it = list[i++]; return it ? one(it).then(worker) : Promise.resolve(); }
++        // PERF fix 7 (SV-5 / WP14): the prefetch workers pause while PILOT.budget.jumping() and until the first paint,
++        // so no download competes with a hyperjump or the first frame; they resume on their own (polled every 250 ms)
++        function calm() { var B = P.budget; return !B || (!(B.jumping && B.jumping()) && (!B.painted || B.painted())); }
++        function pace() {
++          if (calm()) { job.paused = false; return Promise.resolve(); }
++          job.paused = true;
++          return new Promise(function (res) { (function poll() { if ((ctl && ctl.signal.aborted) || calm()) { job.paused = false; res(); } else setTimeout(poll, 250); })(); });
++        }
++        function worker() { if (ctl && ctl.signal.aborted) return Promise.reject(new Error('cancelled')); return pace().then(function () { if (ctl && ctl.signal.aborted) throw new Error('cancelled'); var it = list[i++]; return it ? one(it).then(worker) : null; }); }
+         var ws = []; for (var k = 0; k < CONC; k++) ws.push(worker());
+         return Promise.all(ws);
+       });

@@ -1,0 +1,1016 @@
+From 80b41ef00b0a7ecde9910387e51a631a7f24625a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:00:33 +0000
+Subject: [PATCH] Drone View landmarks: REPD selector, 30-record seed, beacon
+ at every height, GO > Landmarks with { and }
+
+Operational REPD solar over 48 MW and battery storage over 100 MW (strictly greater; unknown capacity is never a
+landmark), thresholds as named constants with source and extract. Seed of 30 records / 29 sites from the GridAtlas
+registry generation 202611132345 (sha256 recorded), replaced by the live register on repd:ready. Gold beacon layer
+obeys PILOT.budget (plain glyph during a jump). repd: resolver registered when HYPERJUMP offers one.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/build_landmarks.py      | 179 +++++++++
+ tools/explore/theme/pilot-landmarks.css     |  23 ++
+ tools/explore/theme/pilot-landmarks.js      | 391 ++++++++++++++++++++
+ tools/explore/theme/pilot-landmarks.json    |  66 ++++
+ tools/explore/theme/test_pilot_landmarks.py | 298 +++++++++++++++
+ 5 files changed, 957 insertions(+)
+ create mode 100644 tools/explore/theme/build_landmarks.py
+ create mode 100644 tools/explore/theme/pilot-landmarks.css
+ create mode 100644 tools/explore/theme/pilot-landmarks.js
+ create mode 100644 tools/explore/theme/pilot-landmarks.json
+ create mode 100644 tools/explore/theme/test_pilot_landmarks.py
+
+diff --git a/tools/explore/theme/build_landmarks.py b/tools/explore/theme/build_landmarks.py
+new file mode 100644
+index 0000000..6a13798
+--- /dev/null
++++ b/tools/explore/theme/build_landmarks.py
+@@ -0,0 +1,179 @@
++#!/usr/bin/env python3
++"""Build pilot-landmarks.json: the Grid Highway landmark seed (Drone View, lane ARRIVALS ARR-1, package WP16).
++
++Landmark rule (owner addendum 3, 2026-12-06 15:08 Europe/London; mirrored exactly by the pure part of
++pilot-landmarks.js, which tests run in node against this script):
++  REPD status is 'operational' AND
++    (technology solar or solar_roof with capacity_mw strictly above SOLAR_MW_GT, OR
++     technology bess with capacity_mw strictly above BESS_MW_GT)
++  A blank, missing or non-numeric capacity is never a landmark (unknown is not assumed). A record without a usable
++  latitude/longitude cannot be marked and is left out.
++
++Input: the GridAtlas browser registry of the Renewable Energy Planning Database (DESNZ, OGL v3), the same file
++pilot-repd.js streams. Default path: the local GridAtlas checkout. The output records the file's sha256, its
++dataset label and generation, and the GridAtlas commit it was read at.
++
++Usage:
++  python3 build_landmarks.py [--registry PATH] [--out PATH] [--commit SHA] [--built YYYY-MM-DD] [--allow-change]
++  python3 build_landmarks.py --check      # rebuild in memory and compare records with the shipped seed
++The script fails when the count is not EXPECT_RECORDS unless --allow-change is given.
++Standard library only. Licence: as the theme (Apache-2.0).
++"""
++from __future__ import annotations
++
++import argparse, datetime as dt, hashlib, json, math, re, sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++
++# ---- thresholds: named constants, with their source and the extract they were checked against
++SOLAR_MW_GT = 48.0      # solar (ground or roof): capacity strictly above 48 MW (owner addendum 3, 2026-12-06)
++BESS_MW_GT = 100.0      # battery storage: capacity strictly above 100 MW (owner addendum 3, 2026-12-06)
++STATUS_OK = 'operational'
++SOLAR_TECH = ('solar', 'solar_roof')
++BESS_TECH = ('bess',)
++THRESHOLD_SOURCE = ('Owner addendum 3 (2026-12-06 15:08 Europe/London): landmark projects are REPD records with status '
++                    'operational, solar over 48 MW or battery storage over 100 MW; strictly greater; unknown capacity is not a landmark.')
++SITE_MERGE_M = 50.0     # records within 50 m are one site (Cleve Hill: solar 6502 and battery 7856 share one point)
++R_M = 6378137.0         # shared geodesy (grid-distance-maths): 6378.137 km
++
++DEFAULT_REGISTRY = Path('/home/claude/gridatlas/data/repd_browser_registry_202611132345.json')
++DEFAULT_COMMIT = '98b5004c'
++EXPECT_RECORDS, EXPECT_SITES = 30, 29
++SCHEMA = 'pilot.landmarks.v1'
++REG_SCHEMA = 'gridatlas.browser-registry.v1'
++KEEP = ('repd_ref', 'name', 'technology', 'repd_technology', 'capacity_mw', 'status', 'latitude', 'longitude',
++        'repd_operator_or_applicant', 'applicant_publication_state', 'source_record_updated', 'source_row_sha256',
++        'county', 'region', 'country')
++_NUM = re.compile(r'^\s*-?\d+(\.\d+)?\s*$')
++
++
++def capacity(r: dict) -> float | None:
++    """capacity_mw as a finite number, or None (blank, missing, boolean or non-numeric text)."""
++    v = r.get('capacity_mw')
++    if v is None or isinstance(v, bool):
++        return None
++    if isinstance(v, (int, float)):
++        return float(v) if math.isfinite(v) else None
++    if isinstance(v, str) and _NUM.match(v):
++        return float(v)
++    return None
++
++
++_COORD = re.compile(r'^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$')
++
++
++def _coord(v) -> float | None:
++    """A finite number, or numeric text (same pattern as the JS rule); anything else is None."""
++    if v is None or isinstance(v, bool):
++        return None
++    if isinstance(v, (int, float)):
++        f = float(v)
++    elif isinstance(v, str) and _COORD.match(v):
++        f = float(v)
++    else:
++        return None
++    return f if math.isfinite(f) else None
++
++
++def is_landmark(r: dict) -> bool:
++    if not isinstance(r, dict) or str(r.get('status') or '').strip().lower() != STATUS_OK:
++        return False
++    la, lo = _coord(r.get('latitude')), _coord(r.get('longitude'))
++    if la is None or lo is None or abs(la) > 90 or abs(lo) > 180:
++        return False
++    mw, tech = capacity(r), r.get('technology')
++    if mw is None:
++        return False
++    return (tech in SOLAR_TECH and mw > SOLAR_MW_GT) or (tech in BESS_TECH and mw > BESS_MW_GT)
++
++
++def tour_key(r: dict):
++    """Fixed tour order: south to north (latitude), then west to east, then REPD ref as text."""
++    return (_coord(r.get('latitude')), _coord(r.get('longitude')), str(r.get('repd_ref')))
++
++
++def select(records) -> list[dict]:
++    return sorted((r for r in records if is_landmark(r)), key=tour_key)
++
++
++def dist_m(a, b) -> float:
++    p1, p2 = math.radians(a[0]), math.radians(b[0])
++    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(b[1] - a[1]) / 2) ** 2
++    return 2 * R_M * math.asin(min(1.0, math.sqrt(h)))
++
++
++def sites(selected) -> list[list[dict]]:
++    """Group records (already in tour order) into sites: a record within SITE_MERGE_M of a site's first record joins it."""
++    out: list[list[dict]] = []
++    for r in selected:
++        p = (_coord(r['latitude']), _coord(r['longitude']))
++        for s in out:
++            if dist_m((_coord(s[0]['latitude']), _coord(s[0]['longitude'])), p) <= SITE_MERGE_M:
++                s.append(r)
++                break
++        else:
++            out.append([r])
++    return out
++
++
++def build(registry: Path, commit: str, built: str) -> dict:
++    raw = registry.read_bytes()
++    reg = json.loads(raw)
++    if reg.get('schema') != REG_SCHEMA or not isinstance(reg.get('records'), list):
++        raise SystemExit(f'{registry}: not a {REG_SCHEMA} registry')
++    src = reg.get('source') or {}
++    sel = select(reg['records'])
++    label = f"{src.get('dataset', 'REPD')} · {src.get('publisher', 'DESNZ')}; GridAtlas registry generation {reg.get('generation')}"
++    return {
++        'schema': SCHEMA,
++        'thresholds': {'solar_mw_gt': SOLAR_MW_GT, 'bess_mw_gt': BESS_MW_GT, 'status': STATUS_OK,
++                       'solar_technologies': list(SOLAR_TECH), 'bess_technologies': list(BESS_TECH),
++                       'strict': True, 'blank_capacity': 'never a landmark', 'source': THRESHOLD_SOURCE},
++        'source': {'file': f'data/{registry.name}', 'repo': 'Ventusltd/gridatlas', 'commit': commit,
++                   'registry_schema': reg.get('schema'), 'generation': reg.get('generation'),
++                   'dataset': src.get('dataset'), 'publisher': src.get('publisher'),
++                   'upstream_sha256': src.get('sha256'), 'records_in_registry': len(reg['records']),
++                   'licence': 'Contains public sector information licensed under the Open Government Licence v3.0'},
++        'extract_label': label,
++        'source_sha256': hashlib.sha256(raw).hexdigest(),
++        'built': built,
++        'note': 'Seed only: replaced in the browser by the live REPD register when it loads. Illustrative public data, not live.',
++        'records': [{k: r.get(k) for k in KEEP} for r in sel],
++    }
++
++
++def dumps(doc: dict) -> str:
++    head = {k: v for k, v in doc.items() if k != 'records'}
++    lines = json.dumps(head, ensure_ascii=False, indent=1)[:-2]
++    recs = ',\n'.join('  ' + json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in doc['records'])
++    return lines + ',\n "records": [\n' + recs + '\n ]\n}\n'
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
++    ap.add_argument('--registry', type=Path, default=DEFAULT_REGISTRY)
++    ap.add_argument('--out', type=Path, default=HERE / 'pilot-landmarks.json')
++    ap.add_argument('--commit', default=DEFAULT_COMMIT)
++    ap.add_argument('--built', default=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d'))
++    ap.add_argument('--allow-change', action='store_true')
++    ap.add_argument('--check', action='store_true', help='compare a fresh build with --out; write nothing')
++    a = ap.parse_args(argv)
++    doc = build(a.registry, a.commit, a.built)
++    n, s = len(doc['records']), len(sites(doc['records']))
++    if not a.allow_change and (n != EXPECT_RECORDS or s != EXPECT_SITES):
++        print(f'landmark count changed: {n} records / {s} sites (expected {EXPECT_RECORDS} / {EXPECT_SITES}); '
++              'rerun with --allow-change if the registry update is intended', file=sys.stderr)
++        return 1
++    if a.check:
++        old = json.loads(a.out.read_text(encoding='utf-8'))
++        same = old.get('records') == doc['records'] and old.get('source_sha256') == doc['source_sha256']
++        print(f"{'OK' if same else 'DIFFERS'}: {n} records, {s} sites, sha256 {doc['source_sha256']}")
++        return 0 if same else 1
++    a.out.write_text(dumps(doc), encoding='utf-8')
++    print(f"wrote {a.out}: {n} records, {s} sites, source sha256 {doc['source_sha256']}")
++    return 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/tools/explore/theme/pilot-landmarks.css b/tools/explore/theme/pilot-landmarks.css
+new file mode 100644
+index 0000000..670142f
+--- /dev/null
++++ b/tools/explore/theme/pilot-landmarks.css
+@@ -0,0 +1,23 @@
++/* Drone View: LANDMARKS (WP16, ARR-1). GO > Landmarks section and the landmark card. Every class prefixed p-lm-. */
++.p-lm-nav { display: flex; gap: 8px; margin: 0 0 6px; }
++.p-lm-btn { flex: 1 1 0; min-height: 44px; min-width: 44px; padding: 0 12px; box-sizing: border-box; font: inherit; font-size: 14px;
++  border-radius: 22px; border: 1px solid #ffd34d; background: rgba(0,0,0,.45); color: inherit; cursor: pointer;
++  display: inline-flex; align-items: center; justify-content: center; }
++.p-lm-btn:disabled { opacity: .45; cursor: default; }
++.p-lm-btn:hover:not(:disabled) { background: rgba(255,211,77,.18); }
++.p-lm-now { margin: 0 0 6px; font-size: 13px; min-height: 1em; overflow-wrap: anywhere; }
++.p-lm-now:empty { display: none; }
++.p-lm-sum { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 13px; padding: 0 4px; }
++.p-lm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
++.p-lm-row { display: grid; grid-template-columns: 14px 1fr; column-gap: 8px; align-items: center; width: 100%; min-height: 44px;
++  padding: 5px 10px; box-sizing: border-box; text-align: left; font: inherit; color: inherit; cursor: pointer;
++  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); border-radius: 8px; }
++.p-lm-row[aria-current="true"] { border-color: #ffd34d; background: rgba(255,211,77,.14); }
++.p-lm-dot { width: 10px; height: 10px; transform: rotate(45deg); grid-row: span 2; border: 2px solid #ffd34d; box-sizing: border-box; }
++.p-lm-name { font-size: 14px; overflow-wrap: anywhere; }
++.p-lm-row small { grid-column: 2; font-size: 12px; opacity: .8; }
++.p-lm-small { margin: 4px 0 0; font-size: 12px; opacity: .85; }
++.p-lm-card-rec { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0 0 8px; font-size: 13px; }
++.p-lm-card-rec dt { opacity: .75; }
++.p-lm-card-rec dd { margin: 0; overflow-wrap: anywhere; }
++@media (prefers-reduced-motion: reduce) { .p-lm-btn, .p-lm-row { transition: none; } }
+diff --git a/tools/explore/theme/pilot-landmarks.js b/tools/explore/theme/pilot-landmarks.js
+new file mode 100644
+index 0000000..26540f2
+--- /dev/null
++++ b/tools/explore/theme/pilot-landmarks.js
+@@ -0,0 +1,391 @@
++/* Drone View: LANDMARKS (Grid Highway lane ARRIVALS, ARR-1, package WP16). The super checkpoints of owner addendum 3.
++
++   Rule (named constants below; build_landmarks.py mirrors it exactly and the tests compare the two in node):
++     REPD status 'operational' AND (solar or solar_roof with capacity strictly above 48 MW
++                                   OR battery storage (bess) strictly above 100 MW).
++     A blank, missing or non-numeric capacity is never a landmark (unknown is never assumed). A record without a usable
++     latitude/longitude cannot be marked and is left out.
++   Data: a 30-record seed (pilot-landmarks.json, published as pilot/landmarks.json, built by build_landmarks.py from the
++   GridAtlas REPD browser registry, generation 202611132345, sha256 recorded in the file). When pilot-repd.js has loaded
++   the live register (event repd:ready) the rule is run again on it and the result replaces the seed. This module never
++   starts the 9 MB register download itself; the seed keeps landmarks working with REPD down or offline.
++   Sites: records within 50 m are one site (Cleve Hill: solar 6502 and battery 7856). Tour order: south to north by
++   latitude, then west to east, then REPD ref; fixed and the same in the seed, the live list and the GO list.
++
++   Pure part (UMD, so node runs the same rule as the browser): select(records), sites(records), tourOrder(sites),
++   footprint(record), isLandmark(r), capacity(r), THRESHOLDS. In node: module.exports. In the page: PILOT.landmarks.rule.
++
++   Runtime (needs window.PILOT):
++   - Beacon layer 'landmarks' (wide, order 95): a gold diamond on a stalk, filled by technology colour, at every level
++     of detail. Obeys PILOT.budget.caps(v): during a jump the plain glyph only (no glow, no label, no pulse); the glow
++     follows caps.glow; the pulse only when not jumping and not reduced motion. pick returns a card for the site.
++   - GO > Landmarks: a section injected after the sheet's "Go to" group (no edit of pilot-sheet.js): Previous and Next
++     (44 px), the current stop, and a <details> list of every site in tour order. Keys { and } (the core holds [ and ]).
++   - Jump: window.gridatlas.navigate('repd:<ref>', {speed:'hyper', source:'landmark'}) when a repd: resolver is
++     registered (P.gridatlas.resolver, HYPERJUMP); otherwise the contract record object is passed. Plain PILOT.flyTo when
++     the navigate API is absent. Emits landmark:select {site} before the jump and landmark:arrive {site, record} on
++     arrival (both on the PILOT bus and as window CustomEvents 'landmark:select' / 'landmark:arrive'). Framing, the
++     satellite switch and the card belong to ARR-2 (pilot-landmarkview.js).
++   - API: PILOT.landmarks = {list(), sites(), byRef(ref), next(), prev(), go(ref), source(), current(), thresholds, rule,
++     ready, stats()}.
++   Honesty: illustrative public data, not live; footprints are estimates from capacity, never a site boundary.
++   Geodesy: R = 6378.137 km. No globals besides window.PILOT. Licence: as the theme (Apache-2.0). */
++(function (root, factory) {
++  'use strict';
++  var rule = factory();
++  if (typeof module === 'object' && module && module.exports) module.exports = rule;
++  if (root && root.PILOT && root.document) runtime(root, rule);
++
++  // ===================================================================== runtime (browser only)
++  function runtime(W, R) {
++    var P = W.PILOT, D = W.document;
++    if (P.landmarks) return;
++    P.module('landmarks', { version: '1', owner: 'WP16' });
++
++    var SEED_URLS = ['landmarks.json', 'pilot-landmarks.json'];
++    var GOLD = '#ffd34d', EDGE = 'rgba(10,8,0,.85)';
++    var TECH = { solar: ['Solar', '#ffc21a'], solar_roof: ['Solar (roof)', '#ffe27a'], bess: ['Battery storage', '#b06cff'] };
++    var CREDIT0 = 'Landmarks: Renewable Energy Planning Database (DESNZ), via GridAtlas. Contains public sector information licensed under the Open Government Licence v3.0';
++    var NOTE = 'Illustrative public data; not live; not a connection study.';
++    var RULE_TXT = 'Operational REPD projects: solar over ' + R.THRESHOLDS.solar_mw_gt + ' MW, battery storage over ' +
++      R.THRESHOLDS.bess_mw_gt + ' MW. A project with unknown capacity is never a landmark.';
++    var REDUCED = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
++
++    var S = { recs: [], sites: [], src: 'none', seedMeta: null, label: '', cur: -1, resolver: false, err: '',
++              drawn: [], stats: { frames: 0, lod: null, jump: false, glow: false, pulse: false, labels: 0, drawn: 0 } };
++
++    function techOf(t) { return TECH[t] || ['Other', '#d0d0d0']; }
++    function fmtMW(m) { return m == null ? 'capacity unknown' : (m >= 100 ? Math.round(m) : (+m.toFixed(1))) + ' MW'; }
++    function siteLine(s) { return s.records.map(function (r) { return techOf(r.technology)[0] + ' ' + fmtMW(R.capacity(r)); }).join(' + '); }
++
++    // ------------------------------------------------------------ data: seed, then the live register
++    function adopt(records, src, label) {
++      var curId = S.cur >= 0 && S.sites[S.cur] ? S.sites[S.cur].id : null;
++      S.recs = R.select(records); S.sites = R.tourOrder(R.sites(S.recs)); S.src = src; S.label = label || '';
++      S.cur = -1;
++      if (curId) for (var i = 0; i < S.sites.length; i++) if (S.sites[i].id === curId || S.sites[i].refs.indexOf(curId.slice(5)) >= 0) S.cur = i;
++      ui.render();
++      P.emit('landmarks:source', { source: src, records: S.recs.length, sites: S.sites.length, label: S.label });
++    }
++    function getJSON(u) {
++      return W.fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.json(); });
++    }
++    function loadSeed(i) {
++      i = i || 0;
++      if (i >= SEED_URLS.length) return Promise.reject(new Error('landmark seed not found'));
++      return getJSON(SEED_URLS[i]).catch(function () { return loadSeed(i + 1); });
++    }
++    var ready = loadSeed().then(function (doc) {
++      if (!doc || doc.schema !== 'pilot.landmarks.v1' || !Array.isArray(doc.records)) throw new Error('landmark seed schema mismatch');
++      S.seedMeta = { extract: doc.extract_label, sha256: doc.source_sha256, built: doc.built, source: doc.source, thresholds: doc.thresholds };
++      if (S.src !== 'live') adopt(doc.records, 'seed', doc.extract_label);
++      return S.src;
++    }).catch(function (e) {
++      S.err = String(e && e.message || e);
++      if (S.src !== 'live') { S.src = 'none'; ui.render(); }
++      return S.src;
++    });
++    function repdApi() { var l = P.layer && P.layer('repd'); return l && l._api && l._api.count ? l._api : null; }
++    function fromLive() {
++      var a = repdApi(); if (!a || (a.state && a.state() !== 'ready')) return false;
++      var n = a.count(); if (!(n > 0)) return false;
++      var all = new Array(n); for (var i = 0; i < n; i++) all[i] = a.rec(i);
++      var l = P.layer('repd');
++      adopt(all, 'live', (l && l.credit ? String(l.credit).split(',')[0].replace(/^REPD sites:\s*/, '') : 'REPD register') + ' (loaded now)');
++      return true;
++    }
++    P.on('repd:ready', function () { try { fromLive(); } catch (e) { S.err = String(e && e.message || e); } });
++
++    // ------------------------------------------------------------ beacon layer
++    function caps(v) { try { return P.budget && P.budget.caps ? P.budget.caps(v) : null; } catch (e) { return null; } }
++    function jumping(c) { return !!(c && c.jump) || !!(P.budget && P.budget.jumping && P.budget.jumping()); }
++    function diamond(g, x, y, s) { g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.closePath(); }
++    function draw(g, v, now) {
++      S.drawn = [];
++      var st = S.stats; st.frames++; st.lod = v.lod; st.drawn = 0; st.labels = 0;
++      if (!S.sites.length) return;
++      var c = caps(v), jump = jumping(c), glow = !jump && (!c || c.glow !== false), pulse = !jump && !v.reduced && !REDUCED;
++      st.jump = jump; st.glow = glow; st.pulse = pulse;
++      var lod = v.lod || 0, stalk = lod >= 4 ? 14 : lod >= 2 ? 20 : 28, sz = lod >= 4 ? 6 : 8, max = c && c.nodes ? c.nodes : 1e9;
++      var t = (now || 0) / 1000;
++      g.save(); g.lineJoin = 'round';
++      for (var i = 0; i < S.sites.length && S.drawn.length < max; i++) {
++        var s = S.sites[i], p = v.project(s.lat, s.lon, null);
++        if (!p || p.x < -40 || p.x > v.w + 40 || p.y < -60 || p.y > v.h + 40) continue;
++        var on = i === S.cur, k = on ? 1.3 : 1, h = stalk * k, r = sz * k, x = p.x, y = p.y - h - r;
++        // stalk and foot
++        g.strokeStyle = EDGE; g.lineWidth = 3; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(x, y + r); g.stroke();
++        g.strokeStyle = GOLD; g.lineWidth = 1.5; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(x, y + r); g.stroke();
++        g.fillStyle = GOLD; g.beginPath(); g.arc(p.x, p.y, 2, 0, 6.2832); g.fill();
++        if (glow) { g.fillStyle = 'rgba(255,211,77,.22)'; diamond(g, x, y, r + 5); g.fill(); }
++        if (pulse) {
++          var ph = (t * 0.8 + i * 0.137) % 1;
++          g.strokeStyle = 'rgba(255,211,77,' + (0.55 * (1 - ph)).toFixed(3) + ')'; g.lineWidth = 1.5; diamond(g, x, y, r + 3 + ph * 9); g.stroke();
++        }
++        // body: technology fill (split left/right for a two-technology site), gold rim over a dark edge
++        var techs = s.tech;
++        g.fillStyle = techOf(techs[0])[1]; diamond(g, x, y, r); g.fill();
++        if (techs.length > 1) {
++          g.fillStyle = techOf(techs[1])[1]; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.closePath(); g.fill();
++        }
++        g.strokeStyle = EDGE; g.lineWidth = 3.5; diamond(g, x, y, r); g.stroke();
++        g.strokeStyle = GOLD; g.lineWidth = 2; diamond(g, x, y, r); g.stroke();
++        if (!jump && P.label && P.label(s.name + ' · ' + siteLine(s), x, y, { pri: on ? 90 : 55, d: p.d, r: r + 2, max: 44, group: 'landmarks', key: 'lm:' + s.id, color: GOLD })) st.labels++;
++        S.drawn.push({ i: i, x: x, y: y, fx: p.x, fy: p.y, r: r });
++      }
++      g.restore();
++      st.drawn = S.drawn.length; layer._drawn = st.drawn;
++    }
++    function pick(sx, sy) {
++      var best = null, bd = 1e9;
++      for (var k = 0; k < S.drawn.length; k++) {
++        var o = S.drawn[k], d = Math.min(Math.hypot(o.x - sx, o.y - sy), Math.hypot(o.fx - sx, o.fy - sy));
++        if (d <= Math.max(22, o.r + 8) && d < bd) { bd = d; best = o; }
++      }
++      if (!best) return null;
++      var s = S.sites[best.i]; S.cur = best.i; ui.now();
++      return cardOf(s);
++    }
++    function cardOf(s) {
++      var E = P.esc, f = R.siteFootprint(s), rows = s.records.map(function (r) {
++        return '<dl class="p-lm-card-rec">' +
++          '<dt>Technology</dt><dd>' + E(r.repd_technology || techOf(r.technology)[0]) + '</dd>' +
++          '<dt>Capacity</dt><dd>' + E(fmtMW(R.capacity(r))) + '</dd>' +
++          '<dt>Status</dt><dd>' + E(r.status || 'unknown') + '</dd>' +
++          '<dt>REPD operator or applicant (as published)</dt><dd>' + E(r.repd_operator_or_applicant || 'unknown') + '</dd>' +
++          '<dt>REPD ref</dt><dd>' + E(r.repd_ref) + '</dd>' +
++          '<dt>Record updated</dt><dd>' + E(r.source_record_updated || 'unknown') + '</dd></dl>';
++      }).join('');
++      return { title: s.name, cap: 'LANDMARK', lat: s.lat, lon: s.lon, id: s.id,
++        html: rows + '<p class="p-lm-small">Footprint about ' + E(Math.round(f.radius_m)) + ' m across the centre is an estimate from capacity, not a site boundary.</p>' +
++          '<p class="p-lm-small">' + E(NOTE) + '</p><p class="p-lm-small">' + E(credit()) + '</p>' +
++          '<button type="button" class="p-lm-btn" data-p-lm-go="' + E(s.ref) + '">Fly to this landmark</button>' };
++    }
++    function credit() { return CREDIT0 + '. ' + (S.src === 'live' ? 'From the REPD register loaded now.' : 'Extract: ' + (S.label || 'unknown') + '.'); }
++    var layer = { id: 'landmarks', title: 'Landmark projects (REPD)', order: 95, wide: true, credit: CREDIT0, draw: draw, pick: pick };
++    layer = P.addLayer(layer) || layer;
++
++    // ------------------------------------------------------------ navigate (resolver, select, arrive)
++    function resolveRepd(id) {
++      var ref = String(id == null ? '' : id).replace(/^repd:/, ''), s = byRef(ref), r = null, k;
++      if (s) for (k = 0; k < s.records.length; k++) if (String(s.records[k].repd_ref) === ref) r = s.records[k];
++      if (!r) { var a = repdApi(), i = a && a.byRef ? a.byRef(ref) : null; if (i != null) r = a.rec(i); }
++      return r ? recordOf(r, s) : null;
++    }
++    function recordOf(r, s) {
++      var la = s ? s.lat : +r.latitude, lo = s ? s.lon : +r.longitude;
++      return { id: 'repd:' + r.repd_ref, name: String(r.name || ('REPD ' + r.repd_ref)), kind: 'repd', kv: null, lat: la, lon: lo, neighbours: null, source: 'landmark' };
++    }
++    function tryResolver() {
++      if (S.resolver) return true;
++      var GA = P.gridatlas || W.gridatlas;
++      if (GA && typeof GA.resolver === 'function') {
++        try { GA.resolver('repd', resolveRepd); S.resolver = true; } catch (e) { S.resolver = false; }
++      }
++      return S.resolver;
++    }
++    function emit(name, d) {
++      P.emit(name, d);
++      try { W.dispatchEvent(new W.CustomEvent(name, { detail: d })); } catch (e) { /* old browser */ }
++    }
++    function idxOf(x) {
++      if (x == null) return -1;
++      if (typeof x === 'number') return x >= 0 && x < S.sites.length ? x : -1;
++      if (typeof x === 'object') x = x.id || x.ref;
++      var ref = String(x).replace(/^repd:/, '');
++      for (var i = 0; i < S.sites.length; i++) if (S.sites[i].refs.indexOf(ref) >= 0) return i;
++      return -1;
++    }
++    function byRef(ref) { var i = idxOf(ref); return i < 0 ? null : S.sites[i]; }
++    function go(x) {
++      var i = idxOf(x), out;
++      if (i < 0) { out = Promise.reject(new Error('not a landmark: ' + x)); out.catch(function () {}); return out; }
++      var s = S.sites[i]; S.cur = i; ui.now();
++      emit('landmark:select', { site: s });
++      var GA = W.gridatlas && typeof W.gridatlas.navigate === 'function' ? W.gridatlas : null, p;
++      if (GA) p = GA.navigate(tryResolver() ? s.id : recordOf(s.records[0], s), { speed: 'hyper', source: 'landmark' });
++      else p = P.flyTo(s.lat, s.lon, { alt: 600, dist: 1500, label: s.name, source: 'landmark', id: s.id });
++      out = Promise.resolve(p).then(function (rec) { emit('landmark:arrive', { site: s, record: rec || null }); return s; });
++      out.catch(function () {});
++      return out;
++    }
++    function step(d) {
++      if (!S.sites.length) { P.note('Landmarks unknown here: the landmark list did not load.', 3000); return null; }
++      var n = S.sites.length, i = S.cur < 0 ? (d > 0 ? 0 : n - 1) : ((S.cur + d) % n + n) % n;
++      return go(i);
++    }
++
++    // ------------------------------------------------------------ GO > Landmarks (injected; the sheet keeps ownership)
++    var ui = (function () {
++      var sec = null, els = {};
++      function make() {
++        if (sec && D.contains(sec)) return sec;
++        var anchor = D.querySelector('[aria-labelledby="p-sheet-h-go"]');
++        if (!anchor) return null;
++        sec = D.createElement('section');
++        sec.className = 'p-sheet-grp p-lm'; sec.setAttribute('data-p-sheet-cat', 'go'); sec.setAttribute('aria-labelledby', 'p-sheet-h-lm');
++        sec.setAttribute('data-p-lm', '');
++        sec.innerHTML = '<h3 class="p-sheet-h" id="p-sheet-h-lm">Landmarks</h3>' +
++          '<div class="p-lm-nav"><button type="button" class="p-lm-btn" data-p-lm="prev" aria-label="Previous landmark">‹ Previous</button>' +
++          '<button type="button" class="p-lm-btn" data-p-lm="next" aria-label="Next landmark">Next ›</button></div>' +
++          '<p class="p-lm-now" data-p-lm-now aria-live="polite"></p>' +
++          '<details class="p-lm-all"><summary class="p-lm-sum" data-p-lm-sum>All landmark sites</summary><ol class="p-lm-list" data-p-lm-list></ol></details>' +
++          '<p class="p-lm-small" data-p-lm-rule></p><p class="p-lm-small" data-p-lm-src></p>';
++        anchor.parentNode.insertBefore(sec, anchor.nextSibling);
++        var home = sec.parentNode, cat = home && home.getAttribute && home.getAttribute('data-cat');
++        if (cat && cat !== 'go') sec.style.display = 'none';
++        els.now = sec.querySelector('[data-p-lm-now]'); els.list = sec.querySelector('[data-p-lm-list]');
++        els.sum = sec.querySelector('[data-p-lm-sum]'); els.src = sec.querySelector('[data-p-lm-src]');
++        sec.querySelector('[data-p-lm-rule]').textContent = RULE_TXT;
++        sec.addEventListener('click', function (e) {
++          var b = e.target && e.target.closest && e.target.closest('button'); if (!b) return;
++          var a = b.getAttribute('data-p-lm'), ref = b.getAttribute('data-p-lm-ref');
++          if (a === 'prev') step(-1); else if (a === 'next') step(1); else if (ref) go(ref);
++        });
++        render();
++        return sec;
++      }
++      function now() {
++        if (!els.now) return;
++        var s = S.sites[S.cur];
++        els.now.textContent = s ? (S.cur + 1) + ' of ' + S.sites.length + ': ' + s.name + ' (' + siteLine(s) + ')' : '';
++        if (els.list) Array.prototype.forEach.call(els.list.querySelectorAll('button'), function (b, i) { if (i === S.cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
++      }
++      function render() {
++        if (!sec) return;
++        var E = P.esc;
++        els.sum.textContent = S.sites.length ? 'All ' + S.sites.length + ' landmark sites, south to north' : 'Landmark list unknown (did not load)';
++        els.list.innerHTML = S.sites.map(function (s) {
++          return '<li><button type="button" class="p-lm-row" data-p-lm-ref="' + E(s.ref) + '"><span class="p-lm-dot" style="background:' + techOf(s.tech[0])[1] + '"></span>' +
++            '<span class="p-lm-name">' + E(s.name) + '</span><small>' + E(siteLine(s)) + '</small></button></li>';
++        }).join('');
++        els.src.textContent = S.src === 'live' ? 'From the REPD register loaded now: ' + S.label + '. ' + NOTE
++          : S.src === 'seed' ? 'From the REPD extract shipped with Drone View: ' + S.label + '. Replaced by the live register when it loads. ' + NOTE
++          : 'Landmark list unknown: ' + (S.err || 'not loaded') + '.';
++        sec.querySelectorAll('[data-p-lm="prev"],[data-p-lm="next"]').forEach(function (b) { b.disabled = !S.sites.length; });
++        now();
++      }
++      return { make: make, render: function () { make(); render(); }, now: now };
++    })();
++    function mount() { ui.make(); tryResolver(); }
++    mount();
++    if (P.ready) P.ready(function () { setTimeout(mount, 0); });
++    W.addEventListener('load', function () { setTimeout(mount, 0); });
++    W.addEventListener('gridatlas:ready', tryResolver);
++    if (D.addEventListener) D.addEventListener('click', function (e) {
++      var b = e.target && e.target.closest && e.target.closest('[data-p-lm-go]'); if (!b) return;
++      e.preventDefault(); go(b.getAttribute('data-p-lm-go'));
++    });
++    function bindKey(k, label, d, sel) {
++      try { P.key(k, label, function () { step(d); }, { caps: k, el: sel, owner: 'landmarks' }); }
++      catch (e) { try { console.warn('landmarks: key ' + k + ' not bound: ' + (e && e.message || e)); } catch (x) { /* none */ } }
++    }
++    if (P.key) { bindKey('{', 'previous landmark', -1, '[data-p-lm="prev"]'); bindKey('}', 'next landmark', 1, '[data-p-lm="next"]'); }
++
++    P.landmarks = {
++      version: '1', thresholds: R.THRESHOLDS, rule: R, ready: ready,
++      list: function () { return S.recs.slice(); },
++      sites: function () { return S.sites.slice(); },
++      byRef: byRef, go: go,
++      next: function () { return step(1); }, prev: function () { return step(-1); },
++      current: function () { return S.cur < 0 ? null : { index: S.cur, site: S.sites[S.cur] }; },
++      source: function () { return { source: S.src, label: S.label, seed: S.seedMeta, resolver: S.resolver, error: S.err || null }; },
++      stats: function () { return JSON.parse(JSON.stringify(S.stats)); },
++      card: function (ref) { var s = byRef(ref); return s ? cardOf(s) : null; },
++      _resolve: resolveRepd
++    };
++  }
++})(typeof window !== 'undefined' ? window : this, function () {
++  'use strict';
++  // ===================================================================== pure part (no DOM)
++  var THRESHOLDS = {
++    solar_mw_gt: 48,            // solar (ground or roof): strictly above 48 MW
++    bess_mw_gt: 100,            // battery storage: strictly above 100 MW
++    status: 'operational',
++    solar_technologies: ['solar', 'solar_roof'],
++    bess_technologies: ['bess'],
++    strict: true,
++    blank_capacity: 'never a landmark',
++    source: 'Owner addendum 3 (2026-12-06 15:08 Europe/London): landmark projects are REPD records with status operational, ' +
++            'solar over 48 MW or battery storage over 100 MW; strictly greater; unknown capacity is not a landmark.',
++    extract: 'Checked against REPD Q3 2026 (October 2026 extract, cleaned), DESNZ, GridAtlas registry generation 202611132345 ' +
++             '(sha256 fdda9b6e4fd14cb234cdc7baaac9a6c0f45c5594179c2eaa4b58e874ac6d8f58, GridAtlas 98b5004c): 30 records, 29 sites.'
++  };
++  var SITE_MERGE_M = 50, R_M = 6378137, RAD = Math.PI / 180;
++  var HA_PER_MW = { solar: 2.0, solar_roof: 2.0, bess: 0.025 };   // footprint estimate, never a boundary
++  var NUM = /^\s*-?\d+(\.\d+)?\s*$/;
++
++  function capacity(r) {
++    var v = r ? r.capacity_mw : null;
++    if (v == null || typeof v === 'boolean') return null;
++    if (typeof v === 'number') return isFinite(v) ? v : null;
++    if (typeof v === 'string' && NUM.test(v)) return +v;
++    return null;
++  }
++  function coord(v) {
++    if (v == null || typeof v === 'boolean' || v === '') return null;
++    var f = typeof v === 'number' ? v : (typeof v === 'string' && /^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$/.test(v) ? +v : NaN);
++    return isFinite(f) ? f : null;
++  }
++  function inList(x, a) { for (var i = 0; i < a.length; i++) if (a[i] === x) return true; return false; }
++  function isLandmark(r) {
++    if (!r || typeof r !== 'object' || String(r.status == null ? '' : r.status).trim().toLowerCase() !== THRESHOLDS.status) return false;
++    var la = coord(r.latitude), lo = coord(r.longitude);
++    if (la === null || lo === null || Math.abs(la) > 90 || Math.abs(lo) > 180) return false;
++    var mw = capacity(r);
++    if (mw === null) return false;
++    return (inList(r.technology, THRESHOLDS.solar_technologies) && mw > THRESHOLDS.solar_mw_gt) ||
++           (inList(r.technology, THRESHOLDS.bess_technologies) && mw > THRESHOLDS.bess_mw_gt);
++  }
++  function cmpTour(a, b) {   // south to north, then west to east, then REPD ref as text (same as build_landmarks.tour_key)
++    var d = coord(a.latitude) - coord(b.latitude); if (d) return d < 0 ? -1 : 1;
++    d = coord(a.longitude) - coord(b.longitude); if (d) return d < 0 ? -1 : 1;
++    var x = String(a.repd_ref), y = String(b.repd_ref); return x < y ? -1 : x > y ? 1 : 0;
++  }
++  function select(records) {
++    var out = [];
++    for (var i = 0; i < (records ? records.length : 0); i++) if (isLandmark(records[i])) out.push(records[i]);
++    return out.sort(cmpTour);
++  }
++  function distM(la1, lo1, la2, lo2) {
++    var p1 = la1 * RAD, p2 = la2 * RAD, h = Math.pow(Math.sin((p2 - p1) / 2), 2) + Math.cos(p1) * Math.cos(p2) * Math.pow(Math.sin((lo2 - lo1) * RAD / 2), 2);
++    return 2 * R_M * Math.asin(Math.min(1, Math.sqrt(h)));
++  }
++  function footprint(r) {
++    var mw = capacity(r), k = HA_PER_MW[r && r.technology];
++    if (mw === null || !k) return { ha: null, radius_m: null, estimate: true };
++    var ha = mw * k; return { ha: ha, radius_m: Math.sqrt(ha * 10000 / Math.PI), estimate: true };
++  }
++  function siteFootprint(s) {
++    var best = { ha: null, radius_m: 0, estimate: true };
++    for (var i = 0; i < s.records.length; i++) { var f = footprint(s.records[i]); if (f.radius_m > best.radius_m) best = f; }
++    return best;
++  }
++  // records (in tour order) -> sites; a record within 50 m of a site's first record joins it (build_landmarks.sites)
++  function sites(records) {
++    var groups = [], i, j;
++    for (i = 0; i < records.length; i++) {
++      var r = records[i], la = coord(r.latitude), lo = coord(r.longitude), hit = null;
++      for (j = 0; j < groups.length && !hit; j++) {
++        var f = groups[j][0];
++        if (distM(coord(f.latitude), coord(f.longitude), la, lo) <= SITE_MERGE_M) hit = groups[j];
++      }
++      if (hit) hit.push(r); else groups.push([r]);
++    }
++    return groups.map(function (g) {
++      var main = g[0], tech = [], refs = [];
++      for (var k = 0; k < g.length; k++) {
++        if ((capacity(g[k]) || 0) > (capacity(main) || 0)) main = g[k];
++        if (tech.indexOf(g[k].technology) < 0) tech.push(g[k].technology);
++        refs.push(String(g[k].repd_ref));
++      }
++      return { id: 'repd:' + main.repd_ref, ref: String(main.repd_ref), refs: refs, name: String(main.name || ('REPD ' + main.repd_ref)),
++               lat: coord(main.latitude), lon: coord(main.longitude), tech: tech, records: g.slice() };
++    });
++  }
++  function tourOrder(list) {
++    return list.slice().sort(function (a, b) { return cmpTour({ latitude: a.lat, longitude: a.lon, repd_ref: a.ref }, { latitude: b.lat, longitude: b.lon, repd_ref: b.ref }); });
++  }
++  return { THRESHOLDS: THRESHOLDS, SITE_MERGE_M: SITE_MERGE_M, HA_PER_MW: HA_PER_MW, capacity: capacity, isLandmark: isLandmark,
++           select: select, sites: sites, tourOrder: tourOrder, footprint: footprint, siteFootprint: siteFootprint, distM: distM };
++});
+diff --git a/tools/explore/theme/pilot-landmarks.json b/tools/explore/theme/pilot-landmarks.json
+new file mode 100644
+index 0000000..923e01b
+--- /dev/null
++++ b/tools/explore/theme/pilot-landmarks.json
+@@ -0,0 +1,66 @@
++{
++ "schema": "pilot.landmarks.v1",
++ "thresholds": {
++  "solar_mw_gt": 48.0,
++  "bess_mw_gt": 100.0,
++  "status": "operational",
++  "solar_technologies": [
++   "solar",
++   "solar_roof"
++  ],
++  "bess_technologies": [
++   "bess"
++  ],
++  "strict": true,
++  "blank_capacity": "never a landmark",
++  "source": "Owner addendum 3 (2026-12-06 15:08 Europe/London): landmark projects are REPD records with status operational, solar over 48 MW or battery storage over 100 MW; strictly greater; unknown capacity is not a landmark."
++ },
++ "source": {
++  "file": "data/repd_browser_registry_202611132345.json",
++  "repo": "Ventusltd/gridatlas",
++  "commit": "98b5004c",
++  "registry_schema": "gridatlas.browser-registry.v1",
++  "generation": "202611132345",
++  "dataset": "REPD Q3 2026 (October 2026 extract, cleaned)",
++  "publisher": "DESNZ",
++  "upstream_sha256": "d937ae16ad07f43caaaa25b4cee56399e1e9b9bb2ae5ecb7bc88cf9bc092e4b9",
++  "records_in_registry": 11329,
++  "licence": "Contains public sector information licensed under the Open Government Licence v3.0"
++ },
++ "extract_label": "REPD Q3 2026 (October 2026 extract, cleaned) · DESNZ; GridAtlas registry generation 202611132345",
++ "source_sha256": "fdda9b6e4fd14cb234cdc7baaac9a6c0f45c5594179c2eaa4b58e874ac6d8f58",
++ "built": "2026-12-06",
++ "note": "Seed only: replaced in the browser by the live REPD register when it loads. Illustrative public data, not live.",
++ "records": [
++  {"repd_ref":"8101","name":"Litchardon Cross Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":51.045178,"longitude":-4.120972,"repd_operator_or_applicant":"Aura Power & Infinis Energy Services","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"28/02/2024","source_row_sha256":"9ca90396c6ed890717e24265830264a2342eb38347258360d67432f342da42eb","county":"Devon","region":"South West","country":"England"},
++  {"repd_ref":"5080","name":"Eveley Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.0,"status":"operational","latitude":51.107621,"longitude":-1.530196,"repd_operator_or_applicant":"WITHHELD — POSSIBLE INDIVIDUAL","applicant_publication_state":"WITHHELD_POSSIBLE_INDIVIDUAL","source_record_updated":"23/03/2016","source_row_sha256":"152dbfb303b4cdd6daf163652621a0c1dfa523abb7128677bf14d1eb4ab2a8bb","county":"Hampshire","region":"South East","country":"England"},
++  {"repd_ref":"7425","name":"Hatherden Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":51.248273,"longitude":-1.510197,"repd_operator_or_applicant":"Nextpower SPV 10 Limited","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"11/11/2025","source_row_sha256":"76f00668e6468d6213e5df987c5cd2a3e4fd62e9fba357a7eeb8b1019d669550","county":"Hampshire","region":"South East","country":"England"},
++  {"repd_ref":"6502","name":"Cleve Hill Solar Project","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":373.0,"status":"operational","latitude":51.338767,"longitude":0.913885,"repd_operator_or_applicant":"Quinbrook Infrastructure Partners","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"28/07/2025","source_row_sha256":"1373970dd7a0c997948df4ec839390b6412b462b93c108d7ee1a3a55b27414f9","county":"Kent","region":"South East","country":"England"},
++  {"repd_ref":"7856","name":"Cleve Hill Solar Project","technology":"bess","repd_technology":"Battery","capacity_mw":150.0,"status":"operational","latitude":51.338767,"longitude":0.913885,"repd_operator_or_applicant":"Quinbrook Infrastructure Partners","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"28/07/2025","source_row_sha256":"02aac90a3daa5d3ed53ea01fc8cc7099b39cd3a1e31e0c0377be0e7e4308cfd4","county":"Kent","region":"South East","country":"England"},
++  {"repd_ref":"1335","name":"Snarlton Farm (Melksham solar farm)","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.6,"status":"operational","latitude":51.373429,"longitude":-2.089669,"repd_operator_or_applicant":"Foresight","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"01/02/2017","source_row_sha256":"f45abdb3b23372639d37d4ee91a6064cb4dd7997fb8c5b28654156935e5f42b1","county":"Wiltshire","region":"South West","country":"England"},
++  {"repd_ref":"7696","name":"Thurrock Flexible Generation Plant","technology":"bess","repd_technology":"Battery","capacity_mw":150.0,"status":"operational","latitude":51.457726,"longitude":0.383815,"repd_operator_or_applicant":"Thurrock Power","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"26/08/2025","source_row_sha256":"07dfd84fb8b52bb0b8f368355b564d7fa205dc35aa5d9a2412cf31588d481b27","county":"Essex","region":"Eastern","country":"England"},
++  {"repd_ref":"2203","name":"Bradenstoke solar park","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":69.8,"status":"operational","latitude":51.506642,"longitude":-1.968037,"repd_operator_or_applicant":"Defence Infrastructure Organisation & BSR","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"09/07/2024","source_row_sha256":"72080be147c38f3d235b600fa84135a392344d3d292da869d211f8aebe77bfed","county":"Wiltshire","region":"South West","country":"England"},
++  {"repd_ref":"10369","name":"Medebridge Road - Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":51.51064,"longitude":0.291917,"repd_operator_or_applicant":"Medebridge Solar","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"11/11/2025","source_row_sha256":"b4e0672e51c5037d08fa6e04cc09d45d8ee3fe76f1a25459c3c603cf3555019c","county":"Essex","region":"Eastern","country":"England"},
++  {"repd_ref":"6411","name":"Llanwern Solar Farm & Battery Storage","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":75.0,"status":"operational","latitude":51.561299,"longitude":-2.90317,"repd_operator_or_applicant":"NextEnergy Capital LLP","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"31/03/2022","source_row_sha256":"e266fb2d69c492c28bb5de394780d74344ff182f320be9345be3bed9a005e193","county":"Gwent","region":"Wales","country":"Wales"},
++  {"repd_ref":"8051","name":"Larks Green Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":70.0,"status":"operational","latitude":51.577938,"longitude":-2.47741,"repd_operator_or_applicant":"Enso Energy & Iron Acton Green","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"16/05/2023","source_row_sha256":"f5439de29701630a7fe756b276c4938593f79de14026d2dec3bb1b4fbd7cc4e9","county":"Gloucestershire","region":"South West","country":"England"},
++  {"repd_ref":"8357","name":"Crouch Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":51.59002,"longitude":0.376529,"repd_operator_or_applicant":"WITHHELD — POSSIBLE INDIVIDUAL","applicant_publication_state":"WITHHELD_POSSIBLE_INDIVIDUAL","source_record_updated":"30/10/2024","source_row_sha256":"67e20c83b2bcfa0c4edf437950012ce2341bb613b775e1bcc2c7bb24cc2c1567","county":"Essex","region":"Eastern","country":"England"},
++  {"repd_ref":"8136","name":"Kemble Wick","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":51.660349,"longitude":-2.030341,"repd_operator_or_applicant":"Aura Power","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"14/04/2026","source_row_sha256":"86d593146953bf1501bc7430a9e4bf82d7e65f3d0344aebf9fd290a49e2d8449","county":"Gloucestershire","region":"South West","country":"England"},
++  {"repd_ref":"8251","name":"Layer Farm - Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.0,"status":"operational","latitude":51.847062,"longitude":0.846289,"repd_operator_or_applicant":"Layer Solar Farm Limited","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"30/10/2024","source_row_sha256":"3f15a497ca3fcf9ba6f9022793cf46efc174407b0cc04d9c15bb60c63b5a5f3f","county":"Essex","region":"Eastern","country":"England"},
++  {"repd_ref":"10797","name":"Highleadon - Solar Arrays & Battery Storage","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":51.90772,"longitude":-2.34516,"repd_operator_or_applicant":"RWE","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"24/04/2026","source_row_sha256":"5e4352364a625d537812481ec90b92eceaf5e52db283085ec2c205e9d5ab0aeb","county":"Gloucestershire","region":"South West","country":"England"},
++  {"repd_ref":"7840","name":"Croome Airfield Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":52.088397,"longitude":-2.155536,"repd_operator_or_applicant":"Croome Airfield Solar","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"16/01/2026","source_row_sha256":"15e8474b9ca19d326d6901d83af8033155aa190254a8abab8982af5ad3f9a173","county":"West Midlands","region":"West Midlands","country":"England"},
++  {"repd_ref":"12137","name":"Feldon Vale Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":52.197296,"longitude":-1.430563,"repd_operator_or_applicant":"WITHHELD — POSSIBLE INDIVIDUAL","applicant_publication_state":"WITHHELD_POSSIBLE_INDIVIDUAL","source_record_updated":"22/02/2023","source_row_sha256":"384ec58b4bdbc5f2d9fbff0d466ca02d3638bfe9fb9d02bbb84cd47788065cbb","county":"Warwickshire","region":"West Midlands","country":"England"},
++  {"repd_ref":"8479","name":"Breach Farm - Solar farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":67.0,"status":"operational","latitude":52.291893,"longitude":0.349211,"repd_operator_or_applicant":"Octopus Renewables Infrastructure Trust","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"17/04/2026","source_row_sha256":"5e100d8f3fe9ea83669f2bb76c6e0afe3daa3906ab6fd78dfbdf56662d6f0212","county":"Cambridgeshire","region":"Eastern","country":"England"},
++  {"repd_ref":"8528","name":"Doverdale - Solar Farm & Battery Storage","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":52.292591,"longitude":-2.205603,"repd_operator_or_applicant":"RWE","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"24/04/2026","source_row_sha256":"7516d981cba3556aff73738d93d7a34eab8659ead12cd31c57a9d15b47cb0bdf","county":"Worcestershire","region":"West Midlands","country":"England"},
++  {"repd_ref":"16008","name":"Sutton Bridge Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":52.75718,"longitude":0.193144,"repd_operator_or_applicant":"EDF Energy Renewables","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"14/01/2025","source_row_sha256":"9d45a5c20ce9720547ba3edcd5a3b606e39db565b5cf3d79d89d25b37f2cc10d","county":"Lincolnshire","region":"East Midlands","country":"England"},
++  {"repd_ref":"2088","name":"West Raynham","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":52.790502,"longitude":0.744777,"repd_operator_or_applicant":"Bluefield Solar","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"09/04/2015","source_row_sha256":"159b37a4e63c85a16adc930dbf8f17c933a475473a6886885cdcc3a2bcd3ed56","county":"Norfolk","region":"Eastern","country":"England"},
++  {"repd_ref":"9096","name":"Gonerby Moor, Great Gonerby - Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":60.0,"status":"operational","latitude":52.955926,"longitude":-0.674441,"repd_operator_or_applicant":"Sonnedix","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"13/07/2026","source_row_sha256":"1d736b55c7a6986a1d5a1228c9efc71d521cb186f1ecfd064d4594400294926a","county":"Lincolnshire","region":"East Midlands","country":"England"},
++  {"repd_ref":"7256","name":"The Grange","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":53.050562,"longitude":-0.824114,"repd_operator_or_applicant":"WITHHELD — POSSIBLE INDIVIDUAL","applicant_publication_state":"WITHHELD_POSSIBLE_INDIVIDUAL","source_record_updated":"01/04/2021","source_row_sha256":"a939cced3f9a30840cb14902ac77367b6777275c4c5616431fcd58a5cd23109d","county":"Nottinghamshire","region":"East Midlands","country":"England"},
++  {"repd_ref":"7223","name":"Inkersall Grange Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":53.128406,"longitude":-1.06602,"repd_operator_or_applicant":"Nextpower Inkersall Limited","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"10/07/2026","source_row_sha256":"4c6044067fff4a56803643dfd9ba36de9686be2ad7d19b23fa678b6f7993a5b1","county":"Nottinghamshire","region":"East Midlands","country":"England"},
++  {"repd_ref":"2347","name":"Shotwick Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":72.2,"status":"operational","latitude":53.240892,"longitude":-3.022718,"repd_operator_or_applicant":"Foresight Solar Fund","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"02/02/2018","source_row_sha256":"bb4df9662143c0167d60bd980f50ac39cf65d3d512965afdaf05ed1137dfad9b","county":"Flintshire","region":"Wales","country":"Wales"},
++  {"repd_ref":"7889","name":"Grimsby Solar Farm","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":49.9,"status":"operational","latitude":53.560312,"longitude":-0.17352,"repd_operator_or_applicant":"Aura Power","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"23/10/2026","source_row_sha256":"d9acd5d8591d12d7c6a6adbea1aee587b6aacb51887d4f95768dd084315c5192","county":"Humberside","region":"Yorkshire and Humber","country":"England"},
++  {"repd_ref":"10022","name":"Kirkhaw Lane - Battery Storage Energy","technology":"bess","repd_technology":"Battery","capacity_mw":150.0,"status":"operational","latitude":53.721092,"longitude":-1.276017,"repd_operator_or_applicant":"WITHHELD — POSSIBLE INDIVIDUAL","applicant_publication_state":"WITHHELD_POSSIBLE_INDIVIDUAL","source_record_updated":"31/03/2026","source_row_sha256":"69601f64f734e154b7cd807cf0770074606b54819ef1287f13ef1f7547cd328c","county":"West Yorkshire","region":"Yorkshire and Humber","country":"England"},
++  {"repd_ref":"8131","name":"Darlington Road, Skeeby","technology":"solar","repd_technology":"Solar Photovoltaics","capacity_mw":55.0,"status":"operational","latitude":54.411115,"longitude":-1.698936,"repd_operator_or_applicant":"Atrato Onsite Energy & Harmony Energy","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"11/11/2024","source_row_sha256":"9782fa179ba7e011981afe72a2f63361639be313a557856f3982faf22db2c4fc","county":"North Yorkshire","region":"Yorkshire and Humber","country":"England"},
++  {"repd_ref":"9696","name":"Kilmarnock South Substation - Battery storage","technology":"bess","repd_technology":"Battery","capacity_mw":300.0,"status":"operational","latitude":55.578171,"longitude":-4.46746,"repd_operator_or_applicant":"Zenobe Energy","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"10/03/2026","source_row_sha256":"6bd8869cf688b629b79d0a5b791541b7b593db13e444ec20954f943d8d9b1200","county":"Strathclyde","region":"Scotland","country":"Scotland"},
++  {"repd_ref":"11034","name":"Coalburn Energy - Battery Storage","technology":"bess","repd_technology":"Battery","capacity_mw":500.0,"status":"operational","latitude":55.610592,"longitude":-3.848623,"repd_operator_or_applicant":"Alcemi Storage Development Limited","applicant_publication_state":"REPD_AS_PUBLISHED","source_record_updated":"04/09/2026","source_row_sha256":"281b111a4176f47cc4fd35ac1267803ec09c08a35a8ce42f05dd9d5a166e9b19","county":"Strathclyde","region":"Scotland","country":"Scotland"}
++ ]
++}
+diff --git a/tools/explore/theme/test_pilot_landmarks.py b/tools/explore/theme/test_pilot_landmarks.py
+new file mode 100644
+index 0000000..de75c8f
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_landmarks.py
+@@ -0,0 +1,298 @@
++"""Tests for Grid Highway LANDMARKS (theme/pilot-landmarks.js, build_landmarks.py, pilot-landmarks.json; WP16, ARR-1).
++
++Owner addendum 3: landmark projects are REPD records with status operational, solar over 48 MW or battery storage over
++100 MW (strictly greater; unknown capacity is never a landmark), marked with a distinct beacon at every height, listed in
++GO > Landmarks and jumpable with previous / next.
++
++Never touches the real theme folder: the theme is copied to scratch, published with inject.py and served on 127.0.0.1.
++Every request that is not to 127.0.0.1 is aborted. If inject.py does not yet publish pilot/landmarks.json (the
++PILOT_FILES line is a hunk for the integrator), the scratch site gets the file copied in by hand, as that line would.
++Run: python3 -m pytest -q test_pilot_landmarks.py   (browser tests skip without Playwright/Chromium)
++"""
++from __future__ import annotations
++
++import copy, functools, hashlib, http.server, importlib.util, json, os, shutil, socketserver, subprocess, tempfile, threading
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++SRC = HERE if (HERE / 'pilot.js').is_file() else Path(os.environ.get('PILOT_THEME', '/tmp/vk/hwy/wt/tools/explore/theme'))
++SEED = HERE / 'pilot-landmarks.json'
++REGISTRY = Path(os.environ.get('REPD_REGISTRY', '/home/claude/gridatlas/data/repd_browser_registry_202611132345.json'))
++NODE = shutil.which('node')
++
++spec = importlib.util.spec_from_file_location('build_landmarks', HERE / 'build_landmarks.py')
++BL = importlib.util.module_from_spec(spec); spec.loader.exec_module(BL)
++
++AT_THRESHOLD = {'1768': 'Southwick Estate 48.0', '2255': 'Owls Hatch Road 48.0',
++                '8434': 'Minchens Lane 100.0', '12725': 'Capenhurst Lane 100.0'}
++
++
++def _r(ref, tech, mw, status='operational', lat=52.0, lon=-1.0, name=None):
++    return {'repd_ref': ref, 'name': name or f'Fixture {ref}', 'technology': tech, 'capacity_mw': mw, 'status': status,
++            'latitude': lat, 'longitude': lon, 'repd_operator_or_applicant': 'Fixture operator', 'county': 'Fixture'}
++
++
++# edge cases for the rule, shared by Python, node and the browser
++EDGE = [
++    _r('90001', 'solar', 48.0001, lat=51.10), _r('90002', 'solar', 48.0, lat=51.20), _r('90003', 'bess', 100.0, lat=51.30),
++    _r('90004', 'bess', 100.5, lat=51.40), _r('90005', 'solar', None, lat=51.50), _r('90006', 'solar', '', lat=51.60),
++    _r('90007', 'solar', 'n/a', lat=51.70), _r('90008', 'solar', '75', lat=51.80), _r('90009', 'solar', 200, status='under construction', lat=51.90),
++    _r('90010', 'wind_onshore', 300, lat=52.00), _r('90011', 'solar_roof', 49, lat=52.10), _r('90012', 'bess', 150, lat=None),
++    _r('90013', 'solar', True, lat=52.30), _r('90014', 'solar', float('nan'), lat=52.40), _r('90015', 'bess', 120, status=' Operational ', lat=52.50),
++]
++EDGE_EXPECT = ['90001', '90004', '90008', '90011', '90015']
++
++
++# ------------------------------------------------------------------ data and rule (no browser)
++def test_seed_contents_and_provenance():
++    doc = json.loads(SEED.read_text(encoding='utf-8'))
++    assert doc['schema'] == 'pilot.landmarks.v1'
++    t = doc['thresholds']
++    assert (t['solar_mw_gt'], t['bess_mw_gt'], t['status'], t['strict']) == (48.0, 100.0, 'operational', True)
++    assert 'addendum 3' in t['source'] and '2026-12-06' in t['source']
++    assert len(doc['source_sha256']) == 64 and doc['source']['generation'] == '202611132345' and doc['source']['commit']
++    assert 'October 2026 extract' in doc['extract_label']
++    refs = [r['repd_ref'] for r in doc['records']]
++    assert len(refs) == 30 and len(set(refs)) == 30
++    assert len(BL.sites(doc['records'])) == 29
++    assert {'6502', '7856', '2347'} <= set(refs)
++    assert not set(AT_THRESHOLD) & set(refs), 'records at exactly the threshold must be left out'
++    assert all(BL.is_landmark(r) for r in doc['records'])
++    assert {r['technology'] for r in doc['records']} <= {'solar', 'solar_roof', 'bess'}
++    assert refs == [r['repd_ref'] for r in BL.select(doc['records'])], 'seed must be in tour order (south to north)'
++    cleve = [s for s in BL.sites(doc['records']) if s[0]['repd_ref'] in ('6502', '7856')][0]
++    assert sorted(r['repd_ref'] for r in cleve) == ['6502', '7856']
++
++
++def test_python_rule_edges():
++    assert [r['repd_ref'] for r in BL.select(EDGE)] == EDGE_EXPECT
++
++
++@pytest.mark.skipif(not REGISTRY.is_file(), reason='GridAtlas REPD registry not on this machine')
++def test_seed_rebuilds_from_registry():
++    assert hashlib.sha256(REGISTRY.read_bytes()).hexdigest() == json.loads(SEED.read_text())['source_sha256']
++    assert BL.main(['--registry', str(REGISTRY), '--out', str(SEED), '--check']) == 0
++    reg = json.loads(REGISTRY.read_text(encoding='utf-8'))
++    got = {r['repd_ref'] for r in reg['records'] if r['repd_ref'] in AT_THRESHOLD}
++    assert got == set(AT_THRESHOLD), 'the four threshold records exist in the registry (so the exclusion is meaningful)'
++
++
++@pytest.mark.skipif(not NODE, reason='node not installed')
++def test_node_selector_agrees_with_python_build():
++    with tempfile.TemporaryDirectory() as td:
++        fx = Path(td) / 'edge.json'
++        fx.write_text(json.dumps(EDGE).replace('NaN', '"NaN-as-text"'))
++        script = (
++            "const R = require(process.argv[1]); const fs = require('fs');"
++            "const out = {}; const seed = JSON.parse(fs.readFileSync(process.argv[2]));"
++            "out.edge = R.select(JSON.parse(fs.readFileSync(process.argv[3]))).map(r => r.repd_ref);"
++            "const s = R.select(seed.records); out.seed = s.map(r => r.repd_ref); out.sites = R.tourOrder(R.sites(s)).map(x => x.refs);"
++            "out.fp = R.footprint(s.find(r => r.repd_ref === '6502'));"
++            "if (process.argv[4] && fs.existsSync(process.argv[4])) out.reg = R.select(JSON.parse(fs.readFileSync(process.argv[4])).records).map(r => r.repd_ref);"
++            "process.stdout.write(JSON.stringify(out));")
++        res = subprocess.run([NODE, '-e', script, str(HERE / 'pilot-landmarks.js'), str(SEED), str(fx), str(REGISTRY)],
++                             capture_output=True, text=True, timeout=120, check=True)
++    out = json.loads(res.stdout)
++    edge = [dict(r, capacity_mw='NaN-as-text') if r['repd_ref'] == '90014' else r for r in EDGE]
++    assert out['edge'] == [r['repd_ref'] for r in BL.select(edge)] == EDGE_EXPECT
++    seed = json.loads(SEED.read_text())['records']
++    assert out['seed'] == [r['repd_ref'] for r in BL.select(seed)]
++    assert out['sites'] == [[r['repd_ref'] for r in s] for s in BL.sites(BL.select(seed))]
++    assert out['fp']['estimate'] is True and 1400 < out['fp']['radius_m'] < 1700   # 373 MW solar at 2.0 ha/MW
++    if 'reg' in out:
++        assert out['reg'] == [r['repd_ref'] for r in seed]
++
++
++# ------------------------------------------------------------------ browser
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++browser_only = pytest.mark.skipif(CH is None or not (SRC / 'pilot.js').is_file(), reason='Playwright or the theme folder unavailable')
++
++
++def _fixture_registry():
++    seed = {r['repd_ref']: r for r in json.loads(SEED.read_text())['records']}
++    recs = [copy.deepcopy(seed['6502']), copy.deepcopy(seed['2347']),
++            _r('91001', 'solar', 60.0, lat=52.60, lon=-0.50, name='Fixture Solar Sixty'),
++            _r('91002', 'bess', 100.0, lat=52.70, lon=-0.60, name='Fixture Battery At Threshold'),
++            _r('91003', 'solar', None, lat=52.80, lon=-0.70, name='Fixture Blank Capacity'),
++            _r('91004', 'solar', '', lat=52.85, lon=-0.75, name='Fixture Empty Capacity'),
++            _r('91005', 'bess', 250.0, status='under construction', lat=52.90, lon=-0.80),
++            _r('91006', 'solar_roof', 49.0, lat=53.00, lon=-0.90, name='Fixture Roof')]
++    return {'schema': 'gridatlas.browser-registry.v1', 'generation': 'FIXTURE',
++            'source': {'dataset': 'FIXTURE registry (test only)', 'publisher': 'test'}, 'records': recs}
++
++
++class _Quiet(http.server.SimpleHTTPRequestHandler):
++    def log_message(self, *a):
++        pass
++
++
++@pytest.fixture(scope='module')
++def site_url():
++    root = Path(tempfile.mkdtemp(prefix='pilot-landmarks-test-'))
++    theme = root / 'theme'
++    shutil.copytree(SRC, theme, ignore=shutil.ignore_patterns('__pycache__', '.pytest_cache'))
++    for f in ('pilot-landmarks.js', 'pilot-landmarks.css', 'pilot-landmarks.json'):
++        shutil.copyfile(HERE / f, theme / f)
++    sp = importlib.util.spec_from_file_location('inject_landmarks', theme / 'inject.py')
++    inj = importlib.util.module_from_spec(sp); sp.loader.exec_module(inj)
++    site = root / 'site'
++    vers = inj.copy_assets(site)
++    inj.sync_pilot(site, vers)
++    if not (site / 'pilot' / 'landmarks.json').is_file():   # integrator hunk: ('pilot-landmarks.json', 'pilot/landmarks.json')
++        shutil.copyfile(theme / 'pilot-landmarks.json', site / 'pilot' / 'landmarks.json')
++    (site / 'pilot' / 'fixture-repd.json').write_text(json.dumps(_fixture_registry()))
++    (site / 'index.html').write_text('<!doctype html><title>Explore Code</title><p>hub</p>')
++    (site / 'favicon.ico').write_bytes(b'')
++    (site / 'theme' / 'play-index.json').write_text('{}')
++    assert 'pilot-landmarks.js' in (site / 'pilot' / 'index.html').read_text()
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=str(site)))
++    srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    yield f'http://127.0.0.1:{srv.server_address[1]}/pilot/index.html'
++    srv.shutdown()
++    shutil.rmtree(root, ignore_errors=True)
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++def _open(browser, url, query='?offline=1', reduced=False):
++    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True,
++                              reduced_motion='reduce' if reduced else 'no-preference')
++    ctx.add_init_script("try { localStorage.setItem('p-stick-hint', '1'); } catch (e) {}")
++    pg = ctx.new_page(); errs = []
++    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    pg.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort())
++    pg.goto(url + query, wait_until='load')
++    pg.wait_for_function('window.PILOT && PILOT.debug && PILOT.debug().ready && PILOT.landmarks', timeout=20000)
++    pg.evaluate('PILOT.landmarks.ready')
++    pg.wait_for_timeout(200)
++    pg.evaluate('PILOT.stop && PILOT.stop()')
++    return ctx, pg, errs
++
++
++def _mine(errs):
++    return [e for e in errs if 'landmark' in e.lower()]
++
++
++@browser_only
++def test_seed_in_browser_and_go_list(site_url, browser):
++    ctx, pg, errs = _open(browser, site_url)
++    r = pg.evaluate("""(() => { const L = PILOT.landmarks, refs = L.list().map(r => r.repd_ref);
++      const cl = L.byRef('7856'); return { n: refs.length, sites: L.sites().length, src: L.source().source, refs,
++      cleve: cl && cl.refs.slice().sort(), sameSite: L.byRef('6502') === null ? false : L.byRef('6502').id === cl.id,
++      shot: !!L.byRef('2347'), thr: L.thresholds, sha: L.source().seed && L.source().seed.sha256,
++      lats: L.sites().map(s => s.lat) }; })()""")
++    assert r['n'] == 30 and r['sites'] == 29 and r['src'] == 'seed', r
++    assert r['cleve'] == ['6502', '7856'] and r['sameSite'] and r['shot']
++    assert not set(AT_THRESHOLD) & set(r['refs'])
++    assert r['thr']['solar_mw_gt'] == 48 and r['thr']['bess_mw_gt'] == 100 and len(r['sha']) == 64
++    assert r['lats'] == sorted(r['lats']), 'tour order is south to north'
++    # GO > Landmarks: right after the "Go to" group, 29 rows, 44 px buttons
++    pg.evaluate("PILOT.sheet ? PILOT.sheet.toggle('go') : 0"); pg.wait_for_timeout(300)
++    g = pg.evaluate("""(() => { const s = document.querySelector('[data-p-lm]'); if (!s) return null;
++      const prev = s.previousElementSibling; const bs = [...s.querySelectorAll('[data-p-lm="prev"],[data-p-lm="next"]')];
++      return { after: prev && prev.getAttribute('aria-labelledby'), cat: s.getAttribute('data-p-sheet-cat'), rows: s.querySelectorAll('.p-lm-row').length,
++        h: bs.map(b => b.getBoundingClientRect().height), keys: bs.map(b => b.getAttribute('aria-keyshortcuts')),
++        src: s.querySelector('[data-p-lm-src]').textContent, rule: s.querySelector('[data-p-lm-rule]').textContent }; })()""")
++    assert g and g['after'] == 'p-sheet-h-go' and g['cat'] == 'go' and g['rows'] == 29, g
++    assert all(h >= 44 for h in g['h']), g['h']
++    assert g['keys'] == ['{', '}'], g['keys']
++    assert 'shipped with Drone View' in g['src'] and 'not live' in g['src'] and 'October 2026' in g['src']
++    assert 'over 48 MW' in g['rule'] and 'over 100 MW' in g['rule'] and 'unknown capacity' in g['rule']
++    assert not _mine(errs), errs
++    ctx.close()
++
++
++@browser_only
++def test_live_registry_replaces_seed(site_url, browser):
++    ctx, pg, errs = _open(browser, site_url, query='?repdsrc=fixture-repd.json')
++    assert pg.evaluate('PILOT.landmarks.source().source') == 'seed'
++    r = pg.evaluate("""new Promise((res, rej) => {
++      PILOT.on('landmarks:source', d => res({ d, refs: PILOT.landmarks.list().map(r => r.repd_ref), src: PILOT.landmarks.source() }));
++      PILOT.layer('repd')._api.load().catch(e => rej(String(e)));
++      setTimeout(() => rej('no landmarks:source within 20 s'), 20000); })""")
++    assert r['d']['source'] == 'live' and r['src']['source'] == 'live', r
++    assert sorted(r['refs']) == ['2347', '6502', '91001', '91006'], r['refs']   # 100.0 MW, blank, empty and non-operational left out
++    assert pg.evaluate("document.querySelectorAll('[data-p-lm] .p-lm-row').length") == 4
++    assert 'loaded now' in pg.evaluate("document.querySelector('[data-p-lm-src]').textContent")
++    assert not _mine(errs), errs
++    ctx.close()
++
++
++@browser_only
++def test_beacon_every_height_and_budget(site_url, browser):
++    ctx, pg, errs = _open(browser, site_url)
++    # national height (lod 5): over the middle of England looking down
++    pg.evaluate("PILOT.flyTo(52.6, -1.6, { instant: true, alt: 400000, dist: 150000, hdg: 0, pitch: -1.3 })")
++    pg.wait_for_timeout(600)
++    s5 = pg.evaluate("PILOT.landmarks.stats()")
++    assert s5['lod'] == 5 and s5['drawn'] >= 10, s5
++    assert pg.evaluate("PILOT.layer('landmarks').wide === true")
++    # street height (lod 0) at Cleve Hill
++    pg.evaluate("PILOT.flyTo(51.338767, 0.913885, { instant: true, alt: 300, dist: 1500, hdg: 0 })")
++    pg.wait_for_timeout(500)
++    s0 = pg.evaluate("PILOT.landmarks.stats()")
++    assert s0['lod'] == 0 and s0['drawn'] >= 1 and s0['glow'] and s0['pulse'] and not s0['jump'], s0
++    # pick the Cleve Hill beacon: card with REPD fields and the estimate wording
++    card = pg.evaluate("""(() => { const L = PILOT.layer('landmarks'), c = PILOT.landmarks.card('6502');
++      return { html: c.html, title: c.title }; })()""")
++    assert 'Cleve Hill' in card['title'] and 'as published' in card['html'] and 'estimate' in card['html'] and '7856' in card['html']
++    # during a jump: plain glyph only (no glow, no pulse, no labels)
++    if pg.evaluate("!!(window.gridatlas && gridatlas.navigate && PILOT.budget)"):
++        pg.evaluate("window._j = gridatlas.navigate({ lat: 55.86, lon: -4.25 }, { speed: 'normal' }).catch(e => e.code); 0")
++        pg.wait_for_timeout(900)
++        sj = pg.evaluate("PILOT.landmarks.stats()")
++        assert sj['jump'] and not sj['glow'] and not sj['pulse'] and sj['labels'] == 0, sj
++        pg.evaluate("gridatlas.abort && gridatlas.abort()")
++    assert not _mine(errs), errs
++    ctx.close()
++
++
++@browser_only
++def test_keys_step_through_sites_and_navigate(site_url, browser):
++    ctx, pg, errs = _open(browser, site_url, reduced=True)
++    pg.evaluate("""window._ev = []; PILOT.on('landmark:select', d => _ev.push(['select', d.site.id]));
++      PILOT.on('landmark:arrive', d => _ev.push(['arrive', d.site.id, d.record && d.record.id])); 0""")
++    sites = pg.evaluate("PILOT.landmarks.sites().map(s => s.id)")
++    pg.keyboard.press('}')
++    pg.wait_for_function("window._ev.filter(e => e[0] === 'arrive').length >= 1", timeout=10000)
++    assert pg.evaluate("PILOT.landmarks.current().index") == 0
++    pg.keyboard.press('}')
++    pg.wait_for_function("window._ev.filter(e => e[0] === 'arrive').length >= 2", timeout=10000)
++    cur = pg.evaluate("PILOT.landmarks.current()")
++    assert cur['index'] == 1 and cur['site']['id'] == sites[1]
++    ev = pg.evaluate('window._ev')
++    assert [e[0] for e in ev] == ['select', 'arrive', 'select', 'arrive'], ev
++    assert ev[3][1] == sites[1] and ev[3][2] == sites[1], ev   # navigate resolved with the repd: record
++    c = pg.evaluate('PILOT.camLL()'); s = pg.evaluate(f"PILOT.landmarks.byRef('{sites[1][5:]}')")
++    assert pg.evaluate(f"PILOT.dist({c['lat']}, {c['lon']}, {s['lat']}, {s['lon']})") < 5000
++    pg.keyboard.press('{')
++    pg.wait_for_function("window._ev.filter(e => e[0] === 'arrive').length >= 3", timeout=10000)
++    assert pg.evaluate("PILOT.landmarks.current().index") == 0
++    # the repd: resolver: registered with HYPERJUMP when it offers one; either way a repd id resolves to the site
++    src = pg.evaluate("PILOT.landmarks.source()")
++    has = pg.evaluate("!!((PILOT.gridatlas || window.gridatlas || {}).resolver)")
++    assert src['resolver'] == has
++    assert pg.evaluate("PILOT.landmarks._resolve('repd:7856').id") == 'repd:7856'
++    assert not _mine(errs), errs
++    ctx.close()
+-- 
+2.43.0
+

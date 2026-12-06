@@ -1,0 +1,28 @@
+diff --git a/.github/workflows/explore-code.yml b/.github/workflows/explore-code.yml
+index 3c3afc1..6ef4d32 100644
+--- a/.github/workflows/explore-code.yml
++++ b/.github/workflows/explore-code.yml
+@@ -88,6 +88,23 @@ jobs:
+           du -sh "$D"
+           exit 0
+ 
++      - name: Data hosts answer (Drone View)
++        # Gate before the deploy (tools/explore/live/check_hosts.py, no browser): every data request Drone View makes
++        # (tools/explore/live/live_urls.json) must answer 200 from its first-choice host, with an allow-origin header
++        # for the site, no cross-origin redirect, no HTML, a valid certificate and at least the byte floor. Same-origin
++        # files are skipped (this build is not live yet); pilot-live-smoke checks them after the deploy.
++        # Hard fail on push and dispatch. The nightly run only warns, so a GridAtlas outage at 03:41 does not stop the
++        # site refreshing. Repository variable DATA_HOST_CHECK=warn turns the hard fail off in one click while
++        # GridAtlas is down for a known reason.
++        env:
++          DATA_HOST_CHECK: ${{ (github.event_name == 'schedule' || vars.DATA_HOST_CHECK == 'warn') && 'warn' || 'fail' }}
++        run: |
++          if [ ! -f cosmic/tools/explore/live/check_hosts.py ]; then
++            echo "::warning::tools/explore/live/check_hosts.py not in this commit; data hosts not checked"; exit 0
++          fi
++          python cosmic/tools/explore/live/check_hosts.py --urls cosmic/tools/explore/live/live_urls.json \
++            --require-first --skip-same-origin --mode "$DATA_HOST_CHECK" --out host_check.json
++
+       - name: Assemble the site
+         run: |
+           mkdir _site

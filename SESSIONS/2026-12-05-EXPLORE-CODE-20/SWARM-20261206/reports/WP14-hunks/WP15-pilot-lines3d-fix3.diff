@@ -1,0 +1,83 @@
+--- a/tools/explore/theme/pilot-lines3d.js
++++ b/tools/explore/theme/pilot-lines3d.js
+@@ -10,6 +10,9 @@
+    Cheap on phones: a per-frame budget of projected points (phone 2,400, desktop 7,000), sag drawn only where it
+    would be at least ~1 px on screen, implied tower ticks only when near, a beacon cap (phone 120, desktop 360).
+    Over budget everything degrades to straight raised chords, never to nothing.
++   PERF fix 3 (SV-5 / WP14): with PILOT.budget present the sag points come from the shared pool (take('lines3d', n) in
++   chunks, at most 2,400 a frame on a phone, so an empty pool means straight chords, never nothing), beacons are capped by caps(v).nodes, no catenary or tower ticks when caps(v).towers is false or during
++   a jump, and cables are dashed only at lod 0 (one setLineDash per frame, never inside the per-band loop).
+    API (window.PILOT.lines3d): on(), set(on), active(), placement(props), geo(kv), altAt(kv, lat, lon, place),
+    strokeKind(...) (used by pilot-grid.js), cardNote(kv, place), stats(). Events: in 'lines3d:set' {on};
+    out 'lines3d:state' {on}. No globals besides window.PILOT. */
+@@ -69,9 +72,12 @@
+   // segs: segment start indices into ll (Float32Array [lat, lon, ...]); placeOf(s) -> 0/1/2; col: colour;
+   // onPick(x1, y1, x2, y2, s): screen chord of every drawn segment (for taps); budget: shared frame state.
+   function newFrame(v) {
+-    var ph = phone(v);
+-    return { pts: 0, budget: ph ? PT_BUDGET.phone : PT_BUDGET.desk, towers: 0, towerCap: ph ? TOWER_CAP.phone : TOWER_CAP.desk,
+-             segs: 0, cable: 0, raised: 0, clipped: 0, sagged: 0, beacons: 0, phone: ph };
++    var ph = phone(v), want = ph ? PT_BUDGET.phone : PT_BUDGET.desk, B = P.budget, c = B ? B.caps(v) : null;
++    var jump = !!(B && B.jumping && B.jumping()), solid = !!(c && (!c.towers || jump));   // PERF fix 3: no sag / towers
++    return { pts: 0, budget: B ? 0 : want, want: solid ? 0 : want, asked: B ? 0 : want, B: B, towers: 0,
++             towerCap: solid ? 0 : ph ? TOWER_CAP.phone : TOWER_CAP.desk,
++             beaconCap: Math.min(ph ? BEACON_CAP.phone : BEACON_CAP.desk, c ? c.nodes : 1e9),
++             dash: (v.lod || 0) === 0, segs: 0, cable: 0, raised: 0, clipped: 0, sagged: 0, beacons: 0, phone: ph };
+   }
+   var fr = null, frStamp = -1;
+   function frame(v, now) { if (!fr || frStamp !== now) { fr = newFrame(v); frStamp = now; st.stats = fr; } return fr; }
+@@ -100,6 +106,9 @@
+       var sagPx = G.sag * f / Math.max(1, d);           // how big the sag would be on screen
+       var k = sagPx < 0.8 ? 0 : sagPx < 3 ? 2 : sagPx < 10 ? 4 : 8;
+       if (n * k > 96) k = Math.max(0, Math.floor(96 / n));
++      if (k && F.pts + n * k > F.budget && F.asked < F.want) {   // PERF fix 3: top up from the shared pool in chunks
++        var ask = Math.min(F.want - F.asked, Math.max(300, n * k)); F.asked += ask; F.budget += F.B.take('lines3d', ask);
++      }
+       if (k && F.pts + n * k > F.budget) k = 0;         // over budget: straight chord at conductor height
+       P0.moveTo(A.x, A.y);
+       if (!k) P0.lineTo(B.x, B.y);
+@@ -135,21 +144,27 @@
+         g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = wd + 2; g.stroke(paths[b]);
+         g.strokeStyle = col; g.lineWidth = wd; g.stroke(paths[b]);
+       }
+-      if (ucab[b]) {
+-        g.setLineDash([Math.max(3, 7 * BANDS[b][1]), Math.max(3, 5 * BANDS[b][1])]);
+-        g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = wd + 1.6; g.stroke(cab[b]);
+-        g.strokeStyle = col; g.lineWidth = Math.max(1, wd * 0.85); g.stroke(cab[b]);
+-        g.setLineDash([]);
+-      }
+     }
++    // cables: dashed only at lod 0 (one dash pattern for all bands, set once); above it a thin, fainter solid line,
++    // so cables still read apart from raised lines without a per-band setLineDash (slow on phone Canvas)
++    var anyCab = ucab[0] || ucab[1] || ucab[2] || ucab[3];
++    if (anyCab && F.dash) g.setLineDash([7, 5]);
++    if (anyCab) for (var bc = 0; bc < BANDS.length; bc++) {
++      if (!ucab[bc]) continue;
++      var wc = G.w * BANDS[bc][1];
++      g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = wc + 1.6; g.stroke(cab[bc]);
++      g.globalAlpha = F.dash ? 1 : 0.6; g.strokeStyle = col; g.lineWidth = Math.max(1, wc * (F.dash ? 0.85 : 0.6)); g.stroke(cab[bc]); g.globalAlpha = 1;
++    }
++    if (anyCab && F.dash) g.setLineDash([]);
+     if (clipped.length && v.line) {   // segments crossing the near plane: the core clips them (nearest band)
+       F.clipped += clipped.length;
+       [true, false].forEach(function (upGroup) {
+         var any = false; g.beginPath();
+         clipped.forEach(function (c) { if (c[6] === upGroup) { v.line([c[0], c[1], c[2]], [c[3], c[4], c[5]]); any = true; } });
+         if (!any) return;
+-        if (!upGroup) g.setLineDash([11, 8]);   // cables stay dashed right up to the camera
+-        g.strokeStyle = col; g.lineWidth = G.w * BANDS[0][1]; g.stroke(); g.setLineDash([]);
++        var dash = !upGroup && F.dash;
++        if (dash) g.setLineDash([11, 8]);   // cables stay dashed right up to the camera (lod 0 only)
++        g.strokeStyle = col; g.lineWidth = G.w * BANDS[0][1]; g.stroke(); if (dash) g.setLineDash([]);
+       });
+     }
+     g.restore();
+@@ -163,7 +178,7 @@
+       this._n = 0;
+       if (!st.on) return;
+       var sl = P.layer && P.layer('grid-subs'); if (!sl || !sl.visible || !sl._drawn || !sl._drawn.length) return;
+-      var F = frame(v, now), cap = F.phone ? BEACON_CAP.phone : BEACON_CAP.desk;
++      var F = frame(v, now), cap = F.beaconCap;   // PERF fix 3: min(class cap, PILOT.budget.caps(v).nodes)
+       var list = sl._drawn.filter(function (o) { return o.c && o.la != null; });
+       if (list.length > cap) { list.sort(function (a, b) { return b.c - a.c || a.d - b.d; }); list = list.slice(0, cap); }
+       var agl = Math.max(1, (v.cam && v.cam.agl) || 1), grow = Math.min(60, Math.max(1, agl / 1200));

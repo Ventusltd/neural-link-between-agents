@@ -1,0 +1,23 @@
+{
+ "approx": true,
+ "ended": "2026-12-06T15:57:30Z",
+ "id": "WP02",
+ "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP02.json",
+ "lane": "INTEGRATION",
+ "lessons": [
+  "A plain revert of a push that added a service worker deletes it and can strand phones: keep a self-removing worker ready.",
+  "Read back every deploy within its window: one push today was live for 15 minutes and never checked."
+ ],
+ "model": "opus",
+ "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP02",
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP02.md",
+ "role": "integrator",
+ "schema": "swarm-run.v1",
+ "seq": 12,
+ "started": "2026-12-06T15:37:00Z",
+ "status": "done",
+ "summary": "Read back dd15421 as live at 15:56Z. A rollback rehearsal showed that a plain revert of stage 2 deletes the offline worker; a keep-worker patch is in ops/live/.",
+ "title": "Live sentinel: read back dd15421 and every later deploy; rollback drill",
+ "updated": "2026-12-06T16:38:19Z",
+ "wave": 1
+}

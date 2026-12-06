@@ -1,0 +1,20 @@
+--- a/tools/explore/theme/pilot-grid.js
++++ b/tools/explore/theme/pilot-grid.js
+@@ -181,7 +181,8 @@
+       frame++; this._nseg = 0; this._segLine.length = 0; this._drawnSegs = 0;
+       var b = clampBox(v); if (!b) return;
+       var lod = v.lod || 0, cap = SEG_CAP[Math.min(3, lod)], useCoarse = lod >= 2, self = this, total = 0;
+-      if (P.budget) cap = P.budget.take('grid', cap);   // PERF: one shared segment pool per frame
++      // PERF (WP14): one shared segment pool per frame, granted per voltage at the count actually drawn (400 kV
++      // first), so the rest of the pool stays for LINES3D sag points and the layers after this one
+       var kinds = lodKinds(lod).filter(function (k) { return on[k] && LN[k]; });
+       g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+       kinds.forEach(function (k) {
+@@ -190,6 +191,7 @@
+         var segs = [];
+         cellsOf(b, function (key) { var a = idx.get(key); if (!a) return; for (var i = 0; i < a.length; i++) { var s = a[i]; if (stp[s] !== frame && ok[s]) { stp[s] = frame; segs.push(s); } } });
+         if (total + segs.length > cap) segs.length = Math.max(0, cap - total);
++        if (P.budget) segs.length = P.budget.take('grid', segs.length);
+         total += segs.length;
+         var pts = [];
+         // LINES3D: overhead at an illustrative conductor height with sag between implied towers, cables dashed at

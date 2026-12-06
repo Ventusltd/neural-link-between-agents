@@ -1,0 +1,426 @@
+From b4c27dd6da0dbcf569e1038364413e21876edbd1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 15:42:29 +0000
+Subject: [PATCH 1/2] Grid Highway graph: nidFor, coverage and ids for all
+ 5,800 substations (WP11, NAV-3)
+
+- PILOT.graph.nidFor(lat, lon, name) / nidFor(row with ix): contract id of the GridAtlas substation
+  at that point (1 m; name or feature index breaks ties), null before the full list is joined and
+  when ambiguous (never a guess).
+- PILOT.graph.coverage(): counts null while unknown, never 0; nearest(..., {all:true}) is
+  substations only across all 5,800.
+- Caveat now says 66 kV links are not in the graph: unknown, not absent.
+- build_graph.py cls_of: no mapped voltage is None, never class 33 (traced: atlas-v9 has no empty
+  voltage; pilot-graph.json is byte-identical to a rebuild, sha c87b8b41 unchanged).
+- Tests: unique ids and byId round trip for all 5,800, nidFor 5,800 of 5,800 by row, kv parity
+  loader vs builder, and the id rule compared with the GridAtlas preview module (0 mismatches).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/build_graph.py      |   7 +
+ tools/explore/theme/pilot-graph.js      |  51 +++++-
+ tools/explore/theme/test_pilot_graph.py | 216 ++++++++++++++++++++++++
+ 3 files changed, 268 insertions(+), 6 deletions(-)
+
+diff --git a/tools/explore/theme/build_graph.py b/tools/explore/theme/build_graph.py
+index 10d54a3..56b1ee6 100644
+--- a/tools/explore/theme/build_graph.py
++++ b/tools/explore/theme/build_graph.py
+@@ -19,6 +19,8 @@ Method (an illustrative model from public map data, not a connection study, not
+  4. Ways that start and end on the same substation are dropped (counted). Parallel ways between the same two nodes
+     and class collapse into one edge with a circuit count 'c' (ways, not verified circuits).
+ Lengths are along mapped vertices, great-circle on R = 6378.137 km (grid-distance-maths R_ATLAS).
++No 66 kV line file is read: 66 kV connections are unknown in this graph, not absent (the loader's caveat says so).
++A substation with no mapped voltage gets kv null (unknown), never 33; pilot-graph.js clsOf follows the same rule.
+ 
+ Usage:
+     python3 -I build_graph.py [--src DIR_OR_URL] [--out pilot-graph.json]
+@@ -81,6 +83,11 @@ def slug(t):
+ 
+ 
+ def cls_of(mx):
++    """Voltage class of the highest mapped voltage in volts. No mapped voltage (None, 0 or below) is None: unknown,
++    never the 33 kV class (lead decision 7). The 33 class covers mapped voltages above 0 and below 50 kV; the atlas-v9
++    file is 33 kV and above (traced 2026-12-06: all 5,800 features carry a parseable voltage of at least 33 kV)."""
++    if mx is None or not mx > 0:
++        return None
+     return 400 if mx >= 350000 else 275 if mx >= 200000 else 132 if mx >= 100000 else 66 if mx >= 50000 else 33
+ 
+ 
+diff --git a/tools/explore/theme/pilot-graph.js b/tools/explore/theme/pilot-graph.js
+index 9581f2d..b513dd2 100644
+--- a/tools/explore/theme/pilot-graph.js
++++ b/tools/explore/theme/pilot-graph.js
+@@ -20,7 +20,11 @@
+      path(a, b, o)         shortest route by mapped line length: {ids, nodes, coords:[[lat,lon]...], km, hops, kv:[...]}
+                            or null (graph.why says why). a/b: node id, node record or {lat, lon} (snapped to the
+                            nearest graph node). o.kv: use only edges of at least this class (e.g. 275).
+-     find(q, n)            nodes whose name contains q (case-insensitive), named nodes first
++     find(q, n)            nodes whose name contains q (case-insensitive), named nodes first; all 5,800 after the join
++     nidFor(lat, lon, name) contract id of the GridAtlas substation at that point (within 1 m; name breaks ties), or
++     nidFor(row)           by row.ix (GridAtlas feature index, as pilot-subfind.js rows carry); null until the full list
++                           is joined (status.all 'ready'), and null when no or several substations match (never a guess)
++     coverage()            {substations, connected, unconnected, all}: counts are null while unknown, never 0
+      stats, caveat, credit, src, ready, why
+    }
+    Data: theme/pilot-graph.json (served as pilot/graph.json), DERIVED by /tmp/vk/hwy/GRAPH/build_graph.py from the
+@@ -38,6 +42,9 @@
+   var URL_GRAPH = 'graph.json';
+   var REL = 'atlas/releases/202608300453-atlas-v9/data/', SUBS_FILE = 'grid_substations.geojson';
+   var CAVEAT = 'Illustrative network model from public map data; not live; not a connection study. A missing link is unknown, never zero.';
++  // graph.json (frozen, pinned by gridatlas#169) carries its own caveat; this line is always added to it
++  var CAVEAT_66 = '66 kV links are not in this graph (no 66 kV line file was used): a 66 kV connection is unknown, not absent.';
++  var NID_M = 1.0;   // nidFor match radius in metres (graph.json rounds points to 5 decimals, at most 0.7 m)
+   var RAD = Math.PI / 180, R_KM = 6378.137, CELL = 10;   // 0.1 degree index cells
+ 
+   function km(la1, lo1, la2, lo2) {
+@@ -67,7 +74,7 @@
+     nodes: [], ready: false, why: '', caveat: CAVEAT, credit: 'Data © OpenStreetMap contributors (ODbL), via GridAtlas atlas-v9',
+     stats: null, src: null, status: { graph: 'off', all: 'off' }
+   };
+-  var byId = {}, clash = {}, adj = [], idx = {}, loadP = null, allP = null;
++  var byId = {}, clash = {}, adj = [], idx = {}, ixMap = [], loadP = null, allP = null;
+ 
+   function addIdx(i) { var n = G.nodes[i], k = Math.floor(n.lat * CELL) * 100000 + Math.floor(n.lon * CELL); (idx[k] = idx[k] || []).push(i); }
+   function slug(s) { return String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120); }   // = GRIDNAV.slug
+@@ -99,8 +106,9 @@
+       adj[a.i].push({ to: b.i, kv: m.kv, km: m.km, ways: m.ways, voltageMatch: m.voltageMatch });
+       adj[b.i].push({ to: a.i, kv: m.kv, km: m.km, ways: m.ways, voltageMatch: m.voltageMatch });
+     });
+-    G.stats = d.stats || null; G.src = d.src || null; if (d.caveat) G.caveat = d.caveat;
++    G.stats = d.stats || null; G.src = d.src || null; G.caveat = (d.caveat || CAVEAT) + ' ' + CAVEAT_66;
+   }
++  // = build_graph.py voltages()/cls_of(): highest mapped voltage -> class; NO mapped voltage -> null (unknown), never 33
+   function clsOf(v) {
+     var mx = 0; String(v == null ? '' : v).split(/[;,:]/).forEach(function (t) { var x = parseFloat(t); if (x > mx) mx = x; });
+     return mx >= 350000 ? 400 : mx >= 200000 ? 275 : mx >= 100000 ? 132 : mx >= 50000 ? 66 : mx > 0 ? 33 : null;
+@@ -109,9 +117,10 @@
+     var added = 0;
+     (gj && gj.features || []).forEach(function (f, k) {
+       var id = 's' + (String(f.id || '').split(':').pop() || k);
+-      if (byId[id] || !f.geometry || f.geometry.type !== 'Point') return;
++      if (byId[id]) { if (byId[id].kind === 'substation') ixMap[k] = byId[id]; return; }
++      if (!f.geometry || f.geometry.type !== 'Point') return;
+       var c = f.geometry.coordinates, p = f.properties || {};
+-      addNode({ id: id, lat: +c[1], lon: +c[0], kv: clsOf(p.voltage), name: (p.name && String(p.name).trim()) || null,
++      ixMap[k] = addNode({ id: id, lat: +c[1], lon: +c[0], kv: clsOf(p.voltage), name: (p.name && String(p.name).trim()) || null,
+                 unknownEnds: 0, kind: 'substation', conn: 'unknown' });
+       added++;
+     });
+@@ -154,7 +163,7 @@
+     o = o || {}; lat = +lat; lon = +lon;
+     if (!G.nodes.length || !isFinite(lat) || !isFinite(lon)) return o.n > 1 ? [] : null;
+     var want = Math.max(1, o.n | 0), out = [], seen = {}, ca = Math.floor(lat * CELL), co = Math.floor(lon * CELL);
+-    function ok(n) { return (!o.graph || adj[n.i].length) && (!o.kv || (n.kv || 0) >= o.kv); }
++    function ok(n) { return (!o.graph || adj[n.i].length) && (!o.all || n.kind === 'substation') && (!o.kv || (n.kv || 0) >= o.kv); }
+     function ring(r) {
+       for (var a = ca - r; a <= ca + r; a++) for (var b = co - r; b <= co + r; b++) {
+         if (Math.abs(a - ca) !== r && Math.abs(b - co) !== r) continue;
+@@ -238,6 +247,36 @@
+                : 'OpenStreetMap via GridAtlas atlas-v9; links inferred (illustrative, not live)',
+              graphId: n.id, unknownEnds: n.unknownEnds };
+   };
++  // ---- nidFor: SUBS / subfind rows (osm-sub:lat,lon) -> contract ids. Lead decision 2; WP21 and WP12 call it.
++  function nameKey(s) { s = String(s == null ? '' : s).trim(); return /unnamed/i.test(s) ? '' : slug(s); }
++  G.nidFor = function (lat, lon, name) {
++    var row = null;
++    if (lat && typeof lat === 'object') { row = lat; lat = row.lat; lon = row.lon; name = row.name; }
++    if (G.status.all !== 'ready') return null;
++    var hasLL = lat != null && lon != null && lat !== '' && lon !== '' && isFinite(lat) && isFinite(lon);
++    lat = +lat; lon = +lon;
++    var ix = row ? (row.ix != null ? row.ix : row.index) : null;
++    if (ix != null && ix !== '' && isFinite(ix) && ixMap[+ix]) {
++      var n = ixMap[+ix];
++      if (!hasLL || km(lat, lon, n.lat, n.lon) * 1000 <= NID_M) return n.nid;
++    }
++    if (!hasLL) return null;
++    var ca = Math.floor(lat * CELL), co = Math.floor(lon * CELL), hits = [];
++    for (var a = ca - 1; a <= ca + 1; a++) for (var b = co - 1; b <= co + 1; b++) {
++      var l = idx[a * 100000 + b]; if (!l) continue;
++      for (var j = 0; j < l.length; j++) { var m = G.nodes[l[j]]; if (m.kind === 'substation' && km(lat, lon, m.lat, m.lon) * 1000 <= NID_M) hits.push(m); }
++    }
++    // several sites at one point (24 co-located pairs in atlas-v9): only a given name may choose; no name = unknown
++    if (hits.length > 1) { if (name == null) return null; var want = nameKey(name); hits = hits.filter(function (m) { return nameKey(m.name) === want; }); }
++    return hits.length === 1 ? hits[0].nid : null;
++  };
++  G.coverage = function () {
++    var conn = G.ready && G.stats && isFinite(G.stats.substations_connected) ? G.stats.substations_connected : null;
++    var all = String(G.status.all || 'off'), st = all.indexOf('failed') === 0 ? 'failed' : all;
++    var subs = null;
++    if (st === 'ready') { subs = 0; for (var i = 0; i < G.nodes.length; i++) if (G.nodes[i].kind === 'substation') subs++; }
++    return { substations: subs, connected: conn, unconnected: subs != null && conn != null ? subs - conn : null, all: st };
++  };
+   G.byId = function (nid) { return G.ready ? G.record(nid) : null; };
+   G.byName = function (q) { return G.find(q, 10).map(function (n) { return G.record(n); }); };
+ 
+diff --git a/tools/explore/theme/test_pilot_graph.py b/tools/explore/theme/test_pilot_graph.py
+index 30dbc4c..6d16c3b 100644
+--- a/tools/explore/theme/test_pilot_graph.py
++++ b/tools/explore/theme/test_pilot_graph.py
+@@ -210,3 +210,219 @@ def test_loader_offline_stays_graph_only(tmp_path, graph):
+     assert R['status']['graph'] == 'ready' and R['status']['all'].startswith('failed')
+     assert R['unknown'] == 0 and R['n'] == len(graph['nodes'])
+     assert R['p'] and R['p']['last'] == 's5779'
++
++
++# ---------------------------------------------------------------- WP11 (NAV-3): ids for all 5,800, nidFor, coverage
++# Lead decision 2: both apps use GRAPH's id rule sub:<slug(name)>-<kv>, ~N on clashes, sub:ga-N unnamed, pt:lat,lon.
++# Lead decision 7: unknown voltage is never the 33 kV class.
++GA_PREVIEW = Path(os.environ.get('GA_PREVIEW', '/tmp/vk/hwy/GATLAS/wt'))
++GA_NAV = GA_PREVIEW / 'atlas/modules/202612061500-gridnav-navigate.js'
++NID_RE = re.compile(r'^sub:(ga-\d+|[a-z0-9]+(-[a-z0-9]+)*-(400|275|132|66|33)(~\d+)?|[a-z0-9]+(-[a-z0-9]+)*(~\d+)?)$')
++
++HARNESS_IDS = r"""
++const fs = require('fs'), vm = require('vm');
++const [js, data, subs, mode] = process.argv.slice(2);
++const offline = mode === 'offline';
++const PILOT = { module() { return this; }, emit() {},
++  data: { GA: 'https://gridatlas.globalgrid2050.com/', fetchJSON(url) {
++    if (url === 'graph.json') return Promise.resolve(JSON.parse(fs.readFileSync(data, 'utf8')));
++    if (/grid_substations\.geojson$/.test(url) && !offline) return Promise.resolve(JSON.parse(fs.readFileSync(subs, 'utf8')));
++    return Promise.reject(new Error('offline: not fetching ' + url)); } } };
++const ctx = { window: { PILOT }, location: { search: '', href: 'http://localhost/pilot/' }, URL, Math, Promise, Float64Array, Int32Array, Uint8Array, console };
++vm.createContext(ctx); vm.runInContext(fs.readFileSync(js, 'utf8'), ctx);
++const G = PILOT.graph, R = {};
++const gj = JSON.parse(fs.readFileSync(subs, 'utf8')), F = gj.features;
++const row = k => ({ lat: F[k].geometry.coordinates[1], lon: F[k].geometry.coordinates[0], name: F[k].properties.name, ix: k });
++R.before = { nidFor: G.nidFor(row(0)), nidForLL: G.nidFor(row(0).lat, row(0).lon, row(0).name), cov: G.coverage() };
++const p = G.load({ all: false }).then(() => { R.graphOnly = { nidFor: G.nidFor(row(194)), cov: G.coverage() }; return G.load(); });
++p.then(() => {
++  R.cov = G.coverage(); R.caveat = G.caveat;
++  R.nidForBad = [G.nidFor(null, null), G.nidFor(0, 0), G.nidFor(), G.nidFor({}), G.nidFor({ ix: 999999 })];
++  R.rows = F.map((f, k) => {
++    const n = G.get('s' + String(f.id).split(':').pop()), r = row(k), back = n && G.byId(n.nid);
++    return [k, n ? n.id : null, n ? n.nid : null, n ? n.kv : null, back ? back.graphId : null,
++            G.nidFor(r), G.nidFor(r.lat, r.lon, r.name), G.nidFor(r.lat, r.lon), n ? n.conn : null];
++  });
++  R.nearAll = [[53.736, -0.992], [51.5, -0.12], [57.47, -4.49], [50.9171, -1.0398]].map(([a, b]) => {
++    const h = G.nearest(a, b, { all: true }); return h && h.node.kind; });
++  R.nearAllN = G.nearest(51.5, -0.12, { all: true, n: 25 }).every(x => x.node.kind === 'substation');
++  R.junctions = G.nodes.filter(n => n.kind === 'junction').length;
++  process.stdout.write(JSON.stringify(R));
++}, e => { process.stdout.write(JSON.stringify({ error: String(e), R })); });
++"""
++
++
++def run_ids(tmp_path, mode='all'):
++    if not shutil.which('node'):
++        pytest.skip('node not installed')
++    subs = GA / 'data' / 'grid_substations.geojson'
++    if not subs.exists():
++        pytest.skip('no local GridAtlas release')
++    h = tmp_path / 'ids.js'
++    h.write_text(HARNESS_IDS)
++    r = subprocess.run(['node', str(h), str(JS), str(DATA), str(subs), mode], capture_output=True, text=True, timeout=300)
++    assert r.returncode == 0, r.stderr
++    out = json.loads(r.stdout)
++    assert 'error' not in out, out
++    return out
++
++
++def _bg():
++    import importlib.util
++    spec = importlib.util.spec_from_file_location('build_graph_wp11', Path(__file__).resolve().parent / 'build_graph.py')
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    return m
++
++
++@pytest.fixture(scope='module')
++def ids(tmp_path_factory):
++    return run_ids(tmp_path_factory.mktemp('ids'))
++
++
++def test_nidfor_and_coverage_unknown_before_join(ids):
++    b = ids['before']
++    assert b['nidFor'] is None and b['nidForLL'] is None
++    assert b['cov'] == {'substations': None, 'connected': None, 'unconnected': None, 'all': 'off'}
++    g = ids['graphOnly']   # graph.json loaded, full list not yet joined
++    assert g['nidFor'] is None
++    assert g['cov']['substations'] is None and g['cov']['unconnected'] is None and g['cov']['connected'] == 1497
++
++
++def test_coverage_after_join_and_66kv_caveat(ids):
++    assert ids['cov'] == {'substations': 5800, 'connected': 1497, 'unconnected': 4303, 'all': 'ready'}
++    assert '66 kV' in ids['caveat'] and 'unknown, not absent' in ids['caveat'] and re.search(r'not live', ids['caveat'], re.I)
++
++
++def test_every_substation_has_unique_id_and_round_trips(ids):
++    rows = ids['rows']
++    assert len(rows) == 5800
++    assert all(r[1] == 's%d' % r[0] for r in rows), 'every source feature joined (graph or unknown)'
++    nids = [r[2] for r in rows]
++    assert len(set(nids)) == 5800, [n for n in nids if nids.count(n) > 1][:10]
++    bad = [n for n in nids if not NID_RE.match(n)]
++    assert bad == [], bad[:10]
++    assert [r for r in rows if r[4] != r[1]] == [], 'byId(nid) -> same feature for all 5,800'
++    assert sum(1 for r in rows if r[8] == 'unknown') == 4303 and sum(1 for r in rows if r[8] == 'inferred') == 1497
++
++
++def test_nidfor_resolves_every_substation(ids):
++    rows = ids['rows']
++    by_row = [r for r in rows if r[5] != r[2]]
++    assert by_row == [], by_row[:5]                       # subfind row {lat, lon, name, ix}: 5,800 of 5,800
++    by_point_name = [r for r in rows if r[6] != r[2]]
++    # point + name: only co-located sites with the same name stay ambiguous, and they give null, never a wrong id
++    assert all(r[6] is None for r in by_point_name) and len(by_point_name) <= 6, by_point_name   # 5 in atlas-v9
++    wrong = [r for r in rows if r[7] is not None and r[7] != r[2]]
++    assert wrong == [], 'point only: an id or null, never another site'
++    assert sum(1 for r in rows if r[7] == r[2]) > 5750
++    assert ids['nidForBad'] == [None] * 5
++
++
++def test_nearest_all_is_substations_only(ids):
++    assert ids['junctions'] > 0
++    assert ids['nearAll'] == ['substation'] * 4 and ids['nearAllN']
++
++
++def test_unknown_voltage_is_never_class_33(ids, tmp_path):
++    bg = _bg()
++    assert bg.cls_of(None) is None and bg.cls_of(0) is None and bg.cls_of(-5) is None
++    assert bg.cls_of(33000) == 33 and bg.cls_of(66000) == 66 and bg.cls_of(400000) == 400
++    # every one of the 5,800: loader class == builder class, and an empty source voltage is null
++    F = json.loads((GA / 'data' / 'grid_substations.geojson').read_text())['features']
++    for k, n, nid, kv, *_ in ids['rows']:
++        vs = bg.voltages((F[k].get('properties') or {}).get('voltage'))
++        want = bg.cls_of(max(vs)) if vs else None
++        assert kv == want, (k, F[k]['properties'].get('voltage'), kv, want)
++        if not vs:
++            assert kv is None
++    # synthetic release: a connected substation with an empty voltage is stored as kv null by the builder
++    rel = tmp_path / 'rel'
++    (rel / 'data').mkdir(parents=True)
++    pt = lambda i, lon, lat, v, name: {'type': 'Feature', 'id': 'grid_substations:%d' % i,
++                                       'geometry': {'type': 'Point', 'coordinates': [lon, lat]},
++                                       'properties': {'name': name, 'voltage': v}}
++    fc = lambda fs: json.dumps({'type': 'FeatureCollection', 'features': fs})
++    (rel / 'data' / 'grid_substations.geojson').write_text(fc([pt(0, -1.0, 52.0, '', 'Blank A'), pt(1, -1.1, 52.0, '400000', 'Full B')]))
++    line = {'type': 'Feature', 'geometry': {'type': 'LineString', 'coordinates': [[-1.0, 52.0], [-1.05, 52.0], [-1.1, 52.0]]}, 'properties': {}}
++    (rel / 'data' / 'grid_400kv.geojson').write_text(fc([line]))
++    (rel / 'data' / 'grid_275kv.geojson').write_text(fc([]))
++    (rel / 'data' / 'grid_132kv.geojson').write_text(fc([]))
++    (rel / 'sha256sums.txt').write_text('')
++    g = bg.build(str(rel))
++    kv = {n[0]: n[3] for n in g['nodes']}
++    assert kv == {'s0': None, 's1': 400}
++
++
++GA_HARNESS = r"""
++const fs = require('fs'), vm = require('vm'), crypto = require('crypto');
++const [core, nav, graph, subs, dvjs] = process.argv.slice(2);
++// GridAtlas preview: run its own network-model block verbatim (network model .. resolver hooks) on local files
++const src = fs.readFileSync(nav, 'utf8');
++const a = src.indexOf('// ------------------------------------------------------------------ network model');
++const b = src.indexOf('// ------------------------------------------------------------------ resolver hooks');
++if (a < 0 || b < a) throw new Error('preview module markers not found');
++const files = { 'http://ga/tools/gridnav/pilot-graph.json': graph, 'http://ga/data/grid_substations.geojson': subs };
++const W = {};
++const ctx = { window: W, self: W, Math, Promise, Uint8Array, Map, Set, Array, String, JSON, TextDecoder, console, Object, setTimeout,
++  crypto: { subtle: crypto.webcrypto.subtle },
++  fetch: async u => { const buf = fs.readFileSync(files[u]); return { ok: true, status: 200, arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) }; } };
++vm.createContext(ctx);
++vm.runInContext(fs.readFileSync(core, 'utf8'), ctx);
++const body = `(function(){ 'use strict'; const W = window, G = window.GRIDNAV;
++  const GRAPH_URL = 'http://ga/tools/gridnav/pilot-graph.json', SUBS_URL = 'http://ga/data/grid_substations.geojson';
++  const GRAPH_SHA256 = 'c87b8b416280637c71cc72dd0b8108ef1731bc17dd53acae8fe626391c3b5be0';
++  const SUBS_SOURCE = '', JUNCTION_SOURCE = '';
++  const status = { errors: [] }; const note = e => status.errors.push(String(e && e.message || e));
++  ${src.slice(a, b)}
++  window.__ga = { loadModel, M, nodeByNid, status }; })();`;
++vm.runInContext(body, ctx);
++// Drone View loader on the same files
++const PILOT = { module() { return this; }, emit() {}, data: { GA: 'x/', fetchJSON(url) {
++  return Promise.resolve(JSON.parse(fs.readFileSync(url === 'graph.json' ? graph : subs, 'utf8'))); } } };
++const dctx = { window: { PILOT }, location: { search: '', href: 'http://localhost/pilot/' }, URL, Math, Promise, Float64Array, Int32Array, Uint8Array, console };
++vm.createContext(dctx); vm.runInContext(fs.readFileSync(dvjs, 'utf8'), dctx);
++Promise.all([W.__ga.loadModel(), PILOT.graph.load()]).then(() => {
++  const ga = {}, dv = {}, out = { mismatches: [], gaOnly: [], dvOnly: [], gaStatus: W.__ga.status };
++  W.__ga.M.nodes.forEach(n => { ga[n.gid] = n.nid; });
++  PILOT.graph.nodes.forEach(n => { dv[n.id] = n.nid; });
++  for (const k in dv) { if (!(k in ga)) out.dvOnly.push(k); else if (ga[k] !== dv[k]) out.mismatches.push([k, dv[k], ga[k]]); }
++  for (const k in ga) if (!(k in dv)) out.gaOnly.push(k);
++  out.compared = Object.keys(dv).filter(k => k in ga).length;
++  out.substations = Object.keys(dv).filter(k => k[0] === 's' && k in ga).length;
++  // the preview resolves every Drone View substation id to the same GridAtlas feature
++  out.resolveMiss = PILOT.graph.nodes.filter(n => n.kind === 'substation').filter(n => { const g = W.__ga.nodeByNid(n.nid); return !g || g.gid !== n.id; }).map(n => n.nid).slice(0, 20);
++  out.clashSamples = PILOT.graph.nodes.filter(n => /~\d+$/.test(n.nid)).slice(0, 3).map(n => [n.nid, ga[n.id]]);
++  out.iver = PILOT.graph.nodes.filter(n => /^iver\b/i.test(n.name || '')).map(n => [n.id, n.nid, ga[n.id]]);
++  process.stdout.write(JSON.stringify(out));
++}, e => { process.stdout.write(JSON.stringify({ error: String(e && e.stack || e) })); });
++"""
++
++
++@pytest.mark.skipif(not GA_NAV.exists(), reason='no GridAtlas preview worktree (GA_PREVIEW)')
++def test_id_rule_matches_gridatlas_preview(tmp_path):
++    """NAV-3 step 4: ids built by the GridAtlas preview module's own code and by pilot-graph.js, for all 5,800
++    substations plus junctions, from the same atlas-v9 file. Prints the mismatch count; read only on the GridAtlas side."""
++    if not shutil.which('node'):
++        pytest.skip('node not installed')
++    subs = GA / 'data' / 'grid_substations.geojson'
++    if not subs.exists():
++        pytest.skip('no local GridAtlas release')
++    ga_graph = GA_PREVIEW / 'tools/gridnav/pilot-graph.json'
++    assert hashlib.sha256(ga_graph.read_bytes()).hexdigest() == hashlib.sha256(DATA.read_bytes()).hexdigest(), \
++        'GridAtlas preview pins a different graph.json'
++    h = tmp_path / 'ga.js'
++    h.write_text(GA_HARNESS)
++    r = subprocess.run(['node', str(h), str(GA_PREVIEW / 'atlas/modules/gridnav-core.js'), str(GA_NAV), str(ga_graph),
++                        str(subs), str(JS)], capture_output=True, text=True, timeout=300)
++    assert r.returncode == 0, r.stderr
++    out = json.loads(r.stdout)
++    assert 'error' not in out, out
++    print('id-rule comparison: compared %d nodes (%d substations); mismatches %d; only in Drone View %d; only in '
++          'GridAtlas %d; resolve misses %d' % (out['compared'], out['substations'], len(out['mismatches']),
++                                               len(out['dvOnly']), len(out['gaOnly']), len(out['resolveMiss'])))
++    assert out['gaStatus']['errors'] == [], out['gaStatus']
++    assert out['substations'] == 5800
++    assert out['mismatches'] == [] and out['dvOnly'] == [] and out['gaOnly'] == [], out
++    assert out['resolveMiss'] == [], out['resolveMiss']
++    assert out['clashSamples'] and all(a == b for a, b in out['clashSamples'])
+-- 
+2.43.0
+
+
+From 99fd66a2172c452f92991fd33f7404c5f8c4ad9d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:05:28 +0000
+Subject: [PATCH 2/2] Grid Highway graph: default GridAtlas host is
+ gridatlas.globalgrid2050.com (WP03 host-line hunk)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-graph.js      | 2 +-
+ tools/explore/theme/test_pilot_graph.py | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-graph.js b/tools/explore/theme/pilot-graph.js
+index b513dd2..bc246d5 100644
+--- a/tools/explore/theme/pilot-graph.js
++++ b/tools/explore/theme/pilot-graph.js
+@@ -63,7 +63,7 @@
+           return u.href.replace(/\/?$/, '/');
+       } catch (e) { /* ignore a bad override */ }
+     }
+-    return ((P.data && P.data.GA) || 'https://ventusltd.github.io/gridatlas/') + REL;
++    return ((P.data && P.data.GA) || 'https://gridatlas.globalgrid2050.com/') + REL;
+   }
+   function fetchJSON(url, o) {
+     if (P.data && P.data.fetchJSON) return P.data.fetchJSON(url, o);   // honours ?offline=1 (never leaves this origin)
+diff --git a/tools/explore/theme/test_pilot_graph.py b/tools/explore/theme/test_pilot_graph.py
+index 6d16c3b..617b611 100644
+--- a/tools/explore/theme/test_pilot_graph.py
++++ b/tools/explore/theme/test_pilot_graph.py
+@@ -92,7 +92,7 @@ const [js, data, subs, mode] = process.argv.slice(2);
+ const files = { 'graph.json': data };
+ const offline = mode === 'offline';
+ const PILOT = { mods: [], module(n, i) { this.mods.push(n); return this; }, emit(n, d) { (this.ev = this.ev || []).push(n); },
+-  data: { GA: 'https://ventusltd.github.io/gridatlas/', fetchJSON(url) {
++  data: { GA: 'https://gridatlas.globalgrid2050.com/', fetchJSON(url) {
+     if (files[url]) return Promise.resolve(JSON.parse(fs.readFileSync(files[url], 'utf8')));
+     if (/grid_substations\.geojson$/.test(url) && !offline && subs !== '-') return Promise.resolve(JSON.parse(fs.readFileSync(subs, 'utf8')));
+     return Promise.reject(new Error('offline: not fetching ' + url)); } } };
+-- 
+2.43.0
+
