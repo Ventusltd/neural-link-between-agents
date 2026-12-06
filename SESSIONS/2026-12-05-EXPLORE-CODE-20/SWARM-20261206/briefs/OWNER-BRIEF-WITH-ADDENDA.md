@@ -184,3 +184,11 @@ Correction (coordinator, after V5): in addendum 26, ruling 4, and RELAY-1948, "1
 "Just to save our work can we design freeze and ship a version to homepage ie the next version number and list on globalgrid2050.com and the continue work with max 20 opus agents via coordinating via the neural repo and at any time at least 3 most on integration and overview understanding - drone via is for all a child explorer to a 400kV PhD power systems engineer, we wouldn't do it for serious studies but its role is very much geospatial animation of the grid and navigation"
 
 Coordinator's reading: (1) design freeze now: no new features enter the release; only what is merged and green, plus fixes needed to make it green. (2) Ship it as the next version number on the live site and list it on the globalgrid2050.com homepage, following that repository's own rules (AGENTS.md) and its existing version listing. (3) Then continue with at most 20 Opus agents, through this repository, with at least 3 always on integration and overall understanding. (4) Drone View's role: for everyone, from a child explorer to a 400 kV power systems PhD; geospatial animation of the grid and navigation; not a tool for serious studies (wording on the page says so).
+
+## Addendum 33 (21:11, owner, verbatim)
+
+"Please write a 1000 words how it can be more efficient using a cvaa vaccine process and neutral repo and ask 5x opus agents to assess it and implement it immediately"
+
+"Study cvaa repo for context"
+
+Coordinator: the 1,000 words are reports/VACCINES-1000.md; the five lanes are orders/VACCINE-5.md (C1 to C5).
