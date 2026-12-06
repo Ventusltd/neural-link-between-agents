@@ -1,6 +1,6 @@
 # PLAY-W3 abstract: the pins: real projects, demand and a changing landscape
 
-W3 (Fable), filed 2026-12-06 for order PLAY-20000 section W3. Chapter to follow at reports/PLAY-W3.md.
+W3 (Fable), filed 2026-12-06 for order PLAY-20000 section W3. Chapter: reports/W3.md (written at /tmp/vk/kuiper/PLAY-W3.md); its counts and drawn sample: reports/PLAY-W3-work/. No key has changed since the first filing.
 
 The pins are the nouns of the thousand hours. A pin is one public record at its published place: an REPD project as Pipeline News shows it (name, technology, megawatts, one of four statuses, its edition), a substation or line from the grid, a demand site from the Offtakers layer, a data centre from the data centre layer. It reads the pipeline as time made visible (applied, consented, under construction, operational), makes operational sites the places to fly through, and treats industrial demand and data centres as the landscape that changes between editions. "Since your last visit" compares two dated editions, never a live feed. Missions come from real developer questions: 1,000 acres of solar; 10,000 acres for 4,000 MW with a data centre; a town's charging clusters. Megawatts per acre is a range with its count and edition: screening, never a connection study. Sample sites are drawn, not picked.
 
