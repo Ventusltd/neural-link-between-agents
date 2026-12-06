@@ -14,6 +14,7 @@ B=${BRUN_ROOT:-/tmp/vk/build}; BIN=$B/bin; L=$B/locks
 what=${1:-show}; shift || true
 WAIT=0; FORCE=0; NOGATE=0
 while [ $# -gt 0 ]; do case "$1" in --wait) WAIT=${2:-0}; shift 2;; --force) FORCE=1; shift;; --no-gate) NOGATE=1; shift;; *) echo "slot-switch: unknown option $1" >&2; exit 2;; esac; done
+PRE='^(timeout [0-9]+ )?(/usr/bin/|/bin/)?(bash )?'
 key() { local a; a=$(stat -c '%Hd %Ld %i' "$L/browser.lock" 2>/dev/null) || return 1; set -- $a; printf '%02x:%02x:%s' "$1" "$2" "$3"; }
 busy() { # prints why the slot is not idle; silent when it is
   local k hw g gp
@@ -22,8 +23,9 @@ busy() { # prints why the slot is not idle; silent when it is
   [ "$1" = 1 ] && echo "the browser lock is held ($(cat "$L/browser.holder" 2>/dev/null | cut -c1-90))"
   [ "$2" != 0 ] && echo "$2 waiting on the browser lock"
   g=$(cat "$L/GATE" 2>/dev/null) && echo "gate marker: $g"
-  gp=$(pgrep -f "$B/.*gate2\.sh|$BIN/gate(-old|-ticket)?\.sh [ABC] " | wc -l); [ "$gp" != 0 ] && echo "$gp gate process(es) alive"
-  gp=$(pgrep -f "$BIN/brun(-old|-ticket)?\.sh " | wc -l); [ "$gp" != 0 ] && echo "$gp brun.sh process(es) alive (running or waiting)"
+  # a process that IS one of these scripts (its command line starts with it), not one that merely names it
+  gp=$(pgrep -f "$PRE($B/[^ ]*gate2\.sh|$BIN/gate(-old|-ticket)?\.sh [ABC]) " | wc -l); [ "$gp" != 0 ] && echo "$gp gate process(es) alive"
+  gp=$(pgrep -f "$PRE$BIN/brun(-old|-ticket)?\.sh " | wc -l); [ "$gp" != 0 ] && echo "$gp brun.sh process(es) alive (running or waiting)"
   return 0
 }
 gate_about() { busy | grep -E '^gate marker|gate process'; }
@@ -52,6 +54,7 @@ if [ "$what" = new ] && [ ! -s "$L/ticket.epoch" ]; then
   date -u +%FT%TZ > "$L/ticket.epoch"                # runs in the old log before this moment count toward the three
   touch "$L/GATES-FIRST"                             # the coordinator's working rule; rm it for plain ticket order
 fi
+[ "$what" = new ] && echo $(( $(date +%s) + 3600 )) > "$L/announce.until"   # brun.sh says the change itself at every ask for an hour
 point brun.sh "$bt" && point gate.sh "$gt" || { echo "slot-switch: the rename failed" >&2; exit 1; }
 printf '%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$what" "$( [ $FORCE = 1 ] && echo forced || { [ -n "$why" ] && echo no-gate || echo idle; } )" "$(echo "${why:-idle}" | tr '\n' ';')" >> "$L/slot-switch.log"
 echo "switched to $what at $(date -u +%FT%TZ): $(live)"
