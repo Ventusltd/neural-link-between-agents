@@ -1,11 +1,8 @@
 {
   "schema": "push2proof.markers.v1",
   "train": "4",
-  "about": "Markers of train 4, Drone View 4 (design freeze), cosmic d60192d..head, from trains/4.md. New modules landmarks (WP16), inspect (N3), stamp (B09); N1's speed law in pilot.js; Z1's landmarks tap fix. Paths are relative to https://code.globalgrid2050.com/explore-code/.",
+  "about": "Markers of train 4, Drone View 4 (design freeze), cosmic d60192d..head, from trains/4.md. New modules inspect (N3) and stamp (B09); N1's speed law in pilot.js; no play layer and no landmarks on the pilot page. Paths are relative to https://code.globalgrid2050.com/explore-code/.",
   "files_present": [
-    "pilot/pilot-landmarks.js",
-    "pilot/pilot-landmarks.css",
-    "pilot/pilot-landmarks.json",
     "pilot/pilot-inspect.js",
     "pilot/pilot-inspect.css",
     "pilot/pilot-stamp.js",
@@ -13,16 +10,10 @@
     "pilot/index.html",
     "pilot/build.json"
   ],
-  "files_absent": [],
+  "files_absent": [
+    "pilot/pilot-landmarks.js"
+  ],
   "strings": [
-    {
-      "file": "pilot/pilot-landmarks.js",
-      "present": [
-        "P.module('landmarks', { version: '1', owner: 'WP16' })",
-        "function nearerSub("
-      ],
-      "absent": []
-    },
     {
       "file": "pilot/pilot-inspect.js",
       "present": [
@@ -45,13 +36,6 @@
       "absent": []
     },
     {
-      "file": "pilot/build.json",
-      "present": [
-        "62cdb353fe8799f781c08ee7c77784f52b051201"
-      ],
-      "absent": []
-    },
-    {
       "file": "pilot/index.html",
       "present": [
         "pilot-landmarks.js"
@@ -59,24 +43,26 @@
       "absent": [
         "data-ec-theme=\"play\""
       ]
+    },
+    {
+      "file": "pilot/index.html",
+      "present": [
+        "pilot-inspect.js",
+        "pilot-stamp.js"
+      ],
+      "absent": [
+        "data-ec-theme=\"play\"",
+        "pilot-landmarks.js"
+      ]
     }
   ],
   "page_tags": [
-    "pilot-landmarks.js",
     "pilot-inspect.js",
     "pilot-stamp.js",
     "pilot-stick.js",
     "pilot.js"
   ],
   "coordinator": [
-    {
-      "file": "pilot/pilot-landmarks.js",
-      "present": [
-        "function nearerSub(",
-        "owner: 'WP16'"
-      ],
-      "why": "landmarks are new in train 4; nearerSub is Z1's freeze fix, present only in the frozen head"
-    },
     {
       "file": "pilot/pilot-inspect.js",
       "present": [
@@ -90,13 +76,6 @@
         "PILOT.law = LAW;"
       ],
       "why": "N1's speed law, new in train 4"
-    },
-    {
-      "file": "pilot/build.json",
-      "present": [
-        "62cdb353fe8799f781c08ee7c77784f52b051201"
-      ],
-      "why": "B09's stamp: the served build is this commit"
     }
   ]
 }
