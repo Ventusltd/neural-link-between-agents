@@ -1,0 +1,704 @@
+[
+ {
+  "id": "WP01",
+  "title": "Push holder: rebase the integration tree onto dd15421, ship stage 2 with the satellite-near default",
+  "lane": "INTEGRATION",
+  "source": "INT-1",
+  "wave": 1,
+  "files": [
+   "/tmp/vk/hwy/wt (branch hwy-integration)",
+   "/tmp/vk/build/PUSH.lock",
+   "/tmp/vk/build/PUSH-LOG.md",
+   "tools/explore/theme/pilot.js",
+   "tools/explore/theme/pilot.html",
+   "tools/explore/theme/inject.py",
+   "tools/explore/theme/test_pilot_static.py",
+   "tools/explore/theme/test_ide.py",
+   "tools/explore/theme/LICENSE-MANIFEST.md",
+   "tools/explore/theme/NAVIGATE-CONTRACT.md",
+   "docs/GRID-HIGHWAY-NAVIGATE-API.md",
+   ".github/workflows/explore-code.yml"
+  ],
+  "deps": [],
+  "prompt": "You are integrator WP01 (INT-1) for the Drone View build. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/INTEGRATION.md first. Current cosmic base is dd15421. Hold the only push token. In /tmp/vk/hwy/wt commit the uncommitted stage 2 work locally, then rebase onto origin/main dd15421 so the three-step data fallback in pilot.js survives; tag base/1 at once so builders can start. Take the stage 2 default-view hunk from WP09 (satellite near the camera; never ship satellite off). Re-run the suites in INTEGRATION.md section 7 one at a time, push stage 2 as a fast-forward, tag base/2, log it, and hand the sha to WP02. Afterwards fast-forward only to gated trains from WP09, two pushes an hour at most. Finish with /tmp/vk/build/WP01/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP02",
+  "title": "Live sentinel: read back dd15421 and every later deploy; rollback drill",
+  "lane": "INTEGRATION",
+  "source": "INT-4",
+  "wave": 1,
+  "files": [
+   "/tmp/vk/build/LIVE-LOG.md",
+   "/tmp/vk/build/live/",
+   "/tmp/vk/build/bin/readback.sh",
+   "/tmp/vk/build/ROLLBACK.md"
+  ],
+  "deps": [],
+  "prompt": "You are integrator WP02 (INT-4) for the Drone View build. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/INTEGRATION.md first. Current cosmic base is dd15421. First job, before anything else ships: read back the dd15421 deploy (and 31af584, never read back) using the deployments API, the Pages artifact bytes, and a marker fetch of the served pilot.js. Write readback.sh for steps 1 to 3 of INTEGRATION.md section 6. After every push, log the result and tell WP01 \"clear\" or \"roll back\". Write and rehearse the revert on a scratch branch without pushing. State plainly in each line that a real-browser check of the live grid is still the owner's phone. Finish with /tmp/vk/build/WP02/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP03",
+  "title": "Grid data host: verify live, fix link targets, honest failure message with Retry, host test",
+  "lane": "DATA",
+  "source": "DATA-1",
+  "wave": 1,
+  "files": [
+   "tools/explore/theme/test_pilot_datahost.py (new)",
+   "tools/explore/theme/pilot-subfind.js",
+   "tools/explore/theme/pilot-repd.js",
+   "tools/explore/theme/pilot-vicinity.js",
+   "tools/explore/theme/pilot-lightning.js (outside the verbatim block at :59)",
+   "tools/explore/theme/test_pilot_subfind.py"
+  ],
+  "deps": [
+   "WP01 (tag base/1)"
+  ],
+  "prompt": "You are builder WP03 (DATA-1). Work only in worktree /tmp/vk/build/wt/WP03 on branch pkg/WP03. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/DATA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP03/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. The three-step fallback already exists in pilot.js at dd15421 (new GridAtlas host with an 8 s wait, pinned raw.githubusercontent copy, old host); do not rebuild it. Your job is what remains: write test_pilot_datahost.py with Playwright routes for each host outcome; rewrite the old-host link targets (RECEIVER in pilot-subfind.js, pilot-lightning.js:681, and call-site rewrites outside the two verbatim vendored blocks); and add the all-hosts-failed wording \"Grid data could not be loaded (host unreachable). Lines and substations are unknown, not absent.\" with a Retry control. Record which host served in /tmp/vk/build/WP03/HOST-NOTE.md. Finish with /tmp/vk/build/WP03/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP04",
+  "title": "GridAtlas: finish the custom-domain base-path fix (lightning REPD rows \"Load failed\") as draft PRs A and B",
+  "lane": "GRIDATLAS",
+  "source": "GA-1",
+  "wave": 1,
+  "files": [
+   "gridatlas: atlas/modules/202612060240-base-path.js",
+   "gridatlas: atlas/manifests/202612060240-composition.json",
+   "gridatlas: atlas/v/202612060240/**",
+   "gridatlas: tools/custom-domain/base-path.test.mjs",
+   "gridatlas: tools/custom-domain/base-path-browser.py",
+   "gridatlas: tools/custom-domain/inventory.mjs",
+   "gridatlas: tools/proofs/202612060240-base-path.proof.mjs",
+   "gridatlas: atlas/current.json and STATE.md (promotion PR B only; single owner across all packages)"
+  ],
+  "deps": [],
+  "prompt": "You are builder WP04 (GA-1). Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/GRIDATLAS.md, then /home/claude/gridatlas/AGENTS.md and STATE.md. Branch plus draft PR only; the owner merges. Your files are listed in PACKAGES.json. In /home/claude/gridatlas on branch preview/custom-domain-base-path, finish the untracked base-path module, its composition manifest, the preview under atlas/v/202612060240 and the tests in tools/custom-domain. Follow GRIDATLAS.md section GA-1. Open draft PR A (additive preview, production untouched). Prepare draft PR B that promotes it: atomic atlas/current.json change with STATE.md regenerated by `node tools/scope/loop.mjs state` in the same commit. The owner merges; you never do. This is what makes GridAtlas itself load for testers, so it comes before any feature work. Finish with /tmp/vk/build/WP04/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP05",
+  "title": "GridAtlas: live address probe (CORS, redirect, HTTPS) as a workflow, and the homepage check",
+  "lane": "GRIDATLAS",
+  "source": "GA-2",
+  "wave": 1,
+  "files": [
+   "gridatlas: tools/custom-domain/live-probe.mjs (new)",
+   "gridatlas: .github/workflows/custom-domain-live-probe.yml (new)",
+   "homepage repo: index.html (regenerated), config/active-pages.yaml, scripts/release_gridatlas.py, tests/test_release_gridatlas.py",
+   "/tmp/vk/build/WP05/PROBE-TABLE.md"
+  ],
+  "deps": [],
+  "prompt": "You are builder WP05 (GA-2). Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/GRIDATLAS.md, then /home/claude/gridatlas/AGENTS.md and STATE.md. Branch plus draft PR only; the owner merges. Your files are listed in PACKAGES.json. The sandbox cannot reach the live hosts, so build the check to run in GitHub Actions. Write live-probe.mjs and a manually triggered workflow that probes the new GridAtlas domain, the old address and the pinned raw copy for status, redirects, HTTPS certificate and CORS headers, and prints a table. Open it as a draft PR. Separately check whether the homepage links Drone View: this morning's live read-back says the homepage section is live, GRIDATLAS.md says it is not, so report it as \"owner to confirm\" and open a homepage PR only if the repository itself shows it missing. Finish with /tmp/vk/build/WP05/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP06",
+  "title": "Live smoke test: the grid layers really load on the deployed site, in a real browser with no mirror",
+  "lane": "QA",
+  "source": "QA-2",
+  "wave": 1,
+  "files": [
+   "tools/explore/live/smoke_live.py (new)",
+   "tools/explore/live/live_urls.json (new; the one list of data requests, reused by WP05 and WP07)",
+   "tools/explore/live/README.md (new)"
+  ],
+  "deps": [],
+  "prompt": "You are builder WP06 (QA-2). Work only in worktree /tmp/vk/build/wt/WP06 on branch pkg/WP06. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/QA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP06/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Write the one machine answer to the owner's question \"does the grid load on the live site?\", per QA.md section QA-2. smoke_live.py opens the deployed Drone View in Playwright with no route interception and no local mirror, in Chromium desktop, Chromium phone and WebKit phone profiles, and records every grid data request: which host finally served it, status, bytes and feature count per layer. This sandbox cannot reach the live hosts, so exit code 2 means \"could not run\", and the real run happens in GitHub Actions through WP07 or on the owner's laptop. Keep one URL list. Finish with /tmp/vk/build/WP06/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP07",
+  "title": "CI: a broken data host fails the deploy check; live smoke runs after every deploy",
+  "lane": "QA",
+  "source": "QA-3",
+  "wave": 1,
+  "files": [
+   "tools/explore/live/check_hosts.py (new)",
+   ".github/workflows/pilot-live-smoke.yml (new)"
+  ],
+  "deps": [
+   "WP06"
+  ],
+  "prompt": "You are builder WP07 (QA-3). Work only in worktree /tmp/vk/build/wt/WP07 on branch pkg/WP07. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/QA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP07/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Make a broken data host visible within minutes instead of through a tester, per QA.md section QA-3. Write check_hosts.py: no browser, standard library only; for every entry in live_urls.json check status, the redirect chain, the certificate and the access-control-allow-origin header. Write pilot-live-smoke.yml to run the live smoke from WP06 after each successful deploy and on manual dispatch. Deliver the one-step explore-code.yml change as a diff for WP01; you do not edit that file. Workflow pushes may be refused for lack of permission: if so, say which files the owner must commit himself. Finish with /tmp/vk/build/WP07/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP08",
+  "title": "Gate keeper: browser lock, test gate, worktrees, push guard",
+  "lane": "INTEGRATION",
+  "source": "INT-3",
+  "wave": 1,
+  "files": [
+   "/tmp/vk/build/bin/gate.sh",
+   "/tmp/vk/build/bin/brun.sh",
+   "/tmp/vk/build/bin/mkwt.sh",
+   "/tmp/vk/build/bin/enqueue.sh",
+   "/tmp/vk/build/locks/",
+   "/tmp/vk/build/RULES.md",
+   "/home/claude/cosmic/.git/hooks/pre-push (local, not committed)"
+  ],
+  "deps": [],
+  "prompt": "You are integrator WP08 (INT-3) for the Drone View build. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/INTEGRATION.md first. Current cosmic base is dd15421. The machine has 2 cores, so one browser suite may run at a time. Write brun.sh (flock on /tmp/vk/build/locks/browser.lock, timeout 600, nice, log to the package folder), gate.sh A|B|C per INTEGRATION.md section 5, mkwt.sh to create a worktree and branch per package from the newest base tag, and enqueue.sh for the append-only queue. Install a local pre-push hook that refuses unless COSMIC_PUSH_HOLDER matches PUSH.lock. Create the 40 worktrees from PACKAGES.json, time each suite once, and publish RULES.md. Touch nothing inside the cosmic tree. Finish with /tmp/vk/build/WP08/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP09",
+  "title": "Fold integrator: stage 2 default-view hunk, train 3, and the merge queue",
+  "lane": "INTEGRATION",
+  "source": "INT-2",
+  "wave": 1,
+  "files": [
+   "/tmp/vk/build/train (branches train/<n>)",
+   "/tmp/vk/build/QUEUE.tsv",
+   "tools/explore/theme/pilot-sheet.js (single owner; all lanes send hunks)",
+   "tools/explore/theme/pilot-modes.js",
+   "tools/explore/theme/pilot-arrival.js lines 180-190 and help text :225, once, before tag base/2 (then WP20 owns the file)",
+   "any theme file no package owns"
+  ],
+  "deps": [
+   "WP01 (local stage 2 commit)"
+  ],
+  "prompt": "You are integrator WP09 (INT-2) for the Drone View build. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/INTEGRATION.md first. Current cosmic base is dd15421. First, within minutes: write the small stage 2 hunk that changes the folded default from satellite off to satellite near the camera with the wire to the horizon (owner addendum 4), update the arrival test's default assertion, and hand it to WP01. Then build train/3 in /tmp/vk/build/train from the packages that come READY (WP13 DARKSCADA fold, WP15 LINES3D v2, WP22 hand-off), apply their hunks, run the gate, and hand gated trains to WP01. You are the single editor of pilot-sheet.js and the backup push holder. Reject any package that edits a file it does not own. Finish with /tmp/vk/build/WP09/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP10",
+  "title": "Owner-rules test: the binding addenda 1 to 4 as 17 rules, run on every train",
+  "lane": "QA",
+  "source": "QA-1",
+  "wave": 1,
+  "files": [
+   "tools/explore/theme/test_highway_rules.py",
+   "tools/explore/theme/_v2rules.py",
+   "/tmp/vk/hwy/QA/baseline/**"
+  ],
+  "deps": [
+   "WP01 (tag base/1)"
+  ],
+  "prompt": "You are builder WP10 (QA-1). Work only in worktree /tmp/vk/build/wt/WP10 on branch pkg/WP10. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/QA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP10/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Bring /tmp/vk/hwy/QA/test_highway_rules.py and _v2rules.py up to owner addenda 2 to 4 and copy them into the theme, per QA.md section QA-1. Rewrite the default-view rule for addendum 4 (satellite near the camera, wire to the horizon). At national height 132 and 66 kV must still draw, aggregated, not hidden. Add the landmark, regional secondaries and LiDAR-only-after-arrival rules. A rule whose feature is not built yet is xfail with the package id, so the suite shows progress. Include the static wording scan. This suite joins gate tier B. Finish with /tmp/vk/build/WP10/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP11",
+  "title": "Graph, node ids and all 5,800 substations resolvable",
+  "lane": "NAVIGATION",
+  "source": "NAV-3",
+  "wave": 1,
+  "files": [
+   "tools/explore/theme/pilot-graph.js",
+   "tools/explore/theme/build_graph.py",
+   "tools/explore/theme/test_pilot_graph.py",
+   "tools/explore/theme/pilot-graph.json (frozen, sha c87b8b41; rebuild only with the owner's yes)"
+  ],
+  "deps": [
+   "WP01 (tag base/1)"
+  ],
+  "prompt": "You are builder WP11 (NAV-3). Work only in worktree /tmp/vk/build/wt/WP11 on branch pkg/WP11. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/NAVIGATION.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP11/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Make every substation reachable by id and name. Follow NAVIGATION.md section NAV-3: add the nidFor helper that WP12 and WP21 need (publish its signature first in /tmp/vk/build/WP11/API.md), prove unique ids across all 5,800 substations under lead decision 2, and compare the id rule with the GridAtlas preview module at /tmp/vk/hwy/GATLAS/wt. Trace whether build_graph.py stores an unknown voltage as 33 kV; if it does, report it and do not rebuild pilot-graph.json without the owner's yes, because gridatlas#169 pins its hash. Apply WP03's host-line hunk. Finish with /tmp/vk/build/WP11/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP12",
+  "title": "Hyperjump finish: focus and ready events, one step control, honest step at unconnected substations",
+  "lane": "NAVIGATION",
+  "source": "NAV-1",
+  "wave": 1,
+  "files": [
+   "tools/explore/theme/pilot-hyperjump.js",
+   "tools/explore/theme/test_pilot_hyperjump.py"
+  ],
+  "deps": [
+   "WP01 (tag base/1)",
+   "WP11 (nidFor; stub until it lands)"
+  ],
+  "prompt": "You are builder WP12 (NAV-1). Work only in worktree /tmp/vk/build/wt/WP12 on branch pkg/WP12. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/NAVIGATION.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP12/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Finish the navigate core in Drone View per NAVIGATION.md section NAV-1. Emit highway:focus with the contract node record on arrival and on each hop, and null on abort. Fire gridatlas:ready once the API is installed. Remove the #p-hj pill so WP21 is the only step control, keeping the keys. Owner default: Next at a substation with no known connection says \"unknown\" and does not move; nearest-by-distance is an explicit labelled option only. Add P.gridatlas.resolver(prefix, fn) so landmarks and secondaries can register ids. Never edit gridnav-core.js. Finish with /tmp/vk/build/WP12/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP13",
+  "title": "Fold DARKSCADA: one Highway, Satellite, Street control, single view state, star pose",
+  "lane": "STARVIEW",
+  "source": "SV-1",
+  "wave": 1,
+  "files": [
+   "tools/explore/theme/pilot-highway.js",
+   "tools/explore/theme/pilot-highway.css",
+   "tools/explore/theme/test_pilot_highway.py",
+   "tools/explore/theme/pilot-view.js (new)",
+   "tools/explore/theme/test_pilot_view.py (new)"
+  ],
+  "deps": [
+   "WP01 (tag base/1)",
+   "WP09 (stage 2 default hunk, same event names)"
+  ],
+  "prompt": "You are builder WP13 (SV-1). Work only in worktree /tmp/vk/build/wt/WP13 on branch pkg/WP13. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/STARVIEW.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP13/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Fold /tmp/vk/hwy/DARKSCADA into the tree per STARVIEW.md section SV-1. Delete its second national layer and its own horizon layer. Write pilot-view.js as the single view state: PILOT.view.get() and PILOT.view.set(v, {persist:false}) (the non-persistent form is required for landmark arrivals), one storage key, one radio row Highway | Satellite | Street, and a \"Dark ground (no imagery)\" switch under Highway. Default Highway means satellite near the camera. Add the star preset (900 m, -28 degrees, core field of view kept) and \"Back to star view\". Use the name \"Grid Highway\" in every visible string. Finish with /tmp/vk/build/WP13/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP14",
+  "title": "Phone budget v2 for the whole network, the open cross-lane performance hunks, final measurement",
+  "lane": "STARVIEW",
+  "source": "SV-5",
+  "wave": 1,
+  "files": [
+   "tools/explore/theme/pilot-budget.js",
+   "tools/explore/theme/test_pilot_hwy_perf.py",
+   "/tmp/vk/hwy/PERF/BUDGET.md"
+  ],
+  "deps": [
+   "WP01 (tag base/1)"
+  ],
+  "prompt": "You are builder WP14 (SV-5). Work only in worktree /tmp/vk/build/wt/WP14 on branch pkg/WP14. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/STARVIEW.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP14/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Rewrite the budget for owner addenda 2 and 3: 132 and 66 kV and all substations aggregated at height, never hidden. Follow STARVIEW.md section SV-5 steps 1 to 5: update caps(), add caps(v).aggregate, open the fetch gate for 132 and 66 kV after first paint, and write the two hunks for other owners (lines3d pool and no per-frame setLineDash; offline prefetch paused during a jump). Publish the cap values early in /tmp/vk/build/WP14/CAPS.md so WP19 and WP23 can use them; measure last, when WP18, WP19 and WP23 are on a train, on a quiet host. Finish with /tmp/vk/build/WP14/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP15",
+  "title": "LINES3D v2: cable index, raised lines from release data, licence row; single owner of pilot-grid.js",
+  "lane": "DATA",
+  "source": "DATA-5",
+  "wave": 1,
+  "files": [
+   "tools/explore/theme/pilot-lines3d.js",
+   "tools/explore/theme/pilot_lines3d_place.py",
+   "tools/explore/theme/test_pilot_lines3d.py",
+   "tools/explore/theme/pilot-grid.js (single owner; WP03, WP14 and WP19 send hunks)"
+  ],
+  "deps": [
+   "WP01 (tag base/1)"
+  ],
+  "prompt": "You are builder WP15 (DATA-5). Work only in worktree /tmp/vk/build/wt/WP15 on branch pkg/WP15. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/DATA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP15/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Fold LINES3D v2 from /tmp/vk/hwy/LINES3D/lines3d.diff onto the current base (re-check that it still applies; the tree moved after it was written). You are the single owner of pilot-grid.js: apply WP03's host line at :48, later WP14's pool hunk and WP19's level-of-detail hunk at :168-171, in that order. Apply WP14's performance fix 3 to pilot-lines3d.js when it arrives (shared pool, no per-frame setLineDash above the lowest level). Write the ODbL licence row as a fragment for WP01. Take the screenshot through the browser lock. Finish with /tmp/vk/build/WP15/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP16",
+  "title": "Landmarks: REPD selector, 30-row seed, beacon at every height, GO list and keys",
+  "lane": "ARRIVALS",
+  "source": "ARR-1",
+  "wave": 1,
+  "files": [
+   "tools/explore/theme/pilot-landmarks.js (new)",
+   "tools/explore/theme/pilot-landmarks.json (new)",
+   "tools/explore/theme/pilot-landmarks.css (new)",
+   "tools/explore/theme/build_landmarks.py (new)",
+   "tools/explore/theme/test_pilot_landmarks.py (new)"
+  ],
+  "deps": [
+   "WP01 (tag base/1)"
+  ],
+  "prompt": "You are builder WP16 (ARR-1). Work only in worktree /tmp/vk/build/wt/WP16 on branch pkg/WP16. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/ARRIVALS.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP16/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Build landmarks per ARRIVALS.md section ARR-1 and /tmp/vk/hwy/LANDMARK/STATUS.md. Rule: REPD status operational AND (solar with capacity strictly above 48 MW OR battery storage strictly above 100 MW); blank capacity is never a landmark. Thresholds are named constants with source and extract date. Ship a 30-row seed with its source sha256, replaced by the live registry when it loads. Draw a distinct gold beacon at every height that obeys PILOT.budget. Add GO > Landmarks with previous and next, keys { and }. Register a `repd:` resolver with WP12's API when present; otherwise pass the record. Finish with /tmp/vk/build/WP16/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP17",
+  "title": "Links into Drone View from the site, and a guard test for the v2 clean UI rules",
+  "lane": "POLISH",
+  "source": "POLISH-4",
+  "wave": 1,
+  "files": [
+   "tools/explore/build.py (nav line near 3328 and the llms.txt writer near 3600 only)",
+   "tools/explore/extras.py (link_index text only)",
+   "tools/explore/theme/test_pilot_v2_guard.py (new)",
+   "tools/explore/theme/V2-RULES.md (new)"
+  ],
+  "deps": [
+   "WP01 (tag base/1)"
+  ],
+  "prompt": "You are builder WP17 (POLISH-4). Work only in worktree /tmp/vk/build/wt/WP17 on branch pkg/WP17. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/POLISH.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP17/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Testers must be able to find Drone View and the interface must stay clean while 40 builders add features. Per POLISH.md section POLISH-4: add the Drone View link to the site navigation and llms.txt in build.py and extras.py only, proving the build stays deterministic. Write test_pilot_v2_guard.py from /tmp/vk/ui2/BRIEF.md: nothing in the middle of the screen, one bottom row of at most five categories, one sheet open at a time, see-through stick and HUD, 44 px taps, no duplicate controls. Write V2-RULES.md as one page. The guard joins gate tier B. Finish with /tmp/vk/build/WP17/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP18",
+  "title": "Ground composition: dimmed satellite near the camera, wire to the horizon",
+  "lane": "STARVIEW",
+  "source": "SV-2",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/pilot-horizon.js",
+   "tools/explore/theme/test_pilot_horizon.py"
+  ],
+  "deps": [
+   "WP13"
+  ],
+  "prompt": "You are builder WP18 (SV-2). Work only in worktree /tmp/vk/build/wt/WP18 on branch pkg/WP18. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/STARVIEW.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP18/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Build the default look the owner approved at 15:11: satellite ground near the camera, fading into the dark wireframe out to the horizon. Per STARVIEW.md section SV-2: listen to WP13's view:compose event; draw the wire over the lit disc at about 0.15 alpha and feather the outer quarter into full-strength wire; write the pilot.js imagery-dim hunk for WP01 (one multiply pass, no per-tile filter; ship brightness only and say so if saturation is too slow). Cache the gradient and the sorted ring (performance fix 4). Do not change the core field of view. Freeze the HUD in pixel tests. Finish with /tmp/vk/build/WP18/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP19",
+  "title": "Whole network from height: 132 and 66 kV and all substations aggregated, coastline wire",
+  "lane": "STARVIEW",
+  "source": "SV-3",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/pilot-zoomout.js",
+   "tools/explore/theme/pilot-zoomout.css",
+   "tools/explore/theme/test_pilot_zoomout.py",
+   "tools/explore/theme/pilot-coast.js (new)",
+   "tools/explore/theme/pilot-coast.json (new)",
+   "tools/explore/theme/build_coast.py (new)"
+  ],
+  "deps": [
+   "WP14",
+   "WP15"
+  ],
+  "prompt": "You are builder WP19 (SV-3). Work only in worktree /tmp/vk/build/wt/WP19 on branch pkg/WP19. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/STARVIEW.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP19/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Make the whole GB network alive at every height, per owner addenda 2 and 3 and STARVIEW.md section SV-3. Cap the national layer from the shared pool, 400 kV first. Add 132 and 66 kV at national and regional height as one thin pre-snapped stroke, and all substations as one aggregated point pass; until loaded the legend says \"132/66 kV loading\". Add a faint coastline wire from Natural Earth 1:50m with source, version and sha256 recorded; if the download is blocked, stop and report, never hand-draw a coast. Tapping a node in the overview hyperjumps. Finish with /tmp/vk/build/WP19/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP20",
+  "title": "Arrival countdown under addendum 4: ring at the crosshair, LiDAR only after arrival; owner of pilot-arrival.js and pilot-lidar.js",
+  "lane": "ARRIVALS",
+  "source": "ARR-3",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/pilot-arrival.js (from tag base/2)",
+   "tools/explore/theme/pilot-arrival.css",
+   "tools/explore/theme/pilot-lidar.js",
+   "tools/explore/theme/test_pilot_arrival.py"
+  ],
+  "deps": [
+   "WP13",
+   "WP01 (tag base/2)"
+  ],
+  "prompt": "You are builder WP20 (ARR-3). Work only in worktree /tmp/vk/build/wt/WP20 on branch pkg/WP20. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/ARRIVALS.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP20/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Rework the arrival countdown per ARRIVALS.md section ARR-3 and the coordinator's decisions. LiDAR never loads in flight; after arrival a see-through ring at the crosshair counts 5 seconds, cancellable by any input, with a skip X. ?lidar=1 means \"skip the countdown on arrival\", never LiDAR in flight. No countdown where no LiDAR exists: one \"LiDAR unknown here\" line in the expanded HUD. Add P.arrivalClaims so a landmark vetoes only the automatic countdown, and expose a manual start for the landmark card's \"Load LiDAR relief\" button. Publish the event contract first in /tmp/vk/build/WP20/CONTRACT.md. Move the test into the theme. Finish with /tmp/vk/build/WP20/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP21",
+  "title": "Jump UI repair: typeahead in GO, one previous and one next control, contract ids",
+  "lane": "NAVIGATION",
+  "source": "NAV-2",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/pilot-jump.js",
+   "tools/explore/theme/pilot-jump.css",
+   "tools/explore/theme/test_pilot_jump.py"
+  ],
+  "deps": [
+   "WP11",
+   "WP12",
+   "WP13"
+  ],
+  "prompt": "You are builder WP21 (NAV-2). Work only in worktree /tmp/vk/build/wt/WP21 on branch pkg/WP21. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/NAVIGATION.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP21/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Repair /tmp/vk/hwy/JUMPUI per NAVIGATION.md section NAV-2. Its diff no longer applies (inject.py and pilot.html hunks) and three tests fail against the real graph module: rebuild the diff on the current base, fix the test stubs, and run against the real pilot-hyperjump.js and pilot-graph.js rather than stubs. Send substations to navigate by contract id using WP11's nidFor, not as bare coordinates. Listen for the Highway state event WP13 actually emits. You own only the jump files; every other edit goes out as a named hunk to its owner. Finish with /tmp/vk/build/WP21/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP22",
+  "title": "Hand-off to GridAtlas (2D), provenance on cards, idle pacing, agent API files",
+  "lane": "POLISH",
+  "source": "POLISH-3",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/pilot-fuse.js",
+   "tools/explore/theme/test_pilot_fuse.py",
+   "tools/explore/theme/pilot-provenance.js",
+   "tools/explore/theme/pilot-provenance.css",
+   "tools/explore/theme/pilot-pace.js",
+   "tools/explore/theme/pilot_api.py",
+   "tools/explore/theme/test_pilot_explore.py"
+  ],
+  "deps": [
+   "WP01 (tag base/2)"
+  ],
+  "prompt": "You are builder WP22 (POLISH-3). Work only in worktree /tmp/vk/build/wt/WP22 on branch pkg/WP22. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/POLISH.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP22/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Fold two finished lanes per POLISH.md section POLISH-3: PILOTFUSE (/tmp/vk/hwy/PILOTFUSE/pilotfuse.diff) and EXPLORE (/tmp/vk/hwy/EXPLORE, apply_explore.py). Until the owner merges the GridAtlas preview, the hand-off control is \"Open in GridAtlas (2D)\" in GO and on node cards and passes only latitude, longitude and zoom; never promise Highway or navigate on production GridAtlas. Add provenance keys to cards and idle pacing. You own only the new modules; all edits to shared files leave as hunks to the owners named in MASTER-SCOPE.md. Rebase last, because your pilot.js hunks sit beside others. Finish with /tmp/vk/build/WP22/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP23",
+  "title": "Regional UKPN secondaries cloud and the one-schema DNO source registry",
+  "lane": "DATA",
+  "source": "DATA-3",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/pilot-cloud.js (new)",
+   "tools/explore/theme/pilot-dno.js (new)",
+   "tools/explore/theme/dno-sources.json (new)",
+   "tools/explore/theme/pilot-ukpn.js",
+   "tools/explore/theme/test_pilot_cloud.py (new)"
+  ],
+  "deps": [
+   "WP14"
+  ],
+  "prompt": "You are builder WP23 (DATA-3). Work only in worktree /tmp/vk/build/wt/WP23 on branch pkg/WP23. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/DATA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP23/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Give Drone View the regional view of UKPN secondaries the owner asked for, per DATA.md section DATA-3. Draw from typed arrays as faint points at regional height and as a density glow nationally; full attributes load only around an arrival point. Build the registry so another network operator's secondaries can be added later: one schema, one source entry per operator with licence, attribution, bytes and sha256. It must work on the existing ZIP path alone and pick up WP24's query plane when that is enabled. Outside registered areas the count is unknown, not zero. Finish with /tmp/vk/build/WP23/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP24",
+  "title": "Parquet query plane through DuckDB-WASM, measured first, off by default",
+  "lane": "DATA",
+  "source": "DATA-2",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/gridatlas-duckdb.js",
+   "tools/explore/theme/build_gridatlas_duckdb.py",
+   "tools/explore/theme/pilot-parquet.js",
+   "tools/explore/theme/test_pilot_parquet.py (new)",
+   "tools/explore/theme/PARQUET-MEASURE.md (new)"
+  ],
+  "deps": [
+   "WP03"
+  ],
+  "prompt": "You are builder WP24 (DATA-2). Work only in worktree /tmp/vk/build/wt/WP24 on branch pkg/WP24. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/DATA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP24/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Finish /tmp/vk/hwy/PARQUET per DATA.md section DATA-2. Cut pilot-parquet.js down to the query plane only (WP23 owns drawing) and return typed arrays. Write the test with the local DuckDB vendor directory at /tmp/vk/cname91/vendordir and the local parquet files; fix whatever SQL fails on duckdb-wasm 1.29.0. Measure engine start, heap, first national query and bytes on a throttled phone profile. The engine stays off by default (?parquet=1) until the owner sees the numbers. GridAtlas rule: Parquet may serve search; drawing needs a measured browser-native path. Do not vendor the 35 MB engine. Finish with /tmp/vk/build/WP24/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP25",
+  "title": "HUD minimum and the star acceptance test",
+  "lane": "STARVIEW",
+  "source": "SV-4",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/pilot.css",
+   "tools/explore/theme/test_pilot_star.py (new)"
+  ],
+  "deps": [
+   "WP13"
+  ],
+  "prompt": "You are builder WP25 (SV-4). Work only in worktree /tmp/vk/build/wt/WP25 on branch pkg/WP25. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/STARVIEW.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP25/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Write test_pilot_star.py first and run it once to see what really fails; the recording the star view was written from predates the v2 interface. Then fix by CSS, per STARVIEW.md section SV-4: move the Highway readout into the expanded HUD, keep the place card hidden, cap sheets at 35 percent of the height on phones, keep only a thin crosshair in the middle. You are the single owner of pilot.css. Owner default wording: \"HEIGHT\" with \"above sea level\" or \"above ground\" spelled out, agreed with WP26, which owns the HUD text tests. Finish with /tmp/vk/build/WP25/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP26",
+  "title": "Plain words: heights, one name \"Grid Highway\", small state and card fixes",
+  "lane": "POLISH",
+  "source": "POLISH-2",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/pilot-goto.js",
+   "tools/explore/theme/pilot-dark.js",
+   "tools/explore/theme/pilot-darkfx.js",
+   "tools/explore/theme/test_pilot_hud.py",
+   "tools/explore/theme/test_pilot_fullscreen.py",
+   "tools/explore/theme/test_pilot_dark.py",
+   "tools/explore/theme/test_pilot_declutter.py"
+  ],
+  "deps": [
+   "WP01 (tag base/2)"
+  ],
+  "prompt": "You are builder WP26 (POLISH-2). Work only in worktree /tmp/vk/build/wt/WP26 on branch pkg/WP26. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/POLISH.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP26/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Make the words plain, per POLISH.md section POLISH-2. Owner defaults apply without waiting: the dark default view is called \"Grid Highway\" everywhere (replacing DARK GRID, Dark Pilot and Dark grid), and the HUD says \"HEIGHT\" with \"above sea level\" in place of AMSL and AGL. Fix the stale FX chip state in pilot-dark.js and the Card button behaviour. Apply WP03's and WP28's one-line hunks to pilot-goto.js. Update the tests that assert the old strings; you own those test files. Send every string that lives in another owner's file as a list, not an edit. Finish with /tmp/vk/build/WP26/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP27",
+  "title": "Compass and GPS, honest on every phone",
+  "lane": "FLIGHT",
+  "source": "FLIGHT-1",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/compass-glue.js",
+   "tools/explore/theme/pilot-compass.css",
+   "tools/explore/theme/pilot_compass.py",
+   "tools/explore/theme/pilot-compass.js (generated)",
+   "tools/explore/theme/test_pilot_compass.py"
+  ],
+  "deps": [
+   "WP01 (tag base/2)"
+  ],
+  "prompt": "You are builder WP27 (FLIGHT-1). Work only in worktree /tmp/vk/build/wt/WP27 on branch pkg/WP27. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/FLIGHT.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP27/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Finish the vendored GridAtlas SatNav compass and GPS in Drone View per FLIGHT.md section FLIGHT-1. Never hand-edit vendored code: change compass-glue.js only, then regenerate pilot-compass.js with pilot_compass.py and confirm the pinned sha. Permission is asked only on a user tap, never on load. If location is denied or unavailable, say \"Location unknown\". Where a phone provides no compass heading, say that plainly instead of showing a frozen tape. Item 7 (steering hand-over) waits for WP37; ship items 1 to 6 without it. Finish with /tmp/vk/build/WP27/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP28",
+  "title": "Stick feel and the Fly here finish",
+  "lane": "FLIGHT",
+  "source": "FLIGHT-2",
+  "wave": 2,
+  "files": [
+   "tools/explore/theme/pilot-stick.js",
+   "tools/explore/theme/pilot-stick.css",
+   "tools/explore/theme/test_pilot_stick.py (new)",
+   "tools/explore/theme/test_pilot_flyhere.py"
+  ],
+  "deps": [
+   "WP01 (tag base/2)"
+  ],
+  "prompt": "You are builder WP28 (FLIGHT-2). Work only in worktree /tmp/vk/build/wt/WP28 on branch pkg/WP28. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/FLIGHT.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP28/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Per FLIGHT.md section FLIGHT-2 and /tmp/vk/ui3/FEEL/FINDINGS.md items 2 to 4: give the stick a floating origin so the first touch does not jump, tame the climb rate at height, and finish the items FLYHERE left for the lead. You are the single owner of pilot-stick.js and pilot-stick.css; WP38 will send you a small layout hunk for the stick stylesheet, or WP09 applies it if you have already merged. The two pilot.js hunks go to WP01 as core.diff. Keep everything see-through; nothing opaque. Finish with /tmp/vk/build/WP28/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP29",
+  "title": "GridAtlas: make draft PRs #169 and #168 ready for the owner, in order",
+  "lane": "GRIDATLAS",
+  "source": "GA-3",
+  "wave": 2,
+  "files": [
+   "gridatlas: branch preview/gridnav-navigate-gatlas (the 8 files of #169)",
+   "gridatlas: branch engineering/pilotnav-v9224 (the #168 delta: atlas/v/202612060150/**, its modules, manifest, tests)",
+   "gridatlas: new publish branch preview/v9224-<generation>"
+  ],
+  "deps": [
+   "WP04"
+  ],
+  "prompt": "You are builder WP29 (GA-3). Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/GRIDATLAS.md, then /home/claude/gridatlas/AGENTS.md and STATE.md. Branch plus draft PR only; the owner merges. Your files are listed in PACKAGES.json. In /home/claude/gridatlas, following AGENTS.md, bring the two draft PRs to a state the owner can merge with one tap each, per GRIDATLAS.md section GA-3. #169 (window.gridatlas.navigate preview, generation 202612061500) must include WP04's base-path cartridge so it works on the custom domain. #168 stays draft in its stack; prepare the V9.224 publish PR from it. Note for the owner that the Drone View compass is pinned to #168's head c7c463a2, so changing #168 means re-vendoring. Never merge, never touch production composition. Finish with /tmp/vk/build/WP29/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP30",
+  "title": "Go or no-go checklist and the real-device matrix",
+  "lane": "QA",
+  "source": "QA-4",
+  "wave": 2,
+  "files": [
+   "docs/testers/GO-NO-GO.md (new)",
+   "docs/testers/DEVICE-MATRIX.md (new)",
+   "docs/testers/device-results.csv (new)"
+  ],
+  "deps": [
+   "WP06",
+   "WP07",
+   "WP02"
+  ],
+  "prompt": "You are builder WP30 (QA-4). Work only in worktree /tmp/vk/build/wt/WP30 on branch pkg/WP30. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/QA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP30/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Write the sheet the owner uses to decide whether to share links with the 220 testers, per QA.md section QA-4. One page, one line per condition: GridAtlas loads Lightning REPD rows on its custom domain; Drone View loads every grid layer live; the live smoke is green on the deployed sha; rollback rehearsed; the owner's own phone check on mobile data. Apply the rule in QA.md: \"verified live\" needs an Actions smoke run, the owner's phone, or a narrow file read-back, and local mirror runs never count for the hosts. Add the device matrix with must-have rows. Finish with /tmp/vk/build/WP30/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP31",
+  "title": "One-page tester guide and feedback form wording",
+  "lane": "QA",
+  "source": "QA-5",
+  "wave": 2,
+  "files": [
+   "docs/testers/TESTER-GUIDE.md (new)",
+   "docs/testers/FEEDBACK-FORM.md (new)",
+   ".github/ISSUE_TEMPLATE/tester-feedback.yml (new)"
+  ],
+  "deps": [
+   "WP26",
+   "WP30"
+  ],
+  "prompt": "You are builder WP31 (QA-5). Work only in worktree /tmp/vk/build/wt/WP31 on branch pkg/WP31. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/QA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP31/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Write what a tester reads before opening the link, per QA.md section QA-5. One page, phone first: open Drone View, see the grid, jump to a substation, visit a landmark, zoom out to the whole network, come back; what is illustrative and not live; known limits from WP30; how to report a problem. Use the final control names after WP26 lands (\"Grid Highway\", \"HEIGHT\"), and re-check them. Write the feedback questions twice: as plain wording the owner can paste into a form tool of his choice, and as a GitHub issue form. Finish with /tmp/vk/build/WP31/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP32",
+  "title": "Landmark arrival: satellite framing, card with REPD fields, manual LiDAR relief button",
+  "lane": "ARRIVALS",
+  "source": "ARR-2",
+  "wave": 3,
+  "files": [
+   "tools/explore/theme/pilot-landmarkview.js (new)",
+   "tools/explore/theme/pilot-landmarkview.css (new)",
+   "tools/explore/theme/test_pilot_landmarkview.py (new)"
+  ],
+  "deps": [
+   "WP16",
+   "WP20",
+   "WP13",
+   "WP22"
+  ],
+  "prompt": "You are builder WP32 (ARR-2). Work only in worktree /tmp/vk/build/wt/WP32 on branch pkg/WP32. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/ARRIVALS.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP32/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Make landmarks the masterpiece stops, per ARRIVALS.md section ARR-2. On arrival at a landmark from WP16, switch to satellite without saving it as the user's choice (WP13's PILOT.view.set with persist false), frame the site from the REPD point plus a footprint estimated from capacity and labelled as an estimate, and restore the earlier view on leaving. The landmark vetoes only the automatic countdown (WP20's claim hook); the card offers a manual \"Load LiDAR relief\" button, since Cleve Hill sits inside the only LiDAR square. Card fields: name, technology, MW, status, operator as published, REPD credit and extract date. Finish with /tmp/vk/build/WP32/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP33",
+  "title": "LiDAR relief for civil planning: hillshade, contours, possible-water tint, slopes",
+  "lane": "ARRIVALS",
+  "source": "ARR-4",
+  "wave": 3,
+  "files": [
+   "tools/explore/theme/pilot-relief.js (new)",
+   "tools/explore/theme/pilot-relief.css (new)",
+   "tools/explore/theme/test_pilot_relief.py (new)",
+   "tools/lidar/README.md"
+  ],
+  "deps": [
+   "WP20"
+  ],
+  "prompt": "You are builder WP33 (ARR-4). Work only in worktree /tmp/vk/build/wt/WP33 on branch pkg/WP33. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/ARRIVALS.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP33/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Build the relief that loads only after the arrival countdown, per ARRIVALS.md section ARR-4: hillshade lit from the north-west, 2 m contours with 0.5 m contours added automatically for low-relief views (stated in the legend), and an optional slope hatch. The flat-area tint must be worded \"possible water (flat in the height model)\" and is accepted only after a check against known water and known dry land, because reclaimed marsh is flat too. Credit: derived from the Environment Agency height model, indicative, not a survey. Where there are no tiles, draw nothing and say \"LiDAR unknown here\". Finish with /tmp/vk/build/WP33/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP34",
+  "title": "Strict cross-app parity run: Drone View (3D) against the GridAtlas preview (2D)",
+  "lane": "NAVIGATION",
+  "source": "NAV-4",
+  "wave": 3,
+  "files": [
+   "tools/explore/theme/test_gridnav_parity.py",
+   "tools/explore/theme/gridnav-harness.js",
+   "/tmp/vk/hwy/CROSSTEST/STRICT-RUN.md"
+  ],
+  "deps": [
+   "WP11",
+   "WP12",
+   "WP22",
+   "WP29"
+  ],
+  "prompt": "You are builder WP34 (NAV-4). Work only in worktree /tmp/vk/build/wt/WP34 on branch pkg/WP34. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/NAVIGATION.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP34/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. The parity test has only ever run with one side skipped. Run it strict against the real pair per NAVIGATION.md section NAV-4: the integration tree's Drone View and the GridAtlas preview worktree. Both apps must return the same node id, kind and voltage, and positions within 1 m, for names, ids, postcodes, OS grid refs and coordinates, on the shared radius 6378.137 km. Add hand-off cases in both directions. Fix only the test and harness; report product mismatches to WP11, WP12 or WP29 with the exact case. Write STRICT-RUN.md whatever the result. Finish with /tmp/vk/build/WP34/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP35",
+  "title": "Events contract text and the end-to-end navigation test across all substations",
+  "lane": "NAVIGATION",
+  "source": "NAV-5",
+  "wave": 3,
+  "files": [
+   "tools/explore/theme/test_pilot_nav_e2e.py (new)"
+  ],
+  "deps": [
+   "WP11",
+   "WP12",
+   "WP21",
+   "WP13"
+  ],
+  "prompt": "You are builder WP35 (NAV-5). Work only in worktree /tmp/vk/build/wt/WP35 on branch pkg/WP35. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/NAVIGATION.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP35/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Prove navigation between all substations works end to end, per NAVIGATION.md section NAV-5. Write one test that resolves every one of the 5,800 substation ids through window.gridatlas.navigate's resolver (resolve only; fly a sample of twenty) and reports the count honestly rather than asserting a number it has not measured. Check that the Highway readout from WP13 follows highway:focus. Write the missing events section for the contract and the API document as a hunk for WP01; those two files are hot and you do not edit them. Finish with /tmp/vk/build/WP35/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP36",
+  "title": "Offline pack: host list, parquet, registry and agent API files; pause during a jump",
+  "lane": "DATA",
+  "source": "DATA-4",
+  "wave": 3,
+  "files": [
+   "tools/explore/theme/sw.js",
+   "tools/explore/theme/pilot-offline.js",
+   "tools/explore/theme/pilot-offline.css",
+   "tools/explore/theme/test_pilot_offline.py"
+  ],
+  "deps": [
+   "WP03",
+   "WP23",
+   "WP22",
+   "WP14"
+  ],
+  "prompt": "You are builder WP36 (DATA-4). Work only in worktree /tmp/vk/build/wt/WP36 on branch pkg/WP36. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/DATA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP36/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Extend the folded offline pack per DATA.md section DATA-4. Its downloads use a raw fetch with no host fallback: route them through the PILOT.data host order so a failed GridAtlas domain does not break \"Make available offline\". Teach sw.js to match parquet files, the pinned raw copy and the agent API files. Apply WP14's fix 7 (pause prefetch during a jump and until first paint). Confirm the service worker registers only after the user taps. Never delete sw.js; a withdrawal ships a worker that clears its own caches. Show size before download and honest unknowns. Finish with /tmp/vk/build/WP36/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP37",
+  "title": "SatNav route inside Drone View with one camera owner",
+  "lane": "FLIGHT",
+  "source": "FLIGHT-3",
+  "wave": 3,
+  "files": [
+   "tools/explore/theme/pilot-nav.js",
+   "tools/explore/theme/pilot-nav.css",
+   "tools/explore/theme/test_pilot_nav.py (new)"
+  ],
+  "deps": [
+   "WP12",
+   "WP20",
+   "WP27"
+  ],
+  "prompt": "You are builder WP37 (FLIGHT-3). Work only in worktree /tmp/vk/build/wt/WP37 on branch pkg/WP37. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/FLIGHT.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP37/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Per FLIGHT.md section FLIGHT-3: the SatNav route, the hyperjump and Fly here can each steer the camera, and the Fly here bug came from two of them fighting. Write the PILOT.steer hand-over as a core.diff for WP01 so a new steer cancels the old one with an event. Make the route in pilot-nav.js use it, end in the same arrival event WP20 listens to, and never trigger LiDAR in flight. Keep the wording honest: a straight-line air route, not a road route. WP27's follow mode consumes the same hand-over. Finish with /tmp/vk/build/WP37/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP38",
+  "title": "Layout, SUBS chips and first-load fixes, with a visual check",
+  "lane": "POLISH",
+  "source": "POLISH-1",
+  "wave": 3,
+  "files": [
+   "tools/explore/theme/pilot-sheet.css",
+   "tools/explore/theme/pilot-ticker.js"
+  ],
+  "deps": [
+   "WP21",
+   "WP22",
+   "WP25",
+   "WP26"
+  ],
+  "prompt": "You are builder WP38 (POLISH-1). Work only in worktree /tmp/vk/build/wt/WP38 on branch pkg/WP38. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/POLISH.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP38/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Land the round 3 items that were skipped for lack of a visual check, per POLISH.md section POLISH-1 and /tmp/vk/ui3/lead/SUMMARY.md: the desktop sheet layout, the SUBS chips row, and the places.json preload plus idle ticker load. You run last because the jump, hand-off, star and wording packages all touch the sheet first. You own pilot-sheet.css and pilot-ticker.js; the sheet script belongs to WP09 and the page to WP01, so those edits leave as hunks. Take before and after screenshots through the browser lock; the owner approves or rejects each. Finish with /tmp/vk/build/WP38/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP39",
+  "title": "GridAtlas: export line and cable placement tags in a new dated data release",
+  "lane": "GRIDATLAS",
+  "source": "GA-4",
+  "wave": 3,
+  "files": [
+   "gridatlas: tools/release-data/line-tags/** (new)",
+   "gridatlas: a new dated data directory for tagged line files (never under atlas/releases/202608300453-atlas-v9/)",
+   "gridatlas: one new manifest"
+  ],
+  "deps": [
+   "WP04"
+  ],
+  "prompt": "You are builder WP39 (GA-4). Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/GRIDATLAS.md, then /home/claude/gridatlas/AGENTS.md and STATE.md. Branch plus draft PR only; the owner merges. Your files are listed in PACKAGES.json. Lowest priority, start last. Per GRIDATLAS.md section GA-4: Drone View currently infers which lines are underground cables from feature numbers in an older data set. Publish the placement tag properly: a build script under tools/release-data/line-tags that writes a new dated data directory with overhead, cable or unknown on every line feature, plus test, proof and manifest. Existing releases are immutable; add, never rewrite. Follow /home/claude/gridatlas/AGENTS.md, open a draft PR, and state the size budget. Consumers switch over in later work, not in this package. Finish with /tmp/vk/build/WP39/READY (files changed, test command, result)."
+ },
+ {
+  "id": "WP40",
+  "title": "Monitoring after launch: scheduled live watch, one-line reports, triage rules",
+  "lane": "QA",
+  "source": "QA-6",
+  "wave": 3,
+  "files": [
+   "tools/explore/live/watch_report.py (new)",
+   ".github/workflows/pilot-live-watch.yml (new)",
+   "docs/testers/TRIAGE.md (new)"
+  ],
+  "deps": [
+   "WP06",
+   "WP07"
+  ],
+  "prompt": "You are builder WP40 (QA-6). Work only in worktree /tmp/vk/build/wt/WP40 on branch pkg/WP40. Read /tmp/vk/scope/MASTER-SCOPE.md and /tmp/vk/scope/QA.md first. Edit only your files in PACKAGES.json; other edits leave as diffs in /tmp/vk/build/WP40/HUNKS/. Never push. Browser tests run one at a time through /tmp/vk/build/bin/brun.sh. Keep watch once testers have the link, per QA.md section QA-6. Write pilot-live-watch.yml to run the live smoke on a schedule for the first week, and watch_report.py to reduce each run to one honest line: time, deployed commit marker, which host served each grid layer, pass or fail. If the fallback host is serving, say so; that is a warning, not a pass to ignore. Write TRIAGE.md: who looks, how often, what counts as a blocker, and when to roll back. Notification settings are the owner's. Start last; it needs the smoke script and workflow merged. Finish with /tmp/vk/build/WP40/READY (files changed, test command, result)."
+ }
+]
