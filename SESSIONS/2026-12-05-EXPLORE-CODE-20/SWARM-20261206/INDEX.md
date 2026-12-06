@@ -30,3 +30,9 @@ State at 16:40Z: live Drone View is cosmic dd15421 (15:56Z); stage 2 unpublished
 
 Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a guessed time and ran ahead of the clock by up to an hour; their order is right. Commit times are the record. From RELAY-1803.md on, names use the machine clock.
 9. From K09: two NESO licence terms are unconfirmed and the Elexon repositories state no licence; gridatlas atlas/data/interconnector-endpoints.json line 13 holds a local user path that should not be public.
+
+
+## Open points added 1822Z
+10. GridAtlas draft pull requests #171 and #172 (WP04) wait for the owner, with #168 to #170. Order: merge #171; on a phone open the preview at atlas/v/202612060240/ on the custom domain, switch on Lightning, tap a REPD row, switch on Offtakers; if both load, #172 would make 202612061623 the live generation, which is the owner's acceptance to give, naming the generation. #172 also edits four historical proofs, and the CI job sits in an existing workflow file.
+11. From K04: SSEN's register has no unique operator key; UKPN and SSEN id stability rests on one snapshot each; the next extract must keep OpenStreetMap's element ids (3,050 line rows could not be matched by geometry); ventus-grid-engine's package.json says UNLICENSED beside its Apache-2.0 LICENSE; the window files total 47.5 MB because each tile is repeated 6.25 times.
+12. From K02: whether gates keep their place at the front of the browser queue (a train gate starts about 2 minutes after asking, a waiter's estimate can miss by 19 minutes) or strict order (10 minutes, estimates right within about a minute). Coordinator's working rule: gates in front until train 3 is out.

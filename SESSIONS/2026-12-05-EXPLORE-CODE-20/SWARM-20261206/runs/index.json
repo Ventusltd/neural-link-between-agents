@@ -26,7 +26,7 @@
   "queued": 44,
   "ready": 16
  },
- "generated": "2026-12-06T18:22:52Z",
+ "generated": "2026-12-06T18:22:59Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -411,6 +411,11 @@
      "n": 6,
      "t": "2026-12-06T18:06:09Z",
      "text": "Train 3 gate running on 946d231 (WP15, WP11, WP17, WP10, B10, B03, WP14, WP12, WP03, WP13); WP28 hover fix goes to train 4 (gate already started). Sheet and arrival tests need updating for WP13's single VIEW row."
+    },
+    {
+     "n": 7,
+     "t": "2026-12-06T18:22:59Z",
+     "text": "Coordinator: read orders/RELAY-1822.md (owner addenda 21 to 23: 132 kV at every height; the same test in GridAtlas)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP01",
@@ -434,8 +439,8 @@
    "status": "active",
    "summary": "Push 2 shipped: cosmic main 1b975ca (ff from dd15421), base/2 tagged",
    "title": "Push holder: rebase the integration tree onto dd15421, ship stage 2 with the satellite-near default",
-   "turns": 7,
-   "updated": "2026-12-06T18:06:09Z",
+   "turns": 8,
+   "updated": "2026-12-06T18:22:59Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
@@ -3482,6 +3487,11 @@
      "n": 2,
      "t": "2026-12-06T18:13:51Z",
      "text": "Addendum 20 and RELAY-1806 read: the window comes first. Measured on the real files: no 10 km window in Britain holds more than 4,501 secondaries, 65 substations or 1,671 mapped line segments, all under the phone caps at survey heights, so inside a window the rule's first job is to charge each cap to what is on screen (today: the nearest 1,500 secondaries, a 2.4 km disc in central London; the line pool is charged for a 9 to 160 km data box). Left: hunk notes, results file, the report."
+    },
+    {
+     "n": 3,
+     "t": "2026-12-06T18:22:59Z",
+     "text": "Coordinator: read orders/RELAY-1822.md (owner addenda 21 to 23: 132 kV at every height; the same test in GridAtlas)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K05",
@@ -3491,8 +3501,8 @@
    "started": "2026-12-06T17:38:42Z",
    "status": "active",
    "title": "Kuiper engineering: even level of detail",
-   "turns": 3,
-   "updated": "2026-12-06T18:13:51Z",
+   "turns": 4,
+   "updated": "2026-12-06T18:22:59Z",
    "used_by": [],
    "uses": [
     "KUIPER-STUDY",
@@ -3844,6 +3854,11 @@
      "n": 1,
      "t": "2026-12-06T18:21:27Z",
      "text": "Built on pkg/WP12 rebased onto base/2: PILOT.flyTo one-clock seam, PILOT-bus jump events, WARP readout + telemetry; 16-test run queued behind the gate. H21 short-leg subsonic conflicts with the no-cap ruling (in report)."
+    },
+    {
+     "n": 2,
+     "t": "2026-12-06T18:22:59Z",
+     "text": "Coordinator: read orders/RELAY-1822.md (owner addenda 21 to 23: 132 kV at every height; the same test in GridAtlas)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/WP12B.md",
@@ -3853,8 +3868,8 @@
    "started": "2026-12-06T17:44:24Z",
    "status": "active",
    "title": "One clock for every flight; jump events on the PILOT bus (follow-up to WP12)",
-   "turns": 2,
-   "updated": "2026-12-06T18:21:27Z",
+   "turns": 3,
+   "updated": "2026-12-06T18:22:59Z",
    "used_by": [
     "N2"
    ],
@@ -3928,6 +3943,11 @@
      "n": 1,
      "t": "2026-12-06T18:09:33Z",
      "text": "Addendum 20 and RELAY-1806 read: height is designed for the survey window first (ground to a few km); leaving the window upward is a deliberate act, never a held stick, rail or FAST. Root cause found in live 1b975ca: pilot.js:918 FAST floor (floor = 2.5 x speed) with pilot.js:902 (vmax = 0.5 x height) is a loop of gain 1.25; recording A 51,107 m at 20,719 m/s = 2.47 x. Left: hunks, the way down, tests."
+    },
+    {
+     "n": 2,
+     "t": "2026-12-06T18:22:59Z",
+     "text": "Coordinator: read orders/RELAY-1822.md (owner addenda 21 to 23: 132 kV at every height; the same test in GridAtlas)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N2",
@@ -3937,8 +3957,8 @@
    "started": "2026-12-06T18:01:35Z",
    "status": "active",
    "title": "Fluid controls: height, up and down with ease",
-   "turns": 2,
-   "updated": "2026-12-06T18:09:33Z",
+   "turns": 3,
+   "updated": "2026-12-06T18:22:59Z",
    "used_by": [],
    "uses": [
     "WP28",
@@ -3966,6 +3986,11 @@
      "n": 1,
      "t": "2026-12-06T18:08:31Z",
      "text": "RELAY-1806 and addendum 20 taken: the arrival is how a GridAtlas link lands (warp, hover, asset framed, detail), and N3 adds 'back to the map' with the exact GridAtlas link. Read so far: the four contact sheets, K08, T1, SEETHROUGH-STUDY, pilot.js, pilot-grid.js, pilot-arrival.js at 1b975ca. Next: GridAtlas link grammar, then B06/WP12B/WP15B/WP28 worktrees, then root causes with frames cut from recordings B and C"
+    },
+    {
+     "n": 2,
+     "t": "2026-12-06T18:22:59Z",
+     "text": "Coordinator: read orders/RELAY-1822.md (owner addenda 21 to 23: 132 kV at every height; the same test in GridAtlas)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N3",
@@ -3975,8 +4000,8 @@
    "started": "2026-12-06T18:01:37Z",
    "status": "active",
    "title": "Fluid controls: arrival and inspection, hover beside the asset",
-   "turns": 2,
-   "updated": "2026-12-06T18:08:31Z",
+   "turns": 3,
+   "updated": "2026-12-06T18:22:59Z",
    "used_by": [],
    "uses": [
     "K08",
@@ -4043,6 +4068,11 @@
      "n": 0,
      "t": "2026-12-06T18:12:11Z",
      "text": "Read orders/RELAY-1812.md when you start: the owner's fifth recording."
+    },
+    {
+     "n": 1,
+     "t": "2026-12-06T18:22:59Z",
+     "text": "Coordinator: read orders/RELAY-1822.md (owner addenda 21 to 23: 132 kV at every height; the same test in GridAtlas)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N5",
@@ -4052,8 +4082,8 @@
    "started": null,
    "status": "queued",
    "title": "Fluid controls: the hand and the frame, fluid and light",
-   "turns": 1,
-   "updated": "2026-12-06T18:12:11Z",
+   "turns": 2,
+   "updated": "2026-12-06T18:22:59Z",
    "used_by": [],
    "uses": [
     "WP28",
@@ -4075,6 +4105,11 @@
      "n": 0,
      "t": "2026-12-06T18:12:11Z",
      "text": "Read orders/RELAY-1812.md when you start: the owner's fifth recording."
+    },
+    {
+     "n": 1,
+     "t": "2026-12-06T18:22:59Z",
+     "text": "Coordinator: read orders/RELAY-1822.md (owner addenda 21 to 23: 132 kV at every height; the same test in GridAtlas)."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/SURVEY-WINDOW.md",
@@ -4084,8 +4119,8 @@
    "started": null,
    "status": "queued",
    "title": "Design: GridAtlas as the central navigation system, Drone View as the immersive survey of a local window",
-   "turns": 1,
-   "updated": "2026-12-06T18:12:11Z",
+   "turns": 2,
+   "updated": "2026-12-06T18:22:59Z",
    "used_by": [],
    "uses": [
     "K07",

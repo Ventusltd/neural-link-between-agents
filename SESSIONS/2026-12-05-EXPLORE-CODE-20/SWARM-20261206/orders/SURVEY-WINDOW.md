@@ -26,3 +26,15 @@ Mobile first, elegance over clutter, always dark, GridAtlas colours. Unknown, ne
 
 ## Finish
 python3 /tmp/vk/build/bin/neural.py note S1 "..." when you begin; neural.py finish S1 --report /tmp/vk/kuiper/S1.md --status done --summary "<two sentences>" --lesson "..."; hand back ten lines.
+
+
+## Added 1822Z: the same test in GridAtlas (owner addenda 21, 22 and 23)
+Read addenda 21 to 23 in ../briefs/OWNER-BRIEF-WITH-ADDENDA.md and look at /tmp/vk/vid4/f01.jpg, f02.jpg (Drone View, 44 seconds) and g01.jpg (GridAtlas, 17 seconds). The owner's words on the second: "When in doubt do the same test in Gridatlas. This is what pilot needs to learn from." On the first: "So much potential. Weak at present."
+Journey G1 is now your bar: every voltage and every substation over the whole country, the base switched to satellite, a pinch to one site with the lines sharp, nothing disappearing on the way, about seventeen seconds. In Drone View the same intent took 44 seconds and did not arrive: the network thinned to two voltages above 6 km, and Fly here from 400 km was sixteen seconds of a still picture.
+Answer with numbers, not taste:
+1. For G1 in each app: seconds, gestures, megabytes fetched, and what is visible at each step.
+2. Whether Drone View's far view (above some height you name) should be drawn by the engine GridAtlas uses (MapLibre GL JS; 3.6.2 is referenced under gridatlas atlas/, confirm it in the live generation) instead of by pilot-zoomout.js. Cost on a phone: bytes of the library (the two apps are on different hosts, so nothing is shared from cache), first paint, offline, and what it does to "I am the drone".
+3. Whether that engine with terrain and a steep pitch could carry the 10 by 10 km window itself, or whether the hand-drawn renderer stays for the window. Say what each can and cannot show: towers that rise, the wire ground, LiDAR, first person.
+4. The hand-over in both directions as one continuous gesture: pinch out of the window into the map, tap the map to drop into the window. Addresses: B04's #at=lat,lon,height,heading and GridAtlas's own form.
+5. K04's window files (../reports/K04.md): one file per 10 km window, 14,709 files, median 2.2 kB gzip, against 5.3 MB of national files today. Say whether your window is K04's window.
+Photon rule: no copy of GridAtlas code; link or load, with repo@sha. GridAtlas production does not change. Give the owner at most three options with their costs, your recommendation, and what could be on his phone first.
