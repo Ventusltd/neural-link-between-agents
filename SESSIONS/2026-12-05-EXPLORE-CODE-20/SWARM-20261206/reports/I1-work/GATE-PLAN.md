@@ -30,3 +30,12 @@ Rewritten at each new head. "Green on sha" means the suite ran green on that exa
 - Every suite of WP01's train 3 gate list (gate/3/SUMMARY.tsv) on the final sha, unless green here on a sha no later merge touches.
 - Train 3b's suites (stick, keymap, zoomout, arrival, flyhere, rules, declutter, v2_guard) are A1's 3b gate on d60192d; they must be re-confirmed on train 4's head only where a train 4 merge touches their files (pilot.js is touched by B04 and B09, so stick and keymap are in scope for the final gate).
 - Packages not yet merged (WP28-opt, WP16, WP30, WP12B, B01, SUN-1, WP15B, A8-dark, A8-rules, A1-tour): their suites are listed in /tmp/vk/build/A1/T4.md and are run here as each merge lands.
+
+## Update 20:05Z: head b52d945 (+ WP28-opt 3177b77, + WP16 b52d945)
+- No browser on b52d945: pilot_gate 149 passed; syntax 39 js, 55 py; sweep identical to base/3 baseline (0 new); A8 rules 0 broken.
+  A2 run.mjs: 5 files green, test_h17_grid_off.mjs RED from WP16 (REDS.md R1; harness-only, not a browser-gate red).
+- The three groups queued for 56ce7f9 remain valid for B02, WP09, B09 files. Fly here and zoomout must be run again on b52d945,
+  because WP28-opt changes where Fly here ends and the rail climb in pilot.js.
+- Next browser group, once the 56ce7f9 chain has run (not queued yet, so I hold only one place in the queue):
+  WP28-opt + WP16: test_pilot_landmarks.py, test_pilot_flyhere.py, test_pilot_stick.py (+ test_pilot_zoomout.py if the B04 group passed on 56ce7f9).
+- Forecasts for merges still to come (trial merges in /tmp/vk/build/wt/I1-pre): REDS.md F1 (WP15B vs A2's stray-line port) and F2 (B01 conflicts with B02).
