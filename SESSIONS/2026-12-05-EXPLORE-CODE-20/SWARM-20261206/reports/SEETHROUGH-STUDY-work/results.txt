@@ -16,6 +16,15 @@
   66 kV: {'features': 1171, 'tagged': 1171, 'line': 757, 'vertices': 18341, 'same_count': 1171, 'identical': 16988, 'within_1e-5': 16989, 'ends_within_0.002': 1171, 'cable': 414, 'cable_vertices': 4741}
   ALL: {'features': 14565, 'tagged': 14565, 'line': 11852, 'vertices': 163905, 'same_count': 14565, 'identical': 146850, 'within_1e-5': 146888, 'ends_within_0.002': 14565, 'cable': 2713, 'cable_vertices': 36418}
   ALL: 89.59% of release vertices are identical to the source node at the same index; 89.62% lie within 1e-5 degrees
+[subtags] what the tagged v7 substations file records about being seen (the release file See Through reads drops these keys)
+  tagged features 5800; identical coordinates to the release feature of the same number: 5800
+  location: {'None': 5454, 'outdoor': 281, 'indoor': 56, 'underground': 7, 'platform': 2}
+  building: {'None': 5262, 'yes': 403, 'industrial': 83, 'service': 37, 'no': 7, 'shed': 3, 'substation': 3, 'commercial': 1, 'switch_house': 1}
+  layer: {'None': 5789, '-1': 7, '1': 3, '0': 1}
+  gas_insulated: {'None': 5780, 'yes': 19, 'no': 1}
+  row 303: {'name': "St John's Wood substation", 'voltage': '400000;275000;132000;66000', 'substation': 'transmission'}
+  row 1182: {'name': 'Drax', 'voltage': '400000', 'location': 'outdoor', 'substation': 'transmission'}
+  row 1368: {'name': 'Drax', 'voltage': '132000', 'substation': 'transmission'}
 [same] See Through descent.js (CERN-OHL-S v2 "here", see-through/202611020012/NOTICE.md:10) against Learn the Kuiper
        modules/descent.js (Apache-2.0 by learn-the-kuiper/202610050609/NOTICE.md:7-11): line blocks compared with trailing space ignored
   wedge gradient                           ST 192-198 = LK 176-182 identical
