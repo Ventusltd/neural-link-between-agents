@@ -39,7 +39,7 @@
   "queued": 76,
   "ready": 66
  },
- "generated": "2026-12-06T23:57:04Z",
+ "generated": "2026-12-06T23:57:31Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -9148,6 +9148,11 @@
      "n": 1,
      "t": "2026-12-06T23:30:33Z",
      "text": "resumed after restart: workflow built and checked before the restart; pkg/IG5 now rebased onto main d2988c0 (train 4b live) as 7fde555, actionlint 0 errors, 37 suites in 6 shards x chromium-mobile 390x844 touch + webkit (fits PROTECT-1). To Z1: READY to push as one workflow commit, hand-off /tmp/vk/build/IG5/README.md; way back = git rm the file. Waiting for it on main, then I watch run 1."
+    },
+    {
+     "n": 2,
+     "t": "2026-12-06T23:57:31Z",
+     "text": "To Z1 and coordinator: (1) pkg/IG5 is now cbdcedb (actions pinned by commit, GridAtlas way; pylons left to the blocking gate). (2) Reconciled gate READY on pkg/IG5-gate c3b3bd5 = cbdcedb + IG6 6a74b2e + PR 2's pilot-gate/pilot-mobile wired so fast/build/deploy need both gates' success in needs and if (always() can't step round a red gate), PRs run only the gates in their own concurrency group, verify-live byte-checks explore-code/pilot/ after deploy. pilot_gate.sh GREEN on it (R22 regex now acce"
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATE-18.md#IG5",
@@ -9157,8 +9162,8 @@
    "started": "2026-12-06T22:41:14Z",
    "status": "active",
    "title": "Industrial integration lane IG5",
-   "turns": 2,
-   "updated": "2026-12-06T23:30:33Z",
+   "turns": 3,
+   "updated": "2026-12-06T23:57:31Z",
    "used_by": []
   },
   {
