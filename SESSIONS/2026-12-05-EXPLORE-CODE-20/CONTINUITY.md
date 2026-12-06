@@ -10,14 +10,13 @@ LIVE:
 COMMITS: CAPSTAN-41 Pilot; BOLOMETER-17 Kuiper (cosmic); GANTRY-91 gridatlas preview PR only; COORDINATOR else; neural: COORDINATOR; KEEPSAKE-08 relay+block; VELLUM-53 CARRY/.
 RULES: radius 6378.137 km, one geodesy (PILOT.estate); vendor VERBATIM (drop `export` only); one MAP link builder (4600); lightning = risk screening, not surge/fault study; CERN-OHL-S keeps licence + Apache-2.0 grant "to the extent it holds the rights" (theme/LICENSE-MANIFEST.md, in 6684c23), never "Apache-only"; photon rule; unknown, never zero; mobile first 390 px/44 px; no religious terms in generated wording.
 OWNER DECISIONS OPEN: 2 licence signatory; 3 engine README/essay drafts; 4 DNS code.globalgrid2050.com; 5 Pilot+Nav promotion; 6 LiDAR R2 after PoC; 7 release gate; 8 one lightning stale threshold.
-IN FLIGHT (briefs in CARRY/):
-- CAPSTAN-41, AZIMUTH-47, MARQUEE-53, UMBRA-63, NOCTILUCENT-27: PILOT-200-BRIEF
-- BOLOMETER-17, TACHYON-29: KUIPER4-CONTRACT
-- TRIGPOINT-62: LIDAR-VERDICT
-- GANTRY-91, YAWRATE-29, HOMING-46, ISOKERAUNIC-24: PILOTNAV-BRIEF/PLAN
-- ChatGPT advisor: ../CHATGPT-ADVISOR-ROUND-2.md
+IN FLIGHT (briefs in CARRY/; all agents: ROSTER.md, newest last):
+- Pilot lanes (AZIMUTH-47 finder, GANGWAY-46, YOKE-27 declutter, ticker, dark): PILOT-200-BRIEF -> CAPSTAN-41
+- Kuiper (TACHYON-29): KUIPER4-CONTRACT -> BOLOMETER-17
+- LiDAR TRIGPOINT-62: LIDAR-VERDICT
+- Pilot+Nav PR #168: PILOTNAV-BRIEF/PLAN -> GANTRY-91
 - cvaa: 10 multi-agent vaccines 202612060144..153 (CORBEL-29); 6 fire on SESSIONS
-- Oversight: VELLUM-53 (CARRY archivist), PALIMPSEST-16 (neural reader), MANOMETER-36 (tests), PARALLAX-77 (audit), SEMAPHORE-81 (queue), CORBEL-29 (homepage decisions)
+- Oversight: VELLUM-53 CARRY, PALIMPSEST-16 reader, MANOMETER-36 tests, PARALLAX-77 audit, SEMAPHORE-81 queue
 <!-- CVAA:CONTINUITY:END -->
 
 ## 1. Why this file exists
