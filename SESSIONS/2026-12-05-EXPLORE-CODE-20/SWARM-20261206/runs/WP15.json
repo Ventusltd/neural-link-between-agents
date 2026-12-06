@@ -1,9 +1,13 @@
 {
  "approx": true,
- "ended": null,
+ "ended": "2026-12-06T16:50:18Z",
  "id": "WP15",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP15.json",
  "lane": "DATA",
+ "lessons": [
+  "brun.sh can wait in the queue for many minutes: run it in the background with a long timeout, never inside a 600 s foreground timeout",
+  "A test that bans a word in code must strip // comments too, or a comment explaining the ban trips it"
+ ],
  "model": "opus",
  "notes": [
   {
@@ -12,7 +16,17 @@
   }
  ],
  "order": "orders/RELAY-1640.md",
- "report": null,
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/WP15.patch",
+ "product": {
+  "base": "1c84d43c75c6ac7723660a5aa9a5728b5dcda3c6",
+  "base_tag": "base/1",
+  "branch": "pkg/WP15",
+  "commits": 2,
+  "head": "2bdd3e4de68d810b06a75f371feb525b1691a363",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP15.md",
  "resumed": [
   "2026-12-06T16:44:45Z"
  ],
@@ -20,8 +34,9 @@
  "schema": "swarm-run.v1",
  "seq": 25,
  "started": "2026-12-06T15:37:00Z",
- "status": "active",
+ "status": "ready",
+ "summary": "LINES3D v2 under addendum 5 (clean routes, index as card data only, neutral unknown voltage); places layer obeys GRID toggles with no assumed towers; WP03/WP14 hunks applied; 14 passed + T2 repro passed",
  "title": "LINES3D v2 under addendum 5; places layer obeys GRID toggles",
- "updated": "2026-12-06T16:44:47Z",
+ "updated": "2026-12-06T16:50:18Z",
  "wave": 1
 }
