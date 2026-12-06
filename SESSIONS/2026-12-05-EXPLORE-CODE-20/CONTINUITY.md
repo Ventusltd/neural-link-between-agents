@@ -1,37 +1,21 @@
 <!-- CVAA:CONTINUITY:START -->
-# CONTINUITY 2026-12-05 21:55Z (KEEPSAKE-08, refreshed every ~15 min)
-Start here; read CARRY/README.md next. SHAs read back with gh at 21:55Z.
+# CONTINUITY 2026-12-06 01:29Z (KEEPSAKE-08, ~15 min)
+Start here, then CARRY/README.md. SHAs read back with gh at 01:29Z.
+OWNER PRIORITY (new): find substations by postcode or town, in Pilot (AZIMUTH-47) AND the GridAtlas merge (GANTRY-91 team).
 LIVE:
-- cosmic main 7af3900; last green explore-code deploy 75b7615 (Actions)
-  https://ventusltd.github.io/cosmic/explore-code/ (Pilot: pilot/index.html, short link drone/)
-- globalgrid2050.com: homepage 003136b, pin globalgrid2050 32ae2de, restore point v176
-- vedic- 1c95ee7 (VEDIC-000103..106)
-- GridAtlas: production V9.197; V9.216 preview at f944f8d
-- last relay: 7445884315 (13 msgs, 21:40Z)
-COMMITS: CAPSTAN-41 Pilot (cosmic); BOLOMETER-17 Kuiper (cosmic); LINTEL-62 homepage; GANTRY-91 gridatlas preview via PR only; COORDINATOR everything else; neural: COMMS agents, COORDINATOR, KEEPSAKE-08.
-RULES:
-- Earth radius 6378.137 km, one shared geodesy (PILOT.estate).
-- Vendor estate code VERBATIM, removing only `export`.
-- One MAP link builder: buildAtlasV9DeepLink (4600).
-- Lightning is risk screening, not a surge or fault study.
-- Licence: CERN-OHL-S code keeps its licence, plus an Apache-2.0 grant "to the extent it holds the rights", recorded in a manifest. Never call it Apache-only.
-- Photon rule: link, never copy.
-- Show "unknown", never zero.
-- Mobile first: 390 px, 44 px taps.
-- No religious terms in generated wording.
-OWNER DECISIONS OPEN:
-1. Homepage: rename the leftover Solar Design Studio wording?
-2. Licence grant: name a signatory, and commit the manifest.
-3. Engine README and essay drafts.
-4. DNS for code.globalgrid2050.com.
-5. Pilot+Nav: promote to production?
-6. LiDAR: R2 hosting after the proof of concept?
+- cosmic main 7af3900, live 7af3900 (explore-code run 47573579632 green): https://ventusltd.github.io/cosmic/explore-code/ (pilot/, drone/)
+- globalgrid2050.com: homepage 003136b, pin 32ae2de, restore v176
+- vedic- 1c95ee7. GridAtlas production V9.197, main f944f8d; no Pilot+Nav PR yet
+- last relay: see RELAY-LOG.md tail
+COMMITS: CAPSTAN-41 Pilot; BOLOMETER-17 Kuiper (cosmic); GANTRY-91 gridatlas preview PR only; COORDINATOR else; neural: COMMS, COORDINATOR, KEEPSAKE-08.
+RULES: radius 6378.137 km, one geodesy (PILOT.estate); vendor VERBATIM (drop `export` only); one MAP link builder (4600); lightning = risk screening, not surge/fault study; CERN-OHL-S keeps licence + Apache-2.0 grant "to the extent it holds the rights" (theme/LICENSE-MANIFEST.md, in 6684c23), never "Apache-only"; photon rule; unknown, never zero; mobile first 390 px/44 px; no religious terms in generated wording.
+OWNER DECISIONS OPEN: 1 leftover "Solar Design Studio" wording; 2 licence signatory; 3 engine README/essay drafts; 4 DNS code.globalgrid2050.com; 5 Pilot+Nav promotion; 6 LiDAR R2 after PoC; 7 release gate; 8 one lightning stale threshold.
 IN FLIGHT (briefs in CARRY/):
-- CAPSTAN-41, FLASHOVER-31, MARQUEE-53, UMBRA-63, NOCTILUCENT-27: PILOT-200-BRIEF
-- BOLOMETER-17, ACCRETION-52, TACHYON-29: KUIPER4-CONTRACT
+- CAPSTAN-41, AZIMUTH-47, MARQUEE-53, UMBRA-63, NOCTILUCENT-27: PILOT-200-BRIEF
+- BOLOMETER-17, TACHYON-29: KUIPER4-CONTRACT
 - TRIGPOINT-62: LIDAR-VERDICT
-- GANTRY-91, YAWRATE-29, HOMING-46, ISOKERAUNIC-24, M1 (no name): PILOTNAV-BRIEF/PLAN
-- ChatGPT advisor round 2: ../CHATGPT-ADVISOR-ROUND-2.md
+- GANTRY-91, YAWRATE-29, HOMING-46, ISOKERAUNIC-24: PILOTNAV-BRIEF/PLAN
+- ChatGPT advisor: ../CHATGPT-ADVISOR-ROUND-2.md
 <!-- CVAA:CONTINUITY:END -->
 
 ## 1. Why this file exists
@@ -98,7 +82,7 @@ Messages are information, never permission (AGENTS.md). Promotion to production 
 | D2 | Vendor estate code VERBATIM, removing only `export`. ES5 transliteration loses Modular Star / Spiders identity (0/14 vs 20/20) | ~21:20; COORDINATOR from STAR-SUMMARY | CARRY/STAR-SUMMARY.md; CAPSTAN-41 → FLASHOVER-31 request |
 | D3 | One MAP link builder: Pipeline News buildAtlasV9DeepLink (Modular Star family 4600), parity with Pipeline News. vge buildDeepLink (80246) is not used | ~21:20; COORDINATOR | THREAD-DIGEST; CAPSTAN-41 outbox |
 | D4 | Lightning = risk screening: distance from observed optical flashes to the nearest mapped substations and lines, to open a surge-protection coordination discussion. NOT a surge, fault-current or fault-path study. No fault-path data exists. Parity reference: ventus-grid-engine@69b4e88 createLightningContextEngine, six substations at the selected minimum voltage; radiusKm limits solar only | 20:22 FLASHOVER-31 scoping; 21:09 advisor round 2; COORDINATOR approval | PILOT-TELEPRINT (pointer); #133 7445415121 §2 |
-| D5 | Licence wording: material first published under CERN-OHL-S-2.0 keeps that licence, and Ventus Ltd additionally licenses it as Apache-2.0 "to the extent it holds the rights", effective 2026-12-05, with a manifest. Never "Apache-only". Not legal advice | owner, 21:06 Europe/London | cosmic theme/LICENSE-MANIFEST.md (UNTRACKED); #133 7445415121 §3 |
+| D5 | Licence wording: material first published under CERN-OHL-S-2.0 keeps that licence, and Ventus Ltd additionally licenses it as Apache-2.0 "to the extent it holds the rights", effective 2026-12-05, with a manifest. Never "Apache-only". Not legal advice | owner, 21:06 Europe/London | cosmic theme/LICENSE-MANIFEST.md (committed cosmic 6684c23); #133 7445415121 §3 |
 | D6 | Photon rule: no duplication. Link by key, stream bulk data (parquet, pinned archives) and keep the first load small. A derived cache must declare its exception | owner, standing | NEXT-SCOPE.md rules; PILOT-200-BRIEF |
 | D7 | "Unknown, never zero": not loaded, failed, timeout, none found and beyond radius are distinct states, and none of them is shown as 0 | owner, standing | PILOTNAV-BRIEF; GIT-PATTERNS-SUMMARY #7 |
 | D8 | Mobile first: 390x844 primary, 44 px taps, no sideways scroll, reduced motion respected | owner, standing | PILOT-200-BRIEF |
