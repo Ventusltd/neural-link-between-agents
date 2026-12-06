@@ -1,0 +1,24 @@
+# I1: reds on train/4-pre (and forecasts from trial merges)
+
+Updated 20:05Z. Head of train/4-pre: b52d945 (train/3b + B02, WP09-firstscreen, B04, B09, WP06, WP28-opt, WP16).
+Browser runs: none of mine has run yet. Three groups for 56ce7f9 are still waiting in the slot queue (chain.sh pid 27093, queued 19:47Z, carried over the 19:48Z restart). No group has been queued twice.
+
+## R1 (ON THE HEAD b52d945): WP16 landmarks draw in the 66 kV hue with GRID off. Harness only, not a browser-gate red
+- Brought by: merge b52d945 (t4/WP16). Bisected: 3177b77 green, b52d945 red; t4/WP16 alone also red.
+- Test and line: /tmp/vk/build/A2/headless/test_h17_grid_off.mjs:47-48, "central London street: nothing in a voltage's hue from any layer, on any canvas" -> `66 kV hue drawn by landmarks fill #b06cff`.
+- Cause: pilot-landmarks.js:52 `bess: ['Battery storage', '#b06cff']` (hue about 268 degrees) lies inside the harness's 18-degree window round 66 kV #b200ff (about 282 degrees).
+- Repro: PILOT_THEME=<tree>/tools/explore/theme node /tmp/vk/build/A2/headless/test_h17_grid_off.mjs (2 s).
+- The browser gate will NOT see it: the twin checks in the same file (the browser rules test's PROBE, grid-type layers only) pass; only the harness's extra hue check fails. A1's tier runs only test_stray_line.mjs and shows GREEN on b52d945; run.mjs shows 1 failed.
+- Judgement: the package's colour, the test right in intent: with every GRID row off a purple dot reads as a 66 kV site. Smallest fix: a battery colour outside every voltage hue (WP16's file, one value). Blocking or not is the coordinator's ruling, with A8 for rule H17.
+
+## F1 (FORECAST, not yet merged): WP15B turns A2's stray-line harness test red; the test is stale, not the package
+- Brought by: t4/WP15B (c752b2e). Trial merge in my scratch tree: after SUN-1 green, after WP15B red; t4/WP15B alone red.
+- Test and line: test_stray_line.mjs:54-55, "control, 400 kV on: the places layer strokes its 400 kV route" -> {"places":0}.
+- Cause: WP15B's drawPlaces() stands down where the grid module holds GridAtlas's complete file for that voltage (gridHas(), addendum 17), so the places extract no longer draws twice. WP15B updated its browser twin (test_pilot_lines3d.py control now runs with fixture=False); A2's port still uses the lines3d fixture.
+- Repro: /tmp/vk/build/I1/bin/ctl15b-real.mjs (real atlas-v9, London, only 400 kV on): base/3 places 26 + grid 141 segments on screen; t4/WP15B places 0 + grid 141. The line is still drawn, once. With the partial fixture (/tmp/vk/build/I1/bin/ctl15b.mjs) nothing blue is drawn at London at all, since gridHas() asks "is a file loaded", not "does it cover this view": harmless with complete files, worth a line from WP15B.
+- Judgement: the test. Owner A2: port WP15B's new control. Urgent because A1's tier runs this file after every merge: the WP15B merge will show headless rc=1.
+- Side effect, no gate red: with WP15B the H13 twin probe "66 kV draws at street height" fails (the false pass from the places amber boxes, RELAY-1948 finding 1, goes away). H13 is expected-fail naming WP19, so the rules step stays green.
+
+## F2 (FORECAST): t4/B01 conflicts with B02 on the candidate
+- t4/B01 is cut from t4/WP12B on base/3, without B02. After B02 it conflicts in pilot-graph.js (B02's ranked()/typedKey name search against B01's G.hops, both after path()) and test_pilot_graph.py. Both sides add code; a resolution keeps both. Needs a re-cut on train/4-pre (I2) or a resolution in A1's merge commit, then test_pilot_graph.py.
+- Every other remaining t4 branch (WP30, WP12B, SUN-1, WP15B, A8-dark, A8-rules, A1-tour) merges cleanly in A1's order; pilot_gate and the static sweep are green on that trial tip (0722b37, without B01).
