@@ -44,3 +44,6 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
 16. Coordinator's ruling (1838Z): train 3b carries WP28's release-means-hover alone on a reduced gate (stick, keymap, zoomout, arrival, Fly here, owner rules), listed suite by suite in the manifest.
 
 17. Coordinator's ruling (1841Z): rule H21 drops "and subsonic" from its short-leg check; legs at or under 50 miles keep the core's short-hop timing (6 km in 5 s, peaking near Mach 6.6 on the readout). The owner may overrule with a cap, a one-line change.
+
+18. GridAtlas draft pull request #173 (WP39: line and cable placement tags as a small side file per voltage; nothing reads it yet) waits for the owner, with: how to get the OpenStreetMap element ids (a run on a machine that can reach Overpass, or a fix to the extract so it keeps them), and whether the 16 line sections mapped as underground get tower markers (as built: placement follows the power tag, so they read overhead; addendum 17's rule gives them no animation).
+19. Coordinator's decision (1845Z): SUN-1's seven-line addition to the shared Kuiper engine is accepted on condition that the Kuiper browser suites run green in the gate of the train that carries it.
