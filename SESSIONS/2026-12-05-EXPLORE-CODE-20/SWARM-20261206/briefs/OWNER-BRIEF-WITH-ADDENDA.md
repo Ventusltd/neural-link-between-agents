@@ -126,3 +126,8 @@ Owner's words, two messages at 18:32: "Approved", and "Fable limit reset bring i
 Coordinator's reading of "Approved": it answers the one thing the coordinator had just said was waiting on him, the designer's (S1) permission prompt to fetch a web page. It is not read as acceptance of any GridAtlas generation or pull request: that needs the owner naming the generation, and no agent records it.
 What happened at the same minute: four Fable agents (S1, N3, K10, K03) stopped on the account's Fable limit; the owner says the limit is reset. The swarm may run 20 agents at once.
 Coordinator's reading of "accelerate the build": K02 measured that what limits delivery to his phone is one browser test slot and one release assembler, not the number of builders. The ten are therefore pointed at that limit and at the gaps his recordings show. Order: ../orders/ACCELERATE-10.md.
+
+## Owner addendum 25 (2026-12-06 19:40 to 19:41): say the requests clearly; two more Opus agents for integration
+Owner's words at 19:40, after the coordinator listed three things waiting on him by option number and pull request number: "Don't know what any of the requests mean clearer please". At 19:41: "Bring in 2 more opus agents to support integration whilst I read".
+Rule for the coordinator and for every report that reaches the owner: a request to the owner is written in plain words, complete in itself: what the thing is, what changes if he says yes, what he has to tap or reply, and what is recommended. Never an option number, a pull request number or a lane name on its own.
+Order: ../orders/INTEGRATION-2.md (I1 and I2).
