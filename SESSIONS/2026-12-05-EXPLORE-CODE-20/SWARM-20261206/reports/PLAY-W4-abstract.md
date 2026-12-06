@@ -1,10 +1,10 @@
 # PLAY-W4 abstract: the navigator, GridAtlas as the head-up display
 
-Writer W4, order orders/PLAY-20000.md section W4. Chapter: /tmp/vk/kuiper/PLAY-W4.md (3,800 to 4,200 words).
+Writer W4, order orders/PLAY-20000.md section W4. Chapter: /tmp/vk/kuiper/PLAY-W4.md (3,800 to 4,200 words). First filed 19:54 GMT; this revision trims the abstract to 150 words and adds the edges after reading W1, W2, W3 and W5. No key has changed.
 
-## Abstract
+## Abstract (150 words)
 
-A thousand hours of play are worth having only if a person is never lost and never left waiting. This chapter treats navigation as the first skill the product teaches, and GridAtlas as the instrument that teaches it: its search, its 64 layers, and its pinch from the whole country to one site in about seventeen seconds, which the owner recorded and set as the bar. It describes how the map becomes the head-up display over the 3D satellite view under the approved design, one address seen through two lenses: the hand, layers that stay drawn at every height, arrival in a hover, the line that says where you are, and the way back. It sets navigation out as a ladder of rungs a newcomer climbs, each with a test, and writes the acid test as timed journeys a tester can run on a phone with one hand. Every feature is marked exists, being built today, or proposed here.
+A thousand hours are worth having only if a person is never lost and never left waiting. This chapter treats navigation as the first skill the product teaches, and GridAtlas as the instrument that teaches it: its search, its 64 layers, and its pinch from the whole country to one site in seventeen seconds, the bar the owner set. It describes how the map becomes the head-up display over the 3D satellite view under the approved design, one address seen through two lenses: the hand, layers that stay drawn at every height, arrival in a hover, the line that says where you are, and the way back. It sets navigation out as a ladder a newcomer climbs, each rung with a test, and writes the acid test as timed journeys a tester can run on a phone with one hand. Every feature is marked exists, being built today, or proposed here.
 
 ## Section keys
 
@@ -20,10 +20,20 @@ A thousand hours of play are worth having only if a person is never lost and nev
 - PLAY/W4/journeys: the acid test as journeys a tester can time (WP30's checklist).
 - PLAY/W4/everyone: one hand, reduced motion, a screen reader, any phone.
 
-## Pattern keys this chapter defines
+## Pattern keys this chapter defines (each: problem, pattern, where the estate does it, test)
 
-PLAY/pattern/same-test, PLAY/pattern/one-address-two-lenses, PLAY/pattern/one-hand-one-grammar, PLAY/pattern/on-means-drawn, PLAY/pattern/land-stopped, PLAY/pattern/never-lost-line, PLAY/pattern/always-a-way-back, PLAY/pattern/timed-journey.
+- PLAY/pattern/same-test: when in doubt, run the same journey in the map and put both results side by side.
+- PLAY/pattern/one-address-two-lenses: a place has one address; the map and the 3D view are two ways of looking at it.
+- PLAY/pattern/one-hand-one-grammar: a gesture means the same thing in both lenses and at every height.
+- PLAY/pattern/on-means-drawn: a layer a person switched on is drawn at every height, or the row says why not.
+- PLAY/pattern/land-stopped: every arrival ends still, over the target, with the picture moving the whole way there.
+- PLAY/pattern/never-lost-line: one line always answers where am I, which way is north, how high.
+- PLAY/pattern/always-a-way-back: every move can be undone by one familiar action.
+- PLAY/pattern/timed-journey: a requirement is written as a journey with a start, an end, a stopwatch and a bar.
 
-## What I leave to the others
+## Edges, so the five fit
 
-The learner, the session loop and the curriculum as a whole (W1); imagery, scale, flight feel, pylons, LiDAR and the site walk (W2); what the pins are, REPD, demand, data centres and missions (W3); how content is made and placed, and the full catalogue of patterns (W5). I name the navigation rungs only; W1 owns the hours. I cite pins only as destinations of a journey.
+- W1 owns the learner, the hours and the curriculum. My ladder is of navigation skills only and points to PLAY/W1/four-horizons for the hours; access in general is PLAY/W1/access-first and PLAY/pattern/every-way-in, and I cover only how navigation itself is done by everyone.
+- W2 begins at the hover on arrival; I end there. The way down as a feeling is PLAY/pattern/one-descent and letting go is PLAY/pattern/release-means-hover; I cite both and define neither. The sliding window is W2's.
+- W3 owns what a pin is and the missions. In my journeys a pin is only a destination.
+- W5 owns the catalogue, the draw (PLAY/pattern/vogel-shots) and the keys (PLAY/pattern/issued-key). My sample destinations are drawn by shots and say so.
