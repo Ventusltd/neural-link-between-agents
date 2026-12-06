@@ -1,0 +1,93 @@
+A. INVENTORY (counts as found in the pinned files)
+  NESO ETYS 2025 network product: {"circuits": 1392, "fault_current_scenarios_with_site_code": 7065, "interconnectors": 11, "nodes": 2679, "planned_changes": 2230, "published_fault_current_scenarios": 7316, "reactive_compensation_units": 573, "sites": 921, "transformers": 1472}
+  planned changes by year: {'2026': 180, '2028': 648, '2030': 864, '2033': 538}
+  planned changes by asset and status: {'circuit Addition': 817, 'circuit Change': 449, 'circuit Removed': 254, 'transformer Addition': 545, 'transformer Change': 73, 'transformer Removed': 92}
+  connection points 886; located 489; not located 397 (published without coordinates, never dropped)
+  with planned changes 629 (located 341); with published fault current 605 (located 434)
+  fields per connection point: ['circuit_winter_rating_mva', 'circuits', 'fault_current', 'fault_current_by_voltage', 'join_context_key', 'location', 'name', 'planned_change_years', 'planned_changes', 'reactive_compensation', 'site_code', 'transformers', 'transmission_owner', 'voltages_kv']
+  fields that would state a queue, a contracted capacity, a headroom or a switchgear rating: none
+  connection points by transmission owner (the one membership appendix B gives for all of them): {'NGET': 322, 'SHET': 240, 'SPT': 238, 'OFTO': 86}
+  published circuits 1392; joining two different sites 1233; joining two different located sites 848 (a published length exists for each)
+  circuit kinds as published: {'OHL': 717, 'Cable': 346, 'Composite': 269, 'Series Reactor': 22}
+  GridAtlas release substations: 5800
+  UKPN secondary transformers: source updated 2025-11-27, licence CC BY 4.0; 74719 rows, 56309 sites, 54558 on the map, 1751 not placed
+  SSEN substation register: source modified 2026-11-30, licence CC BY 4.0; 125961 rows; fields ['_id', 'owner_name', 'type', 'class', 'number', 'status', 'data_confidence', 'fence_type', 'operating_area', 'locality', 'location_x_m', 'location_y_m', 'location_x_mm', 'location_y_mm']
+    fields that describe access or protection (not to be shown): ['fence_type']
+  REPD pipeline: DESNZ Renewable Energy Planning Database Q3 2026; 7775 projects of 14967 source records; scope {"all_official_statuses": true, "capacity_mw_inclusive_minimum": 1.0, "development_deduplication_forbidden": true, "record_identity_preserved": true, "technologies": ["solar", "bess", "wind_onshore", "wind_offshore"]}
+  newest REPD record update in the file: 2026-10-23 (used below as the reference day)
+    Application Submitted    794 projects    83767.9 MW
+    Awaiting Construction   2001 projects   144287.7 MW
+    Under Construction       292 projects    28099.8 MW
+    Operational             2247 projects    48553.3 MW
+    capacity missing: 0; coordinates missing: 26
+  NESO register join in GridAtlas (generated 2026-09-08T00:46:35Z): {"conflicts": 2, "matched": 769, "registry_rows": 11069, "unmatched": 10300}
+    by register: {'TEC': 622, 'EMBEDDED': 145, 'None': 2}
+    by match: {'NORMALISED_PREFIX/MEDIUM': 294, 'NORMALISED_NAME/HIGH': 454, 'MANUAL_ALIAS/HIGH': 15, 'MANUAL_ALIAS/MEDIUM': 4, 'REGISTERS_DISAGREE/CONFLICT': 2}
+    fields: ['agreement_type', 'connection_site', 'connection_site_placeable', 'connection_sites', 'customer', 'match_confidence', 'match_method', 'mw_contracted', 'neso_project_name', 'note', 'plant_type', 'project_status', 'register', 'repd_name', 'repd_ref', 'technology']
+    a contracted connection date field: none
+    distinct NESO project names 514 for 769 rows; names bound to more than one REPD row: 178 (so megawatts cannot be summed per site from this file)
+    HIGH matches where REPD names solar, storage or wind: 444; NESO plant type includes the same kind: 386 (87%)
+    MEDIUM matches where REPD names solar, storage or wind: 257; NESO plant type includes the same kind: 175 (68%)
+B. PLANNED CHANGES AT CONNECTION POINTS (rows NESO publishes for a future year; not commitments, not delivery dates)
+  located points whose earliest published change year is: {'2026': 80, '2028': 167, '2030': 71, '2033': 23}; located with none published: 148
+  the whole: 886 = with planned changes, located 341 + not located 288; none published, located 148 + not located 109
+  not located: 397, of which with planned changes: 288 (held as a count, shown in a cluster view, never on the map)
+  HVDC links in appendix B: 11; existing 4; planned from {'2030': 4, '2033': 3}
+C. REPD PIPELINE BY AGE (reference day 2026-10-23; REPD records no reason for a wait)
+  Awaiting Construction: 2001 projects, 144288 MW; median 2.3 years since permission
+    under 1 y: 307 projects, 35572 MW; 1 to 3 y: 923 projects, 75754 MW; 3 to 5 y: 539 projects, 26441 MW; over 5 y: 212 projects, 5207 MW; date not recorded: 20 projects, 1314 MW
+    solar          990 projects     27816 MW; median 2.5 years
+    bess           771 projects     79699 MW; median 1.9 years
+    wind_onshore   209 projects      7445 MW; median 3.7 years
+    wind_offshore   31 projects     29327 MW; median 2.2 years
+  Application Submitted: 794 projects, 83768 MW; median 1.4 years since submission
+    under 1 y: 177 projects, 24328 MW; 1 to 3 y: 474 projects, 52519 MW; 3 to 5 y: 92 projects, 5359 MW; over 5 y: 51 projects, 1562 MW; date not recorded: 0 projects, 0 MW
+    solar          317 projects     15691 MW; median 1.3 years
+    bess           285 projects     37408 MW; median 1.4 years
+    wind_onshore   179 projects     11011 MW; median 1.8 years
+    wind_offshore   13 projects     19658 MW; median 0.8 years
+  operational since 2021, solar           90 projects: permission to operation median 2.3 years (10th to 90th centile 0.8 to 5.1)
+  operational since 2021, bess            80 projects: permission to operation median 3.0 years (10th to 90th centile 1.4 to 4.8)
+  operational since 2021, wind_onshore    36 projects: permission to operation median 5.5 years (10th to 90th centile 2.5 to 7.7)
+  operational since 2021, wind_offshore    7 projects: permission to operation median 6.4 years (10th to 90th centile 5.3 to 8.3)
+D. PIPELINE WITHIN 10 km STRAIGHT LINE OF A LOCATED CONNECTION POINT (a screening count; where a project connects is not recorded in REPD)
+  located points 489; with at least one live REPD project inside: 461; megawatts inside, median 454, 90th centile 1628
+  live REPD projects (submitted, awaiting or under construction) with coordinates: 3063; inside the radius of at least one located point: 1941 (63%); of none: 1122
+  nearest located connection point to a live project: median 7.3 km; within 10 km 63%; within 25 km 90%; beyond 50 km 4%
+E. THE REGISTER'S CONNECTION SITE AGAINST THE NEAREST SUBSTATION (straight lines; HIGH confidence matches with one named site)
+  HIGH confidence rows 469; with one named site 429; of those the file marks the site as on the map for 199 and not on the map for 230
+  not compared: {'not HIGH confidence': 300, 'site name not on the map': 256, 'no single named site': 40}
+  offshore wind  16 projects: the named site is the nearest mapped substation of its class or above for 4 (25%); among the nearest three for 9; median straight line to the named site 83.7 km, to the nearest 64.6 km
+  onshore       157 projects: the named site is the nearest mapped substation of its class or above for 86 (55%); among the nearest three for 132; median straight line to the named site 7.4 km, to the nearest 6.0 km
+F. STRAIGHT LINE AGAINST PUBLISHED CIRCUIT LENGTH (appendix B lengths; both ends at different located connection points)
+  Cable       95 circuits over  60 site pairs (18 under 1 km left out): published length over straight line, median 1.334, 10th to 90th centile 1.13 to 1.66
+            the bare straight line is shorter than the published length by a median 25.0%, and by more than 25% for 52% of circuits
+            with the estate's factor 1.245: median absolute error 8.58%, 72% of circuits within 15%
+  OHL        503 circuits over 357 site pairs (9 under 1 km left out): published length over straight line, median 1.131, 10th to 90th centile 1.02 to 1.39
+            the bare straight line is shorter than the published length by a median 11.6%, and by more than 25% for 13% of circuits
+            with the estate's factor 1.130: median absolute error 7.11%, 81% of circuits within 15%
+  Composite  203 circuits over 137 site pairs (1 under 1 km left out): published length over straight line, median 1.170, 10th to 90th centile 1.04 to 1.51
+            the bare straight line is shorter than the published length by a median 14.5%, and by more than 25% for 17% of circuits
+  site pairs whose published length is shorter than their straight line (a sign of a wrong or coarse location): 34 of 540
+G. ONE MEASURES FILE FOR A PHONE (sample built to measure bytes; not a product)
+  886 sites (489 located, 397 not located): 139086 bytes, 16142 bytes gzipped
+  for comparison connection-points.v3.json: 2934509 bytes, 221587 gzipped
+  for comparison gb-transmission-network.v1.json: 10069966 bytes, 740264 gzipped
+  transfer of the gzipped sample at 1.6 Mbit/s: 0.08 s; of connection-points.v3 gzipped: 1.11 s
+  transfer of the gzipped sample at 9.0 Mbit/s: 0.01 s; of connection-points.v3 gzipped: 0.20 s
+H. MONEY: PUBLISHED FIGURES HELD (national; not locational; not a forecast)
+  GB system sell price 2016 to 2026: mean 79.98 GBP/MWh; lowest period -185.33 on 2023-07-17; highest 4037.80 on 2021-09-09; days with a negative period 736 (18.66%)
+    2024: mean 71.17 GBP/MWh over 366 days (FULL_DATE_COVERAGE); days with a negative period 127
+    2025: mean 80.57 GBP/MWh over 365 days (FULL_DATE_COVERAGE); days with a negative period 137
+    2026: mean 108.01 GBP/MWh over 291 days (PARTIAL_DATE_COVERAGE); days with a negative period 74
+  interconnector flows file generated 2026-09-08T01:37:56Z: 10 links; with both ends located 2
+    imports 186.4 TWh, exports 67.5 TWh over the years stated per link (['2020-2026'])
+I. SETTLED GENERATION RECORD (Elexon FUELHH, half-hourly, by fuel bucket; embedded generation such as most solar is not in it)
+  rows 1649895; first period 2015-12-31T23:30:00+00:00; last period 2026-09-01T00:30:00+01:00
+  2023: record total 233.2 TWh; net imports 23.39 TWh (10.0% of the record); half-hours in the imports bucket 17518
+  2024: record total 236.8 TWh; net imports 33.30 TWh (14.1% of the record); half-hours in the imports bucket 17568
+  2025: record total 237.0 TWh; net imports 29.15 TWh (12.3% of the record); half-hours in the imports bucket 17520
+  2026: record total 154.4 TWh; net imports 19.42 TWh (12.6% of the record); half-hours in the imports bucket 11662
+J. WHAT UK POWER NETWORKS PUBLISHES PER SECONDARY TRANSFORMER
+  fields with a value: {'dno': 74719, 'equipment_class': 74716, 'equipment_number': 74719, 'manufacturer': 74642, 'onanrating': 74716, 'opvolts': 74659, 'primarywinding': 73688, 'secondarysitefunctionallocation': 74719, 'secondarywinding': 54296, 'transformerfunctionallocation': 74719}
+  fields that state a load, a utilisation or a headroom: none
