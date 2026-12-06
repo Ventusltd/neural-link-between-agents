@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 23:16Z, 6 December. Read top to bottom; each part is a few lines.
+Kept by I4. Updated 23:20Z, 6 December. Read top to bottom; each part is a few lines.
 
 ## 1. Live now
 - The live Drone View is **version 4 (the design freeze)**. Pushed 22:42Z, live 23:00Z.
@@ -14,14 +14,23 @@ Kept by I4. Updated 23:16Z, 6 December. Read top to bottom; each part is a few l
 - **Train 4b**, next, by Z1 (built as train/4b 7699566, its checks green): 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
 - How I4 will know train 4b is live: the new one-share-for-every-voltage rule in the grid file.
 
-## 3. Ready and waiting (for train 5, assembled by I3 on branch train/5-pre)
-Order (I2's plan, now I3's): first B14 makes room under the 1.2 MB first-load limit (built: trial stack 1,145,869 bytes with ground, hand, 132 kV and pylons in), then the satellite ground (B06), height and the pinch (N2), the map's hand from high (A4), the hand and the frame (N5), the arrival height cap (V1's pair), megawatts not stated (D5), the UKPN back-off (D1), the secondaries (A7), Nearest grid at once (D2), the overview map on CARTO dark (D3), core hygiene last (B08).
-I3 has started: train/5-pre holds the 132 kV branch on top of the train 4 candidate (1,237,630 bytes, over the limit until B14). Waiting for B14, A8b, A6 and D7 to be READY.
+## 3. Ready and waiting: train 5, assembled by I3 (branch train/5-pre, not pushed)
+Already merged into train 5, on top of version 4 as it went live:
+- first load made lighter, so the page stays under 1.2 MB (B14); 132 and 66 kV at every height (the 4b content); the headless checks in the tree (A2)
+- sharp satellite ground near the surface (B06); ground to the horizon on arrival (A6); the ground follows the eye in a fall and an orbit (V3)
+- height and the pinch (N2); the hand and the frame, a lighter stick (N5); inspection speed held to the law near an asset (V1)
+- pylons along every mapped overhead line and substations that rise (N4)
+- project pins as Pipeline News shows them, with "not stated" where the size is unknown, never 0 and never hidden as small (R3, D5); the unknown-voltage class (D6) with the corrected owner-rules test (A8b)
+- GridAtlas and Drone View joined both ways at the same place (A5); a plain-words top strip at rest (R4); a route that sets the compass's target (SN1); the picture date on the credit line (R2); the learner's private visit record (R1); the pattern register (R5)
+- the UKPN back-off (D1); Nearest grid answers at once (D2); the overview map on CARTO dark (D3); G1's four fixes from the outside reviews; the journey and review tests (T01, T02, V1 to V3)
+Still to come into train 5: the map's hand from high (A4, not READY), A7's secondaries step, D7 (nothing unseen animates, the 220 kV label), core hygiene last (B08).
+Then I3's checks on the whole tree and a browser gate before Z1 can push it.
 
 ## 4. Being built now
-- A4b (double tap from high), A6b (ground to the horizon), A8b (the owner-rules test corrected), N6 (one-hand flying), B14 (first load), R2 (picture date, view in words), L01b (ci.sh fixes and folding the five vaccine pull requests into one).
-- Testers flying Drone View: F2 to F5 (own substation, Thorpe Marsh, Cleve Hill), T06 (finding by name).
-- SatNav study and steering compass: SN1 and SN3 at work, SN2, SN4, SN5 waiting.
+- **Train 4b** (132 and 66 kV at every height): Z1's browser gate running now (23:15Z), then the push.
+- A4b (double tap from high), D7 (unseen things that animate, 220 kV), N6 (one-hand flying), L01b (ci.sh fixes and one fold of the five vaccine pull requests), GA1 (browser run queued).
+- Testers flying Drone View: F2 to F5 (own substation, Thorpe Marsh, Cleve Hill), T06 (finding by name), T10 (planning in a 10 km window).
+- SatNav study and steering compass: SN1 merged into train 5; the others at work or waiting.
 
 ## 5. Only the owner can do
 1. **Vaccine pull requests on CVAA, 6 to 10** (or one fold of them that L01b is preparing). What they are: automatic checks that stop five kinds of swarm mistakes coming back. If yes: merge them on GitHub (or the fold when it appears). Recommended: yes; nothing waits on it.
@@ -34,19 +43,17 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 ## 6. Open faults, by name
 - A landmark can take a tap meant for a substation: landmarks taken out of train 4; open for a later train (WP16's owner).
 - 132 and 66 kV missing from height: live today; fixed in train 4b.
-- A project with no stated size reads "0 MW" (1,126 pins): D5, train 5.
-- Projects under 5 MW vanish from 2,500 m up, which hides those of unknown size: R3, train 5 (needs B14 first).
+- A project with no stated size reads "0 MW" (1,126 pins): fixed in train 5 (D5).
+- Projects under 5 MW vanish from 2,500 m up, which hides those of unknown size: fixed in train 5 (R3, D5).
 - An unknown voltage drawn as 33 kV in two functions (3D lines and dark effects in some files): D6 fixed two, D7 has the rest; D7 not started.
 - Things that cannot be seen still animate (dots on City Road's tunnels, dashes on straight-line estimates), a 220 kV site labelled 275 kV, no 220 kV row: D7, not started.
-- The first-load size is at its limit: B14, first in train 5.
+- The first-load size was at its limit: B14 in train 5 makes room.
 - The owner-rules test in version 4 still has a stale 66 kV probe (H13): A8b has the fix on its branch, not in train 4; named in the manifest.
 - Two machine-timing reds in the gate (stick deceleration, zoom-out frame time) traced to load, not code; reruns pending.
 
-## 7. Gaps between lanes (nobody has them yet)
-- I3's train 5 plan (22:12Z) now lists nearly every READY package (harness, hand-off, pylons, Pipeline News pins, top strip, pattern register, learner pieces, G1's fixes, the journey and review tests, A8b with D6, D7, B08 last). Still in no plan: **Nearest grid at once (D2)**, **the overview map on CARTO dark (D3)**, **A7's secondaries step**, and R2 once READY. I2's plan had all three. Told to the coordinator and I3.
-- Train 4's manifest is now filed (trains/4.md) and matches what is live: closed.
-- I2's two items, now owned: **A8** (the rules test, A8b) gives its probe layer a group and lets H36 find the sheet's fold in the inspection module: both on A8's branch, not READY; I3 holds B08 until then. **A2** reads the module order the new way once B08 lands: done in A2's harness, which I3 takes as step 2.
-- R5's ruling (play layer off the Drone View page) is carried out in train 4 by Z1: closed.
+## 7. Gaps between lanes
+- None open at 23:20Z. D2, D3 and A7's secondaries step, missing from train 5's plan earlier, are now in it (D2 and D3 merged). Train 4's manifest is filed and matches the live site. I2's items for A8 (the probe layer's group; H36 finding the fold in the inspection module) are in train 5 with A8b's corrected rules test. Its item for A2 (reading the module order the new way) came in with A2's harness. R5's ruling (no play layer on Drone View) is live in version 4.
+- To watch: I3's written plan lags its branch (the branch has about 30 merges; the table still says "planned" for most). The branch is the truth.
 
 ## 8. Measures (asked for in INDEX 61; I4 updates them after every push)
 - **READY to LIVE**: trains 3 and 3b (12 packages): median 2 h 15 min, range 1 h 01 to 3 h 38. Train 4 (live 23:00Z): B01 4 h 20 min (READY 18:40Z), N1 3 h 21 min (READY 19:39Z), N3 3 h 13 min (READY 19:47Z). The clock starts at the first queue entry, or at the READY file where a package never queued.
