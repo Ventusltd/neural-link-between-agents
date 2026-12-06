@@ -213,6 +213,14 @@ if [ $NEST = 0 ] && [ "${BRUN_GATE:-0}" = 1 ]; then NEST=1; HCLASS=G; BRUN_TICKE
 
 n=""; asked=$(now); asked_s=$(date +%s); TOLD=0; AHEAD=0; NOTE=step
 if [ $NEST = 0 ]; then
+  # for the first hour after the switch the script says the change itself (locks/announce.until holds the end, in epoch seconds)
+  { read -r until < "$L/announce.until"; } 2>/dev/null || until=0
+  if [[ $until =~ ^[0-9]+$ ]] && [ "$asked_s" -lt "$until" ]; then
+    since=$(cat "$L/ticket.epoch" 2>/dev/null); since=${since#*T}; since=${since%:*}; [ -n "$since" ] && since=" since ${since}Z"
+    say "NEW$since: the browser slot goes by ticket, in the order of asking, gates in front, and tells you the wait. You type what you typed before."
+    say "A run stops at the first failing test. Every failure in one run: brun.sh --all <id> <command>. Only what failed last time: brun.sh --failed <id>."
+    say "Budget: three runs per id, today's runs count. A fourth needs the coordinator's grant file $GR/<id>. The queue: brun.sh --status."
+  fi
   exec 7>>"$L/ticket.lock"; flock 7
   asked=$(now); asked_s=$(date +%s)
   [ -s "$L/ticket.epoch" ] || echo "$asked" > "$L/ticket.epoch"   # runs in the old log count only from before the first ticket
