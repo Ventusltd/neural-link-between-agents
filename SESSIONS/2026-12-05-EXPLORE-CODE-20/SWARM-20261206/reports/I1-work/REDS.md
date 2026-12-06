@@ -3,7 +3,7 @@
 Updated 20:05Z. Head of train/4-pre: b52d945 (train/3b + B02, WP09-firstscreen, B04, B09, WP06, WP28-opt, WP16).
 Browser runs: none of mine has run yet. Three groups for 56ce7f9 are still waiting in the slot queue (chain.sh pid 27093, queued 19:47Z, carried over the 19:48Z restart). No group has been queued twice.
 
-## R1 (ON THE HEAD b52d945): WP16 landmarks draw in the 66 kV hue with GRID off. Harness only, not a browser-gate red
+## R1 (CLOSED: ruled in RELAY-1959; A1 undid b52d945, WP16 waits) was ON b52d945: WP16 landmarks draw in the 66 kV hue with GRID off. Harness only, not a browser-gate red
 - Brought by: merge b52d945 (t4/WP16). Bisected: 3177b77 green, b52d945 red; t4/WP16 alone also red.
 - Test and line: /tmp/vk/build/A2/headless/test_h17_grid_off.mjs:47-48, "central London street: nothing in a voltage's hue from any layer, on any canvas" -> `66 kV hue drawn by landmarks fill #b06cff`.
 - Cause: pilot-landmarks.js:52 `bess: ['Battery storage', '#b06cff']` (hue about 268 degrees) lies inside the harness's 18-degree window round 66 kV #b200ff (about 282 degrees).
@@ -22,3 +22,13 @@ Browser runs: none of mine has run yet. Three groups for 56ce7f9 are still waiti
 ## F2 (FORECAST): t4/B01 conflicts with B02 on the candidate
 - t4/B01 is cut from t4/WP12B on base/3, without B02. After B02 it conflicts in pilot-graph.js (B02's ranked()/typedKey name search against B01's G.hops, both after path()) and test_pilot_graph.py. Both sides add code; a resolution keeps both. Needs a re-cut on train/4-pre (I2) or a resolution in A1's merge commit, then test_pilot_graph.py.
 - Every other remaining t4 branch (WP30, WP12B, SUN-1, WP15B, A8-dark, A8-rules, A1-tour) merges cleanly in A1's order; pilot_gate and the static sweep are green on that trial tip (0722b37, without B01).
+
+## R2 (ON THE HEAD 0051190, 20:09Z): rule H38 BROKEN after WP12B; clears with A1-tour
+- Brought by: merge 0051190 (t4/WP12B). Before it the rule was EXPECTED (waiting for WP12B); with WP12B in the tree it is BROKEN.
+- Test: test_highway_rules.py::test_h38 (pkg/A8@269042c :2421), no browser: tour Next London -> 91 km takes 17.33 s (max 8 s).
+- Seen by L01's ci.sh (rules job). Not seen by A1's tier: the rules test in the tree is still the train 3 version until t4/A8-rules merges, so T4.md says GREEN for 0051190.
+- Trial: 0051190 + t4/A1-tour (287b8d6, clean merge): ci.sh rules job GREEN, 8 passed, 10 expected.
+- Judgement: the package pair, not the test. WP12B must not ship without A1-tour (RELAY-1939 ruling 2). A1 should merge t4/A1-tour next or soon; no other action.
+
+## Note on A1's tier baseline
+/tmp/vk/build/A1/nb/BASELINE-failed.txt was rewritten at 20:03Z without the FAILED/ERROR prefix. nb.sh compares it with the prefixed list, so a copy of nb.sh now shows "new 9, fixed 9" for the same nine baseline failures. My copy uses its own baseline. A1's own nb.sh may give the same false "new 9".
