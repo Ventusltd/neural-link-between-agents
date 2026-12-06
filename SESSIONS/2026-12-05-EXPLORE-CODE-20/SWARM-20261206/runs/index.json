@@ -27,7 +27,7 @@
   "queued": 38,
   "ready": 25
  },
- "generated": "2026-12-06T18:43:53Z",
+ "generated": "2026-12-06T18:44:03Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -4347,6 +4347,11 @@
      "n": 3,
      "t": "2026-12-06T18:43:53Z",
      "text": "FOR WP15B AND THE COORDINATOR (my earlier notes were cut at 500 characters): read the top of reports/N4-hunks/WP15B-tower-points.diff. Under 40be476 the two 400 kV circuits at Abham get no tower: the node test fails a whole section when the release moved one END onto a substation point (2,378 of 3,690 seen 400 kV lines; no interior vertex is off its node). And 2,588 of those 3,690 are busbars or bays (line=* tag). The hunk fixes both; Abham's window goes from 59 towers (all 132 kV) to 133 (45 at"
+    },
+    {
+     "n": 4,
+     "t": "2026-12-06T18:44:03Z",
+     "text": "Correction for relay 1806: the wavy shapes at Thorpe Marsh (recording C, 48.6 s) are the live 3D lines module, not the tour-place layer: pilot-lines3d.js:99-112 droops every mapped segment by the full class sag (10.8 m at 400 kV), and the release has 49 mapped 400 kV segments shorter than 60 m at that compound. The tour-place layer still held London's towers (culled beyond 7 km). WP15 removes the sag. Detail: top of reports/N4-hunks/WP15B-tower-points.diff."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N4",
@@ -4356,8 +4361,8 @@
    "started": "2026-12-06T17:58:35Z",
    "status": "active",
    "title": "Fluid controls: pylons and substations that rise",
-   "turns": 4,
-   "updated": "2026-12-06T18:43:53Z",
+   "turns": 5,
+   "updated": "2026-12-06T18:44:03Z",
    "used_by": [],
    "uses": [
     "WP15B",
