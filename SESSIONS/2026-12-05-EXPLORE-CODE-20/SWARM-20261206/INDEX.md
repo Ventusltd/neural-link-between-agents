@@ -58,3 +58,5 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
 24. Coordinator's decision (1915Z), by the owner's photon rule: window data is published as single 2,048 m tiles, not as overlapping windows that repeat each tile 6.25 times.
 
 25. Coordinator's rulings (1939Z): the rules step is red only on a broken rule, expected failures are listed in every manifest and QA_STRICT=1 is used for go or no-go; the place tour's Next and Previous take the one clock (rule H38); the Go to overview map is covered by addenda 6 to 8 and goes to CARTO dark (D3); B11 enters a train only with its hunk and A7's diff.
+
+26. The owner (19:43 to 19:45, addenda 26 and 27) accepts every recommendation and is not to be waited for; the acid test is the definition of done. Still his alone: making a GridAtlas generation live (pull request 172 today), by naming the generation after a check on a real phone. Points 15, 18, 22 and 23 above are answered by addendum 26.

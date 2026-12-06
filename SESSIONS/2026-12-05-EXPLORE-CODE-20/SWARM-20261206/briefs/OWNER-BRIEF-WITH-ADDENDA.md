@@ -131,3 +131,18 @@ Coordinator's reading of "accelerate the build": K02 measured that what limits d
 Owner's words at 19:40, after the coordinator listed three things waiting on him by option number and pull request number: "Don't know what any of the requests mean clearer please". At 19:41: "Bring in 2 more opus agents to support integration whilst I read".
 Rule for the coordinator and for every report that reaches the owner: a request to the owner is written in plain words, complete in itself: what the thing is, what changes if he says yes, what he has to tap or reply, and what is recommended. Never an option number, a pull request number or a lane name on its own.
 Order: ../orders/INTEGRATION-2.md (I1 and I2).
+
+## Owner addendum 26 (2026-12-06 19:43): "I'll go with all your recommendations don't wait for me again"; eighteen more Opus agents
+Owner's words: "I'll go with all your recommendations don't wait for me again", and "Second bring in 18 more opus agents to learn and immediately takeover when a free slot is open and focus on CI CD testing, 10 should test navigation and 8 should integrate logic".
+What he was answering: three requests the coordinator had just set out in plain words: how the two apps work together (recommended: GridAtlas for search and travel, a "3D" way into Drone View at the same place, Drone View loading only the 10 km round the visitor, and its view above 25 km drawn the way GridAtlas draws, behind a switch); the mapped points for pylons (GridAtlas draft pull request 173) and whether the markers may be called pylons; and the GridAtlas loading fault (pull requests 171 and 172).
+Coordinator's rulings on that word:
+1. The design lane's option 2 is approved. Its packages 2, 3 and 5 are ordered (CICD-18.md, L06 to L08); packages 1 and 4 are A5's.
+2. Markers at the mapped points of overhead lines may be called pylons in the app; the card says they stand at mapped points of the line.
+3. From now a decision that can be undone is made by the coordinator and recorded. Only a decision that cannot be undone and could reasonably go either way stops for the owner.
+4. GridAtlas: the coordinator, and no other agent, merges pull requests that only add files or a preview and leave the production pointer alone (atlas/current.json, STATE.md), when the repository's own gates are green: 173 and 171 now. Making a generation live (172, and any later promotion) stays the owner's, by his own rule: his acceptance naming the generation, after a check on a real phone.
+Order: ../orders/CICD-18.md.
+
+## Owner addendum 27 (2026-12-06 19:44 to 19:45): work automatically; the acid test
+Owner's words at 19:44: "I am writing massive scopes and explore codes and Vedic so you can work automatically my intent is clear in over a million lines of code". At 19:45: "The acid test will be when you finish and I test to see if I can easily navigate gridaltas in 3D or not to learn project development geospatially".
+The acid test is the definition of done for this swarm: on his phone, the owner can easily navigate GridAtlas in 3D, to learn project development geospatially. Every lane's report says in one sentence what it adds toward that, and every tester asks it of the build in front of it.
+When intent is in doubt, read the estate first (the scopes, Explore Code, the repositories already studied in KUIPER-STUDY, SEETHROUGH-STUDY, WALK and GIFTS), decide, and record the decision.
