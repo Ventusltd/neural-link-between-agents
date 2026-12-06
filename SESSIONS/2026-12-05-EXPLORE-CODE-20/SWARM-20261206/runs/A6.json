@@ -54,6 +54,11 @@
    "n": 10,
    "t": "2026-12-06T21:00:05Z",
    "text": "A6b (Opus) took over at 21:00Z from the Fable agent (usage limit). State: pkg/A6 b9e7c4e on 8cfcb06, ci.sh GREEN there. Left: rebase onto train/4-pre 2f6d21a with pkg/B06-recut b30258e merged in (B06 not yet in the candidate); check horizon vs B06 cover (no double draw, no seam); fix the two reds (frame-time probe, ink last line) waiting on conditions and counting work not ms; harness, ci.sh, one --failed browser run; READY, pilot.js hunk on the candidate, report."
+  },
+  {
+   "n": 11,
+   "t": "2026-12-06T21:45:54Z",
+   "text": "A6b: pkg/A6 rebased onto train/4-pre 5d8926e with pkg/B06-recut merged (aeb1572). Headless hover 44/44 incl. a new seam check (feather starts exactly on B06's cover edge, core grid not drawn, wire faint over imagery). ci.sh on pkg/A6 RED on one line only: first-load budget 1,204,546 > 1,200,000 (candidate+B06 alone is 1,199,381; horizon v2 already cut 28,619 -> 20,911 by comments). A6-only on the candidate (a6/cand-only 7225f0b) ci GREEN; browser --failed run on that tree now. pilot.js lookTop h"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A6",
@@ -64,5 +69,5 @@
  "started": "2026-12-06T18:41:48Z",
  "status": "active",
  "title": "Ground to the horizon on arrival: no empty dark screen at a hover (the scope's WP18)",
- "updated": "2026-12-06T21:00:05Z"
+ "updated": "2026-12-06T21:45:54Z"
 }
