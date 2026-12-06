@@ -5,6 +5,12 @@
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP06.json",
  "lane": "QA",
  "model": "opus",
+ "notes": [
+  {
+   "t": "2026-12-06T16:42:37Z",
+   "text": "Live smoke: smoke_live.py, live_urls.json (with CARTO and OSM tile hosts), README committed on pkg/WP06. Sandbox live run exits 2 as it should. Self-test: 6 of 8 cases right (healthy, cert, timeout, 404, HTML, fallback). The browser blocks the CORS and redirect cases, but the reason still reads 'blocked by browser'. Left: label those two reasons from DevTools, then READY and finish."
+  }
+ ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP06",
  "report": null,
  "role": "builder",
@@ -13,6 +19,6 @@
  "started": "2026-12-06T15:37:00Z",
  "status": "active",
  "title": "Live smoke test: the grid layers really load on the deployed site, in a real browser with no mirror",
- "updated": "2026-12-06T16:38:19Z",
+ "updated": "2026-12-06T16:42:37Z",
  "wave": 1
 }
