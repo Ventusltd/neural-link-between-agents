@@ -1,12 +1,13 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 23:25Z, 6 December. Read top to bottom; each part is a few lines.
+Kept by I4. Updated 23:31Z, 6 December (resumed after the server restart at about 23:30Z; nothing was lost). Read top to bottom; each part is a few lines.
 
 ## 1. Live now
 - The live Drone View is **version 4 (the design freeze)**. Pushed 22:42Z, live 23:00Z.
 - Checked by I4 at 23:02Z: the page head names build ac0be44, the build note says the same, the new inspection and stamp files are served, the core file carries the speed law, and the landmarks file is not served (taken out on purpose). The page shows no badges, streaks or play text.
 - New for the owner: FAST no longer flies off and a held stick no longer climbs by itself; letting go stops in about a second; Fly here in about three seconds; arrival frames the asset with the sheet folded away; Next and Previous along the network; names found as typed; Back never loses you; MORE then About shows the build.
 - Not live yet: 132 and 66 kV from height (train 4b, next), landmarks (out until the tap is fixed), the satellite ground, height and pinch, and the rest of train 5.
+- Times tonight: Drone View version 4 live 23:00Z; GridAtlas generation 202612061623 (pull request 172) live 22:53Z; CVAA vaccine fold merged 23:16 to 23:22Z.
 - **Live GridAtlas changed tonight.** Pull request 171 was merged by the owner at 22:42Z (a preview). Pull request 172 was merged by the coordinator at 22:53Z on the owner's word, so the live generation is now 202612061623. One revert undoes it.
 
 ## 2. Ships next
@@ -28,12 +29,12 @@ Then I3's checks on the whole tree and a browser gate before Z1 can push it.
 
 ## 4. Being built now
 - **Train 4b** (132 and 66 kV at every height): pushed at 23:23Z by Z1 and building on GitHub. Expected live about 23:41Z.
-- A4b (double tap from high), D7 (unseen things that animate, 220 kV), N6 (one-hand flying), L01b (ci.sh fixes and one fold of the five vaccine pull requests), GA1 (browser run queued).
+- A4b (double tap from high), D7 (unseen things that animate, 220 kV), N6 (one-hand flying), L01b (ci.sh fixes; its vaccine fold is merged), GA1 (browser run queued).
 - Testers flying Drone View: F2 to F5 (own substation, Thorpe Marsh, Cleve Hill), T06 (finding by name), T10 (planning in a 10 km window).
 - SatNav study and steering compass: SN1 merged into train 5; the others at work or waiting.
 
 ## 5. Only the owner can do
-1. **Vaccine pull requests on CVAA, 6 to 10** (or one fold of them that L01b is preparing). What they are: automatic checks that stop five kinds of swarm mistakes coming back. If yes: merge them on GitHub (or the fold when it appears). Recommended: yes; nothing waits on it.
+1. CVAA vaccine pull requests 6 to 10: done. The fold (pull request 11) is merged; GitHub records 23:16Z and the coordinator 23:22Z. Pull requests 6 to 10 are closed into it.
 2. **GridAtlas draft pull request 174**: the "Open in Drone View (3D)" button on map cards, as a preview only; production unchanged. Recommended: look at the preview on the phone, then merge.
 3. GridAtlas pull requests 171 and 172: done tonight (see Live now).
 4. **The test on your phone, now that version 4 is live**: from the whole country to a site, letting go, FAST.
