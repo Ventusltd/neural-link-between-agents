@@ -1,10 +1,10 @@
 # PLAY-W4 abstract: the navigator, GridAtlas as the head-up display
 
-Writer W4, order orders/PLAY-20000.md section W4. Chapter: /tmp/vk/kuiper/PLAY-W4.md (3,800 to 4,200 words). First filed 19:54 GMT; this revision trims the abstract to 150 words and adds the edges after reading W1, W2, W3 and W5. No key has changed.
+Writer W4, order orders/PLAY-20000.md section W4. Chapter: /tmp/vk/kuiper/PLAY-W4.md, filed through the run record: 4,194 words by wc -w. First filed 19:54 GMT; revised to 150 words with the edges after reading W1, W2, W3 and W5. No key has changed since the first filing.
 
 ## Abstract (150 words)
 
-A thousand hours are worth having only if a person is never lost and never left waiting. This chapter treats navigation as the first skill the product teaches, and GridAtlas as the instrument that teaches it: its search, its 64 layers, and its pinch from the whole country to one site in seventeen seconds, the bar the owner set. It describes how the map becomes the head-up display over the 3D satellite view under the approved design, one address seen through two lenses: the hand, layers that stay drawn at every height, arrival in a hover, the line that says where you are, and the way back. It sets navigation out as a ladder a newcomer climbs, each rung with a test, and writes the acid test as timed journeys a tester can run on a phone with one hand. Every feature is marked exists, being built today, or proposed here.
+A thousand hours are worth having only if a person is never lost or left waiting. This chapter treats navigation as the first skill the product teaches, and GridAtlas as the instrument that teaches it: its search, its 64 layers, and its pinch from the whole country to one site in seventeen seconds, the bar the owner set. It describes how the map becomes the head-up display over the 3D satellite view under the approved design, one address seen through two lenses: the hand, layers that stay drawn at every height, arrival in a hover, the line that says where you are, and the way back. It sets navigation out as a ladder a newcomer climbs, each rung with a test, and writes the acid test as timed journeys a tester can run on a phone with one hand. Every feature is marked exists, being built today, or proposed here.
 
 ## Section keys
 
