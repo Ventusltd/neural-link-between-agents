@@ -45,3 +45,15 @@ Rewritten at each new head. "Green on sha" means the suite ran green on that exa
 - Browser, 56ce7f9 group B04 (old script, 20:04Z): zoomout 5 passed, then test_frame_time_at_the_top FAILED median frame 66.6 ms (limit 60) with the zoom-wide layer at 0.39 ms, load average 13.7. Fixed-threshold frame timing under load: probably the machine, NOT called red. One rerun of that test is due (on the current head). pose and flyhere did not run (-x).
 - Groups B09 (ticket 5) and B02+WP09 still to run on 56ce7f9.
 - Next group on the current head when the chain is done: zoomout::test_frame_time_at_the_top (rerun), test_pilot_pose.py, test_pilot_flyhere.py (WP28-opt changes Fly here), test_pilot_hyperjump.py (WP12B; B01 later), test_pilot_stick.py (pilot.js changed by B04, B09, WP28-opt).
+
+## Update 20:58Z: head 12013ea (+ A1-tour, N1, A8-rules, B01-recut, WP16, WP15B, SUN-1, A8-dark, A3-conftest, N3)
+Green in the browser (I1):
+- 56ce7f9: test_pilot_stamp.py + test_pilot_datahost.py 26 passed (B09). Still valid: no later merge touches pilot-stamp.js; pilot.js changed later (N1, WP12B, N3), so datahost is re-confirmed at the gate.
+- 56ce7f9: zoomout 5 passed + 1 frame-time miss (machine); subfind 16 passed + R3 (the test, stale against B04).
+No browser on every head so far: A1 runs ci.sh after each merge (green); my trials forecast clean merges.
+Queued now on 12013ea, one --all run each (my runs 3 to 6 of 9):
+1. flight: zoomout, pose, flyhere (B04, WP28-opt, WP12B, N1)
+2. stick: test_pilot_stick.py, test_pilot_law.py (N1)
+3. jump: hyperjump, graph, landmarks (WP12B, B01, B02, WP16)
+4. sheets: sheet, firstscreen, lines3d, dark (B02, WP09, WP15B, A8-dark)
+Left for the final gate (or my last 3 runs): test_pilot_subfind.py after R3's test fix; test_pilot_arrival.py + test_pilot_inspect.py (N3); SUN-1's Kuiper suites (tools/explore/repokuiper/test_repokuiper_galaxy.py, test_repokuiper_speed.py, verify_playwright.py, tools/explore/swarm/test_swarm_browser.py); test_highway_rules.py browser rules; the rest of WP01's train 3 list (back, perf, horizon, compass, offline, view+highway, darkfx, declutter, v2_guard, ide, parity), which no train 4 merge has met in a browser.
