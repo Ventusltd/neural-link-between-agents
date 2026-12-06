@@ -1,13 +1,13 @@
 <!-- CVAA:CONTINUITY:START -->
-# CONTINUITY 2026-12-06 01:44Z (KEEPSAKE-08, ~15 min)
-Start here, then CARRY/README.md. SHAs read back with gh at 01:44Z.
+# CONTINUITY 2026-12-06 01:57Z (KEEPSAKE-08, ~15 min)
+Start here, then CARRY/README.md. SHAs read back with gh at 01:57Z.
 OWNER PRIORITY (new): find substations by postcode or town, in Pilot (AZIMUTH-47) AND the GridAtlas merge (GANTRY-91 team).
 LIVE:
-- cosmic main 93e17e9, live 7af3900 (explore-code run 47573579632 green): https://ventusltd.github.io/cosmic/explore-code/ (pilot/, drone/)
+- cosmic main 82a10a4, live 5d9dfee (explore-code run 47593846245 green): https://ventusltd.github.io/cosmic/explore-code/ (pilot/, drone/)
 - globalgrid2050.com: homepage 551a762, pin 0aca512, restore v176
 - vedic- 1c95ee7. GridAtlas production V9.197, main f944f8d; no Pilot+Nav PR yet
 - last relay: see RELAY-LOG.md tail
-COMMITS: CAPSTAN-41 Pilot; BOLOMETER-17 Kuiper (cosmic); GANTRY-91 gridatlas preview PR only; COORDINATOR else; neural: COMMS, COORDINATOR, KEEPSAKE-08.
+COMMITS: CAPSTAN-41 Pilot; BOLOMETER-17 Kuiper (cosmic); GANTRY-91 gridatlas preview PR only; COORDINATOR else; neural: COORDINATOR; KEEPSAKE-08 relay+block; VELLUM-53 CARRY/.
 RULES: radius 6378.137 km, one geodesy (PILOT.estate); vendor VERBATIM (drop `export` only); one MAP link builder (4600); lightning = risk screening, not surge/fault study; CERN-OHL-S keeps licence + Apache-2.0 grant "to the extent it holds the rights" (theme/LICENSE-MANIFEST.md, in 6684c23), never "Apache-only"; photon rule; unknown, never zero; mobile first 390 px/44 px; no religious terms in generated wording.
 OWNER DECISIONS OPEN: 1 leftover "Solar Design Studio" wording; 2 licence signatory; 3 engine README/essay drafts; 4 DNS code.globalgrid2050.com; 5 Pilot+Nav promotion; 6 LiDAR R2 after PoC; 7 release gate; 8 one lightning stale threshold.
 IN FLIGHT (briefs in CARRY/):
@@ -16,6 +16,7 @@ IN FLIGHT (briefs in CARRY/):
 - TRIGPOINT-62: LIDAR-VERDICT
 - GANTRY-91, YAWRATE-29, HOMING-46, ISOKERAUNIC-24: PILOTNAV-BRIEF/PLAN
 - ChatGPT advisor: ../CHATGPT-ADVISOR-ROUND-2.md
+- Oversight: VELLUM-53 (CARRY archivist), PALIMPSEST-16 (neural reader), MANOMETER-36 (tests), PARALLAX-77 (audit), SEMAPHORE-81 (queue), CORBEL-29 (homepage decisions)
 <!-- CVAA:CONTINUITY:END -->
 
 ## 1. Why this file exists
