@@ -67,11 +67,20 @@ outside_waiters() { # processes blocked on the browser lock that are not steps o
     [ "${WKIND[$p]}" = out ] && printf '%s\t%s\n' "$p" "${WWHAT[$p]}"
   done
 }
+GATEPROC=${BRUN_GATEPROC:-'^(timeout [0-9]+ )?(/usr/bin/|/bin/)?(bash |sh )?([^ ]*/)?gate[^ /]*\.sh( |$)'}; GRACE=${BRUN_GATE_GRACE:-20}
 legacy_gate() { # prints the old GATE marker and returns 0 while a gate outside the tickets holds it
-  local g age; g=$(cat "$L/GATE" 2>/dev/null) || return 1
+  local g age nowS seen; g=$(cat "$L/GATE" 2>/dev/null) || return 1
   if [[ $g =~ ticket\ ([0-9]+) ]]; then return 1; fi                    # a gate with a ticket: the tickets handle it
   if [[ $g =~ pid\ ([0-9]+) ]]; then kill -0 "${BASH_REMATCH[1]}" 2>/dev/null || return 1    # its writer is gone
-  else age=$(( $(date +%s) - $(stat -c %Y "$L/GATE" 2>/dev/null || echo 0) )); [ "$age" -gt 5400 ] && return 1; fi
+  else
+    # No pid to check (gate2.sh). A gate killed by its timeout leaves such a marker behind, so it counts only while its
+    # gate shows a sign of life: a gate script running, or the lock held or waited on. $GRACE s after the last sign
+    # (any waiter's sighting, kept in locks/gate.seen) it is ignored; so is any marker older than 90 minutes.
+    nowS=$(date +%s); age=$(( nowS - $(stat -c %Y "$L/GATE" 2>/dev/null || echo 0) )); [ "$age" -gt 5400 ] && return 1
+    if pgrep -f "$GATEPROC" > /dev/null 2>&1 || [ -n "$(lock_users)" ]; then echo "$nowS" > "$L/gate.seen" 2>/dev/null
+    else seen=$(cat "$L/gate.seen" 2>/dev/null); [[ ${seen:-} =~ ^[0-9]+$ ]] || seen=0
+      [ $(( nowS - seen )) -gt "$GRACE" ] && [ "$age" -gt "$GRACE" ] && return 1; fi
+  fi
   echo "${g:-no text}"; return 0
 }
 grants_for() { awk '/^[ \t]*(#|$)/ {next} { if ($1 ~ /^[0-9]+$/) s += $1; else s += 1 } END { print s + 0 }' "$GR/$1" 2>/dev/null || echo 0; }
