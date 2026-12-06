@@ -27,7 +27,7 @@
   "queued": 38,
   "ready": 25
  },
- "generated": "2026-12-06T19:02:02Z",
+ "generated": "2026-12-06T19:02:39Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -2477,6 +2477,11 @@
      "n": 10,
      "t": "2026-12-06T19:01:14Z",
      "text": "Run 4 red on the compare test only (star mad 12.746 %); poses identical; dumps show new canvas 585x1266 vs base 780x1688 at street and star (5 km both 780x1688). Images in /tmp/vk/build/B06/dump; handed to coordinator, no further run"
+    },
+    {
+     "n": 11,
+     "t": "2026-12-06T19:02:39Z",
+     "text": "Coordinator: one last browser run granted (orders/RELAY-1902.md): pin the pixel ratio in both pages of test_browser_ground_matches_base, compare at the same size; green means enqueue; red means numbers per pose, no further run."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B06",
@@ -2498,8 +2503,8 @@
    "status": "active",
    "summary": "Satellite ground built on pkg/B06 (e69f3e0): coarse-first arrival prefetch with cancel, ancestor fallback, cull and vertex grid, retry/pause/heal, bilinear unknown-safe terrain, and a survey window (z18/z17/z16 at 50/100/300 m on a phone, was z15; z13 cover). All functional browser tests green in run 3; the base-comparison test is red at one pose with a suspected test-setup cause, fix committed but unverified (browser budget spent).",
    "title": "Satellite ground: arrival prefetch, fallback tiles, cull, tiles heal",
-   "turns": 11,
-   "updated": "2026-12-06T19:01:14Z",
+   "turns": 12,
+   "updated": "2026-12-06T19:02:39Z",
    "used_by": [
     "N3",
     "N5"
@@ -4513,6 +4518,11 @@
      "n": 5,
      "t": "2026-12-06T18:52:03Z",
      "text": "Claimed pilot-ukpn.js and pilot-repd.js (ledger owns). For A7 and B11: /tmp/vk/build/N5/TO-A7.md. N5 removes the FLOC id labels (RELAY-1812 overrides K05 H2 'labels stay'), fixes refreshNear's skip test (the nearest query re-runs every 250 ms at a hover) and batches the dots into one path; A7's on-screen cut at 346-348 lands on top. Coordinator's order taken: measure what is left of the frame on top of pkg/B06 (e69f3e0)."
+    },
+    {
+     "n": 6,
+     "t": "2026-12-06T19:02:39Z",
+     "text": "Coordinator: read orders/RELAY-1902.md: a phone's canvas stays at pixel ratio 2 where the governor intends 1.5, until its cap first changes (pilot-budget.js:231 and :201, pilot.js:821); 78 percent more pixels a frame. Confirm, measure, say what the eye loses."
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/FLUID-5.md#N5",
@@ -4523,8 +4533,8 @@
    "started": "2026-12-06T18:24:14Z",
    "status": "active",
    "title": "Fluid controls: the hand and the frame, fluid and light",
-   "turns": 6,
-   "updated": "2026-12-06T18:52:03Z",
+   "turns": 7,
+   "updated": "2026-12-06T19:02:39Z",
    "used_by": [],
    "uses": [
     "WP28",
