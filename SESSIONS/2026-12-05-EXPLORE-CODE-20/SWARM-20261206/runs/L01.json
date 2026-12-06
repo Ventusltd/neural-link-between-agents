@@ -20,6 +20,11 @@
    "n": 2,
    "t": "2026-12-06T20:09:48Z",
    "text": "Coordinator (20:14Z), from I1: what ci.sh misses that it ran by hand: (a) the sweep of every theme test_*.py with Playwright stubbed, compared against a baseline (ci.sh runs only pilot_gate's six static files, so keymap, legibility, theme and lightning reds go unseen); (b) py_compile of tools/explore/live/*.py; (c) a mode that trial-merges the next t4 branches and runs the jobs per merge, to bisect and forecast. Details /tmp/vk/build/I1/REDS.md."
+  },
+  {
+   "n": 3,
+   "t": "2026-12-06T20:19:22Z",
+   "text": "Coordinator (20:19Z), from I1: ci.sh reports its sweep job BROKEN ('exited 1 without a failure it could name') when every failure in it is one of the nine known base/3 reds it already lists as expected. A false red: name each failing test, compare with the baseline by test id, and call the job broken only for a failure that is not in it."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/CICD-18.md#L01",
@@ -30,5 +35,5 @@
  "started": "2026-12-06T19:51:33Z",
  "status": "active",
  "title": "One command for every change: the no-browser tier as ci.sh, a push guard",
- "updated": "2026-12-06T20:09:48Z"
+ "updated": "2026-12-06T20:19:22Z"
 }
