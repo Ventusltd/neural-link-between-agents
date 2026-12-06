@@ -1,0 +1,396 @@
+# K02 results (run 2026-12-06, 17:58 to 18:14Z; machine: 2 cores, one browser slot)
+# Scripts beside this file: shots.py + nids.js (a), files.py (b), waits.py and queue.py (c, d), ticket-sketch.sh + ticket-test.sh (the ticket).
+# Inputs frozen in cache/browser-snapshot.tsv (asks before 17:40Z) and cache/ledger-snapshot.json (18:08:31Z).
+# cache/nids-main.json is not filed (820 kB); rebuild it with:
+#   git -C cosmic show origin/main:tools/explore/theme/pilot-graph.js   > cache/pilot-graph.main-1b975ca.js
+#   git -C cosmic show origin/main:tools/explore/theme/pilot-graph.json > cache/pilot-graph.main-1b975ca.json
+#   node nids.js cache/pilot-graph.main-1b975ca.js cache/pilot-graph.main-1b975ca.json <gridatlas>/atlas/releases/202608300453-atlas-v9/data/grid_substations.geojson > cache/nids-main.json
+# All read-only. No browser was used. Numbers under 'model' or 'played' come from a model fed with measured inputs.
+
+################ (a) shots.py
+# K02 (a): flight start table
+substations 5800; ids grid_substations:N with N from 0 to 5799; N equals row number for 5800 of 5800; distinct 5800
+numeric order equals file order: True; text order equals numeric order at 2 of 5800 places
+20 shots, seed 20261206: [4842, 2626, 411, 3996, 1780, 5365, 3149, 934, 4519, 2303, 88, 3672, 1457, 5042, 2826, 611, 4195, 1980, 5565, 3349]
+same as neural.py shots: True; first 8 as NEURAL-FIRST.md:46 (4842, 2626, 411, 3996, 1780, 5365, 3149, 934): True; distinct: True
+16 shots drawn alone would be the first 16 of these (a prefix): True
+node ids: loader (origin/main 1b975ca) against the written rule (CONTRACT 3.3, build_graph.py:367-373): 5800 of 5800 agree
+rows with no mapped voltage: 0; rows with no name: 1340 (id sub:ga-N); rows with a clash suffix: 95
+
+| Tester | Shot | Row N | Name | Voltage (as mapped) | Lat, lon | Node id | Inferred links |
+|---|---|---|---|---|---|---|---|
+| F01 (flown; shot kept) | 0 | 4842 | Holywood West 33 kV Substation | 33 kV | 54.63216, -5.84575 | `sub:holywood-west-33-kv-substation-33` | unknown |
+| F02 (flown; shot kept) | 1 | 2626 | Quorn Substation | 33 kV | 52.74878, -1.17390 | `sub:quorn-substation-33` | unknown |
+| F03 (flown; shot kept) | 2 | 411 | Wribbenhall Substation | 33/11 kV | 52.38514, -2.30791 | `sub:wribbenhall-substation-33` | unknown |
+| F04 (flown; shot kept) | 3 | 3996 | Baslow Road | 33 kV | 53.32026, -1.52432 | `sub:baslow-road-33` | unknown |
+| F05 | 4 | 1780 | South Brent Substation | 33/11 kV | 50.42760, -3.82591 | `sub:south-brent-substation-33` | unknown |
+| F06 | 5 | 5365 | not recorded | 33 kV | 55.59765, -4.49791 | `sub:ga-5365` | unknown |
+| F07 | 6 | 3149 | not recorded | 33/11 kV | 51.69567, -0.90976 | `sub:ga-3149` | unknown |
+| F08 | 7 | 934 | Bowesfield | 66/33/11 kV | 54.55170, -1.31830 | `sub:bowesfield-66` | unknown |
+| F09 | 8 | 4519 | Turweston Airfield Solar Farm Substation | 33 kV | 52.04365, -1.11139 | `sub:turweston-airfield-solar-farm-substation-33` | unknown |
+| F10 | 9 | 2303 | Coed-y-parc Substation | 33 kV | 53.17508, -4.07035 | `sub:coed-y-parc-substation-33` | unknown |
+| F11 | 10 | 88 | Barry Dock Biomass Substation | 33 kV | 51.40134, -3.25692 | `sub:barry-dock-biomass-substation-33` | unknown |
+| F12 | 11 | 3672 | Knebworth Substation | 33/11 kV | 51.86855, -0.17614 | `sub:knebworth-substation-33` | unknown |
+| F13 | 12 | 1457 | Scunthorpe South | 132 kV | 53.57535, -0.62266 | `sub:scunthorpe-south-132` | 1 |
+| F14 | 13 | 5042 | Shorts Gardens Substation | 132/11 kV | 51.51531, -0.12361 | `sub:shorts-gardens-substation-132` | 1 |
+| F15 | 14 | 2826 | not recorded | 33 kV | 51.34401, -2.27023 | `sub:ga-2826` | unknown |
+| F16 | 15 | 611 | Ryde Substation | 33 kV | 50.72429, -1.15801 | `sub:ryde-substation-33` | unknown |
+| F17 | 16 | 4195 | Nottage Primary Substation | 33/11 kV | 51.49099, -3.70228 | `sub:nottage-primary-substation-33` | unknown |
+| F18 | 17 | 1980 | Lairg | 132 kV | 58.03054, -4.39310 | `sub:lairg-132` | 1 |
+| F19 | 18 | 5565 | Star Lane DC Traction Substation | 33/0.75 kV | 51.29801, -0.15091 | `sub:star-lane-dc-traction-substation-33` | unknown |
+| F20 | 19 | 3349 | Airbus East | 33 kV | 53.17210, -2.97231 | `sub:airbus-east-33` | unknown |
+
+## Spread of the sixteen (F05 to F20)
+along the id order: gaps between neighbours min 200, max 523 (even would be 362.5)
+on the ground: nearest pair 24.3 km; mean distance to nearest other start 87.6 km; farthest-apart pair 847 km
+latitude 50.43 to 58.03; longitude -4.50 to -0.12
+against 20000 random draws of 16: wider mean nearest distance than 86.8% of them; wider nearest pair than 80.7%
+all twenty shots: mean nearest distance 80.6 km, wider than 93.5% of 20000 random draws of 20
+classes among the sixteen: 132 kV: 3, 66 kV: 1, 33 kV: 12; in the whole file: 400 kV: 278, 275 kV: 211, 132 kV: 1187, 66 kV: 290, 33 kV: 3834
+with inferred links: 3 of 16; named: 13 of 16
+
+if the ids were sorted as text, the same shots would pick rows [5356, 3361, 1368, 4595, 260, 607, 3832, 1839, 5065, 3070, 1077, 4302, 2309, 5536, 3541, 1548, 4774, 2780, 788, 4011]: 20 of 20 differ
+
+################ (b) files.py
+# K02 (b): files, claims and facts
+packages 40; single-file claims 138; files claimed by more than one package: 1
+  claimed twice: tools/explore/theme/pilot-arrival.js by WP09, WP20
+
+## Branches (id, repo, head, base, commits ahead, files changed, uncommitted files)
+  B01            cosmic     0ed1c5f on base/2 1b975ca   commits 13  files 5   uncommitted 0
+  B02            cosmic     f0684c9 on base/2 1b975ca   commits 8   files 10  uncommitted 0
+  B03            cosmic     2237d9d on base/1 1c84d43   commits 2   files 5   uncommitted 0
+  B04            cosmic     2c5ea6b on base/1 1c84d43   commits 3   files 3   uncommitted 3
+  B06            cosmic     29774cd on base/2 1b975ca   commits 7   files 2   uncommitted 1
+  B08            cosmic     ca3fef9 on base/1 1c84d43   commits 4   files 7   uncommitted 24
+  B09            cosmic     cbfe1c4 on base/1 1c84d43   commits 4   files 7   uncommitted 0
+  B10            cosmic     b18ac52 on base/1 1c84d43   commits 3   files 5   uncommitted 0
+  SUN-1          cosmic     cc00c31 on base/2 1b975ca   commits 6   files 10  uncommitted 0
+  WP03           cosmic     7854203 on base/1 1c84d43   commits 2   files 6   uncommitted 5
+  WP05-gridatlas gridatlas  d8378a28 on merge-base 98b5004 commits 1   files 2   uncommitted 0
+  WP06           cosmic     1742658 on base/1 1c84d43   commits 4   files 3   uncommitted 0
+  WP07           cosmic     2164425 on base/1 1c84d43   commits 1   files 2   uncommitted 0
+  WP10           cosmic     836fc81 on base/1 1c84d43   commits 5   files 2   uncommitted 0
+  WP11           cosmic     99fd66a on base/1 1c84d43   commits 2   files 3   uncommitted 0
+  WP12           cosmic     fe4bef2 on base/2 1b975ca   commits 7   files 2   uncommitted 0
+  WP13           cosmic     0829742 on base/2 1b975ca   commits 3   files 5   uncommitted 10
+  WP14           cosmic     5a8ffe1 on base/1 1c84d43   commits 2   files 2   uncommitted 1
+  WP15           cosmic     28bd7e2 on base/2 1b975ca   commits 3   files 5   uncommitted 4
+  WP16           cosmic     80b41ef on base/1 1c84d43   commits 1   files 5   uncommitted 0
+  WP17           cosmic     c96f920 on base/1 1c84d43   commits 4   files 4   uncommitted 0
+  WP28           cosmic     a44c7ab on base/2 1b975ca   commits 8   files 3   uncommitted 0
+worktrees 53; with changes 22
+
+## Files changed on two or more branches: 18 of 73 changed files
+  5 branches  tools/explore/theme/pilot.js                               B03 B06 B08 B09 WP15   owner: WP01
+  3 branches  tools/explore/theme/build_graph.py                         B01 B02 WP11   owner: WP11
+  3 branches  tools/explore/theme/pilot-graph.js                         B01 B02 WP11   owner: WP11
+  3 branches  tools/explore/theme/pilot-lightning.js                     B02 B09 WP03   owner: WP03
+  3 branches  tools/explore/theme/test_pilot_graph.py                    B01 B02 WP11   owner: WP11
+  2 branches  tools/explore/extras.py                                    SUN WP17   owner: WP17
+  2 branches  tools/explore/theme/pilot-grid.js                          B08 WP15   owner: WP15
+  2 branches  tools/explore/theme/pilot-hyperjump.js                     B01 WP12   owner: WP12
+  2 branches  tools/explore/theme/pilot-lines3d.js                       B08 WP15   owner: WP15
+  2 branches  tools/explore/theme/pilot-repd.js                          B02 WP03   owner: WP03
+  2 branches  tools/explore/theme/pilot-subfind.js                       B02 WP03   owner: WP03
+  2 branches  tools/explore/theme/pilot-vicinity.js                      B02 WP03   owner: WP03
+  2 branches  tools/explore/theme/pilot.html                             B03 B09   owner: WP01
+  2 branches  tools/explore/theme/pilot_lines3d_place.py                 B08 WP15   owner: WP15
+  2 branches  tools/explore/theme/test_pilot_datahost.py                 B02 WP03   owner: WP03
+  2 branches  tools/explore/theme/test_pilot_hyperjump.py                B01 WP12   owner: WP12
+  2 branches  tools/explore/theme/test_pilot_lines3d.py                  B08 WP15   owner: WP15
+  2 branches  tools/explore/theme/test_pilot_subfind.py                  B02 WP03   owner: WP03
+
+## Committed changes by a branch that is not the named owner
+(carried = the file on that branch is byte-identical to the owner's branch tip: the owner's commits were taken as a base;
+ edited = it differs from the owner's tip, or the owner has no branch change: a second writer)
+  B02     9 files: build_graph.py, *pilot-graph.js, pilot-lightning.js, pilot-repd.js, *pilot-subfind.js, pilot-vicinity.js, test_pilot_datahost.py, *test_pilot_graph.py, *test_pilot_subfind.py
+  B01     5 files: build_graph.py, *pilot-graph.js, *pilot-hyperjump.js, *test_pilot_graph.py, *test_pilot_hyperjump.py
+  B09     5 files: *inject.py, *pilot-lightning.js, *pilot.css, *pilot.html, *pilot.js
+  B08     5 files: *pilot-grid.js, *pilot-lines3d.js, *pilot.js, *pilot_lines3d_place.py, *test_pilot_lines3d.py
+  B03     3 files: *pilot-sheet.js, *pilot.html, *pilot.js
+  B04     2 files: *pilot-zoomout.css, *pilot-zoomout.js
+  SUN     1 files: *extras.py
+  B06     1 files: *pilot.js
+  WP15    1 files: *pilot.js
+  by series: B builds             edited 24, carried  6
+  by series: other                edited  1, carried  0
+  by series: scoped WP packages   edited  1, carried  0
+  branches with committed changes: B builds 8, other 1, scoped WP packages 13
+(* marks edited)
+committed changes to files that have a named owner: 49 files; by a branch that is not the owner: 32 (branch, file) pairs = 6 carried + 26 edited; files with a second writer: 19
+  hot file pilot.js               committed on: B03 B06 B08 B09 WP15                     uncommitted in: B04 WP03
+  hot file pilot.html             committed on: B03 B09                                  uncommitted in: WP13
+  hot file inject.py              committed on: B09                                      uncommitted in: B08 WP13
+  hot file test_pilot_static.py   committed on: -                                        uncommitted in: WP13
+  hot file test_ide.py            committed on: -                                        uncommitted in: -
+  hot file LICENSE-MANIFEST.md    committed on: -                                        uncommitted in: -
+  hot file NAVIGATE-CONTRACT.md   committed on: -                                        uncommitted in: -
+  hot file pilot-sheet.js         committed on: B03                                      uncommitted in: WP13
+uncommitted changes (hunks applied in a tree to test them): 40 (branch, file) pairs in 5 trees
+changed files with no named owner: 24 (new files of the B series, tests, reports); on two or more branches: 0
+
+## Hunks (changes written for a file the writer does not own)
+hunk files 79 from 17 packages, for 49 targets
+  pilot.js                     from 9: B04 B06 B08 B09 WP03 WP12 WP13 WP15 WP28
+  inject.py                    from 4: B08 B09 WP13 WP16
+  pilot-arrival.js             from 3: B08 WP09 WP13
+  pilot-grid.js                from 3: B08 WP03 WP13
+  pilot-sheet.js               from 3: B02 B03 WP13
+  pilot-subfind.js             from 3: B02 B08 WP13
+  explore-code.yml             from 2: B09 B10
+  pilot-dark.js                from 2: B08 WP13
+  pilot-goto.js                from 2: B04 B08
+  pilot-lightning.js           from 2: B08 B09
+  pilot-lines3d.js             from 2: B08 WP13
+  pilot-modes.js               from 2: B08 WP13
+
+################ (c, d) waits.py
+# K02 browser slot: measured waits
+# K02 snapshot of brun.sh run logs, asks before 2026-12-06T17:40:00Z, taken 2026-12-06T17:57:59Z
+runs in the snapshot 96 (lock self-tests by WP08 left out below: 4); cut off with no exit line: 2
+window 15:38:14 to 17:38:31 UTC = 120:17
+
+## Every run (asked, granted, wait, run seconds, exit, later askers that went first)
+WP12      15:38:14 15:38:14   0:00   49    0   0  python3 -m pytest -q -x tools/explore/theme/test_pilot_hyperjump.p
+WP04      15:39:31 15:41:01   1:30   18    0   1  python3 page_dbg.py home none
+WP17      15:39:54 15:41:40   1:46   19    0   2  python3 /tmp/vk/build/WP17/scratch/census.py
+WP09      15:40:02 15:40:21   0:19   29    0   0  env THEME=/tmp/vk/build/WP09/scratch/theme ARRIVAL_TREE= python3 -
+WP15      15:41:04 15:41:19   0:15   21    0   0  python3 -m pytest -q tools/explore/theme/test_pilot_lines3d.py
+WP11      15:42:42 15:51:02   8:20    2    0   2  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+WP12      15:42:48 15:58:53  16:05   54    1   6  python3 -m pytest -q tools/explore/theme/test_pilot_hyperjump.py
+WP08      15:43:01 15:50:11   7:10   38    0   0  python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_
+WP06      15:43:31 15:50:49   7:18   13    1   0  python3 /tmp/vk/build/wt/WP06/tools/explore/live/smoke_live.py --s
+WP16      15:44:19 15:59:47  15:28    7    0   4  python3 -m pytest -q -x test_pilot_landmarks.py
+WP14      15:44:52 15:51:04   6:12   56    1   0  python3 -m pytest -q -rxs -p no:cacheprovider tools/explore/theme/
+WP17      15:45:05 15:56:11  11:06  106    1   1  python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_
+WP13      15:47:26 15:57:57  10:31   56    1   1  python3 -m pytest -q --tb=short tools/explore/theme/test_pilot_vie
+WP10      15:48:24 15:52:00   3:36  251    1   0  python3 -m pytest -q -p no:cacheprovider -rxXf tools/explore/theme
+WP04      15:50:43 16:00:30   9:47   16    0   0  python3 page_dbg.py home s42
+WP08      15:50:49 16:00:46   9:57  164    1   0  python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_
+WP11      15:51:04 16:03:30  12:26   44    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+T1        15:51:11 16:04:14  13:03   24    0   0  python3 bin/explore1.py
+WP06      15:51:31 16:04:38  13:07   76    1   0  python3 /tmp/vk/build/wt/WP06/tools/explore/live/smoke_live.py --s
+F02       15:52:08 16:05:54  13:46   42    0   0  timeout 235 python3 /tmp/vk/fly/F02/bin/fly1.py
+F01       15:52:36 16:06:36  14:00   38    0   0  timeout 240 python3 /tmp/vk/fly/F01/bin/fly1.py
+WP14      15:52:56 16:07:14  14:18   63    1   0  python3 -m pytest -q -rxs -p no:cacheprovider tools/explore/theme/
+WP15      15:54:29 16:08:17  13:48   25    0   0  python3 -m pytest -q -x tools/explore/theme/test_pilot_lines3d.py
+WP10      15:56:42 16:08:42  12:00  253    1   0  python3 -m pytest -q -p no:cacheprovider -rxf --tb=line tools/expl
+WP03      15:57:35 16:12:55  15:20   41    1   0  python3 -m pytest -q -rxXs -s tools/explore/theme/test_pilot_datah
+T2        16:00:44 16:13:36  12:52   11    1   0  python3 -m pytest -q -s -p no:cacheprovider test_repro_places_igno
+WP08      16:03:30 16:13:47  10:17   36    0   0  python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_
+F04       16:09:39 16:14:23   4:44   36    0   0  timeout 235 python3 bin/fly4.py
+F03       16:09:40 16:14:59   5:19   24    0   0  timeout 240 python3 bin/fly1.py
+F02       16:09:40 16:15:23   5:43   81    0   0  timeout 235 python3 /tmp/vk/fly/F02/bin/fly2.py
+WP14      16:09:58 16:16:44   6:46   10    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+T1        16:10:12 16:16:54   6:42   12    1   0  python3 bin/journey.py j
+WP15      16:10:21 16:17:06   6:45   23    1   0  python3 -m pytest -q tools/explore/theme/test_pilot_lines3d.py
+WP04      16:10:40 16:17:29   6:49   51    1   0  python3 tools/custom-domain/base-path-browser.py chromium
+WP17      16:10:45 16:18:20   7:35  111    0   0  python3 -m pytest -q -rxXf -p no:cacheprovider tools/explore/theme
+WP12      16:11:25 16:20:46   9:21   39*   -   0  python3 -m pytest -q tools/explore/theme/test_pilot_hyperjump.py
+WP06      16:11:44 16:21:25   9:41   77    1   0  python3 /tmp/vk/build/wt/WP06/tools/explore/live/smoke_live.py --s
+WP13      16:13:29 16:22:42   9:13   84    1   0  python3 -m pytest -q --tb=short -p no:cacheprovider tools/explore/
+WP03      16:14:27 16:24:06   9:39   45    1   0  python3 -m pytest -q -s tools/explore/theme/_dbg_wp03_test.py -k d
+B04       16:15:37 16:24:51   9:14   62    1   0  python3 -m pytest -q -x tools/explore/theme/test_pilot_pose.py
+F04       16:15:42 16:25:53  10:11   32    0   0  timeout 235 python3 bin/fly4b.py
+WP14      16:17:04 16:26:25   9:21   61    0   0  python3 -m pytest -q -rxs -p no:cacheprovider tools/explore/theme/
+T1        16:17:06 16:27:26  10:20   79    0   0  python3 bin/extras.py
+F03       16:17:22 16:28:45  11:23   36    0   0  timeout 240 python3 bin/fly2.py
+B01       16:17:42 16:29:21  11:39   36    1   0  python3 -m pytest -q -x tools/explore/theme/test_pilot_hyperjump.p
+WP17      16:20:31 16:29:57   9:26   46    0   0  python3 -m pytest -q -rxXf -p no:cacheprovider tools/explore/theme
+WP04      16:23:12 16:30:48   7:36   60    1   0  python3 tools/custom-domain/base-path-browser.py chromium
+WP06      16:23:34 16:31:48   8:14   77    1   0  python3 /tmp/vk/build/wt/WP06/tools/explore/live/smoke_live.py --s
+WP10      16:23:34 16:33:05   9:31  298    1   0  python3 -m pytest -q -p no:cacheprovider -rxf --tb=no tools/explor
+WP03      16:25:11 16:38:03  12:52   39    0   0  python3 -m pytest -q -rxXs tools/explore/theme/test_pilot_datahost
+B03       16:26:33 16:38:42  12:09   30    0   0  python3 -m pytest -q -x -p no:cacheprovider --tb=short tools/explo
+WP13      16:26:40 16:39:12  12:32   61    1   0  python3 -m pytest -q --tb=short -p no:cacheprovider -W ignore::Dep
+T1        16:28:47 16:40:13  11:26  163    0   0  python3 bin/journey.py j
+B08       16:30:23 16:42:56  12:33    5    1   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+WP12      16:30:25 16:43:01  12:36   70    0   0  python3 -m pytest -q tools/explore/theme/test_pilot_hyperjump.py
+gate-B09  16:30:34 16:44:11  13:37   39    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+B01       16:31:04 16:44:50  13:46   79    0   0  python3 -m pytest -q -x tools/explore/theme/test_pilot_hyperjump.p
+WP28      16:32:40 16:46:11  13:31   33    1   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+WP06      16:33:19 16:46:44  13:25    1    0   0  timeout 120 python3 exp2.py
+WP04      16:35:20 16:46:45  11:25   58    1   0  python3 tools/custom-domain/base-path-browser.py chromium
+WP15      16:37:16 16:47:43  10:27   36    0   0  /tmp/vk/build/WP15/scratch/both.sh
+WP10      16:38:45 16:48:19   9:34  305    1   0  python3 -m pytest -q -p no:cacheprovider -rxf --tb=no tools/explor
+B04       16:40:18 17:20:56  40:38  111    0  19  python3 -m pytest -q -x tools/explore/theme/test_pilot_pose.py
+WP12      16:45:11 17:19:43  34:32   73    1  18  python3 -m pytest -q tools/explore/theme/test_pilot_hyperjump.py
+WP06      16:47:34 17:26:08  38:34   21    0  19  python3 /tmp/vk/build/wt/WP06/tools/explore/live/smoke_live.py --s
+WP28      16:47:46 17:26:29  38:43   76*   -  19  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+T1        16:50:13 17:22:47  32:34  201    0  18  bash bin/runA.sh
+gate-3    16:51:16 16:54:17   3:01   36    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+B02       16:51:54 17:18:36  26:42   67    0  16  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+WP10      16:53:58 17:28:59  35:01  325    1  17  python3 -m pytest -q -p no:cacheprovider -rxf --tb=no tools/explor
+WP04      16:54:38 17:27:45  33:07   74    1  16  python3 tools/custom-domain/base-path-browser.py chromium
+gate-3    16:54:53 16:55:30   0:37  166    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+gate-3    16:58:16 16:58:52   0:36    3    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+gate-B06  16:58:41 17:12:47  14:06   79    1  11  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+gate-3    16:58:55 16:59:08   0:13   23    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+WP13      16:59:01 17:11:16  12:15   91    0   9  python3 -m pytest -q --tb=short -p no:cacheprovider -W ignore::Dep
+gate-3    16:59:31 16:59:43   0:12   36    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+B08       16:59:43 17:18:30  18:47    6    1   9  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+gate-3    17:00:19 17:00:29   0:10   14    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+gate-3    17:00:43 17:00:59   0:16   52    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+gate-3    17:01:51 17:02:20   0:29   48    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+B03       17:02:52 17:14:06  11:14  264    1   5  python3 -m pytest -q -p no:cacheprovider --tb=short -rf tools/expl
+gate-3    17:03:08 17:03:57   0:49   11    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+gate-3    17:04:08 17:05:45   1:37   16    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+gate-3    17:06:01 17:06:02   0:01   18    1   0  env ARRIVAL_TREE= python3 -m pytest -q -x -p no:cacheprovider /tmp
+gate-3    17:06:20 17:09:05   2:45   47    0   0  env HWY_PERF_STRICT=0 python3 -m pytest -q -x -p no:cacheprovider 
+gate-3    17:09:52 17:09:58   0:06   52    1   0  python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_
+WP09      17:11:53 17:34:24  22:31   33    0   0  env THEME=/tmp/vk/build/train/tools/explore/theme ARRIVAL_TREE= py
+WP13      17:15:18 17:34:57  19:39  101    0   0  python3 -m pytest -q --tb=short -p no:cacheprovider -W ignore::Dep
+WP03      17:18:40 17:36:38  17:58   33    0   0  python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_
+B08       17:19:25 17:37:11  17:46    5    0   0  python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/te
+WP12      17:21:26 17:37:17  15:51   74    0   0  python3 -m pytest -q tools/explore/theme/test_pilot_hyperjump.py
+(* = cut off; seconds are the most it can have held the lock)
+
+## Waits
+all runs                           n= 92  wait mean  11:18 median  10:18 p90  19:34 max  40:38 | run mean  65.3s median  44.5s max  325s total 100:07
+  train gate (gate-3, priority)    n= 13  wait mean   0:50 median   0:29 p90   2:31 max   3:01 | run mean  40.2s median  36.0s max  166s total   8:42
+  everyone else                    n= 79  wait mean  13:02 median  11:25 p90  23:21 max  40:38 | run mean  69.4s median  46.0s max  325s total  91:25
+    builders WP and B (+ tier A)   n= 66  wait mean  13:18 median  11:32 p90  24:36 max  40:38 | run mean  71.3s median  52.5s max  325s total  78:26
+    flight testers F               n=  7  wait mean   9:18 median  10:11 p90  13:52 max  14:00 | run mean  41.3s median  36.0s max   81s total   4:49
+    testers T                      n=  6  wait mean  14:30 median  12:09 p90  22:48 max  32:34 | run mean  81.7s median  51.5s max  201s total   8:10
+everyone else: waited over 10 min: 48 of 79; over 20 min: 9; over 30 min: 7
+
+## Order
+runs that a later asker overtook: 19 of 92 (21%); overtaking pairs 193, of which the overtaker was not the train gate: 60
+integrator gates in the window (from /tmp/vk/build/gate/*): push holder, base/1 check 15:38:43-15:41:21; push holder, gate 2 15:41:21-15:50:41; train 3 tier C + push holder, gate 2 final 16:51:14-17:11:16; push holder, gate 3w 17:37:55-17:59:59
+overtaken runs that were waiting while one of them ran: 19 of 19
+runs whose whole wait fell between gates: 54, overtaken: 0 (flock alone kept the order)
+  B04    asked 16:40:18, waited  40:38, 19 later askers went first
+  WP06   asked 16:47:34, waited  38:34, 19 later askers went first
+  WP28   asked 16:47:46, waited  38:43, 19 later askers went first
+  WP12   asked 16:45:11, waited  34:32, 18 later askers went first
+  T1     asked 16:50:13, waited  32:34, 18 later askers went first
+  WP10   asked 16:53:58, waited  35:01, 17 later askers went first
+
+## The slot
+logged runs 92, 100:07 of browser = 83% of the window; 45.9 runs an hour; mean run 65.3 s
+someone waiting while no logged run held the lock: 18:55 in 19 stretches of 3 s or more (the lock was held outside brun.sh)
+the push holder's hand-run gate suites before 17:40 (pytest seconds in gate/2, 2/base1, 2/final, 3w SUMMARY.tsv): 18:32
+so the slot was in use about 99% of the window (logged 100:07 + outside 18:59); idle with nobody asking: 1:11
+total waited 1040:12 = 17.3 agent-hours for 1.7 hours of browser: 10.4 s waited per second run; mean number waiting 8.6
+runs that exited non-zero: 36 of 92 (39%), holding 55:22 = 55% of logged browser time
+ids that used the slot: 28; over the budget of 3 runs (RULES.md): 10 (WP12 6, WP04 6, WP06 6, WP10 5, WP13 5, T1 5, WP15 4, WP17 4, WP14 4, WP03 4)
+most browser time: WP10 5 runs 23:52 (24%); gate-3 13 runs 8:42 (9%); T1 5 runs 7:59 (8%); WP13 5 runs 6:33 (7%); WP12 6 runs 5:59 (6%)
+most waiting per second run: B08 waited 49:06 for 16 s; WP16 waited 15:28 for 7 s; T2 waited 12:52 for 11 s; WP28 waited 52:14 for 109 s
+
+## Coming back (the same id: one run ends, the next is asked)
+gaps n=52: median 2:15, mean 7:20, quartiles 0:40 to 9:32
+mean run (everyone else) S = 69.4 s; mean gap Z = 440 s; the slot saturates at (Z + S) / S = 7.3 agents cycling through it
+agents cycling in the window, from throughput x (gap + wait + run): 14.1
+past saturation each further agent adds one mean run (69 s) to every wait and nothing to output
+
+## Same asks, same run lengths, served in a different order
+as it happened (everyone else)               wait mean  13:02 median  11:25 p90  23:21 max  40:38; over 20 min  9 of 79 
+ticket: gates first, then order of asking    wait mean  12:37 median  11:23 p90  26:45 max  31:09; over 20 min 12 of 79 ; overtaken pairs among them 0
+ticket: order of asking, no priority at all  wait mean  10:14 median   9:45 p90  15:50 max  22:28; over 20 min  1 of 79 ; overtaken pairs among them 0
+shortest run first (gates first)             wait mean   6:11 median   1:41 p90  17:39 max  49:12; over 20 min  6 of 79 ; overtaken pairs among them 217
+
+## One ticket per gate (a gate is one job: it waits its turn, then runs all its suites without a break)
+one ticket per gate, strict order of asking  wait mean  11:18 median   9:45 p90  18:29 max  31:09; over 20 min  7 of 79 ; overtaken pairs 0
+      push holder, gate 2                          asked 15:42:42, 7:29 of suites, starts after 0:02
+      train 3 tier C (gate-3)                      asked 16:51:16, 8:42 of suites, starts after 10:08
+      train 3 tier C + push holder, gate 2 final   asked 16:53:24, 9:09 of suites, starts after 17:49
+      told at asking "work in front x usual run (69 s)": misses by median 2:24, p90 5:56, worst 7:29
+      told at asking "work in front, each id at its last run length": misses by median 0:14, p90 1:12, worst 7:29
+one ticket per gate, gates go to the front   wait mean  12:50 median  11:23 p90  26:55 max  31:09; over 20 min 13 of 79 ; overtaken pairs 0
+      push holder, gate 2                          asked 15:42:42, 7:29 of suites, starts after 0:00
+      train 3 tier C (gate-3)                      asked 16:51:16, 8:42 of suites, starts after 2:06
+      train 3 tier C + push holder, gate 2 final   asked 16:53:24, 9:09 of suites, starts after 8:40
+      told at asking "work in front x usual run (69 s)": misses by median 2:29, p90 7:22, worst 21:40
+      told at asking "work in front, each id at its last run length": misses by median 0:16, p90 1:58, worst 19:08
+
+## Today: the same statement ("runs in front x usual run") against what happened
+misses by median 2:30, p90 16:07, worst 34:05
+
+################ (c, d) queue.py
+# K02 queue model
+measured: builders and testers 65 runs, mean 73.6 s; gaps 44, mean 400 s; runs per id [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6] (mean 3.1)
+measured: flight testers 7 runs, mean 41.3 s; gaps 3, mean 115 s; runs per tester [1, 2, 2, 2]
+gates: about 17:51 of browser per train (tier C 8:42 + the push holder's gate 9:09), about one every 37 min
+
+## Part 1. N agents taking turns at one slot (first come first served), gates as above
+  N    runs/h  slot busy   mean wait waiting at once
+  2      13.2        49%        1:06            0.2
+  4      24.3        72%        1:57            0.8
+  5      28.4        81%        2:43            1.3
+  6      31.8        88%        3:25            1.8
+  7      34.3        93%        4:19            2.5
+  8      35.9        96%        5:26            3.3
+  9      37.5        98%        6:28            4.1
+ 10      38.8        99%        7:31            4.9
+ 12      40.1       100%       10:04            6.7
+ 14      39.8       100%       13:12            8.8
+ 16      40.1       100%       16:00           10.7
+ 20      41.1       100%       21:18           14.6
+measured today (waits.py): 39.4 runs an hour by about 14 agents cycling, wait 13:02, 8.6 waiting at once
+from 7 to 14 agents: runs an hour rise 16%, the wait rises from 4:19 to 13:12; from 14 to 20: runs +3%, wait to 21:18
+
+## Part 2. The waiting runs (ledger status queued at 2026-12-06T18:08:31Z): 44
+id    seq  browser   waits for (status)                 waiting runs behind it
+B05   54   yes       -                                  -
+B07   56   yes       -                                  -
+WP18  73   yes       WP13 active                        -
+WP19  74   yes       WP14 ready, WP15 ready             -
+WP20  75   yes       WP13 active, WP01 active           WP32 WP33 WP37
+WP21  76   yes       WP11 ready, WP12 ready, WP13 active WP35 WP38
+WP22  77   yes       WP01 active                        WP32 WP34 WP36 WP38
+WP23  78   yes       WP14 ready                         WP36
+WP24  79   yes       WP03 ready                         -
+WP25  80   yes       WP13 active                        WP38
+WP26  81   yes       WP01 active                        WP31 WP38
+WP27  82   yes       WP01 active                        WP37
+WP29  83   yes       WP04 active                        WP34
+WP30  84   no        WP06 active, WP07 ready, WP02 done WP31
+WP31  85   no        WP26 queued, WP30 queued           -
+WP32  86   yes       WP16 ready, WP20 queued, WP13 active, WP22 queued -
+WP33  87   yes       WP20 queued                        -
+WP34  88   yes       WP11 ready, WP12 ready, WP22 queued, WP29 queued -
+WP35  89   yes       WP11 ready, WP12 ready, WP21 queued, WP13 active -
+WP36  90   yes       WP03 ready, WP23 queued, WP22 queued, WP14 ready -
+WP37  91   yes       WP12 ready, WP20 queued, WP27 queued -
+WP38  92   yes       WP21 queued, WP22 queued, WP25 queued, WP26 queued -
+WP39  93   no        WP04 active                        -
+WP40  94   no        WP06 active, WP07 ready            -
+K03   97   no        -                                  -
+K10   104  no        -                                  -
+N5    112  yes       -                                  -
+S1    113  no        -                                  -
+F05 to F20: seq 57 to 72, browser yes, wait for the published build (stage 2, pushed 17:12Z), nothing behind them
+not finished yet and holding others: WP01 (active) holds 11: WP20 WP22 WP26 WP27 WP31 WP32 WP33 WP34 WP36 WP37 WP38; WP13 (active) holds 9: WP18 WP20 WP21 WP25 WP32 WP33 WP35 WP37 WP38; WP04 (active) holds 3: WP29 WP34 WP39; WP06 (active) holds 3: WP30 WP31 WP40
+
+order for the browser seats (dependency level, then most waiting behind it, then ledger seq):
+  level 1: WP22(4), WP20(3), WP21(2), WP26(2), WP23(1), WP25(1), WP27(1), WP29(1), B05(0), B07(0), WP18(0), WP19(0), WP24(0), N5(0)
+  level 2: WP32(0), WP33(0), WP34(0), WP35(0), WP36(0), WP37(0), WP38(0)
+no browser, any free slot at once: WP30, WP39, WP40, K03, K10, S1, WP31
+start order proposed: no browser first; then WP22, WP20, WP21, WP26, WP23, WP25, WP27, WP29; then the flights F05 to F20; then B05, B07, WP18, WP19, WP24, N5; then level 2 as it is released
+
+## Part 2 played 400 times each (medians, minutes). A model, not a forecast: it starts with 20 free slots when
+## today's wave is on a base; inputs are the measured run lengths, gaps and runs per id; a train every 40 min.
+order of starting; when a dependent may start; lock; browser users all done mean done flights done last L2 start agent-h waited
+A ledger order; after a train; lock as today; no limit                  226        70           45           178         11.7
+B ledger order; after a train; ticket; no limit                         224        69           30           178         10.9
+C proposed order; after a train; ticket; no limit                       221        69           53           139         11.3
+D proposed order; on READY; ticket; no limit                            192        66           69           119         14.1
+E ledger order; on READY; ticket; no limit                              201        65           30           142         12.9
+F proposed order; on READY; ticket; at most 12                          193        69           80           113         13.0
+G proposed order; on READY; ticket; at most 10                          196        76          108           109         11.5
+H proposed order; on READY; ticket; at most 7                           232       100          153           103          8.7
+I as D, and no id takes more than 3 browser runs                        143        54           67            77         11.2
+J as A, and no id takes more than 3 browser runs                        181        59           45           138          9.0
+A to D: all done 15% sooner; the mean run done 5% sooner; waiting for the browser +21%
+A to I: all done 37% sooner (226 to 143 min); waiting for the browser -4%
+spread of A over the 400 passes: all done between 201 and 242 min for the middle half
+
+################ ticket-test.sh (ticket-sketch.sh with sleep commands only)
+1 PASS: 30 of 30 served in the order asked
+  log rows with granted before asked: 0
+2 PASS: the killed waiter K3 is skipped, order kept: K1 K2 K4 K5 
+3 PASS: the gate waits for G1 and G2, runs its three steps, then G3 and G4: G1 G2 gate-9 gate-9 gate-9 gate-9 G3 G4 
+4 PASS: fourth ticket refused (exit 75), allowed with BRUN_EXTRA
+ticket files left behind: 1 (each is cleared by the next asker that passes it)
+ALL PASS
