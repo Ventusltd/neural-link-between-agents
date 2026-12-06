@@ -135,3 +135,5 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
    - Between 2.5 and 25 km lines come from the 450 m copy, 12 to 25 px off the mapped route at 6 km (same today).
    - Cost: segments per frame rise (300 km median 2,248 to 3,698; worst 5,731; dark view 8,340 at 24 km): B13 times it on a phone.
    - ci.sh should run headless/reviews by default (V2's diff for the L01 takeover).
+
+51. V3 finished (reports/V3.md; /tmp/vk/build/V3/REVIEW.md; test pkg/V3 headless/reviews/test_v3_arrival_ground.mjs). With N3 and B06 a tap arrives in 2.8 s in a hover over imagery at zoom 16 to 18 with all 13 arrival tiles loaded; the owner's recordings B, C, E, F replay green (23 checks). For the next version: F2 the fall from the country view does not pause passing imagery (one-line pilot.js.fall-pause.diff: 248 tiles become 34); F3 the sharp window follows the asset in an orbit (pilot.js and pilot-inspect.js tile-focus diffs); B06's ground save and restore needs a try/finally; N4 should call PILOT.inspect.size so arrivals frame the real outline. vaccine filed: none yet (V3 used pytest -k once: disease 3, lane C2).
