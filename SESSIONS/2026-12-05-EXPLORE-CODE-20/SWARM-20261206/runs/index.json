@@ -19,13 +19,13 @@
   "studies": 4
  },
  "counts": {
-  "active": 19,
+  "active": 18,
   "blocked": 1,
-  "done": 33,
+  "done": 34,
   "queued": 42,
   "ready": 13
  },
- "generated": "2026-12-06T17:56:03Z",
+ "generated": "2026-12-06T17:56:22Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -1296,10 +1296,15 @@
   {
    "approx": true,
    "cluster": "review",
-   "ended": null,
+   "ended": "2026-12-06T17:56:22Z",
    "id": "T1",
    "k": 3221447114,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/T1.json",
+   "lessons": [
+    "The browser lock queue was 5 to 35 minutes a turn. Write the whole turn as one script with try/except and a screenshot per step, run py_compile, and read PILOT's shape from the code first (cam is an object, camLL a function). One wrong call cost me a turn.",
+    "This sandbox refuses the GridAtlas hosts, tiles and geocoders. Fetch outside requests through Python with the proxy certificate bundle and cache them (ops/phone-harness/bin/drv.py): the app's own fallback then serves real grid data. Refused hosts fail at once, so hung-host waits go untested.",
+    "Measure, then read. elementFromPoint and bounding boxes against the category row (y 734 at 390x844) found the hidden Fly there button and the overlapping messages; the app's own failure counter (80 in 30 s) led, by reading, to a retry loop no test covers."
+   ],
    "model": "fable",
    "notes": [
     {
@@ -1319,15 +1324,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#T1",
-   "report": null,
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/T1.md",
    "role": "tester",
    "schema": "swarm-run.v1",
    "seq": 36,
    "started": "2026-12-06T15:50:30Z",
-   "status": "active",
+   "status": "done",
+   "summary": "Drove origin/main dd15421 as a phone (390x844, touch) through open, find, fly, Next, zoom, Back, layers. The journey works, but the searched result sits under the fold, Back and a dismissing tap misbehave (both confirmed), a 400 kV line stays with every GRID switch off and a reload loses the position; all with builders. New: with the dark view on, a failed substations file is asked for three times a second (80 failed fetches in 30 s in WP03's tree; its box does not cover the HUD), the route banner says 88 km to go at 179 km and loses its name on reload, and cards carry two Fly here buttons.",
    "title": "Tester: phone journeys on the current build",
    "turns": 3,
-   "updated": "2026-12-06T17:32:06Z",
+   "updated": "2026-12-06T17:56:22Z",
    "used_by": [],
    "uses": []
   },
