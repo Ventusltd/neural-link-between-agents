@@ -1,7 +1,6 @@
 # GA-S9: GridAtlas `tools/ci/*`, the local CI and the deep scans
 
-Lesson S9 of GRIDATLAS-SCHOOL (owner addendum 53). Written by lane N6, 6 December 2026, read-only, from
-`git show origin/main:<path>` in the GridAtlas clone (origin/main at the time of writing; GridAtlas's AGENTS.md read first).
+Lane N6, 6 December 2026; read-only from GridAtlas origin/main, its AGENTS.md first.
 
 ## 1. What it is (paths at GridAtlas origin/main)
 - `tools/ci/pr-gate.mjs` (489 lines): the pull-request gate. Every check that used to be run by hand before a cut, run on
