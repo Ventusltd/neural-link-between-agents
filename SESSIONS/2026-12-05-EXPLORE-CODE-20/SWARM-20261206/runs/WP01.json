@@ -1,10 +1,15 @@
 {
  "approx": true,
  "cluster": "integration",
- "ended": null,
+ "ended": "2026-12-06T17:12:40Z",
  "id": "WP01",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP01.json",
  "lane": "INTEGRATION",
+ "lessons": [
+  "Run every suite on the final tree after any hunk lands; a gate run on a moving worktree is not evidence.",
+  "git add -A in the theme folder picks up test outputs (perf-results.jsonl); check git show --stat before committing.",
+  "Lane tests pass on their lane tree but fail on the rebased tree (navigate made depart async; dd15421 added a host test_ide never learnt): budget the gate for fixes, not just runs."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -17,14 +22,24 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/PACKAGES.json#WP01",
- "report": null,
+ "product": {
+  "base": "1b975ca3888c95c172a166193172db8ee764a155",
+  "base_tag": "base/2",
+  "branch": "hwy-integration",
+  "commits": null,
+  "head": "1b975ca3888c95c172a166193172db8ee764a155",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/WP01.md",
  "role": "integrator",
  "schema": "swarm-run.v1",
  "seq": 11,
  "started": "2026-12-06T15:37:00Z",
- "status": "active",
+ "status": "ready",
+ "summary": "Push 2 shipped: cosmic main 1b975ca (ff from dd15421), base/2 tagged",
  "title": "Push holder: rebase the integration tree onto dd15421, ship stage 2 with the satellite-near default",
- "updated": "2026-12-06T17:12:18Z",
+ "updated": "2026-12-06T17:12:40Z",
  "uses": [
   "SC-MASTER",
   "WP07",
