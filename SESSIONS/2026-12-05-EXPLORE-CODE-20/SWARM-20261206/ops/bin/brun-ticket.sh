@@ -20,6 +20,7 @@
 #             itself (the push holder's gate2.sh), the old GATE marker, and runs asked before this script was
 #             installed all stay in front: a ticket takes the lock only when nobody else is waiting on it.
 #   Frugal    PYTEST_ADDOPTS gets -x unless --all (or BRUN_ALL=1). Gates decide for themselves.
+#   Ahead     the command runs at niceness -10 with timeout 600: the one browser goes ahead of other work on the machine.
 #   Budget    three runs per <ID>, today's runs through the old script included (locks/budget holds another number;
 #             locks/budget.from a time before which runs are not counted). A further run needs a grant from the
 #             coordinator: a file <root>/grants/<ID>, one line per extra run saying who granted it and why
@@ -345,7 +346,12 @@ if [ -n "$ONLY" ]; then
   export BRUN_ONLY=$ONLY PYTHONPATH="$BIN/lib${PYTHONPATH:+:$PYTHONPATH}" PYTEST_ADDOPTS="${PYTEST_ADDOPTS:+$PYTEST_ADDOPTS }-p brun_only"
 fi
 if [ $MODE = hold ]; then export BRUN_TICKET=${n:-$BRUN_TICKET}; TMO=$( [ $CLASS = G ] && echo 7200 || echo 1800 ); NICE=()
-else TMO=${BRUN_TIMEOUT:-600}; [[ $TMO =~ ^[0-9]+$ ]] && [ "$TMO" -le 600 ] || TMO=600; NICE=(nice -n 10); fi
+else TMO=${BRUN_TIMEOUT:-600}; [[ $TMO =~ ^[0-9]+$ ]] && [ "$TMO" -le 600 ] || TMO=600
+  # the one browser on the machine goes ahead of other work: the command and what it starts run at niceness -10
+  # (coordinator, RELAY-2040; locks/priority holds another value, 10 is how it was). Chromium sets its own threads' niceness.
+  PRIO=$(cat "$L/priority" 2>/dev/null); [[ ${PRIO:-} =~ ^-?[0-9]+$ ]] || PRIO=-10
+  cur=$(nice 2>/dev/null); [[ ${cur:-} =~ ^-?[0-9]+$ ]] || cur=0; NICE=(nice -n $(( PRIO - cur )))
+fi
 { echo "# brun $PKG $granted cwd=$PWD"; echo "# cmd: $CMDS"
   echo "# ticket: ${n:-step of $BRUN_TICKET} asked=$asked waited=${waited}s told=${TOLD}s $NOTE$( [ $FF = 1 ] && echo ' stops-at-first-failure' )$( [ -n "$ONLY" ] && echo ' failed-only' )"
   echo "# argv: $ARGV"; } > "$LOG"
