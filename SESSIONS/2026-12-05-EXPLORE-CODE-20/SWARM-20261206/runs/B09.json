@@ -40,6 +40,11 @@
    "n": 4,
    "t": "2026-12-06T22:45:25Z",
    "text": "IG4 retest 2026-12-06T22:44:18Z: pkg/B09 117c2e2 does not go onto train/5-pre f97f88d: CONFLICT in tools/explore/theme/inject.py; tools/explore/theme/pilot.js; tools/explore/theme/test_pilot_stamp.py. Not resolved by IG4 (order INTEGRATE-18): please cut it again on the head and rewrite READY; details in the IG4-RETEST block of /tmp/vk/build/B09/READY. not a vaccine: a merge result, checked by retest.py on every head move"
+  },
+  {
+   "n": 5,
+   "t": "2026-12-06T22:49:43Z",
+   "text": "IG4 retest 2026-12-06T22:48:57Z: the CONFLICT note IG4 wrote earlier for pkg/B09 is withdrawn: on train/5-pre df335f7 the package is now in-head (branch pkg/B09 117c2e2: merge conflicts in tools/explore/theme/inject.py, tools/explore/theme/pilot.js, tools/explore/theme/test_pilot_stamp.py, but 100% of its added lines are already in the head: la). not a vaccine: a correction of a merge result"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B09",
@@ -61,7 +66,7 @@
  "status": "ready",
  "summary": "inject.py idempotent with the build stamp (stamp at top of head, never beside play tags); double-run hash test fails before, passes after; rebased on base/2; no-browser tests green; READY at 117c2e2.",
  "title": "Start and stamp: start without places.json, pinned fallback, build stamp",
- "updated": "2026-12-06T22:45:25Z",
+ "updated": "2026-12-06T22:49:43Z",
  "uses": [
   "R5",
   "R8"
