@@ -1,0 +1,98 @@
+# K02 snapshot of brun.sh run logs, asks before 2026-12-06T17:40:00Z, taken 2026-12-06T17:57:59Z
+asked	granted	seconds	exit	id	pid	command
+2026-12-06T15:38:14Z	2026-12-06T15:38:14Z	49	0	WP12	20139	python3 -m pytest -q -x tools/explore/theme/test_pilot_hyperjump.py
+2026-12-06T15:39:31Z	2026-12-06T15:41:01Z	18	0	WP04	24396	python3 page_dbg.py home none
+2026-12-06T15:39:54Z	2026-12-06T15:41:40Z	19	0	WP17	26290	python3 /tmp/vk/build/WP17/scratch/census.py
+2026-12-06T15:39:57Z	2026-12-06T15:41:59Z	3	0	WP08	26562	bash -c echo B start $(date +%T.%N); sleep 3; echo B end $(date +%T.%N)
+2026-12-06T15:39:57Z	2026-12-06T15:42:02Z	3	0	WP08	26561	bash -c echo A start $(date +%T.%N); sleep 3; echo A end $(date +%T.%N)
+2026-12-06T15:40:02Z	2026-12-06T15:40:21Z	29	0	WP09	26753	env THEME=/tmp/vk/build/WP09/scratch/theme ARRIVAL_TREE= python3 -m pytest -q -x -p no:cacheprovider test_pilot_arrival.py
+2026-12-06T15:41:04Z	2026-12-06T15:41:19Z	21	0	WP15	29230	python3 -m pytest -q tools/explore/theme/test_pilot_lines3d.py
+2026-12-06T15:42:30Z	2026-12-06T15:42:46Z	2	0	WP08	32724	bash -c echo B start $(date +%T.%N); sleep 2; echo B end $(date +%T.%N)
+2026-12-06T15:42:30Z	2026-12-06T15:42:48Z	2	0	WP08	32723	bash -c echo A start $(date +%T.%N); sleep 2; echo A end $(date +%T.%N)
+2026-12-06T15:42:42Z	2026-12-06T15:51:02Z	2	0	WP11	1083	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_graph.py
+2026-12-06T15:42:48Z	2026-12-06T15:58:53Z	54	1	WP12	1288	python3 -m pytest -q tools/explore/theme/test_pilot_hyperjump.py
+2026-12-06T15:43:01Z	2026-12-06T15:50:11Z	38	0	WP08	1672	python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_pilot_sheet.py
+2026-12-06T15:43:31Z	2026-12-06T15:50:49Z	13	1	WP06	3303	python3 /tmp/vk/build/wt/WP06/tools/explore/live/smoke_live.py --selftest healthy --profiles chromium-desktop --out st
+2026-12-06T15:44:19Z	2026-12-06T15:59:47Z	7	0	WP16	4957	python3 -m pytest -q -x test_pilot_landmarks.py
+2026-12-06T15:44:52Z	2026-12-06T15:51:04Z	56	1	WP14	6216	python3 -m pytest -q -rxs -p no:cacheprovider tools/explore/theme/test_pilot_hwy_perf.py
+2026-12-06T15:45:05Z	2026-12-06T15:56:11Z	106	1	WP17	6319	python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_pilot_v2_guard.py
+2026-12-06T15:47:26Z	2026-12-06T15:57:57Z	56	1	WP13	10694	python3 -m pytest -q --tb=short tools/explore/theme/test_pilot_view.py tools/explore/theme/test_pilot_highway.py
+2026-12-06T15:48:24Z	2026-12-06T15:52:00Z	251	1	WP10	11803	python3 -m pytest -q -p no:cacheprovider -rxXf tools/explore/theme/test_highway_rules.py
+2026-12-06T15:50:43Z	2026-12-06T16:00:30Z	16	0	WP04	15050	python3 page_dbg.py home s42
+2026-12-06T15:50:49Z	2026-12-06T16:00:46Z	164	1	WP08	15349	python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_pilot_declutter.py
+2026-12-06T15:51:04Z	2026-12-06T16:03:30Z	44	0	WP11	15636	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_hyperjump.py
+2026-12-06T15:51:11Z	2026-12-06T16:04:14Z	24	0	T1	15881	python3 bin/explore1.py
+2026-12-06T15:51:31Z	2026-12-06T16:04:38Z	76	1	WP06	16202	python3 /tmp/vk/build/wt/WP06/tools/explore/live/smoke_live.py --selftest healthy,redirect,cors,timeout,http404,html,fallback --profiles chromium-desktop --out st
+2026-12-06T15:52:08Z	2026-12-06T16:05:54Z	42	0	F02	17103	timeout 235 python3 /tmp/vk/fly/F02/bin/fly1.py
+2026-12-06T15:52:36Z	2026-12-06T16:06:36Z	38	0	F01	17198	timeout 240 python3 /tmp/vk/fly/F01/bin/fly1.py
+2026-12-06T15:52:56Z	2026-12-06T16:07:14Z	63	1	WP14	17310	python3 -m pytest -q -rxs -p no:cacheprovider tools/explore/theme/test_pilot_hwy_perf.py
+2026-12-06T15:54:29Z	2026-12-06T16:08:17Z	25	0	WP15	17531	python3 -m pytest -q -x tools/explore/theme/test_pilot_lines3d.py
+2026-12-06T15:56:42Z	2026-12-06T16:08:42Z	253	1	WP10	18693	python3 -m pytest -q -p no:cacheprovider -rxf --tb=line tools/explore/theme/test_highway_rules.py
+2026-12-06T15:57:35Z	2026-12-06T16:12:55Z	41	1	WP03	18970	python3 -m pytest -q -rxXs -s tools/explore/theme/test_pilot_datahost.py
+2026-12-06T16:00:44Z	2026-12-06T16:13:36Z	11	1	T2	23372	python3 -m pytest -q -s -p no:cacheprovider test_repro_places_ignores_grid_toggles.py
+2026-12-06T16:03:30Z	2026-12-06T16:13:47Z	36	0	WP08	25795	python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_pilot_flyhere.py
+2026-12-06T16:09:39Z	2026-12-06T16:14:23Z	36	0	F04	32340	timeout 235 python3 bin/fly4.py
+2026-12-06T16:09:40Z	2026-12-06T16:14:59Z	24	0	F03	32373	timeout 240 python3 bin/fly1.py
+2026-12-06T16:09:40Z	2026-12-06T16:15:23Z	81	0	F02	32389	timeout 235 python3 /tmp/vk/fly/F02/bin/fly2.py
+2026-12-06T16:09:58Z	2026-12-06T16:16:44Z	10	0	WP14	302	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_hwy_perf.py -k hyperjump
+2026-12-06T16:10:12Z	2026-12-06T16:16:54Z	12	1	T1	392	python3 bin/journey.py j
+2026-12-06T16:10:21Z	2026-12-06T16:17:06Z	23	1	WP15	673	python3 -m pytest -q tools/explore/theme/test_pilot_lines3d.py
+2026-12-06T16:10:40Z	2026-12-06T16:17:29Z	51	1	WP04	851	python3 tools/custom-domain/base-path-browser.py chromium
+2026-12-06T16:10:45Z	2026-12-06T16:18:20Z	111	0	WP17	877	python3 -m pytest -q -rxXf -p no:cacheprovider tools/explore/theme/test_pilot_v2_guard.py
+2026-12-06T16:11:25Z	2026-12-06T16:20:46Z			WP12	1259	python3 -m pytest -q tools/explore/theme/test_pilot_hyperjump.py
+2026-12-06T16:11:44Z	2026-12-06T16:21:25Z	77	1	WP06	1411	python3 /tmp/vk/build/wt/WP06/tools/explore/live/smoke_live.py --selftest healthy,redirect,cors,cert,timeout,http404,html,fallback --profiles chromium-desktop --out st2
+2026-12-06T16:13:29Z	2026-12-06T16:22:42Z	84	1	WP13	2974	python3 -m pytest -q --tb=short -p no:cacheprovider tools/explore/theme/test_pilot_view.py tools/explore/theme/test_pilot_highway.py
+2026-12-06T16:14:27Z	2026-12-06T16:24:06Z	45	1	WP03	4513	python3 -m pytest -q -s tools/explore/theme/_dbg_wp03_test.py -k dbg
+2026-12-06T16:15:37Z	2026-12-06T16:24:51Z	62	1	B04	5367	python3 -m pytest -q -x tools/explore/theme/test_pilot_pose.py
+2026-12-06T16:15:42Z	2026-12-06T16:25:53Z	32	0	F04	5412	timeout 235 python3 bin/fly4b.py
+2026-12-06T16:17:04Z	2026-12-06T16:26:25Z	61	0	WP14	5970	python3 -m pytest -q -rxs -p no:cacheprovider tools/explore/theme/test_pilot_hwy_perf.py
+2026-12-06T16:17:06Z	2026-12-06T16:27:26Z	79	0	T1	5984	python3 bin/extras.py
+2026-12-06T16:17:22Z	2026-12-06T16:28:45Z	36	0	F03	7067	timeout 240 python3 bin/fly2.py
+2026-12-06T16:17:42Z	2026-12-06T16:29:21Z	36	1	B01	7611	python3 -m pytest -q -x tools/explore/theme/test_pilot_hyperjump.py -k b01 or network_hops
+2026-12-06T16:20:31Z	2026-12-06T16:29:57Z	46	0	WP17	9578	python3 -m pytest -q -rxXf -p no:cacheprovider tools/explore/theme/test_pilot_v2_guard.py -k g10
+2026-12-06T16:23:12Z	2026-12-06T16:30:48Z	60	1	WP04	14532	python3 tools/custom-domain/base-path-browser.py chromium
+2026-12-06T16:23:34Z	2026-12-06T16:31:48Z	77	1	WP06	14925	python3 /tmp/vk/build/wt/WP06/tools/explore/live/smoke_live.py --selftest healthy,redirect,cors,cert,timeout,http404,html,fallback --profiles chromium-desktop --out st3
+2026-12-06T16:23:34Z	2026-12-06T16:33:05Z	298	1	WP10	14933	python3 -m pytest -q -p no:cacheprovider -rxf --tb=no tools/explore/theme/test_highway_rules.py
+2026-12-06T16:25:11Z	2026-12-06T16:38:03Z	39	0	WP03	17899	python3 -m pytest -q -rxXs tools/explore/theme/test_pilot_datahost.py
+2026-12-06T16:26:33Z	2026-12-06T16:38:42Z	30	0	B03	19524	python3 -m pytest -q -x -p no:cacheprovider --tb=short tools/explore/theme/test_pilot_back.py
+2026-12-06T16:26:40Z	2026-12-06T16:39:12Z	61	1	WP13	19853	python3 -m pytest -q --tb=short -p no:cacheprovider -W ignore::DeprecationWarning tools/explore/theme/test_pilot_view.py
+2026-12-06T16:28:47Z	2026-12-06T16:40:13Z	163	0	T1	22923	python3 bin/journey.py j
+2026-12-06T16:30:23Z	2026-12-06T16:42:56Z	5	1	B08	26086	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_gridoff.py
+2026-12-06T16:30:25Z	2026-12-06T16:43:01Z	70	0	WP12	26116	python3 -m pytest -q tools/explore/theme/test_pilot_hyperjump.py
+2026-12-06T16:30:34Z	2026-12-06T16:44:11Z	39	0	gate-B09	26489	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_stamp.py
+2026-12-06T16:31:04Z	2026-12-06T16:44:50Z	79	0	B01	27198	python3 -m pytest -q -x tools/explore/theme/test_pilot_hyperjump.py
+2026-12-06T16:32:40Z	2026-12-06T16:46:11Z	33	1	WP28	30425	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_stick.py
+2026-12-06T16:33:19Z	2026-12-06T16:46:44Z	1	0	WP06	31190	timeout 120 python3 exp2.py
+2026-12-06T16:35:20Z	2026-12-06T16:46:45Z	58	1	WP04	32557	python3 tools/custom-domain/base-path-browser.py chromium
+2026-12-06T16:37:16Z	2026-12-06T16:47:43Z	36	0	WP15	466	/tmp/vk/build/WP15/scratch/both.sh
+2026-12-06T16:38:45Z	2026-12-06T16:48:19Z	305	1	WP10	1903	python3 -m pytest -q -p no:cacheprovider -rxf --tb=no tools/explore/theme/test_highway_rules.py
+2026-12-06T16:40:18Z	2026-12-06T17:20:56Z	111	0	B04	4888	python3 -m pytest -q -x tools/explore/theme/test_pilot_pose.py
+2026-12-06T16:45:11Z	2026-12-06T17:19:43Z	73	1	WP12	10731	python3 -m pytest -q tools/explore/theme/test_pilot_hyperjump.py
+2026-12-06T16:47:34Z	2026-12-06T17:26:08Z	21	0	WP06	15120	python3 /tmp/vk/build/wt/WP06/tools/explore/live/smoke_live.py --selftest redirect,cors --profiles chromium-desktop --out st4
+2026-12-06T16:47:46Z	2026-12-06T17:26:29Z			WP28	15749	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_stick.py
+2026-12-06T16:50:13Z	2026-12-06T17:22:47Z	201	0	T1	18328	bash bin/runA.sh
+2026-12-06T16:51:16Z	2026-12-06T16:54:17Z	36	0	gate-3	20051	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_sheet.py
+2026-12-06T16:51:54Z	2026-12-06T17:18:36Z	67	0	B02	21665	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_subfind.py tools/explore/theme/test_pilot_sheet.py
+2026-12-06T16:53:58Z	2026-12-06T17:28:59Z	325	1	WP10	24272	python3 -m pytest -q -p no:cacheprovider -rxf --tb=no tools/explore/theme/test_highway_rules.py
+2026-12-06T16:54:38Z	2026-12-06T17:27:45Z	74	1	WP04	25696	python3 tools/custom-domain/base-path-browser.py chromium
+2026-12-06T16:54:53Z	2026-12-06T16:55:30Z	166	0	gate-3	26399	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_declutter.py
+2026-12-06T16:58:16Z	2026-12-06T16:58:52Z	3	0	gate-3	32027	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_graph.py
+2026-12-06T16:58:41Z	2026-12-06T17:12:47Z	79	1	gate-B06	614	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_tiles.py
+2026-12-06T16:58:55Z	2026-12-06T16:59:08Z	23	0	gate-3	884	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_lines3d.py
+2026-12-06T16:59:01Z	2026-12-06T17:11:16Z	91	0	WP13	1225	python3 -m pytest -q --tb=short -p no:cacheprovider -W ignore::DeprecationWarning tools/explore/theme/test_pilot_view.py tools/explore/theme/test_pilot_highway.py
+2026-12-06T16:59:31Z	2026-12-06T16:59:43Z	36	0	gate-3	2513	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_flyhere.py
+2026-12-06T16:59:43Z	2026-12-06T17:18:30Z	6	1	B08	3174	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_gridoff.py
+2026-12-06T17:00:19Z	2026-12-06T17:00:29Z	14	0	gate-3	3919	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_horizon.py
+2026-12-06T17:00:43Z	2026-12-06T17:00:59Z	52	0	gate-3	4706	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_zoomout.py
+2026-12-06T17:01:51Z	2026-12-06T17:02:20Z	48	0	gate-3	6106	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_hyperjump.py
+2026-12-06T17:02:52Z	2026-12-06T17:14:06Z	264	1	B03	8161	python3 -m pytest -q -p no:cacheprovider --tb=short -rf tools/explore/theme/test_pilot_sheet.py tools/explore/theme/test_pilot_flyhere.py tools/explore/theme/test_pilot_subfind.py tools/explore/theme/test_pilot_declutter.py
+2026-12-06T17:03:08Z	2026-12-06T17:03:57Z	11	0	gate-3	8338	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_compass.py
+2026-12-06T17:04:08Z	2026-12-06T17:05:45Z	16	0	gate-3	9366	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_offline.py
+2026-12-06T17:06:01Z	2026-12-06T17:06:02Z	18	1	gate-3	12354	env ARRIVAL_TREE= python3 -m pytest -q -x -p no:cacheprovider /tmp/vk/hwy/ARRIVAL/test_pilot_arrival.py
+2026-12-06T17:06:20Z	2026-12-06T17:09:05Z	47	0	gate-3	12664	env HWY_PERF_STRICT=0 python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_hwy_perf.py
+2026-12-06T17:09:52Z	2026-12-06T17:09:58Z	52	1	gate-3	15946	python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_gridnav_parity.py
+2026-12-06T17:11:53Z	2026-12-06T17:34:24Z	33	0	WP09	19165	env THEME=/tmp/vk/build/train/tools/explore/theme ARRIVAL_TREE= python3 -m pytest -q -x -p no:cacheprovider /tmp/vk/build/WP09/HUNKS/test_pilot_arrival.py
+2026-12-06T17:15:18Z	2026-12-06T17:34:57Z	101	0	WP13	24053	python3 -m pytest -q --tb=short -p no:cacheprovider -W ignore::DeprecationWarning tools/explore/theme/test_pilot_view.py tools/explore/theme/test_pilot_highway.py
+2026-12-06T17:18:40Z	2026-12-06T17:36:38Z	33	0	WP03	28726	python3 -m pytest -q -p no:cacheprovider tools/explore/theme/test_pilot_subfind.py
+2026-12-06T17:19:25Z	2026-12-06T17:37:11Z	5	0	B08	31125	python3 -m pytest -q -x -p no:cacheprovider tools/explore/theme/test_pilot_gridoff.py
+2026-12-06T17:21:26Z	2026-12-06T17:37:17Z	74	0	WP12	1465	python3 -m pytest -q tools/explore/theme/test_pilot_hyperjump.py
