@@ -1,8 +1,9 @@
 # A7 hunks: the level-of-detail law in the drawing modules (K05 packages 2 and 3)
 
 pkg/A7 itself changes only tools/explore/theme/pilot-budget.js and its tests. Everything below is for a file another
-lane owns. All were made against base/3 (0be4eeb) and checked on A2's headless harness (the real core and modules in
-node); none has been in a browser yet. Design: reports/K05.md and reports/K05-work/HUNKS.md (H2, H3). The budget's
+lane owns. All apply to what is on main (base/3b, d60192d; the three module files are unchanged since base/3) and were
+checked on A2's headless harness (the real core and modules in node). In a browser they have run once, together, in
+WP14's frame-time harness (structural gates green); nobody has looked at them on a phone. Design: reports/K05.md and reports/K05-work/HUNKS.md (H2, H3). The budget's
 names: /tmp/vk/build/A7/INTERFACE.md (Neural: reports/A7-work/INTERFACE.md).
 
 Order to apply on base/3 (or on WP15B's pilot-grid.js): B11's hunk, then 1, then 2, then (if wanted) 3; 4, 5 and 6 are
@@ -30,7 +31,10 @@ small print, `_api.col`):
   when even that does not fit.
 - `lineLayer._even = { wants, grants, drawn, law, step }` for tests and readouts; `evenShare` is gone.
 
-Check, no browser: `node /tmp/vk/build/A7/headless/test_lines_four_views.mjs` (about 3 s; all checks pass). Segments
+Check, no browser: `node /tmp/vk/build/A7/headless/test_lines_four_views.mjs [trees]` (about 3 s; all checks pass;
+ci.sh runs it with the tree under test as "after"). It says which after tree it found: wired (the grid module calls
+the law: the numbers below), alone (the law is in the budget and nothing calls it: must draw exactly as train 3) or
+none. A2's test_wide_kinds.mjs, strict, on the assembled tree: 29 checks pass in both views. Segments
 stroked by the grid layer at 400/275/132/66 kV, a 390 x 844 phone pitched 28 degrees looking north, four voltages on:
 
 | view | train 3 | B11 + this diff, budget without the law | on pkg/A7's budget |
