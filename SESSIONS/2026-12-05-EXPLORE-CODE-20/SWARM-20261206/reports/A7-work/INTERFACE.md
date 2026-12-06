@@ -156,7 +156,7 @@ pilot-grid.js substation layer (markers, labels), pilot-lines3d.js (beacons), pi
 Times are the machine's clock (`date -u`).
 - 1853Z: interface written; code not yet committed. (The first copy was stamped 1905Z from a guess; corrected at
   1855Z, nothing else changed.)
-- 1918Z: the code exists in the worktree and K's numbers are reproduced; not yet committed. Added, nothing renamed:
+- 1917Z: the code exists in the worktree and K's numbers are reproduced; not yet committed. Added, nothing renamed:
   `pick`, `pickFloor`, `seenAt`, `seenLL`, `seenSegLL`, `takeEvenN` (the forms that take the caller's arrays and
   allocate nothing; B11: call `seenSegLL(ll, s, 50)` in the segment loop, not `seenSeg` with four array reads).
   One detail changed: `thinRuns` keeps the first segment of each run on screen, not of each line (reason above).
