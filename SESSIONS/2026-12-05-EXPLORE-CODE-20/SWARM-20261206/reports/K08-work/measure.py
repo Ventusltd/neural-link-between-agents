@@ -167,3 +167,16 @@ for name, agl, back, pitch in [('stage 2 arrival: 260 m above ground, 700 m back
     print('%s\n   zoom %s; fine tiles %s; tiles three zoom levels coarser that cover the window: %s, mean %.2f\n   %.2f m a pixel at the target on a 390x844 screen: a 30 m compound is %d px wide, a 180 m one %d px' % (
         name, dict(zs), dict(fine), dict(sorted(anc.items())), sum(a * b for a, b in anc.items()) / tot, mpp, round(30 / mpp), round(180 / mpp)))
 print('bytes of one imagery tile: not measured (the imagery host is not local data); the budget for the ground is stated in requests')
+
+print()
+print('== 5. See Through from one substation to the next (descent.js:427-431, :540-545): the view first rises to the stars')
+for fps in (60, 30):
+    dt = 1.0 / fps; D = 8.0; t = 0.0
+    while D >= 0.06:
+        step = (0 - D) * min(1, dt * 3.2); cap = 3.2 * dt
+        D += max(-cap, min(cap, step)); t += dt
+    print('at %d frames a second: rise %.2f s, then the 10.0 s fall: card %.1f s after GO' % (fps, t, t + 10.0))
+print()
+print('== 6. the frame clock (cosmic@1b975ca3 pilot.js:894,898): a frame advances a flight by at most 0.1 s')
+for ms in (16.7, 50, 100, 125, 200):
+    print('frames of %5.1f ms: a 2.65 s flight lasts %.2f s on the wall clock' % (ms, 2.65 * max(1.0, ms / 100.0)))
