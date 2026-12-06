@@ -1,0 +1,74 @@
+--- a/tools/explore/theme/pilot-grid.js
++++ b/tools/explore/theme/pilot-grid.js
+@@ -243,31 +243,60 @@
+   };
+ 
+   // ---- S07 substation layer
++  // Level of detail (owner addenda 21 and 23; design K05, built by A7): every substation on screen has a marker,
++  // whatever its voltage class. Only when they outnumber the marker cap are they thinned, and then by the estate's rank
++  // with one kept for each class on screen (PILOT.budget.pickFloor), never by class and distance: a class that is on
++  // screen is never left with no marker. Without the budget's law the old table of classes by height applies.
++  var MK = { key: new Int32Array(1024), cls: new Uint8Array(1024), out: new Int32Array(1024) };   // scratch, made once
++  function clsIx(c) { return c >= 400 ? 0 : c >= 275 ? 1 : c >= 132 ? 2 : c >= 66 ? 3 : 4; }
+   var subLayer = {
+     id: 'grid-subs', title: 'Substations 33 kV and above (OSM via GridAtlas)', order: 50, visible: true, credit: CREDIT,
+-    _drawn: [],
++    _drawn: [], _even: { on: 0, drawn: 0 },
+     draw: function (g, v) {
+-      this._drawn = [];
++      this._drawn = []; this._even.on = this._even.drawn = 0;
+       if (!on.subs || !SB) return;
+       var b = clampBox(v); if (!b) return;
+-      var lod = v.lod || 0, minC = subMinCls(lod), dr = this._drawn, S = SB, occ = [];
++      var lod = v.lod || 0, B = P.budget && P.budget.pickFloor && P.budget.seenAt ? P.budget : null, minC = B ? 0 : subMinCls(lod), far = B && lod >= 1;
++      var dr = this._drawn, S = SB, occ = [];
+       g.save();
+       cellsOf(b, function (key) {
+         var a = S.idx.get(key); if (!a) return;
+         for (var i = 0; i < a.length; i++) {
+           var s = a[i]; if (S.cls[s] < minC) continue;
++          if (far && !B.seenAt(S.lat, S.lon, s, 80)) continue;   // well off screen by the view alone: not projected (no ground lookup)
+           var p = v.project(S.lat[s], S.lon[s], null); if (!p || p.x < -20 || p.y < -20 || p.x > v.w + 20 || p.y > v.h + 20) continue;
+           dr.push({ i: s, x: p.x, y: p.y, d: p.d, c: S.cls[s], u: S.unk[s], la: S.lat[s], lo: S.lon[s] });   // c/u/la/lo: LINES3D beacons (u = voltage unknown)
+         }
+       });
+-      var nMax = P.budget ? P.budget.caps(v).nodes : 3000;   // PERF: node markers by level of detail
+-      if (dr.length > nMax) { dr.sort(function (a, c) { return S.cls[c.i] - S.cls[a.i] || a.d - c.d; }); dr.length = nMax; }
+-      dr.forEach(function (o) {
+-        var c = S.cls[o.i], u = S.unk[o.i], r = u ? 3 : c >= 400 ? 6 : c >= 275 ? 5.5 : c >= 132 ? 4.5 : c >= 66 ? 3.8 : 3;
+-        if (o.d > 20000) r *= 0.7;
+-        g.beginPath(); g.rect(o.x - r, o.y - r, r * 2, r * 2);
+-        g.fillStyle = u ? UNK_COL : CLS_COL[c]; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.8)'; g.stroke();
+-      });
++      var nMax = P.budget ? P.budget.caps(v).nodes : 3000, nOn = dr.length;   // PERF: node markers by level of detail
++      if (nOn > nMax) {
++        if (B) {
++          if (MK.key.length < nOn) { MK.key = new Int32Array(nOn * 2); MK.cls = new Uint8Array(nOn * 2); MK.out = new Int32Array(nOn * 2); }
++          for (var j = 0; j < nOn; j++) { MK.key[j] = dr[j].i; MK.cls[j] = clsIx(dr[j].c); }   // the rank is of the row in the pinned file
++          var m = B.pickFloor(MK.key, MK.cls, nOn, nMax, MK.out);
++          for (j = 0; j < m; j++) dr[j] = dr[MK.out[j]];
++          dr.length = m;
++        } else { dr.sort(function (a, c) { return S.cls[c.i] - S.cls[a.i] || a.d - c.d; }); dr.length = nMax; }
++      }
++      this._even.on = nOn; this._even.drawn = dr.length;
++      if (B && B.even) {   // a drop is said in words, in the row when it can show a note ("412 of 655 shown, evenly thinned")
++        B.even('grid-subs', nOn, dr.length);
++        if (typeof setGridNote === 'function') setGridNote('subs', B.evenText('grid-subs'));
++      }
++      // one path a class (voltage unknown first, 400 kV last and on top): two paints a class, not two a marker, now
++      // that every class on screen is marked
++      g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.8)';
++      for (var gi = 5; gi >= 0; gi--) {
++        var any = false;
++        for (var di = 0; di < dr.length; di++) {
++          var o = dr[di], c = S.cls[o.i], u = S.unk[o.i]; if ((u ? 5 : clsIx(c)) !== gi) continue;
++          var r = u ? 3 : c >= 400 ? 6 : c >= 275 ? 5.5 : c >= 132 ? 4.5 : c >= 66 ? 3.8 : 3;
++          if (o.d > 20000) r *= 0.7;
++          if (!any) { g.beginPath(); any = true; }
++          g.rect(o.x - r, o.y - r, r * 2, r * 2);
++        }
++        if (any) { g.fillStyle = gi === 5 ? UNK_COL : CLS_COL[CLS[gi]]; g.fill(); g.stroke(); }
++      }
+       // labels: named, near, no overlap (nearest first)
+       var near = dr.filter(function (o) { return S.named[o.i] && o.d < (S.cls[o.i] >= 275 ? 6000 : 3000); }).sort(function (a, c) { return a.d - c.d; });
+       g.font = '600 12px system-ui, sans-serif'; g.textBaseline = 'middle';
