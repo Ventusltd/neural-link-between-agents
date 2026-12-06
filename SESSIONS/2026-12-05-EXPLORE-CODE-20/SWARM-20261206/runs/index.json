@@ -31,13 +31,13 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 21,
-  "done": 61,
+  "active": 20,
+  "done": 62,
   "paused": 2,
   "queued": 60,
   "ready": 54
  },
- "generated": "2026-12-06T22:44:48Z",
+ "generated": "2026-12-06T22:44:51Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -6075,10 +6075,15 @@
    "c": 2,
    "cj": 4,
    "cluster": "integration",
-   "ended": null,
+   "ended": "2026-12-06T22:44:51Z",
    "id": "I1",
    "k": 2868118302,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/I1.json",
+   "lessons": [
+    "Trial-merge the next branches and run the no-browser checks after each step: reds show up before any browser time is spent (L01's ci.sh --trial does it now).",
+    "On A2's harness, declare element boxes with page.rect for layout-dependent logic; without them a fold or overlap never fires.",
+    "A timing check that fails at load 14 to 20 gets one --failed rerun before it is traced to a package."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -6133,14 +6138,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATION-2.md#I1",
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/I1.md",
    "role": "integrator",
    "schema": "swarm-run.v1",
    "seq": 126,
    "started": "2026-12-06T19:42:52Z",
-   "status": "active",
+   "status": "done",
+   "summary": "Took each head of train/4-pre into the no-browser tier, trial merges and nine browser runs, and traced all ten reds (three real product bugs fixed by my hunks, one stale test fixed, the rest test or machine). Train 4 shipped as ac0be44 with R3 to R6 in it.",
    "title": "Integration: train 4 meets the browser early, in pieces; reds traced to their package",
    "turns": 10,
-   "updated": "2026-12-06T22:36:25Z",
+   "updated": "2026-12-06T22:44:51Z",
    "used_by": []
   },
   {

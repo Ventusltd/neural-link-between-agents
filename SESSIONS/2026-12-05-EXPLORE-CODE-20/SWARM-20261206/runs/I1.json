@@ -1,8 +1,13 @@
 {
  "cluster": "integration",
- "ended": null,
+ "ended": "2026-12-06T22:44:51Z",
  "id": "I1",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/I1.json",
+ "lessons": [
+  "Trial-merge the next branches and run the no-browser checks after each step: reds show up before any browser time is spent (L01's ci.sh --trial does it now).",
+  "On A2's harness, declare element boxes with page.rect for layout-dependent logic; without them a fold or overlap never fires.",
+  "A timing check that fails at load 14 to 20 gets one --failed rerun before it is traced to a package."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -57,11 +62,13 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATION-2.md#I1",
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/I1.md",
  "role": "integrator",
  "schema": "swarm-run.v1",
  "seq": 126,
  "started": "2026-12-06T19:42:52Z",
- "status": "active",
+ "status": "done",
+ "summary": "Took each head of train/4-pre into the no-browser tier, trial merges and nine browser runs, and traced all ten reds (three real product bugs fixed by my hunks, one stale test fixed, the rest test or machine). Train 4 shipped as ac0be44 with R3 to R6 in it.",
  "title": "Integration: train 4 meets the browser early, in pieces; reds traced to their package",
- "updated": "2026-12-06T22:36:25Z"
+ "updated": "2026-12-06T22:44:51Z"
 }
