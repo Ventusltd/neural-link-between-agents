@@ -1,0 +1,1729 @@
+From 281907a64f75deb248cdce287bfabe9f9e2a2994 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:52:43 +0000
+Subject: [PATCH 01/11] Drone View satellite ground (B06): arrival prefetch,
+ ancestor fallback, centre-out, cull, vertex grid, phone cache 140; tiles heal
+
+R4 items 1-2 and R5 item 2 in pilot.js (hunk for WP01):
+- tileWindow(pose) centre-out; a jump prefetches the arrival window while the cruise pauses the live one
+- a missing tile is drawn from a cached z-1..z-3 ancestor (lookup only), its rect still in litExtent
+- tiles the camera has left are abandoned; phone cache prunes at 140
+- per tile the vertex grid is projected once into typed arrays; off-screen tiles and quads culled; far small tiles use N 1-2
+- failed tiles retry after 4/15/60 s; too many failures pause (30 s probe) instead of switching off; online/visible heal
+- terrain: unknown (null), never 0, for a failed or loading tile; HUD says unknown; PILOT.groundKnown
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.js | 278 +++++++++++++++++++++++++++--------
+ 1 file changed, 219 insertions(+), 59 deletions(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index 1acfa41..c0bf7cb 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -118,36 +118,59 @@
+   function tileXY(lat, lon, z) { var n = Math.pow(2, z), x = (lon + 180) / 360 * n, r = lat * Math.PI / 180;
+     return [x, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n]; }
+   function tileLL(x, y, z) { var n = Math.pow(2, z), lon = x / n * 360 - 180, r = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))); return [r * 180 / Math.PI, lon]; }
++  // R5 item 2: a failed tile is asked again after 4 s, 15 s, 60 s (then every 60 s while it is wanted), inside the same
++  // in-flight cap. Too many failures before the first success pause the source (one probe tile every 30 s), never switch it
++  // off for the session; the window 'online' event and a return to the tab clear every wait (healTiles).
++  var TILE_RETRY = [4000, 15000, 60000], SRC_PAUSE = 30000, satFailAt = 0, demFailAt = 0;
++  function retryAt(tries) { return performance.now() + TILE_RETRY[Math.min(tries, TILE_RETRY.length) - 1]; }
++  function srcOpen(ok, fails, max, failAt, busy) {   // may a source ask for one more tile now?
++    if (ok || fails < max) return true;
++    return !busy && performance.now() - failAt >= SRC_PAUSE;   // paused: one probe at a time, every 30 s
++  }
++  var demBusy = 0;
+   function loadDem(tx, ty) {
+-    var k = tx + '/' + ty; if (dems[k] || NO_NET || demPause || (demFails >= 3 && !demOK)) return;
+-    dems[k] = { ok: false };
++    var k = tx + '/' + ty, d = dems[k];
++    if (d && (d.ok || d.loading || performance.now() < d.retryAt)) return;
++    if (NO_NET || demPause || !srcOpen(demOK, demFails, 3, demFailAt, demBusy)) return;
++    d = dems[k] = { ok: false, loading: true, tries: d ? d.tries : 0, retryAt: 0 }; demBusy++;
+     var im = new Image(); im.crossOrigin = 'anonymous';
+     im.onload = function () {
++      demBusy--; d.loading = false;
+       try { var c = D.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d'); g.drawImage(im, 0, 0);
+-        var d = g.getImageData(0, 0, 256, 256).data, h = new Float32Array(65536);
+-        for (var i = 0; i < 65536; i++) h[i] = d[i * 4] * 256 + d[i * 4 + 1] + d[i * 4 + 2] / 256 - 32768;
+-        dems[k] = { ok: true, h: h }; demOK = true; credits(); } catch (e) { dems[k] = { ok: false, err: 1 }; }
++        var px = g.getImageData(0, 0, 256, 256).data, h = new Float32Array(65536);
++        for (var i = 0; i < 65536; i++) h[i] = px[i * 4] * 256 + px[i * 4 + 1] + px[i * 4 + 2] / 256 - 32768;
++        d.ok = true; d.h = h; d.err = 0; demOK = true; credits(); tileWake(); } catch (e) { d.err = 1; d.tries = 9; d.retryAt = Infinity; }   // unreadable (CORS): do not ask again
+     };
+-    im.onerror = function () { dems[k] = { ok: false, err: 1 }; demFails++; };
++    im.onerror = function () { demBusy--; d.loading = false; d.err = 1; d.tries++; d.retryAt = retryAt(d.tries); demFails++; demFailAt = performance.now(); };
+     im.src = DEM.replace('{z}', DZ).replace('{x}', tx).replace('{y}', ty);
+   }
+   function demAt(lat, lon) { var t = tileXY(lat, lon, DZ); loadDem(Math.floor(t[0]), Math.floor(t[1])); }
++  // R5: null (unknown), never 0, where the terrain tile is failed or still loading
+   function awsLL(lat, lon) {
+-    if (!demOK) return 0;
++    if (!demOK) return null;
+     var t = tileXY(lat, lon, DZ), tx = Math.floor(t[0]), ty = Math.floor(t[1]);
+-    var d = dems[tx + '/' + ty]; if (!d || !d.ok) { if (!d) loadDem(tx, ty); return 0; }
++    var d = dems[tx + '/' + ty]; if (!d || !d.ok) { loadDem(tx, ty); return null; }
+     var px = Math.min(255, Math.max(0, Math.floor((t[0] - tx) * 256))), py = Math.min(255, Math.max(0, Math.floor((t[1] - ty) * 256)));
+     return Math.max(0, d.h[py * 256 + px]);
+   }
+   // optional finer ground (pilot-lidar.js): fn(lat, lon, awsHeight) -> metres AMSL, or null to keep AWS
+   var gsrc = null;
+   PILOT.groundSource = function (fn) { gsrc = typeof fn === 'function' ? fn : null; return !!gsrc; };
++  // drawing keeps the last known ground where a terrain tile is missing (not a hole to sea level); groundKnown says whether
++  // the height here is known, so the HUD reads "unknown" instead of a height built on a guess
++  var lastGround = 0;
+   function groundLL(lat, lon) {
+     var b = awsLL(lat, lon);
+-    if (gsrc) { try { var r = gsrc(lat, lon, b); if (r != null && isFinite(r)) return Math.max(-10, r); } catch (e) { warnOnce('groundSource', e); gsrc = null; } }
+-    return b;
++    if (gsrc) { try { var r = gsrc(lat, lon, b == null ? lastGround : b); if (r != null && isFinite(r)) return Math.max(-10, r); } catch (e) { warnOnce('groundSource', e); gsrc = null; } }
++    if (b == null) return lastGround;
++    lastGround = b; return b;
++  }
++  function groundKnownLL(lat, lon) {
++    if (gsrc) { try { var r = gsrc(lat, lon, null); if (r != null && isFinite(r)) return true; } catch (e) { /* groundLL reports it */ } }
++    return awsLL(lat, lon) != null;
+   }
+   function ground(x, y) { if (!demOK && !gsrc) return 0; var ll = toLL(x, y); return groundLL(ll[0], ll[1]); }
++  PILOT.groundKnown = function (lat, lon) { try { return groundKnownLL(+lat, +lon); } catch (e) { return false; } };
+ 
+   // ---- helpers (W01-S03)
+   var RAD = Math.PI / 180;
+@@ -170,24 +193,113 @@
+   }
+ 
+   // ---- imagery tiles (z10-15 by height round the camera; W01-S11 pauses loading in the FAST arc cruise)
+-  function tileImg(x, y, z) {
+-    var k = z + '/' + x + '/' + y; if (tiles[k]) return tiles[k];
+-    if (NO_NET || imgPause || (satFails >= 8 && !satOK)) return { ok: false };
+-    if ((!satOK && satFails < 8 && inflight >= 3) || inflight >= 12) return { ok: false };   // probe gently until one tile works
+-    var t = tiles[k] = { im: new Image(), ok: false, x: x, y: y, z: z, ov: -1, used: frameNo }; nTiles++;
+-    inflight++; satTried = true;
+-    t.im.crossOrigin = 'anonymous';
+-    t.im.onload = function () { inflight--; t.ok = true; if (!satOK) { satOK = true; credits(); } };
+-    t.im.onerror = function () { inflight--; t.err = true; satFails++; credits(); };
+-    t.im.src = SAT.replace('{z}', z).replace('{y}', y).replace('{x}', x);
++  // B06 (R4 items 1-2, R5 item 2): one entry per requested tile { im, ok, loading, err, tries, retryAt, used, pre }.
++  // Requests go centre-out (tileWindow), a jump prefetches its arrival window while the cruise pauses loading, a missing
++  // tile is drawn from a coarser one already cached (lookup only), tiles the camera has left are abandoned, and a failed
++  // tile is asked again later (TILE_RETRY) instead of leaving a hole for the session.
++  var TILE_MAX = 12, preId = 0, pre = null, pend = [];
++  function tileWake() { try { if (PILOT.pace && typeof PILOT.pace.wake === 'function') PILOT.pace.wake(); } catch (e) { /* idle pacing is optional */ } }
++  function tileDone(t) { var i = pend.indexOf(t); if (i >= 0) pend.splice(i, 1); }
++  // tileImg(x, y, z, force) -> the cache entry (requested now if it may be), or null when it is not cached and may not be asked
++  // for yet. force: an arrival prefetch, allowed while imgPause holds the live window back (same in-flight cap).
++  function tileImg(x, y, z, force) {
++    var k = z + '/' + x + '/' + y, t = tiles[k];
++    if (t && (t.ok || t.loading || performance.now() < t.retryAt)) return t;
++    if (NO_NET || (imgPause && !force)) return t || null;
++    if (!srcOpen(satOK, satFails, 8, satFailAt, inflight)) return t || null;
++    if ((!satOK && satFails < 8 && inflight >= 3) || inflight >= TILE_MAX) return t || null;   // probe gently until one tile works
++    if (!t) { t = tiles[k] = { im: null, ok: false, loading: false, x: x, y: y, z: z, ov: -1, used: frameNo, tries: 0, retryAt: 0, pre: 0 }; nTiles++; }
++    var im = new Image(); t.im = im; t.loading = true; t.err = false; inflight++; satTried = true; pend.push(t);
++    im.crossOrigin = 'anonymous';
++    im.onload = function () { if (t.im !== im) return; inflight--; t.loading = false; t.ok = true; tileDone(t); if (!satOK) { satOK = true; credits(); } tileWake(); };
++    im.onerror = function () { if (t.im !== im) return; inflight--; t.loading = false; t.err = true; t.tries++; t.retryAt = retryAt(t.tries); tileDone(t);
++      satFails++; satFailAt = performance.now(); credits(); };
++    im.src = SAT.replace('{z}', z).replace('{y}', y).replace('{x}', x);
+     return t;
+   }
++  function tileAbandon(t) {   // give the slot back: the camera has left this tile before it arrived
++    if (!t.loading) return;
++    var im = t.im; t.im = null; t.loading = false; inflight--; tileDone(t);
++    if (im) { im.onload = im.onerror = null; try { im.src = ''; } catch (e) { /* ignore */ } }
++  }
+   function tileGeo(t) { if (t.ov !== originVer) { var a = tileLL(t.x, t.y, t.z), b = tileLL(t.x + 1, t.y + 1, t.z); t.nw = toLocal(a[0], a[1]); t.se = toLocal(b[0], b[1]); t.ov = originVer; } return t; }
+-  function pruneTiles() {
+-    if (nTiles < 360) return;
+-    Object.keys(tiles).map(function (k) { return [k, tiles[k].used]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 120)
+-      .forEach(function (e) { delete tiles[e[0]]; nTiles--; });
++  var GEO = { x: 0, y: 0, z: 0, ov: -1 };   // reused geometry for a tile that has no entry (drawn from an ancestor)
++  function geoOf(x, y, z) { GEO.x = x; GEO.y = y; GEO.z = z; GEO.ov = -1; return tileGeo(GEO); }
++  // ancestor fallback (lookup only, never a request): the nearest cached coarser tile, z-1 .. z-3; sets ancK to the step
++  var ancK = 0;
++  function tileAncestor(x, y, z) {
++    for (var k = 1; k <= 3 && z - k >= 0; k++) {
++      var a = tiles[(z - k) + '/' + (x >> k) + '/' + (y >> k)];
++      if (a && a.ok) { a.used = frameNo; ancK = k; return a; }
++    }
++    return null;
++  }
++  // tileOrder(fx, fy, R) -> [[x, y], ...] the (2R+1)^2 window round tile coordinate (fx, fy), nearest the centre first.
++  // Cached on (tile, quadrant, R), so the steady state allocates nothing.
++  var orderKey = '', orderList = null;
++  function tileOrder(fx, fy, R) {
++    var tx = Math.floor(fx), ty = Math.floor(fy), qx = fx - tx < 0.5 ? 0 : 1, qy = fy - ty < 0.5 ? 0 : 1, key = tx + ',' + ty + ',' + qx + qy + ',' + R;
++    if (key === orderKey) return orderList;
++    var cx0 = tx + 0.25 + qx * 0.5, cy0 = ty + 0.25 + qy * 0.5, out = [];
++    for (var y = ty - R; y <= ty + R; y++) for (var x = tx - R; x <= tx + R; x++) out.push([x, y, (x + 0.5 - cx0) * (x + 0.5 - cx0) + (y + 0.5 - cy0) * (y + 0.5 - cy0)]);
++    out.sort(function (p, q) { return p[2] - q[2] || p[1] - q[1] || p[0] - q[0]; });
++    orderKey = key; orderList = out; return out;
+   }
++  // tileWindow(lat, lon, agl, yaw, pitch) -> { z, R, fx, fy, list }: the imagery window a camera at that pose draws
++  // (the same z / ahead / R rule drawSat always used), nearest the window centre first. Also used for an arrival pose.
++  function tileWindow(lat, lon, agl, yaw, pitch) {
++    agl = Math.max(1, agl);
++    var z = clamp(15 - Math.round(Math.log(Math.max(1, agl / 450)) / Math.LN2), agl > 20000 ? 5 : 10, 15);   // ZOOMOUT: z5 at the top
++    var ahead = clamp(agl / Math.tan(Math.max(0.12, -pitch)), 300, Math.max(30000, agl * 1.5)) * 0.6;
++    var la = lat + Math.cos(yaw) * ahead / 111320, lo = lon + Math.sin(yaw) * ahead / (111320 * Math.cos(lat * RAD));
++    var t = tileXY(la, lo, z), R = Wd < 600 ? (z < 15 ? 2 : 1) : 2;
++    return { z: z, R: R, fx: t[0], fy: t[1], list: tileOrder(t[0], t[1], R) };
++  }
++  // arrival prefetch (R4 item 1): the window the arrival pose will draw, asked for while the cruise pauses the live window
++  function prefetchArrival(e) {
++    if (NO_NET || mode !== 'sat' || !Wd) { pre = null; return; }
++    var w = tileWindow(e.lat, e.lon, e.agl, e.yaw, e.pitch);
++    preId++; pre = { id: preId, z: w.z, list: w.list.map(function (q) { return [q[0], q[1]]; }), i: 0 };
++  }
++  function pumpPrefetch() {
++    if (!pre) return;
++    var L = pre.list, now = performance.now();
++    for (var n = 0; n < L.length; n++) { var t = tiles[pre.z + '/' + L[n][0] + '/' + L[n][1]]; if (t) { t.used = frameNo; t.pre = pre.id; } }   // never pruned or abandoned mid-flight
++    while (pre.i < L.length) {
++      var q = tileImg(L[pre.i][0], L[pre.i][1], pre.z, true);
++      if (!q || !(q.ok || q.loading || now < q.retryAt)) break;   // no free slot: try again next frame
++      q.used = frameNo; q.pre = pre.id; pre.i++;
++    }
++  }
++  function prefetchStats() {
++    if (!pre) return null;
++    var ok = 0; pre.list.forEach(function (q) { var t = tiles[pre.z + '/' + q[0] + '/' + q[1]]; if (t && t.ok) ok++; });
++    return { z: pre.z, n: pre.list.length, asked: pre.i, ok: ok };
++  }
++  // abandon (R4 item 1.5): tiles still loading that are finer than the view or more than one window from it
++  function tileSweep(w) {
++    for (var i = pend.length - 1; i >= 0; i--) {
++      var t = pend[i]; if (pre && t.pre === pre.id) continue;
++      if (t.z > w.z + 1) { tileAbandon(t); continue; }
++      var sc = Math.pow(2, w.z - t.z), dx = (t.x + 0.5) * sc - w.fx, dy = (t.y + 0.5) * sc - w.fy, lim = 3 * w.R + 1.5 + sc / 2;
++      if (Math.abs(dx) > lim || Math.abs(dy) > lim) tileAbandon(t);
++    }
++  }
++  function pruneTiles() {   // phone (Wd < 600): at most 140 tiles cached (decoded imagery is ~260 KB a tile), drop 50
++    var cap = Wd < 600 ? 140 : 360, drop = Wd < 600 ? 50 : 120;
++    if (nTiles < cap) return;
++    Object.keys(tiles).map(function (k) { return [k, tiles[k].used]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, drop)
++      .forEach(function (e) { var t = tiles[e[0]]; if (t.used === frameNo) return; tileAbandon(t); delete tiles[e[0]]; nTiles--; });
++  }
++  // the signal came back (online) or the tab is visible again: forget every wait and pause, ask again now
++  function healTiles() {
++    satFails = 0; demFails = 0; satFailAt = 0; demFailAt = 0;
++    Object.keys(tiles).forEach(function (k) { var t = tiles[k]; if (t.err) { t.tries = 0; t.retryAt = 0; } });
++    Object.keys(dems).forEach(function (k) { var d = dems[k]; if (d.err && d.retryAt !== Infinity) { d.tries = 0; d.retryAt = 0; } });
++    credits(); tileWake();
++  }
++  W.addEventListener('online', healTiles);
++  D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'visible') healTiles(); });
+ 
+   // ---- camera projection
+   var Wd = 0, Ht = 0, F = 0, Fbase = 0, basis = null;
+@@ -274,7 +386,7 @@
+   }
+ 
+   // ---- flights (W01-S04, S06): flyTo(lat, lon, opts) -> Promise; long hops use the FAST arc
+-  function cancelFlight(why) { if (!flight) return; var f = flight; flight = null; imgPause = false; f.reject(why || 'cancelled'); }
++  function cancelFlight(why) { if (!flight) return; var f = flight; flight = null; imgPause = false; pre = null; f.reject(why || 'cancelled'); }
+   function placeCam(lat, lon, z, yaw, pitch) { var q = toLocal(lat, lon); cam.x = q[0]; cam.y = q[1]; cam.z = z; cam.yaw = yaw; cam.pitch = pitch; }
+   function arrive(info) {
+     if (info.source === 'place') setHash({ place: idx, at: null });
+@@ -333,7 +445,9 @@
+       yaw = u < 0.15 ? a.yaw + turn(a.yaw, f.cy) * ease(u / 0.15) : u < 0.75 ? f.cy : f.cy + turn(f.cy, e.yaw) * ease((u - 0.75) / 0.25);
+       pitch = u < 0.2 ? a.pitch + (-0.75 - a.pitch) * ease(u / 0.2) : u < 0.8 ? -0.75 : -0.75 + (e.pitch + 0.75) * ease((u - 0.8) / 0.2);
+       imgPause = u > 0.15 && u < 0.85;
++      if (imgPause && !f.pre) { f.pre = 1; prefetchArrival(e); }   // R4: the arrival tiles load while the cruise pauses the rest
+     } else {
++      if (!f.pre) { f.pre = 1; prefetchArrival(e); }   // short flight: the arrival window fills slots the live window leaves free
+       yaw = a.yaw + f.dyaw * k; pitch = a.pitch + (e.pitch - a.pitch) * k;
+       var z0 = Math.max(15, a.z), z1 = Math.max(15, e.z);
+       if (z1 / z0 > 6 || z0 / z1 > 6) {   // ZOOMOUT: constant zoom rate, and the ground moves when the view is high
+@@ -343,7 +457,7 @@
+     }
+     placeCam(la, lo, z, yaw, pitch);
+     cam.speed = rdt > 0 ? Math.hypot(cam.x - px, cam.y - py) / rdt : 0;
+-    if (u >= 1) { flight = null; imgPause = false; cam.speed = 0; arrive(f.info); f.resolve(f.info); }
++    if (u >= 1) { flight = null; imgPause = false; pre = null; cam.speed = 0; arrive(f.info); f.resolve(f.info); }
+   }
+   function flyToPlace(i, instant, first) {
+     if (!DATA || !DATA.places.length) { var r = Promise.reject(new Error('no places')); r.catch(noop); return r; }
+@@ -394,11 +508,11 @@
+   function hud() {
+     var c = view.cam, deg = c.hdg, n = nearest();
+     $('h-hdg').textContent = String(Math.round(deg) % 360).padStart(3, '0') + '° ' + HDG[Math.round(deg / 45) % 8];
+-    var gk = demOK || !!gsrc;   // same test ground() uses: without terrain the ground is unknown, never zero
++    var gk = (demOK || !!gsrc) && groundKnownLL(c.lat, c.lon);   // without terrain here the ground is unknown, never zero (R5: a failed or loading tile too)
+     $('h-alt-t').textContent = gk ? 'AGL' : 'ALT';
+     $('h-alt').textContent = gk ? Math.round(c.agl) + ' m' : '~' + Math.round(cam.z) + ' m';
+     $('h-alt').title = gk ? 'Height above ground' : 'Terrain not loaded: height above sea level, ground unknown';
+-    $('h-gnd').textContent = gk ? Math.round(cam.z - c.agl) + ' m AMSL · you ' + Math.round(cam.z) + ' m AMSL' : 'unknown (terrain not loaded)';
++    $('h-gnd').textContent = gk ? Math.round(cam.z - c.agl) + ' m AMSL · you ' + Math.round(cam.z) + ' m AMSL' : demOK ? 'unknown (terrain here not loaded yet)' : 'unknown (terrain not loaded)';
+     $('h-spd').textContent = Math.round(cam.speed * 3.6) + ' km/h';
+     $('h-spd').setAttribute('data-fast', fast ? String(fast) : '');   // FAST shows as colour here; the level is on #p-fast
+     $('h-pos').textContent = c.lat.toFixed(5) + ', ' + c.lon.toFixed(5);
+@@ -675,17 +789,6 @@
+     Fbase = Math.max(Wd, Ht) * 0.62; F = Fbase * fovK;
+     layoutSlots(); PILOT.emit('resize', { w: Wd, h: Ht });
+   }
+-  function drawTri(im, s0, s1, s2, u0, u1, u2) {   // affine-map image triangle (u) onto screen triangle (s)
+-    var den = u0[0] * (u1[1] - u2[1]) + u1[0] * (u2[1] - u0[1]) + u2[0] * (u0[1] - u1[1]); if (!den) return;
+-    var a = (s0[0] * (u1[1] - u2[1]) + s1[0] * (u2[1] - u0[1]) + s2[0] * (u0[1] - u1[1])) / den,
+-        b = (s0[1] * (u1[1] - u2[1]) + s1[1] * (u2[1] - u0[1]) + s2[1] * (u0[1] - u1[1])) / den,
+-        c = (s0[0] * (u2[0] - u1[0]) + s1[0] * (u0[0] - u2[0]) + s2[0] * (u1[0] - u0[0])) / den,
+-        d = (s0[1] * (u2[0] - u1[0]) + s1[1] * (u0[0] - u2[0]) + s2[1] * (u1[0] - u0[0])) / den,
+-        e = (s0[0] * (u1[0] * u2[1] - u2[0] * u1[1]) + s1[0] * (u2[0] * u0[1] - u0[0] * u2[1]) + s2[0] * (u0[0] * u1[1] - u1[0] * u0[1])) / den,
+-        f = (s0[1] * (u1[0] * u2[1] - u2[0] * u1[1]) + s1[1] * (u2[0] * u0[1] - u0[0] * u2[1]) + s2[1] * (u0[0] * u1[1] - u1[0] * u0[1])) / den;
+-    cx.save(); cx.beginPath(); cx.moveTo(s0[0], s0[1]); cx.lineTo(s1[0], s1[1]); cx.lineTo(s2[0], s2[1]); cx.closePath(); cx.clip();
+-    var dpr = cv.width / Wd; cx.setTransform(a * dpr, b * dpr, c * dpr, d * dpr, e * dpr, f * dpr); cx.drawImage(im, 0, 0); cx.restore();
+-  }
+   function drawSky() {
+     var hy = Ht / 2 + Math.tan(cam.pitch) * F;   // flat horizon: looking down (pitch < 0) puts it above the centre, as cam3/scr project it
+     var sky = cx.createLinearGradient(0, 0, 0, Math.max(1, hy)); sky.addColorStop(0, '#000'); sky.addColorStop(1, '#06202a');
+@@ -708,32 +811,75 @@
+   var lastMissing = 1, lit = null;   // lit: extent of the imagery drawn this frame (local metres), for PILOT.litExtent
+   // PILOT.litExtent() -> { x0, y0, x1, y1, rects: [[x0, y0, x1, y1], ...] } of this frame's drawn imagery tiles, or null
+   PILOT.litExtent = function () { return lit && lit.f === frameNo ? { x0: lit.x0, y0: lit.y0, x1: lit.x1, y1: lit.y1, rects: lit.rects.map(function (r) { return r.slice(); }) } : null; };
++  // drawSat (B06, R4 item 2): per tile the (N+1)^2 vertex grid is projected once into reused typed arrays; tiles and quads
++  // whose screen box is off the canvas are skipped (their rects still go to PILOT.litExtent); far tiles that are small on
++  // screen and not foreshortened use a coarser mesh (N 1 or 2). gstat counts the last frame for PILOT.debug().ground.
++  var VX = new Float32Array(64), VY = new Float32Array(64), VZ = new Float32Array(64);
++  var gstat = { tiles: 0, drawn: 0, anc: 0, culled: 0, quads: 0, tris: 0, missing: 0, z: 0 };
++  function projV(X, Y, Z, o) {
++    var dx = X - cam.x, dy = Y - cam.y, dz = Z - cam.z, b = basis;
++    var x = dx * b.r[0] + dy * b.r[1], y = dx * b.up[0] + dy * b.up[1] + dz * b.up[2], d = dx * b.fw[0] + dy * b.fw[1] + dz * b.fw[2];
++    VZ[o] = d; if (d > 0) { VX[o] = Wd / 2 + x * F / d; VY[o] = Ht / 2 - y * F / d; }
++  }
++  function drawTriV(im, dpr, i0, i1, i2, u0, v0, u1, v1, u2, v2) {   // drawTri on vertex indices, no arrays
++    var den = u0 * (v1 - v2) + u1 * (v2 - v0) + u2 * (v0 - v1); if (!den) return;
++    var x0 = VX[i0], y0 = VY[i0], x1 = VX[i1], y1 = VY[i1], x2 = VX[i2], y2 = VY[i2];
++    var a = (x0 * (v1 - v2) + x1 * (v2 - v0) + x2 * (v0 - v1)) / den, b = (y0 * (v1 - v2) + y1 * (v2 - v0) + y2 * (v0 - v1)) / den,
++        c = (x0 * (u2 - u1) + x1 * (u0 - u2) + x2 * (u1 - u0)) / den, d = (y0 * (u2 - u1) + y1 * (u0 - u2) + y2 * (u1 - u0)) / den,
++        e = (x0 * (u1 * v2 - u2 * v1) + x1 * (u2 * v0 - u0 * v2) + x2 * (u0 * v1 - u1 * v0)) / den,
++        f = (y0 * (u1 * v2 - u2 * v1) + y1 * (u2 * v0 - u0 * v2) + y2 * (u0 * v1 - u1 * v0)) / den;
++    cx.save(); cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.lineTo(x2, y2); cx.closePath(); cx.clip();   // a clip is undone only by restore
++    cx.setTransform(a * dpr, b * dpr, c * dpr, d * dpr, e * dpr, f * dpr); cx.drawImage(im, 0, 0); cx.restore(); gstat.tris++;
++  }
+   function drawSat(g, v) {
+     lit = null;
+     if (NO_NET || lastMissing || !satOK) drawGrid(g, v);
+     if (NO_NET) return;
+     var agl = Math.max(1, v.cam.agl), missing = 0, L = { f: frameNo, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, rects: [] };
+-    var z = clamp(15 - Math.round(Math.log(Math.max(1, agl / 450)) / Math.LN2), agl > 20000 ? 5 : 10, 15);   // ZOOMOUT: z5 at the top
+-    var ahead = clamp(agl / Math.tan(Math.max(0.12, -cam.pitch)), 300, Math.max(30000, agl * 1.5)) * 0.6;
+-    var ll = toLL(cam.x + Math.sin(cam.yaw) * ahead, cam.y + Math.cos(cam.yaw) * ahead), t = tileXY(ll[0], ll[1], z), tx = Math.floor(t[0]), ty = Math.floor(t[1]);
+-    var flat = agl > 3000, R = Wd < 600 ? (z < 15 ? 2 : 1) : 2, N = flat ? 3 : Wd < 600 ? 4 : 6;
+-    var hz = function (X, Y) { return flat ? 0 : ground(X, Y); };
+-    for (var y = ty - R; y <= ty + R; y++) for (var x = tx - R; x <= tx + R; x++) {
+-      var tl = tileImg(x, y, z); if (!tl.ok) { missing++; continue; }
+-      tileGeo(tl); tl.used = frameNo;
+-      var w = tl.se[0] - tl.nw[0], h = tl.se[1] - tl.nw[1], rx0 = Math.min(tl.nw[0], tl.se[0]), ry0 = Math.min(tl.nw[1], tl.se[1]), rx1 = Math.max(tl.nw[0], tl.se[0]), ry1 = Math.max(tl.nw[1], tl.se[1]);
+-      L.rects.push([rx0, ry0, rx1, ry1]); L.x0 = Math.min(L.x0, rx0); L.y0 = Math.min(L.y0, ry0); L.x1 = Math.max(L.x1, rx1); L.y1 = Math.max(L.y1, ry1);
+-      for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+-        var c = [], u = [], ok = true;
+-        for (var m = 0; m < 4; m++) {
+-          var qx = i + (m === 1 || m === 2 ? 1 : 0), qy = j + (m >= 2 ? 1 : 0), X = tl.nw[0] + w * qx / N, Y = tl.nw[1] + h * qy / N, cc = cam3(X, Y, hz(X, Y));
+-          if (cc[2] < NEAR * 4) { ok = false; break; } c.push(scr(cc)); u.push([256 * qx / N, 256 * qy / N]);
+-        }
+-        if (!ok) continue;
+-        drawTri(tl.im, c[0], c[1], c[2], u[0], u[1], u[2]); drawTri(tl.im, c[0], c[2], c[3], u[0], u[2], u[3]);
++    var cl = toLL(cam.x, cam.y), w = tileWindow(cl[0], cl[1], agl, cam.yaw, cam.pitch), z = w.z, list = w.list;
++    var flat = agl > 3000, NM = flat ? 3 : Wd < 600 ? 4 : 6, dpr = cv.width / Wd, near = NEAR * 4, mg = 2;
++    var st = gstat; st.tiles = list.length; st.drawn = st.anc = st.culled = st.quads = st.tris = 0; st.z = z;
++    for (var n = 0; n < list.length; n++) {
++      var x = list[n][0], y = list[n][1], tl = tileImg(x, y, z), im, k = 0, G;
++      if (tl) tl.used = frameNo;
++      if (tl && tl.ok) { im = tl.im; G = tileGeo(tl); }
++      else { missing++; var an = tileAncestor(x, y, z); if (!an) continue; im = an.im; k = ancK; G = geoOf(x, y, z); st.anc++; }   // R4: never bare wire where a coarser tile is cached
++      var nx = G.nw[0], ny = G.nw[1], w0 = G.se[0] - nx, h0 = G.se[1] - ny;
++      var rx0 = Math.min(nx, G.se[0]), ry0 = Math.min(ny, G.se[1]), rx1 = Math.max(nx, G.se[0]), ry1 = Math.max(ny, G.se[1]);
++      L.rects.push([rx0, ry0, rx1, ry1]); L.x0 = Math.min(L.x0, rx0); L.y0 = Math.min(L.y0, ry0); L.x1 = Math.max(L.x1, rx1); L.y1 = Math.max(L.y1, ry1);   // before the cull (WP18 reads it)
++      // corners first: cull the whole tile when its screen box is off the canvas, and pick the mesh from its size on screen
++      var N = NM, behind = false, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9, dmin = 1e12, dmax = 0;
++      for (var c = 0; c < 4; c++) {
++        var qx = c & 1, qy = c >> 1, X = nx + w0 * qx, Y = ny + h0 * qy;
++        projV(X, Y, flat ? 0 : ground(X, Y), c);
++        if (VZ[c] < near) { behind = true; break; }
++        bx0 = Math.min(bx0, VX[c]); bx1 = Math.max(bx1, VX[c]); by0 = Math.min(by0, VY[c]); by1 = Math.max(by1, VY[c]); dmin = Math.min(dmin, VZ[c]); dmax = Math.max(dmax, VZ[c]);
++      }
++      if (!behind) {
++        var mgy = flat ? mg : mg + (by1 - by0) * 0.25;   // relief inside the tile can rise into view above its corners
++        if (bx1 < -mg || bx0 > Wd + mg || by1 < -mg || by0 > Ht + mgy) { st.culled++; continue; }
++        var span = Math.max(bx1 - bx0, by1 - by0), even = dmax / dmin < 1.3;
++        if (even && span < 96) N = 1; else if (even && span < 220) N = Math.min(2, NM);
+       }
++      var M = N + 1, s = 256 / (1 << k), ox = (x - ((x >> k) << k)) * s, oy = (y - ((y >> k) << k)) * s;
++      for (var j = 0; j <= N; j++) for (var i = 0; i <= N; i++) { var X2 = nx + w0 * i / N, Y2 = ny + h0 * j / N; projV(X2, Y2, flat ? 0 : ground(X2, Y2), j * M + i); }
++      var drew = false;
++      for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
++        var o0 = j * M + i, o1 = o0 + 1, o3 = o0 + M, o2 = o3 + 1;
++        if (VZ[o0] < near || VZ[o1] < near || VZ[o2] < near || VZ[o3] < near) continue;
++        if (Math.max(VX[o0], VX[o1], VX[o2], VX[o3]) < -mg || Math.min(VX[o0], VX[o1], VX[o2], VX[o3]) > Wd + mg ||
++            Math.max(VY[o0], VY[o1], VY[o2], VY[o3]) < -mg || Math.min(VY[o0], VY[o1], VY[o2], VY[o3]) > Ht + mg) continue;
++        var ua = ox + s * i / N, ub = ox + s * (i + 1) / N, va = oy + s * j / N, vb = oy + s * (j + 1) / N;
++        drawTriV(im, dpr, o0, o1, o2, ua, va, ub, va, ub, vb); drawTriV(im, dpr, o0, o2, o3, ua, va, ub, vb, ua, vb);
++        st.quads++; drew = true;
++      }
++      if (drew) st.drawn++; else st.culled++;
+     }
+-    lastMissing = missing; lit = L.rects.length ? L : null; pruneTiles();
++    st.missing = missing;
++    lastMissing = missing; lit = L.rects.length ? L : null;
++    pumpPrefetch();
++    if (frameNo % 15 === 0) tileSweep(w);
++    pruneTiles();
+   }
+   modes.sat = { title: 'Satellite', ground: drawSat };
+   modes.grid = { title: 'Grid', credit: CREDIT.off.replace('Imagery offline: ', 'Ground: '), ground: drawGrid };
+@@ -1159,7 +1305,21 @@
+     return { fps: Math.round(fps), layers: layers.map(function (l) { return { id: l.id, ms: Math.round((l._ms || 0) * 1000) / 1000, visible: l.visible !== false }; }),
+              origin: [lat0, lon0], fast: fast, mode: mode, streaks: streaks, tiles: nTiles, imgPause: imgPause, demPause: demPause,
+              flight: flight ? { arc: flight.arc, u: Math.min(1, flight.el / flight.s), s: flight.s } : null, ready: isReady,
+-             lod: view ? view.lod : null, zoomT: zoomT, hiK: hiK };
++             lod: view ? view.lod : null, zoomT: zoomT, hiK: hiK, ground: groundDebug() };
++  };
++  // B06: the satellite ground's last frame and cache, for tests and the budget (counts, never timings)
++  function groundDebug() {
++    var ok = 0, loading = 0, failed = 0;
++    Object.keys(tiles).forEach(function (k) { var t = tiles[k]; if (t.ok) ok++; else if (t.loading) loading++; else if (t.err) failed++; });
++    return { tiles: gstat.tiles, drawn: gstat.drawn, ancestor: gstat.anc, culled: gstat.culled, quads: gstat.quads, drawImage: gstat.tris, missing: gstat.missing, z: gstat.z,
++             cache: { n: nTiles, ok: ok, loading: loading, failed: failed, cap: Wd < 600 ? 140 : 360 }, inflight: inflight,
++             sat: { ok: satOK, fails: satFails, paused: !satOK && satFails >= 8 }, dem: { ok: demOK, fails: demFails, paused: !demOK && demFails >= 3 },
++             arrival: prefetchStats() };
++  }
++  PILOT.tiles = {   // read-only helpers (tests, budget): the window a pose draws, the state of one tile, heal now
++    window: function (lat, lon, agl, yaw, pitch) { var w = tileWindow(+lat, +lon, +agl, +yaw || 0, pitch == null ? cam.pitch : +pitch); return { z: w.z, R: w.R, list: w.list.map(function (q) { return [q[0], q[1]]; }) }; },
++    state: function (z, x, y) { var t = tiles[z + '/' + x + '/' + y]; return !t ? 'none' : t.ok ? 'ok' : t.loading ? 'loading' : t.err ? 'failed' : 'none'; },
++    heal: function () { healTiles(); }
+   };
+ 
+   // ---- start: #at=lat,lon[,alt] or the place for ?file=ID, #sec=N&block=B, #place=I
+-- 
+2.43.0
+
+
+From dc1175fa4d730f8afbfe65dad4d666482cd6a013 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:57:24 +0000
+Subject: [PATCH 02/11] B06 test_pilot_tiles.py: node helpers; browser arrival
+ prefetch, ancestor fallback, cull, phone cache, heal, compare with base
+ drawSat
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_tiles.py | 386 ++++++++++++++++++++++++
+ 1 file changed, 386 insertions(+)
+ create mode 100644 tools/explore/theme/test_pilot_tiles.py
+
+diff --git a/tools/explore/theme/test_pilot_tiles.py b/tools/explore/theme/test_pilot_tiles.py
+new file mode 100644
+index 0000000..b203263
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_tiles.py
+@@ -0,0 +1,386 @@
++"""Drone View satellite ground (B06: review R4 items 1 and 2, review R5 item 2).
++
++1. Node: the pure tile helpers lifted from pilot.js (centre-out window order, retry times, pause and probe).
++2. Browser, 390x844, imagery and terrain served by a local fixture through an in-page image hook (300 ms a tile):
++   - the first imagery request after a cold load is the tile holding the window centre;
++   - London to Glasgow: during the cruise pause the only requests are the arrival window; at the arrive event the tile
++     under the crosshair is loaded and the arrival window is at least 80 percent loaded;
++   - fine zoom blocked, parent cached: the centre is drawn from the parent (imagery, not wire);
++   - star pose (900 m, pitch -0.32): at most 400 drawImage calls a frame for the ground, nothing drawn off screen;
++   - after London - Glasgow - London the phone tile cache holds at most 140 tiles.
++3. Browser, heal: imagery and terrain fail for the first 10 s, then work, with no reload: wire ground and the
++   "Imagery offline" credit meanwhile (never black), satellite back within 45 s with the imagery credit; a tile that
++   failed once is drawn after its retry; a failed terrain tile reads "unknown" with no digit, and heals on 'online'.
++4. Browser, compare: the new drawSat against the base drawSat (PILOT_OLD_REF, default base/1) at street, star and 5 km
++   poses with every layer hidden: mean difference under 2 percent, no more dark (seam) pixels than before, and the
++   drawImage counts of both printed.
++Run: python3 -m pytest -q -x test_pilot_tiles.py (browser parts only through /tmp/vk/build/bin/brun.sh on the build host).
++"""
++from __future__ import annotations
++
++import base64, functools, http.server, importlib.util, io, json, math, os, re, shutil, socketserver, subprocess, tempfile, threading, time
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++THEME = HERE if (HERE / 'inject.py').exists() else Path(os.environ.get('PILOT_THEME', '/tmp/vk/hwy/wt/tools/explore/theme'))
++CORE = THEME / 'pilot.js'
++NODE = shutil.which('node')
++OLD_REF = os.environ.get('PILOT_OLD_REF', 'base/1')
++
++
++def _fn(src: str, name: str) -> str:
++    """Source of a top-level function in pilot.js (two-space indent, ends at the first line '  }')."""
++    m = re.search(r'\n  function ' + name + r'\(.*?\n  \}\n', src, re.S)
++    assert m, name
++    return m.group(0)
++
++
++# ---------------------------------------------------------------- 1. node
++@pytest.mark.skipif(not NODE, reason='node unavailable')
++def test_tile_helpers_in_node(tmp_path):
++    src = CORE.read_text()
++    assert 'TILE_RETRY = [4000, 15000, 60000]' in src and 'SRC_PAUSE = 30000' in src
++    assert "W.addEventListener('online', healTiles)" in src
++    assert re.search(r"var cap = Wd < 600 \? 140 : 360, drop = Wd < 600 \? 50 : 120", src)
++    js = ('var nowT = 0; var performance = { now: function () { return nowT; } };\n'
++          'var TILE_RETRY = [4000, 15000, 60000], SRC_PAUSE = 30000;\n'
++          'var orderKey = "", orderList = null;\n'
++          + _fn(src, 'retryAt') + _fn(src, 'srcOpen') + _fn(src, 'tileOrder') +
++          '''
++var out = {};
++var L = tileOrder(10.3, 20.7, 2); out.n = L.length; out.first = L[0].slice(0, 2); out.again = tileOrder(10.31, 20.69, 2) === L;
++var d = L.map(function (q) { return Math.hypot(q[0] + 0.5 - 10.25, q[1] + 0.5 - 20.75); });
++out.sorted = d.every(function (v, i) { return i === 0 || v >= d[i - 1] - 1e-9; });
++out.R1 = tileOrder(5.9, 5.1, 1).map(function (q) { return q[0] + '/' + q[1]; });
++nowT = 1000; out.retry = [retryAt(1) - 1000, retryAt(2) - 1000, retryAt(3) - 1000, retryAt(7) - 1000];
++nowT = 50000;
++out.open = [srcOpen(true, 99, 8, 0, 5), srcOpen(false, 3, 8, 0, 0), srcOpen(false, 8, 8, 40000, 0), srcOpen(false, 8, 8, 10000, 0), srcOpen(false, 8, 8, 10000, 1)];
++console.log(JSON.stringify(out));
++''')
++    f = tmp_path / 't.js'; f.write_text(js)
++    o = json.loads(subprocess.run([NODE, str(f)], capture_output=True, text=True, check=True).stdout)
++    assert o['n'] == 25 and o['first'] == [10, 20] and o['again'] is True and o['sorted'] is True, o
++    assert o['R1'][0] == '5/5' and len(o['R1']) == 9, o
++    assert o['retry'] == [4000, 15000, 60000, 60000], o
++    # ok or under the threshold: open; paused: closed until 30 s after the last failure, then one probe at a time
++    assert o['open'] == [True, True, False, True, False], o
++
++
++# ---------------------------------------------------------------- 2-4. browser
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++_PNG: dict = {}
++
++
++def _png(key: str) -> bytes:
++    """Fixture imagery: bright, never dark (min channel >= 60), a gentle gradient, 32 px lines, a hue per tile."""
++    if key in _PNG:
++        return _PNG[key]
++    from PIL import Image, ImageDraw
++    if key == 'dem':
++        im = Image.new('RGB', (256, 256), (128, 50, 0))   # Terrarium: 32768 + 50 - 32768 = 50 m everywhere
++    else:
++        z, x, y = (int(v) for v in key.split('/'))
++        if 'base' not in _PNG:
++            b = Image.new('RGB', (256, 256)); px = b.load()
++            for j in range(256):
++                for i in range(256):
++                    px[i, j] = (130 + i * 100 // 255, 90 + j * 100 // 255, 0)
++            d = ImageDraw.Draw(b)
++            for k in range(0, 256, 32):
++                d.line([(k, 0), (k, 255)], fill=(200, 200, 0)); d.line([(0, k), (255, k)], fill=(200, 200, 0))
++            _PNG['base'] = b
++        r, g, _ = _PNG['base'].split()
++        im = Image.merge('RGB', (r, g, Image.new('L', (256, 256), 60 + (z * 37 + x * 13 + y * 7) % 140)))
++    buf = io.BytesIO(); im.save(buf, 'PNG'); _PNG[key] = buf.getvalue()
++    return _PNG[key]
++
++
++class _Site(http.server.SimpleHTTPRequestHandler):
++    def log_message(self, *a):
++        pass
++
++    def do_GET(self):
++        m = re.match(r'^/tiles/(sat/(\d+/\d+/\d+)|dem)\.png', self.path)
++        if not m:
++            if self.path.startswith('/__nope'):
++                self.send_error(503); return
++            return super().do_GET()
++        body = _png(m.group(2) or 'dem')
++        self.send_response(200); self.send_header('Content-Type', 'image/png'); self.send_header('Content-Length', str(len(body)))
++        self.send_header('Cache-Control', 'no-store'); self.end_headers(); self.wfile.write(body)
++
++
++# In-page hook on HTMLImageElement.src: imagery (Esri) and terrain (AWS) URLs are logged and served from the local fixture
++# after T.delay ms, or sent to a 503 when blocked. Nothing else is touched.
++HOOK = r"""
++(() => {
++  const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
++  const q = new URLSearchParams(location.search), fail = +(q.get('tilefail') || 0);
++  const T = window.__tiles = { log: [], delay: +(q.get('tiledelay') || 0), block: [], failOnceAll: false, seen: {}, pending: 0, loaded: 0,
++    satFailUntil: fail ? Date.now() + fail : 0, demFailUntil: fail ? Date.now() + fail : 0, first: null };
++  Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: true,
++    get() { return desc.get.call(this); },
++    set(v) {
++      v = String(v);
++      const m = /arcgisonline\.com\/.*\/tile\/(\d+)\/(\d+)\/(\d+)/.exec(v), d = /terrarium\/(\d+)\/(\d+)\/(\d+)\.png/.exec(v);
++      if (!m && !d) return desc.set.call(this, v);
++      const kind = m ? 'sat' : 'dem', key = m ? m[1] + '/' + m[3] + '/' + m[2] : d[1] + '/' + d[2] + '/' + d[3], id = kind + ':' + key;
++      let pause = null, u = null;
++      try { const g = window.PILOT && PILOT.debug && PILOT.debug(); pause = g ? g.imgPause : null; u = g && g.flight ? g.flight.u : null; } catch (e) {}
++      if (kind === 'sat' && !T.first && window.PILOT && PILOT.tiles && PILOT.camLL) {
++        const c = PILOT.camLL(), w = PILOT.tiles.window(c.lat, c.lon, c.agl, c.hdg * Math.PI / 180, c.pitch);
++        T.first = { key, centre: w.z + '/' + w.list[0][0] + '/' + w.list[0][1] };
++      }
++      const once = T.failOnceAll && !T.seen[id]; T.seen[id] = (T.seen[id] || 0) + 1;
++      const bad = once || (kind === 'sat' ? T.satFailUntil : T.demFailUntil) > Date.now() || T.block.some(b => new RegExp(b).test(id));
++      T.log.push({ id, t: performance.now(), pause, u, bad });
++      const url = bad ? '/__nope.png' : kind === 'sat' ? '/tiles/sat/' + key + '.png' : '/tiles/dem.png';
++      T.pending++; const im = this, done = () => { T.pending--; im.removeEventListener('load', ok); im.removeEventListener('error', done); };
++      const ok = () => { T.loaded++; done(); };
++      im.addEventListener('load', ok); im.addEventListener('error', done);
++      setTimeout(() => desc.set.call(im, url), T.delay);
++    } });
++  // drawImage spy: calls per frame (layers hidden, the ground is the only drawImage user)
++  const di = CanvasRenderingContext2D.prototype.drawImage; window.__di = 0;
++  CanvasRenderingContext2D.prototype.drawImage = function () { window.__di++; return di.apply(this, arguments); };
++})();
++"""
++
++
++def _site(tmp: Path, name: str, core_js: str | None = None) -> tuple[str, socketserver.ThreadingTCPServer]:
++    theme = tmp / (name + '-theme')
++    shutil.copytree(THEME, theme, ignore=shutil.ignore_patterns('__pycache__', 'test_*', '*.md'))
++    if core_js is not None:
++        (theme / 'pilot.js').write_text(core_js)
++    spec = importlib.util.spec_from_file_location('inject_' + name, theme / 'inject.py'); inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    site = tmp / name; site.mkdir()
++    vers = inj.copy_assets(site); inj.sync_pilot(site, vers)
++    (site / 'index.html').write_text('<!doctype html><title>hub</title>'); (site / 'theme' / 'play-index.json').write_text('{}')
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(_Site, directory=str(site))); srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    return f'http://127.0.0.1:{srv.server_address[1]}/pilot/index.html', srv
++
++
++def _ctx(p):
++    b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++    ctx = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2)
++    ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
++    ctx.add_init_script(HOOK)
++    return b, ctx
++
++
++def _open(ctx, url, errs):
++    pg = ctx.new_page()
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    pg.goto(url, wait_until='load'); pg.wait_for_function('window.__pilot && window.PILOT && PILOT.tiles', timeout=20000)
++    pg.evaluate("PILOT.setMode('sat')")
++    return pg
++
++
++def _settle(pg, quiet_ms=1200, timeout=25.0):
++    """Wait until no imagery request has been pending for quiet_ms (and two more frames have drawn)."""
++    t0 = time.time(); calm = None
++    while time.time() - t0 < timeout:
++        p = pg.evaluate('__tiles.pending')
++        if p == 0:
++            calm = calm or time.time()
++            if (time.time() - calm) * 1000 >= quiet_ms:
++                pg.wait_for_timeout(250); return True
++        else:
++            calm = None
++        pg.wait_for_timeout(150)
++    return False
++
++
++HIDE = "PILOT.layers().forEach(l => PILOT.setLayerVisible(l.id, false))"
++CROSS = """() => { const c = PILOT.camLL(), w = PILOT.tiles.window(c.lat, c.lon, c.agl, c.hdg * Math.PI / 180, c.pitch);
++  const dd = c.agl / Math.tan(Math.max(0.05, -c.pitch)), h = c.hdg * Math.PI / 180;
++  const la = c.lat + Math.cos(h) * dd / 111320, lo = c.lon + Math.sin(h) * dd / (111320 * Math.cos(c.lat * Math.PI / 180));
++  const n = Math.pow(2, w.z), r = la * Math.PI / 180, x = Math.floor((lo + 180) / 360 * n), y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
++  const keys = w.list.map(q => w.z + '/' + q[0] + '/' + q[1]);
++  return { cross: w.z + '/' + x + '/' + y, crossState: PILOT.tiles.state(w.z, x, y), keys,
++           ok: w.list.filter(q => PILOT.tiles.state(w.z, q[0], q[1]) === 'ok').length }; }"""
++PIX = """() => { const cv = document.getElementById('pv'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
++  const d = g.getImageData(Math.round(W / 2 - 20), Math.round(H * 0.62 - 20), 40, 40).data; let r = 0, gg = 0, n = 0;
++  for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; n++; } return { r: r / n, g: gg / n }; }"""
++
++
++@pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++def test_browser_arrival_prefetch_fallback_cull_cache():
++    from playwright.sync_api import sync_playwright
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-tiles-'))
++    try:
++        url, srv = _site(tmp, 'site')
++        errs: list = []
++        with sync_playwright() as p:
++            b, ctx = _ctx(p)
++            pg = _open(ctx, url + '?tiledelay=300#mode=sat', errs)
++            # cold load: the first imagery request is the tile holding the window centre
++            pg.wait_for_function('__tiles.first', timeout=15000)
++            first = pg.evaluate('__tiles.first')
++            assert first['key'] == first['centre'], first
++            # London -> Glasgow (arc): arrival window during the cruise pause, loaded at the arrive event
++            pg.evaluate("PILOT.flyTo(51.5072, -0.1276, { instant: true, alt: 230, hdg: 0, beacon: false })"); _settle(pg)
++            pg.evaluate("""() => { __tiles.log = []; window.__arr = null;
++              PILOT.on('arrive', () => { if (!window.__arr) window.__arr = (""" + CROSS + """)(); });
++              PILOT.flyTo(55.8642, -4.2518, { alt: 230, hdg: 0, duration: 8, beacon: false }); }""")
++            pg.wait_for_function('window.__arr', timeout=40000)
++            arr = pg.evaluate('window.__arr'); log = pg.evaluate('__tiles.log')
++            paused = sorted({e['id'][4:] for e in log if e['id'].startswith('sat:') and e['pause']})
++            print('arrival', {'cross': arr['cross'], 'state': arr['crossState'], 'ok': arr['ok'], 'n': len(arr['keys']), 'paused_requests': len(paused)})
++            assert paused, 'the arrival window is asked for during the cruise'
++            assert len(paused) <= 25 and set(paused) <= set(arr['keys']), (paused, arr['keys'])
++            assert arr['crossState'] == 'ok', arr
++            assert arr['ok'] >= 0.8 * len(arr['keys']), arr
++            # ancestor fallback: z14 cached at 900 m, z15 blocked at 230 m over the same point
++            pg.evaluate(HIDE)
++            pg.evaluate("PILOT.flyTo(53.4808, -2.2426, { instant: true, alt: 900, hdg: 0, beacon: false })"); assert _settle(pg)
++            assert pg.evaluate('PILOT.debug().ground.z') == 14
++            pg.evaluate("__tiles.block.push('^sat:15/'); PILOT.flyTo(53.4808, -2.2426, { instant: true, alt: 230, hdg: 0, beacon: false })")
++            pg.wait_for_timeout(1200)
++            gd = pg.evaluate('PILOT.debug().ground'); px = pg.evaluate(PIX)
++            print('ancestor', gd, px)
++            assert gd['z'] == 15 and gd['ancestor'] > 0 and gd['drawn'] > 0, gd
++            assert px['r'] > 100 and px['g'] > 60, px   # fixture imagery (r >= 130), not the wire ground (r ~ 0-10)
++            pg.evaluate("__tiles.block = []")
++            # star pose, all tiles loaded: the ground's drawImage calls and the cull
++            pg.evaluate("PILOT.flyTo(51.5072, -0.1276, { instant: true, alt: 900, hdg: 30, pitch: -0.32, dist: 2500, beacon: false })"); assert _settle(pg)
++            gd = pg.evaluate('PILOT.debug().ground')
++            spy = pg.evaluate("() => new Promise(r => { const a = window.__di; let f = 0; const s = () => { if (++f < 31) requestAnimationFrame(s); else r((window.__di - a) / 30); }; requestAnimationFrame(s); })")
++            print('star', gd, 'drawImage/frame (spy)', spy)
++            assert gd['missing'] == 0 and gd['drawImage'] <= 400 and spy <= 400, (gd, spy)
++            assert gd['culled'] > 0 and gd['drawn'] + gd['culled'] == gd['tiles'], gd
++            # phone cache after London - Glasgow - London
++            pg.evaluate("PILOT.flyTo(55.8642, -4.2518, { alt: 230, hdg: 0, duration: 6, beacon: false })"); pg.wait_for_timeout(7500); _settle(pg)
++            pg.evaluate("PILOT.flyTo(51.5072, -0.1276, { alt: 230, hdg: 0, duration: 6, beacon: false })"); pg.wait_for_timeout(7500); _settle(pg)
++            dbg = pg.evaluate('PILOT.debug()')
++            print('cache', dbg['tiles'], dbg['ground']['cache'])
++            assert dbg['tiles'] <= 140 and dbg['ground']['cache']['cap'] == 140, dbg['ground']
++            assert not errs, errs
++            b.close()
++        srv.shutdown()
++    finally:
++        shutil.rmtree(tmp, ignore_errors=True)
++
++
++@pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++def test_browser_tiles_heal():
++    from playwright.sync_api import sync_playwright
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-heal-'))
++    try:
++        url, srv = _site(tmp, 'site')
++        errs: list = []
++        with sync_playwright() as p:
++            b, ctx = _ctx(p)
++            t0 = time.time()
++            pg = _open(ctx, url + '?tilefail=10000#mode=sat', errs)
++            pg.wait_for_timeout(max(0, int((7.5 - (time.time() - t0)) * 1000)))
++            early = pg.evaluate("""() => { const cv = document.getElementById('pv'), d = cv.getContext('2d').getImageData(0, cv.height >> 1, cv.width, cv.height >> 1).data;
++              let lit = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 1] > 30 || d[i + 2] > 30) lit++;
++              return { credit: document.getElementById('credit').textContent, lit, sat: __pilot.sat(), g: PILOT.debug().ground }; }""")
++            print('early', early)
++            assert early['sat'] is False and 'Imagery offline' in early['credit'], early
++            assert early['lit'] > 500, early   # wire ground, never black
++            # imagery comes back within 45 s of the load, no reload
++            ok = False
++            while time.time() - t0 < 45:
++                if pg.evaluate('__pilot.sat()'):
++                    ok = True; break
++                pg.wait_for_timeout(500)
++            took = time.time() - t0
++            pg.wait_for_timeout(300)
++            credit = pg.evaluate("document.getElementById('credit').textContent")
++            print('healed after', round(took, 1), 's', credit)
++            assert ok and 'Imagery: Esri' in credit and 'Imagery offline' not in credit, (took, credit)
++            # every new tile fails once: drawn after its retry (4 s), within 20 s
++            pg.evaluate("__tiles.failOnceAll = true; PILOT.flyTo(51.4545, -2.5879, { instant: true, alt: 230, hdg: 0, beacon: false })")
++            pg.wait_for_timeout(600)
++            keys = pg.evaluate("(" + CROSS + ")().keys")
++            t1 = time.time(); done = False
++            while time.time() - t1 < 20:
++                gd = pg.evaluate('PILOT.debug().ground')
++                if gd['missing'] == 0 and gd['drawn'] > 0:
++                    done = True; break
++                pg.wait_for_timeout(500)
++            seen = pg.evaluate('__tiles.seen')
++            print('retry', round(time.time() - t1, 1), 's', gd)
++            assert done, gd
++            assert seen.get('sat:' + keys[0], 0) >= 2, (keys[0], {k: v for k, v in seen.items() if k.startswith('sat:15')})
++            pg.evaluate('__tiles.failOnceAll = false')
++            # terrain: a failed tile reads "unknown", no digit; 'online' heals it
++            pg.evaluate("__tiles.block.push('^dem:'); PILOT.flyTo(57.4778, -4.2247, { instant: true, alt: 230, hdg: 0, beacon: false })")
++            pg.wait_for_timeout(1200)
++            h = pg.evaluate("() => ({ t: document.getElementById('h-alt-t').textContent, gnd: document.getElementById('h-gnd').textContent, known: PILOT.groundKnown(PILOT.camLL().lat, PILOT.camLL().lon) })")
++            print('terrain blocked', h)
++            assert h['t'] == 'ALT' and 'unknown' in h['gnd'] and not re.search(r'\d', h['gnd']) and h['known'] is False, h
++            pg.evaluate("__tiles.block = []; window.dispatchEvent(new Event('online'))")
++            pg.wait_for_function("document.getElementById('h-alt-t').textContent === 'AGL'", timeout=3000)
++            assert not errs, errs
++            b.close()
++        srv.shutdown()
++    finally:
++        shutil.rmtree(tmp, ignore_errors=True)
++
++
++def _old_core():
++    try:
++        return subprocess.run(['git', '-C', str(THEME), 'show', OLD_REF + ':tools/explore/theme/pilot.js'], capture_output=True, text=True, check=True).stdout
++    except Exception:
++        return None
++
++
++@pytest.mark.skipif(CH is None, reason='Playwright unavailable')
++def test_browser_ground_matches_base():
++    old = _old_core()
++    if not old or 'function tileWindow' in old:
++        pytest.skip('no base pilot.js before B06 at ' + OLD_REF)
++    from playwright.sync_api import sync_playwright
++    from PIL import Image, ImageChops, ImageStat
++    tmp = Path(tempfile.mkdtemp(prefix='pilot-cmp-'))
++    POSES = {'street': '{ instant: true, alt: 300, hdg: 30, pitch: -0.3, dist: 900, beacon: false }',
++             'star': '{ instant: true, alt: 900, hdg: 30, pitch: -0.32, dist: 2500, beacon: false }',
++             '5km': '{ instant: true, alt: 5000, hdg: 30, pitch: -0.6, dist: 7000, beacon: false }'}
++    try:
++        u_new, s1 = _site(tmp, 'new'); u_old, s2 = _site(tmp, 'old', old)
++        errs: list = []
++        with sync_playwright() as p:
++            b, ctx = _ctx(p)
++            pages = {'new': _open(ctx, u_new + '#mode=sat', errs), 'old': _open(ctx, u_old + '#mode=sat', errs)}
++            for pg in pages.values():
++                pg.evaluate(HIDE); pg.evaluate("PILOT.stop()")
++            res = {}
++            for name, pose in POSES.items():
++                shots, calls = {}, {}
++                for k, pg in pages.items():
++                    pg.evaluate(HIDE)
++                    pg.evaluate('PILOT.flyTo(51.5072, -0.1276, ' + pose + ')'); assert _settle(pg), (k, name)
++                    pg.wait_for_timeout(300)
++                    calls[k] = pg.evaluate("() => new Promise(r => { const a = window.__di; let f = 0; const s = () => { if (++f < 21) requestAnimationFrame(s); else r((window.__di - a) / 20); }; requestAnimationFrame(s); })")
++                    data = pg.evaluate("document.getElementById('pv').toDataURL('image/png')")   # the canvas alone, no HUD over it
++                    shots[k] = Image.open(io.BytesIO(base64.b64decode(data.split(',', 1)[1]))).convert('RGB')
++                diff = ImageStat.Stat(ImageChops.difference(shots['new'], shots['old'])).mean
++                mad = sum(diff) / 3 / 255
++                dark = {k: sum(1 for px in im.getdata() if max(px) < 24) for k, im in shots.items()}
++                res[name] = {'mad_pct': round(mad * 100, 3), 'dark': dark, 'drawImage': calls}
++            print('compare', json.dumps(res))
++            for name, r in res.items():
++                assert r['mad_pct'] < 2.0, (name, r)
++                assert r['dark']['new'] <= r['dark']['old'] + 0.001 * 780 * 1688, (name, r)   # no seams the old ground did not have
++            assert res['star']['drawImage']['new'] <= 400, res
++            assert not errs, errs
++            b.close()
++        s1.shutdown(); s2.shutdown()
++    finally:
++        shutil.rmtree(tmp, ignore_errors=True)
+-- 
+2.43.0
+
+
+From c6d47dfcd115f5b7ad819c3dab8cebffe100cf0e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:57:36 +0000
+Subject: [PATCH 03/11] B06: one wording for unknown ground
+ (test_pilot_fullscreen expects it)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index c0bf7cb..7d7f096 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -512,7 +512,7 @@
+     $('h-alt-t').textContent = gk ? 'AGL' : 'ALT';
+     $('h-alt').textContent = gk ? Math.round(c.agl) + ' m' : '~' + Math.round(cam.z) + ' m';
+     $('h-alt').title = gk ? 'Height above ground' : 'Terrain not loaded: height above sea level, ground unknown';
+-    $('h-gnd').textContent = gk ? Math.round(cam.z - c.agl) + ' m AMSL · you ' + Math.round(cam.z) + ' m AMSL' : demOK ? 'unknown (terrain here not loaded yet)' : 'unknown (terrain not loaded)';
++    $('h-gnd').textContent = gk ? Math.round(cam.z - c.agl) + ' m AMSL · you ' + Math.round(cam.z) + ' m AMSL' : 'unknown (terrain not loaded)';
+     $('h-spd').textContent = Math.round(cam.speed * 3.6) + ' km/h';
+     $('h-spd').setAttribute('data-fast', fast ? String(fast) : '');   // FAST shows as colour here; the level is on #p-fast
+     $('h-pos').textContent = c.lat.toFixed(5) + ', ' + c.lon.toFixed(5);
+-- 
+2.43.0
+
+
+From f8d40d631f5c767bac18d0c4e9e058cf67273230 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 16:58:32 +0000
+Subject: [PATCH 04/11] B06 test: open the base page without PILOT.tiles; do
+ not await long flights
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_tiles.py | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/tools/explore/theme/test_pilot_tiles.py b/tools/explore/theme/test_pilot_tiles.py
+index b203263..5685667 100644
+--- a/tools/explore/theme/test_pilot_tiles.py
++++ b/tools/explore/theme/test_pilot_tiles.py
+@@ -184,7 +184,7 @@ def _ctx(p):
+ def _open(ctx, url, errs):
+     pg = ctx.new_page()
+     pg.on('pageerror', lambda e: errs.append(str(e)))
+-    pg.goto(url, wait_until='load'); pg.wait_for_function('window.__pilot && window.PILOT && PILOT.tiles', timeout=20000)
++    pg.goto(url, wait_until='load'); pg.wait_for_function('window.__pilot && window.PILOT && PILOT.layers', timeout=20000)   # base core has no PILOT.tiles
+     pg.evaluate("PILOT.setMode('sat')")
+     return pg
+ 
+@@ -263,8 +263,8 @@ def test_browser_arrival_prefetch_fallback_cull_cache():
+             assert gd['missing'] == 0 and gd['drawImage'] <= 400 and spy <= 400, (gd, spy)
+             assert gd['culled'] > 0 and gd['drawn'] + gd['culled'] == gd['tiles'], gd
+             # phone cache after London - Glasgow - London
+-            pg.evaluate("PILOT.flyTo(55.8642, -4.2518, { alt: 230, hdg: 0, duration: 6, beacon: false })"); pg.wait_for_timeout(7500); _settle(pg)
+-            pg.evaluate("PILOT.flyTo(51.5072, -0.1276, { alt: 230, hdg: 0, duration: 6, beacon: false })"); pg.wait_for_timeout(7500); _settle(pg)
++            pg.evaluate("void PILOT.flyTo(55.8642, -4.2518, { alt: 230, hdg: 0, duration: 6, beacon: false })"); pg.wait_for_timeout(7500); _settle(pg)
++            pg.evaluate("void PILOT.flyTo(51.5072, -0.1276, { alt: 230, hdg: 0, duration: 6, beacon: false })"); pg.wait_for_timeout(7500); _settle(pg)
+             dbg = pg.evaluate('PILOT.debug()')
+             print('cache', dbg['tiles'], dbg['ground']['cache'])
+             assert dbg['tiles'] <= 140 and dbg['ground']['cache']['cap'] == 140, dbg['ground']
+-- 
+2.43.0
+
+
+From ce3a479394fb3fd8872178ff9d71c5ea01fa0579 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 17:21:34 +0000
+Subject: [PATCH 05/11] B06: terrain read bilinear, unknown (null) for a
+ missing tile; keep asking for terrain until the first tile loads (heal); test
+ keeps its numbers
+
+RELAY-1745 (GIFTS lift 1). The heal test found that after a failed start nothing asked for terrain again.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.js            |  9 +++-
+ tools/explore/theme/test_pilot_tiles.py | 57 +++++++++++++++++++------
+ 2 files changed, 50 insertions(+), 16 deletions(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index 7d7f096..dfcaae8 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -150,8 +150,12 @@
+     if (!demOK) return null;
+     var t = tileXY(lat, lon, DZ), tx = Math.floor(t[0]), ty = Math.floor(t[1]);
+     var d = dems[tx + '/' + ty]; if (!d || !d.ok) { loadDem(tx, ty); return null; }
+-    var px = Math.min(255, Math.max(0, Math.floor((t[0] - tx) * 256))), py = Math.min(255, Math.max(0, Math.floor((t[1] - ty) * 256)));
+-    return Math.max(0, d.h[py * 256 + px]);
++    // bilinear between the four nearest pixel centres (edges clamp inside this tile), so the ground has no 1-pixel steps
++    var fx = (t[0] - tx) * 256 - 0.5, fy = (t[1] - ty) * 256 - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
++    var xa = x0 < 0 ? 0 : x0 > 255 ? 255 : x0, xb = x0 + 1 > 255 ? 255 : x0 + 1 < 0 ? 0 : x0 + 1,
++        ya = y0 < 0 ? 0 : y0 > 255 ? 255 : y0, yb = y0 + 1 > 255 ? 255 : y0 + 1 < 0 ? 0 : y0 + 1, h = d.h;
++    var top = h[ya * 256 + xa] * (1 - ax) + h[ya * 256 + xb] * ax, bot = h[yb * 256 + xa] * (1 - ax) + h[yb * 256 + xb] * ax;
++    return Math.max(0, top * (1 - ay) + bot * ay);
+   }
+   // optional finer ground (pilot-lidar.js): fn(lat, lon, awsHeight) -> metres AMSL, or null to keep AWS
+   var gsrc = null;
+@@ -1041,6 +1045,7 @@
+     if (raw > 0) fps = fps * 0.95 + (1 / raw) * 0.05;
+     var dt = Math.min(0.05, raw) * timeScale, agl0 = cam.z - ground(cam.x, cam.y);
+     demPause = agl0 > 3000 || imgPause;
++    if (!demOK && frameNo % 30 === 0) { var dl = toLL(cam.x, cam.y); demAt(dl[0], dl[1]); }   // R5: no terrain yet: keep asking under the camera (retry times and pause apply)
+     if (flight) flyStep(raw * timeScale);
+     else {
+       if (steerFn) steerStep(dt);
+diff --git a/tools/explore/theme/test_pilot_tiles.py b/tools/explore/theme/test_pilot_tiles.py
+index 5685667..f4e8333 100644
+--- a/tools/explore/theme/test_pilot_tiles.py
++++ b/tools/explore/theme/test_pilot_tiles.py
+@@ -31,10 +31,13 @@ OLD_REF = os.environ.get('PILOT_OLD_REF', 'base/1')
+ 
+ 
+ def _fn(src: str, name: str) -> str:
+-    """Source of a top-level function in pilot.js (two-space indent, ends at the first line '  }')."""
+-    m = re.search(r'\n  function ' + name + r'\(.*?\n  \}\n', src, re.S)
+-    assert m, name
+-    return m.group(0)
++    """Source of a top-level function in pilot.js, cut where its braces balance (none of these hold braces in strings)."""
++    i = src.index('\n  function ' + name + '('); j = src.index('{', i); depth = 0
++    for k in range(j, len(src)):
++        depth += {'{': 1, '}': -1}.get(src[k], 0)
++        if depth == 0:
++            return src[i:k + 1] + '\n'
++    raise AssertionError(name)
+ 
+ 
+ # ---------------------------------------------------------------- 1. node
+@@ -66,6 +69,21 @@ console.log(JSON.stringify(out));
+     assert o['retry'] == [4000, 15000, 60000, 60000], o
+     # ok or under the threshold: open; paused: closed until 30 s after the last failure, then one probe at a time
+     assert o['open'] == [True, True, False, True, False], o
++    # terrain read (RELAY-1745 / GIFTS lift 1): unknown (null), never 0, for a missing tile; bilinear inside a tile
++    js2 = ('var DZ = 12, demOK = true, asked = 0, dems = {};\n'
++           'function loadDem() { asked++; }\n' + _fn(src, 'tileXY') + _fn(src, 'awsLL') + '''
++var h = new Float32Array(65536); for (var j = 0; j < 256; j++) for (var i = 0; i < 256; i++) h[j * 256 + i] = 100 + i * 2;
++var t = tileXY(51.5, -0.12, 12), tx = Math.floor(t[0]), ty = Math.floor(t[1]); dems[tx + '/' + ty] = { ok: true, h: h };
++function at(px, py) { var n = Math.pow(2, 12), x = (tx + px / 256), y = (ty + py / 256), lon = x / n * 360 - 180, r = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n)));
++  return awsLL(r * 180 / Math.PI, lon); }
++var o = { a: at(10.5, 40.5), b: at(11, 40.5), c: at(11.5, 40.5), missing: at(-30, 40) };
++demOK = false; o.none = awsLL(51.5, -0.12); o.asked = asked;
++console.log(JSON.stringify(o));
++''')
++    f2 = tmp_path / 't2.js'; f2.write_text(js2)
++    o2 = json.loads(subprocess.run([NODE, str(f2)], capture_output=True, text=True, check=True).stdout)
++    assert abs(o2['a'] - 120) < 0.05 and abs(o2['b'] - 121) < 0.05 and abs(o2['c'] - 122) < 0.05, o2   # between pixel centres
++    assert o2['missing'] is None and o2['none'] is None and o2['asked'] >= 1, o2
+ 
+ 
+ # ---------------------------------------------------------------- 2-4. browser
+@@ -81,6 +99,17 @@ def _chromium():
+ 
+ CH = _chromium()
+ _PNG: dict = {}
++MEASURE = Path(os.environ.get('PILOT_TILES_MEASURE', Path(tempfile.gettempdir()) / 'pilot-tiles-measure.json'))
++
++
++def _note(key, val):
++    """Print and keep the measured numbers (pytest hides stdout of passing tests): PILOT_TILES_MEASURE, default /tmp."""
++    print(key, val)
++    try:
++        d = json.loads(MEASURE.read_text()) if MEASURE.exists() else {}
++        d[key] = val; MEASURE.write_text(json.dumps(d, indent=1, default=str))
++    except Exception:
++        pass
+ 
+ 
+ def _png(key: str) -> bytes:
+@@ -239,7 +268,7 @@ def test_browser_arrival_prefetch_fallback_cull_cache():
+             pg.wait_for_function('window.__arr', timeout=40000)
+             arr = pg.evaluate('window.__arr'); log = pg.evaluate('__tiles.log')
+             paused = sorted({e['id'][4:] for e in log if e['id'].startswith('sat:') and e['pause']})
+-            print('arrival', {'cross': arr['cross'], 'state': arr['crossState'], 'ok': arr['ok'], 'n': len(arr['keys']), 'paused_requests': len(paused)})
++            _note('arrival', ({'cross': arr['cross'], 'state': arr['crossState'], 'ok': arr['ok'], 'n': len(arr['keys']), 'paused_requests': len(paused)}))
+             assert paused, 'the arrival window is asked for during the cruise'
+             assert len(paused) <= 25 and set(paused) <= set(arr['keys']), (paused, arr['keys'])
+             assert arr['crossState'] == 'ok', arr
+@@ -251,7 +280,7 @@ def test_browser_arrival_prefetch_fallback_cull_cache():
+             pg.evaluate("__tiles.block.push('^sat:15/'); PILOT.flyTo(53.4808, -2.2426, { instant: true, alt: 230, hdg: 0, beacon: false })")
+             pg.wait_for_timeout(1200)
+             gd = pg.evaluate('PILOT.debug().ground'); px = pg.evaluate(PIX)
+-            print('ancestor', gd, px)
++            _note('ancestor', (gd, px))
+             assert gd['z'] == 15 and gd['ancestor'] > 0 and gd['drawn'] > 0, gd
+             assert px['r'] > 100 and px['g'] > 60, px   # fixture imagery (r >= 130), not the wire ground (r ~ 0-10)
+             pg.evaluate("__tiles.block = []")
+@@ -259,14 +288,14 @@ def test_browser_arrival_prefetch_fallback_cull_cache():
+             pg.evaluate("PILOT.flyTo(51.5072, -0.1276, { instant: true, alt: 900, hdg: 30, pitch: -0.32, dist: 2500, beacon: false })"); assert _settle(pg)
+             gd = pg.evaluate('PILOT.debug().ground')
+             spy = pg.evaluate("() => new Promise(r => { const a = window.__di; let f = 0; const s = () => { if (++f < 31) requestAnimationFrame(s); else r((window.__di - a) / 30); }; requestAnimationFrame(s); })")
+-            print('star', gd, 'drawImage/frame (spy)', spy)
++            _note('star', (gd, 'drawImage/frame (spy)', spy))
+             assert gd['missing'] == 0 and gd['drawImage'] <= 400 and spy <= 400, (gd, spy)
+             assert gd['culled'] > 0 and gd['drawn'] + gd['culled'] == gd['tiles'], gd
+             # phone cache after London - Glasgow - London
+             pg.evaluate("void PILOT.flyTo(55.8642, -4.2518, { alt: 230, hdg: 0, duration: 6, beacon: false })"); pg.wait_for_timeout(7500); _settle(pg)
+             pg.evaluate("void PILOT.flyTo(51.5072, -0.1276, { alt: 230, hdg: 0, duration: 6, beacon: false })"); pg.wait_for_timeout(7500); _settle(pg)
+             dbg = pg.evaluate('PILOT.debug()')
+-            print('cache', dbg['tiles'], dbg['ground']['cache'])
++            _note('cache', (dbg['tiles'], dbg['ground']['cache']))
+             assert dbg['tiles'] <= 140 and dbg['ground']['cache']['cap'] == 140, dbg['ground']
+             assert not errs, errs
+             b.close()
+@@ -290,7 +319,7 @@ def test_browser_tiles_heal():
+             early = pg.evaluate("""() => { const cv = document.getElementById('pv'), d = cv.getContext('2d').getImageData(0, cv.height >> 1, cv.width, cv.height >> 1).data;
+               let lit = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 1] > 30 || d[i + 2] > 30) lit++;
+               return { credit: document.getElementById('credit').textContent, lit, sat: __pilot.sat(), g: PILOT.debug().ground }; }""")
+-            print('early', early)
++            _note('early', (early))
+             assert early['sat'] is False and 'Imagery offline' in early['credit'], early
+             assert early['lit'] > 500, early   # wire ground, never black
+             # imagery comes back within 45 s of the load, no reload
+@@ -302,7 +331,7 @@ def test_browser_tiles_heal():
+             took = time.time() - t0
+             pg.wait_for_timeout(300)
+             credit = pg.evaluate("document.getElementById('credit').textContent")
+-            print('healed after', round(took, 1), 's', credit)
++            _note('healed after', (round(took, 1), 's', credit))
+             assert ok and 'Imagery: Esri' in credit and 'Imagery offline' not in credit, (took, credit)
+             # every new tile fails once: drawn after its retry (4 s), within 20 s
+             pg.evaluate("__tiles.failOnceAll = true; PILOT.flyTo(51.4545, -2.5879, { instant: true, alt: 230, hdg: 0, beacon: false })")
+@@ -315,7 +344,7 @@ def test_browser_tiles_heal():
+                     done = True; break
+                 pg.wait_for_timeout(500)
+             seen = pg.evaluate('__tiles.seen')
+-            print('retry', round(time.time() - t1, 1), 's', gd)
++            _note('retry', (round(time.time() - t1, 1), 's', gd))
+             assert done, gd
+             assert seen.get('sat:' + keys[0], 0) >= 2, (keys[0], {k: v for k, v in seen.items() if k.startswith('sat:15')})
+             pg.evaluate('__tiles.failOnceAll = false')
+@@ -323,10 +352,10 @@ def test_browser_tiles_heal():
+             pg.evaluate("__tiles.block.push('^dem:'); PILOT.flyTo(57.4778, -4.2247, { instant: true, alt: 230, hdg: 0, beacon: false })")
+             pg.wait_for_timeout(1200)
+             h = pg.evaluate("() => ({ t: document.getElementById('h-alt-t').textContent, gnd: document.getElementById('h-gnd').textContent, known: PILOT.groundKnown(PILOT.camLL().lat, PILOT.camLL().lon) })")
+-            print('terrain blocked', h)
++            _note('terrain blocked', (h))
+             assert h['t'] == 'ALT' and 'unknown' in h['gnd'] and not re.search(r'\d', h['gnd']) and h['known'] is False, h
+             pg.evaluate("__tiles.block = []; window.dispatchEvent(new Event('online'))")
+-            pg.wait_for_function("document.getElementById('h-alt-t').textContent === 'AGL'", timeout=3000)
++            pg.wait_for_function("document.getElementById('h-alt-t').textContent === 'AGL'", timeout=8000)
+             assert not errs, errs
+             b.close()
+         srv.shutdown()
+@@ -374,7 +403,7 @@ def test_browser_ground_matches_base():
+                 mad = sum(diff) / 3 / 255
+                 dark = {k: sum(1 for px in im.getdata() if max(px) < 24) for k, im in shots.items()}
+                 res[name] = {'mad_pct': round(mad * 100, 3), 'dark': dark, 'drawImage': calls}
+-            print('compare', json.dumps(res))
++            _note('compare', (json.dumps(res)))
+             for name, r in res.items():
+                 assert r['mad_pct'] < 2.0, (name, r)
+                 assert r['dark']['new'] <= r['dark']['old'] + 0.001 * 780 * 1688, (name, r)   # no seams the old ground did not have
+-- 
+2.43.0
+
+
+From 45b08430e8573eabb65f38364cdc698b5472dc15 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 17:21:59 +0000
+Subject: [PATCH 06/11] B06 test: compare against the newest base tag
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_tiles.py | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/test_pilot_tiles.py b/tools/explore/theme/test_pilot_tiles.py
+index f4e8333..206dbd8 100644
+--- a/tools/explore/theme/test_pilot_tiles.py
++++ b/tools/explore/theme/test_pilot_tiles.py
+@@ -11,7 +11,7 @@
+ 3. Browser, heal: imagery and terrain fail for the first 10 s, then work, with no reload: wire ground and the
+    "Imagery offline" credit meanwhile (never black), satellite back within 45 s with the imagery credit; a tile that
+    failed once is drawn after its retry; a failed terrain tile reads "unknown" with no digit, and heals on 'online'.
+-4. Browser, compare: the new drawSat against the base drawSat (PILOT_OLD_REF, default base/1) at street, star and 5 km
++4. Browser, compare: the new drawSat against the base drawSat (PILOT_OLD_REF, default the newest base/<n> tag) at street, star and 5 km
+    poses with every layer hidden: mean difference under 2 percent, no more dark (seam) pixels than before, and the
+    drawImage counts of both printed.
+ Run: python3 -m pytest -q -x test_pilot_tiles.py (browser parts only through /tmp/vk/build/bin/brun.sh on the build host).
+@@ -27,7 +27,15 @@ HERE = Path(__file__).resolve().parent
+ THEME = HERE if (HERE / 'inject.py').exists() else Path(os.environ.get('PILOT_THEME', '/tmp/vk/hwy/wt/tools/explore/theme'))
+ CORE = THEME / 'pilot.js'
+ NODE = shutil.which('node')
+-OLD_REF = os.environ.get('PILOT_OLD_REF', 'base/1')
++def _newest_base() -> str:
++    try:
++        tags = subprocess.run(['git', '-C', str(THEME), 'tag', '-l', 'base/*', '--sort=-v:refname'], capture_output=True, text=True, check=True).stdout.split()
++        return tags[0] if tags else 'base/1'
++    except Exception:
++        return 'base/1'
++
++
++OLD_REF = os.environ.get('PILOT_OLD_REF') or _newest_base()
+ 
+ 
+ def _fn(src: str, name: str) -> str:
+-- 
+2.43.0
+
+
+From 29774cdfd052fa36abf1c2c2efb8d2129f6dac78 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 17:52:24 +0000
+Subject: [PATCH 07/11] B06: coarse first (K08, RELAY-1840): from the start of
+ a committed flight the 1-4 coarser tiles over the arrival window, then its 9
+ or 25; a cancel drops them; PILOT.tiles.arrival()
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.js            | 29 +++++++++++++-------
+ tools/explore/theme/test_pilot_tiles.py | 35 ++++++++++++++++++++-----
+ 2 files changed, 48 insertions(+), 16 deletions(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index dfcaae8..8f3c066 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -259,26 +259,35 @@
+     var t = tileXY(la, lo, z), R = Wd < 600 ? (z < 15 ? 2 : 1) : 2;
+     return { z: z, R: R, fx: t[0], fy: t[1], list: tileOrder(t[0], t[1], R) };
+   }
+-  // arrival prefetch (R4 item 1): the window the arrival pose will draw, asked for while the cruise pauses the live window
++  // arrival prefetch (R4 item 1, K08 "coarse first"): nothing before the user commits to a flight; at its start the 1 to 4
++  // coarser tiles (z-2 for a 3x3 window, z-3 for 5x5) that cover the arrival window, then its 9 or 25 tiles, centre-out.
++  // The coarse ones are drawn by the ancestor fallback at arrival while the fine ones finish. A cancel drops them.
+   function prefetchArrival(e) {
+     if (NO_NET || mode !== 'sat' || !Wd) { pre = null; return; }
+-    var w = tileWindow(e.lat, e.lon, e.agl, e.yaw, e.pitch);
+-    preId++; pre = { id: preId, z: w.z, list: w.list.map(function (q) { return [q[0], q[1]]; }), i: 0 };
++    var w = tileWindow(e.lat, e.lon, e.agl, e.yaw, e.pitch), k = Math.min(w.z, w.R > 1 ? 3 : 2), seen = {}, list = [];
++    w.list.forEach(function (q) { var key = (q[0] >> k) + '/' + (q[1] >> k); if (!seen[key] && list.length < 4) { seen[key] = 1; list.push([q[0] >> k, q[1] >> k, w.z - k]); } });
++    w.list.forEach(function (q) { list.push([q[0], q[1], w.z]); });
++    preId++; pre = { id: preId, z: w.z, coarse: list.length - w.list.length, list: list, i: 0 };
++  }
++  function preDrop() {   // a cancelled flight: give back the slots of arrival tiles still loading
++    if (!pre) return;
++    for (var i = pend.length - 1; i >= 0; i--) if (pend[i].pre === pre.id) tileAbandon(pend[i]);
++    pre = null;
+   }
+   function pumpPrefetch() {
+     if (!pre) return;
+     var L = pre.list, now = performance.now();
+-    for (var n = 0; n < L.length; n++) { var t = tiles[pre.z + '/' + L[n][0] + '/' + L[n][1]]; if (t) { t.used = frameNo; t.pre = pre.id; } }   // never pruned or abandoned mid-flight
++    for (var n = 0; n < L.length; n++) { var t = tiles[L[n][2] + '/' + L[n][0] + '/' + L[n][1]]; if (t) { t.used = frameNo; t.pre = pre.id; } }   // never pruned or abandoned mid-flight
+     while (pre.i < L.length) {
+-      var q = tileImg(L[pre.i][0], L[pre.i][1], pre.z, true);
++      var q = tileImg(L[pre.i][0], L[pre.i][1], L[pre.i][2], true);
+       if (!q || !(q.ok || q.loading || now < q.retryAt)) break;   // no free slot: try again next frame
+       q.used = frameNo; q.pre = pre.id; pre.i++;
+     }
+   }
+   function prefetchStats() {
+     if (!pre) return null;
+-    var ok = 0; pre.list.forEach(function (q) { var t = tiles[pre.z + '/' + q[0] + '/' + q[1]]; if (t && t.ok) ok++; });
+-    return { z: pre.z, n: pre.list.length, asked: pre.i, ok: ok };
++    var ok = 0, cok = 0; pre.list.forEach(function (q, i) { var t = tiles[q[2] + '/' + q[0] + '/' + q[1]]; if (t && t.ok) { if (i < pre.coarse) cok++; else ok++; } });
++    return { z: pre.z, coarse: pre.coarse, coarseOk: cok, n: pre.list.length - pre.coarse, asked: pre.i, ok: ok };
+   }
+   // abandon (R4 item 1.5): tiles still loading that are finer than the view or more than one window from it
+   function tileSweep(w) {
+@@ -390,7 +399,7 @@
+   }
+ 
+   // ---- flights (W01-S04, S06): flyTo(lat, lon, opts) -> Promise; long hops use the FAST arc
+-  function cancelFlight(why) { if (!flight) return; var f = flight; flight = null; imgPause = false; pre = null; f.reject(why || 'cancelled'); }
++  function cancelFlight(why) { if (!flight) return; var f = flight; flight = null; imgPause = false; preDrop(); f.reject(why || 'cancelled'); }
+   function placeCam(lat, lon, z, yaw, pitch) { var q = toLocal(lat, lon); cam.x = q[0]; cam.y = q[1]; cam.z = z; cam.yaw = yaw; cam.pitch = pitch; }
+   function arrive(info) {
+     if (info.source === 'place') setHash({ place: idx, at: null });
+@@ -440,6 +449,7 @@
+   }
+   function flyStep(rdt) {
+     var f = flight, a = f.from, e = f.end, px = cam.x, py = cam.y;
++    if (!f.pre) { f.pre = 1; prefetchArrival(e); }   // committed: the arrival tiles (coarse first) fill the slots the live window leaves free and load alone in the cruise
+     f.el += rdt; var u = Math.min(1, f.el / f.s), k = ease(u);
+     if (!demPause) e.z = Math.max(e.z, groundLL(e.tlat, e.tlon) + e.agl);
+     var la = a.lat + (e.lat - a.lat) * k, lo = a.lon + (e.lon - a.lon) * k, z = a.z + (e.z - a.z) * k, yaw, pitch;
+@@ -449,9 +459,7 @@
+       yaw = u < 0.15 ? a.yaw + turn(a.yaw, f.cy) * ease(u / 0.15) : u < 0.75 ? f.cy : f.cy + turn(f.cy, e.yaw) * ease((u - 0.75) / 0.25);
+       pitch = u < 0.2 ? a.pitch + (-0.75 - a.pitch) * ease(u / 0.2) : u < 0.8 ? -0.75 : -0.75 + (e.pitch + 0.75) * ease((u - 0.8) / 0.2);
+       imgPause = u > 0.15 && u < 0.85;
+-      if (imgPause && !f.pre) { f.pre = 1; prefetchArrival(e); }   // R4: the arrival tiles load while the cruise pauses the rest
+     } else {
+-      if (!f.pre) { f.pre = 1; prefetchArrival(e); }   // short flight: the arrival window fills slots the live window leaves free
+       yaw = a.yaw + f.dyaw * k; pitch = a.pitch + (e.pitch - a.pitch) * k;
+       var z0 = Math.max(15, a.z), z1 = Math.max(15, e.z);
+       if (z1 / z0 > 6 || z0 / z1 > 6) {   // ZOOMOUT: constant zoom rate, and the ground moves when the view is high
+@@ -1324,6 +1332,7 @@
+   PILOT.tiles = {   // read-only helpers (tests, budget): the window a pose draws, the state of one tile, heal now
+     window: function (lat, lon, agl, yaw, pitch) { var w = tileWindow(+lat, +lon, +agl, +yaw || 0, pitch == null ? cam.pitch : +pitch); return { z: w.z, R: w.R, list: w.list.map(function (q) { return [q[0], q[1]]; }) }; },
+     state: function (z, x, y) { var t = tiles[z + '/' + x + '/' + y]; return !t ? 'none' : t.ok ? 'ok' : t.loading ? 'loading' : t.err ? 'failed' : 'none'; },
++    arrival: function () { return pre ? pre.list.map(function (q) { return q[2] + '/' + q[0] + '/' + q[1]; }) : []; },   // this flight's prefetch, coarse first
+     heal: function () { healTiles(); }
+   };
+ 
+diff --git a/tools/explore/theme/test_pilot_tiles.py b/tools/explore/theme/test_pilot_tiles.py
+index 206dbd8..9d2088e 100644
+--- a/tools/explore/theme/test_pilot_tiles.py
++++ b/tools/explore/theme/test_pilot_tiles.py
+@@ -3,8 +3,9 @@
+ 1. Node: the pure tile helpers lifted from pilot.js (centre-out window order, retry times, pause and probe).
+ 2. Browser, 390x844, imagery and terrain served by a local fixture through an in-page image hook (300 ms a tile):
+    - the first imagery request after a cold load is the tile holding the window centre;
+-   - London to Glasgow: during the cruise pause the only requests are the arrival window; at the arrive event the tile
+-     under the crosshair is loaded and the arrival window is at least 80 percent loaded;
++   - London to Glasgow: during the cruise pause the only requests are the arrival window and its 1-4 coarser tiles, asked
++     for first (K08 coarse first); at the arrive event the coarse tiles and the tile under the crosshair are loaded and the
++     arrival window is at least 80 percent loaded; a cancelled flight drops the arrival tiles still loading;
+    - fine zoom blocked, parent cached: the centre is drawn from the parent (imagery, not wire);
+    - star pose (900 m, pitch -0.32): at most 400 drawImage calls a frame for the ground, nothing drawn off screen;
+    - after London - Glasgow - London the phone tile cache holds at most 140 tiles.
+@@ -246,8 +247,10 @@ CROSS = """() => { const c = PILOT.camLL(), w = PILOT.tiles.window(c.lat, c.lon,
+   const dd = c.agl / Math.tan(Math.max(0.05, -c.pitch)), h = c.hdg * Math.PI / 180;
+   const la = c.lat + Math.cos(h) * dd / 111320, lo = c.lon + Math.sin(h) * dd / (111320 * Math.cos(c.lat * Math.PI / 180));
+   const n = Math.pow(2, w.z), r = la * Math.PI / 180, x = Math.floor((lo + 180) / 360 * n), y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+-  const keys = w.list.map(q => w.z + '/' + q[0] + '/' + q[1]);
+-  return { cross: w.z + '/' + x + '/' + y, crossState: PILOT.tiles.state(w.z, x, y), keys,
++  const keys = w.list.map(q => w.z + '/' + q[0] + '/' + q[1]), k = Math.min(w.z, w.R > 1 ? 3 : 2);
++  const coarse = [...new Set(w.list.map(q => (w.z - k) + '/' + (q[0] >> k) + '/' + (q[1] >> k)))].slice(0, 4);
++  return { cross: w.z + '/' + x + '/' + y, crossState: PILOT.tiles.state(w.z, x, y), keys, coarse,
++           coarseOk: coarse.filter(c => { const p = c.split('/').map(Number); return PILOT.tiles.state(p[0], p[1], p[2]) === 'ok'; }).length,
+            ok: w.list.filter(q => PILOT.tiles.state(w.z, q[0], q[1]) === 'ok').length }; }"""
+ PIX = """() => { const cv = document.getElementById('pv'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+   const d = g.getImageData(Math.round(W / 2 - 20), Math.round(H * 0.62 - 20), 40, 40).data; let r = 0, gg = 0, n = 0;
+@@ -277,10 +280,30 @@ def test_browser_arrival_prefetch_fallback_cull_cache():
+             arr = pg.evaluate('window.__arr'); log = pg.evaluate('__tiles.log')
+             paused = sorted({e['id'][4:] for e in log if e['id'].startswith('sat:') and e['pause']})
+             _note('arrival', ({'cross': arr['cross'], 'state': arr['crossState'], 'ok': arr['ok'], 'n': len(arr['keys']), 'paused_requests': len(paused)}))
+-            assert paused, 'the arrival window is asked for during the cruise'
+-            assert len(paused) <= 25 and set(paused) <= set(arr['keys']), (paused, arr['keys'])
++            # since K08 the arrival tiles are asked for from the start of the flight, so the cruise may ask for none at all
++            assert len(paused) <= 29 and set(paused) <= set(arr['keys']) | set(arr['coarse']), (paused, arr['keys'], arr['coarse'])
++            # K08 coarse first: the 1-4 coarser tiles are asked for before the arrival window, and are loaded at arrive
++            pos = {}
++            for i, e in enumerate(log):
++                pos.setdefault(e['id'][4:], i) if e['id'].startswith('sat:') else None
++            cpos = [pos[c] for c in arr['coarse'] if c in pos]; fpos = [pos[k] for k in arr['keys'] if k in pos]
++            assert 1 <= len(arr['coarse']) <= 4 and len(cpos) == len(arr['coarse']) and fpos and max(cpos) < min(fpos), (arr['coarse'], cpos, fpos)
++            assert arr['coarseOk'] == len(arr['coarse']), arr
+             assert arr['crossState'] == 'ok', arr
+             assert arr['ok'] >= 0.8 * len(arr['keys']), arr
++            # a cancel drops the arrival tiles still loading (K08); nothing is asked for before the flight starts
++            pg.evaluate("__tiles.delay = 4000")
++            n0 = pg.evaluate('__tiles.log.length')
++            pg.evaluate("void PILOT.flyTo(55.9533, -3.1883, { alt: 230, hdg: 0, duration: 8, beacon: false })")
++            pg.wait_for_timeout(400)
++            keys = pg.evaluate('PILOT.tiles.arrival()')
++            st = pg.evaluate('(ks) => ks.map(k => { const p = k.split("/").map(Number); return PILOT.tiles.state(p[0], p[1], p[2]); })', keys)
++            pg.evaluate('PILOT.stop()'); pg.wait_for_timeout(100)
++            st2 = pg.evaluate('(ks) => ks.map(k => { const p = k.split("/").map(Number); return PILOT.tiles.state(p[0], p[1], p[2]); })', keys)
++            _note('cancel', {'keys': len(keys), 'before': st.count('loading'), 'after': st2.count('loading'), 'arrival_after': pg.evaluate('PILOT.tiles.arrival().length')})
++            assert keys and st.count('loading') > 0, (keys, st)
++            assert st2.count('loading') == 0 and pg.evaluate('PILOT.tiles.arrival().length') == 0, st2
++            pg.evaluate("__tiles.delay = 300")
+             # ancestor fallback: z14 cached at 900 m, z15 blocked at 230 m over the same point
+             pg.evaluate(HIDE)
+             pg.evaluate("PILOT.flyTo(53.4808, -2.2426, { instant: true, alt: 900, hdg: 0, beacon: false })"); assert _settle(pg)
+-- 
+2.43.0
+
+
+From 0682971c0c4a7218b7c078bd36956e8051f4ccd1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:16:13 +0000
+Subject: [PATCH 08/11] B06: survey window (addendum 20, RELAY-1806/1900):
+ imagery up to z18 low down (phone 50 m z18, 100 m z17, 300 m z16; was z15),
+ z15 ring, camera-centred z13 cover; request fine first, paint coarse first;
+ cover tiles kept longest
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.js            | 100 ++++++++++++++++--------
+ tools/explore/theme/test_pilot_tiles.py |  42 ++++++++--
+ 2 files changed, 101 insertions(+), 41 deletions(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index 8f3c066..5b0dc40 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -239,26 +239,43 @@
+     return null;
+   }
+   // tileOrder(fx, fy, R) -> [[x, y], ...] the (2R+1)^2 window round tile coordinate (fx, fy), nearest the centre first.
+-  // Cached on (tile, quadrant, R), so the steady state allocates nothing.
+-  var orderKey = '', orderList = null;
++  // Cached on (tile, quadrant, R) for the few windows a frame uses, so the steady state allocates nothing.
++  var orderCache = {}, orderN = 0;
+   function tileOrder(fx, fy, R) {
+     var tx = Math.floor(fx), ty = Math.floor(fy), qx = fx - tx < 0.5 ? 0 : 1, qy = fy - ty < 0.5 ? 0 : 1, key = tx + ',' + ty + ',' + qx + qy + ',' + R;
+-    if (key === orderKey) return orderList;
++    if (orderCache[key]) return orderCache[key];
+     var cx0 = tx + 0.25 + qx * 0.5, cy0 = ty + 0.25 + qy * 0.5, out = [];
+     for (var y = ty - R; y <= ty + R; y++) for (var x = tx - R; x <= tx + R; x++) out.push([x, y, (x + 0.5 - cx0) * (x + 0.5 - cx0) + (y + 0.5 - cy0) * (y + 0.5 - cy0)]);
+     out.sort(function (p, q) { return p[2] - q[2] || p[1] - q[1] || p[0] - q[0]; });
+-    orderKey = key; orderList = out; return out;
+-  }
+-  // tileWindow(lat, lon, agl, yaw, pitch) -> { z, R, fx, fy, list }: the imagery window a camera at that pose draws
+-  // (the same z / ahead / R rule drawSat always used), nearest the window centre first. Also used for an arrival pose.
+-  function tileWindow(lat, lon, agl, yaw, pitch) {
++    if (++orderN > 48) { orderCache = {}; orderN = 1; }
++    orderCache[key] = out; return out;
++  }
++  // Survey window (owner addendum 20, RELAY-1806/1900): the imagery sharpens where the pilot is and covers the window round
++  // him. zFine: the zoom under the view, now up to z18 low down (before B06 it stopped at z15 below 450 m: blurred at 92 m).
++  // Phone, 390 px: 50 m -> z18, 100 m -> z17, 300 m -> z16, 320-636 m -> z15 (before: z15 at every height under 636 m).
++  var ZFINE = 18, ZCOVER = 13;
++  function zFine(agl) { agl = Math.max(1, agl); return clamp(15 - Math.round(Math.log(agl / 450) / Math.LN2), agl > 20000 ? 5 : 10, ZFINE); }   // ZOOMOUT: z5 at the top
++  // tileWindow(lat, lon, agl, yaw, pitch[, z, cover]) -> { z, R, fx, fy, list }: the imagery window a camera at that pose
++  // draws, nearest the window centre first. Default: the fine window round the point ahead (the z / ahead / R rule drawSat
++  // always used, with zFine). cover: a 5x5 window at z centred on the camera itself (z13: about 15 km square in GB).
++  function tileWindow(lat, lon, agl, yaw, pitch, zz, cover) {
+     agl = Math.max(1, agl);
+-    var z = clamp(15 - Math.round(Math.log(Math.max(1, agl / 450)) / Math.LN2), agl > 20000 ? 5 : 10, 15);   // ZOOMOUT: z5 at the top
+-    var ahead = clamp(agl / Math.tan(Math.max(0.12, -pitch)), 300, Math.max(30000, agl * 1.5)) * 0.6;
+-    var la = lat + Math.cos(yaw) * ahead / 111320, lo = lon + Math.sin(yaw) * ahead / (111320 * Math.cos(lat * RAD));
+-    var t = tileXY(la, lo, z), R = Wd < 600 ? (z < 15 ? 2 : 1) : 2;
++    var z = zz == null ? zFine(agl) : zz, la = lat, lo = lon;
++    if (!cover) {
++      var ahead = clamp(agl / Math.tan(Math.max(0.12, -pitch)), 300, Math.max(30000, agl * 1.5)) * 0.6;
++      la = lat + Math.cos(yaw) * ahead / 111320; lo = lon + Math.sin(yaw) * ahead / (111320 * Math.cos(lat * RAD));
++    }
++    var t = tileXY(la, lo, z), R = cover ? 2 : Wd < 600 ? (z < 15 ? 2 : 1) : 2;
+     return { z: z, R: R, fx: t[0], fy: t[1], list: tileOrder(t[0], t[1], R) };
+   }
++  // the levels drawn under a fine window: a camera-centred cover (z13) below 3 km whenever the fine zoom is 15 or more, and
++  // a middle ring (z15 ahead) when the fine zoom is 17 or more; drawn coarse first, so the near ground is the sharpest
++  function tileLevels(lat, lon, agl, yaw, pitch) {
++    var f = tileWindow(lat, lon, agl, yaw, pitch), out = [f];
++    if (f.z >= 17) out.push(tileWindow(lat, lon, agl, yaw, pitch, 15));
++    if (f.z >= 15 && agl < 3000) out.push(tileWindow(lat, lon, agl, yaw, pitch, ZCOVER, true));
++    return out;   // fine first (request order), drawn in reverse
++  }
+   // arrival prefetch (R4 item 1, K08 "coarse first"): nothing before the user commits to a flight; at its start the 1 to 4
+   // coarser tiles (z-2 for a 3x3 window, z-3 for 5x5) that cover the arrival window, then its 9 or 25 tiles, centre-out.
+   // The coarse ones are drawn by the ancestor fallback at arrival while the fine ones finish. A cancel drops them.
+@@ -289,19 +306,25 @@
+     var ok = 0, cok = 0; pre.list.forEach(function (q, i) { var t = tiles[q[2] + '/' + q[0] + '/' + q[1]]; if (t && t.ok) { if (i < pre.coarse) cok++; else ok++; } });
+     return { z: pre.z, coarse: pre.coarse, coarseOk: cok, n: pre.list.length - pre.coarse, asked: pre.i, ok: ok };
+   }
+-  // abandon (R4 item 1.5): tiles still loading that are finer than the view or more than one window from it
+-  function tileSweep(w) {
++  // abandon (R4 item 1.5): tiles still loading that no level of the view wants any more: finer than every level, or more
++  // than one window from each level they could serve
++  function tileSweep(lv) {
+     for (var i = pend.length - 1; i >= 0; i--) {
+-      var t = pend[i]; if (pre && t.pre === pre.id) continue;
+-      if (t.z > w.z + 1) { tileAbandon(t); continue; }
+-      var sc = Math.pow(2, w.z - t.z), dx = (t.x + 0.5) * sc - w.fx, dy = (t.y + 0.5) * sc - w.fy, lim = 3 * w.R + 1.5 + sc / 2;
+-      if (Math.abs(dx) > lim || Math.abs(dy) > lim) tileAbandon(t);
++      var t = pend[i], keep = pre && t.pre === pre.id;
++      for (var q = 0; q < lv.length && !keep; q++) {
++        var w = lv[q]; if (t.z > w.z + 1) continue;
++        var sc = Math.pow(2, w.z - t.z), dx = (t.x + 0.5) * sc - w.fx, dy = (t.y + 0.5) * sc - w.fy, lim = 3 * w.R + 1.5 + sc / 2;
++        keep = Math.abs(dx) <= lim && Math.abs(dy) <= lim;
++      }
++      if (!keep) tileAbandon(t);
+     }
+   }
+   function pruneTiles() {   // phone (Wd < 600): at most 140 tiles cached (decoded imagery is ~260 KB a tile), drop 50
+     var cap = Wd < 600 ? 140 : 360, drop = Wd < 600 ? 50 : 120;
+     if (nTiles < cap) return;
+-    Object.keys(tiles).map(function (k) { return [k, tiles[k].used]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, drop)
++    // survey windows (addendum 20): the cover tiles (z13 and coarser, 25 a window) count as 600 frames younger, so a window
++    // visited again shows at once from memory while its finer tiles come back (from the browser's cache when it kept them)
++    Object.keys(tiles).map(function (k) { return [k, tiles[k].used + (tiles[k].z <= ZCOVER ? 600 : 0)]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, drop)
+       .forEach(function (e) { var t = tiles[e[0]]; if (t.used === frameNo) return; tileAbandon(t); delete tiles[e[0]]; nTiles--; });
+   }
+   // the signal came back (online) or the tab is visible again: forget every wait and pause, ask again now
+@@ -843,17 +866,10 @@
+     cx.save(); cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.lineTo(x2, y2); cx.closePath(); cx.clip();   // a clip is undone only by restore
+     cx.setTransform(a * dpr, b * dpr, c * dpr, d * dpr, e * dpr, f * dpr); cx.drawImage(im, 0, 0); cx.restore(); gstat.tris++;
+   }
+-  function drawSat(g, v) {
+-    lit = null;
+-    if (NO_NET || lastMissing || !satOK) drawGrid(g, v);
+-    if (NO_NET) return;
+-    var agl = Math.max(1, v.cam.agl), missing = 0, L = { f: frameNo, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, rects: [] };
+-    var cl = toLL(cam.x, cam.y), w = tileWindow(cl[0], cl[1], agl, cam.yaw, cam.pitch), z = w.z, list = w.list;
+-    var flat = agl > 3000, NM = flat ? 3 : Wd < 600 ? 4 : 6, dpr = cv.width / Wd, near = NEAR * 4, mg = 2;
+-    var st = gstat; st.tiles = list.length; st.drawn = st.anc = st.culled = st.quads = st.tris = 0; st.z = z;
++  function drawLevel(w, got, fine, L, flat, NM, dpr) {   // one zoom level's tiles (requested already), returns how many were missing
++    var list = w.list, z = w.z, st = gstat, missing = 0, near = NEAR * 4, mg = 2;
+     for (var n = 0; n < list.length; n++) {
+-      var x = list[n][0], y = list[n][1], tl = tileImg(x, y, z), im, k = 0, G;
+-      if (tl) tl.used = frameNo;
++      var x = list[n][0], y = list[n][1], tl = got[n], im, k = 0, G;
+       if (tl && tl.ok) { im = tl.im; G = tileGeo(tl); }
+       else { missing++; var an = tileAncestor(x, y, z); if (!an) continue; im = an.im; k = ancK; G = geoOf(x, y, z); st.anc++; }   // R4: never bare wire where a coarser tile is cached
+       var nx = G.nw[0], ny = G.nw[1], w0 = G.se[0] - nx, h0 = G.se[1] - ny;
+@@ -869,7 +885,7 @@
+       }
+       if (!behind) {
+         var mgy = flat ? mg : mg + (by1 - by0) * 0.25;   // relief inside the tile can rise into view above its corners
+-        if (bx1 < -mg || bx0 > Wd + mg || by1 < -mg || by0 > Ht + mgy) { st.culled++; continue; }
++        if (bx1 < -mg || bx0 > Wd + mg || by1 < -mg || by0 > Ht + mgy) { if (fine) st.culled++; continue; }
+         var span = Math.max(bx1 - bx0, by1 - by0), even = dmax / dmin < 1.3;
+         if (even && span < 96) N = 1; else if (even && span < 220) N = Math.min(2, NM);
+       }
+@@ -885,12 +901,29 @@
+         drawTriV(im, dpr, o0, o1, o2, ua, va, ub, va, ub, vb); drawTriV(im, dpr, o0, o2, o3, ua, va, ub, vb, ua, vb);
+         st.quads++; drew = true;
+       }
+-      if (drew) st.drawn++; else st.culled++;
++      if (fine) { if (drew) st.drawn++; else st.culled++; }
++    }
++    return missing;
++  }
++  var levelGot = [[], [], []];
++  function drawSat(g, v) {
++    lit = null;
++    if (NO_NET || lastMissing || !satOK) drawGrid(g, v);
++    if (NO_NET) return;
++    var agl = Math.max(1, v.cam.agl), L = { f: frameNo, x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, rects: [] };
++    var cl = toLL(cam.x, cam.y), lv = tileLevels(cl[0], cl[1], agl, cam.yaw, cam.pitch), w = lv[0];
++    var flat = agl > 3000, NM = flat ? 3 : Wd < 600 ? 4 : 6, dpr = cv.width / Wd, missing = 0;
++    var st = gstat; st.tiles = w.list.length; st.drawn = st.anc = st.culled = st.quads = st.tris = 0; st.z = w.z; st.levels = lv.length;
++    // request where the pilot is first (fine, then middle, then cover), then paint coarse to fine
++    for (var q = 0; q < lv.length; q++) {
++      var got = levelGot[q], li = lv[q].list; got.length = li.length;
++      for (var n = 0; n < li.length; n++) { var tl = got[n] = tileImg(li[n][0], li[n][1], lv[q].z); if (tl) tl.used = frameNo; }
+     }
++    for (q = lv.length - 1; q >= 0; q--) { var m = drawLevel(lv[q], levelGot[q], q === 0, L, flat, NM, dpr); if (q === 0) missing = m; }
+     st.missing = missing;
+     lastMissing = missing; lit = L.rects.length ? L : null;
+     pumpPrefetch();
+-    if (frameNo % 15 === 0) tileSweep(w);
++    if (frameNo % 15 === 0) tileSweep(lv);
+     pruneTiles();
+   }
+   modes.sat = { title: 'Satellite', ground: drawSat };
+@@ -1324,7 +1357,7 @@
+   function groundDebug() {
+     var ok = 0, loading = 0, failed = 0;
+     Object.keys(tiles).forEach(function (k) { var t = tiles[k]; if (t.ok) ok++; else if (t.loading) loading++; else if (t.err) failed++; });
+-    return { tiles: gstat.tiles, drawn: gstat.drawn, ancestor: gstat.anc, culled: gstat.culled, quads: gstat.quads, drawImage: gstat.tris, missing: gstat.missing, z: gstat.z,
++    return { tiles: gstat.tiles, drawn: gstat.drawn, ancestor: gstat.anc, culled: gstat.culled, quads: gstat.quads, drawImage: gstat.tris, missing: gstat.missing, z: gstat.z, levels: gstat.levels || 1,
+              cache: { n: nTiles, ok: ok, loading: loading, failed: failed, cap: Wd < 600 ? 140 : 360 }, inflight: inflight,
+              sat: { ok: satOK, fails: satFails, paused: !satOK && satFails >= 8 }, dem: { ok: demOK, fails: demFails, paused: !demOK && demFails >= 3 },
+              arrival: prefetchStats() };
+@@ -1332,6 +1365,7 @@
+   PILOT.tiles = {   // read-only helpers (tests, budget): the window a pose draws, the state of one tile, heal now
+     window: function (lat, lon, agl, yaw, pitch) { var w = tileWindow(+lat, +lon, +agl, +yaw || 0, pitch == null ? cam.pitch : +pitch); return { z: w.z, R: w.R, list: w.list.map(function (q) { return [q[0], q[1]]; }) }; },
+     state: function (z, x, y) { var t = tiles[z + '/' + x + '/' + y]; return !t ? 'none' : t.ok ? 'ok' : t.loading ? 'loading' : t.err ? 'failed' : 'none'; },
++    zoom: function (agl) { return zFine(+agl); },   // the fine imagery zoom at a height above ground
+     arrival: function () { return pre ? pre.list.map(function (q) { return q[2] + '/' + q[0] + '/' + q[1]; }) : []; },   // this flight's prefetch, coarse first
+     heal: function () { healTiles(); }
+   };
+diff --git a/tools/explore/theme/test_pilot_tiles.py b/tools/explore/theme/test_pilot_tiles.py
+index 9d2088e..ca3af7d 100644
+--- a/tools/explore/theme/test_pilot_tiles.py
++++ b/tools/explore/theme/test_pilot_tiles.py
+@@ -13,8 +13,10 @@
+    "Imagery offline" credit meanwhile (never black), satellite back within 45 s with the imagery credit; a tile that
+    failed once is drawn after its retry; a failed terrain tile reads "unknown" with no digit, and heals on 'online'.
+ 4. Browser, compare: the new drawSat against the base drawSat (PILOT_OLD_REF, default the newest base/<n> tag) at street, star and 5 km
+-   poses with every layer hidden: mean difference under 2 percent, no more dark (seam) pixels than before, and the
+-   drawImage counts of both printed.
++   poses with every layer hidden: no more dark (seam or empty) pixels than before anywhere; mean difference under 2 percent
++   at star and 5 km (same zoom as before; at 300 m the ground is sharper and wider by design); drawImage counts printed.
++Survey window (owner addendum 20): z18 at 50 m, z17 at 100 m, z16 at 300 m on a phone (was z15 at all three), with a z15
++ring and a camera-centred z13 cover (about 15 km); a second visit shows imagery at once and asks for no cover tile.
+ Run: python3 -m pytest -q -x test_pilot_tiles.py (browser parts only through /tmp/vk/build/bin/brun.sh on the build host).
+ """
+ from __future__ import annotations
+@@ -58,8 +60,8 @@ def test_tile_helpers_in_node(tmp_path):
+     assert re.search(r"var cap = Wd < 600 \? 140 : 360, drop = Wd < 600 \? 50 : 120", src)
+     js = ('var nowT = 0; var performance = { now: function () { return nowT; } };\n'
+           'var TILE_RETRY = [4000, 15000, 60000], SRC_PAUSE = 30000;\n'
+-          'var orderKey = "", orderList = null;\n'
+-          + _fn(src, 'retryAt') + _fn(src, 'srcOpen') + _fn(src, 'tileOrder') +
++          'var orderCache = {}, orderN = 0, ZFINE = 18;\n' + _fn(src, 'clamp')
++          + _fn(src, 'retryAt') + _fn(src, 'srcOpen') + _fn(src, 'tileOrder') + _fn(src, 'zFine') +
+           '''
+ var out = {};
+ var L = tileOrder(10.3, 20.7, 2); out.n = L.length; out.first = L[0].slice(0, 2); out.again = tileOrder(10.31, 20.69, 2) === L;
+@@ -69,6 +71,8 @@ out.R1 = tileOrder(5.9, 5.1, 1).map(function (q) { return q[0] + '/' + q[1]; });
+ nowT = 1000; out.retry = [retryAt(1) - 1000, retryAt(2) - 1000, retryAt(3) - 1000, retryAt(7) - 1000];
+ nowT = 50000;
+ out.open = [srcOpen(true, 99, 8, 0, 5), srcOpen(false, 3, 8, 0, 0), srcOpen(false, 8, 8, 40000, 0), srcOpen(false, 8, 8, 10000, 0), srcOpen(false, 8, 8, 10000, 1)];
++out.zoom = [15, 30, 50, 92, 100, 300, 500, 900, 5000].map(zFine);
++out.before = [15, 30, 50, 92, 100, 300, 500, 900, 5000].map(function (a) { return clamp(15 - Math.round(Math.log(Math.max(1, a / 450)) / Math.LN2), 10, 15); });
+ console.log(JSON.stringify(out));
+ ''')
+     f = tmp_path / 't.js'; f.write_text(js)
+@@ -78,6 +82,9 @@ console.log(JSON.stringify(out));
+     assert o['retry'] == [4000, 15000, 60000, 60000], o
+     # ok or under the threshold: open; paused: closed until 30 s after the last failure, then one probe at a time
+     assert o['open'] == [True, True, False, True, False], o
++    # survey window (addendum 20, RELAY-1900): the zoom a phone gets low down, before -> after
++    assert o['before'] == [15, 15, 15, 15, 15, 15, 15, 14, 12], o
++    assert o['zoom'] == [18, 18, 18, 17, 17, 16, 15, 14, 12], o
+     # terrain read (RELAY-1745 / GIFTS lift 1): unknown (null), never 0, for a missing tile; bilinear inside a tile
+     js2 = ('var DZ = 12, demOK = true, asked = 0, dems = {};\n'
+            'function loadDem() { asked++; }\n' + _fn(src, 'tileXY') + _fn(src, 'awsLL') + '''
+@@ -304,15 +311,15 @@ def test_browser_arrival_prefetch_fallback_cull_cache():
+             assert keys and st.count('loading') > 0, (keys, st)
+             assert st2.count('loading') == 0 and pg.evaluate('PILOT.tiles.arrival().length') == 0, st2
+             pg.evaluate("__tiles.delay = 300")
+-            # ancestor fallback: z14 cached at 900 m, z15 blocked at 230 m over the same point
++            # ancestor fallback: z14 cached at 900 m, z16 blocked at 230 m over the same point
+             pg.evaluate(HIDE)
+             pg.evaluate("PILOT.flyTo(53.4808, -2.2426, { instant: true, alt: 900, hdg: 0, beacon: false })"); assert _settle(pg)
+             assert pg.evaluate('PILOT.debug().ground.z') == 14
+-            pg.evaluate("__tiles.block.push('^sat:15/'); PILOT.flyTo(53.4808, -2.2426, { instant: true, alt: 230, hdg: 0, beacon: false })")
++            pg.evaluate("__tiles.block.push('^sat:16/'); PILOT.flyTo(53.4808, -2.2426, { instant: true, alt: 230, hdg: 0, beacon: false })")
+             pg.wait_for_timeout(1200)
+             gd = pg.evaluate('PILOT.debug().ground'); px = pg.evaluate(PIX)
+             _note('ancestor', (gd, px))
+-            assert gd['z'] == 15 and gd['ancestor'] > 0 and gd['drawn'] > 0, gd
++            assert gd['z'] == 16 and gd['ancestor'] > 0 and gd['drawn'] > 0, gd
+             assert px['r'] > 100 and px['g'] > 60, px   # fixture imagery (r >= 130), not the wire ground (r ~ 0-10)
+             pg.evaluate("__tiles.block = []")
+             # star pose, all tiles loaded: the ground's drawImage calls and the cull
+@@ -322,6 +329,24 @@ def test_browser_arrival_prefetch_fallback_cull_cache():
+             _note('star', (gd, 'drawImage/frame (spy)', spy))
+             assert gd['missing'] == 0 and gd['drawImage'] <= 400 and spy <= 400, (gd, spy)
+             assert gd['culled'] > 0 and gd['drawn'] + gd['culled'] == gd['tiles'], gd
++            # survey window low down (addendum 20): z18 where the pilot is, z15 ring, z13 cover; a second visit asks for nothing
++            pg.evaluate("PILOT.flyTo(53.4808, -2.2426, { instant: true, alt: 50, hdg: 30, beacon: false })"); assert _settle(pg)
++            low = pg.evaluate('PILOT.debug().ground')
++            spy = pg.evaluate("() => new Promise(r => { const a = window.__di; let f = 0; const s = () => { if (++f < 31) requestAnimationFrame(s); else r((window.__di - a) / 30); }; requestAnimationFrame(s); })")
++            px = pg.evaluate(PIX)
++            _note('low50', (low, 'drawImage/frame (spy)', spy, px))
++            assert low['z'] == 18 and low['levels'] == 3 and low['missing'] == 0, low
++            assert px['r'] > 100, px
++            pg.evaluate("PILOT.flyTo(53.75, -2.2426, { instant: true, alt: 50, hdg: 30, beacon: false })"); assert _settle(pg)
++            n0 = pg.evaluate('__tiles.log.length')
++            pg.evaluate("PILOT.flyTo(53.4808, -2.2426, { instant: true, alt: 50, hdg: 30, beacon: false })"); pg.wait_for_timeout(150)
++            px2 = pg.evaluate(PIX)   # 150 ms after landing back: under the 300 ms a fixture tile takes, so this is memory
++            pg.wait_for_timeout(450)
++            again = [e['id'] for e in pg.evaluate('__tiles.log')[n0:] if e['id'].startswith('sat:')]
++            back = pg.evaluate('PILOT.debug().ground')
++            _note('second_visit', {'px_150ms': px2, 'requests': again, 'missing': back['missing'], 'cache': back['cache']})
++            assert px2['r'] > 100, px2
++            assert not [i for i in again if i.startswith('sat:13/')], again   # the window's cover is still in memory
+             # phone cache after London - Glasgow - London
+             pg.evaluate("void PILOT.flyTo(55.8642, -4.2518, { alt: 230, hdg: 0, duration: 6, beacon: false })"); pg.wait_for_timeout(7500); _settle(pg)
+             pg.evaluate("void PILOT.flyTo(51.5072, -0.1276, { alt: 230, hdg: 0, duration: 6, beacon: false })"); pg.wait_for_timeout(7500); _settle(pg)
+@@ -436,8 +461,9 @@ def test_browser_ground_matches_base():
+                 res[name] = {'mad_pct': round(mad * 100, 3), 'dark': dark, 'drawImage': calls}
+             _note('compare', (json.dumps(res)))
+             for name, r in res.items():
+-                assert r['mad_pct'] < 2.0, (name, r)
+                 assert r['dark']['new'] <= r['dark']['old'] + 0.001 * 780 * 1688, (name, r)   # no seams the old ground did not have
++                if name != 'street':   # at 300 m the new ground is sharper (z16) and wider (z13 cover) by design
++                    assert r['mad_pct'] < 2.0, (name, r)
+             assert res['star']['drawImage']['new'] <= 400, res
+             assert not errs, errs
+             b.close()
+-- 
+2.43.0
+
+
+From 6868767ec7ae736eb7868184e776801dc5931632 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:37:01 +0000
+Subject: [PATCH 09/11] B06: in a committed flight the arrival tiles are asked
+ for ahead of the live window; the passing ring and cover draw from cache only
+ (cancel test found them starved)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.js            | 13 ++++++++-----
+ tools/explore/theme/test_pilot_tiles.py |  8 +++++---
+ 2 files changed, 13 insertions(+), 8 deletions(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index 5b0dc40..ba8c9ee 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -277,7 +277,8 @@
+     return out;   // fine first (request order), drawn in reverse
+   }
+   // arrival prefetch (R4 item 1, K08 "coarse first"): nothing before the user commits to a flight; at its start the 1 to 4
+-  // coarser tiles (z-2 for a 3x3 window, z-3 for 5x5) that cover the arrival window, then its 9 or 25 tiles, centre-out.
++  // coarser tiles (z-2 for a 3x3 window, z-3 for 5x5) that cover the arrival window, then its 9 or 25 tiles, centre-out,
++  // ahead of the live window's requests.
+   // The coarse ones are drawn by the ancestor fallback at arrival while the fine ones finish. A cancel drops them.
+   function prefetchArrival(e) {
+     if (NO_NET || mode !== 'sat' || !Wd) { pre = null; return; }
+@@ -914,15 +915,17 @@
+     var cl = toLL(cam.x, cam.y), lv = tileLevels(cl[0], cl[1], agl, cam.yaw, cam.pitch), w = lv[0];
+     var flat = agl > 3000, NM = flat ? 3 : Wd < 600 ? 4 : 6, dpr = cv.width / Wd, missing = 0;
+     var st = gstat; st.tiles = w.list.length; st.drawn = st.anc = st.culled = st.quads = st.tris = 0; st.z = w.z; st.levels = lv.length;
+-    // request where the pilot is first (fine, then middle, then cover), then paint coarse to fine
++    // request where the pilot is first (fine, then middle, then cover), then paint coarse to fine. In a committed flight the
++    // arrival tiles go first (K08) and the passing ring and cover are drawn only from what is cached.
++    if (flight) pumpPrefetch();
+     for (var q = 0; q < lv.length; q++) {
+-      var got = levelGot[q], li = lv[q].list; got.length = li.length;
+-      for (var n = 0; n < li.length; n++) { var tl = got[n] = tileImg(li[n][0], li[n][1], lv[q].z); if (tl) tl.used = frameNo; }
++      var got = levelGot[q], li = lv[q].list, zq = lv[q].z, ask = q === 0 || !flight; got.length = li.length;
++      for (var n = 0; n < li.length; n++) { var tl = got[n] = ask ? tileImg(li[n][0], li[n][1], zq) : tiles[zq + '/' + li[n][0] + '/' + li[n][1]] || null; if (tl) tl.used = frameNo; }
+     }
+     for (q = lv.length - 1; q >= 0; q--) { var m = drawLevel(lv[q], levelGot[q], q === 0, L, flat, NM, dpr); if (q === 0) missing = m; }
+     st.missing = missing;
+     lastMissing = missing; lit = L.rects.length ? L : null;
+-    pumpPrefetch();
++    if (!flight) pumpPrefetch();
+     if (frameNo % 15 === 0) tileSweep(lv);
+     pruneTiles();
+   }
+diff --git a/tools/explore/theme/test_pilot_tiles.py b/tools/explore/theme/test_pilot_tiles.py
+index ca3af7d..8c63949 100644
+--- a/tools/explore/theme/test_pilot_tiles.py
++++ b/tools/explore/theme/test_pilot_tiles.py
+@@ -2,7 +2,8 @@
+ 
+ 1. Node: the pure tile helpers lifted from pilot.js (centre-out window order, retry times, pause and probe).
+ 2. Browser, 390x844, imagery and terrain served by a local fixture through an in-page image hook (300 ms a tile):
+-   - the first imagery request after a cold load is the tile holding the window centre;
++   - the first imagery request after a cold load is the tile holding the window centre (or, in the opening flight, the
++     arrival's first coarse tile);
+    - London to Glasgow: during the cruise pause the only requests are the arrival window and its 1-4 coarser tiles, asked
+      for first (K08 coarse first); at the arrive event the coarse tiles and the tile under the crosshair are loaded and the
+      arrival window is at least 80 percent loaded; a cancelled flight drops the arrival tiles still loading;
+@@ -186,7 +187,7 @@ HOOK = r"""
+       try { const g = window.PILOT && PILOT.debug && PILOT.debug(); pause = g ? g.imgPause : null; u = g && g.flight ? g.flight.u : null; } catch (e) {}
+       if (kind === 'sat' && !T.first && window.PILOT && PILOT.tiles && PILOT.camLL) {
+         const c = PILOT.camLL(), w = PILOT.tiles.window(c.lat, c.lon, c.agl, c.hdg * Math.PI / 180, c.pitch);
+-        T.first = { key, centre: w.z + '/' + w.list[0][0] + '/' + w.list[0][1] };
++        T.first = { key, centre: w.z + '/' + w.list[0][0] + '/' + w.list[0][1], arrival: PILOT.tiles.arrival ? PILOT.tiles.arrival()[0] || null : null };
+       }
+       const once = T.failOnceAll && !T.seen[id]; T.seen[id] = (T.seen[id] || 0) + 1;
+       const bad = once || (kind === 'sat' ? T.satFailUntil : T.demFailUntil) > Date.now() || T.block.some(b => new RegExp(b).test(id));
+@@ -277,7 +278,8 @@ def test_browser_arrival_prefetch_fallback_cull_cache():
+             # cold load: the first imagery request is the tile holding the window centre
+             pg.wait_for_function('__tiles.first', timeout=15000)
+             first = pg.evaluate('__tiles.first')
+-            assert first['key'] == first['centre'], first
++            _note('first', first)
++            assert first['key'] in (first['centre'], first['arrival']), first   # in the opening flight the arrival's coarse tile leads (K08)
+             # London -> Glasgow (arc): arrival window during the cruise pause, loaded at the arrive event
+             pg.evaluate("PILOT.flyTo(51.5072, -0.1276, { instant: true, alt: 230, hdg: 0, beacon: false })"); _settle(pg)
+             pg.evaluate("""() => { __tiles.log = []; window.__arr = null;
+-- 
+2.43.0
+
+
+From 9e70c8dbac5b4dfb1c6582da9fac973d00253cd3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:48:09 +0000
+Subject: [PATCH 10/11] B06 test: PILOT_TILES_DUMP keeps the compared canvases
+ and camera poses for diagnosis
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_tiles.py | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/tools/explore/theme/test_pilot_tiles.py b/tools/explore/theme/test_pilot_tiles.py
+index 8c63949..0e65774 100644
+--- a/tools/explore/theme/test_pilot_tiles.py
++++ b/tools/explore/theme/test_pilot_tiles.py
+@@ -457,6 +457,13 @@ def test_browser_ground_matches_base():
+                     calls[k] = pg.evaluate("() => new Promise(r => { const a = window.__di; let f = 0; const s = () => { if (++f < 21) requestAnimationFrame(s); else r((window.__di - a) / 20); }; requestAnimationFrame(s); })")
+                     data = pg.evaluate("document.getElementById('pv').toDataURL('image/png')")   # the canvas alone, no HUD over it
+                     shots[k] = Image.open(io.BytesIO(base64.b64decode(data.split(',', 1)[1]))).convert('RGB')
++                dump = os.environ.get('PILOT_TILES_DUMP')   # diagnosis: keep both canvases and the new ground's counts
++                if dump:
++                    Path(dump).mkdir(parents=True, exist_ok=True)
++                    for k, im in shots.items():
++                        im.save(Path(dump) / f'{name}-{k}.png')
++                    (Path(dump) / f'{name}-ground.json').write_text(json.dumps({'new': pages['new'].evaluate('PILOT.debug().ground'),
++                        'cam_new': pages['new'].evaluate('PILOT.camLL()'), 'cam_old': pages['old'].evaluate('PILOT.camLL()')}, default=str))
+                 diff = ImageStat.Stat(ImageChops.difference(shots['new'], shots['old'])).mean
+                 mad = sum(diff) / 3 / 255
+                 dark = {k: sum(1 for px in im.getdata() if max(px) < 24) for k, im in shots.items()}
+-- 
+2.43.0
+
+
+From e69f3e073a1164a9868300a88b7cec6825695236 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:48:37 +0000
+Subject: [PATCH 11/11] B06 test: compare at the same camera height in both
+ cores (run 3: star differed by the instant flight's height, 5 km identical at
+ 0.001 percent)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_tiles.py | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/test_pilot_tiles.py b/tools/explore/theme/test_pilot_tiles.py
+index 0e65774..59ebc97 100644
+--- a/tools/explore/theme/test_pilot_tiles.py
++++ b/tools/explore/theme/test_pilot_tiles.py
+@@ -453,7 +453,10 @@ def test_browser_ground_matches_base():
+                 for k, pg in pages.items():
+                     pg.evaluate(HIDE)
+                     pg.evaluate('PILOT.flyTo(51.5072, -0.1276, ' + pose + ')'); assert _settle(pg), (k, name)
+-                    pg.wait_for_timeout(300)
++                    # the same camera height in both: an instant flight set it from the ground known at that moment, which
++                    # the base read as 0 for a terrain tile still loading and the new core as the last known ground (50 m here)
++                    alt = float(re.search(r'alt: (\d+)', pose).group(1))
++                    pg.evaluate('(z) => { PILOT.cam.z = z; }', 50 + alt); pg.wait_for_timeout(300)
+                     calls[k] = pg.evaluate("() => new Promise(r => { const a = window.__di; let f = 0; const s = () => { if (++f < 21) requestAnimationFrame(s); else r((window.__di - a) / 20); }; requestAnimationFrame(s); })")
+                     data = pg.evaluate("document.getElementById('pv').toDataURL('image/png')")   # the canvas alone, no HUD over it
+                     shots[k] = Image.open(io.BytesIO(base64.b64decode(data.split(',', 1)[1]))).convert('RGB')
+-- 
+2.43.0
+

@@ -1,8 +1,13 @@
 {
  "cluster": "recommendation builds",
- "ended": null,
+ "ended": "2026-12-06T18:49:22Z",
  "id": "B06",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B06.json",
+ "lessons": [
+  "Request order is the product: in a committed flight the arrival tiles must go before the live window or the passing cover starves them.",
+  "Compare old and new renderers at a pinned camera; an instant flight sets height from whatever ground is known at that moment.",
+  "Pytest hides stdout of passing tests: write measurements to a file so a single browser run yields numbers."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -47,14 +52,25 @@
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B06",
- "report": null,
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/B06.patch",
+ "product": {
+  "base": "1b975ca3888c95c172a166193172db8ee764a155",
+  "base_tag": "base/2",
+  "branch": "pkg/B06",
+  "commits": 11,
+  "head": "e69f3e073a1164a9868300a88b7cec6825695236",
+  "repo": "Ventusltd/cosmic",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/B06.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 55,
  "started": "2026-12-06T16:46:22Z",
- "status": "active",
+ "status": "blocked",
+ "summary": "Satellite ground built on pkg/B06 (e69f3e0): coarse-first arrival prefetch with cancel, ancestor fallback, cull and vertex grid, retry/pause/heal, bilinear unknown-safe terrain, and a survey window (z18/z17/z16 at 50/100/300 m on a phone, was z15; z13 cover). All functional browser tests green in run 3; the base-comparison test is red at one pose with a suspected test-setup cause, fix committed but unverified (browser budget spent).",
  "title": "Satellite ground: arrival prefetch, fallback tiles, cull, tiles heal",
- "updated": "2026-12-06T18:37:08Z",
+ "updated": "2026-12-06T18:49:22Z",
  "uses": [
   "R4",
   "R5",
