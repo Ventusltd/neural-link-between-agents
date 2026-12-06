@@ -1,0 +1,311 @@
+From bc35fc1668f05f483f745f15684aa570d6cb9920 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 18:55:05 +0000
+Subject: [PATCH 1/2] Drone View: the context card no longer says towers are
+ assumed or infilled (owner addendum 5; rule H18)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index c7b9ee3..2bb4cd4 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -433,7 +433,7 @@
+       var k = D.createElement('code'); k.textContent = f.key;
+       li.appendChild(a); li.appendChild(k); ul.appendChild(li);
+     });
+-    $('c-ctx').textContent = (P.lines || []).length + ' grid line runs and ' + (P.subs || []).length + ' substations within 6 km (OpenStreetMap, ODbL). Towers: assumed at mapped vertices, infill and shape estimated.';
++    $('c-ctx').textContent = (P.lines || []).length + ' grid line runs and ' + (P.subs || []).length + ' substations within 6 km (OpenStreetMap, ODbL). Towers are not drawn where none are mapped; overhead or underground is not recorded.';
+   }
+   function showCard(o, internal) {
+     var el = $('card');
+-- 
+2.43.0
+
+
+From 91935cdfd89ac13f15c13f745505935d884eddb9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 19:10:11 +0000
+Subject: [PATCH 2/2] Drone View DARK: Nearest grid shows the substation answer
+ at once and says while UKPN secondaries load (D2); legible.css last, no token
+ redefinition, view row on the type scale
+
+RELAY-1906 D2 and RELAY-1908.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/inject.py               |  2 +-
+ tools/explore/theme/pilot-dark.js           | 74 +++++++++++++-----
+ tools/explore/theme/pilot-highway.css       |  8 +-
+ tools/explore/theme/pilot.html              |  2 +-
+ tools/explore/theme/test_pilot_dark_near.py | 87 +++++++++++++++++++++
+ 5 files changed, 150 insertions(+), 23 deletions(-)
+ create mode 100644 tools/explore/theme/test_pilot_dark_near.py
+
+diff --git a/tools/explore/theme/inject.py b/tools/explore/theme/inject.py
+index d065934..c0e3efc 100644
+--- a/tools/explore/theme/inject.py
++++ b/tools/explore/theme/inject.py
+@@ -40,7 +40,7 @@ PILOT_FILES = (('pilot.css', 'pilot/pilot.css'), ('pilot.js', 'pilot/pilot.js'),
+ PILOT_PAGE = ('pilot.html', 'pilot/index.html')
+ # Pilot-200 modules (W10 CAPSTAN-41): every theme/pilot-<name>.js / .css is copied to pilot/ and tagged into the page
+ # at the markers below, in contract order (CONTRACT.md section 1: plain tags, no defer). Absent modules get no tag.
+-PILOT_MODULE_ORDER = ('budget', 'sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'highway', 'view', 'ticker', 'subfind', 'stick', 'opening', 'zoomout', 'hyperjump', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
++PILOT_MODULE_ORDER = ('budget', 'sheet', 'estate', 'goto', 'modes', 'ukpn', 'grid', 'graph', 'lines3d', 'repd', 'vicinity', 'lightning', 'nav', 'lidar', 'horizon', 'dark', 'darkfx', 'highway', 'view', 'ticker', 'subfind', 'stick', 'opening', 'zoomout', 'hyperjump', 'arrival', 'back', 'compass', 'offline', 'legible')   # legible last: the token/type/focus layer (UI2 LEGIBILITY)
+ PILOT_MODULE_RE = re.compile(r'^pilot-([a-z0-9]+)\.(js|css)$')
+ PILOT_CSS_MARK, PILOT_JS_MARK = '<!--pilot-module-css-->', '<!--pilot-module-js-->'
+ DRONE_ALIAS = ('drone/index.html', '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Drone View</title>'
+diff --git a/tools/explore/theme/pilot-dark.js b/tools/explore/theme/pilot-dark.js
+index c105fe1..fb05d11 100644
+--- a/tools/explore/theme/pilot-dark.js
++++ b/tools/explore/theme/pilot-dark.js
+@@ -350,22 +350,57 @@ const finite = h => (Number.isFinite(h) ? h : 0);
+   }
+   var HDG = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+   function fmtD(m) { if (m == null || !isFinite(m)) return 'unknown'; return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' km'; }   // unknown, never zero
++  // D2 (WP13 builder, RELAY-1906): show what is known at once, refine when the UKPN secondaries answer. The substation
++  // answer comes in milliseconds; the secondaries wait for their 2 MB archive (held in flight by the phone budget's
++  // gate), so the readout no longer waits for every query. Each source keeps its own latest answer (a position, not a
++  // distance: distances are taken from the camera at drawing time) and the readout says in words which sources it covers.
++  // NEARPICK-BEGIN (pure: no closure state; test_pilot_dark_near.py runs it in node)
++  function nearPick(parts, here, dist) {
++    // parts: { sub: cand|null|undefined, line: cand|null, ukpn: { state: 'hidden'|'pending'|'ok'|'error', cand: cand|null } }
++    // cand: { name, kind, kv, lat, lon }. undefined = not answered yet. Returns { near: cand+{d}|null, scope: text }.
++    var list = [];
++    function add(c) { if (!c) return; var d = dist(here.lat, here.lon, c.lat, c.lon); if (d == null || !isFinite(d)) return; var o = {}; for (var k in c) o[k] = c[k]; o.d = d; list.push(o); }
++    add(parts.sub); add(parts.line);
++    var u = parts.ukpn || { state: 'hidden' };
++    if (u.state === 'ok') add(u.cand);
++    list.sort(function (a, b) { return a.d - b.d; });
++    var scope = '';
++    if (parts.sub === undefined) scope = 'substations not answered yet';
++    else if (u.state === 'pending') scope = 'substation or line; UKPN secondaries loading';
++    else if (u.state === 'error') scope = 'substation or line; UKPN secondaries not loaded';
++    return { near: list[0] || null, scope: scope };
++  }
++  // NEARPICK-END
++  var NP = { tok: 0, sub: undefined, subTok: 0, ukpn: { state: 'hidden', cand: null }, ukpnTok: 0, ukpnBusy: false };
+   function refreshNear() {
+     var c = P.camLL ? P.camLL() : null; if (!c) return;
+-    var cands = [], pending = 0, G = geo();
+-    function dist(lat, lon) { return P.dist ? P.dist(c.lat, c.lon, lat, lon) : null; }   // no geodesy: unknown, not 0 m
+-    function finish() {
+-      if (pending > 0) return;
+-      var ln = nearestLine(c.lat, c.lon, S.R);
+-      if (ln) cands.push({ name: ln.kv + ' kV line', kind: 'line', kv: ln.kv, d: ln.km * 1000, lat: ln.lat, lon: ln.lon });
+-      cands = cands.filter(function (x) { return x.d != null && isFinite(x.d); });
+-      cands.sort(function (a, b) { return a.d - b.d; });
+-      S.near = cands[0] || null; renderStatus();
++    var tok = ++NP.tok;
++    function dist(la1, lo1, la2, lo2) { return P.dist ? P.dist(la1, lo1, la2, lo2) : null; }   // no geodesy: unknown, not 0 m
++    function show() {
++      var cc = P.camLL ? P.camLL() : c, ln = nearestLine(cc.lat, cc.lon, S.R);
++      var r = nearPick({ sub: NP.sub, line: ln ? { name: ln.kv + ' kV line', kind: 'line', kv: ln.kv, lat: ln.lat, lon: ln.lon } : null, ukpn: NP.ukpn }, cc, dist);
++      S.near = r.near; S.nearScope = r.scope; renderStatus();
++    }
++    ask('grid', c.lat, c.lon, 1, 0, function (l) {
++      if (tok < NP.subTok) return; NP.subTok = tok;
++      var o = l[0]; NP.sub = o ? { name: o.name, kind: 'substation', kv: o.kv, lat: o.lat, lon: o.lon } : null; show();
++    });
++    if (!visible('ukpn')) NP.ukpn = { state: 'hidden', cand: null };
++    else {
++      if (NP.ukpn.state === 'hidden') NP.ukpn = { state: 'pending', cand: null };
++      if (!NP.ukpnBusy) {   // one question in flight at a time: no pile of callbacks while the archive is held
++        NP.ukpnBusy = true;
++        ask('ukpn', c.lat, c.lon, 1, 0, function (l, meta) {
++          NP.ukpnBusy = false;
++          if (tok < NP.ukpnTok || !visible('ukpn')) return; NP.ukpnTok = tok;
++          var o = l[0];
++          NP.ukpn = meta && meta.state === 'error' ? { state: 'error', cand: null }
++            : { state: 'ok', cand: o ? { name: 'UKPN secondary ' + (o.id || ''), kind: 'ukpn', kv: o.voltage, lat: o.lat, lon: o.lon } : null };
++          show();
++        });
++      }
+     }
+-    pending++; ask('grid', c.lat, c.lon, 1, 0, function (l) { var o = l[0]; if (o) cands.push({ name: o.name, kind: 'substation', kv: o.kv, d: o.d != null ? o.d : dist(o.lat, o.lon), lat: o.lat, lon: o.lon }); pending--; finish(); });
+-    if (visible('ukpn')) { pending++; ask('ukpn', c.lat, c.lon, 1, 0, function (l) { var o = l[0]; if (o) cands.push({ name: 'UKPN secondary ' + (o.id || ''), kind: 'ukpn', kv: o.voltage, d: o.m != null ? o.m : dist(o.lat, o.lon), lat: o.lat, lon: o.lon }); pending--; finish(); }); }
+-    if (!pending) finish();
+-    void G;
++    show();   // what is known now (the line geometry, earlier answers); the grid answer usually lands synchronously before this
+   }
+   function focusObject() {
+     var lines = [], R = S.R;
+@@ -426,15 +461,18 @@ const finite = h => (Number.isFinite(h) ? h : 0);
+     renderStatus();
+   }
+   function renderStatus() {
+-    if (!S.on || S.quiet) { P.hud('status:dark', null); return; }
++    if (!S.on || S.quiet) { S.statusHtml = null; P.hud('status:dark', null); return; }
+     var n = S.near, auto = S.R > S.km * 1000 + 1;
+     var focus = 'Focus ' + S.km + ' km' + (auto ? ' (auto ' + fmtD(S.R) + ')' : '');
+-    var near = '—';
++    var near = 'unknown';   // unknown, never zero or a bare dash
+     if (n) {
+       var c = P.camLL(), br = P.bearing ? P.bearing(c.lat, c.lon, n.lat, n.lon) : 0;
+       near = esc(n.name) + (n.kv && n.kind !== 'line' ? ' · ' + esc(n.kv) + ' kV' : '') + ' · ' + fmtD(n.d) + ' ' + HDG[Math.round(((br % 360) + 360) % 360 / 45) % 8];
+     }
+-    P.hud('status:dark', '<span class="p-dark-status"><b>DARK GRID</b> ' + esc(focus) + ' · <span class="p-dark-near">Nearest grid: ' + near + '</span> <span class="p-dark-cav">straight line</span></span>');
++    if (S.nearScope) near += ' <span class="p-dark-scope">(' + esc(S.nearScope) + ')</span>';
++    var html = '<span class="p-dark-status"><b>DARK GRID</b> ' + esc(focus) + ' · <span class="p-dark-near">Nearest grid: ' + near + '</span> <span class="p-dark-cav">straight line</span></span>';
++    if (html === S.statusHtml) return;   // refreshNear may show twice a tick: write the HUD only on change
++    S.statusHtml = html; P.hud('status:dark', html);
+   }
+   function onClick(e) {
+     var b = e.target && e.target.closest ? e.target.closest('button') : null; if (!b) return;
+@@ -459,7 +497,7 @@ const finite = h => (Number.isFinite(h) ? h : 0);
+     maskLayer.visible = on && S.mask;   // the Grid Highway turns the focus vignette off: never a tiny square
+     if (P.setLayerVisible) P.setLayerVisible('dark-ground', on);   // core refreshes credits
+     D.documentElement.classList.toggle('p-dark-on', on);
+-    if (!on) { S.near = null; lastFocus = null; }
++    if (!on) { S.near = null; S.nearScope = ''; lastFocus = null; NP.sub = undefined; NP.ukpn = { state: 'hidden', cand: null }; NP.ukpnBusy = false; }
+     writeHash(); render(); emitState(true);
+   }
+   function setRadius(km) { if (RADII.indexOf(km) < 0) return; S.km = km; writeHash(); render(); emitState(true); }
+@@ -476,7 +514,7 @@ const finite = h => (Number.isFinite(h) ? h : 0);
+   P.key('k', 'dark grid', function () { set(!S.on); }, { owner: 'dark', el: '.p-dark-btn' });
+   // test hook (QA): numbers only, no internals to mutate
+   P.on('dark:debug', function (q) {
+-    if (q && typeof q.reply === 'function') q.reply({ on: S.on, km: S.km, R: S.R, ground: S.ground, mask: S.mask, quiet: S.quiet, c: S.c, near: S.near,
++    if (q && typeof q.reply === 'function') q.reply({ on: S.on, km: S.km, R: S.R, ground: S.ground, mask: S.mask, quiet: S.quiet, c: S.c, near: S.near, nearScope: S.nearScope || '',
+       lines: Object.keys(LN).filter(function (k) { return LN[k] && LN[k].n; }).map(function (k) { return [k, LN[k].n]; }),
+       halos: { subs: S.halos.subs.length, ukpn: S.halos.ukpn.length, repd: S.halos.repd.length },
+       ms: { ground: +S.msGround.toFixed(2), grid: +S.msGrid.toFixed(2), mask: +S.msMask.toFixed(2) } });
+diff --git a/tools/explore/theme/pilot-highway.css b/tools/explore/theme/pilot-highway.css
+index a11ac2b..cc64126 100644
+--- a/tools/explore/theme/pilot-highway.css
++++ b/tools/explore/theme/pilot-highway.css
+@@ -41,15 +41,17 @@ html.p-highway-on #hud .rt { color: #66ccff; }
+ .p-view-dark[hidden] { display: none; }
+ .p-view-styles { margin-top: 2px; }
+ .p-view-styles[hidden] { display: none; }
+-.p-view-styles .p-view-r { min-height: 44px; font-size: 11px; }
++.p-view-styles .p-view-r { min-height: 44px; font-size: 12px; }
+ .p-view-dark[aria-checked="true"] .p-sheet-row-t { color: #00ffff; }
+ .p-view-help { margin: 4px 0 0; }
+ /* one view control only: the ground buttons of pilot-modes.js (MAP · SAT · STREET) give way to the row above; RELIEF stays */
+ html.p-view-ready .p-modes-bar [data-p-mode] { display: none; }
+-.p-view-r small { display: block; margin-top: 2px; font-size: 9px; font-weight: 400; color: #a9c4cd; letter-spacing: .3px; }   /* WP09: 4.5:1 over bright satellite (declutter contrast[sat]) */
++.p-view-r small { display: block; margin-top: 2px; font-size: 10px; font-weight: 400; color: #a9c4cd; letter-spacing: .3px; }   /* WP09: 4.5:1 over bright satellite (declutter contrast[sat]) */
+ 
+ /* Always dark (owner addendum 7 rule 2): no view or Map style turns the interface light. Under the Light comparison
+    the see-through chrome takes more of the GridAtlas panel colour, so it stays dark over light tiles. */
+ html, body, #pv { background-color: #000; }
+-html.p-view-light { --ga-glass: rgba(5, 5, 5, .62); --ga-glass-ctl: rgba(5, 5, 5, .66); --ga-glass-x: rgba(5, 5, 5, .7); --ga-glass-read: rgba(5, 5, 5, .86); }
++/* D2: the surfaces themselves, not the shared tokens (tokens are defined once, in pilot.css; test_pilot_legibility.py) */
++html.p-view-light .hud-strip, html.p-view-light .p-arrival { background: rgba(5, 5, 5, .62); }
++html.p-view-light #hud-x { background: rgba(5, 5, 5, .7); }
+ @media (prefers-reduced-motion: reduce) { .p-highway-tag, .p-highway-scada { transition: none; } }
+diff --git a/tools/explore/theme/pilot.html b/tools/explore/theme/pilot.html
+index 8e5a7a8..50d9e61 100644
+--- a/tools/explore/theme/pilot.html
++++ b/tools/explore/theme/pilot.html
+@@ -2,7 +2,7 @@
+ <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Drone View"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+ <title>Drone View — fly over Britain's electricity grid — GlobalGrid2050 Explore Code</title>
+ <meta name="description" content="Fly over Britain's electricity grid in 3D: real substations, pylons and 400 kV, 275 kV and 132 kV lines from OpenStreetMap, and the places this site's code is about.">
+-<link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-highway.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-zoomout.css"><link rel="stylesheet" href="pilot-legible.css"><link rel="stylesheet" href="pilot-arrival.css"><link rel="stylesheet" href="pilot-compass.css"><link rel="stylesheet" href="pilot-offline.css"></head><body data-pl-nohud>
++<link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-highway.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-zoomout.css"><link rel="stylesheet" href="pilot-arrival.css"><link rel="stylesheet" href="pilot-compass.css"><link rel="stylesheet" href="pilot-offline.css"><link rel="stylesheet" href="pilot-legible.css"></head><body data-pl-nohud>
+ <canvas id="pv" aria-label="Flight view over the selected place" role="img"></canvas>
+ <header id="hud" aria-live="off" data-p-zone="bar">
+   <div class="hud-strip">
+diff --git a/tools/explore/theme/test_pilot_dark_near.py b/tools/explore/theme/test_pilot_dark_near.py
+new file mode 100644
+index 0000000..50ed8c4
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_dark_near.py
+@@ -0,0 +1,87 @@
++"""D2 (RELAY-1906): DARK GRID's "Nearest grid" readout shows what is known at once and says which sources it covers.
++
++No browser: the pure nearPick() between the NEARPICK markers in pilot-dark.js runs in node against fixed cases, and
++static checks pin how refreshNear() uses it (no waiting for every query, one UKPN question in flight, HUD written on
++change only, unknown instead of a bare dash). Run: python3 -m pytest -q tools/explore/theme/test_pilot_dark_near.py
++"""
++from __future__ import annotations
++
++import json, re, shutil, subprocess
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++SRC = (HERE / 'pilot-dark.js').read_text()
++
++
++def _pick_src():
++    m = re.search(r'// NEARPICK-BEGIN[^\n]*\n(.*?)\n\s*// NEARPICK-END', SRC, re.S)
++    assert m, 'NEARPICK markers missing'
++    return m.group(1)
++
++
++def _run(cases):
++    if not shutil.which('node'):
++        pytest.skip('node not installed')
++    js = _pick_src() + '''
++function dist(a, b, c, d) { return Math.hypot(c - a, d - b) * 111000; }   // flat metres: enough to order the cases
++const cases = ''' + json.dumps(cases) + ''';
++console.log(JSON.stringify(cases.map(p => { const r = nearPick(p, {lat: 0, lon: 0}, dist); return { name: r.near && r.near.name, d: r.near && Math.round(r.near.d), scope: r.scope }; })));
++'''
++    r = subprocess.run(['node', '-e', js], capture_output=True, text=True, timeout=30)
++    assert r.returncode == 0, r.stderr
++    return json.loads(r.stdout)
++
++
++SUB = {'name': 'Waterloo', 'kind': 'substation', 'kv': 33, 'lat': 0.0, 'lon': 0.008}      # ~888 m
++LINE = {'name': '132 kV line', 'kind': 'line', 'kv': 132, 'lat': 0.02, 'lon': 0.0}        # ~2220 m
++UK = {'name': 'UKPN secondary 7', 'kind': 'ukpn', 'kv': 11, 'lat': 0.002, 'lon': 0.0}     # ~222 m
++
++
++def test_substation_shows_at_once_while_secondaries_load():
++    out = _run([{'sub': SUB, 'line': LINE, 'ukpn': {'state': 'pending', 'cand': None}}])[0]
++    assert out['name'] == 'Waterloo' and 880 <= out['d'] <= 900, out
++    assert out['scope'] == 'substation or line; UKPN secondaries loading', out
++
++
++def test_refined_when_secondaries_answer():
++    out = _run([{'sub': SUB, 'line': LINE, 'ukpn': {'state': 'ok', 'cand': UK}}])[0]
++    assert out['name'] == 'UKPN secondary 7' and out['scope'] == '', out
++
++
++def test_secondaries_answer_none_nearby_keeps_substation_and_full_scope():
++    out = _run([{'sub': SUB, 'line': None, 'ukpn': {'state': 'ok', 'cand': None}}])[0]
++    assert out['name'] == 'Waterloo' and out['scope'] == '', out
++
++
++def test_secondaries_failed_says_not_loaded_never_none():
++    out = _run([{'sub': SUB, 'line': None, 'ukpn': {'state': 'error', 'cand': None}}])[0]
++    assert out['name'] == 'Waterloo' and 'UKPN secondaries not loaded' in out['scope'], out
++    assert 'no ' not in out['scope'] and '0' not in out['scope']
++
++
++def test_hidden_secondaries_full_scope():
++    out = _run([{'sub': SUB, 'line': LINE, 'ukpn': {'state': 'hidden', 'cand': None}}])[0]
++    assert out['name'] == 'Waterloo' and out['scope'] == '', out
++
++
++def test_nothing_answered_is_unknown_not_zero():
++    out = _run([{'line': None, 'ukpn': {'state': 'pending', 'cand': None}}])[0]
++    assert out['name'] is None and out['d'] is None and out['scope'] == 'substations not answered yet', out
++
++
++def test_line_nearer_than_substation_wins():
++    near_line = dict(LINE, lat=0.001)
++    out = _run([{'sub': SUB, 'line': near_line, 'ukpn': {'state': 'pending', 'cand': None}}])[0]
++    assert out['name'] == '132 kV line', out
++
++
++def test_refresh_does_not_wait_for_every_query():
++    body = SRC[SRC.index('function refreshNear()'):SRC.index('function focusObject()')]
++    assert 'pending' not in body.replace("state: 'pending'", '').replace("'pending'", ''), 'no all-answers counter'
++    assert 'NP.ukpnBusy' in body, 'one UKPN question in flight at a time'
++    assert body.count('show()') >= 3, 'shown on each answer and once at once'
++    rs = SRC[SRC.index('function renderStatus()'):SRC.index('function onClick(')]
++    assert "var near = 'unknown'" in rs and 'if (html === S.statusHtml) return;' in rs
++    assert "Nearest grid: " in rs, 'the label test_pilot_dark.py reads is kept'
+-- 
+2.43.0
+
