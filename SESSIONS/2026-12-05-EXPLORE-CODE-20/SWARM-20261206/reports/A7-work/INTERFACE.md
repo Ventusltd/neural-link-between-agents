@@ -4,7 +4,7 @@ Written 6 December 2026 at 1853Z, before the code was finished, so that B11 can 
 form of reports/K05-work/HUNKS.md (H1). The names below are firm: I add to them, never rename. This file is updated
 in place when a name gains a detail; every change is listed at the foot with the machine's clock.
 
-Keys: B = cosmic branch pkg/A7 (worktree /tmp/vk/build/wt/A7, cut from wp01/train3 at 3d3f4f9)
+Keys: B = cosmic branch pkg/A7 (worktree /tmp/vk/build/wt/A7, 6480dc4 on base/3b)
 tools/explore/theme/pilot-budget.js. K = reports/K05.md and reports/K05-work/HUNKS.md. KB = kuiper-belt@2bc002f1
 index.html:251 (the law, Apache-2.0).
 
@@ -171,3 +171,5 @@ Times are the machine's clock (`date -u`).
 - 1948Z: committed on pkg/A7 (e11b309 on base/3). One detail added: `screen(v, relief)` widens every margin for hills
   (above). The steps for pilot-grid.js exist as a diff on top of B11's hunk; the marker, beacon and secondaries hunks
   are in /tmp/vk/build/A7/HUNKS with a README.
+- 2033Z: READY. pkg/A7 is at 6480dc4 on what is on main (base/3b, d60192d); no name or meaning changed since 1948Z.
+  ci.sh is green on it. The four-view check now says which after tree it found (wired, alone or none).
