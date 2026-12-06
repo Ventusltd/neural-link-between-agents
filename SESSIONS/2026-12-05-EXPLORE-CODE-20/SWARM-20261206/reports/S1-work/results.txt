@@ -1,0 +1,314 @@
+S1 results (read only; no browser; one live fetch). Scripts beside this file: g1_bytes.py, window_weights.py, repd_density.py, derive.py.
+Design lane S1, 6 December 2026: GridAtlas as the central navigation system, Drone View as the immersive survey of a local window.
+
+Keys
+  GA  gridatlas@98b5004c (origin/main; the files read are byte-identical on the checkout's branch at 7425d712). Apache-2.0.
+      Live check, once, 6 Dec 2026: https://gridatlas.globalgrid2050.com/atlas/current.json answered generation 202611222343,
+      composition v9.197, shell ./releases/202608300453-atlas-v9/index.html, nine cartridges: the same as GA atlas/current.json.
+      The live shell page itself, the tile hosts and jsdelivr were NOT fetched (the build machine's proxy answers 403 for the tile host).
+  CO  cosmic@f7d20968 tools/explore/theme (the integration tree train 3 grew from; live Drone View is 1b975ca3). Apache-2.0.
+  OV  globalgrid2050@9a12d0e2 energy-transition-simulator/202609282123 (the owner's overlay). CERN-OHL-S v2 (LICENSE.txt).
+  VG  ventus-grid-engine@ad566356. Apache-2.0 LICENSE (package.json says UNLICENSED: K04's open point).
+  LV  neural-link-between-agents@3c52b22 SESSIONS/2026-12-05-EXPLORE-CODE-20/CARRY/LIDAR-VERDICT.md and LIDAR-TR06-TILE-BYTES.md.
+  ML  maplibre-gl 3.6.2 npm package, dist/maplibre-gl.js sha256 c46084df69bbaa995b301a515274a86ec53905c78459b80dccbc27a0c0b8d13b. BSD-3-Clause.
+  Data: OpenStreetMap lines and substations via GridAtlas atlas-v9 (ODbL); UK Power Networks secondaries, data-grid-gb@4a9cef6c (CC BY 4.0);
+        DESNZ REPD 2026 Q3, globalgrid2050@9a12d0e2 repd-2026q3.csv (OGL v3); EV chargers 100 kW and over, data-gridatlas@8bf88da9 (Open Charge Map, credited in the GridAtlas shell);
+        Environment Agency LIDAR Composite DTM 1 m (OGL v3); AWS Terrain Tiles; imagery Esri World Imagery (terms not read here).
+
+################ A. Journey G1 read from the owner's recordings (contact sheets, one frame every 2 s; seconds are frame times, +-2 s)
+GridAtlas, /tmp/vk/vid4/g01.jpg (9 frames, 17 s; the page was already open):
+   0 s  dark map of Britain and Ireland; 400, 275, 220, 132, 66 kV drawn over the whole country
+   2 s  SUBS tapped: every substation a white dot                                                  (tap 1)
+   4 s  LAYERS open: 400kV, 275kV, 220kV, 132kV, 66kV, Subs ticked [OK]; 64 of 64 layers           (tap 2)
+   6 s  list scrolled to Basemap, Satellite ticked, list closed                                    (a scroll, taps 3 and 4)
+   8 s  whole country over satellite, lines and dots unchanged
+  10 s  pinch: a region                                                                            (pinch 1)
+  12 s  pinch: a town; 132 kV green, 400 kV blue, substations white                                (pinch 2)
+  14 s  pinch: one industrial estate; 132 kV lines sharp over the roofs                            (pinch 3)
+  16 s  a small pan                                                                                (drag 1)
+  => about 17 s, about 9 gestures, nothing dropped at any step.
+  Note: the recording shows a dock reading SATNAV, GRID, SUBS, LAYERS. The live composition (9 cartridges) contains no SatNav cartridge
+  (counted: 0 matches). The homepage links both atlas/ and preview generations such as atlas/v/202612021205/ (v9.204, 19 cartridges, same
+  shell and same MapLibre 3.6.2). Which generation the owner had open is not known from the frames.
+Drone View, f01.jpg and f02.jpg (22 frames, 44 s; the page was already open over London):
+   0 s  hover 247 m; height rail pulled up, speed 0
+   2 s  1,091 m: a crowd of labels; 132 kV green drawn
+   4 s  3,926 m: secondaries become squares; 132 kV still drawn
+   6 s  13,311 m: 132 kV gone; 400 and 275 kV remain
+  8-10 s 44,341 m, 146,300 m: 400 and 275 kV with names
+  12 s  473,722 m: the country; 400 and 275 kV, white dots
+ 14-22 s turns (headings 357, 348), 816,986 m, 1,000,000 m, back to 605,247 m
+  24 s  390,720 m: a substation tapped; card "Chesterfield Substation, 275 / 132 / 33 kV"
+  26 s  Fly here pressed: 3,081 km/h
+ 28-42 s height fixed at 403,731 m, the picture hardly changes, speed 19,336 up to 69,725 and back to 33,482 km/h; FAST pressed near the end
+  44 s  recording ends; no arrival.
+  => 44 s and about 8 gestures without arriving; two voltages above 6 km.
+Drone View, the journey that works, e01 to e03 (76 s): rail from 233 m to 654,680 m by 12 s; GRID, Layers, 132 kV on ("loading 2.8 MB") by 22 s;
+  down to 45 km by 30 s; ground tapped, card, Fly here at 32-34 s; hover at 178 m at 44 s; then turning on the spot. About 10 gestures; on arrival a ring and
+  "LiDAR unknown here".
+GridAtlas arrival by a link, d03.jpg: MAP tapped in Pipeline News; one frame of the black loader ("verifying immutable shell and cartridges");
+  the next frame, 2 s later, shows the project, the substations and the vicinity lines. So 2 to 4 s on his connection (Wi-Fi shown in the status bar).
+
+################ B. The engines, read from their own files
+MapLibre GL JS 3.6.2 (ML; the library file itself):
+  "maxPitch must be less than or equal to 85" (default maxPitch 60); setTerrain and queryTerrainElevation present; hillshade and fill-extrusion layers present;
+  custom layers (renderingMode) present; no "sky" in the style code; no roll anywhere in the camera.
+The owner's overlay (OV overlay.html): MapLibre GL JS 4.7.1 (:4-5); satellite to zoom 17 (:43); AWS Terrarium terrain to zoom 15 (:46); maxPitch 85, maxZoom 20 (:50);
+  one custom WebGL wire layer "INSIDE the map's own camera" (:39-42, 70-93); Walk pitch 80 zoom 18.5 at 10 m/s, Drone pitch 60 zoom 16.5 at 60 m/s, Map pitch 0 zoom 14 (:114);
+  it reads GridAtlas's own release files by URL (:44, 55-66). Modules: walk-fps.js (165 lines; eye 1.7 m on the terrain; ":6 Limits (MapLibre 4): pitch tops out at 85 degrees,
+  so the view can look to 5 degrees below the horizon, not above it"), pylons-real.js (185; towers ASSUMED at line vertices plus ESTIMATED infill, 260 at most: the infill and
+  the vertex assumption fail owner addendum 5), substations.js (198; fences from a 1.18 MB OpenStreetMap footprint file), lidar-stream.js (344; rule R5: one 2,048 m tile on
+  arrival, an 8 m wire grid), morph.js (122; one number raises every height from flat to 3D), wire-look.js (135), perf.js (136; ":16 Measured 27 Sept; the measurement file is
+  kept off the public repo": so no phone frame figure is public).
+Drone View (CO): Canvas 2D, no library. pilot.js 1,204 lines; pilot-zoomout.js 275 lines, KINDS = ['400', '275'] (:28). Ground: 25 tiles x 16 quads x 2 = 800 clipped drawImage calls a
+  frame on a phone at 900 m (NL reviews/R4.md:46). Lines: a pool of 2,500 to 4,000 segments a frame (owner brief, addendum 23). On the loaded two-core build machine, not a phone:
+  cruise p50 110.7 ms a frame, layers about 9 ms of it (CO perf-results.jsonl, last row). Terrain z12, 23.5 m a sample; about 800 to 1,150 ground triangles (LV section 1).
+Neither app's live code registers an unload or beforeunload listener (counted from the nine live cartridges, the shell and pilot*.js): nothing in the code stops a browser keeping
+  the page for an instant Back. Whether the owner's phone keeps a page that has booted a 35.7 MB engine was not tested.
+Cache: both hosts are under globalgrid2050.com. Browsers key the HTTP cache by the top-level site, so a file both pages ask for at the same URL (the map library on jsdelivr, a
+  GridAtlas release file, an imagery tile) can be served from cache to the second page. Reasoned from the browsers' published rule; not tested; response headers not seen.
+
+################ C. g1_bytes.py
+== GridAtlas, live generation (atlas/current.json), cold arrival, from files
+  generation 202611222343 v9.197 shell ./releases/202608300453-atlas-v9/index.html
+  shell library tags: ['maplibre-gl@3.6.2/dist/maplibre-gl.css', 'maplibre-gl@3.6.2/dist/maplibre-gl.js']
+  atlas/index.html (composer)                                   0.006 MB raw    0.002 MB gz  
+  atlas/current.json (no-store)                                 0.071 MB raw    0.027 MB gz  
+  shell index.html (no-store)                                   0.021 MB raw    0.005 MB gz  
+  shell ventusv8.css                                            0.015 MB raw    0.003 MB gz  
+  9 cartridges (each fetched no-store, sha256 checked)          1.119 MB raw    0.346 MB gz  
+  MapLibre GL JS 3.6.2 maplibre-gl.js (jsdelivr)                0.763 MB raw    0.203 MB gz  
+  MapLibre GL JS 3.6.2 maplibre-gl.css (jsdelivr)               0.064 MB raw    0.009 MB gz  
+  preload data/airports.geojson                                 0.120 MB raw    0.020 MB gz  
+  preload data/datacentres.geojson                              0.043 MB raw    0.006 MB gz  
+  preload data/grid_132kv.geojson                               2.836 MB raw    0.726 MB gz  
+  preload data/grid_220kv.geojson                               0.062 MB raw    0.017 MB gz  
+  preload data/grid_275kv.geojson                               1.022 MB raw    0.208 MB gz  
+  preload data/grid_400kv.geojson                               1.470 MB raw    0.318 MB gz  
+  preload data/grid_66kv.geojson                                0.597 MB raw    0.158 MB gz  
+  preload data/grid_substations.geojson                         1.193 MB raw    0.149 MB gz  
+  preload data/industrial_offtakers.geojson                     1.296 MB raw    0.155 MB gz  
+  preload data/power_plants.geojson                             0.036 MB raw    0.006 MB gz  
+  preload data/railways.geojson                                 0.509 MB raw    0.082 MB gz  
+  11 preload GeoJSON files, total                               9.182 MB raw    1.846 MB gz  
+    of which the six grid files (5 voltages + substations)      7.180 MB raw    1.576 MB gz  
+  DuckDB-wasm 1.29.0 duckdb-eh.wasm (prewarmed after 400 kV)   35.660 MB raw    7.046 MB gz  the cartridge records 5.92 MB on the wire for the wasm (iPhone 13 profile, 202609041500)
+  DuckDB-wasm 1.29.0 duckdb-browser-eh.worker.js (prewarmed after 400 kV)    0.761 MB raw    0.186 MB gz  the cartridge records 5.92 MB on the wire for the wasm (iPhone 13 profile, 202609041500)
+  DuckDB-wasm 1.29.0 duckdb-esm.mjs (prewarmed after 400 kV)    0.433 MB raw    0.077 MB gz  the cartridge records 5.92 MB on the wire for the wasm (iPhone 13 profile, 202609041500)
+  not in any file here: CARTO dark-matter style, sprite, glyphs and vector tiles; Esri imagery tiles
+  SUM ga_code       1.233 MB raw    0.384 MB gz
+  SUM ga_lib        0.827 MB raw    0.212 MB gz
+  SUM ga_data       9.182 MB raw    1.846 MB gz
+  SUM ga_engine    36.853 MB raw    7.308 MB gz
+  GridAtlas cold arrival, counted: 48.09 MB raw, 9.75 MB gz (+ CARTO, + imagery)
+== Drone View, train 3 tree, cold arrival, from files
+  page, 50 scripts and stylesheets named in pilot.html          0.989 MB raw    0.346 MB gz  
+  pilot-places.json                                             0.513 MB raw    0.090 MB gz  
+  pilot-graph.json                                              0.169 MB raw    0.055 MB gz  
+  GridAtlas release grid_400kv.geojson (linked, not copied)     1.470 MB raw    0.318 MB gz  
+  GridAtlas release grid_275kv.geojson (linked, not copied)     1.022 MB raw    0.208 MB gz  
+  GridAtlas release grid_132kv.geojson (linked, not copied)     2.836 MB raw    0.726 MB gz  
+  GridAtlas release grid_66kv.geojson (linked, not copied)      0.597 MB raw    0.158 MB gz  
+  GridAtlas release grid_substations.geojson (linked, not copied)    1.193 MB raw    0.149 MB gz  
+  default layers on arrival (400, 275, substations)             3.685 MB raw    0.675 MB gz  
+  all four voltages and substations (what G1 asks for)          7.118 MB raw    1.560 MB gz  
+  Drone View cold arrival, counted: 5.36 MB raw, 1.17 MB gz; with 132 and 66 kV on: 8.79 MB raw, 2.05 MB gz (+ imagery, + terrain)
+  pilot-zoomout.js 17717 bytes, 275 lines; KINDS line: ["var KINDS = ['400', '275'];"]
+== the map library, if Drone View loaded it for its far view
+  maplibre-gl 3.6.2 js+css 827 kB raw, 212 kB gz -> 1.06 s at 1.6 Mbit/s (computed from bytes; parse and compile time on a phone not measured)
+  maplibre-gl 3.6.2 js+css 827 kB raw, 212 kB gz -> 0.17 s at 10.0 Mbit/s (computed from bytes; parse and compile time on a phone not measured)
+  3.6.2 contains /maxPitch must be less than or equal to \d+/: 2 time(s) e.g. maxPitch must be less than or equal to 85
+  3.6.2 contains /defaultMaxPitch\s*=\s*\d+|maxPitch:\s*\d+/: 1 time(s) e.g. maxPitch:60
+  3.6.2 contains /setTerrain/: 4 time(s) e.g. setTerrain
+  3.6.2 contains /queryTerrainElevation/: 1 time(s) e.g. queryTerrainElevation
+  3.6.2 contains /"sky"/: 0 time(s)
+  3.6.2 contains /fill-extrusion/: 61 time(s) e.g. fill-extrusion
+  3.6.2 contains /hillshade/: 50 time(s) e.g. hillshade
+  3.6.2 contains /setRoll|\broll\b/: 0 time(s)
+  3.6.2 contains /renderingMode/: 6 time(s) e.g. renderingMode
+
+################ D. window_weights.py
+EV parquet columns: ['source_id', 'feature_index', 'feature_id', 'geometry_type', 'geometry_json', 'properties_json', 'original_feature_sha256', 'projected_feature_sha256', 'min_x', 'min_y', 'max_x', 'max_y'] rows 1044
+points read: substations 5800, line segments 149340 (vertices 163905), UKPN secondaries 54558, EV chargers 1044, REPD projects with a position 7749
+== W1 what one window holds (every square on a 1 km lattice; "holding any" only)
+   5 km  substations 33 kV+                     windows holding any   78476; median     1, 90th     4, 99th     9, most    26
+   5 km  mapped line segments 66-400 kV         windows holding any  102411; median    20, 90th    73, 99th   302, most  1081
+   5 km  UKPN secondaries                       windows holding any   29194; median    16, 90th   121, 99th   394, most  1898
+   5 km  EV chargers 100 kW+ (Open Charge Map)  windows holding any   17368; median     1, 90th     3, 99th     5, most     8
+   5 km  REPD projects                          windows holding any   87845; median     2, 90th     4, 99th     8, most    20
+  10 km  substations 33 kV+                     windows holding any  176449; median     2, 90th     7, 99th    21, most    65
+  10 km  mapped line segments 66-400 kV         windows holding any  163413; median    51, 90th   207, 99th   676, most  1671
+  10 km  UKPN secondaries                       windows holding any   33193; median    73, 90th   375, 99th  1516, most  4501
+  10 km  EV chargers 100 kW+ (Open Charge Map)  windows holding any   51210; median     1, 90th     4, 99th    10, most    16
+  10 km  REPD projects                          windows holding any  180213; median     3, 90th     9, 99th    17, most    34
+  20 km  substations 33 kV+                     windows holding any  273512; median     5, 90th    20, 99th    53, most   155
+  20 km  mapped line segments 66-400 kV         windows holding any  237288; median   149, 90th   590, 99th  1635, most  3522
+  20 km  UKPN secondaries                       windows holding any   38649; median   290, 90th  1120, 99th  6123, most  9550
+  20 km  EV chargers 100 kW+ (Open Charge Map)  windows holding any  122984; median     2, 90th     7, 99th    19, most    43
+  20 km  REPD projects                          windows holding any  275232; median     8, 90th    26, 99th    42, most    65
+== W2 tiles needed to cover a square window (Web Mercator, 256 px tiles), at 53 N and 51.3 N
+  window 5 km at 53.0 N
+    z11: tile   11776 m ( 46.00 m/px)  tiles expected        2 (least 1, most 4)  imagery     0.04 MB at an assumed 20 kB a tile
+    z12: tile    5888 m ( 23.00 m/px)  tiles expected        3 (least 1, most 4)  imagery     0.07 MB at an assumed 20 kB a tile
+    z13: tile    2944 m ( 11.50 m/px)  tiles expected        7 (least 4, most 9)  imagery     0.15 MB at an assumed 20 kB a tile
+    z14: tile    1472 m (  5.75 m/px)  tiles expected       19 (least 16, most 25)  imagery     0.39 MB at an assumed 20 kB a tile
+    z15: tile     736 m (  2.88 m/px)  tiles expected       61 (least 49, most 64)  imagery     1.21 MB at an assumed 20 kB a tile
+    z16: tile     368 m (  1.44 m/px)  tiles expected      213 (least 196, most 225)  imagery     4.26 MB at an assumed 20 kB a tile
+    z17: tile     184 m (  0.72 m/px)  tiles expected      794 (least 784, most 841)  imagery    15.87 MB at an assumed 20 kB a tile
+    z18: tile      92 m (  0.36 m/px)  tiles expected     3063 (least 3025, most 3136)  imagery    61.27 MB at an assumed 20 kB a tile
+    z19: tile      46 m (  0.18 m/px)  tiles expected    12033 (least 11881, most 12100)  imagery   240.65 MB at an assumed 20 kB a tile
+  window 10 km at 53.0 N
+    z11: tile   11776 m ( 46.00 m/px)  tiles expected        3 (least 1, most 4)  imagery     0.07 MB at an assumed 20 kB a tile
+    z12: tile    5888 m ( 23.00 m/px)  tiles expected        7 (least 4, most 9)  imagery     0.15 MB at an assumed 20 kB a tile
+    z13: tile    2944 m ( 11.50 m/px)  tiles expected       19 (least 16, most 25)  imagery     0.39 MB at an assumed 20 kB a tile
+    z14: tile    1472 m (  5.75 m/px)  tiles expected       61 (least 49, most 64)  imagery     1.21 MB at an assumed 20 kB a tile
+    z15: tile     736 m (  2.88 m/px)  tiles expected      213 (least 196, most 225)  imagery     4.26 MB at an assumed 20 kB a tile
+    z16: tile     368 m (  1.44 m/px)  tiles expected      794 (least 784, most 841)  imagery    15.87 MB at an assumed 20 kB a tile
+    z17: tile     184 m (  0.72 m/px)  tiles expected     3063 (least 3025, most 3136)  imagery    61.27 MB at an assumed 20 kB a tile
+    z18: tile      92 m (  0.36 m/px)  tiles expected    12033 (least 11881, most 12100)  imagery   240.65 MB at an assumed 20 kB a tile
+    z19: tile      46 m (  0.18 m/px)  tiles expected    47693 (least 47524, most 47961)  imagery   953.86 MB at an assumed 20 kB a tile
+  window 10.24 km at 53.0 N
+    z11: tile   11776 m ( 46.00 m/px)  tiles expected        3 (least 1, most 4)  imagery     0.07 MB at an assumed 20 kB a tile
+    z12: tile    5888 m ( 23.00 m/px)  tiles expected        8 (least 4, most 9)  imagery     0.15 MB at an assumed 20 kB a tile
+    z13: tile    2944 m ( 11.50 m/px)  tiles expected       20 (least 16, most 25)  imagery     0.40 MB at an assumed 20 kB a tile
+    z14: tile    1472 m (  5.75 m/px)  tiles expected       63 (least 49, most 64)  imagery     1.27 MB at an assumed 20 kB a tile
+    z15: tile     736 m (  2.88 m/px)  tiles expected      222 (least 196, most 225)  imagery     4.45 MB at an assumed 20 kB a tile
+    z16: tile     368 m (  1.44 m/px)  tiles expected      831 (least 784, most 841)  imagery    16.62 MB at an assumed 20 kB a tile
+    z17: tile     184 m (  0.72 m/px)  tiles expected     3209 (least 3136, most 3249)  imagery    64.19 MB at an assumed 20 kB a tile
+    z18: tile      92 m (  0.36 m/px)  tiles expected    12612 (least 12544, most 12769)  imagery   252.23 MB at an assumed 20 kB a tile
+    z19: tile      46 m (  0.18 m/px)  tiles expected    49999 (least 49729, most 50176)  imagery   999.98 MB at an assumed 20 kB a tile
+  window 20 km at 53.0 N
+    z11: tile   11776 m ( 46.00 m/px)  tiles expected        7 (least 4, most 9)  imagery     0.15 MB at an assumed 20 kB a tile
+    z12: tile    5888 m ( 23.00 m/px)  tiles expected       19 (least 16, most 25)  imagery     0.39 MB at an assumed 20 kB a tile
+    z13: tile    2944 m ( 11.50 m/px)  tiles expected       61 (least 49, most 64)  imagery     1.21 MB at an assumed 20 kB a tile
+    z14: tile    1472 m (  5.75 m/px)  tiles expected      213 (least 196, most 225)  imagery     4.26 MB at an assumed 20 kB a tile
+    z15: tile     736 m (  2.88 m/px)  tiles expected      794 (least 784, most 841)  imagery    15.87 MB at an assumed 20 kB a tile
+    z16: tile     368 m (  1.44 m/px)  tiles expected     3063 (least 3025, most 3136)  imagery    61.27 MB at an assumed 20 kB a tile
+    z17: tile     184 m (  0.72 m/px)  tiles expected    12033 (least 11881, most 12100)  imagery   240.65 MB at an assumed 20 kB a tile
+    z18: tile      92 m (  0.36 m/px)  tiles expected    47693 (least 47524, most 47961)  imagery   953.86 MB at an assumed 20 kB a tile
+    z19: tile      46 m (  0.18 m/px)  tiles expected   189899 (least 189225, most 190096)  imagery  3797.97 MB at an assumed 20 kB a tile
+== W3 terrain and LiDAR
+  window 5 km = 25.0 km2 = 6,178 acres: 1 m cells 25 M; 2 m 6.2 M; 8 m wire grid 0.39 M nodes
+     AWS Terrarium z12: 3.4 tiles expected, 0.31 MB at the estate's 90 kB estimate
+     EA 1 m DTM live by the engine's rule R5: 9 site tiles of 2,048 m = 9 requests of 16.8 MB (measured, float32) = 151 MB, 6.0 min at one request per 40 s; daily cap 16 requests -> inside the cap (DSM doubles it)
+     EA 1 m DTM as prebuilt Terrarium z16 tiles: 213 tiles, 5.0 MB at 23.3 kB (measured on a SYNTHETIC source), 11 to 21 MB at the verdict's unverified 50 to 100 kB
+  window 10 km = 100.0 km2 = 24,711 acres: 1 m cells 100 M; 2 m 25.0 M; 8 m wire grid 1.56 M nodes
+     AWS Terrarium z12: 7.3 tiles expected, 0.66 MB at the estate's 90 kB estimate
+     EA 1 m DTM live by the engine's rule R5: 25 site tiles of 2,048 m = 25 requests of 16.8 MB (measured, float32) = 419 MB, 16.7 min at one request per 40 s; daily cap 16 requests -> OVER the cap (DSM doubles it)
+     EA 1 m DTM as prebuilt Terrarium z16 tiles: 794 tiles, 18.5 MB at 23.3 kB (measured on a SYNTHETIC source), 40 to 79 MB at the verdict's unverified 50 to 100 kB
+  window 10.24 km = 104.9 km2 = 25,911 acres: 1 m cells 105 M; 2 m 26.2 M; 8 m wire grid 1.64 M nodes
+     AWS Terrarium z12: 7.5 tiles expected, 0.68 MB at the estate's 90 kB estimate
+     EA 1 m DTM live by the engine's rule R5: 25 site tiles of 2,048 m = 25 requests of 16.8 MB (measured, float32) = 419 MB, 16.7 min at one request per 40 s; daily cap 16 requests -> OVER the cap (DSM doubles it)
+     EA 1 m DTM as prebuilt Terrarium z16 tiles: 831 tiles, 19.4 MB at 23.3 kB (measured on a SYNTHETIC source), 42 to 83 MB at the verdict's unverified 50 to 100 kB
+  window 20 km = 400.0 km2 = 98,842 acres: 1 m cells 400 M; 2 m 100.0 M; 8 m wire grid 6.25 M nodes
+     AWS Terrarium z12: 19.3 tiles expected, 1.74 MB at the estate's 90 kB estimate
+     EA 1 m DTM live by the engine's rule R5: 100 site tiles of 2,048 m = 100 requests of 16.8 MB (measured, float32) = 1678 MB, 66.7 min at one request per 40 s; daily cap 16 requests -> OVER the cap (DSM doubles it)
+     EA 1 m DTM as prebuilt Terrarium z16 tiles: 3063 tiles, 71.4 MB at 23.3 kB (measured on a SYNTHETIC source), 153 to 306 MB at the verdict's unverified 50 to 100 kB
+== W4 the ladder for the 10.24 km window on an ASSUMED 4G link (1.6 Mbit/s = 200 kB/s, 150 ms a round trip; the swarm profile of K04 and K08). Seconds are bytes divided by speed, not timings.
+  window file (K04: median 2.2 kB gz, largest 103 kB)                                 2.2 kB  cumulative   0.00 MB,   0.2 s
+  coarse cover: the z11 tiles that touch the window (3.5 expected, at most 4)        69.9 kB  cumulative   0.07 MB,   0.7 s
+  the 9 z15 tiles round the target (B06 arrival window)                             180.0 kB  cumulative   0.25 MB,   1.9 s
+  FIRST USABLE VIEW (ground under the crosshair, every asset in the window known): 0.25 MB, about 1.9 s after the page is ready
+  terrain z12 over the window (7.5 tiles x 90 kB estimate)                          675.2 kB  cumulative   0.93 MB,   5.5 s
+  whole window at z14 (63 tiles)                                                   1266.1 kB  cumulative   2.19 MB,  12.5 s
+  whole window at z15, 2.9 m a pixel (222 tiles)                                   4447.8 kB  cumulative   6.64 MB,  35.9 s
+  z17 3 x 3 where he hovers at 100 m (B06), 0.7 m a pixel                           180.0 kB  cumulative   6.82 MB,  37.1 s
+  1 m LiDAR for the 2,048 m site tile as z16 height tiles (43 tiles x 23.3 kB)     1004.6 kB  cumulative   7.83 MB,  42.7 s
+  FULL DETAIL for one stop in the window: 7.8 MB, about 43 s of link time at 1.6 Mbit/s; kept after the visit: the same 7.8 MB
+  optional: the whole window at z16 (1.4 m a pixel) adds 831 tiles = 16.6 MB
+  for comparison, today (K04): national files 5.3 MB, 28 s, before the first asset in the window is known
+== W5 how high until the window fills a phone (390 x 844, 60 degree vertical field of view, looking straight down)
+  from   5.0 km: ground seen   2.7 km across by   5.8 km
+  from  10.0 km: ground seen   5.3 km across by  11.5 km
+  from  19.2 km: ground seen  10.2 km across by  22.2 km
+  from  25.0 km: ground seen  13.3 km across by  28.9 km
+  a 10.24 km window fills the width from 19.2 km
+
+################ E. repd_density.py (DESNZ REPD 2026 Q3: capacity divided by the register's own 'Solar Site Area (sqm)')
+rows 14967
+solar rows 7649
+solar rows with capacity and site area 3457 without area 4192
+mounting types: ['Floating', 'Ground', 'Ground & Roof', 'Roof']
+all solar with area: n 3457  MW/acre p10 0.123  p25 0.169  median 0.217  p75 0.298  p90 0.493   acres/MW median 4.62 (p25-p75 3.36 to 5.93)
+ground, any size: n 3011  MW/acre p10 0.130  p25 0.169  median 0.212  p75 0.277  p90 0.383   acres/MW median 4.73 (p25-p75 3.60 to 5.93)
+ground 5-50 MW: n 1963  MW/acre p10 0.140  p25 0.174  median 0.213  p75 0.267  p90 0.336   acres/MW median 4.69 (p25-p75 3.74 to 5.74)
+ground 50-150 MW: n 41  MW/acre p10 0.163  p25 0.186  median 0.232  p75 0.308  p90 0.320   acres/MW median 4.31 (p25-p75 3.24 to 5.38)
+ground 150-up MW: n 37  MW/acre p10 0.149  p25 0.167  median 0.206  p75 0.253  p90 0.345   acres/MW median 4.85 (p25-p75 3.95 to 5.98)
+ground 50-up MW: n 78  MW/acre p10 0.150  p25 0.172  median 0.217  p75 0.273  p90 0.345   acres/MW median 4.60 (p25-p75 3.67 to 5.82)
+ground >=50 MW operational: n 7  MW/acre p10 0.250  p25 0.267  median 0.314  p75 0.320  p90 0.371   acres/MW median 3.19 (p25-p75 3.12 to 3.74)
+CLEVE HILL 6502 Cleve Hill Solar Project 373.0 MW 4912000.0 sqm = 1214 acres = 491 ha -> 0.307 MW/acre Operational
+   12588 Botley West, Botley - Botley West Sola   840.0 MW     3459 ac  0.243 MW/ac  Application Submitted
+   12926 The Tween Bridge Solar Farm              800.0 MW     4524 ac  0.177 MW/ac  Application Submitted
+   13043 Springwell, Lincoln - Springwell Solar   800.0 MW     3163 ac  0.253 MW/ac  Awaiting Construction
+   15149 Great North Road Solar Park              800.0 MW     4361 ac  0.183 MW/ac  Application Submitted
+   15866 Meridian Solar Farm - Solar Farm         750.0 MW     3993 ac  0.188 MW/ac  Application Submitted
+   17699 Whitestone Solar Farm                    750.0 MW     3677 ac  0.204 MW/ac  Application Submitted
+   14806 One Earth Solar Farm                     740.0 MW     3482 ac  0.213 MW/ac  Awaiting Construction
+   10914 Cottam Solar Project                     600.0 MW     3586 ac  0.167 MW/ac  Awaiting Construction
+    9809 Gate Burton - Solar & Energy Storage P   531.0 MW     2036 ac  0.261 MW/ac  Awaiting Construction
+    7188 Sunnica Energy Farm (East and West)      500.0 MW     2424 ac  0.206 MW/ac  Awaiting Construction
+    8162 Longfield                                500.0 MW     1119 ac  0.447 MW/ac  Awaiting Construction
+    9806 Heckington Fen Solar Park                500.0 MW     1448 ac  0.345 MW/ac  Awaiting Construction
+4,000 MW at the p25 density of ground sites >=50 MW (0.172 MW/acre): 23,299 acres = 94.3 km2 = a square 9.7 km on a side
+4,000 MW at the median density of ground sites >=50 MW (0.217 MW/acre): 18,417 acres = 74.5 km2 = a square 8.6 km on a side
+4,000 MW at the p75 density of ground sites >=50 MW (0.273 MW/acre): 14,674 acres = 59.4 km2 = a square 7.7 km on a side
+10,000 acres = 40.47 km2, a square 6.36 km on a side; 1,000 acres = 4.05 km2, side 2.01 km
+
+################ F. derive.py
+== D1 one address, two spellings: height against zoom (shared core, 53 N)
+        178 m  = zoom 17.56
+        300 m  = zoom 16.81
+      1,000 m  = zoom 15.07
+      6,000 m  = zoom 12.49
+     19,200 m  = zoom 10.81
+     25,000 m  = zoom 10.43
+    150,000 m  = zoom  7.84
+    654,680 m  = zoom  5.72
+  1,000,000 m  = zoom  5.11
+  zoom  4.2 =   1,873,328 m
+  zoom 10.0 =      33,623 m
+  zoom 12.0 =       8,406 m
+  zoom 14.0 =       2,101 m
+  zoom 16.0 =         525 m
+  zoom 17.0 =         263 m
+  zoom 18.0 =         131 m
+== D2 cold arrival by bytes at 1.6 Mbit/s (gz bytes from g1_bytes.py)
+  GridAtlas to first grid lines: code 0.384 + library 0.212 + 400 kV 0.318 (CARTO base not counted)      0.91 MB =   4.6 s
+  GridAtlas everything it preloads, with the query engine                                                9.75 MB =  48.8 s
+  Drone View with its default layers                                                                     1.17 MB =   5.8 s
+  Drone View with every voltage                                                                          2.05 MB =  10.2 s
+  the map library alone                                                                                  0.21 MB =   1.1 s
+  six grid files for the far map                                                                         1.58 MB =   7.9 s
+== D3 imagery tiles a journey can ask for (upper bounds from the code; 20 kB a tile ASSUMED)
+  Drone View, rail from 247 m to 1,000 km: z15 (9 tiles on a phone) then z14 down to z5 (25 each): at most 259 tiles = 5.2 MB (cosmic theme/pilot.js:708-711)
+  GridAtlas, pinch from zoom 4.2 to 16.5 on 390 x 700: 13 tile levels x 12 tiles = at most 156 tiles = 3.1 MB (levels the pinch does not rest on are not all fetched)
+  GridAtlas, pinch from zoom 4.2 to 16.5 on 390 x 700: 13 tile levels x 20 tiles = at most 260 tiles = 5.2 MB (levels the pinch does not rest on are not all fetched)
+== D4 megawatts on the owner's land at REPD's own densities (repd_density.py: ground-mounted, 50 MW and over, n 78)
+   1,000 acres: 172 to 273 MW between the quartiles, 217 MW at the median; at Cleve Hill's own 0.307: 307 MW
+  10,000 acres: 1,720 to 2,730 MW between the quartiles, 2,170 MW at the median; at Cleve Hill's own 0.307: 3,070 MW
+  4,000 MW on 10,000 acres would be 0.40 MW an acre; REPD's 90th centile for such sites is 0.345
+== D5 sliding the window: K04 steps windows by two tiles of five
+  a step of 2 tiles keeps 15 of 25 tiles (60%); a diagonal step keeps 9 of 25
+
+################ G. Notes that back single lines of the report
+G1 "Option 2, counted: 12 s, 6 gestures": pinch out through 25 km (1 gesture, about 2 s), three pinches to one site as in the GridAtlas recording (3, about 6 s),
+   tap (1; card 0.3 s, K08's ladder), Fly here (1; a descent planned at about 2.8 s from 390 km, orders/RELAY-1841.md). 2 + 6 + 0.3 + 2.8 = 11.1 s. Counted from
+   other measurements; not timed; no browser.
+G2 MapLibre GL JS 3.6.2 (ML): the word "globe" occurs 0 times in dist/maplibre-gl.js; "sky" as a style key 0 times; no roll. So above 25 km the map engine draws a flat map
+   with no sky. Drone View's canvas draws a curved horizon there (frames at 146 km and 1,000 km in f01.jpg), which the owner called "majestic" (addendum 21).
+G3 "under 4 s into GridAtlas by a link": section A, d03: one loader frame between the tap and the drawn vicinity; frames are 2 s apart; his connection, not the assumed profile.
+G4 The seam at 25 km: CO pilot.js:222 (lodOf: level 4 from 25,000 m) and :865 (the grid module is not drawn above it; addendum 21). From 25 km a 390 px phone sees 13.3 km across
+   (section D, W5); the 10.24 km window fills the width from 19.2 km.
+G5 What GridAtlas production reads from a link: latitude, longitude, technology, repd_ref (GA atlas/cartridges/202609062358-substation-intelligence-v9-63.js:893-924), zoom 3 to 18
+   (GA atlas/modules/202611222130-sld-without-layout.js:6719-6727), project, capacity_mw, status. A plain place link with no project is the subject of draft pull request #169
+   (preview/gridnav-navigate-gatlas@2544b594: atlas/modules/202612061500-gridnav-navigate.js and a byte-identical gridnav-core.js); not verified on production.
+G6 Open GridAtlas draft pull requests read through the REST API at 18:50Z: #168 PILOTNAV V9.224 (engineering/pilotnav-v9224@c7c463a2; Pilot flight as MapLibre camera moves inside
+   GridAtlas, "Pilot's canvas renderer is not ported"), #169 navigate preview, #170 to #173. None merged.
+G7 Area tools already in GridAtlas's shell: Radius Area, Poly Zone, Measure with km2, ha and acres (GA atlas/releases/202608300453-atlas-v9/index.html:53-56, 88-103);
+   one conversion table in VG engine/geo-area.js (4046.85642 m2 an acre).
+G8 Towers inside a window: N4's ledger note 2 (runs/N4.json): 89,725 towers nationwide by its rule; a 10 km window round each of the 5,800 substations holds 54 at the median,
+   157 at the 90th centile, 520 at most.
+G9 Not checked on the live sites: the live shell page (MapLibre 3.6.2 is read from the immutable release the live current.json names), jsdelivr, the imagery and terrain hosts,
+   response headers (so cache sharing and Back are reasoned, not observed), the overlay's live page, and which GridAtlas generation the owner's recordings show.
+G10 The mapped points of overhead sections (GridAtlas draft pull request #173, orders/RELAY-1909.md): one 10 km window is 364 B gzipped at the median, 6.9 kB at most.
+   They ride in the window file (package 2); 745 kB for the country is never fetched whole.
