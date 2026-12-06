@@ -49,3 +49,5 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
 19. Coordinator's decision (1845Z): SUN-1's seven-line addition to the shared Kuiper engine is accepted on condition that the Kuiper browser suites run green in the gate of the train that carries it.
 
 20. From WP15B, for the owner to check on the satellite: ten well-known substations that come out "hidden" (drawn, never animated): City Road 400 kV, New Cross 400 kV, Highbury 400 kV, Kensal Green 400 kV and New Cross 275 kV because only cables arrive; Leicester Square, Shorts Gardens, Duke Street, Limeburner Lane and Moreton Street 132 kV because they are tagged indoor, underground or a building. Offshore platforms come out hidden when only subsea cables reach them; he may want them treated as seen. "Only cables arrive, so hidden" is the coordinator's working rule, not a tag.
+
+21. Coordinator's ruling (1908Z): B08 (core hygiene) is held out of train 4; its 1,300-line ceiling for pilot.js is not raised; when re-cut it becomes a ratchet set at the line count of the tree it lands on.
