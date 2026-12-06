@@ -47,3 +47,14 @@ star pose: 900 m above ground, pitch -28 degrees (WP13)
    zoom {14: 5800}; fine tiles {25: 5800}; tiles three zoom levels coarser that cover the window: {1: 1431, 2: 2954, 4: 1415}, mean 2.24
    2.62 m a pixel at the target on a 390x844 screen: a 30 m compound is 11 px wide, a 180 m one 69 px
 bytes of one imagery tile: not measured (the imagery host is not local data); the budget for the ground is stated in requests
+
+== 5. See Through from one substation to the next (descent.js:427-431, :540-545): the view first rises to the stars
+at 60 frames a second: rise 3.05 s, then the 10.0 s fall: card 13.0 s after GO
+at 30 frames a second: rise 3.03 s, then the 10.0 s fall: card 13.0 s after GO
+
+== 6. the frame clock (cosmic@1b975ca3 pilot.js:894,898): a frame advances a flight by at most 0.1 s
+frames of  16.7 ms: a 2.65 s flight lasts 2.65 s on the wall clock
+frames of  50.0 ms: a 2.65 s flight lasts 2.65 s on the wall clock
+frames of 100.0 ms: a 2.65 s flight lasts 2.65 s on the wall clock
+frames of 125.0 ms: a 2.65 s flight lasts 3.31 s on the wall clock
+frames of 200.0 ms: a 2.65 s flight lasts 5.30 s on the wall clock
