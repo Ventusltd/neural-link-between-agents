@@ -7,7 +7,7 @@ Order: orders/ACCELERATE-10.md section A3; rulings: orders/RELAY-1923.md. Machin
   gate.sh -> gate-ticket.sh   tier A is one ticket and one run; tier B and C take one gate ticket.
   brun-old.sh, gate-old.sh    the scripts as WP08 left them, byte for byte.
   slot-switch.sh              new | old | show. Two atomic renames; a running script keeps the file it opened.
-  slot-selftest.sh            33 checks with sleep commands in a scratch folder (no browser, never the real lock).
+  slot-selftest.sh            34 checks with sleep commands in a scratch folder (no browser, never the real lock).
   slot-numbers.py             the numbers of section 5, recomputed from the logs at any time.
   lib/brun_only.py            the pytest helper behind --failed.
 State, all under /tmp/vk/build/locks: tickets/ (one file per live ticket, locked by its owner; the kernel drops a dead
@@ -64,8 +64,8 @@ After, by ticket, 19:53:45 to 20:45Z (ticket-runs.tsv and tickets.tsv; early, an
   Wait mean 28:14, worst 33:53: these seven queued behind the ten old-script runs that were served first (26 minutes of
     them) and behind my own 7-minute measurement, so this says nothing yet about waits. The slot is no wider.
   The wait told at asking was far too short: off by 16:00 in the middle case, 22:32 at worst. Cause: a command with no
-    history was reckoned at the median run; fixed at 20:41:58Z to the mean of the last 40 runs (159 s tonight). No ask
-    made since the fix has finished its wait yet, so the fix is not yet shown by a run.
+    history was reckoned at the median run; fixed at 20:41:58Z to the mean of the last 40 runs (159 s tonight). The
+    one ask since the fix that has finished its wait (ticket 13): told 5:06, waited 3:28.
   Stopping at the first failure: 5 of the 6 runs finished by other agents asked for --all. With three runs to spend,
     builders want the whole picture; red runs took 213 s on average that way, and red runs held 63 percent of the
     browser time (5 of 7).
@@ -73,18 +73,26 @@ In the scratch folder (slot-selftest.sh): 30 askers served in the order asked; a
   that asks later goes in front of waiting builders and does not cut a run short; three suites of a gate that locks
   directly run back to back; old-script runs in flight finish first and exit 0.
 
-6. THE SWITCH, AND THREE FIXES SINCE
+6. THE SWITCH, AND FOUR CHANGES SINCE
 19:53:45Z, by a waiter, the moment /tmp/vk/build/A1/3b/READY existed with no gate in flight (RELAY-1923 point 5). The
 session restart at 19:48Z did not stop it. In flight: one run and ten waiting, all through the old script. All eleven
 ended under the old script file, each with its exit line and its row in browser-runs.tsv (six exit 0, five exit 1 from
 their own tests); ticket 1 gave way to them, then the tickets ran in the order asked. Nothing was rolled back.
-Fixes installed since, each by rename so that no waiting ticket was touched (locks/slot-switch.log):
+Installed since, each by rename so that no waiting ticket was touched (locks/slot-switch.log):
   20:13:49Z  the eleven runs in flight at the switch were not counted toward the three; now a run asked through the
              old script counts whenever it ended (N1, A8, D1, N2, I1, B06, A6, N3, A7, A2, D3 each went up by one).
   20:38:29Z  a gate marker with no pid in it (gate2.sh writes one) is left behind when the gate is killed by its
              timeout; it would have held every ticket for up to 90 minutes. It now counts only while a gate script
              runs or the lock is held or waited on, and for 20 s after.
   20:41:58Z  the wait told at asking (section 5).
+  20:49:33Z  on the coordinator's word (RELAY-2040 section 6): the command a ticket starts runs at niceness -10, ahead of
+             other work on the machine (it was 10, behind it, so at load 30 the test's own python and Playwright's
+             driver got about a tenth of a normal process's share). locks/priority holds another value; echo 10 there
+             puts it back. Chromium sets its own threads (0, and -8 for drawing) whatever it is started at, so page
+             timings measured inside the page are not made easier by this. Asks made before 20:49:33Z still ran at 10.
+             Seen on the real slot: ticket 13 (A3, one second, no browser) printed niceness -10; ticket 14's pytest and
+             Playwright driver run at -10. Ticket 13 was also the first ask since the 20:41:58Z fix to finish its
+             wait: told 5:06, waited 3:28.
 
 7. SECOND LANE: MEASURED, NOT ENABLED
 Classes by reading (work/classify.py on wp01/train3 0be4eeb; reports/A3-work/suite-classes.tsv): of 35 files that start a
@@ -127,4 +135,5 @@ It also ran for real inside the slot: the measurement's 12 pytest runs went thro
   /tmp/vk/build/gate/A3 and gate/dry-c from two dry runs of gate.sh.
 
 Test command: bash /tmp/vk/build/bin/slot-selftest.sh   (sleep commands in a scratch folder; two minutes on a quiet machine,
-five on tonight's). Last full run of the installed version, 20:42 to 20:45Z at a load average of 19 to 28: ALL PASS, 33 checks.
+five on tonight's; 34 checks). Last full run, 20:42 to 20:45Z at a load average of 19 to 28: ALL PASS, 33 checks; the
+34th (niceness) and the run path were checked again after the 20:49Z change (checks 5, 10, 11, 14, 15, 17: PASS).
