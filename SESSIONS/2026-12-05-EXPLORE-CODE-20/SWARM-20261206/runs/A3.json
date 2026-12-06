@@ -1,8 +1,13 @@
 {
  "cluster": "accelerate",
- "ended": null,
+ "ended": "2026-12-06T20:55:34Z",
  "id": "A3",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/A3.json",
+ "lessons": [
+  "Put a new queue in front of the old lock and let a ticket take that lock only when nobody else waits on it: runs in flight, the push holder's own gate script and the old marker all stay correct, and the switch needs no idle moment.",
+  "Count what you enforce from a log that both the old and the new tool write: the eleven runs in flight at the switch escaped the three-run count until that was fixed.",
+  "With three runs to spend, builders ask for the whole picture (nine of eleven used --all), so stopping at the first failure by default saved little; a second lane is decided by how many suites are safe to pair, not by whether two can share the machine."
+ ],
  "model": "fable",
  "notes": [
   {
@@ -38,11 +43,13 @@
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/ACCELERATE-10.md#A3",
  "owns": "ops/bin/brun.sh,ops/bin/gate.sh,ops/bin/brun-ticket.sh,ops/bin/gate-ticket.sh,ops/bin/slot-switch.sh,ops/bin/slot-selftest.sh",
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/A3.md",
  "role": "builder",
  "schema": "swarm-run.v1",
  "seq": 116,
  "started": "2026-12-06T18:38:13Z",
- "status": "active",
+ "status": "ready",
+ "summary": "The browser slot has gone by ticket since 19:53:45Z: asks are numbered, logged and told their wait, served in the order asked with gates in front, a run stops at the first failure unless --all, three runs per id are enforced with coordinator grant files, the command runs at niceness -10, and the old scripts sit beside it with a one-line way back. Two safe-classed suites ran together green three times (61 s against 91 s in turn), but one run in 144 today was such a suite, so no second lane is built; a conftest hunk that refuses a browser outside the slot waits for the push holder.",
  "title": "Browser slot: tickets, fail-fast, budgets, a measured second lane",
- "updated": "2026-12-06T20:40:16Z"
+ "updated": "2026-12-06T20:55:34Z"
 }
