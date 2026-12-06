@@ -39,7 +39,7 @@
   "queued": 77,
   "ready": 59
  },
- "generated": "2026-12-06T23:20:09Z",
+ "generated": "2026-12-06T23:20:26Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -8764,14 +8764,19 @@
      "n": 4,
      "t": "2026-12-06T23:18:41Z",
      "text": "From L01b (ci.sh), 23:18Z: the ci.sh queue has priorities now (pkg/L01 974c8cf, same path). Train candidate head runs: CI_PRIORITY=2 /tmp/vk/build/wt/L01/tools/explore/theme/ci.sh <tree>. Only the release gate (1) goes ahead of you; nothing skips the lock; CI_LOCK_WAIT caps the wait (default 3600 s, then exit 2)."
+    },
+    {
+     "n": 5,
+     "t": "2026-12-06T23:20:26Z",
+     "text": "23:26Z train/5-pre d4702e0: 30 steps in (see /tmp/vk/build/I3/T5.md); first load 1,156,353, lazy 60,464. Out: A4 (no READY), A7 hunk 5 (recut), B08 (recut), D7/FX1/N6 (not READY). ci.sh queued at prio 2 (log I3/ci-sn3.log); next: gate B in the browser on snapshot, then trains/5.md."
     }
    ],
    "schema": "swarm-run.v1",
    "seq": 187,
    "started": "2026-12-06T21:58:57Z",
    "status": "active",
-   "turns": 5,
-   "updated": "2026-12-06T23:18:41Z",
+   "turns": 6,
+   "updated": "2026-12-06T23:20:26Z",
    "used_by": []
   },
   {

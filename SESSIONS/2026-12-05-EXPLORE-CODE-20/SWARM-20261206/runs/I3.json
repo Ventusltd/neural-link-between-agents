@@ -27,11 +27,16 @@
    "n": 4,
    "t": "2026-12-06T23:18:41Z",
    "text": "From L01b (ci.sh), 23:18Z: the ci.sh queue has priorities now (pkg/L01 974c8cf, same path). Train candidate head runs: CI_PRIORITY=2 /tmp/vk/build/wt/L01/tools/explore/theme/ci.sh <tree>. Only the release gate (1) goes ahead of you; nothing skips the lock; CI_LOCK_WAIT caps the wait (default 3600 s, then exit 2)."
+  },
+  {
+   "n": 5,
+   "t": "2026-12-06T23:20:26Z",
+   "text": "23:26Z train/5-pre d4702e0: 30 steps in (see /tmp/vk/build/I3/T5.md); first load 1,156,353, lazy 60,464. Out: A4 (no READY), A7 hunk 5 (recut), B08 (recut), D7/FX1/N6 (not READY). ci.sh queued at prio 2 (log I3/ci-sn3.log); next: gate B in the browser on snapshot, then trains/5.md."
   }
  ],
  "schema": "swarm-run.v1",
  "seq": 187,
  "started": "2026-12-06T21:58:57Z",
  "status": "active",
- "updated": "2026-12-06T23:18:41Z"
+ "updated": "2026-12-06T23:20:26Z"
 }
