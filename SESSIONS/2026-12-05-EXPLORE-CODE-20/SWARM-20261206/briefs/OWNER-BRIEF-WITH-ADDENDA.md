@@ -176,3 +176,5 @@ Coordinator's reading: (1) the horizon is now 10,000 hours over 24 years to 2050
 "Use 5 opus agents to review the fable 20,000 words and adopt the best part and implement alongside my scope requests"
 
 Coordinator: ordered as ADOPT-5 (orders/ADOPT-5.md), R1 to R5, one chapter each; they go first in the queue as slots free.
+
+Correction (coordinator, after V5): in addendum 26, ruling 4, and RELAY-1948, "173 and 171 now" is superseded: only 173 was merged; 171 changes a workflow file and, with 172, stays the owner's (INDEX 28).

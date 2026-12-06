@@ -116,3 +116,10 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
 45. Owner addendum 30 (20:47 to 20:49): the horizon is 10,000 hours over 24 years to 2050, every level of electrical engineering, a tool for everyone and for AI, usable without reading code; Fable is exhausted: Opus only, at most twenty lanes through this repository (orders/RELAY-2050.md). P1 writes the 2050 plan and a reader's edition of the 20,000 words with no code in the body.
 
 46. V5 on the 20,000 words: most holds (counts, draws, the megawatts-per-acre range, 42 patterns each defined once). Two must be corrected: (1) Drone View's pins today are GridAtlas's registry (11,329 rows, every technology and size), not Pipeline News (7,775 rows: solar, battery, wind of 1 MW and over), so matching Pipeline News, as addendum 28 asks, is still to do (priority 6); (2) GridAtlas's SATNAV row, layer search and dock are in preview generations, not the live one, and the 17 s bar was filmed on an unidentified generation. P1 applies these to the reader's edition. Also: pins below 5 MW are cut from 2,500 m up, so the 1,126 unknown-megawatt rows vanish there until D5.
+
+47. V5 finished (reports/V5.md; /tmp/vk/build/V5/REVIEW.md, 12 corrections). Coordinator's corrections to the record:
+   - Point 32 is amended: Drone View's command row follows the LIVE GridAtlas (generation 202611222343: GRID and SUBS chips), not the preview dock. R4 builds to that.
+   - B08: INDEX 29 ("lands last in train 4, about 1,781 lines") reverses RELAY-1908 and INDEX 21 ("held out, ceiling 1,300"); the later ruling stands.
+   - K04's overlapping windows are superseded by the 19:15Z ruling (single 2,048 m tiles); S1's tower figures are N4's later ones (89,057, at most 507); K06's schematic view is checked against addendum 28 before it is built.
+   - A second unknown-as-zero fault: pins under 5 MW are cut from 2,500 m up, which hides the 1,126 projects of unknown size. To R3, which owns the pins now.
+   - Addendum 30 (10,000 hours to 2050) supersedes the thousand-hour frame; P1's reader's edition says so on its front page and applies V5's twelve corrections.
