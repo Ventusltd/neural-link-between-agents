@@ -4,7 +4,8 @@
 Read only. Everything is read from one pinned commit of the Neural Link clone with `git show`, so the
 numbers can be reproduced after the ledger has grown.
 
-    python3 w5_measure.py [COMMIT]      (default: the clone's HEAD when run)
+    python3 w5_measure.py [COMMIT [LATER]]   (default: the clone's HEAD when run; LATER is a second commit at
+                                             which the filed chapters are read for their pattern keys)
 """
 import collections
 import hashlib
@@ -145,17 +146,28 @@ def main():
     print('  hashed 32-bit keys distinct: %s' % (len(set(ks.values())) == len(ks)))
 
     # later versions and the chapters, if they have landed
-    print('\n== keys in the newest text of each abstract and chapter at the pin')
+    late = git('rev-parse', sys.argv[2]).strip() if len(sys.argv) > 2 else pin
+    print('\n== keys in each abstract and chapter as filed at neural-link-between-agents@%s (%s)'
+          % (late[:8], git('show', '-s', '--format=%cI', late).strip()))
+    defined_filed = collections.Counter()
     for w in ('W1', 'W2', 'W3', 'W4', 'W5'):
         for path in ('%s/reports/PLAY-%s-abstract.md' % (SW, w), '%s/reports/%s.md' % (SW, w)):
             try:
-                text = git('show', '%s:%s' % (pin, path))
+                text = git('show', '%s:%s' % (late, path))
             except subprocess.CalledProcessError:
-                print('  %s: not filed at the pin' % path.split('/')[-1])
+                print('  %s: not filed at that commit' % path.split('/')[-1])
                 continue
             keys = list(dict.fromkeys(re.findall(r'PLAY/pattern/([a-z0-9-]+)', text)))
             new = [k for k in keys if k not in seen]
-            print('  %s: %d pattern keys cited; not in the first filings: %s' % (path.split('/')[-1], len(keys), new))
+            line = '  %s: %d pattern keys cited; not in the first filings: %s' % (path.split('/')[-1], len(keys), new)
+            if not path.endswith('-abstract.md'):
+                own = [k for _, k, ww in order if ww == w]
+                has = [k for k in own if re.search(r'PLAY/pattern/' + re.escape(k) + r'\b[^\n]{0,12}\s*[^\n]{0,400}?Problem', text)]
+                for k in has:
+                    defined_filed[k] += 1
+                line += '; defines %d of its %d' % (len(has), len(own))
+            print(line)
+    print('  keys defined in a filed chapter: %d of %d' % (len(defined_filed), len(seen)))
 
     # drafts on the build machine: hands, not memory (NEURAL-FIRST.md rule 7); read only if present
     import os
