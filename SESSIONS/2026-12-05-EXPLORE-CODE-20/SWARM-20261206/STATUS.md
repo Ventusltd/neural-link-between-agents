@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 23:46Z, 6 December (machine clock). (I4 resumed after the server restart at about 23:30Z; nothing was lost.) Read top to bottom; each part is a few lines.
+Kept by I4. Updated 00:02Z, 7 December by the machine clock.
 
 ## 1. Live now
 - The live Drone View is **version 4 with 4b**: 132 and 66 kV at every height, live 23:41Z (build d2988c0, read by I4 at 23:43Z). Version 4 itself went live at 23:00Z.
@@ -14,6 +14,10 @@ Kept by I4. Updated 23:46Z, 6 December (machine clock). (I4 resumed after the se
 - **Landmarks were taken out of train 4** (coordinator's ruling, 22:32Z): testers kept finding new ways for a landmark to take a tap meant for a substation (F4, then F2). They ride a later train once fixed.
 - **Train 4b is LIVE** (23:41Z; I4 read build d2988c0 and the new one-share rule in the grid file at 23:43Z): 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
 - How I4 will know train 4b is live: the new one-share-for-every-voltage rule in the grid file.
+
+## 2b. Train 4c, being assembled by I3 (branch train/4c-pre, on top of live 4b)
+- What it brings: the satellite ground sharp near the surface and to the horizon (B06, A6), the pylons back along every mapped overhead line with their conductors (N4), and a lighter first load that makes room for them (B14: 1,096,586 bytes, pylons loaded only when first needed). It answers the owner's 23:17 recording (blurred ground, lines flat, no pylons).
+- Where it is: the no-browser checks are green, ci.sh is queued, then the browser gate, then Z1 pushes. No push time yet.
 
 ## 3. Ready and waiting: train 5, assembled by I3 (branch train/5-pre, not pushed)
 Already merged into train 5, on top of version 4 as it went live:
@@ -51,7 +55,7 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 - Two machine-timing reds in the gate (stick deceleration, zoom-out frame time) traced to load, not code; reruns pending.
 
 ## 7. Gaps between lanes
-- GridAtlas school: 7 of 19 lessons in (S1, S2, S3, S5, S10, S14, S19). GRIDATLAS-WAY.md second cut is filed after H1 and H2 checked the first: twelve rules, each with a line for the owner, its check and whether Drone View keeps it today. Rule 1: nothing he has is lost without his say-so. The way in for future agents is school/README.md.
+- GridAtlas school: 15 of 19 lessons in. GRIDATLAS-WAY.md second cut is filed after H1 and H2 checked the first: twelve rules, each with a line for the owner, its check and whether Drone View keeps it today. Rule 1: nothing he has is lost without his say-so. The way in for future agents is school/README.md.
 - None open at 23:20Z. D2, D3 and A7's secondaries step, missing from train 5's plan earlier, are now in it (D2 and D3 merged). Train 4's manifest is filed and matches the live site. I2's items for A8 (the probe layer's group; H36 finding the fold in the inspection module) are in train 5 with A8b's corrected rules test. Its item for A2 (reading the module order the new way) came in with A2's harness. R5's ruling (no play layer on Drone View) is live in version 4.
 - To watch: I3's written plan lags its branch (the branch has about 30 merges; the table still says "planned" for most). The branch is the truth.
 
@@ -68,7 +72,7 @@ Compared with cosmic 31af584 (live about 15:21Z) and live d2988c0. The evidence 
 
 | What was there | When and why it went | Did the owner ask for that? | What brings it back |
 |---|---|---|---|
-| 3D lattice pylons with crossarms along the lines | Commit 018159d (WP15, 17:35Z, live in train 3 at 19:44Z). It applied the rule "towers only where a section is tagged overhead" to GridAtlas's files, which carry no such tags, so every pylon went. | No. He asked (addendum 5) to stop claiming overhead or underground by style, and to show towers where there are pylons. The coordinator's note at 17:01Z already called "no towers anywhere" too little. Addendum 50 asks for them back. | N4's pylons at the mapped points of overhead lines, using the same lattice tables (in train 5; the coordinator's plan is an earlier train, 4c). ART-1 checks it against his September art, picture by picture. |
+| 3D lattice pylons with crossarms along the lines | Commit 018159d (WP15, 17:35Z, live in train 3 at 19:44Z). It applied the rule "towers only where a section is tagged overhead" to GridAtlas's files, which carry no such tags, so every pylon went. | No. He asked (addendum 5) to stop claiming overhead or underground by style, and to show towers where there are pylons. The coordinator's note at 17:01Z already called "no towers anywhere" too little. Addendum 50 asks for them back. | N4's pylons at the mapped points of overhead lines, using the same lattice tables (in train 4c, being assembled now). ART-1 checks it against his September art, picture by picture. |
 | Pylons rising in order of distance over 2.2 seconds | Same commit, 018159d. | No. | N4 brings a rise back, See Through's timing: each pylon 0.7 s, nearest first. ART-1 compares the two. |
 | Conductors raised to crossarm height, with sag between towers | Same commit, 018159d ("no raised lines, no sag"). | Partly. Addendum 5 asked not to claim overhead by style; addendum 50 asks for raised conductors back. | N4's conductors strung between its pylons, with sag by voltage class (train 5); ART-1. |
 | Towers assumed at every mapped corner of a line, with extra ones between | Same commit, 018159d. | Yes, in effect: addenda 5 and 17 say draw only what the source supports. | Not coming back as assumptions. N4 stands pylons only at mapped points. |
