@@ -156,3 +156,7 @@ What it fixes for every lane:
 - Operational sites are places to fly through.
 - The measure is learning over a long time: a thousand hours of play that stay fun and accessible.
 Order: ../orders/PLAY-20000.md (W1 to W5).
+
+## Owner addendum 29 (2026-12-06 20:04): five more Opus agents to review the Fable outputs and the work so far, to integrate, and to test
+Owner's words: "Bring 5 more opus agents to review fable outputs and work down so far and to work on integration and do CI testing".
+Order: ../orders/REVIEW-5.md (V1 to V5). They take the front of the queue for free slots.
