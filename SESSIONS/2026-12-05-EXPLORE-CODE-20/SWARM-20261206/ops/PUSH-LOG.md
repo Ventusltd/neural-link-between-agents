@@ -5,3 +5,4 @@
 | (pre) | dd15421 | 1c raw fallback | other session | before this log; origin/main when WP01 started |
 | 15:37Z | 1c84d43 | - | WP01 | NOT PUSHED: local tag base/1 = stage 2 commit rebased on dd15421 (builders base) |
 | 17:12Z | 1b975ca | 2 (stage 2: zoomout, hyperjump, arrival satellite-near default, compass, offline, budget) | WP01 | fast-forward from dd15421; manifest neural trains/2.md; gate /tmp/vk/build/gate/2/final; parity non-strict 6 known fails; next push not before 17:32Z and after read-back |
+| 19:26Z | 0be4eeb | 3 (WP15 stray line, WP13 views, WP12 supersonic, WP03 host, WP11, WP17, WP10, B10, B03, WP14) | WP01 | ff from 1b975ca; manifest neural trains/3.md; gate /tmp/vk/build/gate/3; rules 6F/12P/4X named; parity non-strict 6 known; next: 3b (WP28 hover) after read-back, not before 19:46Z |
