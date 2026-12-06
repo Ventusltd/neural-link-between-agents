@@ -20,3 +20,13 @@ Limits that hold for every line below:
 | 15:56Z | dd15421 | 47666823904 success, created 15:25Z, waited behind 3d7d81d, done 15:56:02Z (30 min) | newest, success at 15:56:02Z | BLOCKED; artifact sha256:c25704c5...08ff3, 82.3 MB; source pilot.js 84286 B, 22 files hashed | WebFetch 15:56Z `pilot.js?rb=dd15421-1556`: `raw.githubusercontent.com/Ventusltd/gridatlas` YES (`var GA_RAW = 'https://raw.githubusercontent.com/Ventusltd/gridatlas/main/';`, used in `fetchAny(GA_RAW + rest, o, kind)`), `gridatlas.globalgrid2050.com` YES (GA_NEW), `flyCaps` NO; matches source at dd15421 | LIVE. Clear for push 2. Real-browser check of the live grid: still the owner's phone. |
 | pending | push 2 | - | - | - | want `flyCaps` in pilot.js; page tags pilot-budget/zoomout/hyperjump/arrival/compass/offline; `pilot/sw.js` answers | not pushed as of 15:57Z (PUSH-LOG: base/1 local only) |
 | pending | push 3 | - | - | - | want page tags `pilot-highway.js`, `pilot-fuse.js` | not pushed |
+
+## 2026-12-06 17:29Z read-back of push 2 (cosmic 1b975ca, base/2), by the coordinator
+- explore-code run 47677665581: completed, success, 17:24:12Z (12 minutes after the push at 17:12:07Z).
+- Served files fetched at 17:29Z with ?rb=1b975ca (text fetch, markers only, not a browser):
+  - pilot/pilot.js: `PILOT.flyCaps = { duration: true, peak: true };` present; GA_NEW (gridatlas.globalgrid2050.com) and GA_RAW (raw.githubusercontent.com, once) present.
+  - pilot/pilot-hyperjump.js: served; P.module('hyperjump', version '1'); the address is written only if updateUrl is true or PILOT.fuse is set (commit 9c652c8 is in the served file).
+  - pilot/pilot-zoomout.js: served; P.module('zoomout', version '1'); view up to about 1,000 km.
+  - pilot/sw.js: served; SW_VERSION '1'; caches pilot-offline-core-v1 and pilot-offline-tiles-v1.
+- Not checked: the page's script tags (the text fetch strips them), the artifact bytes (the blob host is refused by the sandbox proxy), and anything in a real browser. The owner's phone is still the real test.
+- Verdict: push 2 is served. The read-back condition for train 3 is met.
