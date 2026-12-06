@@ -1,0 +1,20 @@
+--- a/tools/explore/theme/pilot-grid.js
++++ b/tools/explore/theme/pilot-grid.js
+@@ -302,7 +302,16 @@
+       g.font = '600 12px system-ui, sans-serif'; g.textBaseline = 'middle';
+       var labelled = 0;
+       if (P.label) {   // UI2 LEGIBILITY: the core placer declutters across layers, avoids the chrome and caps phones
+-        near.forEach(function (o) { var c = S.cls[o.i]; if (P.label(S.name[o.i], o.x, o.y, { pri: 40 + c / 100, d: o.d, r: 6, group: 'grid-subs', key: 'gs:' + o.i })) o.label = S.name[o.i]; });
++        // level of detail (design K05 H3): in the same distance window, the lowest rank of each class is named first
++        // (highest voltage first), then the rest by rank, so every class in the window keeps a name under a phone's cap
++        // and the choice does not change as the camera moves. The core holds last frame's labels (+0.5), so names do
++        // not flicker. Without the budget's law: class first, then nearest, as before.
++        var rk = P.budget && P.budget.rank ? P.budget.rank : null, low = [-1, -1, -1, -1, -1], lowR = [0, 0, 0, 0, 0];
++        if (rk) near.forEach(function (o, n) { var ci = clsIx(S.cls[o.i]), r = rk(o.i); if (low[ci] < 0 || r < lowR[ci]) { low[ci] = n; lowR[ci] = r; } });
++        near.forEach(function (o, n) {
++          var c = S.cls[o.i], ci = clsIx(c), pri = !rk ? 40 + c / 100 : low[ci] === n ? 40.45 + (4 - ci) * 0.001 : 40 + 0.4 * (1 - rk(o.i) / 4294967296);
++          if (P.label(S.name[o.i], o.x, o.y, { pri: pri, d: o.d, r: 6, group: 'grid-subs', key: 'gs:' + o.i })) o.label = S.name[o.i];
++        });
+         near = [];
+       }
+       for (var j = 0; j < near.length && labelled < 24; j++) {
