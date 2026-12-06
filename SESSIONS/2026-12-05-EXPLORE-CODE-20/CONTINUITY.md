@@ -1,6 +1,6 @@
 <!-- CVAA:CONTINUITY:START -->
-# CONTINUITY 2026-12-06 02:42Z (KEEPSAKE-08, ~15 min)
-Start here, then CARRY/README.md. SHAs read back with gh at 02:42Z.
+# CONTINUITY 2026-12-06 02:57Z (KEEPSAKE-08, ~15 min)
+Start here, then CARRY/README.md. SHAs read back with gh at 02:57Z.
 OWNER PRIORITY (new): find substations by postcode or town, in Pilot (AZIMUTH-47) AND the GridAtlas merge (GANTRY-91 team).
 LIVE:
 - cosmic main 51bebf8, live 82adfca (explore-code run 47597515136 green): https://ventusltd.github.io/cosmic/explore-code/ (pilot/, drone/)
