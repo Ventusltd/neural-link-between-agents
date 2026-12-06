@@ -1,6 +1,6 @@
 # NEXT: the next ten moves (kept by H2, WHAT and HOW)
 
-Pass 1, 23:15Z, 6 December. Evidence is from live reads of branch heads, the ledger (runs/*.json), the lock files in
+Pass 1, 23:15Z (queue revised 23:35Z on the coordinator's order), 6 December. Evidence is from live reads of branch heads, the ledger (runs/*.json), the lock files in
 /tmp/vk/build/locks, I3/T5.md, IG1-PLAN.md, IG4/RETEST.md and IG3's board (rebuilt 23:11Z). STATUS.md wins on facts.
 
 ## Finish list (NIGHT.md), item by item
@@ -37,10 +37,11 @@ Pass 1, 23:15Z, 6 December. Evidence is from live reads of branch heads, the led
 9. FX1: READY after its ci.sh; I3 takes it right after A4.
 10. Name who writes the owner's plain-words summary at the end of the night (suggest I4, from STATUS).
 
-## Lanes to start as slots free (in order)
-1. PLAY-OUT (badges and streaks off Explore Code), unowned finish-list work.
-2. B08/D2 re-cut takeover (if I3 cannot).
-3. TF1, TF3, TF8, TF15, TF20 (context helpers per addendum 49), then TF2, TF4 to TF7, TF9 onward.
-4. IG7 (pilot.js split step 1) once IG13's map is READY: train 6 item.
-5. SN2, SN4, SN5 (SATNAV-5) after SN3.
-Free or nearly free now: IG1 (done 23:00Z), IG3 (READY 23:05Z), IG5 (READY), F1 to F5 and C1 to C5 (done).
+## Lanes to start as slots free (in order; coordinator launches from the top)
+1. B08 + D2 re-cut on train/5-pre: next free builder slot, or I3 if small (both conflict: IG4 22:44Z, IG1 23:08Z; owning lanes done). B08 is last in train 5.
+2. TF3 (study any spot), TF8 (find, with FX1), TF15 (GridAtlas and 3D), TF20 (honesty sweep): context helpers, addendum 49.
+3. TF2, TF4, TF5, TF6, TF7, TF9 to TF14, TF16 to TF19.
+4. IG7 (pilot.js split step 1) once IG13 READY (IG13/READY written about 23:20Z): train 6 item.
+5. SN2, SN4, SN5 (SATNAV-5): SN3 is READY and in train/5-pre.
+Started since pass 1: PO1 23:16Z (badges and streaks out of Explore Code), TF1 23:17Z, ART-1 23:20Z, GE1 23:23Z.
+Nearly free: IG1 (done), IG3, IG5, IG6, IG9, IG13, SN3 (READY files written), A4b (READY 23:40Z).
