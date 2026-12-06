@@ -83,3 +83,18 @@ Erratum on relay names: orders/RELAY-1700.md to RELAY-1900.md were labelled by a
    - The top strip could speak plain words at a hover ("near Quorn Substation, 300 m up, facing north"), from the existing NEAREST line; no new button.
    - GridAtlas's four-button dock and its layer search are in its source or previews, not confirmed in its live composition; which generation the owner's recording shows is not known.
    - GridAtlas's shell page sets user-scalable=no and its dock type is 11 px: a draft for the owner so panels follow the phone's own text size.
+
+33. The ten priorities, given to the owner at his request at 20:25, are PRIORITIES.md at the root of this folder. When two things compete for a slot, a browser run or a place in a train, the one higher on that list wins.
+
+34. From W3 (the third chapter, reports/W3.md; 4,174 words), findings that are work:
+   - A blank shown as zero on 1,126 of 11,329 project pins: the registry Drone View reads gives 0.0 MW where the register's own file is blank, and pilot-repd.js keeps 0.0 as a number, so the card reads "0 MW" and its "not stated" branch is never reached. Ordered as D5 (orders/RELAY-2032.md): in Drone View a capacity of 0 reads "not stated". The registry keeping a blank as a blank is a GridAtlas data change for a later generation; recorded, not ordered.
+   - The estate holds places of demand, not megawatts of it (Offtakers: 1,568 sites by emissions band; data centres: 226 sites, IT load known for 4, grid connection megawatts for 2). Every source entry in the data centre file is marked licence "unverified": not drawn in Drone View until the licences are confirmed.
+   - Milestone dates are in Pipeline News's data, not in the registry Drone View reads.
+   - Landmarks uses a flat 2.0 hectares a megawatt where S1 measured a range; it quotes the range once L08 lands.
+   - Drawn by lot, six of eight operational sites are under 20 MW; proposed: a "drawn tour" beside the Landmarks tour.
+
+35. All five chapters are in: 20,877 words, bound as reports/PLAY-20000.md and sent to the owner as one document, marked as not yet reviewed by anyone but its writers (V5 reviews). W5's script on the filed chapters: 42 pattern keys, each defined exactly once.
+
+36. Coordinator's ruling (orders/RELAY-2032.md): the satellite ground (B06, pkg/B06-recut b30258e, READY) need not wait for N2. If I2's trial merge on the candidate's head is clean and green it goes in at A1's next step and N2 cuts on top; otherwise the map's order (N1, N2, B06, B08) stands.
+
+37. Two browser suites at once (A3): measured green three times of three and about a third quicker, and not adopted today, because only 3 of 35 browser files are safe to pair. A browser test waits on a condition, not on a fixed sleep.
