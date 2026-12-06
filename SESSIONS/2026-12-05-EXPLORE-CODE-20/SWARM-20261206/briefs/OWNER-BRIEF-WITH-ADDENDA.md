@@ -210,3 +210,9 @@ Coordinator: ordered as FLY-5 (orders/FLY-5.md), F1 to F5.
 "Then ask another 5 agents to study the satnav app and advise which code can be adopted in drone view if any to help us navigate better and more easily and if a direction compass can help or not? A steering compass is a new app that we need to develop for drone view for example if we want to manually fly somewhere it should point in that direction"
 
 Coordinator: ordered as SATNAV-5 (orders/SATNAV-5.md), S1 to S5, queued after F3 to F5.
+
+## Addendum 37 (21:46, owner, verbatim, with a screenshot of live Drone View at 66,542 m showing only 400 and 275 kV, beside GridAtlas showing every voltage)
+
+"It's annoying because 132kV is not there I want the 132kV"
+
+Coordinator's ruling (reversible): 132 kV goes live as the very next push after train 4, as train 4b = t4/B11-whole (96f5fe9) alone. To fit, the first-load limit is raised temporarily from 1,200,000 to 1,250,000 bytes in that push only, with the reason written beside it; B14 brings the page back under 1,200,000 in the train after, and the limit returns to 1,200,000 then.
