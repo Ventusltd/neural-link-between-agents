@@ -297,9 +297,10 @@ if [ $NEST = 0 ]; then
     fi
     last_out=$(date +%s); sleep 1 8>&- 9>&-
   done
-else
+elif [ $MODE = run ]; then
   exec 8>"$L/browser.lock"; flock 8                             # a step: its ticket is already at the front
 fi
+LOCKED=0; [ $MODE = run ] && LOCKED=1                           # this process holds the browser lock (a held ticket does not: its steps do)
 
 granted=$(now); gs=$(date +%s); waited=$(( gs - asked_s ))
 [ -n "$n" ] && { wticket running "$gs" "$T/$n"; [ "$waited" -ge 2 ] && say "ticket $n: your turn after $(mmss "$waited") (told $(mmss "$TOLD"))"; }
@@ -310,7 +311,7 @@ if [ $NEST = 0 ] && [ $CLASS = G ]; then
 fi
 # a browser that is already running now was started outside the slot (or leaked from an earlier run)
 STRAY=0
-if { [ $MODE = run ] || [ $NEST = 1 ]; } && [ "${BRUN_STRAYS:-1}" = 1 ]; then
+if [ $LOCKED = 1 ] && [ "${BRUN_STRAYS:-1}" = 1 ]; then
   strays() { ps -eo pid=,etimes=,args= 2>/dev/null | awk '$3 ~ /(chrome|headless_shell)$/ && !/--type=/ && !/crashpad/ { print $1 " (" $2 " s old)" }'; }
   s=$(strays); [ -n "$s" ] && { sleep 1 8>&- 9>&-; s=$(strays); }
   if [ -n "$s" ]; then
@@ -319,7 +320,7 @@ if { [ $MODE = run ] || [ $NEST = 1 ]; } && [ "${BRUN_STRAYS:-1}" = 1 ]; then
     printf '%s\t%s\t%s\tstray browser\t%s\n' "$granted" "${n:-$BRUN_TICKET}" "$PKG" "$s" >> "$L/outside.tsv"
   fi
 fi
-if [ $MODE = run ] || [ $NEST = 1 ]; then
+if [ $LOCKED = 1 ]; then
   printf '%s pid=%s since %s ticket=%s cmd: %s\n' "$PKG" "$$" "$(date -u +%H:%M:%SZ)" "${n:-$BRUN_TICKET}" "$CMDS" > "$L/browser.holder"
 fi
 
@@ -332,14 +333,14 @@ export BRUN_FAILFAST=$FF
 if [ -n "$ONLY" ]; then
   export BRUN_ONLY=$ONLY PYTHONPATH="$BIN/lib${PYTHONPATH:+:$PYTHONPATH}" PYTEST_ADDOPTS="${PYTEST_ADDOPTS:+$PYTEST_ADDOPTS }-p brun_only"
 fi
-if [ $MODE = hold ]; then export BRUN_TICKET=$n; TMO=$( [ $CLASS = G ] && echo 7200 || echo 1800 ); NICE=()
+if [ $MODE = hold ]; then export BRUN_TICKET=${n:-$BRUN_TICKET}; TMO=$( [ $CLASS = G ] && echo 7200 || echo 1800 ); NICE=()
 else TMO=${BRUN_TIMEOUT:-600}; [[ $TMO =~ ^[0-9]+$ ]] && [ "$TMO" -le 600 ] || TMO=600; NICE=(nice -n 10); fi
 { echo "# brun $PKG $granted cwd=$PWD"; echo "# cmd: $CMDS"
   echo "# ticket: ${n:-step of $BRUN_TICKET} asked=$asked waited=${waited}s told=${TOLD}s $NOTE$( [ $FF = 1 ] && echo ' stops-at-first-failure' )$( [ -n "$ONLY" ] && echo ' failed-only' )"
   echo "# argv: $ARGV"; } > "$LOG"
 
 RCF=$B/$PKG/runs/.rc.$$; PIDF=$B/$PKG/runs/.pid.$$; rm -f "$RCF" "$PIDF"
-exec 6<&0                                                       # the caller's standard input, kept for the command
+{ exec 6<&0; } 2>/dev/null || exec 6</dev/null                  # the caller's standard input, kept for the command
 (
   "${NICE[@]}" timeout "$TMO" "$@" <&6 6<&- 2>&1 &
   echo $! > "$PIDF"; wait $!; echo $? > "$RCF"
@@ -364,7 +365,7 @@ rc=$(cat "$RCF" 2>/dev/null); rc=${STOPPED:-${rc:-143}}; rm -f "$RCF" "$PIDF"
 ended=$(now); dur=$(( $(date +%s) - gs ))
 echo "# exit=$rc seconds=$dur$( [ "$rc" = 124 ] && echo ' TIMEOUT(=FAIL)')" | tee -a "$LOG"
 
-if [ $MODE = run ] || [ $NEST = 1 ]; then
+if [ $LOCKED = 1 ]; then
   printf '%s\t%s\t%s\t%ss\t%s\n' "$ended" "$PKG" "$rc" "$dur" "$CMDS" >> "$L/browser-runs.tsv"
   : > "$L/browser.holder"
   flock -u 8; exec 8>&-                                         # the lock goes before the ticket: the next finds it free
