@@ -1,18 +1,18 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 23:31Z, 6 December (resumed after the server restart at about 23:30Z; nothing was lost). Read top to bottom; each part is a few lines.
+Kept by I4. Updated 00:05Z, 7 December. (I4 resumed after the server restart at about 23:30Z; nothing was lost.) Read top to bottom; each part is a few lines.
 
 ## 1. Live now
-- The live Drone View is **version 4 (the design freeze)**. Pushed 22:42Z, live 23:00Z.
+- The live Drone View is **version 4 with 4b**: 132 and 66 kV at every height, live 23:41Z (build d2988c0, read by I4 at 23:43Z). Version 4 itself went live at 23:00Z.
 - Checked by I4 at 23:02Z: the page head names build ac0be44, the build note says the same, the new inspection and stamp files are served, the core file carries the speed law, and the landmarks file is not served (taken out on purpose). The page shows no badges, streaks or play text.
 - New for the owner: FAST no longer flies off and a held stick no longer climbs by itself; letting go stops in about a second; Fly here in about three seconds; arrival frames the asset with the sheet folded away; Next and Previous along the network; names found as typed; Back never loses you; MORE then About shows the build.
-- Not live yet: 132 and 66 kV from height (train 4b, next), landmarks (out until the tap is fixed), the satellite ground, height and pinch, and the rest of train 5.
+- Not live yet: landmarks (out until the tap is fixed), the satellite ground, height and pinch, and the rest of train 5.
 - Times tonight: Drone View version 4 live 23:00Z; GridAtlas generation 202612061623 (pull request 172) live 22:53Z; CVAA vaccine fold merged 23:16 to 23:22Z.
 - **Live GridAtlas changed tonight.** Pull request 171 was merged by the owner at 22:42Z (a preview). Pull request 172 was merged by the coordinator at 22:53Z on the owner's word, so the live generation is now 202612061623. One revert undoes it.
 
 ## 2. Ships next
 - **Landmarks were taken out of train 4** (coordinator's ruling, 22:32Z): testers kept finding new ways for a landmark to take a tap meant for a substation (F4, then F2). They ride a later train once fixed.
-- **Train 4b, pushed 23:23Z, building now** (head d2988c0; checks green, two browser reds traced to an old test line and machine load, both green alone): 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
+- **Train 4b is LIVE** (23:41Z; I4 read build d2988c0 and the new one-share rule in the grid file at 23:43Z): 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
 - How I4 will know train 4b is live: the new one-share-for-every-voltage rule in the grid file.
 
 ## 3. Ready and waiting: train 5, assembled by I3 (branch train/5-pre, not pushed)
@@ -28,7 +28,6 @@ Still to come into train 5: the map's hand from high (A4, not READY), A7's secon
 Then I3's checks on the whole tree and a browser gate before Z1 can push it.
 
 ## 4. Being built now
-- **Train 4b** (132 and 66 kV at every height): pushed at 23:23Z by Z1 and building on GitHub. Expected live about 23:41Z.
 - A4b (double tap from high), D7 (unseen things that animate, 220 kV), N6 (one-hand flying), L01b (ci.sh fixes; its vaccine fold is merged), GA1 (browser run queued).
 - Testers flying Drone View: F2 to F5 (own substation, Thorpe Marsh, Cleve Hill), T06 (finding by name), T10 (planning in a 10 km window).
 - SatNav study and steering compass: SN1 merged into train 5; the others at work or waiting.
@@ -43,7 +42,6 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 
 ## 6. Open faults, by name
 - A landmark can take a tap meant for a substation: landmarks taken out of train 4; open for a later train (WP16's owner).
-- 132 and 66 kV missing from height: live today; fixed in train 4b.
 - A project with no stated size reads "0 MW" (1,126 pins): fixed in train 5 (D5).
 - Projects under 5 MW vanish from 2,500 m up, which hides those of unknown size: fixed in train 5 (R3, D5).
 - An unknown voltage drawn as 33 kV in two functions (3D lines and dark effects in some files): D6 fixed two, D7 has the rest; D7 not started.
@@ -53,6 +51,7 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 - Two machine-timing reds in the gate (stick deceleration, zoom-out frame time) traced to load, not code; reruns pending.
 
 ## 7. Gaps between lanes
+- GridAtlas school: 1 lesson in so far (GA-S2). GRIDATLAS-WAY.md, first cut, due 00:45Z.
 - None open at 23:20Z. D2, D3 and A7's secondaries step, missing from train 5's plan earlier, are now in it (D2 and D3 merged). Train 4's manifest is filed and matches the live site. I2's items for A8 (the probe layer's group; H36 finding the fold in the inspection module) are in train 5 with A8b's corrected rules test. Its item for A2 (reading the module order the new way) came in with A2's harness. R5's ruling (no play layer on Drone View) is live in version 4.
 - To watch: I3's written plan lags its branch (the branch has about 30 merges; the table still says "planned" for most). The branch is the truth.
 
@@ -60,6 +59,19 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 - **READY to LIVE**: trains 3 and 3b (12 packages): median 2 h 15 min, range 1 h 01 to 3 h 38. Train 4 (live 23:00Z): B01 4 h 20 min (READY 18:40Z), N1 3 h 21 min (READY 19:39Z), N3 3 h 13 min (READY 19:47Z). The clock starts at the first queue entry, or at the READY file where a package never queued.
 - **Waiting for the browser** (the slot's own numbers at 22:24Z, ticket system since 19:53Z): a builder's run waits a median 11 min 44 s, 90th percentile 31 min 31 s, worst 39 min 57 s, for a run of about 2 min 22 s. Gates wait almost nothing. Before tickets, the median was 8 min 20 s and the worst nearly an hour. 18 of 29 builder runs were red.
 - **Integration failures on the candidate for train 4**: I1 traced 9 reds while the candidate was assembled. 4 were real package faults (landmarks colour, the place tour's timing, the card's close button covered, the place tour pushed off screen); the rest were stale tests or machine load. Z1's full browser gate: 10 of 31 suites red on the first run. One push was stopped at 22:23Z on a tester's finding, and landmarks were taken out at 22:32Z after a third form of the same tap fault.
-- **Deploy time** (GitHub, push to live): push 2 took 12 min 04 s, train 3 17 min 25 s, train 3b 17 min 43 s, train 4 17 min 46 s. Almost all of it is the build; the deploy itself is about 14 s.
+- **Deploy time** (GitHub, push to live): push 2 took 12 min 04 s, train 3 17 min 25 s, train 3b 17 min 43 s, train 4 17 min 46 s, train 4b 17 min 55 s. Almost all of it is the build; the deploy itself is about 14 s.
 - **Verified rollback time**: none yet. No rollback has been done on the live site; the way back has only been rehearsed on this machine (L02).
-- **READY work not yet live**: about 32 READY records after train 4 (42 before; about 10 went live, and landmarks stayed out). B11 and A7 follow in train 4b, most of the rest in train 5. Some of the 42 are tools or documents that never ship to the page.
+- **READY work not yet live**: about 32 READY records after train 4 (42 before; about 10 went live, and landmarks stayed out). B11 and A7 went live in train 4b; most of the rest is in train 5. Some of the 42 are tools or documents that never ship to the page.
+
+## 9. What Drone View had on the evening of 6 December and has lost since (short table, asked for by H1)
+Compared with cosmic 31af584 (live about 15:21Z) and live d2988c0. The evidence is the commit in each row.
+
+| What was there | When and why it went | Did the owner ask for that? | What brings it back |
+|---|---|---|---|
+| 3D lattice pylons with crossarms along the lines | Commit 018159d (WP15, 17:35Z, live in train 3 at 19:44Z). It applied the rule "towers only where a section is tagged overhead" to GridAtlas's files, which carry no such tags, so every pylon went. | No. He asked (addendum 5) to stop claiming overhead or underground by style, and to show towers where there are pylons. The coordinator's note at 17:01Z already called "no towers anywhere" too little. Addendum 50 asks for them back. | N4's pylons at the mapped points of overhead lines, using the same lattice tables (in train 5; the coordinator's plan is an earlier train, 4c). ART-1 checks it against his September art, picture by picture. |
+| Pylons rising in order of distance over 2.2 seconds | Same commit, 018159d. | No. | N4 brings a rise back, See Through's timing: each pylon 0.7 s, nearest first. ART-1 compares the two. |
+| Conductors raised to crossarm height, with sag between towers | Same commit, 018159d ("no raised lines, no sag"). | Partly. Addendum 5 asked not to claim overhead by style; addendum 50 asks for raised conductors back. | N4's conductors strung between its pylons, with sag by voltage class (train 5); ART-1. |
+| Towers assumed at every mapped corner of a line, with extra ones between | Same commit, 018159d. | Yes, in effect: addenda 5 and 17 say draw only what the source supports. | Not coming back as assumptions. N4 stands pylons only at mapped points. |
+| Street map view (OpenStreetMap tiles) | Commit 985c783 (WP13, train 3). | Yes (addenda 6 to 8: satellite, dark wireframe, CARTO map). | Not coming back. |
+| Landmarks (project beacons) | Never live. They were in the train 4 candidate and were taken out at ac0be44 (22:42Z) because a landmark took taps meant for a substation. | No; it was a fault. | FX1's tap fix, then a later train. |
+Not checked yet: anything lost in the ground drawing (his 23:17 recording shows blurred ground and a black block). That is B06 and A6, both in train 5.
