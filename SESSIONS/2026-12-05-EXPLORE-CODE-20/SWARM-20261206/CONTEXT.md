@@ -1,4 +1,4 @@
-# CONTEXT: what we are doing tonight, and why (kept by H1; updated 23:34Z, 6 December (earlier stamps ran about 10 min ahead))
+# CONTEXT: what we are doing tonight, and why (kept by H1; updated 23:58Z, 6 December
 
 One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact; this page is about intent.
 
@@ -25,6 +25,7 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 11. Neural first; at most 20 Opus agents; no force pushes; anything for the owner in plain words, no file names or numbers alone.
 
 ## The few decisions that matter most right now
+- **Now, in order (addenda 52, 53):** (A) pylons and sharp ground live fast inside a protected release: 4c = B14 + N4 + B06 + A6, first as a preview generation, then live by moving a pointer; then 5a the fingers, 5b ART-1, Grid Explorer (GE1) separately. (B) Drone View gets GridAtlas's structure: an immutable shell, SHA-256-checked modules, one release pointer (GV1, IG6). Learning before making: every lane studies GridAtlas's process (GRIDATLAS-SCHOOL) and tests against it all night; no new features until GRIDATLAS-WAY.md exists.
 0. **He judges by what he sees** (addendum 50, 23:17): on train 4 at Thorpe Marsh he saw blurred ground, a black untextured block, lines flat on the ground and no pylons, and called it worse than his September Grid Explorer art. Pictures are now a release criterion: a phone-size side-by-side sheet (Drone View, GridAtlas satellite, September overlay) at fixed spots before each push (ART-1). Train 5 should carry the ground (B06, A6) and the pylon art with the fingers.
 1. **The way from GridAtlas into 3D must be on the live site, not only in a preview.** The "Open in Drone View (3D)" button exists only as preview 202612061920 (draft PR 174). Merging 174 keeps production unchanged. For the acid test the live GridAtlas generation (now 202612061623) needs a composition that includes the button, checked at phone size. Now NIGHT.md item 7, owner GA1 (also checks live GridAtlas at phone size).
 2. **Ship the trains, then the hands.** Train 4 is live since 23:00Z (stop, speed law, 3 s Fly here, arrival; landmarks out). 4b was pushed 23:23Z (d2988c0): (132 and 66 kV at every height, his explicit ask) next. In train 5, the map's hand (pinch where the fingers are, drag to pan: N2, A4) matters most: every tester (T01, F1 to F5) found the fingers never reach a site, and that is the gesture GridAtlas taught him.
@@ -32,6 +33,8 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 4. **Honesty faults that are live now get a slot tonight**: moving dots over tunnels and dashes on estimates (D7, running since about 22:20Z), an unknown voltage drawn as 33 kV, "0 MW" for unknown size (D5), pins under 5 MW (and all unknowns) vanishing from 2,500 m (R3).
 
 ## Open questions H1 is watching
+- Vaccine for the morning's CVAA fold: "a rule filter that leaves zero items on real data fails the gate" (the pylon loss).
+- I4 is building the table of what was lost since cosmic 31af5841 (in STATUS.md).
 - Grid Explorer (September overlay) lost its pylons: likely its data address on ventusltd.github.io/gridatlas redirects to the custom domain (CNAME since 02:18Z) and fails; GE1 is on it with a new dated build.
 - Why the pylons went: WP15 (cosmic 018159d, 17:35Z) applied "towers only where tagged overhead" to a file with no tags, so zero towers; N4 (the fix) is still only in train/5-pre. Asked for a table of everything removed since cosmic 31af5841.
 - Live GridAtlas 202612061623 at phone size: GA1 checking now.
