@@ -1,0 +1,130 @@
+A3 (browser slot: tickets, stop at first failure, budgets, a measured second lane) - READY, 6 December 2026, 20:46Z
+Order: orders/ACCELERATE-10.md section A3; rulings: orders/RELAY-1923.md. Machine tooling only: nothing in a product repository.
+
+1. WHAT IS INSTALLED
+/tmp/vk/build/bin/
+  brun.sh -> brun-ticket.sh   the entry point since 19:53:45Z. Same command as before: brun.sh <ID> <command>.
+  gate.sh -> gate-ticket.sh   tier A is one ticket and one run; tier B and C take one gate ticket.
+  brun-old.sh, gate-old.sh    the scripts as WP08 left them, byte for byte.
+  slot-switch.sh              new | old | show. Two atomic renames; a running script keeps the file it opened.
+  slot-selftest.sh            33 checks with sleep commands in a scratch folder (no browser, never the real lock).
+  slot-numbers.py             the numbers of section 5, recomputed from the logs at any time.
+  lib/brun_only.py            the pytest helper behind --failed.
+State, all under /tmp/vk/build/locks: tickets/ (one file per live ticket, locked by its owner; the kernel drops a dead
+  owner's), tickets.tsv (every ask, written before any wait, refused ones too), ticket-runs.tsv (every run: asked,
+  granted, ended, the wait told, the wait that happened), outside.tsv (what a ticket gave way to; browsers found already
+  running at a grant), ticket.epoch, GATES-FIRST, announce.until, slot-switch.log. Grants: /tmp/vk/build/grants/<ID>.
+Filed in Neural Link: ops/bin/ (brun.sh, gate.sh, brun-ticket.sh, gate-ticket.sh, brun-old.sh, gate-old.sh, slot-switch.sh,
+  slot-selftest.sh, slot-numbers.py, lib/brun_only.py); reports/A3-work/ (announcement, RULES section, classification,
+  measurement, switch record); reports/A3-hunks/. ops/RULES.md carries the new section (published by the coordinator 19:59Z).
+
+2. HOW TO GO BACK (one line)
+  /tmp/vk/build/bin/slot-switch.sh old
+It refuses while the slot is busy; add --no-gate (no gate of any kind in flight) or --force (at once). Runs already
+holding or waiting for a ticket finish properly either way: a ticket still takes locks/browser.lock, and gives way to
+anything that waits on that lock itself. Forward again: slot-switch.sh new. What is live: slot-switch.sh show.
+
+3. HOW A BUILDER ASKS
+  one run, stops at the first failing test    /tmp/vk/build/bin/brun.sh <ID> <command>
+  the whole picture in one run                /tmp/vk/build/bin/brun.sh --all <ID> <command>      (or BRUN_ALL=1)
+  only the tests that failed last time        /tmp/vk/build/bin/brun.sh --failed <ID>             (the last red run's own
+                                              command and folder, from its log; or --failed <ID> <command>; add --all
+                                              to run every one of them instead of stopping at the first)
+  the queue, and what an id has left          brun.sh --status        brun.sh --budget <ID>
+  tier A, one run however many browser steps  gate.sh A <tree> [test]  (after the first red browser step the rest are
+                                              skipped; BRUN_ALL=1 runs them all)
+  integrators                                 gate.sh B|C <tree> takes one gate ticket itself; any gate script:
+                                              brun.sh --gate <ID> <script>. WP01's gate2.sh works unchanged.
+At asking brun.sh prints the ticket number, who is in front and the expected wait; the ask is in tickets.tsv before any
+wait. Order: gates first (while locks/GATES-FIRST exists), then strict ticket order. A red run prints how to ask for
+--failed and --all and how many runs the id has left. For an hour after a switch it says the change itself, three lines
+at every ask (until 20:53:45Z; locks/announce.until).
+
+4. BUDGET AND GRANTS
+Three browser runs per id, enforced at asking; today's runs through the old script count, the eleven that were in flight
+at the switch too. A fourth ask exits 75, runs nothing and is logged
+as refused. A grant is a file /tmp/vk/build/grants/<ID> written by the coordinator: one line per extra run saying who
+granted it and why; a line that starts with a number grants that many. Granted so far (coordinator): A1 3, I1 6, B06 1,
+N4 1, D1 1, D3 1. Coordinator's switches: rm locks/GATES-FIRST (gates wait their turn); echo <n> > locks/budget;
+date -u +%FT%TZ > locks/budget.from (count from now). Ids are not authenticated: the rule is kept by the log, not by a lock.
+
+5. THE NUMBERS BEFORE AND AFTER
+Before, old script (ask time from the log's file name, grant from its first line: K02's method).
+  K02's window, 15:38 to 17:38Z (K02's figures): 92 runs; wait mean 11:18, worst 40:38; 19 overtaken, all while a gate ran;
+    red runs 36 of 92 holding 55 percent of the browser; 10 of 28 ids over three runs; slot in use 99 percent.
+  The whole day until the switch (my recount, every log): 161 runs; wait mean 11:15, median 8:20, nine in ten under 29:41,
+    worst 59:47; 40 overtaken by a later asker; red 68 of 161 holding 49 percent; 13 of 43 ids over three runs.
+  Idle: the lock was free in 5 of 4,155 one-second samples between 19:13 and 20:27Z.
+  The push holder's own gate tonight (gate/3/SUMMARY.tsv): the rules suite took 777 s for 279 s of tests and parity 515 s
+    for 27 s: after each suite the gate queued again behind builders (at 18:45Z it waited behind five of them with no
+    marker up).
+After, by ticket, 19:53:45 to 20:45Z (ticket-runs.tsv and tickets.tsv; early, and not yet like for like):
+  11 asks logged, each before its wait; 7 runs finished, served in the order asked: 0 overtaken (before: 40 of 161).
+  0 asks refused; 1 run on a grant (N4); no gate yet; no browser found already running when a ticket was granted.
+  Wait mean 28:14, worst 33:53: these seven queued behind the ten old-script runs that were served first (26 minutes of
+    them) and behind my own 7-minute measurement, so this says nothing yet about waits. The slot is no wider.
+  The wait told at asking was far too short: off by 16:00 in the middle case, 22:32 at worst. Cause: a command with no
+    history was reckoned at the median run; fixed at 20:41:58Z to the mean of the last 40 runs (159 s tonight). No ask
+    made since the fix has finished its wait yet, so the fix is not yet shown by a run.
+  Stopping at the first failure: 5 of the 6 runs finished by other agents asked for --all. With three runs to spend,
+    builders want the whole picture; red runs took 213 s on average that way, and red runs held 63 percent of the
+    browser time (5 of 7).
+In the scratch folder (slot-selftest.sh): 30 askers served in the order asked; a killed waiter does not block; a gate
+  that asks later goes in front of waiting builders and does not cut a run short; three suites of a gate that locks
+  directly run back to back; old-script runs in flight finish first and exit 0.
+
+6. THE SWITCH, AND THREE FIXES SINCE
+19:53:45Z, by a waiter, the moment /tmp/vk/build/A1/3b/READY existed with no gate in flight (RELAY-1923 point 5). The
+session restart at 19:48Z did not stop it. In flight: one run and ten waiting, all through the old script. All eleven
+ended under the old script file, each with its exit line and its row in browser-runs.tsv (six exit 0, five exit 1 from
+their own tests); ticket 1 gave way to them, then the tickets ran in the order asked. Nothing was rolled back.
+Fixes installed since, each by rename so that no waiting ticket was touched (locks/slot-switch.log):
+  20:13:49Z  the eleven runs in flight at the switch were not counted toward the three; now a run asked through the
+             old script counts whenever it ended (N1, A8, D1, N2, I1, B06, A6, N3, A7, A2, D3 each went up by one).
+  20:38:29Z  a gate marker with no pid in it (gate2.sh writes one) is left behind when the gate is killed by its
+             timeout; it would have held every ticket for up to 90 minutes. It now counts only while a gate script
+             runs or the lock is held or waited on, and for 20 s after.
+  20:41:58Z  the wait told at asking (section 5).
+
+7. SECOND LANE: MEASURED, NOT ENABLED
+Classes by reading (work/classify.py on wp01/train3 0be4eeb; reports/A3-work/suite-classes.tsv): of 35 files that start a
+browser, 9 assert on a measured time, 23 lean on fixed sleeps of 500 ms or less or on tight timeouts, 3 are safe
+(test_pilot_fullscreen.py, test_pilot_lightning.py, test_seethrough.py); 6 more files start no browser.
+Measured as ticket 1, 20:16:53 to 20:24:03Z, load average 13 to 22 on two cores (work/two-at-once-195347/):
+  fullscreen alone 53.5 s (16 passed), lightning alone 21.4 s (7 passed): 74.9 s in turn
+  together three times: 56.0, 57.1, 71.2 s; every summary line green (16 passed, 7 passed)
+  alone again after: 77.4 s and 29.1 s: 106.5 s in turn. Mean together 61.4 s against 90.7 s in turn: about a third less.
+  compass 16.5 s (4 passed) and offline 47.1 s (6 passed) alone only: the run stopped at its own time limit first.
+Verdict: the two suites can share the machine, but the list is too short to matter: one run of 144 in today's log was a
+safe-classed suite (8 s of 10,436 s), never two in a row, so a lane open to that list would have paired nothing. It is
+not built and not enabled. Safe list as it stands: test_pilot_fullscreen.py, test_pilot_lightning.py; candidate, not
+measured: test_seethrough.py. What would change it: suites moved from fixed sleeps to waiting on a condition, then each
+pair measured with work/two-at-once.sh (one run). Design for whoever builds it: a safe run takes locks/browser.lock
+shared plus one of two seat locks; gates, other runs and anything that locks directly keep taking it exclusive, so
+nothing runs beside a gate; only the ticket directly behind a running safe ticket may join it, so nobody is overtaken.
+
+8. HUNK FOR THE PUSH HOLDER
+/tmp/vk/build/A3/HUNKS/conftest.py.diff with README.md (filed reports/A3-hunks/): a new tools/explore/theme/conftest.py.
+A test that would start a browser outside the slot fails at once with one sentence telling the agent to use brun.sh.
+"Inside" means this process or one that started it holds a browser*.lock open, so brun.sh (old and new), gate2.sh and
+flock all pass with no change. Tried with stand-in tests and a stubbed launch (no browser could start): refused outside,
+runs inside; pilot_gate.sh green with and without it (132 passed, 3 xfailed); RELAY-1830's seven tests are refused.
+It also ran for real inside the slot: the measurement's 12 pytest runs went through it in my worktree.
+
+9. LIMITS, AND WHAT IS NOT PROVEN
+- "After" is the first runs only; python3 -I /tmp/vk/build/bin/slot-numbers.py gives it again later.
+- No gate has run since the switch. gate.sh B|C and brun.sh --gate are proven with sleep commands and a made-up tree
+  only; watch train 4's gate. gate2.sh's path (its own lock, the old marker) is proven the same way.
+- --failed is proven on a small pytest file without a browser; no builder has used it yet.
+- brun.sh adds -x to each pytest; a script that runs several pytest commands still runs them all unless it chains them
+  with && or reads BRUN_FAILFAST.
+- kill -9 of brun.sh leaves its command running without the lock, as before; TERM, INT and HUP now take the command
+  down with it.
+- Seen on 0be4eeb without a browser: test_pilot_keymap.py::test_help_line_and_labels_are_not_hand_written is red
+  (already ruled not train 3b's).
+- Left behind: my worktree /tmp/vk/build/wt/A3 (pkg/A3 at 0be4eeb, the conftest uncommitted); a few kilobytes of scratch
+  folders /tmp/a3-sbx.*, /tmp/a3-sw-test.*, /tmp/a3-slot-test.* that a safety check would not let me remove;
+  /tmp/vk/build/gate/A3 and gate/dry-c from two dry runs of gate.sh.
+
+Test command: bash /tmp/vk/build/bin/slot-selftest.sh   (sleep commands in a scratch folder; two minutes on a quiet machine,
+five on tonight's). Last full run of the installed version, 20:42 to 20:45Z at a load average of 19 to 28: ALL PASS, 33 checks.
