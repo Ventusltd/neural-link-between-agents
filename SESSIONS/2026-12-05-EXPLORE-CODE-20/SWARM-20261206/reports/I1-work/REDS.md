@@ -64,3 +64,9 @@ Browser runs: none of mine has run yet. Three groups for 56ce7f9 are still waiti
 ## Status 22:45Z
 R4, R5, R6: fixed on train/4-pre by Z1 (e3b7528, 03ab704, d87de44) from my hunks; harness repros green on d87de44; browser confirmation is Z1's gate.
 R7: test, sent to A8b by the coordinator. R8, R9: the machine; Z1 names them in trains/4.md as rerun green.
+
+## R10 (Z1's rerun4, file written 22:43Z, tree A1-4pre at about ac0be44; train 4 pushed 22:42:32Z as ac0be44)
+- test_pilot_hyperjump.py:621 test_fly_here_from_the_country_view: `max(readout speed) > 0.4 * max(measured)` -> (529,110, 4,015,907) m/s.
+- Brought by: no package. The same suite passed in gate C on 5d8926e (173 s). After that sha only R4 (HUD arrival row), R6 (depart.instant, no fold), the play-layer removal and the landmark revert went in; none touches the flight or its speed readout.
+- Cause: the test's "measured" speed is camera displacement / performance.now() difference between two onFrame samples (FLY, test_pilot_hyperjump.py:491-492). One pair of samples gives 4,015,907 m/s (4,000 km/s) against neighbours of 16,000 to 390,000 m/s: two callbacks a millisecond or so apart, with a full frame of camera travel between them, which a loaded machine produces (load about 20 at 22:40Z). Without that one outlier, 0.4 x the next-highest measured value is far below the readout's 529,110.
+- Judgement: the machine, with a test that is fragile against it (taking the maximum of instantaneous speeds over unevenly spaced samples). Not a red against the train. For the test's owner (WP12B): compare with a robust peak (e.g. the 90th percentile, or speeds over windows of at least 100 ms). A rerun on a quiet slot should pass.
