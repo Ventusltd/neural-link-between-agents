@@ -1,0 +1,376 @@
+From 8c20ce7a999ea438f2163f519ae9998786da1ecb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 21:09:02 +0000
+Subject: [PATCH] Drone View journey T01, country to site, on A2's headless
+ harness: the rail, tap and Fly here, and the fingers to three sites; what is
+ drawn at eight heights; four assertions with expected failures named by
+ package
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../headless/journeys/country_to_site.mjs     | 352 ++++++++++++++++++
+ 1 file changed, 352 insertions(+)
+ create mode 100644 tools/explore/theme/headless/journeys/country_to_site.mjs
+
+diff --git a/tools/explore/theme/headless/journeys/country_to_site.mjs b/tools/explore/theme/headless/journeys/country_to_site.mjs
+new file mode 100644
+index 0000000..3db6835
+--- /dev/null
++++ b/tools/explore/theme/headless/journeys/country_to_site.mjs
+@@ -0,0 +1,352 @@
++// Journey T01, country to site (orders/CICD-18.md; owner addenda 21 to 23, 27, 28), on A2's headless harness: the page's own
++// pilot.js and every module in node, the real GridAtlas atlas-v9 files, a clock that only this test moves. No browser.
++//
++// The owner's bar (addendum 23, journey G1, contact sheet /tmp/vk/vid4/g01.jpg): GridAtlas opens on the whole country with
++// every voltage and every substation; he switches the base to satellite and pinches in to one industrial estate with the
++// 132 kV lines sharp and the substations as white dots. Nothing disappears, and the whole journey takes about 17 seconds.
++// The same journey in Drone View, three ways, to three sites:
++//   (a) rail   from a hover over the site, the height rail up to the whole country (600 km or more) and back down to a hover
++//              (the owner's recordings E and F: the rail is height only, so this way starts and ends over the site)
++//   (b) tap    from the whole country (PILOT.overview, as VIEW > Whole network frames it): a tap where the site is, the
++//              card, Fly here; again from where it lands if that is not yet over the site (at most three rounds)
++//   (c) hand   from the whole country: a drag that brings the site to the middle and a spread over it, again and again,
++//              as one pinches a map (GridAtlas's way); needs drag to pan from high (pkg/A4) and the height about the
++//              fingers (pkg/N2), and says so where the tree has neither
++// For each: the page seconds, the touches, what the owner had to know that was not on the screen, where it ends.
++// At the whole country, 300, 60, 24, 13, 6 and 2.4 km and 250 m over each site, every GRID row switched on, straight down:
++// the segments drawn on the screen for each voltage against the segments of the data that lie on the screen, the
++// substations on the screen against those with a marker, the names, and the words of the rows.
++//
++// Assertions (a red is a red; a check whose package the tree does not have reads xfail and names the package, which
++// HEADLESS_STRICT=1 or --strict turns into a failure; "built" is read from the tree's files, never from the result):
++//   END     each way ends in a hover (speed under 0.5 m/s, 600 m up or lower) with the site on the screen and within
++//           END_M metres of the camera along the ground
++//   WHOLE   no voltage that is switched on and has 20 or more segments on the screen in the data is drawn at none, unless
++//           its row says so in words (addendum 21)
++//   CLIMB   the height never rises by itself: only while a climb is held (the rail up, fingers together); a flight the
++//           owner started never rises above the height it started from (or the 600 m hover height, if that is higher)
++//   TOUCH   no way needs more than MAX_TOUCHES touches, and no height band (the gaps between the heights above) more than
++//           MAX_BAND_TOUCHES
++// Frame rates: 60 a second, 25 a second (the owner's phone at 16 to 28 km reads 22 to 35) and an uneven 17 to 60 ms
++// (RELAY-2040 section 5). The page clock is what is timed: the harness draws no pixel and fetches no tile, so the seconds
++// are the controls' and flights' own, not a phone's.
++//
++// Run: node tools/explore/theme/headless/journeys/country_to_site.mjs [--strict] [--full]
++//      PILOT_THEME=<tree>/tools/explore/theme to point it at another tree; PILOT_HEADLESS=<folder> for the harness
++//      (default: the tree's headless/, else /tmp/vk/build/A2/headless); GA_MIRROR=<gridatlas clone> (default
++//      /home/claude/gridatlas); T01_OUT=<folder> writes the numbers as country_to_site.json.
++//      T01_SITES=city,rural,coast and T01_WAYS=rail,tap,hand run a part (for looking into one red).
++//      --full: every site at every frame rate (about three times as long); the default runs every site at 60 a second
++//      and Cleve Hill at 25 and uneven, inside ci.sh's four minutes on a loaded machine.
++// Lane T01. Apache-2.0.
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++const HERE = path.dirname(fileURLToPath(import.meta.url));
++if (process.argv.includes('--strict')) process.env.HEADLESS_STRICT = '1';
++const FULL = process.argv.includes('--full');
++const HL = [process.env.PILOT_HEADLESS, path.resolve(HERE, '..'), process.env.CI_A2_DIR, '/tmp/vk/build/A2/headless']
++  .filter(Boolean).map(d => path.resolve(d)).find(d => fs.existsSync(path.join(d, 'pilot-headless.mjs')));
++if (!HL) { console.log('headless country to site: skipped, no harness (pkg/A2 brings it; or set PILOT_HEADLESS)'); process.exit(process.env.HEADLESS_NOSKIP === '1' ? 1 : 0); }
++const { openPage } = await import(pathToFileURL(path.join(HL, 'pilot-headless.mjs')).href);
++const { suite, assert } = await import(pathToFileURL(path.join(HL, 'check.mjs')).href);
++const THEME = process.env.PILOT_THEME ? path.resolve(process.env.PILOT_THEME) : path.resolve(HERE, '../..');
++const MIRROR = process.env.GA_MIRROR || '/home/claude/gridatlas';
++const GA_DATA = path.join(MIRROR, 'atlas/releases/202608300453-atlas-v9/data');
++const src = f => { try { return fs.readFileSync(path.join(THEME, f), 'utf8'); } catch (e) { return ''; } };
++const has = f => fs.existsSync(path.join(THEME, f));
++
++// ---------------------------------------------------------------- stated limits
++const END_M = 2000;            // a hover "over the site": within 2 km along the ground (Cleve Hill solar farm is about 4 square km)
++const HOVER_AGL = 600;         // and 600 m up or lower
++const MAX_TOUCHES = 6;         // GridAtlas's recording: SUBS, the base, about four pinches from the country to the estate
++const MAX_BAND_TOUCHES = 2;    // no height band needs more than two
++const CLIMB_TOL = m => Math.max(5, 0.005 * m);   // what counts as a rise: 5 m or half a percent of the height
++const COUNTRY_M = 600000;      // the rail's "whole country"
++const HEIGHTS = [300000, 60000, 24000, 13000, 6000, 2400, 250];
++const KINDS = ['400', '275', '132', '66'];
++const COL = { 400: '#0054ff', 275: '#ff0000', 132: '#00cc00', 66: '#b200ff' };
++const FINGER_PX = 22;          // a fingertip's radius on a phone: markers this close to the site make the tap a guess
++
++// Three sites (GridAtlas atlas-v9 grid_substations.geojson, rows 2425, 350 and 5653; (c) OpenStreetMap contributors, ODbL):
++//   city   City Road Substation, Islington: 400/132/33/11 kV in the densest part of the network, where names and markers crowd
++//   rural  Walpole Substation, the Norfolk fens: 400/132 kV on the east-coast 400 kV trunk, open country, few neighbours
++//   coast  Cleve Hill Solar Park Substation on the Swale near Faversham: the owner's own example (addendum 20), 400 kV, at the shore
++const SITES = [
++  { key: 'city', name: 'City Road Substation', lat: 51.5304051, lon: -0.0958493, rx: /city road/i },
++  { key: 'rural', name: 'Walpole Substation', lat: 52.7269094, lon: 0.1990132, rx: /walpole/i },
++  { key: 'coast', name: 'Cleve Hill Solar Park Substation', lat: 51.3397411, lon: 0.9387812, rx: /cleve hill/i }];
++const RATES = { 60: [1000 / 60], 25: [40], uneven: [17, 45, 28, 60, 33, 17, 50] };   // ms between pictures
++
++// ---------------------------------------------------------------- what the tree has (read from its files)
++const BUILT = {
++  wide: /WIDE-132/.test(src('pilot-zoomout.js')) && /WIDE-132|seenSegLL/.test(src('pilot-grid.js')) && /seenSegLL/.test(src('pilot-budget.js')),
++  clock: /One clock \(WP12B/.test(src('pilot-hyperjump.js')),
++  pan: has('pilot-maphand.js'),
++  pinch: has('pilot-height.js'),
++  law: /PILOT\.law\s*=/.test(src('pilot.js'))
++};
++const WAIT = {
++  wide: 'not built: 132 and 66 kV at every height, pkg/B11 with pkg/A7 as t4/B11-whole (RELAY-2040)',
++  clock: 'not built: one clock for Fly here, pkg/WP12B',
++  hand: 'not built: drag to pan from high (pkg/A4) and the height about the fingers (pkg/N2)'
++};
++const unless = (cond, why) => (cond ? {} : { unless: why });
++
++const t0 = suite('country to site (T01)'), REDS = [];
++// every check runs: one red does not hide the next site's numbers (the reds are counted and the run ends red)
++const t = { ...t0, ok(what, fn, opts) { try { return t0.ok(what, fn, opts); } catch (e) { REDS.push(what + ': ' + String(e.message).split('\n')[0]); return undefined; } } };
++t.note(`tree ${THEME}; built: ${Object.entries(BUILT).map(([k, v]) => k + (v ? '' : ' (no)')).join(', ')}`);
++if (!fs.existsSync(path.join(GA_DATA, 'grid_400kv.geojson'))) { t.skip(`no GridAtlas clone at ${MIRROR} (set GA_MIRROR)`); await t.done(); process.exit(0); }
++
++// ---------------------------------------------------------------- the page
++const page = openPage({ theme: THEME, reducedMotion: false, mirror: MIRROR, storage: { 'p-grid-on': { 400: true, 275: true, 132: true, 66: true, subs: true } } });
++page.until(() => window.PILOT && PILOT.debug().ready && !PILOT.debug().flight, { what: 'the page' });
++page.until(() => { const a = PILOT.layer('grid') && PILOT.layer('grid')._api; return a && ['400', '275', '132', '66', 'subs'].every(k => a.state[k].state === 'ready'); }, { frames: 3600, idle: 20, what: 'the five GRID files' });
++if (page.eval(() => !!(PILOT.zoomout && PILOT.zoomout.load))) { page.eval(() => { PILOT.zoomout.load(); return true; }); page.until(() => PILOT.zoomout.state() === 'ready' || PILOT.zoomout.state() === 'failed', { frames: 1200, idle: 20, what: 'the whole-network file' }); }
++page.rect('#joy-rail', [356, 330, 24, 180]);   // no layout here: say where the rail is (right thumb, 180 px of travel)
++const RAIL = { x: 368, y: 420, T: 86 };
++// the data's own segments, for "drawn against what lies on the screen"
++{
++  const segs = {};
++  for (const k of KINDS) {
++    const gj = JSON.parse(fs.readFileSync(path.join(GA_DATA, `grid_${k}kv.geojson`), 'utf8')), a = [];
++    for (const f of gj.features || []) {
++      const g = f && f.geometry; if (!g) continue;
++      const parts = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
++      for (const p of parts) for (let i = 1; i < p.length; i++) a.push(p[i - 1][1], p[i - 1][0], p[i][1], p[i][0]);
++    }
++    segs[k] = a;
++  }
++  page.g.__t01segs = segs;
++}
++
++// ---------------------------------------------------------------- the clock at a frame rate, and the watch on the height
++function clock(rate) { const p = RATES[rate]; let i = 0; return () => { const ms = p[i++ % p.length]; if (ms > 17) page.sleep(ms - 1000 / 60); page.frames(1); return ms; }; }
++const camNow = () => page.eval(() => { const c = PILOT.camLL(); return [c.agl, PILOT.cam.speed, !!PILOT.debug().flight, c.lat, c.lon]; });
++const distTo = (s) => page.eval((a, b) => PILOT.dist(PILOT.camLL().lat, PILOT.camLL().lon, a, b), s.lat, s.lon);
++function journey(rate) {
++  const tick = clock(rate), J = { touches: [], climbs: [], samples: 0, allowClimb: false, flightFrom: null, t0: page.now };
++  J.step = () => {
++    const before = J.last || camNow(); tick(); const c = camNow(); J.samples++;
++    const rise = c[0] - before[0];
++    if (c[2] && J.flightFrom == null) J.flightFrom = before[0];
++    if (!c[2]) J.flightFrom = null;
++    const inFlight = c[2] && J.flightFrom != null;
++    if (rise > 0 && !J.allowClimb) {
++      if (inFlight ? c[0] > Math.max(J.flightFrom, HOVER_AGL) + CLIMB_TOL(J.flightFrom) : rise > Math.max(0.5, 0.002 * before[0])) J.climbs.push({ t: +((page.now - J.t0) / 1000).toFixed(2), from: Math.round(before[0]), to: Math.round(c[0]), flight: inFlight });
++    }
++    J.last = c; return c;
++  };
++  J.touch = (what) => { const c = J.last || camNow(); J.touches.push({ what, agl: Math.round(c[0]), t: +((page.now - J.t0) / 1000).toFixed(2) }); };
++  J.settle = (maxS = 90) => {   // until no flight, speed under 0.5 m/s and the height still for half a second
++    let still = 0, prev = null;
++    for (let i = 0; i < maxS * 60; i++) {
++      const c = J.step();
++      if (!c[2] && c[1] < 0.5 && prev && Math.abs(c[0] - prev) < Math.max(0.3, c[0] * 1e-4)) still += 1; else still = 0;
++      prev = c[0]; if (still >= 20) return true;
++    }
++    return false;
++  };
++  J.hold = (ms) => { const end = page.now + ms; while (page.now < end) J.step(); };
++  return J;
++}
++function finish(J, site, how) {
++  const end = J.last || camNow(), p = page.project(site.lat, site.lon);
++  J.hold(3000);   // three seconds with nothing touched: the climb watch keeps running
++  const c = camNow(), d = distTo(site);
++  const bands = HEIGHTS.concat([0]).map((h, i, a) => ({ hi: i ? a[i - 1] : Infinity, lo: h }));
++  const perBand = bands.map(b => J.touches.filter(x => x.agl <= b.hi && x.agl > b.lo).length);
++  return { how, seconds: +((end ? J.endAt : page.now) - J.t0) / 1000, touches: J.touches.length, touchList: J.touches, perBandMax: Math.max(0, ...perBand),
++    end: { agl: Math.round(c[0]), speed: +c[1].toFixed(2), dist: Math.round(d), siteOnScreen: !!(p && p.inside) }, climbs: J.climbs.slice(0, 5), climbCount: J.climbs.length };
++}
++
++// ---------------------------------------------------------------- the three ways
++function rail(J, dir, until) {   // one touch: put the thumb on the rail, slide it full one way, hold until done, let go
++  J.touch('rail ' + (dir > 0 ? 'up' : 'down'));
++  page.pointer('pointerdown', RAIL.x, RAIL.y, { on: '#joy-rail', id: 7 });
++  page.pointer('pointermove', RAIL.x, RAIL.y - dir * RAIL.T, { on: '#joy-rail', id: 7 });
++  J.allowClimb = dir > 0;
++  for (let i = 0; i < 120 * 60 && !until(J.step()); i++);
++  page.pointer('pointerup', RAIL.x, RAIL.y - dir * RAIL.T, { on: '#joy-rail', id: 7 });
++  J.step();   // the picture after the thumb lifts may still carry the last of the climb (one picture's lag, not a climb by itself)
++  J.allowClimb = false;
++}
++function wayRail(site, rate) {
++  page.pose({ lat: site.lat, lon: site.lon, agl: 300, pitch: -1.45, frames: 30 }); page.run(500);
++  const J = journey(rate), up = {};
++  rail(J, +1, c => c[0] >= COUNTRY_M); J.settle(20);
++  up.seconds = +((page.now - J.t0) / 1000).toFixed(2); up.agl = Math.round(camNow()[0]);
++  const labels = page.shot().labelsDrawn.filter(l => site.rx.test(l.t)).length;
++  const t1 = page.now;
++  rail(J, -1, c => c[0] <= 350); J.settle(30); J.endAt = page.now;
++  const r = finish(J, site, 'rail');
++  r.up = up; r.down = { seconds: +((J.endAt - t1) / 1000).toFixed(2) };
++  r.knew = labels ? 'nothing: the site is named at the top' : 'that the start must be over the site: the rail is height only, and at the top the site is not named';
++  return r;
++}
++function country() {   // the whole country as VIEW > Whole network frames it, climbed to from a hover far from every site
++  // (a tree with B04's "You were here" ring keeps the pose the climb began at: it must not lie on a site, or a tap there goes back down)
++  page.pose({ lat: 54.0, lon: -2.0, agl: 300, pitch: -1.45, frames: 30 });
++  page.pose({ lat: 54.0, lon: -2.0, agl: 650000, pitch: -1.25, frames: 2 });
++  if (page.eval(() => typeof PILOT.overview === 'function')) { page.wait(() => PILOT.overview({ instant: true }).then(() => true), { frames: 600 }); }
++  page.run(1000);
++}
++function crowd(site) {   // markers within a fingertip of the site, and whether its name is on the screen
++  const p = page.project(site.lat, site.lon); if (!p || !p.inside) return { onScreen: false };
++  const shot = page.shot(), ids = ['grid-subs', 'zoom-wide', 'landmarks'].filter(id => shot.drew(id));   // a layer's list is kept from the last frame it drew
++  const near = page.eval((x, y, r, ids) => { let n = 0; ids.forEach(id => { const l = PILOT.layer(id); (Array.isArray(l && l._drawn) ? l._drawn : []).forEach(o => { if (o && o.x != null && Math.hypot(o.x - x, o.y - y) <= r) n++; }); }); return n; }, p.x, p.y, FINGER_PX, ids);
++  return { onScreen: true, x: Math.round(p.x), y: Math.round(p.y), markersWithinFinger: near, named: shot.labelsDrawn.some(l => site.rx.test(l.t)) };
++}
++function flyButton() {
++  return page.eval(() => {
++    const b = [...document.querySelectorAll('button')].find(x => /^fly (here|there)$/i.test(x.textContent.trim()) && !x.hidden && !x.closest('[hidden]') && x.style.display !== 'none' && !x.disabled);
++    document.querySelectorAll('[data-t01-fly]').forEach(x => x.removeAttribute('data-t01-fly'));
++    if (!b) return null; b.setAttribute('data-t01-fly', '1'); return true;
++  });
++}
++function wayTap(site, rate) {
++  country();
++  const J = journey(rate), rounds = []; let first = null;
++  for (let round = 0; round < 3; round++) {
++    const cr = crowd(site); if (!first) first = cr;
++    if (!cr.onScreen) { rounds.push({ lost: true }); break; }
++    J.touch('tap'); page.tap(cr.x, cr.y); J.step(); J.step();
++    const card = page.eval(() => (document.getElementById('c-name') || {}).textContent || '');
++    if (!flyButton()) { J.settle(60); rounds.push({ card, noFly: true, dist: Math.round(distTo(site)), agl: Math.round(camNow()[0]) }); continue; }
++    const ll = page.eval(() => ((document.getElementById('c-ll') || {}).textContent || '').split(',').map(Number));
++    J.touch('Fly here'); page.click('[data-t01-fly]');
++    const fr = J.last ? J.last[0] : 0, t1 = page.now; J.settle(90);
++    page.eval(() => { if (PILOT.closePanel) PILOT.closePanel(); return true; }); J.step();
++    const named = ll.length === 2 && ll.every(isFinite) ? { lat: ll[0], lon: ll[1] } : null, pn = named && page.project(named.lat, named.lon);
++    rounds.push({ card, from: Math.round(fr), seconds: +((page.now - t1) / 1000).toFixed(2), dist: Math.round(distTo(site)), agl: Math.round(camNow()[0]),
++      cardDist: named ? Math.round(distTo(named)) : null, cardOnScreen: !!(pn && pn.inside), siteOnScreen: !!(page.project(site.lat, site.lon) || {}).inside });
++    // landed near the site but facing away: one drag on the view turns the head toward it (a look round, as a person would)
++    for (let look = 0; look < 2 && !(page.project(site.lat, site.lon) || {}).inside && rounds[rounds.length - 1].dist <= 3 * END_M; look++) {
++      const turn = page.eval((a, b) => { const c = PILOT.camLL(), y = Math.sin((b - c.lon) * Math.PI / 180) * Math.cos(a * Math.PI / 180), x = Math.cos(c.lat * Math.PI / 180) * Math.sin(a * Math.PI / 180) - Math.sin(c.lat * Math.PI / 180) * Math.cos(a * Math.PI / 180) * Math.cos((b - c.lon) * Math.PI / 180); const brg = Math.atan2(y, x) * 180 / Math.PI; const d = PILOT.dist(c.lat, c.lon, a, b); return [((brg - c.hdg + 540) % 360) - 180, c.pitch - (-Math.atan2(c.agl, Math.max(1, d)) + 0.12)]; }, site.lat, site.lon);
++      // the core's own look round: 0.004 rad of heading and 0.003 rad of pitch a pixel
++      const dx = Math.max(-300, Math.min(300, turn[0] * Math.PI / 180 / 0.004)), dy = Math.max(-340, Math.min(340, turn[1] / 0.003)), x0 = page.opts.width / 2 - dx / 2, y0 = page.opts.height * 0.5 - dy / 2;
++      J.touch('drag to look round'); page.pointer('pointerdown', x0, y0, { id: 31 });
++      for (let i = 1; i <= 12; i++) { page.pointer('pointermove', x0 + dx * i / 12, y0 + dy * i / 12, { id: 31 }); J.step(); }
++      page.pointer('pointerup', x0 + dx, y0 + dy, { id: 31 }); J.hold(600);
++      (rounds[rounds.length - 1].turned = rounds[rounds.length - 1].turned || []).push([Math.round(turn[0]), +(turn[1] * 180 / Math.PI).toFixed(0)]);
++    }
++    if (rounds[rounds.length - 1].dist <= END_M && camNow()[0] <= HOVER_AGL && (page.project(site.lat, site.lon) || {}).inside) break;
++  }
++  J.endAt = page.now;
++  const r = finish(J, site, 'tap'); r.rounds = rounds; r.start = first;
++  r.knew = first && first.named ? 'nothing: the site is named where he taps' : `where the site is on the map: it is not named at the whole country${first && first.markersWithinFinger > 1 ? `, and ${first.markersWithinFinger} markers lie under one fingertip there` : ''}`;
++  return r;
++}
++function wayHand(site, rate) {
++  country();
++  const J = journey(rate), W = page.opts.width, H = page.opts.height, steps = []; let first = null, lost = false;
++  for (let g = 0; g < 10; g++) {
++    const c = J.last || camNow(); if (c[0] <= HOVER_AGL) break;
++    const cr = crowd(site); if (!first) first = cr;
++    if (!cr.onScreen) { lost = true; break; }
++    if (Math.hypot(cr.x - W / 2, cr.y - H / 2) > 60) {   // one finger: bring the site to the middle
++      J.touch('drag'); page.pointer('pointerdown', cr.x, cr.y, { id: 21 });
++      for (let i = 1; i <= 12; i++) { page.pointer('pointermove', cr.x + (W / 2 - cr.x) * i / 12, cr.y + (H / 2 - cr.y) * i / 12, { id: 21 }); J.step(); }
++      page.pointer('pointerup', W / 2, H / 2, { id: 21 }); J.hold(400);
++      const p2 = page.project(site.lat, site.lon); steps.push({ g: 'drag', agl: Math.round(c[0]), site: p2 && p2.inside ? [Math.round(p2.x), Math.round(p2.y)] : 'off screen' });
++      if (!p2 || !p2.inside) { lost = true; break; }
++    }
++    const q = page.project(site.lat, site.lon); if (!q || !q.inside) { lost = true; break; }
++    J.touch('spread');   // two fingers about the site, 60 px apart to 180 px apart
++    page.pointer('pointerdown', q.x - 30, q.y, { id: 22 }); page.pointer('pointerdown', q.x + 30, q.y, { id: 23 });
++    for (let i = 1; i <= 12; i++) { page.pointer('pointermove', q.x - 30 - 5 * i, q.y, { id: 22 }); page.pointer('pointermove', q.x + 30 + 5 * i, q.y, { id: 23 }); J.step(); }
++    page.pointer('pointerup', q.x - 90, q.y, { id: 22 }); page.pointer('pointerup', q.x + 90, q.y, { id: 23 });
++    J.hold(900);
++    const p3 = page.project(site.lat, site.lon); steps.push({ g: 'spread', agl: Math.round(camNow()[0]), site: p3 && p3.inside ? [Math.round(p3.x), Math.round(p3.y)] : 'off screen' });
++  }
++  J.settle(20); J.endAt = page.now;
++  const r = finish(J, site, 'hand'); r.steps = steps; r.lost = lost; r.start = first;
++  r.knew = first && first.named ? 'nothing: the site is named at the start' : 'where the site is on the map: it is not named at the whole country';
++  return r;
++}
++
++// ---------------------------------------------------------------- what is visible at each height
++function census(site) {
++  const rows = [];
++  for (const agl of [650000].concat(HEIGHTS)) {
++    page.pose({ lat: site.lat, lon: site.lon, agl, pitch: -1.45, hold: true, frames: 4 });
++    page.sleep(1100); page.frames(3);   // the modules re-read their state about once a second
++    const shot = page.shot();
++    const drawn = {}; for (const k of KINDS) drawn[k] = shot.onScreen({ layer: 'grid', colour: COL[k] }) + shot.onScreen({ layer: 'zoom-wide', colour: COL[k] });
++    const drewSubs = shot.drew('grid-subs'), drewWide = shot.drew('zoom-wide');   // a layer's list is kept from the last frame it drew
++    const r = page.eval((KINDS, drewSubs, drewWide) => {
++      const v = window.__headless.view, S = PILOT.layer('grid')._api.subs(), CL = [400, 275, 132, 66, 33], b = v.bbox || { s: -90, n: 90, w: -180, e: 180 };
++      const ins = p => p && p.x >= 0 && p.y >= 0 && p.x <= v.w && p.y <= v.h;
++      const data = {}; KINDS.forEach(k => {
++        const a = window.__t01segs[k]; let n = 0;
++        for (let i = 0; i < a.length; i += 4) {
++          if ((a[i] < b.s && a[i + 2] < b.s) || (a[i] > b.n && a[i + 2] > b.n) || (a[i + 1] < b.w && a[i + 3] < b.w) || (a[i + 1] > b.e && a[i + 3] > b.e)) continue;
++          if (ins(v.project(a[i], a[i + 1], null)) || ins(v.project(a[i + 2], a[i + 3], null))) n++;
++        }
++        data[k] = n;
++      });
++      const subsOn = [0, 0, 0, 0, 0]; for (let i = 0; i < S.n; i++) { if (S.lat[i] < b.s || S.lat[i] > b.n || S.lon[i] < b.w || S.lon[i] > b.e) continue; if (ins(v.project(S.lat[i], S.lon[i], null))) subsOn[Math.max(0, CL.indexOf(S.cls[i]))]++; }
++      const gs = PILOT.layer('grid-subs'), zw = PILOT.layer('zoom-wide');
++      const mk = [0, 0, 0, 0, 0]; ((drewSubs && gs && gs._drawn) || []).forEach(o => { const c = CL.indexOf(S.cls[o.i]); if (c >= 0) mk[c]++; });
++      const lab = PILOT.labels ? PILOT.labels() : { drawn: [] };
++      const words = [...document.querySelectorAll('.p-grid-row')].map(x => x.textContent.replace(/\s+/g, ' ').trim());
++      const notes = [...document.querySelectorAll('.p-grid-wide, .p-grid-thin, [data-p-grid-thin], .p-zoom-note')].map(x => x.textContent.trim()).filter(Boolean);
++      return { lod: v.lod, data, subsOn, markers: mk.reduce((a, b) => a + b, 0), markersByClass: mk, wideMarkers: drewWide && zw && zw._drawn ? zw._drawn.length : 0,
++        names: lab.drawn.length, subNames: lab.drawn.filter(l => /grid-subs|zoom-wide|beacon|landmark/.test(l.group || '')).length, words, notes };
++    }, KINDS, drewSubs, drewWide);
++    rows.push({ agl, drawn, ...r, siteNamed: shot.labelsDrawn.some(l => site.rx.test(l.t)) });
++  }
++  page.eval(() => { const H = window.__headless; if (H.poseOff) { H.poseOff(); H.poseOff = null; } return true; });
++  return rows;
++}
++const THIN_WORDS = /thin|not drawn|too far|closer|zoom in|from higher|hidden|cannot|can't|fewer|dimmed|lower down/i;
++
++// ---------------------------------------------------------------- run
++const OUT = { tree: THEME, built: BUILT, limits: { END_M, HOVER_AGL, MAX_TOUCHES, MAX_BAND_TOUCHES, COUNTRY_M }, sites: {} };
++const km = m => m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1) + ' km' : m + ' m';
++const ONLY = process.env.T01_SITES ? process.env.T01_SITES.split(',') : null, WAYS = process.env.T01_WAYS ? process.env.T01_WAYS.split(',') : ['rail', 'tap', 'hand'];
++for (const site of SITES.filter(s => !ONLY || ONLY.includes(s.key))) {
++  const S = OUT.sites[site.key] = { name: site.name, census: census(site), ways: {} };
++  for (const row of S.census) {
++    const missing = KINDS.filter(k => row.data[k] >= 20 && row.drawn[k] === 0 && !row.words.concat(row.notes).some(w => w.indexOf(k + ' kV') >= 0 && THIN_WORDS.test(w)));
++    t.ok(`${site.key} ${km(row.agl)}: every switched-on voltage on the screen is drawn or its row says why`, () => {
++      assert.deepEqual(missing, [], `drawn on screen ${KINDS.map(k => k + ':' + row.drawn[k]).join(' ')}; in the data on screen ${KINDS.map(k => k + ':' + row.data[k]).join(' ')}; nothing drawn and no words for ${missing.map(k => k + ' kV').join(', ')}`);
++      return KINDS.map(k => `${k} ${row.drawn[k]}/${row.data[k]}`).join(', ');
++    }, unless(BUILT.wide, WAIT.wide));
++  }
++  const rates = FULL || site.key === 'coast' ? Object.keys(RATES) : ['60'];
++  for (const rate of rates) {
++    const W = S.ways[rate] = {};
++    if (WAYS.includes('rail')) W.rail = wayRail(site, rate);
++    if (WAYS.includes('tap')) W.tap = wayTap(site, rate);
++    if (WAYS.includes('hand')) W.hand = wayHand(site, rate);
++    if (process.env.HEADLESS_QUIET !== '1') for (const [k, r] of Object.entries(W)) t.note(`${site.key} ${k} @${rate}: ${JSON.stringify(r.rounds || r.steps || { up: r.up, down: r.down })}`);
++    for (const [k, r] of Object.entries(W)) {
++      const label = `${site.key} ${k} at ${rate === 'uneven' ? 'uneven frames' : rate + ' a second'}`;
++      const opt = k === 'hand' ? unless(BUILT.pan && BUILT.pinch, WAIT.hand) : {};
++      t.ok(`${label}: ends in a hover over the site`, () => {
++        const e = r.end; assert.ok(e.speed < 0.5 && e.agl <= HOVER_AGL && e.dist <= END_M && e.siteOnScreen, `ends ${e.agl} m up, ${e.dist} m from the site, ${e.speed} m/s, site ${e.siteOnScreen ? 'on' : 'off'} the screen${r.lost ? '; the site left the screen during the gestures' : ''}`);
++        return `${r.seconds.toFixed(1)} s, ${r.touches} touches, ends ${e.agl} m up and ${e.dist} m off`;
++      }, opt);
++      const flightClimb = r.climbs.length && r.climbs.every(c => c.flight);
++      t.ok(`${label}: the height never rises by itself`, () => { assert.equal(r.climbCount, 0, `${r.climbCount} rises nobody asked for, first ${JSON.stringify(r.climbs[0])}`); }, k === 'tap' && flightClimb ? unless(BUILT.clock, WAIT.clock) : opt);
++      t.ok(`${label}: no more than ${MAX_TOUCHES} touches, ${MAX_BAND_TOUCHES} in any height band`, () => { assert.ok(r.touches <= MAX_TOUCHES && r.perBandMax <= MAX_BAND_TOUCHES, `${r.touches} touches (${r.touchList.map(x => x.what + '@' + km(x.agl)).join(', ')}), ${r.perBandMax} in one band`); }, opt);
++    }
++  }
++}
++if (process.env.T01_OUT) { try { fs.mkdirSync(process.env.T01_OUT, { recursive: true }); fs.writeFileSync(path.join(process.env.T01_OUT, 'country_to_site.json'), JSON.stringify(OUT, null, 1)); } catch (e) { console.log('  (numbers not written: ' + e.code + ')'); } }
++if (process.env.HEADLESS_QUIET !== '1') {
++  for (const [key, S] of Object.entries(OUT.sites)) {
++    console.log(`\n${S.name}: height | drawn/in data on screen 400 275 132 66 | substations on screen / markers | names | rows`);
++    for (const r of S.census) console.log(`  ${km(r.agl).padStart(7)} lod ${r.lod} | ${KINDS.map(k => r.drawn[k] + '/' + r.data[k]).join(' ')} | ${r.subsOn.reduce((a, b) => a + b, 0)} / ${r.markers}+${r.wideMarkers} | ${r.names}${r.siteNamed ? ' (site named)' : ''} | ${r.words.filter(w => THIN_WORDS.test(w)).join('; ') || '-'}`);
++    for (const [rate, W] of Object.entries(S.ways)) for (const [k, r] of Object.entries(W)) console.log(`  ${k.padEnd(4)} @${rate.padEnd(6)} ${r.seconds.toFixed(1)} s, ${r.touches} touches, ends ${r.end.agl} m up ${r.end.dist} m off (site ${r.end.siteOnScreen ? 'on' : 'off'} screen), rises ${r.climbCount}; knew: ${r.knew}`);
++  }
++}
++if (REDS.length) {
++  const bad = await page.done();
++  console.log(`headless country to site (T01): ${REDS.length} FAILED${bad.length ? ', page problems: ' + bad.map(b => b.message).join(' | ') : ''}\n${REDS.map(r => '  red ' + r).join('\n')}`);
++  process.exit(1);
++}
++await t.done(page);
+-- 
+2.43.0
+
