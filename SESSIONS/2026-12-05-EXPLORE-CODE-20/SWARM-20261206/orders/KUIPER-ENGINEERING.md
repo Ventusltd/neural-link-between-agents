@@ -61,3 +61,6 @@ Use one grammar in every design: galaxy, cluster, body, turn, edge, travel in. W
 - K06 and K07: test this grammar as the SCADA view of the grid. The network as a galaxy; clusters of substations as Kuipers (candidates: voltage class, grid supply point group, DNO region, ETYS boundary zone; choose by what the public data supports); lines as edges; a substation's card with its key and ordinal. Say honestly where geography must stay (the dark map) and where the cluster view teaches faster.
 - K08: "travel in" is the warp, from a body in the cluster view to the place in Drone View, then the rendering.
 - K10: the learning path uses the same three moves everywhere: tap a body, open its Kuiper, travel in.
+
+## Addendum 16 (owner, 17:01; binds K06, K07, K08 and K10): See Through
+The owner's See Through app (/home/claude/kuiper-belt/see-through/, newest folder 202611020012) is already a Kuiper field of all 5,800 substations with a radar scanner, a fall from the stars to any one of them, and the substation rendered in 3D on satellite ground. Read addendum 16 in the owner brief and RELAY-1720.md beside this file, and ../reports/SEETHROUGH-STUDY.md if it exists. Design from it, not beside it.

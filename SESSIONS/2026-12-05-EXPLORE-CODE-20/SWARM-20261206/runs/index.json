@@ -2,7 +2,7 @@
  "clusters": {
   "arrivals": 4,
   "coordination": 1,
-  "data": 5,
+  "data": 6,
   "flight": 3,
   "flight tests": 20,
   "gridatlas": 4,
@@ -16,16 +16,16 @@
   "scada design": 5,
   "scope": 10,
   "starview": 5,
-  "studies": 3
+  "studies": 4
  },
  "counts": {
   "active": 21,
   "blocked": 1,
   "done": 27,
-  "queued": 49,
+  "queued": 51,
   "ready": 7
  },
- "generated": "2026-12-06T17:02:50Z",
+ "generated": "2026-12-06T17:04:35Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "angle": "seq * golden angle (pi * (3 - sqrt(5)))",
@@ -848,7 +848,8 @@
     "B08",
     "WP01",
     "WP09",
-    "WP10"
+    "WP10",
+    "WP15B"
    ],
    "uses": [
     "SC-MASTER",
@@ -1563,6 +1564,7 @@
     "K08",
     "K09",
     "K10",
+    "SEETHROUGH-STUDY",
     "SUN-1"
    ],
    "uses": []
@@ -2725,10 +2727,11 @@
    "status": "queued",
    "title": "SCADA design: the whole network as a Kuiper wafer schematic",
    "turns": 0,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:04:35Z",
    "used_by": [],
    "uses": [
-    "KUIPER-STUDY"
+    "KUIPER-STUDY",
+    "SEETHROUGH-STUDY"
    ]
   },
   {
@@ -2755,10 +2758,11 @@
    "status": "active",
    "title": "SCADA design: the view on one phone screen, and where it lives",
    "turns": 2,
-   "updated": "2026-12-06T16:57:03Z",
+   "updated": "2026-12-06T17:04:35Z",
    "used_by": [],
    "uses": [
-    "KUIPER-STUDY"
+    "KUIPER-STUDY",
+    "SEETHROUGH-STUDY"
    ]
   },
   {
@@ -2781,11 +2785,12 @@
    "status": "active",
    "title": "SCADA design: warp to any point, then render",
    "turns": 1,
-   "updated": "2026-12-06T16:58:31Z",
+   "updated": "2026-12-06T17:04:35Z",
    "used_by": [],
    "uses": [
     "KUIPER-STUDY",
-    "R4"
+    "R4",
+    "SEETHROUGH-STUDY"
    ]
   },
   {
@@ -2822,11 +2827,60 @@
    "status": "queued",
    "title": "SCADA design: teaching the public and briefing government",
    "turns": 0,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:04:35Z",
    "used_by": [],
    "uses": [
     "KUIPER-STUDY",
+    "SEETHROUGH-STUDY",
     "WP16"
+   ]
+  },
+  {
+   "cluster": "studies",
+   "ended": null,
+   "id": "SEETHROUGH-STUDY",
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SEETHROUGH-STUDY.json",
+   "model": "fable",
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/SEETHROUGH-STUDY.md",
+   "role": "study",
+   "schema": "swarm-run.v1",
+   "seq": 105,
+   "started": null,
+   "status": "queued",
+   "title": "Study: See Through's substation radar scanner, for Drone View",
+   "turns": 0,
+   "updated": "2026-12-06T17:04:35Z",
+   "used_by": [
+    "K06",
+    "K07",
+    "K08",
+    "K10",
+    "WP15B"
+   ],
+   "uses": [
+    "KUIPER-STUDY"
+   ]
+  },
+  {
+   "cluster": "data",
+   "ended": null,
+   "id": "WP15B",
+   "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP15B.json",
+   "lane": "DATA",
+   "model": "opus",
+   "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/WP15B.md",
+   "role": "builder",
+   "schema": "swarm-run.v1",
+   "seq": 106,
+   "started": null,
+   "status": "queued",
+   "title": "Tower markers where the source says overhead line (follow-up to WP15)",
+   "turns": 0,
+   "updated": "2026-12-06T17:04:35Z",
+   "used_by": [],
+   "uses": [
+    "WP15",
+    "SEETHROUGH-STUDY"
    ]
   }
  ],
