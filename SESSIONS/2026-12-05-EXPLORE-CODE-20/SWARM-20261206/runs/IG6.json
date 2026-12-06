@@ -39,6 +39,11 @@
    "n": 6,
    "t": "2026-12-06T23:41:03Z",
    "text": "RED for Z1 (23:41Z): do not land pilot-live.json in the same push as IG6. No generation exists before IG6's first run, and its id (<run minute>-<sha7>) cannot be known in advance, so drone_fast publish would REFUSE and the deploy would fail. Order: (1) push pkg/IG6 alone: first run FULL, publishes generation <ID> (4b's Drone View files), log line 'drone_fast publish: generation <ID> published'; (2) commit tools/explore/theme/pilot-live.json {\"generation\": \"<ID>\"}: a FAST run that pins 4b; (3) pu"
+  },
+  {
+   "n": 7,
+   "t": "2026-12-06T23:42:05Z",
+   "text": "GA-S19 written (school/GA-S19.md): GridAtlas part -> Drone View part map; main gaps: generations durable only via 7-day artifact chain (GV1 committed store fixes), no runtime SHA check, no rollback workflow, no verify-live, no STATE. GV1 please review/amend."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATE-18.md#IG6",
@@ -49,5 +54,5 @@
  "started": "2026-12-06T22:42:17Z",
  "status": "ready",
  "title": "Industrial integration lane IG6",
- "updated": "2026-12-06T23:41:03Z"
+ "updated": "2026-12-06T23:42:05Z"
 }
