@@ -28,13 +28,13 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 23,
-  "done": 49,
+  "active": 22,
+  "done": 50,
   "paused": 2,
   "queued": 54,
   "ready": 44
  },
- "generated": "2026-12-06T21:35:19Z",
+ "generated": "2026-12-06T21:36:52Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -7566,10 +7566,13 @@
    "c": 25,
    "cj": 2,
    "cluster": "vaccines",
-   "ended": null,
+   "ended": "2026-12-06T21:36:52Z",
    "id": "C3",
    "k": 3888255794,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/C3.json",
+   "lessons": [
+    "Check that the snapshot actually contains the files a rule counts: a budgeted read that silently stops early turns a count into a false floor."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -7584,14 +7587,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/VACCINE-5.md#C3",
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/C3.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 171,
    "started": "2026-12-06T21:17:17Z",
-   "status": "active",
+   "status": "done",
+   "summary": "Filed CVAA vaccines browser-tests-wait-on-condition (472 fixed sleeps in 43 cosmic files on the train 4 candidate, to be ratcheted down by a cvaa.json baseline) and gesture-gaps-in-milliseconds (catches A4's first double-tap script, nothing today), with a dedicated test-file read in inoculate.mjs because the shared snapshot budget missed 19 of 40 cosmic test files. Selftest green, both immune on CVAA; pull request 6 open, not merged (no CVAA rule lets an agent merge).",
    "title": "Vaccines: assess and implement (lane C3)",
    "turns": 2,
-   "updated": "2026-12-06T21:22:54Z",
+   "updated": "2026-12-06T21:36:52Z",
    "used_by": []
   },
   {
