@@ -131,6 +131,16 @@ after=$(wc -l < "$L/ticket-runs.tsv")
 echo "train-9 tier C pid 999999 since 00:00:00Z" > "$L/GATE"
 s=$(date +%s); bash "$X" M2 true 2>/dev/null >/dev/null; [ $(( $(date +%s) - s )) -le 2 ] && ok 7b "a marker whose writer is gone does not hold anyone" || bad 7b "waited"
 rm -f "$L/GATE"
+# 7c. a marker with no pid in it (gate2.sh) left behind by a gate that was killed: ignored once its gate shows no sign of life;
+#     honoured while a gate script runs
+fresh; export BRUN_GATE_GRACE=2 BRUN_GATEPROC="$S/gate2\\.sh"
+echo "WP01 gate2 00:00Z sha abc" > "$L/GATE"; touch -d '5 minutes ago' "$L/GATE"
+s=$(date +%s); bash "$X" M3 true 2>"$S/m3.txt" >/dev/null; d=$(( $(date +%s) - s ))
+[ $d -le 3 ] && [ -e "$L/GATE" ] && ok 7c "a marker with no pid and no living gate behind it holds nobody (and is left where it is)" || bad 7c "waited $d s $(cat "$S/m3.txt")"
+printf '#!/usr/bin/env bash\nsleep 3\n' > "$S/gate2.sh"; bash "$S/gate2.sh" & sleep 0.3
+s=$(date +%s); bash "$X" M4 true 2>"$S/m4.txt" >/dev/null; d=$(( $(date +%s) - s )); wait
+[ $d -ge 3 ] && [ $d -le 9 ] && grep -q "gate outside the tickets" "$S/m4.txt" && ok 7d "the same marker is honoured while a gate script is alive, then for the grace time, then let go ($d s)" || bad 7d "waited $d s $(cat "$S/m4.txt")"
+rm -f "$L/GATE"; unset BRUN_GATE_GRACE BRUN_GATEPROC
 
 # 8. the lock taken directly (the push holder's gate2.sh): its suites stay in front, back to back; the ticket takes the lock only when nobody waits on it
 fresh
@@ -192,8 +202,9 @@ d=$(( told - was )); [ ${d#-} -le 12 ] && grep -q "3 in front: E1 (running), E2,
 
 # 13. --status and --budget answer without taking a ticket
 fresh 3
-bash "$X" S1 sleep 1.5 >/dev/null 2>&1 & sleep 0.5; bash "$X" S2 true >/dev/null 2>&1 & sleep 0.4
-st=$(bash "$X" --status 2>&1); bu=$(bash "$X" --budget S1 2>&1); wait
+bash "$X" S1 sleep 8 >/dev/null 2>&1 & sleep 0.5; bash "$X" S2 true >/dev/null 2>&1 &
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do st=$(bash "$X" --status 2>&1); echo "$st" | grep -q "S1  running" && echo "$st" | grep -q "S2  waiting" && break; sleep 0.5; done   # a busy machine starts them late
+bu=$(bash "$X" --budget S1 2>&1); wait
 echo "$st" | grep -q "S1  running" && echo "$st" | grep -q "S2  waiting" && echo "$bu" | grep -q "1 browser runs used" && ok 13 "status shows the runner and the waiter; budget shows the count" || bad 13 "$st / $bu"
 
 # 14. the command keeps the caller's standard input, output and exit code; a timeout is 124
