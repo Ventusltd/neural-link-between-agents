@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 22:22Z, 6 December. Read top to bottom; each part is a few lines.
+Kept by I4. Updated 22:30Z, 6 December. Read top to bottom; each part is a few lines.
 
 ## 1. Live now
 - The live Drone View is **version 3b**: letting go of the stick makes the aircraft hover. Pushed 19:58Z.
@@ -10,7 +10,7 @@ Kept by I4. Updated 22:22Z, 6 December. Read top to bottom; each part is a few l
 
 ## 2. Ships next
 - **Train 4 (the design freeze)**, by Z1. Candidate at 62cdb35. What it adds: the speed law (FAST no longer flies off or climbs by itself), Fly here in about three seconds, arrival and inspection beside the asset, landmarks with a tap that picks the substation under the finger, the build stamp, Next and Previous along the network, finding names as people type them, Back that never loses you, and no play layer on the Drone View page (no badges, streaks or praise).
-- Where it is: the browser gate has run; six reds were traced by I1 and the two real ones fixed (the card's close button covered after the place tour; the place tour pushed off a phone screen by Landmarks). Z1 is re-running the affected suites now. Then the manifest, the push, and I4's live check.
+- Where it is: the browser gate has run; six reds were traced by I1 and the two real ones fixed (the card's close button covered after the place tour; the place tour pushed off a phone screen by Landmarks). The reruns came back green, and the push was ready at 22:23Z. Z1 stopped it on tester F4's finding: a landmark could still take a tap meant for a substation. Nothing was pushed. Z1 is tightening that tap and the sheet fold (I1's R6), then a short browser run. Push expected about 22:50Z.
 - **Train 4b**, straight after: 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
 - How I4 will know each is live: train 4, the served landmarks file with the substation-first tap and the speed law in the core file; the build stamp in the page head; train 4b, the new one-share-for-every-voltage rule in the grid file.
 
@@ -47,3 +47,11 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 - I3's train 5 plan (22:12Z) now lists nearly every READY package (harness, hand-off, pylons, Pipeline News pins, top strip, pattern register, learner pieces, G1's fixes, the journey and review tests, A8b with D6, D7, B08 last). Still in no plan: **Nearest grid at once (D2)**, **the overview map on CARTO dark (D3)**, **A7's secondaries step**, and R2 once READY. I2's plan had all three. Told to the coordinator and I3.
 - I2's two items, now owned: **A8** (the rules test, A8b) gives its probe layer a group and lets H36 find the sheet's fold in the inspection module: both on A8's branch, not READY; I3 holds B08 until then. **A2** reads the module order the new way once B08 lands: done in A2's harness, which I3 takes as step 2.
 - R5's ruling (play layer off the Drone View page) is carried out in train 4 by Z1: closed.
+
+## 8. Measures (asked for in INDEX 61; I4 updates them after every push)
+- **READY to LIVE**, for the 12 packages live so far (train 3 and 3b): median 2 h 15 min, quickest 1 h 01 min (WP09), slowest 3 h 38 min (WP11). The clock starts at the package's first queue entry, or its READY file where it never queued. Train 4 packages have not gone live yet. The oldest is B01, READY at 18:40Z, so 3 h 47 min and counting at 22:27Z.
+- **Waiting for the browser** (the slot's own numbers at 22:24Z, ticket system since 19:53Z): a builder's run waits a median 11 min 44 s, 90th percentile 31 min 31 s, worst 39 min 57 s, for a run of about 2 min 22 s. Gates wait almost nothing. Before tickets, the median was 8 min 20 s and the worst nearly an hour. 18 of 29 builder runs were red.
+- **Integration failures on the candidate for train 4**: I1 traced 9 reds while the candidate was assembled. 4 were real package faults (landmarks colour, the place tour's timing, the card's close button covered, the place tour pushed off screen); the rest were stale tests or machine load. Z1's full browser gate: 10 of 31 suites red on the first run. One push stopped at 22:23Z on a tester's finding (F4: the landmark still takes taps meant for a substation).
+- **Deploy time** (GitHub, push to live): push 2 took 12 min 04 s, train 3 17 min 25 s, train 3b 17 min 43 s. Almost all of it is the build; the deploy itself is about 14 s.
+- **Verified rollback time**: none yet. No rollback has been done on the live site; the way back has only been rehearsed on this machine (L02).
+- **READY work not yet live**: 42 READY records. About 12 go live with train 4, B11 and A7 with train 4b, most of the rest in train 5. Some of the 42 are tools or documents that never ship to the page.
