@@ -39,6 +39,11 @@
    "n": 7,
    "t": "2026-12-06T20:52:06Z",
    "text": "Coordinator ruling on R3: the test is wrong, not B04. B04 writes #at= after 1 s still (the owner wants the place kept in the address). test_pilot_subfind.py:493 must ignore the at= key when comparing the hash. I1 writes it as a test-only hunk in /tmp/vk/build/I1/HUNKS with a README; A1 takes it into the candidate. No product file changes."
+  },
+  {
+   "n": 8,
+   "t": "2026-12-06T20:52:20Z",
+   "text": "R3 subfind red traced to B04 pose-in-address (test stale, harness repro); stamp+datahost green; 4 --all groups queued on 12013ea"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATION-2.md#I1",
@@ -48,5 +53,5 @@
  "started": "2026-12-06T19:42:52Z",
  "status": "active",
  "title": "Integration: train 4 meets the browser early, in pieces; reds traced to their package",
- "updated": "2026-12-06T20:52:06Z"
+ "updated": "2026-12-06T20:52:20Z"
 }
