@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""SEETHROUGH-STUDY checks (read only; no network, no browser). Prints four sections; the study cites them as
-results.txt [rows], [props], [nodes], [same].
+"""SEETHROUGH-STUDY checks (read only; no network, no browser). Prints five sections; the study cites them as
+results.txt [rows], [props], [nodes], [subtags], [same].
 
 Usage: python3 -I checks.py KUIPER_BELT_DIR GRIDATLAS_V9_DATA_DIR GG2050_V7_DATA_DIR
   KUIPER_BELT_DIR        clone of Ventusltd/kuiper-belt (see-through/202611020012, learn-the-kuiper/202610050609)
@@ -73,6 +73,18 @@ for kv in KVS:
 print('  ALL: %s' % dict(tot))
 print('  ALL: %.2f%% of release vertices are identical to the source node at the same index; %.2f%% lie within 1e-5 degrees'
       % (100.0 * tot['identical'] / tot['vertices'], 100.0 * tot['within_1e-5'] / tot['vertices']))
+
+# ---------------------------------------------------------------- [subtags]
+print('[subtags] what the tagged v7 substations file records about being seen (the release file See Through reads drops these keys)')
+s7 = load(v7d, 'grid_substations.geojson')
+print('  tagged features %d; identical coordinates to the release feature of the same number: %d'
+      % (len(s7), sum(1 for x, y in zip(s7, subs) if x['geometry']['coordinates'] == y['geometry']['coordinates'])))
+for k in ('location', 'building', 'layer', 'gas_insulated'):
+    c = collections.Counter(str((ft.get('properties') or {}).get(k)) for ft in s7)
+    print('  %s: %s' % (k, dict(c.most_common(9))))
+for i in (303, 1182, 1368):
+    pr = s7[i].get('properties') or {}
+    print('  row %d: %s' % (i, {k: pr.get(k) for k in ('name', 'voltage', 'location', 'building', 'substation') if pr.get(k) is not None}))
 
 # ---------------------------------------------------------------- [same]
 print('[same] See Through descent.js (CERN-OHL-S v2 "here", see-through/202611020012/NOTICE.md:10) against Learn the Kuiper')
