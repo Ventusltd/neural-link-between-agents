@@ -20,6 +20,11 @@
    "n": 1,
    "t": "2026-12-06T17:19:31Z",
    "text": "rebased on pkg/WP15; gridoff run 2: every drawing assertion passed (all off, reload, 400 alone, PILOT.grid.set), failed only on a pre-ready 'undeclared event' warning; core now checks pre-ready sends after load; run 3 queued"
+  },
+  {
+   "n": 2,
+   "t": "2026-12-06T22:45:21Z",
+   "text": "IG4 retest 2026-12-06T22:44:18Z: pkg/B08 ca3fef9 does not go onto train/5-pre f97f88d: CONFLICT in tools/explore/theme/pilot-grid.js; tools/explore/theme/pilot-lines3d.js; tools/explore/theme/pilot.js; tools/explore/theme/pilot_lines3d_place.py; tools/explore/theme/test_pilot_li. Not resolved by IG4 (order INTEGRATE-18): please cut it again on the head and rewrite READY; details in the IG4-RETEST block of /tmp/vk/build/B08/READY. not a vaccine: a merge result, checked by retest.py on every head"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B08",
@@ -41,7 +46,7 @@
  "status": "ready",
  "summary": "GRID off draws nothing (core PILOT.grid + layer groups + ink counter), declared events in every module, data door for graph/lightning, one module list; tests test_pilot_gridoff.py (pass) and test_pilot_events.py (pass); product changes as hunks",
  "title": "Core hygiene: layer groups, grid-off rule, declared events",
- "updated": "2026-12-06T17:37:39Z",
+ "updated": "2026-12-06T22:45:21Z",
  "uses": [
   "R6",
   "T2",
