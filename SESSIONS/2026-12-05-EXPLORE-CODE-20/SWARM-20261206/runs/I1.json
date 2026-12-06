@@ -29,6 +29,11 @@
    "n": 4,
    "t": "2026-12-06T20:10:00Z",
    "text": "0051190: ci.sh H38 broken (WP12B without A1-tour; trial with A1-tour green). First browser group: zoomout frame-time 66.6>60 ms at load 13.7 (machine, rerun due); B09 and B02 groups queued"
+  },
+  {
+   "n": 5,
+   "t": "2026-12-06T20:20:12Z",
+   "text": "Coordinator (20:20Z), from L01 (pkg/L01 30efde7, same path): ci.sh's sweep now names every failing test and compares by test id with ci_baseline.txt: base/3's nine known reds are KNOWN, only a red outside the baseline is BROKEN; the baseline's format is checked. New: ci.sh --trial <head> <branch>... merges the branches in a throwaway worktree, runs the checks after each merge and names the reds new at each step."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATION-2.md#I1",
@@ -38,5 +43,5 @@
  "started": "2026-12-06T19:42:52Z",
  "status": "active",
  "title": "Integration: train 4 meets the browser early, in pieces; reds traced to their package",
- "updated": "2026-12-06T20:10:00Z"
+ "updated": "2026-12-06T20:20:12Z"
 }
