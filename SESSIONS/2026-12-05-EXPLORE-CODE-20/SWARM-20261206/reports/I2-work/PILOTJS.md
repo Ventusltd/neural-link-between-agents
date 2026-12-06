@@ -88,3 +88,19 @@ Blocks that could leave the core for modules, least risk first (line numbers on 
    touched by many modules through PILOT APIs; later.
 Moving 1 to 3 is about 300 lines (back to about 1,480 after B08 lands); with 4, about 1,130. Each move lowers B08's
 ratchet in the same commit.
+
+## pilot-ukpn.js: D1 (pkg/D1 db7b542, back-off) and N5 (e8ee8a7 in pkg/N5 1b4ce35, the frame) (21:20Z)
+- Text: they do not collide. Both orders merge onto train/4-pre 5d8926e with no conflict (D1 then N5, and N5 then D1).
+- Meaning: separate parts of the file. D1 changes the loading path: load(force), the back-off while the UKPN host
+  fails (fail.n, fail.until), randomSite and the card's Retry use load(true), and P.ukpn gains retry() and backoff().
+  N5 changes the drawing path: the nearest list kept between frames in typed arrays (refreshNear, at most once a
+  second at a hover, 250 ms apart at least), names on the map in place of ids (siteName), and P.ukpn.stats(). The two
+  hunks are next to each other only at the P.ukpn object (D1 adds retry/backoff before count, N5 adds stats after
+  find): git puts both in.
+- Order proposed: N5 first (READY, ci.sh green on A1's head with it, see the trials), then D1 when its browser red is
+  settled (RELAY-2002: its back-off reports "timeout" where the contract and test_pilot_browser.py expect "error").
+  D1's fix of that state does not touch N5's lines.
+- Checks on the head with both: D1's test_pilot_ukpn_backoff.py 1 passed; N5's test_pilot_fluid.mjs 7 checks passed;
+  ci.sh on 61bc931 (head 5d8926e + N5 + D1): "GREEN: 0 broken, 17 expected, 1 not run".
+- A7's hunk 5 (the secondaries in view) changes which sites are drawn, which is N5's refreshNear: cut it again on
+  top of N5 (and D1), as the coordinator says; it will meet N5's typed-array list, not D1.
