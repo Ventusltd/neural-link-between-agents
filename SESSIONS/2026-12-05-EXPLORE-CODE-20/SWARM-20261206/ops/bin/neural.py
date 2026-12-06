@@ -23,6 +23,7 @@ the ordinal, one golden-angle turn per item). Positions are computed, never stor
 import argparse
 import datetime
 import fcntl
+import hashlib
 import json
 import os
 import random
@@ -154,18 +155,26 @@ def build_index():
         clusters[r.get('cluster') or 'unclustered'] = clusters.get(r.get('cluster') or 'unclustered', 0) + 1
         for u in r.get('uses') or []:
             used_by.setdefault(u, []).append(r['id'])
-        if len(r.get('notes') or []) > 40:       # a note is a turn: a seed on the run's own sunflower
+        for n, note in enumerate(r.get('notes') or []):   # number first: a turn's ordinal never shifts
+            note.setdefault('n', n)
+        r['turns'] = len(r.get('notes') or [])
+        if r['turns'] > 40:                      # a note is a turn: a moon of the run; the index carries the last 40
             r['notes'] = r['notes'][-40:]
+        r['k'] = int(hashlib.sha256(r.get('key', r['id']).encode('utf-8')).hexdigest()[:8], 16)
     for r in runs:
         r['used_by'] = sorted(used_by.get(r['id'], []))
-        r['turns'] = len(r.get('notes') or [])
     doc = {
         'schema': 'swarm-runs.v1',
         'generated': now(),
         'repo': 'Ventusltd/neural-link-between-agents',
         'swarm': SW,
-        'law': {'name': 'Kuiper placement after H. Vogel (1979)', 'radius': 'sqrt(seq)',
-                'angle': 'seq * golden angle (pi * (3 - sqrt(5)))', 'stored': False},
+        'law': {'name': 'Kuiper placement after H. Vogel (1979), golden-ratio multiplier after D. E. Knuth',
+                'issued_key': 'seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 '
+                              'of a circle (kuiper-belt index.html:251-252)',
+                'universe_key': 'k = first 32 bits of sha256(key), as the Kuiper universes key their bodies '
+                                '(cosmic tools/explore/repokuiper/build.py:84-86); clusters are rings keyed by their label',
+                'never': 'a form that places by rank among n: it moves unchanged items on every arrival',
+                'stored': False},
         'note': ('Recorded by the agents and the coordinator. "approx" marks times estimated by the coordinator. '
                  'A run with no end time is not assumed finished. Unknown is null, never zero.'),
         'grammar': ('A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on '
@@ -222,7 +231,8 @@ def product(wt):
 def vogel_shots(count, size, seed):
     """COUNT distinct indices in 0..SIZE-1: a seeded rotation plus golden-ratio increments, modulo 2^64, scaled to
     SIZE. The same arithmetic as vedic- tools/estate_crib_search.py vogel_shots, so a given seed gives the same
-    sample there and here. Apply it to a stable order of ids."""
+    sample there and here. Apply it to ids in numeric order (sorting ids as text changes the sample). One seed per
+    campaign and one shot per agent: "never collide" holds inside one draw, not across seeds."""
     count = min(count, size)
     rotation = random.Random(seed).getrandbits(64)
     mask = (1 << 64) - 1
@@ -303,7 +313,10 @@ def main(argv=None):
             elif a.cmd == 'note':
                 text = ' '.join(a.text).strip()[:500]
                 screen_bytes(text.encode(), 'note')
-                rec.setdefault('notes', []).append({'t': now(), 'text': text})
+                notes = rec.setdefault('notes', [])
+                for n, old in enumerate(notes):
+                    old.setdefault('n', n)
+                notes.append({'n': (notes[-1]['n'] + 1) if notes else 0, 't': now(), 'text': text})
                 msg = 'Swarm run %s: note' % a.id
             elif a.cmd == 'run':
                 for kv in a.fields:

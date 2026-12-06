@@ -8,14 +8,17 @@
  "model": "opus",
  "notes": [
   {
+   "n": 0,
    "t": "2026-12-06T16:45:53Z",
    "text": "Done: stage 2 default-view hunk (Highway = core sat near camera, dark wire to horizon, Dark stays a VIEW choice), applied by WP01 as 5167a01; train/3 at /tmp/vk/build/train holds WP11 squash 06e5b30 on hwy-integration 9c652c8, gate pending. Left: WP13/WP15/WP22 not READY yet (WP13 and WP15 warned about non-owned files); gate tier C on train/3 when they land; hand to WP01."
   },
   {
+   "n": 1,
    "t": "2026-12-06T16:51:07Z",
    "text": "train/3 = WP11 + WP15 (owned files) + WP15 pilot.js hunk for WP01, on hwy-integration b85f00f; static green; starting gate C with strict parity. Left: WP13, WP22 not READY."
   },
   {
+   "n": 2,
    "t": "2026-12-06T17:22:06Z",
    "text": "train/3 rebased on hwy-integration 1b975ca: WP11 abf675f, WP15 2dda5da, WP15 pilot.js hunk 171d483. Gate C: all PASS except the stale lane arrival test (old grid default; rerunning with the updated test) and strict parity (13 of 14 fails are GridAtlas preview NOT_READY 'map not ready'; DV hyper 0 ms fail is also in gate 2). WP13 not READY."
   }
@@ -28,7 +31,7 @@
  "started": "2026-12-06T15:37:00Z",
  "status": "active",
  "title": "Fold integrator: stage 2 default-view hunk, train 3, and the merge queue",
- "updated": "2026-12-06T17:22:06Z",
+ "updated": "2026-12-06T17:28:06Z",
  "uses": [
   "SC-MASTER",
   "WP15"

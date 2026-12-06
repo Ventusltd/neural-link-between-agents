@@ -11,14 +11,17 @@
  "model": "opus",
  "notes": [
   {
+   "n": 0,
    "t": "2026-12-06T16:42:24Z",
    "text": "B10 Release started: reading R8 items 1 and 3, R7 items 3 and 4; worktree, hunks and tests left"
   },
   {
+   "n": 1,
    "t": "2026-12-06T16:48:42Z",
    "text": "B10: shared_pins.json + check_pins.py committed (6 pins incl. B09's two raw fallbacks; remote check run: 8 pass, 2 unknown until #169). Left: pilot-gate script, static rules test, hunks for WP01/WP02/WP07/WP22"
   },
   {
+   "n": 2,
    "t": "2026-12-06T16:53:31Z",
    "text": "B10: pilot_gate.sh (10 s, green on base/1) + test_pilot_release.py (R18-R24) committed; hunks for explore-code.yml, ROLLBACK.md, check_hosts.py written. Finding: gate is red on B09 tree (test_theme inject rerun). Left: WP22 pilot-fuse hunk, READY"
   }
@@ -42,7 +45,7 @@
  "status": "ready",
  "summary": "Drone View gets a no-browser pilot gate (pilot_gate.sh, 10 s), static release rules R18-R24, and one shared_pins.json checked by hash on both sides including B09's two raw-fallback pins. Workflow, rollback, check_hosts and pilot-fuse changes are hunks for WP01/owner, WP02, WP07 and WP22.",
  "title": "Release: test gate before deploy, rules R18 to R21, shared pins",
- "updated": "2026-12-06T16:57:00Z",
+ "updated": "2026-12-06T17:28:06Z",
  "uses": [
   "R8",
   "R7",

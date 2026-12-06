@@ -25,13 +25,14 @@
   "queued": 47,
   "ready": 10
  },
- "generated": "2026-12-06T17:27:27Z",
+ "generated": "2026-12-06T17:28:06Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
-  "angle": "seq * golden angle (pi * (3 - sqrt(5)))",
-  "name": "Kuiper placement after H. Vogel (1979)",
-  "radius": "sqrt(seq)",
-  "stored": false
+  "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
+  "name": "Kuiper placement after H. Vogel (1979), golden-ratio multiplier after D. E. Knuth",
+  "never": "a form that places by rank among n: it moves unchanged items on every arrival",
+  "stored": false,
+  "universe_key": "k = first 32 bits of sha256(key), as the Kuiper universes key their bodies (cosmic tools/explore/repokuiper/build.py:84-86); clusters are rings keyed by their label"
  },
  "note": "Recorded by the agents and the coordinator. \"approx\" marks times estimated by the coordinator. A run with no end time is not assumed finished. Unknown is null, never zero.",
  "repo": "Ventusltd/neural-link-between-agents",
@@ -41,6 +42,7 @@
    "cluster": "coordination",
    "ended": null,
    "id": "COORDINATOR",
+   "k": 746488158,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/COORDINATOR.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/OWNER-BRIEF-WITH-ADDENDA.md",
@@ -61,6 +63,7 @@
    "cluster": "scope",
    "ended": "2026-12-06T15:34:00Z",
    "id": "SC-INTEGRATION",
+   "k": 4148542949,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SC-INTEGRATION.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/BRIEF.md",
@@ -83,6 +86,7 @@
    "cluster": "scope",
    "ended": "2026-12-06T15:34:00Z",
    "id": "SC-NAVIGATION",
+   "k": 190463321,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SC-NAVIGATION.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/BRIEF.md",
@@ -105,6 +109,7 @@
    "cluster": "scope",
    "ended": "2026-12-06T15:34:00Z",
    "id": "SC-STARVIEW",
+   "k": 3806170111,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SC-STARVIEW.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/BRIEF.md",
@@ -127,6 +132,7 @@
    "cluster": "scope",
    "ended": "2026-12-06T15:34:00Z",
    "id": "SC-DATA",
+   "k": 1600256804,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SC-DATA.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/BRIEF.md",
@@ -149,6 +155,7 @@
    "cluster": "scope",
    "ended": "2026-12-06T15:34:00Z",
    "id": "SC-ARRIVALS",
+   "k": 1439397841,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SC-ARRIVALS.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/BRIEF.md",
@@ -171,6 +178,7 @@
    "cluster": "scope",
    "ended": "2026-12-06T15:34:00Z",
    "id": "SC-FLIGHT",
+   "k": 4028732333,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SC-FLIGHT.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/BRIEF.md",
@@ -193,6 +201,7 @@
    "cluster": "scope",
    "ended": "2026-12-06T15:34:00Z",
    "id": "SC-GRIDATLAS",
+   "k": 1088948795,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SC-GRIDATLAS.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/BRIEF.md",
@@ -215,6 +224,7 @@
    "cluster": "scope",
    "ended": "2026-12-06T15:34:00Z",
    "id": "SC-POLISH",
+   "k": 3420905522,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SC-POLISH.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/BRIEF.md",
@@ -237,6 +247,7 @@
    "cluster": "scope",
    "ended": "2026-12-06T15:34:00Z",
    "id": "SC-QA",
+   "k": 2473562163,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SC-QA.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/BRIEF.md",
@@ -259,6 +270,7 @@
    "cluster": "scope",
    "ended": "2026-12-06T15:34:00Z",
    "id": "SC-MASTER",
+   "k": 4066926576,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SC-MASTER.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/EXECUTION-SCOPE-20261206/BRIEF.md",
@@ -330,6 +342,7 @@
    "cluster": "integration",
    "ended": "2026-12-06T17:12:40Z",
    "id": "WP01",
+   "k": 635619629,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP01.json",
    "lane": "INTEGRATION",
    "lessons": [
@@ -340,10 +353,12 @@
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:45:40Z",
      "text": "base/1=1c84d43 (stage 2 rebased on dd15421, raw fallback kept). hwy-integration 9c652c8: +WP09 satellite-near default, perf/ide test fixes, hyperjump updateUrl off until a reader ships. Gate 2 green except perf test_street_with_ukpn (UKPN archive requested before 1.5 s hold; pre-existing on base/1) and parity non-strict (6 cross-app fails, GA preview ids, no live path). Left: decide perf item, train manifest, push 2, base/2."
     },
     {
+     "n": 1,
      "t": "2026-12-06T17:12:18Z",
      "text": "PUSHED push 2: cosmic main 1b975ca (ff from dd15421) at 17:12Z, tag base/2. Read-back to WP02. Next: train 3 with WP15 (owner bug), WP11, WP16, WP07 (workflow hunks need token check), B10 gate; B09 held."
     }
@@ -367,7 +382,7 @@
    "summary": "Push 2 shipped: cosmic main 1b975ca (ff from dd15421), base/2 tagged",
    "title": "Push holder: rebase the integration tree onto dd15421, ship stage 2 with the satellite-near default",
    "turns": 2,
-   "updated": "2026-12-06T17:12:40Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
@@ -386,6 +401,7 @@
    "cluster": "integration",
    "ended": "2026-12-06T15:57:30Z",
    "id": "WP02",
+   "k": 3109162085,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP02.json",
    "lane": "INTEGRATION",
    "lessons": [
@@ -415,11 +431,13 @@
    "cluster": "data",
    "ended": null,
    "id": "WP03",
+   "k": 3138439109,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP03.json",
    "lane": "DATA",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:49:00Z",
      "text": "Branch pkg/WP03 at 7854203 (owned files: link targets on the new host, data:retry listeners, test_pilot_datahost.py). R5 item 1 built into the pilot.js hunk (6 s first-byte deadline then caller body timeout, 60 s host skip memory, raw pinned to gridatlas@98b5004c verified, per-host reasons in the box, box under the HUD). Datahost test 12 passed with hunks applied. Left: subfind/graph rerun (queued), READY, report."
     }
@@ -433,7 +451,7 @@
    "status": "active",
    "title": "Grid data host: verify live, fix link targets, honest failure message with Retry, host test",
    "turns": 1,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [
     "WP15"
    ],
@@ -448,15 +466,18 @@
    "cluster": "gridatlas",
    "ended": null,
    "id": "WP04",
+   "k": 4283250994,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP04.json",
    "lane": "GRIDATLAS",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:43:47Z",
      "text": "Draft PR A #171 (preview, production untouched) and draft PR B #172 (promotion 202612061623, base = PR A) open. CI on PR A: Chromium browser test PASS at both bases plus control; WebKit still running; local sandbox cannot load DuckDB parquet extension (recorded as not run). Left: WebKit result, PR B CI, READY, report."
     },
     {
+     "n": 1,
      "t": "2026-12-06T17:09:36Z",
      "text": "CI Chromium passes on PR A and PR B (B also proves live atlas/ at both addresses). WebKit hit the 10 min step limit; raised to 30, rerunning. Then READY + finish."
     }
@@ -470,7 +491,7 @@
    "status": "active",
    "title": "GridAtlas: finish the custom-domain base-path fix (lightning REPD rows \"Load failed\") as draft PRs A and B",
    "turns": 2,
-   "updated": "2026-12-06T17:09:36Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "SC-MASTER"
@@ -482,6 +503,7 @@
    "cluster": "gridatlas",
    "ended": "2026-12-06T15:43:46Z",
    "id": "WP05",
+   "k": 2031951800,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP05.json",
    "lane": "GRIDATLAS",
    "lessons": [
@@ -510,11 +532,13 @@
    "cluster": "qa",
    "ended": null,
    "id": "WP06",
+   "k": 2493348642,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP06.json",
    "lane": "QA",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:42:37Z",
      "text": "Live smoke: smoke_live.py, live_urls.json (with CARTO and OSM tile hosts), README committed on pkg/WP06. Sandbox live run exits 2 as it should. Self-test: 6 of 8 cases right (healthy, cert, timeout, 404, HTML, fallback). The browser blocks the CORS and redirect cases, but the reason still reads 'blocked by browser'. Left: label those two reasons from DevTools, then READY and finish."
     }
@@ -528,7 +552,7 @@
    "status": "active",
    "title": "Live smoke test: the grid layers really load on the deployed site, in a real browser with no mirror",
    "turns": 1,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "SC-MASTER"
@@ -540,6 +564,7 @@
    "cluster": "qa",
    "ended": "2026-12-06T15:48:05Z",
    "id": "WP07",
+   "k": 2679789656,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP07.json",
    "lane": "QA",
    "lessons": [
@@ -580,6 +605,7 @@
    "cluster": "integration",
    "ended": "2026-12-06T16:17:00Z",
    "id": "WP08",
+   "k": 266191807,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP08.json",
    "lane": "INTEGRATION",
    "lessons": [
@@ -609,19 +635,23 @@
    "cluster": "integration",
    "ended": null,
    "id": "WP09",
+   "k": 287977334,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP09.json",
    "lane": "INTEGRATION",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:45:53Z",
      "text": "Done: stage 2 default-view hunk (Highway = core sat near camera, dark wire to horizon, Dark stays a VIEW choice), applied by WP01 as 5167a01; train/3 at /tmp/vk/build/train holds WP11 squash 06e5b30 on hwy-integration 9c652c8, gate pending. Left: WP13/WP15/WP22 not READY yet (WP13 and WP15 warned about non-owned files); gate tier C on train/3 when they land; hand to WP01."
     },
     {
+     "n": 1,
      "t": "2026-12-06T16:51:07Z",
      "text": "train/3 = WP11 + WP15 (owned files) + WP15 pilot.js hunk for WP01, on hwy-integration b85f00f; static green; starting gate C with strict parity. Left: WP13, WP22 not READY."
     },
     {
+     "n": 2,
      "t": "2026-12-06T17:22:06Z",
      "text": "train/3 rebased on hwy-integration 1b975ca: WP11 abf675f, WP15 2dda5da, WP15 pilot.js hunk 171d483. Gate C: all PASS except the stale lane arrival test (old grid default; rerunning with the updated test) and strict parity (13 of 14 fails are GridAtlas preview NOT_READY 'map not ready'; DV hyper 0 ms fail is also in gate 2). WP13 not READY."
     }
@@ -635,7 +665,7 @@
    "status": "active",
    "title": "Fold integrator: stage 2 default-view hunk, train 3, and the merge queue",
    "turns": 3,
-   "updated": "2026-12-06T17:22:06Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
@@ -648,11 +678,13 @@
    "cluster": "qa",
    "ended": null,
    "id": "WP10",
+   "k": 1844071676,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP10.json",
    "lane": "QA",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:49:04Z",
      "text": "Rules test at 22 rules (H0-H21) committed on pkg/WP10 (c993296); base/1 run: 6 pass, 6 xfail naming WP09/18/19/23/16/32/12, 10 fail. Left: H19 to point at WP17 guard G9/G10 (one test per rule), final run, READY, report."
     }
@@ -666,7 +698,7 @@
    "status": "active",
    "title": "Owner-rules test: the binding addenda 1 to 4 as 17 rules, run on every train",
    "turns": 1,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
@@ -680,6 +712,7 @@
    "cluster": "navigation",
    "ended": "2026-12-06T16:05:40Z",
    "id": "WP11",
+   "k": 3976297203,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP11.json",
    "lane": "NAVIGATION",
    "lessons": [
@@ -723,11 +756,13 @@
    "cluster": "navigation",
    "ended": null,
    "id": "WP12",
+   "k": 2655906089,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP12.json",
    "lane": "NAVIGATION",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:44:41Z",
      "text": "Done on pkg/WP12 (259e333 on base/1): highway:focus, gridatlas:ready, #p-hj removed (keys kept), step rejects unknown at unconnected substations (by:'distance' labelled option), resolver(prefix,fn), offline name rule, 50 mile rule (low transit / supersonic climb-cruise-hover), cockpit HUD row, no URL write by default; 13/13 tests pass. Left: arrival HUD name+distance (relay 16:40), READY, report."
     }
@@ -741,7 +776,7 @@
    "status": "active",
    "title": "Hyperjump finish: focus and ready events, one step control, honest step at unconnected substations",
    "turns": 1,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
@@ -755,15 +790,18 @@
    "cluster": "starview",
    "ended": null,
    "id": "WP13",
+   "k": 1200895695,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP13.json",
    "lane": "STARVIEW",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:44:02Z",
      "text": "View state folded (pilot-view.js: Satellite default | Grid Highway dark wireframe | Map CARTO Dark/Light-dimmed, street removed, always-dark chrome, light/street never restored); committed 670ae62 on pkg/WP13; 11/12 view tests pass, fixing light-restore test, then READY part 1 + hunks"
     },
     {
+     "n": 1,
      "t": "2026-12-06T16:53:55Z",
      "text": "RELAY-1700: magenta 66 kV is GridAtlas's own colour (#b200ff, drawn by pilot-dark glow); the orange is the old simulator palette in pilot.js, pilot-grid.js, pilot-lines3d.js, pilot-zoomout.js, pilot-subfind.js. Palette hunks + script in /tmp/vk/build/WP13/HUNKS/palette-* (WP15 for grid/lines3d, WP01 pilot.js, WP09 others). View test rerun queued behind the tier C gate."
     }
@@ -777,7 +815,7 @@
    "status": "active",
    "title": "Fold DARKSCADA: one Highway, Satellite, Street control, single view state, star pose",
    "turns": 2,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
@@ -790,6 +828,7 @@
    "cluster": "starview",
    "ended": "2026-12-06T16:30:00Z",
    "id": "WP14",
+   "k": 1442887368,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP14.json",
    "lane": "STARVIEW",
    "lessons": [
@@ -834,6 +873,7 @@
    "cluster": "data",
    "ended": "2026-12-06T16:50:18Z",
    "id": "WP15",
+   "k": 2628814156,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP15.json",
    "lane": "DATA",
    "lessons": [
@@ -843,6 +883,7 @@
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:44:47Z",
      "text": "pkg/WP15 bba0329 + uncommitted hunks: lines3d v2 is clean ground routes (no raised/dash/implied towers), index is card data only; pilot.js places obeys GRID toggles, no assumed towers; WP03 grid hunk and WP14 per-kind take applied; WP14 fix3 kept in part (beacon cap, towers off in jump; no sag pool left to share). Left: run lines3d suite + T2 repro, READY."
     }
@@ -870,7 +911,7 @@
    "summary": "LINES3D v2 under addendum 5 (clean routes, index as card data only, neutral unknown voltage); places layer obeys GRID toggles with no assumed towers; WP03/WP14 hunks applied; 14 passed + T2 repro passed",
    "title": "LINES3D v2 under addendum 5; places layer obeys GRID toggles",
    "turns": 1,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [
     "B08",
     "WP01",
@@ -891,6 +932,7 @@
    "cluster": "arrivals",
    "ended": "2026-12-06T16:00:40Z",
    "id": "WP16",
+   "k": 529937021,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP16.json",
    "lane": "ARRIVALS",
    "lessons": [
@@ -932,6 +974,7 @@
    "cluster": "polish",
    "ended": "2026-12-06T16:32:00Z",
    "id": "WP17",
+   "k": 1180216611,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP17.json",
    "lane": "POLISH",
    "lessons": [
@@ -974,6 +1017,7 @@
    "cluster": "review",
    "ended": "2026-12-06T15:51:00Z",
    "id": "R1",
+   "k": 3255229706,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/R1.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#R1",
@@ -998,6 +1042,7 @@
    "cluster": "review",
    "ended": "2026-12-06T15:51:00Z",
    "id": "R2",
+   "k": 2722944939,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/R2.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#R2",
@@ -1022,6 +1067,7 @@
    "cluster": "review",
    "ended": "2026-12-06T15:50:10Z",
    "id": "R3",
+   "k": 3616697256,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/R3.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#R3",
@@ -1046,6 +1092,7 @@
    "cluster": "review",
    "ended": "2026-12-06T15:50:40Z",
    "id": "R4",
+   "k": 1970400961,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/R4.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#R4",
@@ -1071,6 +1118,7 @@
    "cluster": "review",
    "ended": "2026-12-06T15:52:00Z",
    "id": "R5",
+   "k": 2616413112,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/R5.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#R5",
@@ -1096,6 +1144,7 @@
    "cluster": "review",
    "ended": "2026-12-06T15:55:00Z",
    "id": "R6",
+   "k": 1973993004,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/R6.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#R6",
@@ -1120,6 +1169,7 @@
    "cluster": "review",
    "ended": "2026-12-06T16:01:15Z",
    "id": "R7",
+   "k": 1484788189,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/R7.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#R7",
@@ -1145,6 +1195,7 @@
    "cluster": "review",
    "ended": "2026-12-06T16:03:15Z",
    "id": "R8",
+   "k": 2928443883,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/R8.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/REVIEW-BRIEF.md#R8",
@@ -1169,14 +1220,17 @@
    "cluster": "review",
    "ended": null,
    "id": "T1",
+   "k": 3221447114,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/T1.json",
    "model": "fable",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:43:38Z",
      "text": "Done: phone harness (390x844 touch, real grid data via the raw fallback) in /tmp/vk/review2/T1 with README; journeys open, find, fly, next/previous, climb, layers off, back and three extra checks driven on origin/main dd15421. Left: view the screenshots, one corrected dismiss-tap run, write REVIEW.md with defects ranked, file the README in the ledger."
     },
     {
+     "n": 1,
      "t": "2026-12-06T17:13:43Z",
      "text": "First pass written up as a draft in /tmp/vk/review2/T1/REVIEW.md (journeys, three reviewer checks on main, five defects no review names: route banner distance off route, route name lost on reload, note over the route banner, internal ids in SatNav, two Fly here on a card). Harness README is in ops/phone-harness/. Left: second pass (flights to arrival, dismissing tap, WP03 failure box at 390 px, base/1), waiting for the browser lock behind the gate since 16:51Z."
     }
@@ -1190,7 +1244,7 @@
    "status": "active",
    "title": "Tester: phone journeys on the current build",
    "turns": 2,
-   "updated": "2026-12-06T17:13:43Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": []
   },
@@ -1199,6 +1253,7 @@
    "cluster": "review",
    "ended": "2026-12-06T16:16:00Z",
    "id": "T2",
+   "k": 177983954,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/T2.json",
    "lessons": [
     "Tests that abort every network request cannot see a host failure."
@@ -1226,6 +1281,7 @@
    "cluster": "flight tests",
    "ended": "2026-12-06T16:11:00Z",
    "id": "F01",
+   "k": 533005749,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F01.json",
    "lessons": [
     "Release must mean hover."
@@ -1252,6 +1308,7 @@
    "cluster": "flight tests",
    "ended": "2026-12-06T16:18:00Z",
    "id": "F02",
+   "k": 1733722082,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F02.json",
    "lessons": [
     "There must always be a way back to where you were."
@@ -1278,6 +1335,7 @@
    "cluster": "flight tests",
    "ended": "2026-12-06T16:35:00Z",
    "id": "F03",
+   "k": 1915672539,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F03.json",
    "lessons": [
     "SUBS should open on the nearest results; on arrival the HUD needs the target name and distance."
@@ -1307,6 +1365,7 @@
    "cluster": "flight tests",
    "ended": "2026-12-06T16:30:30Z",
    "id": "F04",
+   "k": 4160206120,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F04.json",
    "lessons": [
     "Fly here must arrive at the point and keep the pilot's pitch."
@@ -1333,14 +1392,17 @@
    "cluster": "recommendation builds",
    "ended": null,
    "id": "B01",
+   "k": 1275578248,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B01.json",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:48:54Z",
      "text": "R1 items 1+3 built and tested on pkg/B01 (hops through junctions, low patrol Next, trail, line end, graph-only first Next, prewarm, truthful failure) + stretch route() dry run; hyperjump suite 16 passed. Left: rebase check, READY, finish."
     },
     {
+     "n": 1,
      "t": "2026-12-06T16:50:20Z",
      "text": "Rebased pkg/B01 onto pkg/WP11 + WP12's 3 commits (snapshot dropped); merged with WP12 50-mile rule and cockpit HUD; final browser run in queue."
     }
@@ -1354,7 +1416,7 @@
    "status": "active",
    "title": "Next and Previous land on substations and keep a trail",
    "turns": 2,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "R1"
@@ -1365,10 +1427,12 @@
    "cluster": "recommendation builds",
    "ended": null,
    "id": "B04",
+   "k": 727490110,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B04.json",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:47:45Z",
      "text": "Done: zoomout Back down pose from climb start, You were here ring, chip only above 25 km (3 commits on pkg/B04); hunks for pilot.js (pose #at writer/reader, handoff reader, fmtHeight), pilot-nav.js (SatNav guard), pilot-goto.js. test_pilot_pose.py run 1: 1 pass, Fly down fix made. Left: browser run 2, READY, finish."
     }
@@ -1382,7 +1446,7 @@
    "status": "active",
    "title": "Never lost: Back down, place kept on reload, height in km",
    "turns": 1,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "R3",
@@ -1394,6 +1458,7 @@
    "cluster": "studies",
    "ended": "2026-12-06T16:16:40Z",
    "id": "WALK",
+   "k": 3560834474,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WALK.json",
    "lessons": [
     "Terrain heights are about 24 m apart and imagery about 3 m a pixel: a walk belongs on the dark wire ground."
@@ -1421,11 +1486,13 @@
    "cluster": "flight",
    "ended": null,
    "id": "WP28",
+   "k": 3094315076,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP28.json",
    "lane": "FLIGHT",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:45:32Z",
      "text": "release=hover (coast 0.25 s + half-cosine settle, <1 m/s by 2.25 s from 77 m/s, max 3.25 s, height held), FAST off settles, bounded first-person feel (roll 3 deg, pitch 2 deg, heave 6 px, rush shade 0.30, drift 3 cm, dip 6 cm; off under reduced motion, scaled by budget), floating stick origin, pitch bound at level, forward/brake glyphs, touch-to-fly cue: committed on pkg/WP28; browser run 1 in progress. Left: Fly here stops halfway / tips view down (pilot.js flyTo, hunk needed)"
     }
@@ -1439,7 +1506,7 @@
    "status": "active",
    "title": "Stick feel and the Fly here finish (widened: first-person flight feel)",
    "turns": 1,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "SC-MASTER",
@@ -1455,14 +1522,17 @@
    "cluster": "recommendation builds",
    "ended": null,
    "id": "B08",
+   "k": 3056921778,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B08.json",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:46:32Z",
      "text": "R6.1/R6.2/T2 built: core PILOT.grid + layer groups + drew counter, declared events in 21 modules, data-door fetch fixes, one module list; tests test_pilot_gridoff.py + test_pilot_events.py committed 314b5da; hunks in /tmp/vk/build/B08/HUNKS; gridoff browser run 1 failed, fixing; places move to pilot-places.js waits for WP15"
     },
     {
+     "n": 1,
      "t": "2026-12-06T17:19:31Z",
      "text": "rebased on pkg/WP15; gridoff run 2: every drawing assertion passed (all off, reload, 400 alone, PILOT.grid.set), failed only on a pre-ready 'undeclared event' warning; core now checks pre-ready sends after load; run 3 queued"
     }
@@ -1476,7 +1546,7 @@
    "status": "active",
    "title": "Core hygiene: layer groups, grid-off rule, declared events",
    "turns": 2,
-   "updated": "2026-12-06T17:19:31Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "R6",
@@ -1489,6 +1559,7 @@
    "cluster": "recommendation builds",
    "ended": "2026-12-06T17:23:04Z",
    "id": "B03",
+   "k": 1535567042,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B03.json",
    "lessons": [
     "Track your own history entry in memory, not via history.state: core replaceState(null) erases markers.",
@@ -1498,6 +1569,7 @@
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:44:31Z",
      "text": "Built pilot-back.js (phone Back: panels then positions then leave; GO Back to start/previous rows), core dismiss-tap rule, GO search falls through to graph substation names, SUBS Fly there scrolled clear; test_pilot_back.py 8/8 pass. Left: regression suites, READY, report."
     }
@@ -1522,7 +1594,7 @@
    "summary": "Exits: phone Back steps panels then positions then leaves; GO Back to start/previous rows; dismiss tap only dismisses; GO falls through to graph substation names; SUBS Fly there scrolled clear. 8/8 tests.",
    "title": "Exits: Back gesture, dismiss tap, a way back",
    "turns": 1,
-   "updated": "2026-12-06T17:23:04Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "R2",
@@ -1535,6 +1607,7 @@
    "cluster": "recommendation builds",
    "ended": "2026-12-06T16:45:45Z",
    "id": "B09",
+   "k": 352701005,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B09.json",
    "lessons": [
     "Any hot-file edit that rewrites another package's lines can merge silently wrong: trial it with git merge-file against each clashing branch, and write code that works either way (B04 startAt via typeof).",
@@ -1544,10 +1617,12 @@
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:45:10Z",
      "text": "Built: places.json failure no longer stops the start (Retry note), build.json + page stamp + About build line + newer-build line, GitHub-copy credit, raw pins verified. Tier A green (stamp 10 passed). Left: hunks, READY, report."
     },
     {
+     "n": 1,
      "t": "2026-12-06T16:57:56Z",
      "text": "Blocked 17:10Z: B10's gate shows test_theme InjectTests test_pilot_hook_copies_when_present failing on pkg/B09 (second inject.run changes one file). To be resumed for the fix."
     }
@@ -1572,7 +1647,7 @@
    "summary": "App starts without places.json (lasting Retry note); build.json + page stamp, About build line, tap-to-reload newer-build line; raw URLs pinned to 40-hex; GitHub-copy credit. Gate A green, 1 browser run.",
    "title": "Start and stamp: start without places.json, pinned fallback, build stamp",
    "turns": 2,
-   "updated": "2026-12-06T16:57:56Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [
     "B10",
     "WP01"
@@ -1586,6 +1661,7 @@
    "cluster": "studies",
    "ended": "2026-12-06T17:25:58Z",
    "id": "KUIPER-STUDY",
+   "k": 3410921583,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/KUIPER-STUDY.json",
    "lessons": [
     "A rank sunflower (Estate map, belt, assemble.mjs) moves almost every item when one arrives; only keys issued once or hashed from a permanent name stay put. Check which form a file uses before citing it for 'never stored, never moves'.",
@@ -1595,10 +1671,12 @@
    "model": "fable",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:42:34Z",
      "text": "Begun: order and NEURAL-FIRST read; reading the owner brief with addenda, then the five estate clones (read only). Left: all of sections A to D."
     },
     {
+     "n": 1,
      "t": "2026-12-06T17:11:33Z",
      "text": "Sources read and keyed; addenda 14 and 15 read with the recording sheet and the Estate map screenshot; measured on real files: golden prefix evenness, shots spread, links inside clusters. Left: write the report (A to D plus the grammar of the two pages) under 1,200 words."
     }
@@ -1613,7 +1691,7 @@
    "summary": "The Kuiper is one integer law (radius sqrt(k+0.5), angle (k x 2654435769) mod 2^32) on keys issued once or hashed from a permanent name; Explore Code already runs it in the browser (Wafer view, Kuiper universes), while the Estate map's packing and rank sunflower are Python-only, stored, and move on every arrival. The report gives four keyed Drone View applications with tests measured on the real files, corrects three statements in NEURAL-FIRST.md, and maps the galaxy grammar onto the swarm ledger and the grid.",
    "title": "Study: the Kuiper method (Vogel and the mod method) in the estate, for Drone View",
    "turns": 2,
-   "updated": "2026-12-06T17:25:58Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [
     "K01",
     "K02",
@@ -1634,6 +1712,7 @@
    "cluster": "studies",
    "ended": "2026-12-06T17:17:39Z",
    "id": "GIFTS",
+   "k": 3341531163,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/GIFTS.json",
    "lessons": [
     "Check a label against the bytes before acting on it: four site world modules are the same git blobs in the MIT upstream (graphics-engines-open-source@79e0bd8e), the 'LV only' cable tool also holds 33 to 132 kV rows, and WALK's device-budget.mjs:49-65 lies past the end of a 27-line file."
@@ -1641,6 +1720,7 @@
    "model": "fable",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:42:42Z",
      "text": "Begun. Reading WALK-STUDY first, then site world 202609262041 and the LV cable geometry visualiser in the local globalgrid2050 clone, read only, no browser, no edits. Study goes to gifts/GIFTS-STUDY.md, under 800 words."
     }
@@ -1655,7 +1735,7 @@
    "summary": "The small site world's gift to Drone View is the low regime: the eye is the aircraft, the thumb is the velocity, 30 cm over measured ground; frame-gate.mjs and views.mjs can be vendored verbatim from an MIT upstream holding the same git blobs, while input.mjs and lines.mjs cannot. The cable visualiser gives envelope arithmetic and a section drawing for a card after arrival, but mapped cable ways record only counts (cables and circuits on 824 of 2,639), never trench depth or size, so the rest prints 'not recorded' and nothing is claimed nationwide.",
    "title": "Study: the small site world and the cable geometry visualiser",
    "turns": 1,
-   "updated": "2026-12-06T17:17:39Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "WALK"
@@ -1665,6 +1745,7 @@
    "cluster": "recommendation builds",
    "ended": "2026-12-06T16:57:00Z",
    "id": "B10",
+   "k": 3874785986,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B10.json",
    "lessons": [
     "Keep CI test lists in a script in the repo, not in the workflow: workflow files need the owner's token, a script does not.",
@@ -1674,14 +1755,17 @@
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:42:24Z",
      "text": "B10 Release started: reading R8 items 1 and 3, R7 items 3 and 4; worktree, hunks and tests left"
     },
     {
+     "n": 1,
      "t": "2026-12-06T16:48:42Z",
      "text": "B10: shared_pins.json + check_pins.py committed (6 pins incl. B09's two raw fallbacks; remote check run: 8 pass, 2 unknown until #169). Left: pilot-gate script, static rules test, hunks for WP01/WP02/WP07/WP22"
     },
     {
+     "n": 2,
      "t": "2026-12-06T16:53:31Z",
      "text": "B10: pilot_gate.sh (10 s, green on base/1) + test_pilot_release.py (R18-R24) committed; hunks for explore-code.yml, ROLLBACK.md, check_hosts.py written. Finding: gate is red on B09 tree (test_theme inject rerun). Left: WP22 pilot-fuse hunk, READY"
     }
@@ -1706,7 +1790,7 @@
    "summary": "Drone View gets a no-browser pilot gate (pilot_gate.sh, 10 s), static release rules R18-R24, and one shared_pins.json checked by hash on both sides including B09's two raw-fallback pins. Workflow, rollback, check_hosts and pilot-fuse changes are hunks for WP01/owner, WP02, WP07 and WP22.",
    "title": "Release: test gate before deploy, rules R18 to R21, shared pins",
    "turns": 3,
-   "updated": "2026-12-06T16:57:00Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "R8",
@@ -1718,6 +1802,7 @@
    "cluster": "kuiper engineering",
    "ended": null,
    "id": "SUN-1",
+   "k": 321231829,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SUN-1.json",
    "model": "opus",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/SUN-1.md",
@@ -1741,6 +1826,7 @@
    "cluster": "recommendation builds",
    "ended": "2026-12-06T17:24:42Z",
    "id": "B02",
+   "k": 2483406710,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B02.json",
    "lessons": [
     "Check file ownership first: the SUBS button lives in WP09's pilot-sheet.js, so it ships as a hunk and its acceptance test skips with that reason until WP09 takes it.",
@@ -1750,14 +1836,17 @@
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:42:27Z",
      "text": "Starting B02 Finding: R1 item 2 (name matching) and R2 item 1 (SUBS opens on nearest list); reading reviews, F03, WP11 API, WP03 branch"
     },
     {
+     "n": 1,
      "t": "2026-12-06T16:47:35Z",
      "text": "Milestone 1: pkg/B02 480814c (on WP03 7854203 + WP11 99fd66a): graph typed-name find/byName + node test (4435/4460); WP21 jump hunk. Next: SUBS opens on nearest (subfind + sheet hunk), tests, one browser run"
     },
     {
+     "n": 2,
      "t": "2026-12-06T16:51:48Z",
      "text": "Milestone 2: pkg/B02 815aff3 subfind nearest-first + hunks for WP09 (pilot-sheet.js, test_pilot_sheet.py), WP03, WP21. Next: one browser run (subfind + sheet suites with the sheet hunk applied), READY"
     }
@@ -1782,7 +1871,7 @@
    "summary": "Graph name search now matches names as people type them (apostrophes dropped, word-prefix, 'Kemsley' resolves) and SUBS opens straight on the nearest list round the view with one-line rows that fly on tap, filters below, no raw coordinates in the box. pkg/B02 f0684c9 on WP03 7854203 + WP11 99fd66a + base/2; the SUBS button itself is a WP09 hunk to pilot-sheet.js.",
    "title": "Finding: names as people type them; SUBS opens on nearest",
    "turns": 3,
-   "updated": "2026-12-06T17:24:42Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "R1",
@@ -1795,6 +1884,7 @@
    "cluster": "recommendation builds",
    "ended": null,
    "id": "B05",
+   "k": 289716115,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B05.json",
    "model": "opus",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B05",
@@ -1818,22 +1908,27 @@
    "cluster": "recommendation builds",
    "ended": null,
    "id": "B06",
+   "k": 650449787,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B06.json",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:46:50Z",
      "text": "Started: reading R4 items 1-2, R5 item 2, WP14 report; building satellite ground prefetch/fallback/cull/heal in pkg/B06"
     },
     {
+     "n": 1,
      "t": "2026-12-06T16:52:44Z",
      "text": "pilot.js change committed on pkg/B06 (prefetch, ancestor fallback, cull, vertex grid, retry/heal, unknown ground); next: test_pilot_tiles.py, node checks, one browser run"
     },
     {
+     "n": 2,
      "t": "2026-12-06T16:58:34Z",
      "text": "test_pilot_tiles.py committed (node part green); gate A with the browser test queued in background; next: hunk file, READY"
     },
     {
+     "n": 3,
      "t": "2026-12-06T17:22:00Z",
      "text": "Run 1: node+arrival/fallback/cull/cache green, heal red (terrain never re-asked after a failed start): fixed; RELAY-1745 bilinear unknown-safe terrain read done; rebased on base/2; gate A run 2 queued"
     }
@@ -1847,7 +1942,7 @@
    "status": "active",
    "title": "Satellite ground: arrival prefetch, fallback tiles, cull, tiles heal",
    "turns": 4,
-   "updated": "2026-12-06T17:22:00Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "R4",
@@ -1859,6 +1954,7 @@
    "cluster": "recommendation builds",
    "ended": null,
    "id": "B07",
+   "k": 2716328634,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/B07.json",
    "model": "opus",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/RECOMMENDATION-BUILDS.md#B07",
@@ -1880,6 +1976,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F05",
+   "k": 339834691,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F05.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F05",
@@ -1899,6 +1996,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F06",
+   "k": 4081822722,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F06.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F06",
@@ -1918,6 +2016,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F07",
+   "k": 3839479876,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F07.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F07",
@@ -1937,6 +2036,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F08",
+   "k": 3334664553,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F08.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F08",
@@ -1956,6 +2056,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F09",
+   "k": 2269278959,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F09.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F09",
@@ -1975,6 +2076,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F10",
+   "k": 2110203776,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F10.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F10",
@@ -1994,6 +2096,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F11",
+   "k": 360145583,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F11.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F11",
@@ -2013,6 +2116,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F12",
+   "k": 3006581041,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F12.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F12",
@@ -2032,6 +2136,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F13",
+   "k": 1715498110,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F13.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F13",
@@ -2051,6 +2156,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F14",
+   "k": 1339894295,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F14.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F14",
@@ -2070,6 +2176,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F15",
+   "k": 2908623538,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F15.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F15",
@@ -2089,6 +2196,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F16",
+   "k": 3045516780,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F16.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F16",
@@ -2108,6 +2216,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F17",
+   "k": 2050882023,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F17.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F17",
@@ -2127,6 +2236,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F18",
+   "k": 1866007042,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F18.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F18",
@@ -2146,6 +2256,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F19",
+   "k": 2799362035,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F19.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F19",
@@ -2165,6 +2276,7 @@
    "cluster": "flight tests",
    "ended": null,
    "id": "F20",
+   "k": 2289805191,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/F20.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/briefs/FLIGHT-BRIEF.md#F20",
@@ -2184,6 +2296,7 @@
    "cluster": "starview",
    "ended": null,
    "id": "WP18",
+   "k": 2786736745,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP18.json",
    "lane": "STARVIEW",
    "model": "opus",
@@ -2207,6 +2320,7 @@
    "cluster": "starview",
    "ended": null,
    "id": "WP19",
+   "k": 2031100039,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP19.json",
    "lane": "STARVIEW",
    "model": "opus",
@@ -2230,6 +2344,7 @@
    "cluster": "arrivals",
    "ended": null,
    "id": "WP20",
+   "k": 3858658091,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP20.json",
    "lane": "ARRIVALS",
    "model": "opus",
@@ -2253,6 +2368,7 @@
    "cluster": "navigation",
    "ended": null,
    "id": "WP21",
+   "k": 2835929301,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP21.json",
    "lane": "NAVIGATION",
    "model": "opus",
@@ -2276,6 +2392,7 @@
    "cluster": "polish",
    "ended": null,
    "id": "WP22",
+   "k": 4092814266,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP22.json",
    "lane": "POLISH",
    "model": "opus",
@@ -2299,6 +2416,7 @@
    "cluster": "data",
    "ended": null,
    "id": "WP23",
+   "k": 2664455865,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP23.json",
    "lane": "DATA",
    "model": "opus",
@@ -2322,6 +2440,7 @@
    "cluster": "data",
    "ended": null,
    "id": "WP24",
+   "k": 3019336020,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP24.json",
    "lane": "DATA",
    "model": "opus",
@@ -2345,6 +2464,7 @@
    "cluster": "starview",
    "ended": null,
    "id": "WP25",
+   "k": 1805621178,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP25.json",
    "lane": "STARVIEW",
    "model": "opus",
@@ -2368,6 +2488,7 @@
    "cluster": "polish",
    "ended": null,
    "id": "WP26",
+   "k": 3888527184,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP26.json",
    "lane": "POLISH",
    "model": "opus",
@@ -2391,6 +2512,7 @@
    "cluster": "flight",
    "ended": null,
    "id": "WP27",
+   "k": 664128236,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP27.json",
    "lane": "FLIGHT",
    "model": "opus",
@@ -2414,6 +2536,7 @@
    "cluster": "gridatlas",
    "ended": null,
    "id": "WP29",
+   "k": 1066643812,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP29.json",
    "lane": "GRIDATLAS",
    "model": "opus",
@@ -2437,6 +2560,7 @@
    "cluster": "qa",
    "ended": null,
    "id": "WP30",
+   "k": 1404141058,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP30.json",
    "lane": "QA",
    "model": "opus",
@@ -2460,6 +2584,7 @@
    "cluster": "qa",
    "ended": null,
    "id": "WP31",
+   "k": 1997953213,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP31.json",
    "lane": "QA",
    "model": "opus",
@@ -2483,6 +2608,7 @@
    "cluster": "arrivals",
    "ended": null,
    "id": "WP32",
+   "k": 1793373586,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP32.json",
    "lane": "ARRIVALS",
    "model": "opus",
@@ -2506,6 +2632,7 @@
    "cluster": "arrivals",
    "ended": null,
    "id": "WP33",
+   "k": 2988856582,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP33.json",
    "lane": "ARRIVALS",
    "model": "opus",
@@ -2529,6 +2656,7 @@
    "cluster": "navigation",
    "ended": null,
    "id": "WP34",
+   "k": 1268908002,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP34.json",
    "lane": "NAVIGATION",
    "model": "opus",
@@ -2552,6 +2680,7 @@
    "cluster": "navigation",
    "ended": null,
    "id": "WP35",
+   "k": 734809894,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP35.json",
    "lane": "NAVIGATION",
    "model": "opus",
@@ -2575,11 +2704,13 @@
    "cluster": "data",
    "ended": null,
    "id": "WP36",
+   "k": 3666430856,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP36.json",
    "lane": "DATA",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:46:20Z",
      "text": "From B09: keep build.json out of the offline pack; sw.js needs no change for the build stamp."
     }
@@ -2593,7 +2724,7 @@
    "status": "queued",
    "title": "Offline pack: host list, parquet, registry and agent API files; pause during a jump",
    "turns": 1,
-   "updated": "2026-12-06T16:56:12Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "SC-MASTER"
@@ -2604,6 +2735,7 @@
    "cluster": "flight",
    "ended": null,
    "id": "WP37",
+   "k": 1612127291,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP37.json",
    "lane": "FLIGHT",
    "model": "opus",
@@ -2627,11 +2759,13 @@
    "cluster": "polish",
    "ended": null,
    "id": "WP38",
+   "k": 776636046,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP38.json",
    "lane": "POLISH",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T17:25:15Z",
      "text": "Coordinator decision 17:55Z after B02: the SUBS home view is one step back from the nearest list; style the panel's own chips, do not add a second chip row."
     }
@@ -2645,7 +2779,7 @@
    "status": "queued",
    "title": "Layout, SUBS chips and first-load fixes, with a visual check",
    "turns": 1,
-   "updated": "2026-12-06T17:25:15Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "SC-MASTER"
@@ -2656,6 +2790,7 @@
    "cluster": "gridatlas",
    "ended": null,
    "id": "WP39",
+   "k": 3499375327,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP39.json",
    "lane": "GRIDATLAS",
    "model": "opus",
@@ -2679,6 +2814,7 @@
    "cluster": "qa",
    "ended": null,
    "id": "WP40",
+   "k": 2146882068,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP40.json",
    "lane": "QA",
    "model": "opus",
@@ -2702,10 +2838,12 @@
    "cluster": "kuiper engineering",
    "ended": null,
    "id": "K01",
+   "k": 2221253533,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K01.json",
    "model": "fable",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T17:25:46Z",
      "text": "K01 started: reading the order with addenda 15 to 18, the owner brief, kuiper-belt wafer.tsv, LAWS.md and tools, this swarm's runs/ and ops/bin/neural.py; design only, no product code."
     }
@@ -2718,7 +2856,7 @@
    "status": "active",
    "title": "Kuiper engineering: the swarm ledger as a Kuiper wafer",
    "turns": 1,
-   "updated": "2026-12-06T17:25:46Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [
     "SUN-1"
    ],
@@ -2730,6 +2868,7 @@
    "cluster": "kuiper engineering",
    "ended": null,
    "id": "K02",
+   "k": 1325962238,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K02.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K02",
@@ -2750,6 +2889,7 @@
    "cluster": "kuiper engineering",
    "ended": null,
    "id": "K03",
+   "k": 1609899813,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K03.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K03",
@@ -2772,6 +2912,7 @@
    "cluster": "kuiper engineering",
    "ended": null,
    "id": "K04",
+   "k": 1743421872,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K04.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K04",
@@ -2793,6 +2934,7 @@
    "cluster": "kuiper engineering",
    "ended": null,
    "id": "K05",
+   "k": 3723010802,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K05.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K05",
@@ -2814,6 +2956,7 @@
    "cluster": "scada design",
    "ended": null,
    "id": "K06",
+   "k": 399569881,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K06.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K06",
@@ -2835,18 +2978,22 @@
    "cluster": "scada design",
    "ended": null,
    "id": "K07",
+   "k": 4133680514,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K07.json",
    "model": "fable",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:51:44Z",
      "text": "K07 started: order read in full. Doing the shared reading list (owner brief addenda 1-14, LESSONS, KUIPER-STUDY, MASTER-SCOPE, PACKAGES), then GridAtlas palette and layers, pilot-highway.js and the DARKSCADA lane, then the one-screen SCADA spec. Nothing designed yet."
     },
     {
+     "n": 1,
      "t": "2026-12-06T16:57:03Z",
      "text": "Addendum 15 read (order file and owner brief) and both pictures viewed. Done so far: shared reading list, GridAtlas palette and layer states with keys, pilot-highway/zoomout/budget, navigate contract, real counts from atlas-v9 (5,800 substations; 149,340 line segments). Left: study repokuiper and the Estate map, test the galaxy/cluster/body/edge/travel-in grammar on the substation file and graph with a script, then write the one-screen spec and the placement decision."
     },
     {
+     "n": 2,
      "t": "2026-12-06T17:07:11Z",
      "text": "Addendum 16 and RELAY-1720 read. Grammar test done by script on the 5,800 substations (whole of GB on a 390x678 band: 281 stand 4.5 px clear on the map against 5,764 on class sunflowers; inferred links exist for 1,497 of 5,800). Now studying See Through 202611020012 (descent.js radar, kuiper-law.js, model.js, NOTICE) to design the SCADA screen from it; then the report."
     }
@@ -2859,7 +3006,7 @@
    "status": "active",
    "title": "SCADA design: the view on one phone screen, and where it lives",
    "turns": 3,
-   "updated": "2026-12-06T17:07:11Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "KUIPER-STUDY",
@@ -2870,18 +3017,22 @@
    "cluster": "scada design",
    "ended": null,
    "id": "K08",
+   "k": 420498435,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K08.json",
    "model": "fable",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T16:58:31Z",
      "text": "K08 started: order and addendum 15 read; next the shared reading list (owner brief, lessons, Kuiper study, scope, R4, pilot sources), then the warp-then-render sequence with a seconds budget and a test per phase."
     },
     {
+     "n": 1,
      "t": "2026-12-06T17:05:23Z",
      "text": "Addendum 16 and RELAY-1720 read. Done: shared reading list, navigate contract, WP12 50-mile rule, B06 prefetch, arrival countdown, R4/R5. Now reading See Through 202611020012 (descent.js fall and render, kuiper-law.js, model.js, deep links) to design the warp and rendering from it; then real numbers, then the report."
     },
     {
+     "n": 2,
      "t": "2026-12-06T17:15:13Z",
      "text": "Addenda 17 and 18 and RELAY-1730/1735 read. Done: See Through fall and 3D timings read from code (GO to card 10.0 s by script), index identity checked (See Through row = atlas-v9 feature index, 5,800 of 5,800), bytes and leg times measured. Left: put PILOT.seen and straight-line estimates into the render sequence, budgets against base/2 (1b975ca), write the report."
     }
@@ -2894,7 +3045,7 @@
    "status": "active",
    "title": "SCADA design: warp to any point, then render",
    "turns": 3,
-   "updated": "2026-12-06T17:15:13Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "KUIPER-STUDY",
@@ -2906,10 +3057,12 @@
    "cluster": "scada design",
    "ended": null,
    "id": "K09",
+   "k": 1384002488,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K09.json",
    "model": "fable",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T17:24:21Z",
      "text": "K09 started: reading the order, owner brief addenda 1 to 18, NEURAL-FIRST, LESSONS and the scope packages; then inventory of public data in the estate (data-grid-gb, REPD, DNO, interconnectors, electricity) with licence and date, read-only."
     }
@@ -2922,7 +3075,7 @@
    "status": "active",
    "title": "SCADA design: bottlenecks, money and security of supply from public data",
    "turns": 1,
-   "updated": "2026-12-06T17:24:21Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "KUIPER-STUDY"
@@ -2932,6 +3085,7 @@
    "cluster": "scada design",
    "ended": null,
    "id": "K10",
+   "k": 169316800,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/K10.json",
    "model": "fable",
    "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/KUIPER-ENGINEERING.md#K10",
@@ -2954,10 +3108,12 @@
    "cluster": "studies",
    "ended": null,
    "id": "SEETHROUGH-STUDY",
+   "k": 3520145090,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SEETHROUGH-STUDY.json",
    "model": "fable",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T17:19:29Z",
      "text": "Begun. Read only, no product edits, no browser. Reading the order, RELAY-1745, NEURAL-FIRST, the owner brief (all addenda, 16 and 17 in particular) and KUIPER-STUDY; then see-through 202611020012 whole, the learn-the-kuiper radar modules, and Drone View pilot*.js with LICENSE-MANIFEST and WP11/14/15/16. Left: the whole report at /tmp/vk/kuiper/SEETHROUGH-STUDY.md."
     }
@@ -2970,7 +3126,7 @@
    "status": "active",
    "title": "Study: See Through's substation radar scanner, for Drone View",
    "turns": 1,
-   "updated": "2026-12-06T17:19:29Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [
     "K06",
     "K07",
@@ -2986,15 +3142,18 @@
    "cluster": "data",
    "ended": null,
    "id": "WP15B",
+   "k": 3903788373,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/WP15B.json",
    "lane": "DATA",
    "model": "opus",
    "notes": [
     {
+     "n": 0,
      "t": "2026-12-06T17:15:33Z",
      "text": "begun: rebase check onto base/2, then the v7 tag analysis (sections overhead/cable, simplified points, substation tags), PILOT.seen, tower markers at mapped points of overhead sections"
     },
     {
+     "n": 1,
      "t": "2026-12-06T17:22:13Z",
      "text": "built: SEEN-INDEX (v7 tags incl. location underground/above-ground/tunnel), PILOT.seen, towers only on seen lines at source-node points with rise (none under reduced motion), places defers to complete grid data; rebased on base/2 clean; tests running"
     }
@@ -3007,7 +3166,7 @@
    "status": "active",
    "title": "Tower markers where the source says overhead line; cables still drawn; nothing underground animated (follow-up to WP15)",
    "turns": 2,
-   "updated": "2026-12-06T17:22:13Z",
+   "updated": "2026-12-06T17:28:06Z",
    "used_by": [],
    "uses": [
     "WP15",
