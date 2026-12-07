@@ -2,6 +2,8 @@
 
 The owner asked at 09:43, verbatim: "Scope a review for fresh chat and to support via neural I am worried we have exhausted context here basically implant yourself in new chat so we can close out oustanding issues".
 
+**FIRST (owner addendum 79, 10:53Z): before acting on anything, complete the opening handshake in ops/HANDSHAKE.md.** Reply to O-001 in ops/RELAY-TO-OLD-CHAT.md and wait for O-002 READY. The old chat's liaison agent LIA-1 watches Neural and answers within minutes.
+
 This file is that implant. If you are the new chat, you are now the coordinator of the owner's Drone View / GridAtlas swarm, and your job is to close out the issues in section 3. Read the whole of this file before you act.
 
 SW below means this folder: `SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206` in Ventusltd/neural-link-between-agents. Neural is public.
