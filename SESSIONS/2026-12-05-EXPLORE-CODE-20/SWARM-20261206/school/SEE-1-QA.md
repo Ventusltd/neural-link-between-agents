@@ -3,20 +3,17 @@
 Lane ST-5, QA for SEE-1 (owner addenda 69, 71, 72). It works with V2-QA. Clock: the machine clock, which matches GitHub's.
 Evidence lives in GitHub run logs (ids below) and in /tmp/vk/build/ST-5/ on the build machine. Nothing pushed by ST-5.
 
-## STATUS (updated 10:22Z 7 Dec)
+## STATUS (updated 10:36Z 7 Dec)
 
-- Live Drone View 5 baseline: done in both engines at both of the owner's poses (below). It cannot show WebGL or frame
-  time, because the workflow does not print them yet.
+- Live Drone View 5 baseline: done in both engines at both of the owner's poses (check 1).
 - CI/CD check package: READY in pkgs/ST-5/ (READY.md, two format-patch variants), also in /tmp/vk/build/ST-5/FOR-COORD.
-  Waiting for the coordinator to push it (workflow file). Once it is on main, every drone-view-browser run prints, in
-  Chromium and WebKit at 390x844:
-  - WebGL yes or no;
-  - model=webgl|2d|none|error;
-  - frame time at Thorpe Marsh (owner, 68 m, heading 300) and Eggborough (owner, 320 m, heading 242);
-  - page errors.
-- ST-3's preview: not published yet, so nothing to check. Asked of ST-3 (ledger 10:11Z): report the 2D fallback through
-  `PILOT.budget.statsExtra('subdetail', ...)`.
-- Local headless runs used: 2 of the 4 granted (brun runs 1 and 2). Two remain for ST-3's preview.
+  - Revised at 10:32Z to read ST-3's own cartridge API, `PILOT.subdetail.stats()`.
+  - Waiting for the coordinator to push it (workflow file).
+  - Once it is on main, every drone-view-browser run prints, in Chromium and WebKit at 390x844: WebGL yes or no;
+    model=webgl|2d|none|error; frame time at Thorpe Marsh and Eggborough; page errors.
+- ST-3's cartridge: checked locally in Chromium before publication, on cosmic 1473ddc plus its hunks (check 3). Not yet
+  published by V2-INT, so no GitHub check of it yet. WebKit is not checked yet: it waits for the package and the preview.
+- Local headless runs used: 3 of the 4 granted. One is left for the published preview.
 
 ## Checks
 
@@ -68,3 +65,39 @@ Findings:
   1 to 2 frames a second here, while Drone View's 2D canvas ran at 20 to 30. On a phone the GPU changes this. So on
   GitHub's runners WebGL frame times are comparisons within one job (new version against See Through and live), not a
   phone verdict. Not a vaccine: a property of the test machine.
+
+### 3. ST-3's cartridge before publication (local, Chromium 158, 390x844 at 3x; brun run 3, 10:24Z)
+
+What was checked: cosmic 1473ddc (pkg/ST-3), with its hunks for pilot.html, inject.py and LICENSE-MANIFEST.md applied in
+a scratch copy, built with its own inject.py. No imagery and no terrain on this machine.
+
+| pose | WebGL | model | drawn segments at +1, +3, +6, +10 s | frame p50 / p90 (ms) | work p95 (ms) | page errors |
+|---|---|---|---|---|---|---|
+| Thorpe 68 m, heading 300 | yes | webgl, 4 models standing | 0, 4, 46, 46 (the model's clock 1.9 to 8.9 s of 5.6) | 83 / 167 (DV6 without: 33 / 67) | 34 (without: 7) | 0 |
+| Eggborough 320 m, heading 242 | yes | none: "no substation within 2 km" | 0 | 33 / 50 | 10 | 0 |
+
+Against the order's questions:
+- **Appears near the substation only: yes.** At Thorpe 4 models stand within 2 km. At the Eggborough pose nothing loads,
+  because Eggborough 400 kV is 3.9 km away.
+- **Labelled: yes.** "procedural; sizes estimated / by voltage class; not a survey" stands beside the model, and the
+  layers row says the same.
+- **Build-up animation: yes.** At +3 s only the gantry posts are rising. At +10 s gantries, busbars, droppers, the fence
+  and the conductors leaving on towers are all there.
+- **No page error.**
+- **Dark navigator look:** unchanged around the model by eye (cyan wire ground, blue horizon, blue 400 kV and red
+  275 kV lines). The formal check is IG4's test_dark_view_look in the push run.
+- **Frame time: not decided.** Here the page's work p95 rises from 7 to 34 ms, past the 28 ms at which PF1's governor
+  steps quality down, and frames from 33 to 83 ms (p50). This machine's WebGL is software (llvmpipe), so it is not a
+  phone's number. The GitHub probe gives both engines on one runner, and only a real phone settles PF1's 28 ms p90.
+
+Findings, for ST-3, V2-INT and the coordinator:
+- **The owner's 09:37 Eggborough view gets no model.** The cartridge loads within 2 km and below 2,000 m; the substation
+  in his screenshot is 3.9 km away. Widening the radius costs frame time. Not a vaccine: a design choice for the owner.
+- **Drone View's marker column still stands through the model.** The tall red and magenta beacon at the substation stays,
+  because the layer is added, not swapped. Whether to dim it while a model stands is the owner's call. Not a vaccine: a
+  look question.
+- **At 68 m the honesty words overlap the model and a 275 kV line.** They stay readable. Not a vaccine: a placement
+  judgement.
+- **Rule 12 ("estimates never animate") and the build-up.** The build-up animates plant that is placed by rule, so it is
+  estimated (ST-2 raised this at 10:07Z). It needs the coordinator's ruling before the pointer moves. Not a vaccine: a
+  ruling.
