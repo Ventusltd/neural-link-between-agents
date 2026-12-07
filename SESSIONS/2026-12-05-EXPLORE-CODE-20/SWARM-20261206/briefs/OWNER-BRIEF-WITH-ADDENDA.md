@@ -444,3 +444,9 @@ Coordinator: the owner is right. See Through has carried a working substation mo
 "Use fresh agent in introduce see through view with a button slider job done?"
 
 Coordinator: read as adding a See Through view to Drone View with an on/off switch that opens the See Through app over Drone View at the nearest substation, reusing Explore Code's See Through mode (PERISCOPE-64). orders/SEE-2.md, one fresh lane STV-1. ST-3's deeper adoption continues alongside.
+
+## Addendum 74 (10:35, owner, verbatim)
+
+"If see through does certain things better why change it just shift views with deep links like we do with pipeline news and gridatlas"
+
+Coordinator: See Through stays exactly as it is. Drone View shifts to it with an identity deep link at the nearest substation, following the Pipeline News / GridAtlas pattern; back returns to the same pose. ST-3's in-scene adoption is parked with its work kept, and is not shipped unless the owner asks. orders/SEE-2.md.
