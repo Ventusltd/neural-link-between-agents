@@ -1,0 +1,713 @@
+# V2-L2 scripts (run with python3 -I; read-only on the data). Files under /tmp/vk/build/V2-L2/scripts/
+
+#################### bng.py
+"""WGS84 lon/lat -> OSGB36 British National Grid (EPSG:27700) with the OS 7-parameter Helmert (EPSG:1314 values).
+
+No pyproj on this machine. Accuracy about 2-5 m against OSTN15: enough for a by-eye check of footprints and points.
+Formulas: Ordnance Survey, "A guide to coordinate systems in Great Britain", annexes B, C and E.
+"""
+import math
+
+# WGS84 / GRS80 ellipsoid
+A_WGS, B_WGS = 6378137.000, 6356752.3141
+# Airy 1830
+A_AIRY, B_AIRY = 6377563.396, 6356256.909
+# Helmert WGS84 -> OSGB36
+TX, TY, TZ = -446.448, 125.157, -542.060
+S_PPM = 20.4894
+RX, RY, RZ = (-0.1502, -0.2470, -0.8421)  # arc seconds
+# National Grid projection
+F0 = 0.9996012717
+LAT0, LON0 = math.radians(49.0), math.radians(-2.0)
+E0, N0 = 400000.0, -100000.0
+
+
+def _to_cart(lat, lon, h, a, b):
+    e2 = 1 - (b * b) / (a * a)
+    nu = a / math.sqrt(1 - e2 * math.sin(lat) ** 2)
+    x = (nu + h) * math.cos(lat) * math.cos(lon)
+    y = (nu + h) * math.cos(lat) * math.sin(lon)
+    z = ((1 - e2) * nu + h) * math.sin(lat)
+    return x, y, z
+
+
+def _from_cart(x, y, z, a, b):
+    e2 = 1 - (b * b) / (a * a)
+    p = math.hypot(x, y)
+    lat = math.atan2(z, p * (1 - e2))
+    for _ in range(10):
+        nu = a / math.sqrt(1 - e2 * math.sin(lat) ** 2)
+        lat = math.atan2(z + e2 * nu * math.sin(lat), p)
+    lon = math.atan2(y, x)
+    return lat, lon
+
+
+def _helmert(x, y, z):
+    s = S_PPM * 1e-6
+    rx, ry, rz = (math.radians(v / 3600.0) for v in (RX, RY, RZ))
+    x2 = TX + (1 + s) * x - rz * y + ry * z
+    y2 = TY + rz * x + (1 + s) * y - rx * z
+    z2 = TZ - ry * x + rx * y + (1 + s) * z
+    return x2, y2, z2
+
+
+def _tm(lat, lon):
+    a, b = A_AIRY, B_AIRY
+    e2 = 1 - (b * b) / (a * a)
+    n = (a - b) / (a + b)
+    nu = a * F0 / math.sqrt(1 - e2 * math.sin(lat) ** 2)
+    rho = a * F0 * (1 - e2) / (1 - e2 * math.sin(lat) ** 2) ** 1.5
+    eta2 = nu / rho - 1
+    dlat, slat = lat - LAT0, lat + LAT0
+    m = b * F0 * ((1 + n + 1.25 * n ** 2 + 1.25 * n ** 3) * dlat
+                  - (3 * n + 3 * n ** 2 + 21.0 / 8 * n ** 3) * math.sin(dlat) * math.cos(slat)
+                  + (15.0 / 8 * n ** 2 + 15.0 / 8 * n ** 3) * math.sin(2 * dlat) * math.cos(2 * slat)
+                  - (35.0 / 24 * n ** 3) * math.sin(3 * dlat) * math.cos(3 * slat))
+    c, s_, t = math.cos(lat), math.sin(lat), math.tan(lat)
+    i = m + N0
+    ii = nu / 2 * s_ * c
+    iii = nu / 24 * s_ * c ** 3 * (5 - t ** 2 + 9 * eta2)
+    iiia = nu / 720 * s_ * c ** 5 * (61 - 58 * t ** 2 + t ** 4)
+    iv = nu * c
+    v = nu / 6 * c ** 3 * (nu / rho - t ** 2)
+    vi = nu / 120 * c ** 5 * (5 - 18 * t ** 2 + t ** 4 + 14 * eta2 - 58 * t ** 2 * eta2)
+    dl = lon - LON0
+    nn = i + ii * dl ** 2 + iii * dl ** 4 + iiia * dl ** 6
+    ee = E0 + iv * dl + v * dl ** 3 + vi * dl ** 5
+    return ee, nn
+
+
+def wgs84_to_bng(lon, lat, h=0.0):
+    x, y, z = _to_cart(math.radians(lat), math.radians(lon), h, A_WGS, B_WGS)
+    x2, y2, z2 = _helmert(x, y, z)
+    la, lo = _from_cart(x2, y2, z2, A_AIRY, B_AIRY)
+    return _tm(la, lo)
+
+
+if __name__ == '__main__':
+    # OS worked example check point is for OSGB36 lat/lon; a WGS84 sanity check: Greenwich-ish point.
+    print(wgs84_to_bng(-1.0894264, 53.5755438))
+
+#################### render.py
+"""V2-L2: render height above ground and classes for each LiDAR substation site, with the OSM footprint and the
+GridAtlas point, and print per-site numbers. Usage: python3 -I render.py GEN_DIR OUT_DIR
+Reads only; writes PNGs and a JSON of numbers into OUT_DIR.
+"""
+import json
+import sys
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.colors import ListedColormap
+from matplotlib.path import Path as MPath
+from PIL import Image
+from scipy import ndimage
+
+sys.path.insert(0, '/tmp/vk/build/V2-L2/scripts')
+import bng  # noqa: E402
+
+GEN, OUT = sys.argv[1], sys.argv[2]
+SITES_JSON = sys.argv[3] if len(sys.argv) > 3 else None
+
+
+def terrarium(path):
+    a = np.asarray(Image.open(path).convert('RGBA')).astype(np.float64)
+    h = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+    h[a[..., 3] == 0] = np.nan
+    return h
+
+
+def hillshade(z, az=315, alt=45):
+    zz = np.where(np.isfinite(z), z, np.nanmin(z))
+    gy, gx = np.gradient(zz)
+    slope = np.pi / 2 - np.arctan(np.hypot(gx, gy))
+    aspect = np.arctan2(-gx, gy)
+    azr, altr = np.radians(az), np.radians(alt)
+    hs = np.sin(altr) * np.sin(slope) + np.cos(altr) * np.cos(slope) * np.cos(azr - aspect)
+    return np.clip(hs, 0, 1)
+
+
+def comps(mask, ndsm, min_cells=4):
+    lab, n = ndimage.label(mask, structure=np.ones((3, 3)))
+    out = []
+    objs = ndimage.find_objects(lab)
+    for i in range(1, n + 1):
+        sl = objs[i - 1]
+        cells = int((lab[sl] == i).sum())
+        if cells < min_cells:
+            continue
+        hv = ndsm[sl][lab[sl] == i]
+        out.append({'cells': cells, 'h50': round(float(np.nanpercentile(hv, 50)), 2),
+                    'h95': round(float(np.nanpercentile(hv, 95)), 2), 'hmax': round(float(np.nanmax(hv)), 2),
+                    'rows': [sl[0].start, sl[0].stop], 'cols': [sl[1].start, sl[1].stop],
+                    'w_m': sl[1].stop - sl[1].start, 'h_m': sl[0].stop - sl[0].start})
+    return sorted(out, key=lambda c: -c['cells']), lab
+
+
+idx = json.load(open(GEN + '/index.json'))
+pilot = {s['id']: s for s in json.load(open(SITES_JSON))['sites']} if SITES_JSON else {}
+numbers = {}
+for s in idx['sites']:
+    sid = s['dir']
+    d = GEN + '/' + sid
+    m = json.load(open(d + '/manifest.json'))
+    r = m['raster']
+    W, H = r['width'], r['height']
+    west, north, east, south = r['west'], r['north'], r['east'], r['south']
+    dsm, dtm = terrarium(d + '/height.png'), terrarium(d + '/ground.png')
+    cls = np.asarray(Image.open(d + '/classes.png'))
+    if cls.ndim == 3:
+        cls = cls[..., 0]
+    assert dsm.shape == (H, W) and dtm.shape == (H, W) and cls.shape == (H, W), (dsm.shape, cls.shape, (H, W))
+    ndsm = dsm - dtm
+    # cell centres in BNG
+    xs = west + 0.5 + np.arange(W)
+    ys = north - 0.5 - np.arange(H)
+    X, Y = np.meshgrid(xs, ys)
+    ring = np.asarray(m['footprint']['rings_bng'][0])
+    inside = MPath(ring).contains_points(np.c_[X.ravel(), Y.ravel()]).reshape(H, W)
+    # GridAtlas point in the manifest's frame: my Helmert, shifted by this site's mean ring offset to the manifest
+    off = (0.0, 0.0)
+    if sid in pilot and pilot[sid].get('footprint', {}).get('ring_wgs84'):
+        dd = [np.subtract(bng.wgs84_to_bng(lo, la), (e, n)) for (lo, la), (e, n) in
+              zip(pilot[sid]['footprint']['ring_wgs84'], m['footprint']['rings_bng'][0])]
+        off = tuple(np.mean(dd, axis=0))
+    pe, pn = bng.wgs84_to_bng(m['site']['lon'], m['site']['lat'])
+    pe, pn = pe - off[0], pn - off[1]
+    pcol, prow = pe - west - 0.5, north - pn - 0.5
+    point_inside = bool(MPath(ring).contains_point((pe, pn)))
+
+    # numbers
+    nums = {'raster_wh': [W, H], 'footprint_cells': int(inside.sum()), 'point_bng': [round(pe, 1), round(pn, 1)],
+            'helmert_minus_manifest_m': [round(off[0], 2), round(off[1], 2)], 'point_inside_footprint': point_inside,
+            'class_counts_in_fp': {k: int(((cls == v) & inside).sum()) for k, v in
+                                   (('nodata', 0), ('ground', 1), ('structure', 2), ('vegetation', 3))},
+            'class_counts_all': {k: int((cls == v).sum()) for k, v in
+                                 (('nodata', 0), ('ground', 1), ('structure', 2), ('vegetation', 3))},
+            'ndsm_range': [round(float(np.nanmin(ndsm)), 2), round(float(np.nanmax(ndsm)), 2)],
+            'ground_range_odn': [round(float(np.nanmin(dtm)), 2), round(float(np.nanmax(dtm)), 2)],
+            'nan_dsm': int(np.isnan(dsm).sum()), 'nan_dtm': int(np.isnan(dtm).sum())}
+    for name, v in (('structure', 2), ('vegetation', 3)):
+        hv = ndsm[(cls == v) & inside]
+        if hv.size:
+            nums[name + '_in_fp_h'] = {p: round(float(np.nanpercentile(hv, p)), 2) for p in (5, 25, 50, 75, 95, 99)}
+            nums[name + '_in_fp_h']['max'] = round(float(np.nanmax(hv)), 2)
+            nums[name + '_in_fp_bins'] = {b: int(((hv >= lo) & (hv < hi)).sum()) for b, lo, hi in
+                                          (('1-3', 1, 3), ('3-4', 3, 4), ('4-8', 4, 8), ('8-10', 8, 10),
+                                           ('10-15', 10, 15), ('15-25', 15, 25), ('25+', 25, 999))}
+        hv = ndsm[(cls == v) & ~inside]
+        if hv.size:
+            nums[name + '_outside_fp_h50_p95'] = [round(float(np.nanpercentile(hv, 50)), 2),
+                                                  round(float(np.nanpercentile(hv, 95)), 2)]
+    # above-ground cells inside the fence: what is tall
+    ag = inside & (ndsm >= 1.0)
+    nums['above_1m_in_fp_cells'] = int(ag.sum())
+    sc, slab = comps((cls == 2) & inside, ndsm)
+    vc, vlab = comps((cls == 3) & inside, ndsm)
+    nums['structure_blobs_in_fp'] = len(sc)
+    nums['structure_blobs_top'] = sc[:15]
+    nums['vegetation_blobs_in_fp'] = len(vc)
+    nums['vegetation_blobs_top'] = vc[:15]
+    # structure cells by height band, geometry of blobs by band (transformer-sized: 20-200 cells, h50 3-9 m)
+    nums['transformer_sized_blobs'] = [c for c in sc if 15 <= c['cells'] <= 250 and 3.0 <= c['h50'] <= 9.0]
+    nums['building_sized_blobs'] = [c for c in sc if c['cells'] > 250]
+    numbers[sid] = nums
+
+    # ---- figure: four panels
+    ext = (west, east, south, north)
+    fig, ax = plt.subplots(2, 2, figsize=(15, 14 * H / W if H / W < 1.3 else 18), dpi=110)
+    hs = hillshade(dsm)
+    # A: height above ground over a hillshade, ground transparent
+    a0 = ax[0, 0]
+    a0.imshow(hs, cmap='gray', extent=ext, vmin=0, vmax=1)
+    nd = np.where(ndsm >= 1.0, ndsm, np.nan)
+    im = a0.imshow(nd, cmap='turbo', vmin=0, vmax=16, extent=ext, alpha=0.9)
+    cb = fig.colorbar(im, ax=a0, fraction=0.04, pad=0.01)
+    cb.set_label('height above ground, m (DSM - DTM; cells >= 1 m)')
+    a0.set_title('%s: height above ground (LiDAR-derived)' % m['site']['name'])
+    # B: classes
+    a1 = ax[0, 1]
+    cmap = ListedColormap(['#000000', '#c8c8c8', '#ff7f0e', '#2ca02c'])
+    a1.imshow(cls, cmap=cmap, vmin=-0.5, vmax=3.5, extent=ext, interpolation='nearest')
+    a1.set_title('classes.png: grey ground, orange structure, green vegetation, black no data')
+    # C: preview
+    a2 = ax[1, 0]
+    pv = np.asarray(Image.open(d + '/preview.png').convert('RGB'))
+    a2.imshow(pv, extent=ext)
+    a2.set_title('preview.png as built (%dx%d px)' % (pv.shape[1], pv.shape[0]))
+    # D: height bands, structure vs vegetation inside the footprint
+    a3 = ax[1, 1]
+    band = np.full(ndsm.shape, np.nan)
+    band[(ndsm >= 1) & (ndsm < 4)] = 0
+    band[(ndsm >= 4) & (ndsm < 8)] = 1
+    band[(ndsm >= 8) & (ndsm < 10)] = 2
+    band[(ndsm >= 10) & (ndsm < 16)] = 3
+    band[ndsm >= 16] = 4
+    a3.imshow(hs, cmap='gray', extent=ext, vmin=0, vmax=1)
+    bcm = ListedColormap(['#9ecae1', '#fdae6b', '#e6550d', '#d62728', '#54278f'])
+    a3.imshow(band, cmap=bcm, vmin=-0.5, vmax=4.5, extent=ext, interpolation='nearest', alpha=0.95)
+    # vegetation cells marked with a dot
+    vy, vx = np.where((cls == 3) & (ndsm >= 8))
+    a3.scatter(xs[vx], ys[vy], s=0.6, c='lime', marker='s', linewidths=0)
+    a3.set_title('height bands: blue 1-4, light orange 4-8, orange 8-10, red 10-16, purple 16+ m;\n'
+                 'lime dots = cells classed vegetation and >= 8 m (gantry-as-tree candidates)')
+    for a in ax.ravel():
+        a.plot(ring[:, 0], ring[:, 1], color='magenta', lw=1.6)
+        a.plot([pe], [pn], marker='x', color='magenta', ms=12, mew=2.5)
+        a.set_xlim(west, east)
+        a.set_ylim(south, north)
+        a.set_aspect('equal')
+        a.tick_params(labelsize=7)
+    fig.suptitle('%s (%s), generation 202612070303-47738562099: magenta = OSM footprint (ODbL) and GridAtlas point; '
+                 'BNG metres' % (m['site']['name'], sid), fontsize=10)
+    fig.tight_layout()
+    fig.savefig('%s/%s-panels.png' % (OUT, sid))
+    plt.close(fig)
+
+    # ---- close-up of the footprint: height above ground, 2x zoom with labels on biggest blobs
+    x0, y0r, x1, y1r = ring[:, 0].min() - 8, ring[:, 1].min() - 8, ring[:, 0].max() + 8, ring[:, 1].max() + 8
+    fig, ax = plt.subplots(1, 2, figsize=(18, 9 * (y1r - y0r) / (x1 - x0) + 1.5), dpi=120)
+    for a, what in zip(ax, ('ndsm', 'cls')):
+        a.imshow(hs, cmap='gray', extent=ext, vmin=0, vmax=1)
+        if what == 'ndsm':
+            im = a.imshow(nd, cmap='turbo', vmin=0, vmax=16, extent=ext, alpha=0.9)
+            fig.colorbar(im, ax=a, fraction=0.03, pad=0.01).set_label('m above ground')
+            a.set_title('height above ground, footprint close-up')
+        else:
+            a.imshow(np.where(cls >= 2, cls, np.nan), cmap=ListedColormap(['#ff7f0e', '#2ca02c']), vmin=1.5, vmax=3.5,
+                     extent=ext, interpolation='nearest', alpha=0.85)
+            a.set_title('classes close-up: orange structure, green vegetation')
+        a.plot(ring[:, 0], ring[:, 1], color='magenta', lw=1.6)
+        a.plot([pe], [pn], marker='x', color='magenta', ms=12, mew=2.5)
+        a.set_xlim(x0, x1)
+        a.set_ylim(y0r, y1r)
+        a.set_aspect('equal')
+        a.grid(color='white', alpha=0.25, lw=0.5)
+        a.tick_params(labelsize=7)
+    fig.tight_layout()
+    fig.savefig('%s/%s-closeup.png' % (OUT, sid))
+    plt.close(fig)
+
+json.dump(numbers, open(OUT + '/numbers.json', 'w'), indent=1)
+for sid, n in numbers.items():
+    print('==', sid)
+    for k, v in n.items():
+        if k.endswith('_top') or k in ('transformer_sized_blobs', 'building_sized_blobs'):
+            print('  %s: %d' % (k, len(v)))
+        else:
+            print('  %s: %s' % (k, v))
+
+#################### register.py
+"""V2-L2: does the OSM footprint sit on the fence line the LiDAR sees? Shift the ring by (dx, dy) and score the share
+of ring samples (every 0.5 m) that fall on an above-ground cell 0.8-4.5 m high (a fence reads low at 1 m) within 1 cell.
+Usage: python3 -I register.py GEN_DIR
+"""
+import json
+import sys
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+GEN = sys.argv[1]
+
+
+def terrarium(path):
+    a = np.asarray(Image.open(path).convert('RGBA')).astype(np.float64)
+    h = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+    h[a[..., 3] == 0] = np.nan
+    return h
+
+
+for sid in ('thorpe-marsh', 'cleve-hill', 'bicker-fen'):
+    d = '%s/%s' % (GEN, sid)
+    m = json.load(open(d + '/manifest.json'))
+    r = m['raster']
+    nd = terrarium(d + '/height.png') - terrarium(d + '/ground.png')
+    fence = (nd >= 0.8) & (nd <= 4.5)
+    near = ndimage.binary_dilation(fence, structure=np.ones((3, 3)))   # within one cell
+    ring = np.asarray(m['footprint']['rings_bng'][0])
+    pts = []
+    for (x0, y0), (x1, y1) in zip(ring[:-1], ring[1:]):
+        L = np.hypot(x1 - x0, y1 - y0)
+        k = max(int(L / 0.5), 1)
+        for t in np.arange(k) / k:
+            pts.append((x0 + t * (x1 - x0), y0 + t * (y1 - y0)))
+    pts = np.asarray(pts)
+
+    def score(dx, dy, mask=near):
+        c = np.floor(pts[:, 0] + dx - r['west']).astype(int)
+        rr = np.floor(r['north'] - (pts[:, 1] + dy)).astype(int)
+        ok = (c >= 0) & (c < r['width']) & (rr >= 0) & (rr < r['height'])
+        return float(mask[rr[ok], c[ok]].mean()) if ok.any() else 0.0
+
+    grid = np.arange(-6, 6.01, 0.5)
+    S = np.array([[score(dx, dy) for dx in grid] for dy in grid])
+    iy, ix = np.unravel_index(np.argmax(S), S.shape)
+    base = [score(dx, dy) for dx in (-30, -20, 20, 30) for dy in (-30, -20, 20, 30)]
+    print('%-13s ring %.0f m; on-fence share at (0,0) %.2f; best %.2f at dx %+.1f dy %+.1f m; '
+          'at 20-30 m shifts mean %.2f (max %.2f)' % (sid, len(pts) * 0.5, score(0, 0), S[iy, ix], grid[ix], grid[iy],
+                                                      np.mean(base), np.max(base)))
+
+#################### ground_detail.py
+"""V2-L2: ground detail. Local relief of the DTM (DTM minus a 41 m median) and low above-ground cells (0.5-2.5 m,
+fence and kerb candidates), with the footprint. Usage: python3 -I ground_detail.py GEN_DIR OUT_DIR SITE
+"""
+import json
+import sys
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+GEN, OUT, sid = sys.argv[1:4]
+
+
+def terrarium(path):
+    a = np.asarray(Image.open(path).convert('RGBA')).astype(np.float64)
+    h = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+    h[a[..., 3] == 0] = np.nan
+    return h
+
+
+d = '%s/%s' % (GEN, sid)
+m = json.load(open(d + '/manifest.json'))
+r = m['raster']
+dsm, dtm = terrarium(d + '/height.png'), terrarium(d + '/ground.png')
+nd = dsm - dtm
+ext = (r['west'], r['east'], r['south'], r['north'])
+rel = dtm - ndimage.median_filter(dtm, size=41)
+ring = np.asarray(m['footprint']['rings_bng'][0])
+fig, ax = plt.subplots(1, 3, figsize=(24, 9 * r['height'] / r['width'] + 1), dpi=100)
+im = ax[0].imshow(rel, cmap='RdBu_r', vmin=-1.0, vmax=1.0, extent=ext)
+fig.colorbar(im, ax=ax[0], fraction=0.035).set_label('DTM local relief, m (DTM - 41 m median)')
+ax[0].set_title('%s ground (DTM) local relief: platforms, bunds, spoil heaps, ditches' % m['site']['name'])
+im = ax[1].imshow(dtm, cmap='terrain', extent=ext)
+fig.colorbar(im, ax=ax[1], fraction=0.035).set_label('ground m ODN')
+ax[1].set_title('ground (DTM) m ODN')
+low = np.where((nd >= 0.5) & (nd < 2.5), 1.0, np.nan)
+hi = np.where(nd >= 2.5, 1.0, np.nan)
+ax[2].imshow(np.zeros_like(nd), cmap='gray', vmin=-1, vmax=1, extent=ext)
+ax[2].imshow(hi, cmap='Greys', vmin=0, vmax=1.5, extent=ext, interpolation='nearest')
+ax[2].imshow(low, cmap='autumn', vmin=0, vmax=1, extent=ext, interpolation='nearest')
+ax[2].set_title('above ground: red 0.5-2.5 m (fence, kerb, cabin candidates), dark >= 2.5 m')
+for a in ax:
+    a.plot(ring[:, 0], ring[:, 1], color='magenta', lw=1.4)
+    a.set_xlim(ext[0], ext[1])
+    a.set_ylim(ext[2], ext[3])
+    a.set_aspect('equal')
+    a.tick_params(labelsize=7)
+fig.tight_layout()
+fig.savefig('%s/%s-ground.png' % (OUT, sid))
+inside = matplotlib.path.Path(ring).contains_points(
+    np.c_[np.meshgrid(r['west'] + 0.5 + np.arange(r['width']), r['north'] - 0.5 - np.arange(r['height']))[0].ravel(),
+          np.meshgrid(r['west'] + 0.5 + np.arange(r['width']), r['north'] - 0.5 - np.arange(r['height']))[1].ravel()]
+).reshape(nd.shape)
+print(sid, 'ground ODN inside fp p5/p50/p95: %.2f %.2f %.2f; outside: %.2f %.2f %.2f; |relief|>0.5 m share in fp %.3f out %.3f' % (
+    *np.nanpercentile(dtm[inside], [5, 50, 95]), *np.nanpercentile(dtm[~inside], [5, 50, 95]),
+    np.mean(np.abs(rel[inside]) > 0.5), np.mean(np.abs(rel[~inside]) > 0.5)))
+
+#################### blobs.py
+"""V2-L2: what V2-L3 would extrude. Inside the OSM footprint, every cell >= 1 m above ground (the #23 fence rule:
+inside a mapped fence, all above-ground cells are built form). Connected blobs with area, size, height, and how the
+current classes split them. Also the building rim artefact (vegetation cells touching structure).
+Usage: python3 -I blobs.py GEN_DIR
+"""
+import json
+import sys
+
+import numpy as np
+from matplotlib.path import Path as MPath
+from PIL import Image
+from scipy import ndimage
+
+GEN = sys.argv[1]
+
+
+def terrarium(path):
+    a = np.asarray(Image.open(path).convert('RGBA')).astype(np.float64)
+    h = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+    h[a[..., 3] == 0] = np.nan
+    return h
+
+
+for sid in ('thorpe-marsh', 'cleve-hill', 'bicker-fen'):
+    d = '%s/%s' % (GEN, sid)
+    m = json.load(open(d + '/manifest.json'))
+    r = m['raster']
+    nd = terrarium(d + '/height.png') - terrarium(d + '/ground.png')
+    cls = np.asarray(Image.open(d + '/classes.png'))
+    cls = cls[..., 0] if cls.ndim == 3 else cls
+    W, H = r['width'], r['height']
+    X, Y = np.meshgrid(r['west'] + 0.5 + np.arange(W), r['north'] - 0.5 - np.arange(H))
+    inside = MPath(np.asarray(m['footprint']['rings_bng'][0])).contains_points(np.c_[X.ravel(), Y.ravel()]).reshape(H, W)
+    ag = inside & (nd >= 1.0)
+    struct = cls == 2
+    veg = cls == 3
+    rim = veg & ndimage.binary_dilation(struct, structure=np.ones((3, 3)))
+    print('== %s: above-ground cells in footprint %d (structure %d, vegetation %d, ground-class %d); vegetation cells '
+          'touching structure (building rims) %d of %d in fp' % (
+              sid, ag.sum(), (ag & struct).sum(), (ag & veg).sum(), (ag & (cls == 1)).sum(), (rim & inside).sum(),
+              (veg & inside).sum()))
+    lab, n = ndimage.label(ag, structure=np.ones((3, 3)))
+    objs = ndimage.find_objects(lab)
+    rows = []
+    for i in range(1, n + 1):
+        sl = objs[i - 1]
+        mk = lab[sl] == i
+        c = int(mk.sum())
+        if c < 6:
+            continue
+        hv = nd[sl][mk]
+        vshare = float((cls[sl][mk] == 3).mean())
+        # elongation: bounding box fill
+        bw, bh = sl[1].stop - sl[1].start, sl[0].stop - sl[0].start
+        fill = c / float(bw * bh)
+        cx = r['west'] + (sl[1].start + sl[1].stop) / 2.0
+        cy = r['north'] - (sl[0].start + sl[0].stop) / 2.0
+        rows.append((c, bw, bh, fill, float(np.percentile(hv, 50)), float(np.percentile(hv, 95)), float(hv.max()),
+                     vshare, cx, cy))
+    rows.sort(key=lambda t: -t[0])
+    kinds = {'building-like (>=150 m2, fill>=0.6)': 0, 'compact block 15-150 m2, fill>=0.5, p95 3.5-9 m (transformer-like)': 0,
+             'tall thin (p95>=8 m, fill<0.5)': 0}
+    for t in rows:
+        if t[0] >= 150 and t[3] >= 0.6:
+            kinds['building-like (>=150 m2, fill>=0.6)'] += 1
+        elif 15 <= t[0] < 150 and t[3] >= 0.5 and 3.5 <= t[5] <= 9:
+            kinds['compact block 15-150 m2, fill>=0.5, p95 3.5-9 m (transformer-like)'] += 1
+        elif t[5] >= 8 and t[3] < 0.5:
+            kinds['tall thin (p95>=8 m, fill<0.5)'] += 1
+    print('   blobs >= 6 cells: %d; %s' % (len(rows), kinds))
+    print('   %5s %4s %4s %5s %6s %6s %6s %6s  %s' % ('m2', 'w', 'h', 'fill', 'h50', 'h95', 'hmax', 'veg%', 'centre BNG'))
+    for t in rows[:14]:
+        print('   %5d %4d %4d %5.2f %6.2f %6.2f %6.2f %5.0f%%  %.0f %.0f' % (t[0], t[1], t[2], t[3], t[4], t[5], t[6],
+                                                                       100 * t[7], t[8], t[9]))
+    tall = [t for t in rows if t[5] >= 8 and t[3] < 0.5]
+    for t in tall[:6]:
+        print('   tall thin: %d m2, %dx%d m, h95 %.1f, max %.1f, %0.f%% classed vegetation, at %.0f %.0f' % (
+            t[0], t[1], t[2], t[5], t[6], 100 * t[7], t[8], t[9]))
+    # tallest cells overall (whole raster), where and which class
+    yy, xx = np.unravel_index(np.argsort(np.nan_to_num(nd, nan=-99).ravel())[::-1][:1], nd.shape)
+    print('   tallest cell in raster: %.1f m at %.0f %.0f, class %d, inside fp %s' % (
+        nd[yy[0], xx[0]], X[yy[0], xx[0]], Y[yy[0], xx[0]], cls[yy[0], xx[0]], bool(inside[yy[0], xx[0]])))
+
+#################### lines_overlay.py
+"""V2-L2: GridAtlas 400/275/132 kV line geometry over each site's height-above-ground, with tall cells (>= 8 m)
+marked by class: where do lines land, and are the landing structures (gantries, terminal towers) drawn as trees?
+Usage: python3 -I lines_overlay.py PARTITIONS_DIR GEN_DIR SITES_JSON OUT_DIR
+"""
+import json
+import sys
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+import pyarrow.parquet as pq
+from PIL import Image
+
+sys.path.insert(0, '/tmp/vk/build/V2-L2/scripts')
+import bng  # noqa: E402
+
+PART, GEN, SJ, OUT = sys.argv[1:5]
+pilot = {s['id']: s for s in json.load(open(SJ))['sites']}
+lines = {}
+for kv in ('400', '275', '132'):
+    rows = pq.read_table('%s/grid_%skv.parquet' % (PART, kv),
+                         columns=['geometry_json', 'min_x', 'min_y', 'max_x', 'max_y']).to_pylist()
+    lines[kv] = rows
+COL = {'400': '#ff00ff', '275': '#00e5ff', '132': '#ffff00'}
+
+
+def terrarium(path):
+    a = np.asarray(Image.open(path).convert('RGBA')).astype(np.float64)
+    h = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+    h[a[..., 3] == 0] = np.nan
+    return h
+
+
+for sid in ('thorpe-marsh', 'cleve-hill', 'bicker-fen'):
+    d = '%s/%s' % (GEN, sid)
+    m = json.load(open(d + '/manifest.json'))
+    r = m['raster']
+    s = pilot[sid]
+    off = np.mean([np.subtract(bng.wgs84_to_bng(lo, la), (e, n)) for (lo, la), (e, n) in
+                   zip(s['footprint']['ring_wgs84'], m['footprint']['rings_bng'][0])], axis=0)
+    nd = terrarium(d + '/height.png') - terrarium(d + '/ground.png')
+    cls = np.asarray(Image.open(d + '/classes.png'))
+    cls = cls[..., 0] if cls.ndim == 3 else cls
+    ext = (r['west'], r['east'], r['south'], r['north'])
+    fig, ax = plt.subplots(figsize=(11, 11 * r['height'] / r['width'] + 0.6), dpi=110)
+    ax.imshow(np.where(nd >= 1, nd, np.nan), cmap='Greys', vmin=0, vmax=20, extent=ext)
+    xs = r['west'] + 0.5 + np.arange(r['width'])
+    ys = r['north'] - 0.5 - np.arange(r['height'])
+    for c, col, lab in ((2, '#ff7f0e', 'structure >= 8 m'), (3, '#2ca02c', 'vegetation >= 8 m')):
+        yy, xx = np.where((cls == c) & (nd >= 8))
+        ax.scatter(xs[xx], ys[yy], s=5, c=col, marker='s', linewidths=0, label=lab)
+    nlines = {}
+    for kv, rows in lines.items():
+        for row in rows:
+            if row['max_x'] < s['lon'] - 0.02 or row['min_x'] > s['lon'] + 0.02 or \
+               row['max_y'] < s['lat'] - 0.012 or row['min_y'] > s['lat'] + 0.012:
+                continue
+            g = json.loads(row['geometry_json'])
+            parts = g['coordinates'] if g['type'] == 'MultiLineString' else [g['coordinates']]
+            for p in parts:
+                xy = np.array([np.subtract(bng.wgs84_to_bng(lo, la), off) for lo, la in [q[:2] for q in p]])
+                ax.plot(xy[:, 0], xy[:, 1], color=COL[kv], lw=1.6, alpha=0.9)
+                ax.plot(xy[:, 0], xy[:, 1], 'o', color=COL[kv], ms=3)
+                nlines[kv] = nlines.get(kv, 0) + 1
+    ring = np.asarray(m['footprint']['rings_bng'][0])
+    ax.plot(ring[:, 0], ring[:, 1], color='red', lw=1.4, ls='--', label='OSM footprint')
+    # tallest cells
+    order = np.argsort(np.nan_to_num(nd, nan=-99).ravel())[::-1]
+    shown = []
+    for k in order[:4000]:
+        yy, xx = np.unravel_index(k, nd.shape)
+        if nd[yy, xx] < 15:
+            break
+        if all(np.hypot(xs[xx] - a, ys[yy] - b) > 15 for a, b, _ in shown):
+            shown.append((xs[xx], ys[yy], nd[yy, xx]))
+    for a, b, h in shown[:8]:
+        ax.annotate('%.0f m' % h, (a, b), color='black', fontsize=8, xytext=(4, 4), textcoords='offset points',
+                    bbox=dict(boxstyle='round,pad=0.1', fc='white', alpha=0.7))
+    ax.set_xlim(ext[0], ext[1])
+    ax.set_ylim(ext[2], ext[3])
+    ax.set_aspect('equal')
+    ax.legend(loc='lower left', fontsize=7)
+    ax.set_title('%s: GridAtlas lines (magenta 400 kV, cyan 275 kV, yellow 132 kV; dots = vertices, often towers)\n'
+                 'grey = height above ground; tall cells by class; labels = peaks >= 15 m' % m['site']['name'], fontsize=9)
+    ax.tick_params(labelsize=7)
+    fig.tight_layout()
+    fig.savefig('%s/%s-lines.png' % (OUT, sid))
+    print(sid, 'line pieces drawn:', nlines, 'peaks >= 15 m:', [(round(a), round(b), round(h, 1)) for a, b, h in shown[:8]])
+
+#################### line_support.py
+"""V2-L2: do the LiDAR above-ground cells follow the busbars and bays that OSM maps inside each footprint?
+For GridAtlas line geometry inside the footprint, sample every 1 m and score the share of samples with a cell >= 1 m
+above ground within 2 m (5x5 window); compare with random points inside the footprint.
+Usage: python3 -I line_support.py PARTITIONS_DIR GEN_DIR SITES_JSON
+"""
+import json
+import sys
+
+import numpy as np
+import pyarrow.parquet as pq
+from matplotlib.path import Path as MPath
+from PIL import Image
+from scipy import ndimage
+
+sys.path.insert(0, '/tmp/vk/build/V2-L2/scripts')
+import bng  # noqa: E402
+
+PART, GEN, SJ = sys.argv[1:4]
+pilot = {s['id']: s for s in json.load(open(SJ))['sites']}
+rng = np.random.default_rng(20261207)
+
+
+def terrarium(path):
+    a = np.asarray(Image.open(path).convert('RGBA')).astype(np.float64)
+    h = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+    h[a[..., 3] == 0] = np.nan
+    return h
+
+
+tables = {kv: pq.read_table('%s/grid_%skv.parquet' % (PART, kv),
+                            columns=['geometry_json', 'min_x', 'min_y', 'max_x', 'max_y']).to_pylist()
+          for kv in ('400', '275', '132')}
+for sid in ('thorpe-marsh', 'cleve-hill', 'bicker-fen'):
+    d = '%s/%s' % (GEN, sid)
+    m = json.load(open(d + '/manifest.json'))
+    r = m['raster']
+    s = pilot[sid]
+    off = np.mean([np.subtract(bng.wgs84_to_bng(lo, la), (e, n)) for (lo, la), (e, n) in
+                   zip(s['footprint']['ring_wgs84'], m['footprint']['rings_bng'][0])], axis=0)
+    nd = terrarium(d + '/height.png') - terrarium(d + '/ground.png')
+    near = ndimage.maximum_filter(np.nan_to_num(nd, nan=0), size=5) >= 1.0
+    ring = MPath(np.asarray(m['footprint']['rings_bng'][0]))
+
+    def hit(px, py):
+        c = np.floor(px - r['west']).astype(int)
+        rr = np.floor(r['north'] - py).astype(int)
+        ok = (c >= 0) & (c < r['width']) & (rr >= 0) & (rr < r['height'])
+        return near[rr[ok], c[ok]]
+
+    out = []
+    for kv, rows in tables.items():
+        pts = []
+        for row in rows:
+            if row['max_x'] < s['lon'] - 0.02 or row['min_x'] > s['lon'] + 0.02 or \
+               row['max_y'] < s['lat'] - 0.012 or row['min_y'] > s['lat'] + 0.012:
+                continue
+            g = json.loads(row['geometry_json'])
+            parts = g['coordinates'] if g['type'] == 'MultiLineString' else [g['coordinates']]
+            for p in parts:
+                xy = np.array([np.subtract(bng.wgs84_to_bng(q[0], q[1]), off) for q in p])
+                for a, b in zip(xy[:-1], xy[1:]):
+                    k = max(int(np.hypot(*(b - a))), 1)
+                    for t in np.arange(k) / k:
+                        q = a + t * (b - a)
+                        if ring.contains_point(q):
+                            pts.append(q)
+        if pts:
+            pts = np.asarray(pts)
+            out.append('%s kV: %d m of mapped line inside, %.0f%% of it has LiDAR >= 1 m within 2 m' % (
+                kv, len(pts), 100 * hit(pts[:, 0], pts[:, 1]).mean()))
+    rb = np.asarray(m['footprint']['rings_bng'][0])
+    rx = rng.uniform(rb[:, 0].min(), rb[:, 0].max(), 20000)
+    ry = rng.uniform(rb[:, 1].min(), rb[:, 1].max(), 20000)
+    keep = ring.contains_points(np.c_[rx, ry])
+    out.append('random points inside: %.0f%%' % (100 * hit(rx[keep], ry[keep]).mean()))
+    print('%-13s %s' % (sid, '; '.join(out)))
+
+#################### gridatlas_points.py
+"""V2-L2: GridAtlas substation points near each pilot site; are they inside the OSM footprint?
+Usage: python3 -I gridatlas_points.py PARQUET GEN_DIR SITES_JSON
+"""
+import json
+import sys
+
+import numpy as np
+import pyarrow.parquet as pq
+from matplotlib.path import Path as MPath
+
+sys.path.insert(0, '/tmp/vk/build/V2-L2/scripts')
+import bng  # noqa: E402
+
+P, GEN, SJ = sys.argv[1:4]
+t = pq.read_table(P).to_pylist()
+pilot = {s['id']: s for s in json.load(open(SJ))['sites']}
+for sid in ('thorpe-marsh', 'cleve-hill', 'bicker-fen'):
+    m = json.load(open('%s/%s/manifest.json' % (GEN, sid)))
+    s = pilot[sid]
+    dd = [np.subtract(bng.wgs84_to_bng(lo, la), (e, n)) for (lo, la), (e, n) in
+          zip(s['footprint']['ring_wgs84'], m['footprint']['rings_bng'][0])]
+    off = np.mean(dd, axis=0)
+    ring = MPath(np.asarray(m['footprint']['rings_bng'][0]))
+    e0, n0 = np.subtract(bng.wgs84_to_bng(s['lon'], s['lat']), off)
+    print('== %s  pilot point feature_index %s' % (sid, s['source_feature']['feature_index']))
+    for row in t:
+        g = json.loads(row['geometry_json'])
+        if g.get('type') != 'Point':
+            continue
+        lo, la = g['coordinates'][:2]
+        if abs(la - s['lat']) > 0.02 or abs(lo - s['lon']) > 0.03:
+            continue
+        e, n = np.subtract(bng.wgs84_to_bng(lo, la), off)
+        dist = float(np.hypot(e - e0, n - n0))
+        if dist > 1500:
+            continue
+        pr = json.loads(row['properties_json'])
+        keep = {k: pr.get(k) for k in ('name', 'operator', 'voltage', 'substation', 'power', 'osm_id', 'id', 'ref',
+                                       'start_date', 'osm_type') if pr.get(k) is not None}
+        print('  fi=%-5s %6.0f m  inside_fp=%-5s sha=%s %s' % (
+            row['feature_index'], dist, bool(ring.contains_point((e, n))), row['original_feature_sha256'][:12],
+            json.dumps(keep, ensure_ascii=False)[:220]))
+        if row['feature_index'] == s['source_feature']['feature_index']:
+            print('     pilot match: lon/lat %s,%s vs sites file %s,%s; sha matches: %s' % (
+                lo, la, s['lon'], s['lat'], row['original_feature_sha256'] == s['source_feature']['original_feature_sha256']))
