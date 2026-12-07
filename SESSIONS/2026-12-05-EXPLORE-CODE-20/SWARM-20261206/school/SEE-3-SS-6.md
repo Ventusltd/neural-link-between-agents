@@ -84,6 +84,8 @@ Never send a line or a cable to See Through. It stands towers on every line it c
 - Use the stable address. It forwards the query and the hash with location.replace (see-through/index.html), and See
   Through itself only uses replaceState (descent.js:459, :906), so one Back returns to Drone View. The homepage and
   Explore Code use the same address.
+  Superseded at 11:51Z: the coordinator's ruling R1 (ops/LIVE-LOG.md) has STV-1 link the dated edition
+  `see-through/202611020012/` instead, as the editor recommended; the same hash works on both.
 - Back is the phone's Back. See Through's own X goes to the Kuiper unless the visitor came from its own host
   (descent.js:1005-1011), so from Drone View it does not return. Say "Back returns here" in Drone View.
 - Same tab follows the Drone View and GridAtlas pair (NAVIGATE-CONTRACT.md section 6: "Both open in the same tab
