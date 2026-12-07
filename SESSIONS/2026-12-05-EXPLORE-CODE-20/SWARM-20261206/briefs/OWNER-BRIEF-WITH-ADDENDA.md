@@ -450,3 +450,9 @@ Coordinator: read as adding a See Through view to Drone View with an on/off swit
 "If see through does certain things better why change it just shift views with deep links like we do with pipeline news and gridatlas"
 
 Coordinator: See Through stays exactly as it is. Drone View shifts to it with an identity deep link at the nearest substation, following the Pipeline News / GridAtlas pattern; back returns to the same pose. ST-3's in-scene adoption is parked with its work kept, and is not shipped unless the owner asks. orders/SEE-2.md.
+
+## Addendum 75 (10:36, owner, verbatim)
+
+"What I like about drone view is the code of the overhead lines"
+
+Coordinator: Drone View's overhead lines are protected like the dark navigator look. That means the pylons and conductors (ART-1's pilot-pylons.js), the lines and their mapped routes (lines3d, TF2-4), and the "Pylons: estimated positions" honesty. No lane changes how they look or behave without the owner. Substations go to See Through by deep link (addendum 74).
