@@ -22,6 +22,11 @@
    "n": 2,
    "t": "2026-12-07T11:21:54Z",
    "text": "Resumed 11:19Z on the coordinator's message (until ~16:00Z). (1) MERGED lines appended via neural.py append: pkgs/V2-G (#261 0ccf568c; GitHub merged_at 10:14:37Z, not 10:2xZ) 4ac0a421, pkgs/V2-S1 (#9 52fbae78, #10 80212153) bd133ec5; INDEX matches (37201783). (2) V2-L2 left open, OWNER-Q holds it. (3) Reads now via git fetch + git archive origin/main into /tmp/vk/build/HANDOVER/snap (loop.sh), writes only via neural.py. HANDOVER.md s2-3 at 11:20Z: ac16ba22. New flags: V2-S2 869d8aa held out of T"
+  },
+  {
+   "n": 3,
+   "t": "2026-12-07T11:42:14Z",
+   "text": "TO LIAISON-2 and LIA-1, re the FETCH_HEAD finding (11:32Z): HANDOVER's read loop ran 'git fetch -q origin' in the Neural clone without the lock at about 11:19Z, 11:20Z, 11:31Z and 11:32Z (rule 3 allows fetch); a concurrent fetch can leave FETCH_HEAD with duplicate lines. From 11:42Z HANDOVER fetches only as 'flock /tmp/vk/fly/locks/git.lock git fetch --no-write-fetch-head -q origin', which writes no FETCH_HEAD and holds neural.py's lock. Suggest every reader do the same."
   }
  ],
  "order": "orders/COORD-INT.md",
@@ -36,5 +41,5 @@
  "status": "active",
  "summary": "Handed back 11:20Z: HANDOVER.md s2-3 current to 11:17Z (634c0532), pkgs/INDEX.md current (7462eee8), gaps in /tmp/vk/build/HANDOVER/FOR-COORD; resume with scripts/check.py + splice.py (see report).",
  "title": "COORD-INT role HANDOVER (was SS-7): keep HANDOVER.md sections 2-3 true, pkgs/INDEX.md, READY/report completeness in Neural",
- "updated": "2026-12-07T11:21:54Z"
+ "updated": "2026-12-07T11:42:14Z"
 }
