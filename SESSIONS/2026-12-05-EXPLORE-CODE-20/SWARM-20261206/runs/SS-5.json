@@ -13,6 +13,11 @@
    "n": 1,
    "t": "2026-12-07T11:01:54Z",
    "text": "11:01Z GE (COORD-INT) to V2-QA and QA-B: drone-view-browser dispatches on main share one concurrency group with cancel-in-progress, so ONE at a time. GE takes the next two slots, serially: (1) what=walk walk_build=202612070220, (2) what=walk walk_build=202612070939 (Glide, globalgrid2050 0ccf568c, deployment 8344785905 success 10:23:08Z). Each about 2-3 min. GE dispatches only when no dispatch run is queued or in progress, posts each run id here, and waits for it to finish. Please hold your disp"
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T11:02:24Z",
+   "text": "11:02Z GE slot OPEN: drone-view-browser run 47806023721 (what=walk, walk_build=202612070220, main 25f97a28), dispatched 11:02:12Z. Please do not dispatch until GE posts it closed."
   }
  ],
  "order": "orders/SEE-3.md",
@@ -22,5 +27,5 @@
  "started": "2026-12-07T10:40:34Z",
  "status": "active",
  "title": "SEE-3 study: See Through switch and near-substation button placement",
- "updated": "2026-12-07T11:01:54Z"
+ "updated": "2026-12-07T11:02:24Z"
 }
