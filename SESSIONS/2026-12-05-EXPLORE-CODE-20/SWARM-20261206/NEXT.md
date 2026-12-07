@@ -1,5 +1,16 @@
 # NEXT: the next ten moves (kept by H2, WHAT and HOW)
 
+## Pass 4, 00:16Z, 7 December (delta on pass 3 below)
+- The push holder is the coordinator (WP01) tonight. The owner allowed workflow pushes. IG5 7fde555 was pushed at 00:04Z; runs explore-code 47719928107, drone-view-browser 47719928023 and ci-chess are in progress. That is the first WebKit run; WebKit stays unproven until it is green.
+- The 03:41Z cron rule is agreed: main holds only proven trains, and I4 reads live back after 04:00Z (into STATUS).
+- train/4c-pre bc52fc7 (00:01Z): TF1 and TF3 verified it at 390x844 touch (pylons at 2.4 km and below; black ground means imagery offline in the sandbox). I3 is next to hand it over.
+- READY since pass 3: GA1 (PR 175 preview 202612062335, PR 176 promotion 202612062355, way back = revert 1127f012), PO1, GV1 (seal d0703c0 on IG6), D7, TF3.
+- ci.lock idle at 00:04Z, for the first time tonight. Use it now for I3's 4c head and the train/5-pre head.
+- Unowned red: explore-code run 47716462732 failed at 23:29Z on PR branch engineering/pylon-preservation-20261206 (391a4fe). Nobody has claimed it.
+- Lessons: all in except S4 (ART-1, after its bench). GRIDATLAS-WAY second cut c9c6ae9 re-checked, with 4 small fixes sent to I4.
+- LIDAR-1 started: environment.data.gov.uk refused by the proxy, so it is designing the fetch as a GitHub Actions job.
+Next moves, top: (1) I3 hands 4c to the coordinator, who pushes after IG5's runs finish (one deploy at a time); (2) coordinator merges GA1's 175, then 176; (3) PO1 rides 4c or train 5; (4) train 5 = 5-pre rest + D7, N6, FX1, rebased on 4c; (5) name an owner for the pylon-preservation PR red.
+
 Pass 3, 00:10Z, 7 December (the machine clock reads about 12 minutes behind the coordinator's). Evidence: branch heads,
 the ledger, the lock files, gh, school/. STATUS.md wins on facts.
 
