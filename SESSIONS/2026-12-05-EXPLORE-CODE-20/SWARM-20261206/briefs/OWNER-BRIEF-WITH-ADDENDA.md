@@ -392,3 +392,11 @@ Coordinator: SAT-1 extends to site conditions on arrival: a set of dated image v
 "Yes make the shell bullet proof and heavily modularise so we can build it"
 
 Coordinator: orders/SHELL-1.md; IG6 leads.
+
+## Addendum 66 (01:37 and 01:38, owner, verbatim)
+
+"I've created more storage space for drone view for you to modularise the code and to deploy parquet and duck db techniques you can learn from explore code and Gridatlas, and also for any data heavy lidar etc operations keep it below 1GB https://github.com/Ventusltd/drone-view"
+
+"If you modularise the code you can expand individual drone view functions, leave older versions as they are and build in drone-view if you can"
+
+Coordinator: Ventusltd/drone-view is the new home for the modular Drone View and its heavy data (contract and 1 GB budget merged as PR 1, 73faa42; the owner's README line kept word for word). Cosmic's Drone View stays as it is (tonight's Drone View 5 publish still goes out there as promised); new modular work, the Parquet and DuckDB search plane, and LiDAR products are built in drone-view. Enabling a Pages site for drone-view is a morning question for the owner.
