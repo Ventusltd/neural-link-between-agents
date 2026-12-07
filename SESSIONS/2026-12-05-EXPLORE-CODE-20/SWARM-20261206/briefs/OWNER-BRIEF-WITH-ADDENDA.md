@@ -372,3 +372,9 @@ Coordinator: this look is now protected under the preservation rule. It stays ex
 "Not withdraw additional views add them as additional layers and additional views learn from gridatlas layers panel"
 
 Coordinator: nothing is withdrawn; new looks are added, never swapped in. Drone View gets a views and layers panel learned from GridAtlas's (atlas/modules/unified-layer-catalogue.mjs, unified-layer-search-ui.mjs, 202611281342-satnav-layers.js, 202609030048-pipeline-news-layers.js; the V9.216 LAYERS dock). Ground views to choose from: satellite, the dark view navigator (stylised grid, unchanged, still the offline default), TF1's slate ground with horizon haze, and the LiDAR measured ground where it exists. Layers to switch: lines by voltage, pylons, substations, REPD projects, flow animation, labels. Unloaded layers say so (GridAtlas rule unloaded-layer-reported-as-unloaded).
+
+## Addendum 63 (01:27, owner, verbatim)
+
+"What would I also be epic is to request a more recent satellite image scan of an area under construction to monitor progress, if you survey the estate ChatGPT may have done this work already on little crow solar farm, the idea is if we can update procedurally a small grid area let's say 5X5KM we can monitor real construction progress unless the satellite is newer, this could support lidar and virtual reality and net zero tracking vs the top 2000 REPD projects IDs available via pipeline news and already with gridaltas deep map links built in that go to the exact area and fire ventus grid engine in straight lines"
+
+Coordinator: orders/SAT-1.md (study and pilot tonight, not in the freeze).
