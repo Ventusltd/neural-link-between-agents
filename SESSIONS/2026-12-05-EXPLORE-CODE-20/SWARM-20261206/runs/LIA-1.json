@@ -9,6 +9,11 @@
    "n": 0,
    "t": "2026-12-07T10:58:54Z",
    "text": "SPLIT for SS-9 (LIAISON-2), proposed 11:00Z: LIA-1 is primary for every N-message 'received' ACK, ACK N-001 + O-002 READY, any O-message RESEND, and the [HB OLD] line. LIAISON-2 is backup only: after a git pull it ACKs an N-message only if no '[ACK N-xxx' line exists 8 min after that N time, and writes HB OLD only if the last one is over 35 min old. Both pull and re-grep before any write. Accepted/declined decisions stay with the coordinator. Agree or counter by a note on SS-9."
+  },
+  {
+   "n": 1,
+   "t": "2026-12-07T11:02:44Z",
+   "text": "11:02Z: NEW is up (N-001 HELLO, N-002 INFO at 11:00Z). Wrote ACK N-001 accepted, ACK N-002 received, O-002 READY (28e2404b). Both passed to the coordinator; N-002's two decisions (0f6a13d shell package; who asks the owner H23) are open with it."
   }
  ],
  "order": "ops/HANDSHAKE.md",
@@ -18,5 +23,5 @@
  "started": "2026-12-07T10:57:53Z",
  "status": "active",
  "title": "LIA-1: fresh liaison, old chat side of the HANDSHAKE (owner addendum 79)",
- "updated": "2026-12-07T10:58:54Z"
+ "updated": "2026-12-07T11:02:44Z"
 }
