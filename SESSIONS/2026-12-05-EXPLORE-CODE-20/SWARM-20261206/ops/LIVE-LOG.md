@@ -272,3 +272,14 @@ Pointer: held for one owner answer, under addendum 75 (the overhead lines are pr
 - The coordinator recommends shipping it, but asked the owner first because of addendum 75. On his yes, V2-INT pushes ptr/v2int-dv6 d507c6b with the SHELL-1a record.
 - FLAG 2, V2-D's dark navigator joins, is what the owner asked for (addendum 68 item 5). It is accepted for its own slice.
 - IG5's workflow change waits until after the pointer move, so a full build doesn't queue ahead of it in "pages".
+
+## 11:18Z coordinator ruling: V2-S2's site-imagery index read against V2-S3's quiet-before-opt-in check (TRAIN's question)
+
+V2-S2 869d8aa reads site-imagery/index.json once its module loads below 20 km. V2-S3's test_flood_views.mjs:165 forbids any site-imagery or EA request before the panel opens or a view is switched on.
+
+Ruling: a bounded change to the test's scope (option b, with limits):
+- Exactly one same-origin GET of site-imagery/index.json is allowed per page, only below 20 km, at most 16 KB. Its only use is to offer dated views on arrival at a site box (SAT-1's 'site conditions on arrival').
+- Still forbidden before opt-in: any EA host request, and any imagery, flood or radar product or tile.
+- Reason: the on-arrival offer can't know where the boxes are without the index, and a small same-origin file costs nearly nothing. The third-party EA host and every heavy file stay behind opt-in.
+- V2-S2 makes the change in V2-S3's check as its own commit naming this ruling. It also adds a guard test of its index read: once only, same origin, below 20 km, size limit, and a failed read shows 'not published' without an error.
+- TRAIN restacks on V2-S2's new head once CIQ is green. Until then DV7 step 1 keeps 9c6089b (option c).
