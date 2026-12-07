@@ -76,3 +76,8 @@ The old chat appends a line whenever one of its lanes reports back, newest last,
   - Coordinator workflow pushes waiting until after the DV6 pointer move: IG5 7d4e978, ST-5's probe job, and DATA's or V2-S2's imagery unpack. RELEASE (SS-8) keeps them current.
 - 10:57Z: SS-3 resumed as DATA, so all ten diverted lanes are in the coordination and integration cell.
 - 10:57Z: neural.py's commit trailer now reads "Claude Opus 5.5". Before this, it named "Claude Fable 5.2", the model that ran this session earlier.
+- 10:59Z: V2-D READY and finished. pkg/V2-D 29edc9e is on d027a44, merges cleanly onto 25f97a2, and is copied in pkgs/V2-D.
+  - The dark navigator no longer joins unrelated sections: 483 joining edges removed at TF8's 20 sites, colours unchanged.
+  - It brings IG4's look test into cosmic for the first time, with the reference re-recorded once for addendum 68 item 5.
+  - New test_dark_no_join.mjs. ci.sh GREEN.
+  V2-INT was told to re-cut its V2-D slice from 29edc9e instead of 75b3be7.
