@@ -22,3 +22,12 @@ How it must behave:
 - The dark navigator look stays unchanged (IG4's test).
 - The label is honest: "See Through: procedural model, sizes estimated by voltage class, not a survey".
 - If the app can't load (offline, blocked), the page says so and stays usable.
+
+## Owner, 10:35 (addendum 74), verbatim, and what it changes
+
+"If see through does certain things better why change it just shift views with deep links like we do with pipeline news and gridatlas"
+
+1. Leave See Through exactly as it is. Drone View shifts to it with a deep link, the way the estate already deep-links into Pipeline News and GridAtlas. Find that pattern in the estate and copy it: how the links are built, labelled, and whether they open in place or in a new tab.
+2. The button or switch in Drone View opens See Through at the substation the visitor is looking at or nearest to, by identity: #key=<k>&space=<s>&sub=<name>&view=3d. It opens in place, as a view shift. The phone's back gesture returns to Drone View at the same pose; Drone View's #at= hash must carry the pose so back restores it. An overlay is used only if the Pipeline News / GridAtlas pattern uses one.
+3. No change to See Through. A link back from See Through to Drone View would need a new dated See Through edition, so that is a later idea for the owner, not part of this.
+4. ST-3's in-scene adoption is parked. Its work is kept as a package marked PARKED in pkgs/ST-3, and it is not shipped unless the owner asks. The deep-link view is the next fresh version, with CI/CD (Chromium and WebKit: the link opens the right substation, and back restores the pose).
