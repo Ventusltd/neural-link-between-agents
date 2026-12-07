@@ -1,0 +1,71 @@
+From bda2a1ae8f305877188ae901dab88acf1d64128c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 11:32:52 +0000
+Subject: [PATCH 6/6] Drone View LiDAR massing: data re-pinned to drone-view
+ 1400626d, the re-cut without mesh.glb (drone-view PR #13 replaces #11,
+ coordinator's ruling) (V2-L3)
+
+The coordinator ruled that drone-view #11 be re-cut without the meshes (unused by the 2D canvas, most of the 5 MB pilot allowance,
+and drone-view's history is never rewritten). PR #13 (lidar-import run 47810570882) carries the importer change and the re-cut:
+17 files, 909,119 B; the three meshes stay in data-grid-gb at ad65a33, named with SHA-256 and path in the generation manifest.
+The per-site files this layer reads (manifest.json, height.png, ground.png) are byte-identical, so every pinned SHA-256 holds;
+only the commit in the address changes. headless/test_massing.mjs: 34 checks passed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/headless/test_massing.mjs |  4 ++--
+ tools/explore/theme/pilot-massing.js          | 10 +++++-----
+ 2 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/tools/explore/theme/headless/test_massing.mjs b/tools/explore/theme/headless/test_massing.mjs
+index e56100f..863828e 100644
+--- a/tools/explore/theme/headless/test_massing.mjs
++++ b/tools/explore/theme/headless/test_massing.mjs
+@@ -1,5 +1,5 @@
+ // LiDAR substation massing (lane V2-L3, order VR-2, owner addendum 68): pilot-massing.js on A2's harness, with the real
+-// generation 202612070303-47738562099 (data-grid-gb lidar-substations, imported to drone-view by PR #11).
++// generation 202612070303-47738562099 (data-grid-gb lidar-substations, imported to drone-view by PR #13, the re-cut without meshes).
+ //
+ // It proves, in node with no browser:
+ //  pure     SHA-256 equals node's own on every padding edge; Terrarium decoding (alpha 0 is no data, never 0 m); the fence
+@@ -35,7 +35,7 @@ const { suite, assert } = await import(pathToFileURL(path.join(HL, 'check.mjs'))
+ const THEME = process.env.PILOT_THEME ? path.resolve(process.env.PILOT_THEME) : path.resolve(HERE, '..');
+ const MODULE = path.join(THEME, 'pilot-massing.js');
+ const GEN = '202612070303-47738562099';
+-const HOME = `https://raw.githubusercontent.com/Ventusltd/drone-view/41a1c894e93b85bfd41288b8a0b27d66fb6497c5/lidar/substations/${GEN}/`;   // the module's pin
++const HOME = `https://raw.githubusercontent.com/Ventusltd/drone-view/1400626d2f53f63d94b417e9ef92d0c58f59e37f/lidar/substations/${GEN}/`;   // the module's pin
+ const LABEL = 'LiDAR-derived (EA composite, survey years vary), not a survey';
+ const SITES = ['thorpe-marsh', 'cleve-hill', 'bicker-fen'];
+ const THORPE = { lat: 53.5755, lon: -1.0894 }, CLEVE = { lat: 51.3382, lon: 0.9405 }, BICKER = { lat: 52.9314, lon: -0.2209 };
+diff --git a/tools/explore/theme/pilot-massing.js b/tools/explore/theme/pilot-massing.js
+index 00162d3..73637f4 100644
+--- a/tools/explore/theme/pilot-massing.js
++++ b/tools/explore/theme/pilot-massing.js
+@@ -6,8 +6,8 @@
+      (in which lattice gantries came out as trees). Cells of one height (0.5 m steps, as the generation's own mesh) are
+      merged into blocks, and each block stands on the ground the camera flies over (the core's terrain), drawn far to near.
+      No-data cells inside the fence stay ground: never a block, never 0 m. Nothing procedural is added on top.
+-   - Source: Ventusltd/drone-view @41a1c894 lidar/substations/202612070303-47738562099/ (drone-view PR #11, imported by its
+-     lidar-import from data-grid-gb lidar-substations, run 47738562099): Environment Agency composite DTM and First Return
++   - Source: Ventusltd/drone-view @1400626d lidar/substations/202612070303-47738562099/ (drone-view PR #13, the re-cut without
++     meshes, imported by its lidar-import run 47810570882 from data-grid-gb lidar-substations, build run 47738562099): Environment Agency composite DTM and First Return
+      DSM, 1 m, survey years not stated. The glTF meshes are not read: Drone View draws on a 2D canvas (ENGINE-1-DESIGN 5).
+    - Label, beside the site and in the credit line while blocks are drawn: "LiDAR-derived (EA composite, survey years vary),
+      not a survey", with the EA attribution (OGL v3), "(c) OpenStreetMap contributors (ODbL)" for the fence, and "survey year
+@@ -145,9 +145,9 @@
+   P.module('massing', { version: '1', owner: 'V2-L3', title: 'LiDAR massing' });
+ 
+   var GEN = '202612070303-47738562099';
+-  // pinned to the import commit (the head of drone-view PR #11's branch, kept on main by its merge commit): immutable, and the
+-  // same bytes before and after the merge (each file is checked by SHA-256 in any case)
+-  var HOME = 'https://raw.githubusercontent.com/Ventusltd/drone-view/41a1c894e93b85bfd41288b8a0b27d66fb6497c5/lidar/substations/' + GEN + '/';
++  // pinned to the import commit (the head of drone-view PR #13's branch, the re-cut without meshes; kept on main by its merge
++  // commit): immutable, and the same bytes before and after the merge (each file is checked by SHA-256 in any case)
++  var HOME = 'https://raw.githubusercontent.com/Ventusltd/drone-view/1400626d2f53f63d94b417e9ef92d0c58f59e37f/lidar/substations/' + GEN + '/';
+   var LABEL = 'LiDAR-derived (EA composite, survey years vary), not a survey';
+   var TAG = ['LiDAR-derived (EA composite,', 'survey years vary), not a survey'];   // LABEL as two lines beside the site (a phone's width)
+   var EA = 'Contains Environment Agency information © Environment Agency and/or database right, OGL v3';
+-- 
+2.43.0
+
