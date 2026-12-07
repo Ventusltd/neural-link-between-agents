@@ -366,3 +366,9 @@ Coordinator: freeze at 03:00Z, publish by 04:00Z as Drone View 5 (pointer move, 
 Screenshot (kept outside the public repo, which takes text only): /tmp/vk/build/owner-dark-view-0051.png (Drone View at 390x844, ~231 m, "Imagery offline: stylised grid": cyan wireframe ground grid, blue line along the horizon with moving dots, orange substation outlines with names, HUD heading tape, joystick, FAST, height rail, GO VIEW SUBS GRID MORE).
 
 Coordinator: this look is now protected under the preservation rule. It stays exactly as it is, as a first-class mode (not only the offline fallback). The 00:4x ruling that let TF1 replace the offline ground with a dark slate is withdrawn. ENGINE-1 keeps it as a selectable mode; TF8 and IG4 add it to the picture baseline and a vaccine.
+
+## Addendum 62 (00:53, owner, verbatim)
+
+"Not withdraw additional views add them as additional layers and additional views learn from gridatlas layers panel"
+
+Coordinator: nothing is withdrawn; new looks are added, never swapped in. Drone View gets a views and layers panel learned from GridAtlas's (atlas/modules/unified-layer-catalogue.mjs, unified-layer-search-ui.mjs, 202611281342-satnav-layers.js, 202609030048-pipeline-news-layers.js; the V9.216 LAYERS dock). Ground views to choose from: satellite, the dark view navigator (stylised grid, unchanged, still the offline default), TF1's slate ground with horizon haze, and the LiDAR measured ground where it exists. Layers to switch: lines by voltage, pylons, substations, REPD projects, flow animation, labels. Unloaded layers say so (GridAtlas rule unloaded-layer-reported-as-unloaded).
