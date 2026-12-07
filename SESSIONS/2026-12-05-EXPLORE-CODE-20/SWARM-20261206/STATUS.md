@@ -7,7 +7,7 @@ Kept by I4. Updated 01:04Z, 7 December (machine clock). Since 00:17 the owner wa
 - Still missing on live: the pylons, the raised conductors and sharp ground. They come in 4c (part A below).
 - **GridAtlas**: generation 202612062355 is live (I4 read the live pointer at 01:05Z: 22 parts in order on the shell 202608300453-atlas-v9). 202612061623 had gone live at 22:53Z.
 - **Grid Explorer**: build 202612062324 is served, with its Walk button (I4, 01:05Z).
-- **LiDAR data**: data-grid-gb pull request 15 (the LiDAR pipeline) is merged. Its first build made 0 of 3 English sites (an Overpass error, and a missing catalogue entry that stopped the run). The fix is pull request 16.
+- **LiDAR data**: data-grid-gb pull request 15 (the LiDAR pipeline) is merged. Its first build made 0 of 3 English sites (an Overpass error, and a missing catalogue entry that stopped the run). The fix, pull request 16, was merged at 00:23Z, and a new build has been running since 00:23Z. No LiDAR substation model has been produced yet.
 
 ## 2. The three things tonight
 
@@ -16,7 +16,7 @@ Kept by I4. Updated 01:04Z, 7 December (machine clock). Since 00:17 the owner wa
 - **The engine**: ART-1 has built the comparison sites (September and October pylon art, Drone View before and now). D7 has filed how the engine animates (only seen overhead sections, one voltage table, nothing in a jump). TF1 has the ground, waiting on a ruling about the offline ground against A6's horizon. FX1 is measuring phone cost. TF2 checks placement of lines, pylons, substations and projects at five 10 km windows.
 
 ### B. LiDAR enhancing the model (LIDAR-1, labels by TF20)
-- The LiDAR build has produced no site yet; the fix (data-grid-gb pull request 16) is open. LIDAR-1 defines how measured heights set pylon heights, substation massing and the ground. Labels will say measured, LiDAR-derived or procedural, and unknown is never zero.
+- The LiDAR build has produced no site yet; the fix (data-grid-gb pull request 16) is merged and a new build is running. LIDAR-1 defines how measured heights set pylon heights, substation massing and the ground. Labels will say measured, LiDAR-derived or procedural, and unknown is never zero.
 
 ### C. Grid Explorer's walk mode (GE1 lead; TF4 controls; TF7 navigation; TF15 round trip)
 - GE1 has studied the walk mode, wireframe and ground of the newest dated Grid Explorer build, 202612062324 (read only), ahead of fixes in a new dated build behind globalgrid2050 pull request 253's guard.
@@ -41,7 +41,7 @@ Train 5's other parts (the fingers, finding and search, the compass steering, pi
 
 ## 6. Open faults, by name
 - No pylons, flat lines, blurred ground on live: 4c.
-- LiDAR build failing: data-grid-gb pull request 16.
+- LiDAR build: no site produced yet; the second build is running.
 - The upward creep in the look-round after arrival (pilot-inspect.js orbit): TF4 found it; to the walk/controls lanes.
 - The nightly 03:41 UTC rebuild without a commit.
 - IG5's red phone-browser groups, being sorted.
