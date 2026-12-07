@@ -20,7 +20,11 @@ Tests:
   ("FAIL the LiDAR relief layer exists and is visible by default").
 - node tools/explore/theme/headless/run.mjs: "12 files, 0 failed, 91.4 s in all".
 - pytest test_pilot_static.py + no-browser tests of test_pilot_lidar.py and test_pilot_arrival.py: "107 passed".
-- ci.sh CI_PRIORITY=3: queued at 01:19Z behind 15 (log /tmp/vk/build/LIDAR-1/runs/ci2.log); result not in yet.
+- ci.sh CI_PRIORITY=3 on 2700e82 (started 03:12:29Z, 133.6 s; log /tmp/vk/build/LIDAR-1/runs/ci3.log): "ci.sh RED: 1 broken,
+  16 expected, 1 not run" and "cvaa GREEN ... 0 broken findings". The one broken line is headless:pylons ("skipped: the points
+  release is pinned but not on this machine (LINE_POINTS)", owner A2): machine data, not this package; the same line is in
+  TF1's, ART-1's, I3's and TF15's ci logs. headless:lidar_relief passed (rc 0). (The first p3 attempt at 01:19Z could not run:
+  it waited the full 3600 s for the lock.)
 - Browser (brun.sh ticket 105, run 1 of 3, Chromium 390x844 touch, at 02:06Z on 10652c2):
   test_pilot_lidar_relief.py "1 passed in 11.98s": relief on vs off changes the pixels over the fixture LiDAR tiles, the label
   is in the credit line, no page errors. WebKit not run here (IG5's GitHub workflow can). Frame time: PF1 to measure at
