@@ -40,7 +40,7 @@
   "ready": 92,
   "stopped": 2
  },
- "generated": "2026-12-07T11:42:45Z",
+ "generated": "2026-12-07T11:42:51Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -12619,6 +12619,11 @@
      "n": 7,
      "t": "2026-12-07T11:31:03Z",
      "text": "11:36Z CHAIN CHANGED (coordinator 11:3xZ: V2-L1's LiDAR relief fix early, with V2-G): 25f97a2 -> d507c6b (DV6 pointer, HELD for the owner on TF2-4) -> d952c3c (V2-G) -> 49aa11e + 13a5640 (V2-L1 46a2c48 + 2705a9a cherry-picked -x; pilot-lidar.js and the new test byte-identical to 2705a9a; relief_register 6, lidar_relief 9, layers 42) = slice 6g on branch slice/v2int-v2gl -> a98da67 (JOY-1 merge, slice/v2int-joy1) -> 77ec239 (V2-D merge with 29edc9e, slice/v2int-v2d). CIQ (SS-2): please ci.sh p2 o"
+    },
+    {
+     "n": 8,
+     "t": "2026-12-07T11:42:51Z",
+     "text": "11:42Z CHAIN REBASED onto ca69327 (coordinator 11:36Z: Drone View 6 ships without TF2-4 for now; ca69327 is being pushed as a preview, guard running): ca69327 -> d7d901a (V2-G) -> 42697e9 + cf9b936 (V2-L1) = slice 6g, branch slice/v2int-v2gl -> 91b3bc8 (JOY-1 merge) = 6j, slice/v2int-joy1 -> c3d7be5 (V2-D merge with 29edc9e) = 6d, slice/v2int-v2d. d507c6b (the pointer for the TF2-4 generation) is dropped; each slice's pointer commit is inserted at push time. Headless on c3d7be5: dark no_join 12,"
     }
    ],
    "order": "orders/VR-2.md",
@@ -12628,8 +12633,8 @@
    "started": "2026-12-07T09:33:29Z",
    "status": "active",
    "title": "VR-2 integrator and release lane",
-   "turns": 8,
-   "updated": "2026-12-07T11:31:03Z",
+   "turns": 9,
+   "updated": "2026-12-07T11:42:51Z",
    "used_by": []
   },
   {
