@@ -9,6 +9,11 @@
    "n": 0,
    "t": "2026-12-07T02:17:20Z",
    "text": "02:30Z started. Worktree /tmp/vk/build/wt/MOD-1, pkg/MOD-1 from origin/main a3a7650. pilot.js read in full: 1,696 lines, 130,396 bytes. Heat over 41 commits on main: HUD+card 13, flights 9, draw 9, start 7. Proof section: lines 1652-1658, phone tap folds the flight details, into pilot-hudfold.js (public API only). Message to IG6 refused (agent stopped), so the hook-shape proposals are in /tmp/vk/build/MOD-1/TO-COORD.md: pilot-core-<x>.js for shell splits, PILOT.listen, PILOT.provide/use, addLaye"
+  },
+  {
+   "n": 1,
+   "t": "2026-12-07T02:32:31Z",
+   "text": "02:33Z proof built: pkg/MOD-1 32deb32 (local, not pushed). pilot.js 1652-1658 moved verbatim to pilot-hudfold.js; the only changes are $('pv') -> D.getElementById('pv') and setHudX(false) -> P.hudDetails(false). Placed third (after budget and need, whose places are fixed by test_pilot_hwy_perf.py and test_pilot_need.py; my first placement put it first and broke one of those tests, caught before commit). Tests: test_pilot_hudfold.py 5 passed; headless/test_hudfold.mjs 8 passed, red on two mutatio"
   }
  ],
  "order": "SHELL-1",
@@ -18,5 +23,5 @@
  "started": "2026-12-07T02:09:50Z",
  "status": "active",
  "title": "SHELL-1 step 6: modularisation plan for pilot.js plus one proven extraction",
- "updated": "2026-12-07T02:17:20Z"
+ "updated": "2026-12-07T02:32:31Z"
 }
