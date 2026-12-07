@@ -1,9 +1,9 @@
-# CONTEXT: what we are doing tonight, and why (kept by H1; updated 00:31Z, 7 December (machine clock)
+# CONTEXT: what we are doing tonight, and why (kept by H1; updated 00:46Z, 7 December (machine clock)
 
 One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact; this page is about intent.
 
 ## Tonight's only work (addendum 59, 00:17, VR-1)
-"Almost like a virtual reality model of the grid superimposed on satellite data, LiDAR used to enhance procedurally, and Grid Explorer walk mode developed." A: the model (ENGINE-1, grid-engine.mjs: lines, lattice pylons with sag, substations, REPD, flow, on terrain). B: LiDAR sets heights and massing as a visitor would see them, not engineering detail (addendum 58); every item labelled measured, LiDAR-derived or procedural. C: walk mode, fixed in a new dated Grid Explorer build. Everything else stops after its current step. The acid test still holds: GridAtlas finds, the 3D view shows.
+"Almost like a virtual reality model of the grid superimposed on satellite data, LiDAR used to enhance procedurally, and Grid Explorer walk mode developed." A: the model (ENGINE-1, grid-engine.mjs: lines, lattice pylons with sag, substations, REPD, flow, on terrain). B: LiDAR sets heights and massing as a visitor would see them, not engineering detail (addendum 58); every item labelled measured, LiDAR-derived or procedural. C: walk mode, fixed in a new dated Grid Explorer build. Everything else stops after its current step. Freeze 03:00Z, publish Drone View 5 by 04:00Z (addendum 60): pointer move, read back, picture sheet, manifest, homepage listing; a plain-words morning summary. The acid test still holds: GridAtlas finds, the 3D view shows.
 
 ## What the owner is trying to achieve
 - **The acid test** (addendum 27): on his phone, he can easily navigate GridAtlas in 3D, to learn project development geospatially. This is the definition of done.
@@ -38,6 +38,7 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 4. **Honesty faults that are live now get a slot tonight**: moving dots over tunnels and dashes on estimates (D7, running since about 22:20Z), an unknown voltage drawn as 33 kV, "0 MW" for unknown size (D5), pins under 5 MW (and all unknowns) vanishing from 2,500 m (R3).
 
 ## Open questions H1 is watching
+- Will Drone View 5 show B and C, not only A? Asked: TR06 measured LiDAR ground on by default at Cleve Hill; "Walk here" link in the freeze list; TF20's "not live" card line and PO1's badge removal ride the freeze.
 - The renderer: Drone View draws on a flat 2D canvas; GridAtlas and Grid Explorer draw on the GPU (MapLibre GL, real terrain). Near-VR fits the GPU. Asked: keep ENGINE-1's API renderer-neutral and measure the canvas ceiling; develop walk mode in Grid Explorer tonight and link Drone View to it at the same place, port later.
 - Vaccine for the morning's CVAA fold: "a rule filter that leaves zero items on real data fails the gate" (the pylon loss).
 - I4 is building the table of what was lost since cosmic 31af5841 (in STATUS.md).
