@@ -16,6 +16,11 @@
    "n": 1,
    "t": "2026-12-07T00:22:31Z",
    "text": "build run 47721102547: 0/3 English sites built (Overpass 502, EA catalogue 404 was fatal). Fix PR data-grid-gb #16 (fallback to WCS DSM/DTM, DSM last-return URL, 5xx retries, survey index years). Artifact download blocked by proxy (blob host); read via job log. Satellite check not possible until a build succeeds. vaccine filed: none; not a vaccine: endpoint facts, fixed in code and covered by offline tests."
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T00:48:55Z",
+   "text": "BLOCKER for the TR06 default-on package (coordinator, 00:4xZ): cosmic holds the TR06 LiDAR code, not the data. The lidar-tr06 workflow has 0 runs and cosmic has 0 releases (gh api, 00:50Z); explore-code.yml on train/4c-pre has no step that unpacks lidar tiles, so the live site answers 404 for lidar/index.json (pilot-arrival.js already says 'not published on this site'). For LiDAR to be visible tonight, three things: (1) someone with the right to act on cosmic dispatches lidar-tr06 (square TR06, "
   }
  ],
  "order": "orders/LIDAR-1.md",
@@ -27,5 +32,5 @@
  "status": "ready",
  "summary": "LiDAR substation pipeline in data-grid-gb draft PR #15; offline tests green in CI; real fetch left to the manual workflow",
  "title": "LiDAR 3D models of major substations",
- "updated": "2026-12-07T00:22:31Z"
+ "updated": "2026-12-07T00:48:55Z"
 }
