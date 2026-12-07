@@ -1,0 +1,56 @@
+--- a/mod/walk-fps.js (202612062324 + TF4 walk-fps.TF4.diff)
++++ b/mod/walk-fps.js (+ TF7)
+@@ -14,7 +14,7 @@
+ 
+   function start(SIM) {
+     const map = SIM.map, canvas = map.getCanvas();
+-    let on = false, lon = 0, lat = 0, yaw = 0, pitch = 82, eyeZ = null, vx = 0, vy = 0, locked = false, saved = null;
++    let on = false, lon = 0, lat = 0, yaw = 0, pitch = 82, eyeZ = null, vx = 0, vy = 0, locked = false, saved = null, limitT = 0;
+     const keys = new Set(), joy = { x: 0, y: 0, id: null }, look = { id: null, x: 0, y: 0 };
+ 
+     // ---- Solid tables: per block, horizontal wire segments above 0.5 m (table tops) in a 4 m spatial hash, built once.
+@@ -108,31 +108,39 @@
+     function enter() {
+       if (on) return; on = true;
+       const c = map.getCenter(); lon = c.lng; lat = c.lat; yaw = map.getBearing(); pitch = 82; eyeZ = null; vx = vy = 0;
+-      saved = { maxZoom: map.getMaxZoom(), dragPan: map.dragPan.isEnabled(), dragRotate: map.dragRotate.isEnabled(), scroll: map.scrollZoom.isEnabled(), kb: map.keyboard.isEnabled() };
++      // the way back (TF7): remember the view walked in from; a leave still settling keeps the zoom limit it saved
++      const keep = limitT && saved ? saved.maxZoom : map.getMaxZoom(); clearTimeout(limitT); limitT = 0;
++      saved = { view: { zoom: map.getZoom(), pitch: map.getPitch() }, maxZoom: keep, dragPan: map.dragPan.isEnabled(), dragRotate: map.dragRotate.isEnabled(), scroll: map.scrollZoom.isEnabled(), kb: map.keyboard.isEnabled() };
+       map.setMaxZoom(24); map.dragPan.disable(); map.dragRotate.disable(); map.scrollZoom.disable(); map.keyboard.disable(); map.touchZoomRotate.disable();
+       hudEl.style.display = 'block'; btn.classList.add('on'); letGo();
+       last = performance.now(); requestAnimationFrame(tick);
+     }
+-    function leave() {
++    function leave(quiet) {   // quiet: a mode button or key 1/2/3 is taking over the camera, so do not ease here
+       if (!on) return; on = false; letGo(); vx = vy = 0; if (document.pointerLockElement) document.exitPointerLock();
+       hudEl.style.display = 'none'; btn.classList.remove('on');
+       if (saved) { if (saved.dragPan) map.dragPan.enable(); if (saved.dragRotate) map.dragRotate.enable(); if (saved.scroll) map.scrollZoom.enable(); if (saved.kb) map.keyboard.enable(); map.touchZoomRotate.enable(); }
+-      map.easeTo({ center: [lon, lat], zoom: 18.5, pitch: 70, duration: 700 });
+-      setTimeout(() => saved && map.setMaxZoom(saved.maxZoom), 750);
++      const v = saved && saved.view;
++      if (quiet) map.jumpTo({ center: [lon, lat], bearing: yaw });   // the page's mode then eases from where you stand
++      else map.easeTo({ center: [lon, lat], bearing: yaw, zoom: v ? v.zoom : 18.5, pitch: v ? v.pitch : 70, duration: 700 });
++      limitT = setTimeout(() => { limitT = 0; if (saved) map.setMaxZoom(saved.maxZoom); }, 750);
+     }
+ 
+     // Keys: while walking, take them before the page's own movement sees them (document, capture phase).
+-    const own = new Set(['w', 'a', 's', 'd', 'q', 'e', 'r', 'f', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift', '1', '2', '3']);
++    const own = new Set(['w', 'a', 's', 'd', 'q', 'e', 'r', 'f', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift']);
++    const MODE_KEYS = new Set(['1', '2', '3']), MODE_BUTTONS = new Set(['walk', 'drone', 'map2d']);
+     document.addEventListener('keydown', e => {
+       if (e.target && e.target.tagName === 'INPUT') return;
+       const k = e.key.toLowerCase();
+       if (k === 'v') { on ? leave() : enter(); e.stopPropagation(); return; }
+       if (!on) return;
++      if (MODE_KEYS.has(k)) { leave(true); return; }   // Walk / Drone / Map keys leave the first-person walk, then the page switches
+       if (k === 'escape') return;
+       if (own.has(k)) { keys.add(k); e.stopPropagation(); e.preventDefault(); }
+     }, true);
+     document.addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys.delete(k); if (on && own.has(k)) e.stopPropagation(); }, true);
+     addEventListener('blur', () => { if (on) letGo(); else keys.clear(); });
++    // The page's Walk / Drone / Map buttons: leave the first-person walk first (capture, before the button's own onclick).
++    document.addEventListener('click', e => { if (on && e.target && MODE_BUTTONS.has(e.target.id)) leave(true); }, true);
+ 
+     // Mouse look (pointer lock) on desktop.
+     canvas.addEventListener('click', () => { if (on && !document.pointerLockElement && canvas.requestPointerLock) canvas.requestPointerLock(); });
