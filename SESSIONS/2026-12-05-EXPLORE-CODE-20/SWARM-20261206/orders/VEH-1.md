@@ -1,6 +1,6 @@
 # VEH-1: an ultra-fast vehicle that crosses Great Britain, not stuck in one small area (owner addendum 78)
 
-CLAIM: unclaimed at 10:46Z. Whichever chat starts VEH-1 first writes "claimed by <chat> at <time>" on this line before launching anything. The old chat will claim it at its next free agent slot (it is at the 20-agent cap now) unless the close-out chat has claimed it first.
+CLAIM: claimed by the old chat at 10:48Z (lane VEH-1). The close-out chat must not start a second VEH-1.
 
 Owner, 10:45 7 Dec, verbatim: "I want an ultra fast vehicle that can move around at national scale not be stuck in one tiny area check with fresh chat"
 
