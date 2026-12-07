@@ -55,6 +55,11 @@
    "n": 9,
    "t": "2026-12-07T02:11:28Z",
    "text": "02:12Z ci.sh on pkg/TF4 53c9c96: 'COULD NOT RUN: waited 3600 s for ci.lock' (rc 2) at priority 3. The queue is about 14 deep and I3's p2 integrator runs go first. A second request with CI_LOCK_WAIT=10800 is queued (runs/ci3.log). Not a pass, not a fail. Walk: GE1's candidate 202612070054 b030e512 gives 11/11 on test_walk_controls.mjs at 60/20/uneven. READY.walk is written in /tmp/vk/build/TF4."
+  },
+  {
+   "n": 10,
+   "t": "2026-12-07T02:14:37Z",
+   "text": "02:14Z At the coordinator's word: ci retry withdrawn (process and wait entry gone); pkg/TF4 da65aef PARKED for train 5 in /tmp/vk/build/TF4/READY (no ci verdict, not enqueued). Next: hand my walk test and the remaining control issues (cancelled-touch drift, eye rising when looking steeply down) to WALK-2 for its new dated candidate."
   }
  ],
  "order": "TESTFIX-20",
@@ -64,5 +69,5 @@
  "started": "2026-12-07T00:12:40Z",
  "status": "active",
  "title": "Stopping and hovering at every height",
- "updated": "2026-12-07T02:11:28Z"
+ "updated": "2026-12-07T02:14:37Z"
 }
