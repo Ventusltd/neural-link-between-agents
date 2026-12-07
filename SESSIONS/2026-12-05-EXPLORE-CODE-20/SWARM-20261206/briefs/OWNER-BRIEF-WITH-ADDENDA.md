@@ -338,3 +338,11 @@ Coordinator: Z1 pushes, in order: IG5 browser workflow (7fde555); IG6 (6a74b2e) 
 "USE LiDAR to model every major substation and then draw it and use python to do it and put the data in data grid gb data repo of its too large but use it for drone view / LiDAR will give you accurate 3D models?"
 
 Coordinator: orders/LIDAR-1.md. ENGINE-1 also gets a note: check Ventusltd/ventus-grid-engine before writing anything, so there is no second engine.
+
+## Addendum 58 (00:12 and 00:13, owner, verbatim)
+
+"We are not doing engineering detail, just model the subs as per lidar and how a visitor would see it please"
+
+"And grid explorer has walk mode the code is buggy but could be used and there is immense work re wire frame and ground topography mapping https://globalgrid2050.com/energy-transition-simulator/202612062324/overlay.html"
+
+Coordinator: LIDAR-1 makes visitor-eye models, not equipment detail. GE1 studies Grid Explorer walk mode, wireframe and ground topography (school/GE-WALK-STUDY.md) for ENGINE-1 and LIDAR-1 to reuse; dated builds are not edited.
