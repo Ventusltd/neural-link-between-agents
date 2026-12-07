@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:4xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:5xZ by the machine clock.
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -141,6 +141,15 @@ CARTO") name no ground.
 The contract TF20 asks of the panel, so test_model_labels.mjs section 5 can read it: data-p-ground="terrain-model|procedural|
 measured|flat" on each [data-p-view] row; data-p-layer="<id>" with data-p-state="on|loading|off|not-loaded|failed" on each
 layer row. Until then those checks are named xfails; from the first row with the attribute they are strict.
+
+## TF15's views and layers panel (pkg/TF15-layers ab30988): checked, passes
+Each ground row carries data-p-ground and TF20's words (Satellite "photographs (picture date not recorded) on the terrain model
+(not LiDAR)"; Dark view navigator "stylised grid on procedural ground, no imagery; the offline default"; Grid Highway "dark
+wireframe on procedural ground ..."; Map "flat map tiles (CARTO), no heights"; Slate "not in this release"; LiDAR "measured (EA
+LiDAR 1 m, survey year not stated) where surveyed; ...; off · LiDAR is switched off on this page"). Layer rows say their state
+("132 kV lines off · not loaded (2.8 MB)", "Pylons ... on · none in view yet", "LiDAR substation meshes not in this release"),
+and pylons and substations carry the provenance words. test_model_labels.mjs on its tree: 9 passed, 6 xfail. Wording note: the
+flow row "off · switched on; drawn only with the dark grid on (VIEW)" puts "off" and "switched on" side by side.
 
 ## ENGINE-1's catalogue (facade 0.1.2, pkg/ENGINE-1 43f75e2): what the panel will show
 States on, off, not loaded, not built: right (GridAtlas's rule). Pylons title "Pylons at mapped points (shape by voltage class,
