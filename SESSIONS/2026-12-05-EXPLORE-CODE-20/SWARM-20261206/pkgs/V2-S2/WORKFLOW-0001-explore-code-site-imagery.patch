@@ -1,0 +1,176 @@
+From 8b068a0c23bca05344592d933b99aceffe71b3bb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 11:16:46 +0000
+Subject: [PATCH] explore-code: unpack the site-imagery generation drone-view's
+ imagery/current.json names into the Pages site as site-imagery/ (optional,
+ fail-safe; V2-S2, VR-2)
+
+Drone View's dated views (pilot-dated.js, V2-S2) and flood views (pilot-flood.js, V2-S3) read site-imagery/index.json at
+the site's root, beside lidar/. One step after each LiDAR step (the fast job and the full build), the same text in both:
+- drone-view at one commit (DRONE_VIEW_REF, a60fa102: drone-view pull request 12's head, whose imagery/current.json names
+  generation 202612070325-47741748570 with V2-S1's six on-screen caveats). Another generation reaches the site only
+  through a commit here that moves this line (GRIDATLAS-WAY rule 5); the nightly build cannot change it by itself.
+- Fetched with git (depth 1, blob:none, two paths checked out: imagery/current.json, then the folder it names); no
+  action added, no token, no permission changed, no trigger changed.
+- Kept only if every check passes: the pointer's schema and generation; index.json's SHA-256 equal to the pointer's; the
+  index not_live; the pointer's sites in the index; each manifest's SHA-256 equal to the index's; every file a manifest
+  lists present with its bytes and SHA-256; no link and no path outside the folder; at most 20,000,000 bytes (drone-view
+  imagery/README.md: 20 MB a generation). Then the folder is copied byte for byte, with the pointer as current.json.
+- Anything else: no site-imagery/ folder and one warning; the step still passes, and Drone View says "not published on
+  this site". Adds 12,452,327 bytes (13 MB) to the site today.
+Tested on this machine with the step's own text (bash -eo pipefail, as Actions runs it): at a60fa102 "site-imagery:
+generation 202612070325-47741748570, 2 sites, 12452327 bytes, 6 caveats"; at drone-view main 8021215 (pointer names
+nothing) and at a local copy with one tile byte changed: no folder, the warning, exit 0.
+Way back: revert this commit (site-imagery/ is no longer added; Drone View says not published on this site).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .github/workflows/explore-code.yml | 124 +++++++++++++++++++++++++++++
+ 1 file changed, 124 insertions(+)
+
+diff --git a/.github/workflows/explore-code.yml b/.github/workflows/explore-code.yml
+index e9d0d5f..71d40a9 100644
+--- a/.github/workflows/explore-code.yml
++++ b/.github/workflows/explore-code.yml
+@@ -141,6 +141,68 @@ jobs:
+           fi
+           rm -rf _work/lidar
+           du -sh _site
++      - name: Site imagery from drone-view (optional, fail-safe; V2-S2, drone-view imagery/README.md)
++        env:
++          # drone-view at one commit: its imagery/current.json names the generation this site may show. Another generation
++          # reaches the site only through a commit here that moves this line (GRIDATLAS-WAY rule 5). a60fa102 is drone-view
++          # pull request 12's head; it stays the commit when #12 is merged with a merge commit, as #9 and #10 were.
++          DRONE_VIEW_REF: a60fa102165fbbae81c4084d564a4ffade126512
++        run: |
++          # Adds only _site/site-imagery/ (outside explore-code/, so no Drone View generation or seal is touched): the
++          # generation the pointer names, byte for byte, and the pointer beside it as current.json (its on-screen caveats).
++          # Drone View's dated and flood views read site-imagery/index.json (pilot-dated.js, pilot-flood.js). Checked
++          # before anything is kept: the pointer's index SHA-256, each manifest's SHA-256 against the index, every file a
++          # manifest lists (bytes and SHA-256), not_live, no path outside the folder, and at most 20,000,000 bytes (drone-view
++          # imagery/README.md: 20 MB a generation). Anything else means no site-imagery/ folder, and Drone View says "not
++          # published on this site". Data: Copernicus Sentinel-2 and Sentinel-1 ("Contains modified Copernicus Sentinel
++          # data <year>" on each view) and Environment Agency flood zones, credited per view; no Esri bytes.
++          rm -rf _work/imagery _site/site-imagery && mkdir -p _work/imagery
++          if git -C _work/imagery init -q && git -C _work/imagery config gc.auto 0 \
++             && git -C _work/imagery remote add origin https://github.com/Ventusltd/drone-view \
++             && git -C _work/imagery fetch -q --depth 1 --filter=blob:none origin "$DRONE_VIEW_REF" \
++             && git -C _work/imagery checkout -q FETCH_HEAD -- imagery/current.json \
++             && FOLDER=$(python3 -c "import json,re,sys; c=json.load(open(sys.argv[1])); g=c.get('generation') or ''; i=c.get('index') or ''; assert c.get('schema')=='drone-view.imagery-current.v1' and re.fullmatch(r'\d{12}-\d+',g) and i=='sites/%s/index.json'%g, 'the pointer names no generation'; print('imagery/sites/'+g)" _work/imagery/imagery/current.json) \
++             && git -C _work/imagery checkout -q FETCH_HEAD -- "$FOLDER" \
++             && python3 - "_work/imagery/$FOLDER" _work/imagery/imagery/current.json _site/site-imagery <<'PY'
++          import hashlib, json, os, shutil, sys
++          src, ptr, out = sys.argv[1], sys.argv[2], sys.argv[3]
++          sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
++          def inside(base, rel):
++              p = os.path.normpath(os.path.join(base, rel))
++              assert p.startswith(os.path.normpath(base) + os.sep) and not os.path.islink(p), 'a path outside the folder: ' + rel
++              return p
++          cur, idx = json.load(open(ptr)), json.load(open(os.path.join(src, 'index.json')))
++          assert sha(os.path.join(src, 'index.json')) == cur['index_sha256'], 'index.json is not the one the pointer names'
++          assert idx.get('schema') == 'data-grid-gb.site-imagery-index.v1' and idx.get('not_live') is True, 'not a site-imagery index'
++          ids = {s['id'] for s in idx['sites']}
++          assert set(cur['sites']) <= ids, 'the pointer lists a site the index does not have'
++          total = 0
++          for s in idx['sites']:
++              mp = inside(src, s['manifest'])
++              assert sha(mp) == s['manifest_sha256'], 'manifest SHA-256: ' + s['id']
++              m = json.load(open(mp))
++              assert m.get('not_live') is True, 'manifest not marked not_live: ' + s['id']
++              for rel, f in m['files'].items():
++                  p = inside(os.path.dirname(mp), rel)
++                  assert os.path.isfile(p) and os.path.getsize(p) == f['bytes'] and sha(p) == f['sha256'], 'file: ' + s['id'] + '/' + rel
++          for root, dirs, files in os.walk(src):
++              for n in files:
++                  assert not os.path.islink(os.path.join(root, n)), 'a link in the generation'
++                  total += os.path.getsize(os.path.join(root, n))
++          assert total <= 20000000, 'the generation is %d bytes, over 20,000,000' % total
++          shutil.copytree(src, out)
++          shutil.copyfile(ptr, os.path.join(out, 'current.json'))
++          print('site-imagery: generation %s, %d sites, %d bytes, %d caveats' % (cur['generation'], len(ids), total,
++                sum(len(v.get('caveats') or {}) for v in cur['sites'].values())))
++          PY
++          then
++            du -sh _site/site-imagery
++          else
++            rm -rf _site/site-imagery
++            echo "::warning::no usable site imagery at drone-view $DRONE_VIEW_REF; Drone View says not published on this site"
++          fi
++          rm -rf _work/imagery
++          du -sh _site
+       - name: Last deployed site (for the Drone View generations)
+         if: needs.plan.outputs.prev_run != ''
+         uses: actions/download-artifact@v4
+@@ -295,6 +357,68 @@ jobs:
+           fi
+           rm -rf _work/lidar
+           du -sh _site
++      - name: Site imagery from drone-view (optional, fail-safe; V2-S2, drone-view imagery/README.md)
++        env:
++          # drone-view at one commit: its imagery/current.json names the generation this site may show. Another generation
++          # reaches the site only through a commit here that moves this line (GRIDATLAS-WAY rule 5). a60fa102 is drone-view
++          # pull request 12's head; it stays the commit when #12 is merged with a merge commit, as #9 and #10 were.
++          DRONE_VIEW_REF: a60fa102165fbbae81c4084d564a4ffade126512
++        run: |
++          # Adds only _site/site-imagery/ (outside explore-code/, so no Drone View generation or seal is touched): the
++          # generation the pointer names, byte for byte, and the pointer beside it as current.json (its on-screen caveats).
++          # Drone View's dated and flood views read site-imagery/index.json (pilot-dated.js, pilot-flood.js). Checked
++          # before anything is kept: the pointer's index SHA-256, each manifest's SHA-256 against the index, every file a
++          # manifest lists (bytes and SHA-256), not_live, no path outside the folder, and at most 20,000,000 bytes (drone-view
++          # imagery/README.md: 20 MB a generation). Anything else means no site-imagery/ folder, and Drone View says "not
++          # published on this site". Data: Copernicus Sentinel-2 and Sentinel-1 ("Contains modified Copernicus Sentinel
++          # data <year>" on each view) and Environment Agency flood zones, credited per view; no Esri bytes.
++          rm -rf _work/imagery _site/site-imagery && mkdir -p _work/imagery
++          if git -C _work/imagery init -q && git -C _work/imagery config gc.auto 0 \
++             && git -C _work/imagery remote add origin https://github.com/Ventusltd/drone-view \
++             && git -C _work/imagery fetch -q --depth 1 --filter=blob:none origin "$DRONE_VIEW_REF" \
++             && git -C _work/imagery checkout -q FETCH_HEAD -- imagery/current.json \
++             && FOLDER=$(python3 -c "import json,re,sys; c=json.load(open(sys.argv[1])); g=c.get('generation') or ''; i=c.get('index') or ''; assert c.get('schema')=='drone-view.imagery-current.v1' and re.fullmatch(r'\d{12}-\d+',g) and i=='sites/%s/index.json'%g, 'the pointer names no generation'; print('imagery/sites/'+g)" _work/imagery/imagery/current.json) \
++             && git -C _work/imagery checkout -q FETCH_HEAD -- "$FOLDER" \
++             && python3 - "_work/imagery/$FOLDER" _work/imagery/imagery/current.json _site/site-imagery <<'PY'
++          import hashlib, json, os, shutil, sys
++          src, ptr, out = sys.argv[1], sys.argv[2], sys.argv[3]
++          sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
++          def inside(base, rel):
++              p = os.path.normpath(os.path.join(base, rel))
++              assert p.startswith(os.path.normpath(base) + os.sep) and not os.path.islink(p), 'a path outside the folder: ' + rel
++              return p
++          cur, idx = json.load(open(ptr)), json.load(open(os.path.join(src, 'index.json')))
++          assert sha(os.path.join(src, 'index.json')) == cur['index_sha256'], 'index.json is not the one the pointer names'
++          assert idx.get('schema') == 'data-grid-gb.site-imagery-index.v1' and idx.get('not_live') is True, 'not a site-imagery index'
++          ids = {s['id'] for s in idx['sites']}
++          assert set(cur['sites']) <= ids, 'the pointer lists a site the index does not have'
++          total = 0
++          for s in idx['sites']:
++              mp = inside(src, s['manifest'])
++              assert sha(mp) == s['manifest_sha256'], 'manifest SHA-256: ' + s['id']
++              m = json.load(open(mp))
++              assert m.get('not_live') is True, 'manifest not marked not_live: ' + s['id']
++              for rel, f in m['files'].items():
++                  p = inside(os.path.dirname(mp), rel)
++                  assert os.path.isfile(p) and os.path.getsize(p) == f['bytes'] and sha(p) == f['sha256'], 'file: ' + s['id'] + '/' + rel
++          for root, dirs, files in os.walk(src):
++              for n in files:
++                  assert not os.path.islink(os.path.join(root, n)), 'a link in the generation'
++                  total += os.path.getsize(os.path.join(root, n))
++          assert total <= 20000000, 'the generation is %d bytes, over 20,000,000' % total
++          shutil.copytree(src, out)
++          shutil.copyfile(ptr, os.path.join(out, 'current.json'))
++          print('site-imagery: generation %s, %d sites, %d bytes, %d caveats' % (cur['generation'], len(ids), total,
++                sum(len(v.get('caveats') or {}) for v in cur['sites'].values())))
++          PY
++          then
++            du -sh _site/site-imagery
++          else
++            rm -rf _site/site-imagery
++            echo "::warning::no usable site imagery at drone-view $DRONE_VIEW_REF; Drone View says not published on this site"
++          fi
++          rm -rf _work/imagery
++          du -sh _site
+ 
+       - name: Estate identity (the base for fast Drone View releases)
+         run: |
+-- 
+2.43.0
+
