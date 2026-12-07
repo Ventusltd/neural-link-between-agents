@@ -92,3 +92,8 @@ Verdict: Train 4b (132 kV now) is live: cosmic d2988c0. Known and shipped as in 
 - cosmic main 7fde555..05bac4e by the coordinator as WP01: IG6 fast deploy and immutable generations; GV1 seal (SHA-256 per file, shell id, sealed page refusing changed modules, pilot-live.json pointer as live composition, preview gate, pilot-state.md lint, rollback workflow needing an App token). Guard GREEN.
 - Next: first sealed deploy, then IG6 makes pilot-live.json pinned to 4b content; Z2 pushes it; 4c then ships as a preview.
 - Way back: git revert 05bac4e 003974e 554d304.
+
+## 01:32Z 7 Dec: first Drone View pointer on main
+- cosmic main 05bac4e..4ba6e44 by the coordinator as WP01: tools/explore/theme/pilot-live.json names generation 202612070045-05bac4e (4b content) as live; pilot-state.md regenerated. No workflow file. Guard GREEN.
+- From now on every build is a preview; explore-code/pilot/ serves only what the pointer names (also through the 03:41Z nightly rebuild).
+- Way back: git revert 4ba6e44.
