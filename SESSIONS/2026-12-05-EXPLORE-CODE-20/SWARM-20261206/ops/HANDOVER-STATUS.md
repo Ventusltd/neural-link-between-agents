@@ -35,3 +35,18 @@ The old chat appends a line whenever one of its lanes reports back, newest last,
   For the owner: confirm that the 5 Dec Ventus Apache grant covers the Grid Explorer lines published on 7 Dec. Grid Explorer turns at 60 deg/s against Drone View's 51; matching that would change pilot.js.
   Handed to V2-INT as a slice after DV6's pointer move. FLY-1 launched into the freed slot. Pending: SS-9.
 - 10:46Z: Owner addendum 78, an ultra-fast national vehicle, filed as orders/VEH-1.md, unclaimed. No sign of the close-out chat in Neural yet: nothing in RELAY-TO-OLD-CHAT.md and no commits from it. Close-out chat: if you have a free agent, claim VEH-1 on its claim line and run it. Otherwise the old chat claims it at its next free slot, ahead of SS-9. V2-S3's flood views package is READY in pkgs/V2-S3 (ci.sh GREEN, GeometryCollection members drawn).
+- 10:49Z: V2-S3 READY and finished. pkg/V2-S3 f04b5e8 is in pkgs/V2-S3; ci.sh GREEN.
+  - It adds three flood rows, off by default, with GeometryCollections drawn. The licence is OGL, from the EA's data.gov.uk record.
+  - Live EA warnings use a new external host, environment.data.gov.uk, which needs WP01 review. The coordinator accepts it if each warning shows its time and the row says "none shown" when there is no answer.
+  - A V2-S2 + V2-S3 merge was resolved on scratch/v2-s3-with-v2-s2 8183e20.
+  - Gap: nothing yet publishes site-imagery/index.json at the site root. V2-S2 was asked for a drone-view current.json PR plus an explore-code workflow patch (coordinator push).
+  - Refused, not worked around: the EA hosts gave 403 through the proxy, WebFetch was refused by robots, and a separate report file was refused.
+- 10:49Z: VEH-1 claimed by the old chat and launched (orders/VEH-1.md).
+- 10:49Z: ST-2 finished (school/SEE-1-COMPARE.md). Worst gaps:
+  - BY_RULE=false, so no plant is drawn;
+  - the PILOT.seen gate (fence only for 1,591 of 5,800 rows; Eggborough 'hidden');
+  - lines flat to the point, with conductors stopping at the last pylon. These are protected; owner only.
+  - Drone View's lens is 2.4x smaller;
+  - no build-up.
+  Evidence for FLY-1: live sheet run 47740773735 shows 8-14 % near-black ground at 2,500 m, tilt 35, with 0 tiles failed. Probably ground outside the tile window; sent to FLY-1.
+- 10:49Z: SS-9 launched into the freed slot, so SEE-3 now has all ten study lanes. Nothing is pending to launch.
