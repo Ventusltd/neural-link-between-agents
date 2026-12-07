@@ -1,0 +1,696 @@
+{
+ "chromium": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
+ "base": "http://127.0.0.1:44021/pilot/index.html",
+ "st_url": "http://localhost:43357/kuiper-belt/see-through/#key=k1&space=s1&sub=Grain&view=3d",
+ "runs": [
+  {
+   "label": "chromium, back-forward cache off (Playwright default)",
+   "bfcache_flag_removed": false,
+   "steps": [
+    [
+     "loaded",
+     {
+      "lat": 51.4447,
+      "lon": 0.709,
+      "agl": 180,
+      "hdg": 75,
+      "pitch": -0.32,
+      "speed": 0,
+      "href": "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.44470,0.70900,180,75",
+      "hlen": 2,
+      "hstate": null,
+      "panel": null,
+      "hudx": false,
+      "cardOff": true,
+      "posHist": 0,
+      "backState": {
+       "pushed": false,
+       "armed": false,
+       "acted": false,
+       "ignorePop": 0
+      },
+      "canBack": 0,
+      "view": null,
+      "layers": {
+       "g:sat": "not loaded",
+       "g:navigator": "on",
+       "g:highway": "off",
+       "g:map": "off",
+       "g:slate": "off",
+       "g:lidar": "off",
+       "grid:400": "not loaded",
+       "grid:275": "not loaded",
+       "grid:132": "off",
+       "grid:66": "off",
+       "pylons": "on",
+       "grid:subs": "not loaded",
+       "repd": "off",
+       "flow": "off",
+       "labels": "on",
+       "meshes": "not built",
+       "dated": "not built"
+      },
+      "ls": {
+       "p-stick-fb": "1"
+      },
+      "mark": null,
+      "life": [
+       [
+        "pageshow",
+        false,
+        2310
+       ]
+      ],
+      "after": null,
+      "navType": "navigate",
+      "nrr": null,
+      "ready": true
+     }
+    ],
+    [
+     "before",
+     {
+      "lat": 51.462,
+      "lon": 0.733,
+      "agl": 420,
+      "hdg": 200,
+      "pitch": -0.95,
+      "speed": 0,
+      "href": "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200",
+      "hlen": 3,
+      "hstate": {
+       "pilotBack": 1
+      },
+      "panel": "menu",
+      "hudx": false,
+      "cardOff": true,
+      "posHist": 2,
+      "backState": {
+       "pushed": true,
+       "armed": true,
+       "acted": true,
+       "ignorePop": 0
+      },
+      "canBack": true,
+      "view": null,
+      "layers": {
+       "g:sat": "not loaded",
+       "g:navigator": "on",
+       "g:highway": "off",
+       "g:map": "off",
+       "g:slate": "on",
+       "g:lidar": "off",
+       "grid:400": "not loaded",
+       "grid:275": "not loaded",
+       "grid:132": "not loaded",
+       "grid:66": "not loaded",
+       "pylons": "off",
+       "grid:subs": "not loaded",
+       "repd": "failed",
+       "flow": "off",
+       "labels": "on",
+       "meshes": "not built",
+       "dated": "not built"
+      },
+      "ls": {
+       "p-darkfx-on": "1",
+       "p-grid-on": "{\"66\":true,\"132\":true,\"275\":true,\"400\":true,\"subs\":true}",
+       "p-stick-fb": "1",
+       "p-pylons-on": "0"
+      },
+      "mark": null,
+      "life": [
+       [
+        "pageshow",
+        false,
+        2310
+       ]
+      ],
+      "after": null,
+      "navType": "navigate",
+      "nrr": null,
+      "ready": true
+     }
+    ],
+    [
+     "seethrough",
+     {
+      "href": "http://localhost:43357/kuiper-belt/see-through/#key=k1&space=s1&sub=Grain&view=3d",
+      "hlen": 4,
+      "life": [
+       [
+        "pageshow",
+        false,
+        564
+       ]
+      ],
+      "ref": "http://127.0.0.1:44021/"
+     }
+    ],
+    [
+     "after",
+     {
+      "lat": 51.462,
+      "lon": 0.733,
+      "agl": 420,
+      "hdg": 200,
+      "pitch": -0.32,
+      "speed": 0,
+      "href": "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200",
+      "hlen": 4,
+      "hstate": {
+       "pilotBack": 1
+      },
+      "panel": null,
+      "hudx": false,
+      "cardOff": true,
+      "posHist": 0,
+      "backState": {
+       "pushed": false,
+       "armed": false,
+       "acted": false,
+       "ignorePop": 0
+      },
+      "canBack": 0,
+      "view": null,
+      "layers": {
+       "g:sat": "not loaded",
+       "g:navigator": "on",
+       "g:highway": "off",
+       "g:map": "off",
+       "g:slate": "off",
+       "g:lidar": "off",
+       "grid:400": "not loaded",
+       "grid:275": "not loaded",
+       "grid:132": "not loaded",
+       "grid:66": "not loaded",
+       "pylons": "off",
+       "grid:subs": "not loaded",
+       "repd": "off",
+       "flow": "off",
+       "labels": "on",
+       "meshes": "not built",
+       "dated": "not built"
+      },
+      "ls": {
+       "p-darkfx-on": "1",
+       "p-grid-on": "{\"66\":true,\"132\":true,\"275\":true,\"400\":true,\"subs\":true}",
+       "p-stick-fb": "1",
+       "p-pylons-on": "0"
+      },
+      "mark": null,
+      "life": [
+       [
+        "pageshow",
+        false,
+        2064
+       ]
+      ],
+      "after": "{\"href\":\"http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200\",\"persisted\":false,\"hlen\":3}",
+      "navType": "back_forward",
+      "nrr": null,
+      "ready": true
+     }
+    ]
+   ],
+   "browser": "158.0.8127.88",
+   "flips": {
+    "grid:132": [
+     "off",
+     "not loaded"
+    ],
+    "grid:66": [
+     "off",
+     "not loaded"
+    ],
+    "pylons": [
+     "on",
+     "off"
+    ],
+    "repd": [
+     "off",
+     "failed"
+    ],
+    "flow": [
+     "off",
+     "off"
+    ],
+    "labels": [
+     "on",
+     "on"
+    ],
+    "g:slate": [
+     "off",
+     "on"
+    ]
+   },
+   "back_commit_to_ready_s": 1.2,
+   "diff": {
+    "restored_from_bfcache": false,
+    "metres": 0.0,
+    "heading_deg": 0,
+    "height_m": 0,
+    "pitch_before": -0.95,
+    "pitch_after": -0.32,
+    "view_before": null,
+    "view_after": null,
+    "layers_changed": {
+     "repd": [
+      "failed",
+      "off"
+     ],
+     "g:slate": [
+      "on",
+      "off"
+     ]
+    },
+    "panel": [
+     "menu",
+     null
+    ],
+    "posHist": [
+     2,
+     0
+    ],
+    "hstate": [
+     {
+      "pilotBack": 1
+     },
+     {
+      "pilotBack": 1
+     }
+    ],
+    "backState": [
+     {
+      "pushed": true,
+      "armed": true,
+      "acted": true,
+      "ignorePop": 0
+     },
+     {
+      "pushed": false,
+      "armed": false,
+      "acted": false,
+      "ignorePop": 0
+     }
+    ],
+    "href": [
+     "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200",
+     "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200"
+    ]
+   },
+   "second_back": {
+    "href": "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46000,0.73000,300,40",
+    "pilot": true,
+    "mark": null,
+    "hlen": 4,
+    "hstate": null,
+    "lat": 51.462,
+    "lon": 0.733,
+    "agl": 420,
+    "hdg": 200,
+    "panel": null,
+    "backState": {
+     "pushed": false,
+     "armed": false,
+     "acted": false,
+     "ignorePop": 0
+    },
+    "url_changed": true,
+    "moved_m": 0.0
+   },
+   "cdp_bfcache_not_used": [
+    {
+     "loaderId": "1391B15E6BCBDE50345698F73310D5F4",
+     "frameId": "5C05CCB45D8096D32ED27B3B8D070D0D",
+     "notRestoredExplanations": [
+      {
+       "type": "Circumstantial",
+       "reason": "BackForwardCacheDisabled"
+      },
+      {
+       "type": "Circumstantial",
+       "reason": "BackForwardCacheDisabledByCommandLine"
+      },
+      {
+       "type": "Circumstantial",
+       "reason": "BrowsingInstanceNotSwapped"
+      }
+     ],
+     "notRestoredExplanationsTree": {
+      "url": "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200",
+      "explanations": [
+       {
+        "type": "Circumstantial",
+        "reason": "BackForwardCacheDisabled"
+       },
+       {
+        "type": "Circumstantial",
+        "reason": "BackForwardCacheDisabledByCommandLine"
+       },
+       {
+        "type": "Circumstantial",
+        "reason": "BrowsingInstanceNotSwapped"
+       }
+      ],
+      "children": []
+     }
+    }
+   ],
+   "page_errors": []
+  },
+  {
+   "label": "chromium, back-forward cache on (flag removed)",
+   "bfcache_flag_removed": true,
+   "steps": [
+    [
+     "loaded",
+     {
+      "lat": 51.4447,
+      "lon": 0.709,
+      "agl": 180,
+      "hdg": 75,
+      "pitch": -0.32,
+      "speed": 0,
+      "href": "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.44470,0.70900,180,75",
+      "hlen": 2,
+      "hstate": null,
+      "panel": null,
+      "hudx": false,
+      "cardOff": true,
+      "posHist": 0,
+      "backState": {
+       "pushed": false,
+       "armed": false,
+       "acted": false,
+       "ignorePop": 0
+      },
+      "canBack": 0,
+      "view": null,
+      "layers": {
+       "g:sat": "not loaded",
+       "g:navigator": "on",
+       "g:highway": "off",
+       "g:map": "off",
+       "g:slate": "off",
+       "g:lidar": "off",
+       "grid:400": "not loaded",
+       "grid:275": "not loaded",
+       "grid:132": "off",
+       "grid:66": "off",
+       "pylons": "on",
+       "grid:subs": "not loaded",
+       "repd": "off",
+       "flow": "off",
+       "labels": "on",
+       "meshes": "not built",
+       "dated": "not built"
+      },
+      "ls": {
+       "p-stick-fb": "1"
+      },
+      "mark": null,
+      "life": [
+       [
+        "pageshow",
+        false,
+        2426
+       ]
+      ],
+      "after": null,
+      "navType": "navigate",
+      "nrr": null,
+      "ready": true
+     }
+    ],
+    [
+     "before",
+     {
+      "lat": 51.462,
+      "lon": 0.733,
+      "agl": 420,
+      "hdg": 200,
+      "pitch": -0.95,
+      "speed": 0,
+      "href": "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200",
+      "hlen": 3,
+      "hstate": {
+       "pilotBack": 1
+      },
+      "panel": "menu",
+      "hudx": false,
+      "cardOff": true,
+      "posHist": 2,
+      "backState": {
+       "pushed": true,
+       "armed": true,
+       "acted": true,
+       "ignorePop": 0
+      },
+      "canBack": true,
+      "view": null,
+      "layers": {
+       "g:sat": "not loaded",
+       "g:navigator": "on",
+       "g:highway": "off",
+       "g:map": "off",
+       "g:slate": "on",
+       "g:lidar": "off",
+       "grid:400": "not loaded",
+       "grid:275": "not loaded",
+       "grid:132": "not loaded",
+       "grid:66": "not loaded",
+       "pylons": "off",
+       "grid:subs": "not loaded",
+       "repd": "failed",
+       "flow": "off",
+       "labels": "on",
+       "meshes": "not built",
+       "dated": "not built"
+      },
+      "ls": {
+       "p-darkfx-on": "1",
+       "p-grid-on": "{\"66\":true,\"132\":true,\"275\":true,\"400\":true,\"subs\":true}",
+       "p-stick-fb": "1",
+       "p-pylons-on": "0"
+      },
+      "mark": null,
+      "life": [
+       [
+        "pageshow",
+        false,
+        2426
+       ]
+      ],
+      "after": null,
+      "navType": "navigate",
+      "nrr": null,
+      "ready": true
+     }
+    ],
+    [
+     "seethrough",
+     {
+      "href": "http://localhost:43357/kuiper-belt/see-through/#key=k1&space=s1&sub=Grain&view=3d",
+      "hlen": 4,
+      "life": [
+       [
+        "pageshow",
+        false,
+        286
+       ]
+      ],
+      "ref": "http://127.0.0.1:44021/"
+     }
+    ],
+    [
+     "after",
+     {
+      "lat": 51.462,
+      "lon": 0.733,
+      "agl": 420,
+      "hdg": 200,
+      "pitch": -0.95,
+      "speed": 0,
+      "href": "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200",
+      "hlen": 4,
+      "hstate": {
+       "pilotBack": 1
+      },
+      "panel": "menu",
+      "hudx": false,
+      "cardOff": true,
+      "posHist": 2,
+      "backState": {
+       "pushed": true,
+       "armed": true,
+       "acted": true,
+       "ignorePop": 0
+      },
+      "canBack": true,
+      "view": null,
+      "layers": {
+       "g:sat": "not loaded",
+       "g:navigator": "on",
+       "g:highway": "off",
+       "g:map": "off",
+       "g:slate": "on",
+       "g:lidar": "off",
+       "grid:400": "not loaded",
+       "grid:275": "not loaded",
+       "grid:132": "not loaded",
+       "grid:66": "not loaded",
+       "pylons": "off",
+       "grid:subs": "not loaded",
+       "repd": "failed",
+       "flow": "off",
+       "labels": "on",
+       "meshes": "not built",
+       "dated": "not built"
+      },
+      "ls": {
+       "p-darkfx-on": "1",
+       "p-grid-on": "{\"66\":true,\"132\":true,\"275\":true,\"400\":true,\"subs\":true}",
+       "p-stick-fb": "1",
+       "p-pylons-on": "0"
+      },
+      "mark": "same-document",
+      "life": [
+       [
+        "pageshow",
+        false,
+        2426
+       ],
+       [
+        "pagehide",
+        true,
+        10099
+       ],
+       [
+        "vis",
+        "hidden",
+        10150
+       ],
+       [
+        "vis",
+        "visible",
+        11685
+       ],
+       [
+        "pageshow",
+        true,
+        11689
+       ]
+      ],
+      "after": "{\"href\":\"http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200\",\"persisted\":true,\"hlen\":3}",
+      "navType": "navigate",
+      "nrr": null,
+      "ready": true
+     }
+    ]
+   ],
+   "browser": "158.0.8127.88",
+   "flips": {
+    "grid:132": [
+     "off",
+     "not loaded"
+    ],
+    "grid:66": [
+     "off",
+     "not loaded"
+    ],
+    "pylons": [
+     "on",
+     "off"
+    ],
+    "repd": [
+     "off",
+     "failed"
+    ],
+    "flow": [
+     "off",
+     "off"
+    ],
+    "labels": [
+     "on",
+     "on"
+    ],
+    "g:slate": [
+     "off",
+     "on"
+    ]
+   },
+   "back_commit_to_ready_s": 0.33,
+   "diff": {
+    "restored_from_bfcache": true,
+    "metres": 0.0,
+    "heading_deg": 0,
+    "height_m": 0,
+    "pitch_before": -0.95,
+    "pitch_after": -0.95,
+    "view_before": null,
+    "view_after": null,
+    "layers_changed": {},
+    "panel": [
+     "menu",
+     "menu"
+    ],
+    "posHist": [
+     2,
+     2
+    ],
+    "hstate": [
+     {
+      "pilotBack": 1
+     },
+     {
+      "pilotBack": 1
+     }
+    ],
+    "backState": [
+     {
+      "pushed": true,
+      "armed": true,
+      "acted": true,
+      "ignorePop": 0
+     },
+     {
+      "pushed": true,
+      "armed": true,
+      "acted": true,
+      "ignorePop": 0
+     }
+    ],
+    "href": [
+     "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200",
+     "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200"
+    ]
+   },
+   "second_back": {
+    "href": "http://127.0.0.1:44021/pilot/index.html?offline=1#at=51.46200,0.73300,420,200",
+    "pilot": true,
+    "mark": "same-document",
+    "hlen": 3,
+    "hstate": {
+     "pilotBack": 1
+    },
+    "lat": 51.462,
+    "lon": 0.733,
+    "agl": 420,
+    "hdg": 200,
+    "panel": null,
+    "backState": {
+     "pushed": true,
+     "armed": true,
+     "acted": true,
+     "ignorePop": 0
+    },
+    "url_changed": false,
+    "moved_m": 0.0
+   },
+   "cdp_bfcache_not_used": [],
+   "page_errors": []
+  }
+ ],
+ "webkit": "BrowserType.launch: Executable doesn't exist at /opt/pw-browsers/webkit-2359/pw_run.sh\n\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n\u2551 Looks like Playwright was just installed or updated.       \u2551\n\u2551 Please run the following command to download new browsers: \u2551\n\u2551                                                            \u2551\n\u2551     playwright install                                     \u2551\n\u2551                                                            \u2551\n\u2551 <3 Playwright Team                                         \u2551\n\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d"
+}
