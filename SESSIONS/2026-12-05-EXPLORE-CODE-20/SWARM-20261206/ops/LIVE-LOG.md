@@ -97,3 +97,11 @@ Verdict: Train 4b (132 kV now) is live: cosmic d2988c0. Known and shipped as in 
 - cosmic main 05bac4e..4ba6e44 by the coordinator as WP01: tools/explore/theme/pilot-live.json names generation 202612070045-05bac4e (4b content) as live; pilot-state.md regenerated. No workflow file. Guard GREEN.
 - From now on every build is a preview; explore-code/pilot/ serves only what the pointer names (also through the 03:41Z nightly rebuild).
 - Way back: git revert 4ba6e44.
+
+## 01:34Z 7 Dec (GitHub clock): read-back of the first pointer (cosmic main 4ba6e44, pushed by the coordinator 01:32:04Z), by Z3
+- Deploy: explore-code run 47729649809, FAST path (plan 01:32:08-15, fast 01:32:17-43, build skipped, deploy success 01:33:03Z); the fast job's log: "drone_fast publish: generation 202612070132-4ba6e44 published; live 202612070045-05bac4e (preview 202612070132-4ba6e44); 2 generations; chain continued".
+- Served (WebFetch, text through a small model, markers not bytes): explore-code/pilot-generations.json: live 202612070045-05bac4e, live_decided_by tools/explore/theme/pilot-live.json, preview 202612070132-4ba6e44, chain continued; 2 generations (05bac4e full run 47724064287 digest 3c1b20c7...; 4ba6e44 drone-view-fast run 47729649809 digest 6a7a9b71...).
+- pilot/build.json: sha 05bac4e, release full run 47724064287, consistent_with_estate true (pilot/ = the pinned 4b generation, not the new commit).
+- Served copy of tools/explore/theme/pilot-live.json: generation 202612070045-05bac4e, previous_generation null, manifest_sha256 126dd387b68b..., shell 8dd0c581b38fc0d7, 53 cartridges, checks chromium_mobile pass and webkit pass.
+- Not checked: bytes (the site host is refused to curl here), anything in a real phone.
+Verdict: the pointer is live; Drone View live = generation 202612070045-05bac4e (train 4b content). Way back: git revert 4ba6e44.
