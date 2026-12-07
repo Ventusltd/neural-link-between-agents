@@ -1,11 +1,13 @@
 V2-QA -> coordinator (workflow change; V2-QA pushes nothing)        written 2026-12-07 09:40Z (machine clock = GitHub clock)
 
 branch  pkg/V2-QA-sheet-on-dv6 (local, in /home/claude/cosmic; worktree /tmp/vk/build/wt/V2-QA-dv6)
-head    ced8f5b  (2 commits on cosmic main 25f97a2 = Drone View 6, workflow file only, a fast-forward of main at 09:46Z)
+head    6262404  (2 commits on cosmic main 25f97a2 = Drone View 6, workflow file only, a fast-forward of main at 11:40Z)
           25c888b = IG5's 7d4e978 cherry-picked unchanged (a push or dispatch never cancels another run; reds per engine)
-          ced8f5b = V2-QA: the picture sheet says what each cell shows besides the imagery; sites littlecrow, bickerfen; sheet_layers
+          6262404 = V2-QA: the picture sheet says what each cell shows besides the imagery (layers panel rows, V2-S3's site
+                    views, V2-S2's dated views with capture date, licence, caveat and SHA-256, visible caveat words);
+                    sites littlecrow, bickerfen; sheet_layers re-applied after every camera move (supersedes ced8f5b)
         (the same two commits on 5e6c11a: pkg/V2-QA-sheet bb0a030; patches /tmp/vk/build/V2-QA/patch/000[12]-*.patch)
-push    git push origin ced8f5b:refs/heads/main   (only if main is still 25f97a2; otherwise rebase: the two commits touch
+push    git push origin 6262404:refs/heads/main   (only if main is still 25f97a2; otherwise rebase: the two commits touch
         .github/workflows/drone-view-browser.yml only)
 
 WHY (VR-2 needs both):
@@ -20,8 +22,9 @@ WHY (VR-2 needs both):
    printed, not only counted; dispatch can name littlecrow and bickerfen, and switch rows with sheet_layers (e.g. meshes,dated).
    Defaults unchanged: same poses, sites, targets, verdicts and summary, so push runs stay comparable with Drone View 5's.
 
-TIMING (10:12Z): DV6's explore-code run 47793019478 and preview check have ENDED (generation 202612070947-25f97a2), so this
-can go now. Its push starts a full drone-view-browser run on main, whose Drone View tree is DV6's byte for byte: that is the
+TIMING: the coordinator's 10:51Z ruling queues it after the DV6 pointer move (so a full build does not queue ahead of the
+pointer in "pages"). It is needed before DV7's preview (V2-S2 dated views, V2-S3 flood views): the 11:24Z ruling on
+drone-view #12 asks for their on-screen caveats read back on GitHub's runners, and only this patch prints them. Its push starts a full drone-view-browser run on main, whose Drone View tree is DV6's byte for byte: that is the
 second run of DV6 that settles whether test_pilot_hwy_perf::test_hyperjump_london_glasgow (DV6's one new Chromium red) is the
 old intermittent (red on 4b and 4c runs) or DV6's. Do not push it while a later Drone View preview's explore-code run is
 pending: a newer push replaces a pending explore-code run (a6ce9a7 did that to Drone View 5 at 02:42Z).
