@@ -1,0 +1,93 @@
+diff --git a/tools/explore/theme/headless/test_layers_panel.mjs b/tools/explore/theme/headless/test_layers_panel.mjs
+index a01fcc1..e4bd6de 100644
+--- a/tools/explore/theme/headless/test_layers_panel.mjs
++++ b/tools/explore/theme/headless/test_layers_panel.mjs
+@@ -93,15 +93,25 @@ if (fs.existsSync(MODULE)) {
+   // TF20's LAYER_WORDS (pkg/TF20-4 f559698): a model layer's row says how its things are placed and drawn
+   t.ok('the pylons row says estimated positions, procedural shape and sag (TF20)', () => assert.ok(row(rows, 'pylons').text.includes('Pylons: estimated positions (mapped points of the line); shape and sag procedural (by voltage class)'), row(rows, 'pylons').text));
+   t.ok('the substations row says mapped points and outlines, procedural columns (TF20)', () => assert.ok(row(rows, 'grid:subs').text.includes('Substations: mapped points and outlines (OpenStreetMap); columns by voltage class (procedural)'), row(rows, 'grid:subs').text));
+-  t.ok('labels, meshes and dated views have no switch here, and say so', () => {
++  t.ok('labels and dated views have no switch here, and say so', () => {
+     assert.ok(row(rows, 'labels').disabled && /no switch of their own yet/.test(row(rows, 'labels').text));
+     // V2-S2: with pilot-dated.js in the tree the dated row says why it has no switch here (no index published, or the
+     // module waits for 20 km), never "not in this release"; without it, as before
+     const dated = fs.existsSync(path.join(THEME, 'pilot-dated.js'));
+-    for (const id of ['meshes', 'dated']) assert.ok(row(rows, id).disabled && row(rows, id).state === 'not-loaded' &&
+-      (id === 'dated' && dated ? /not loaded · (no dated pictures are published for Drone View yet|loads when you first come below 20 km)/.test(row(rows, id).text) && !/not in this release/.test(row(rows, id).text)
++    for (const id of ['dated']) assert.ok(row(rows, id).disabled && row(rows, id).state === 'not-loaded' &&
++      (dated ? /not loaded · (no dated pictures are published for Drone View yet|loads when you first come below 20 km)/.test(row(rows, id).text) && !/not in this release/.test(row(rows, id).text)
+         : /not loaded · not in this release/.test(row(rows, id).text)), id + ': ' + row(rows, id).text);
+   });
++  // LiDAR massing (V2-L3, pilot-massing.js): with its module in the tree the row answers for it; while no site has passed its
++  // check (V2-L2) it says it is held, or, before its lazy module loads, when it loads; never a switch that does nothing
++  const massing = fs.existsSync(path.join(THEME, 'pilot-massing.js'));
++  t.ok(massing ? 'LiDAR massing says where and when it loads (its switch on), or why it is held' : 'LiDAR massing: not in this release, no switch', () => {
++    const r = row(rows, 'meshes'), near = /not loaded · loads below 2,000 m within 2 km of/.test(r.text);
++    assert.equal(r.state, 'not-loaded', 'meshes: ' + r.text);
++    assert.match(r.text, massing ? /not loaded · (loads below 2,000 m within 2 km of|held: no site has passed its check|its module loads below 2,000 m)/ : /not loaded · not in this release/, r.text);
++    if (near) assert.ok(!r.disabled && r.checked === 'true', 'a shown site: the switch is on and can be used: ' + r.text);   // like pylons before they load
++    else assert.ok(r.disabled, 'nothing to switch yet: ' + r.text);
++  });
+   t.ok('flow, switched on but not drawn, says "off here" and why (coordinator\'s words)', () => {
+     const r = row(rows, 'flow');
+     if (a.eval(() => PILOT.darkfx && PILOT.darkfx.status().on && !PILOT.darkfx.status().active)) assert.match(r.text, /off here · its switch is on; drawn only with the dark grid \(VIEW\)/, r.text);
+diff --git a/tools/explore/theme/pilot-layers.js b/tools/explore/theme/pilot-layers.js
+index 152af31..38e21ea 100644
+--- a/tools/explore/theme/pilot-layers.js
++++ b/tools/explore/theme/pilot-layers.js
+@@ -66,7 +66,7 @@
+     { id: 'repd', title: 'REPD projects', says: 'REPD projects: register locations (DESNZ REPD via GridAtlas); size "not stated" where unknown' },
+     { id: 'flow', title: 'Flow', says: 'Flow: moving dots only on overhead sections seen from above (illustrative, not live)' },
+     { id: 'labels', title: 'Labels', says: 'Labels: names from the mapped data' },
+-    { id: 'meshes', title: 'LiDAR substation massing', says: 'LiDAR-derived (EA LiDAR, survey year not stated), metre scale, not a survey' },   // 0.1.3 reads 'survey years from the manifest': no year until built (TF20's rule)
++    { id: 'meshes', title: 'LiDAR substation massing', says: 'LiDAR-derived (EA composite, survey years vary), not a survey · survey year not stated' },   // the order's words (VR-2, V2-L3) and TF20's year rule; pilot-massing.js gives its own once loaded
+     { id: 'dated', title: 'Dated views of the site (5 x 5 km)',
+       says: 'Dated views: each picture with its date and source, shown over the satellite inside the box, one at a time; added, never replacing' }
+   ];
+@@ -170,6 +170,7 @@
+       var lz = lazyOf('dated');
+       if (lz) return { state: 'not loaded', note: 'loads when you first come below ' + lz + ' (the dated pictures of a site you arrive at)', fixed: true };
+     }
++    var own = ownRow(L.id); if (own) return own;
+     return { state: 'not built', note: 'not in this release', fixed: true };
+   }
+   function lazyOf(name) {   // the height a lazily loaded module waits for (pilot-need.js list), in words, or null
+@@ -179,6 +180,21 @@
+     }
+     return null;
+   }
++  // A layer that is its own module answers for its row (V2-L3): PILOT[mod].row() -> { state, note, word, fixed, intent } and
++  // PILOT[mod].set(on). Before the module has loaded, B14's loader says whether it is in this release: listed in a pilot-lazy
++  // meta is 'not loaded' (with when it loads), not listed is 'not built'.
++  var OWN = { meshes: { mod: 'massing', when: 'its module loads below 2,000 m; a site shows only once it has passed its check against satellite pictures' } };
++  function ownMod(id) { var o = OWN[id], m = o && P[o.mod]; return m && typeof m.row === 'function' && typeof m.set === 'function' ? m : null; }
++  function ownRow(id) {
++    var o = OWN[id]; if (!o) return null;
++    var m = ownMod(id), r = null;
++    if (m) { try { r = m.row(); } catch (e) { r = null; } return r && STATES[r.state] ? r : { state: 'failed', note: 'its module did not answer' }; }
++    var e = null; try { e = P.need && P.need.list ? P.need.list().filter(function (x) { return x.name === o.mod; })[0] : null; } catch (x) { e = null; }
++    if (!e) return null;
++    if (e.state === 'failed') return { state: 'failed', note: 'its module did not load', fixed: true };
++    if (e.state === 'loading') return { state: 'loading', note: 'loading its module', fixed: true };
++    return { state: 'not loaded', note: o.when, fixed: true };
++  }
+   function setToday(id, on) {
+     var g = null, L = null, i;
+     for (i = 0; i < GROUNDS.length; i++) if (GROUNDS[i].id === id) g = GROUNDS[i];
+@@ -216,6 +232,7 @@
+       else { layerWant = !!on; holdUntilLoaded(); }   // no GRID row and not loaded yet: kept for this page, applied on arrival
+       return layerToday(L).state;
+     }
++    var om = ownMod(L.id); if (om) { try { om.set(!!on); } catch (e) { /* the row keeps its last true state */ } }
+     return layerToday(L).state;
+   }
+   // a module's own row in GRID, by its attribute (GridAtlas layer-control-found-by-data-layer-id); this module draws nothing
+@@ -232,7 +249,7 @@
+     catalogue: function () {
+       return {
+         grounds: GROUNDS.map(function (g) { var s = groundToday(g); return { id: g.id, title: g.title, says: g.says, state: s.state, note: s.note || '' }; }),
+-        layers: LAYERS.map(function (L) { var s = layerToday(L); return { id: L.id, title: L.title, says: L.says, state: s.state, word: s.word || '', note: s.note || '', retry: !!s.retry, fixed: !!s.fixed, intent: s.intent }; })
++        layers: LAYERS.map(function (L) { var s = layerToday(L); return { id: L.id, title: L.title, says: s.says || L.says, state: s.state, word: s.word || '', note: s.note || '', retry: !!s.retry, fixed: !!s.fixed, intent: s.intent }; })
+       };
+     },
+     set: setToday
