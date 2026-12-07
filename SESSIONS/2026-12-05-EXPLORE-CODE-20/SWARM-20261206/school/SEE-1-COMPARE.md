@@ -1,10 +1,9 @@
 # SEE-1 compare: the same substations in See Through and in Drone View 5 (ST-2)
 
 ST-2, the comparison lane of SEE-1 (owner addendum 69; Eggborough added and addendum 71, "adopt See Through's code
-verbatim", relayed by the coordinator at about 09:55Z). Machine clock, 7 December 2026, 09:36Z to 10:24Z
-(before half; the after half follows run 6).
-This page is the "before" half of the evidence for ST-3's adoption: one browser run is kept for the "after" picture on
-ST-3's package, with the same script and poses. Everything below was measured here unless it names another source.
+verbatim", relayed by the coordinator at about 09:55Z). Machine clock, 7 December 2026, 09:36Z to 10:47Z
+(the after half was dropped: addendum 74).
+Everything below was measured here unless it names another source.
 
 ## For the owner, in five lines
 
@@ -49,14 +48,13 @@ The 400 kV Thorpe Marsh Substation (row 530, 204 x 185 m) is 460 m behind the ow
 
 ## How it was seen
 
-- Five browser runs of the six granted (run 6 kept for ST-3's after picture), each through brun.sh: headless Chromium
+- Five browser runs of the six granted (the sixth not used: addendum 74), each through brun.sh: headless Chromium
   158.0.8127.88 with SwiftShader (`--use-angle=swiftshader --enable-unsafe-swiftshader`), 390 x 844, DPR 2, touch,
   iPhone user agent, reduced motion off, service workers blocked. Script: /tmp/vk/build/ST-2/scripts/st2_bench.py.
   Run 1 (09:50Z): See Through's end states and its model through Drone View's camera. Run 2 (09:58Z): Drone View 5's
   arrival and frame time, and See Through on the real clock. Runs 3 (10:14Z) and 4 (10:19Z): void sequences (my clock
   error, below). Run 5 (10:21Z, 48 s): void, my pause margin of 10 ms was already past; Playwright's words: "Clock.pause_at:
-  Error: Cannot fast-forward to the past". Run 6: kept for ST-3's after picture, with See Through's arrival sequence
-  in the time left.
+  Error: Cannot fast-forward to the past". Run 6: not used.
 - The proxy refuses the outside hosts. Its words, from curl, for basemaps.cartocdn.com, server.arcgisonline.com,
   s3.amazonaws.com, overpass-api.de, ventusltd.github.io and code.globalgrid2050.com:
   `curl: (56) CONNECT tunnel failed, response 403`. Not retried or routed round. So, in these pictures:
@@ -138,9 +136,8 @@ Counts are the renderers' own: See Through's `SeeThrough3D.state().stats`, Drone
   3.0 s; busbars draw themselves from 3.5 s; bays and droppers from 3.6 s; towers rise outward from 4.1 s to 8.3 s
   (0.7 s each), each span strung when both its towers stand (0.55 s); the busbars flash as the last span is strung and
   settle to full colour. The camera reframes (pitch 62 over 2 s), draws back as the towers march (pitch 64, zoom -0.4
-  over 4.2 s), then orbits, easing up to 4.5 degrees a second. A picture-by-picture record of this build-up comes
-  with run 6, after ST-3's after picture: runs 3 to 5 failed on my clock handling (below), and run 2's real-clock
-  frames show only the end state here.
+  over 4.2 s), then orbits, easing up to 4.5 degrees a second. No picture-by-picture record: runs 3 to 5 failed on my
+  clock handling (below), and run 2's real-clock frames show only the end state here; the schedule below is exact.
 The build-up per site, from model.js itself run in node with the inputs the page gave it here (outline, GridAtlas
 lines, no Overpass detail; /tmp/vk/build/ST-2/scripts/st_timeline.cjs, output st_timeline.json). It reproduces the
 page's segment counts exactly (17,873, 220, 17,480, 10,707). Times in seconds from the start of the build-up:
@@ -268,7 +265,7 @@ f0181ce54075ab153fbc1b06b1f764f43b0a9b6749aa3791a0572d91c232cba0  shots/both/dv5
   its end: their "sequence" frames all show the finished model, which stand as end states, not as a sequence. Run 3
   (paused before the build) fired every pending timer, the line files' 30 s abort timers among them, so its models were
   built without lines (LINES OFFLINE): its pictures are not used. Run 5 passed seconds with too small a margin and
-  stopped at once (above). Run 6 passes seconds with a one-second margin. Not a vaccine for the
+  stopped at once (above). Not a vaccine for the
   products; a lesson for the rig, filed with the run.
 - The Eggborough position is a reconstruction; the owner's screenshot gave heading and height only.
 - `gh release view lidar-tr06` was refused, word for word: "non-200 OK status code: 403 Forbidden body: GitHub GraphQL is
@@ -279,9 +276,31 @@ f0181ce54075ab153fbc1b06b1f764f43b0a9b6749aa3791a0572d91c232cba0  shots/both/dv5
 - Not a vaccine: a comparison of designed behaviour (the BY_RULE flag and the seen gate are deliberate), evidence for
   ST-3 and a ruling, not a code fault.
 
-## After: ST-3's package (to come)
+## Black cells in the satellite ground (for FLY-1)
 
-Run 6, kept for this: the same four poses on ST-3's build with the same script (`st2_bench.py --part dv --dv-site
-<ST-3 site> --label st3`, with See Through's arrival sequence after it), then a sheet per site: See Through | Drone View
-5 | ST-3. The check for ST-3: gaps 1, 2, 3 and 5 should close at Thorpe Marsh, Bicker Fen and Eggborough; Cleve Hill
-should stay nearly flat in both (gap 7).
+- My local Drone View pictures cannot show them: Esri imagery was refused here, so every Drone View picture above
+  stands on its "Imagery offline: stylised grid" ground; no black mark in them is an imagery fault.
+- The live satellite renders exist only on GitHub (pictures not downloadable here). Their logs give a dark share:
+  pixels under grey 12 in the box (20,150)-(370,650) of the 390 x 844 phone picture (drone-view-browser.yml:594-600).
+  Run 47740773735, job "sheet chromium-mobile", 03:13-03:15Z, live page and 5e6c11a identical:
+  | place (pose) | 233 m, tilt 12 | 500 m, tilt 35 | 2,500 m, tilt 35 |
+  |---|---|---|---|
+  | Thorpe Marsh (53.5755438,-1.0894264, hdg 240) | 34 tiles, dark 0.058 | 9 tiles, 0.060 | 0 tiles, 0.107 |
+  | Abham | 40 (34 live), 0.003 | 14, 0.003 | 0, 0.081 |
+  | Cleve Hill | 43, 0.013 | 0, 0.007 | 0, 0.118 |
+  | 275 kV line W of Thorpe Marsh | 29, 0.006 | 14, 0.002 | 5, 0.137 |
+  All with 0 tiles failed and the credit naming Esri.
+- Where and why (my reading, not verified on a picture): the near-black share jumps to 8 to 14 % at 2,500 m, tilt 35,
+  at all four places, and there the cell counted no new tile (or 5). At tilt 35 the horizon is above the box
+  (y about 56 px), so the box is all ground: about a tenth of the ground then shows near-black. That fits ground left
+  outside the imagery tile window at that height, showing the dark base colour (#020507), rather than tiles that failed
+  (0 failed). At 233 m the share is 0.3 to 6 %, Thorpe Marsh highest (its fields, water and the sky edge are candidates).
+  FLY-1 can confirm from the sheet cells (artifacts of run 47740773735) at those poses.
+
+## After: not taken
+
+The owner ruled at 10:35 (addendum 74) to leave See Through unchanged and deep-link to it from Drone View, and ST-3
+stopped at 10:40Z, so run 6 was not used. What exists: ST-3's pkg/ST-3 6533527 with WP01's three hunks (inject.py,
+pilot.html, LICENSE-MANIFEST.md, as in ST-3's ST-3-ci tree) built at /tmp/vk/build/ST-2/site/st3; on A2's harness the
+cartridge picks Eggborough row 2057 although PILOT.seen says hidden (gap 2 would close), and the vendored script does
+not load there, so only a browser could show it.
