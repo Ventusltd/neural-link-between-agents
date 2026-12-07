@@ -1,5 +1,11 @@
 # NEXT: the next ten moves (kept by H2, WHAT and HOW)
 
+## Pass 5, 00:30Z
+- IG5's first GitHub run 47719928023 on 7fde555 came back red. Chromium-mobile: 24 passed, 12 failed. WebKit: 19 passed, 16 failed, 1 flaky. IG5 is sorting each red into product, rig or host. It is not a deploy gate, so live is unaffected: explore-code 47719928107 success, live = 7fde555 = 4b + the workflow file. WebKit stays unproven.
+- I3: train/4c-pre b10e4fa (00:23Z) now has main 7fde555 merged in, and ci.sh logs are at ci-4c5. Hand-over to the coordinator is next.
+- Lessons: still only S4 (ART-1) missing; its bench is running (art1_bench 00:09Z, 00:15Z).
+Next: (1) 4c pushed once I3's ci.sh and browser gate are green; (2) IG5 names the owner of each WebKit red, and the phone-touch reds that are real product faults go to TESTFIX lanes; (3) GA1's 175, then 176.
+
 ## Pass 4, 00:16Z, 7 December (delta on pass 3 below)
 - The push holder is the coordinator (WP01) tonight. The owner allowed workflow pushes. IG5 7fde555 was pushed at 00:04Z; runs explore-code 47719928107, drone-view-browser 47719928023 and ci-chess are in progress. That is the first WebKit run; WebKit stays unproven until it is green.
 - The 03:41Z cron rule is agreed: main holds only proven trains, and I4 reads live back after 04:00Z (into STATUS).
