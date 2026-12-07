@@ -59,7 +59,11 @@ The uneven frame rate and the live tree were not run. The order to divert to the
   - TF15's panel gets PILOT.groundViews(): 'imagery', 'ground' and 'land', plus a 'ground' event.
   - The test passes 20 checks; it is red on 4c-pre because the switches are missing there. test_pilot_view.py now expects 5 views, and the Y key reaches the two new ones. test_pilot_horizon.py is unchanged.
 - **H1's imagery stop.** It is already fixed on train/4c-pre and train/5-pre by B06's srcOpen (one probe every 30 s) and healTiles (on 'online' and on tab return). It is still present on live main 05bac4e (pilot.js:177). headless/test_imagery_retry.mjs passes 3 checks on 4c-pre and fails PROBE ("9 then 9") on main.
-- **Pending when this was written:** ci.sh at priority 3, with LINE_POINTS and PYLONS_FP, queued behind about 12 runs, and the picture sheet (brun ticket 106, about 02:12Z): 3 views at ART-1's places and heights, plus test_pilot_view.py's browser half.
+- **Results.**
+  - ci.sh with cvaa on 6939d7b (priority 3, LINE_POINTS and PYLONS_FP set): "ci.sh GREEN: 0 broken, 16 expected, 1 not run" and "cvaa GREEN: 0 broken findings".
+  - Browser sheet (Chromium 390x844, touch): /tmp/vk/build/TF1/shots/ground-6939d7b/sheet-ground-6939d7b.png. The Dark navigator looks the same as Satellite with imagery refused: 0 to 4% of map pixels differ, from moving flow dots and notes shown at other moments. The Slate ground shows land and sea at the whole country.
+  - test_pilot_view.py: 11 passed, 1 failed. The failure is test_no_lidar_in_flight, which also fails on 4c-pre: the London to Edinburgh flight takes 2.75 s on both trees, and the test expects 8 s or more, a timing from before train 4. That test is for WP13 to update.
+  - Not done: extending the grid toward the horizon (the coordinator's optional third item). The owner's ruling put the look first, and no sheet has shown a gap worth closing.
 
 ## Findings
 - Satellite tiles cannot be reached from the build machine, so "no black ground" cannot be proved by the swarm. not a vaccine: the machine's network, not a tree.
