@@ -1,0 +1,33 @@
+base 5e6c11a start 03:19:26Z
+test_card_not_live.mjs:  xfail core card: a data card from any module says it is not live and not a connection study (REPD, UKPN, find, Nearest) (needs TF20's pilot.js hunk (WP01): /tmp/vk/build/TF20/HUNKS/pilot.js.diff): ✕ TEST Test site 52.00000, -1.00000 400 kV · operator not mappedFly here Pilot needs JavaScript to fl
+test_model_labels.mjs:  xfail ground from the LiDAR survey: the readout says measured, with the survey year or that it is not stated (needs TF20's pilot.js hunk (WP01): /tmp/vk/build/TF20/HUNKS/pilot.js.ground-words.diff): 12 m AMSL · you 242 m AMSL
+test_model_labels.mjs:  xfail over the survey's feathered edge: the readout says blended (needs TF20's pilot.js hunk (WP01): /tmp/vk/build/TF20/HUNKS/pilot.js.ground-words.diff): 12 m AMSL · you 242 m AMSL
+test_model_labels.mjs:  xfail PILOT.groundWords(lat, lon) gives the same words to other modules (Go to, the view in words, the walk) (needs TF20's pilot.js hunk (WP01): /tmp/vk/build/TF20/HUNKS/pilot.js.ground-words.diff): The input did not match the regular expression /\bLiDAR and terrain model blended \(edge of the sur
+test_model_labels.mjs:  xfail ENGINE-1 lookups return a label with every value (not built yet: ENGINE-1 towerHeight and siteMassing (LIDAR-1-PROCEDURAL-SPEC.md section 4; pkg/ENGINE-1, ART-1)): no grid-engine.mjs in this tree
+test_model_labels.mjs:  xfail ENGINE-1 catalogue: every ground says what it is made of (not built yet: ENGINE-1 GROUNDS and LAYERS (facade 0.1.2, pkg/ENGINE-1)): no catalogue
+test_model_labels.mjs:  xfail ENGINE-1 catalogue: every model layer's title says how its things are placed or drawn (not built yet: ENGINE-1 GROUNDS and LAYERS (facade 0.1.2, pkg/ENGINE-1)): no catalogue
+test_model_labels.mjs:  xfail views: every ground view row says what its ground is (terrain model, procedural, measured LiDAR with its year, or no heights) (not built yet: each ground view row names its ground (owner addendum 62, TF15; words: VIEW_WORDS in model_words.mjs)): sat: Satellitedefault
+test_model_labels.mjs:  xfail layers: every layer row says its state (not loaded when it is not, never a count of 0); a model layer says how it is placed and drawn (not built yet: the views and layers panel (owner addendum 62, TF15): rows with data-p-view, and data-p-layer with data-p-state): no [data-p-layer][data-p-sta
+test_arrival_inspect.mjs       ok  19.62 s  arrival and inspection (recordings B, C, E, F): 23 checks passed in 19.34 s
+test_art1_gate.mjs             ok  27.97 s  ART-1 gate (lattice towers and raised conductors at the benchmark places): 99 checks passed in 27.79 s
+test_back_gridatlas_label.mjs  ok   3.80 s  back: the top-left link says where it goes after a GridAtlas hand-off: 9 checks passed in 3.63 s
+test_card_not_live.mjs         ok   2.59 s  cards say illustrative public data, not live (TF20): 23 checks passed, 1 xfail in 2.44 s
+test_duplicate_label.mjs       ok   3.54 s  duplicate label (one place, one name): 7 checks passed in 3.40 s
+test_ground.mjs                ok  30.42 s  ground views: the stylised grid kept, imagery off, the slate ground (TF1): 20 checks passed in 30.19 s
+test_ground_unknown_words.mjs  ok   1.99 s  no "above ground" where the ground is unknown (TF20): 7 checks passed in 1.84 s
+test_h13_voltages.mjs          ok   8.37 s  H13 (four voltages at street, regional and national height): 18 checks passed in 8.18 s
+test_h17_grid_off.mjs          ok   3.79 s  H17 (GRID off: no line, tower or dot anywhere): 16 checks passed in 3.63 s
+test_imagery_retry.mjs         ok   6.54 s  satellite imagery comes back after a weak start (TF1, H1): 3 checks passed in 6.43 s
+test_lidar_relief.mjs          ok  10.82 s  LiDAR relief layer over the satellite in TR06 (LIDAR-1): 9 checks passed in 10.62 s
+test_lod_units.mjs             ok   0.16 s  lod units: 7 checks passed
+test_model_labels.mjs          ok   2.57 s  model labels: measured, LiDAR-derived, procedural (TF20): 6 checks passed, 8 xfail in 2.40 s
+test_need.mjs                  ok  13.74 s  need (modules fetched when first needed): 9 checks passed in 13.19 s
+test_no_tower_coarse.mjs       ok   3.59 s  no tower on the coarse copy: 53 checks passed
+test_pylons.mjs                ok  48.10 s  pylons (at the mapped points of overhead lines): 39 checks passed in 47.88 s
+test_pylons_row.mjs            ok   4.73 s  the GRID panel's Pylons row: a way back to the stylised grid without pylons: 5 checks passed in 4.43 s
+test_repd_zero_not_stated.mjs  ok   1.51 s  REPD: capacity not stated reads not stated, never 0 MW (TF20): 9 checks passed in 1.35 s
+test_selfcheck.mjs             ok   2.66 s  self-check: 26 checks passed in 2.55 s
+test_stray_line.mjs            ok   1.85 s  stray line (GRID off over London): 16 checks passed in 1.73 s
+test_wide_kinds.mjs            ok   8.43 s  wide kinds (132 and 66 kV at every height): 34 checks passed in 8.20 s
+21 files, 0 failed, 206.8 s in all (theme /tmp/vk/build/MOD-1/base5/tools/explore/theme)
+exit 0 at 03:22:53Z
