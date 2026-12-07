@@ -1,0 +1,57 @@
+From 7d4e978d957bd49842acd346a8efe3550c3f9d86 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 02:40:21 +0000
+Subject: [PATCH] drone-view-browser: a push never cancels another push's run;
+ the summary lists reds engine by engine (IG5)
+
+1. Concurrency: the group was per event and ref with cancel-in-progress, so a new push to main cancelled the running
+push run, which is release evidence: Drone View 5's push was held back at 02:26Z to protect run 47735034063. Now only a
+pull request's newer run replaces its older one; every push and every dispatch keeps its own run (group = run id).
+2. Summary: the failed and flaky lists were cut at 200 entries in suite order, so in run 47735034063 the dead WebKit's
+errors pushed Chromium's reds (legibility, v2_guard, view) off the list. The lists are now per engine, 400 each,
+with a count of what is not listed.
+Checked: actionlint + shellcheck clean; the summary with a dead engine (900 errors) still lists the other engine's red.
+The way back: git revert this commit.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .github/workflows/drone-view-browser.yml | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/.github/workflows/drone-view-browser.yml b/.github/workflows/drone-view-browser.yml
+index e384fcc..cc43709 100644
+--- a/.github/workflows/drone-view-browser.yml
++++ b/.github/workflows/drone-view-browser.yml
+@@ -104,8 +104,10 @@ permissions:
+   contents: read
+ 
+ concurrency:
+-  group: drone-view-browser-${{ github.event_name }}-${{ github.ref }}
+-  cancel-in-progress: true
++  # Only a pull request's newer run replaces its older one. Every push and every dispatch keeps its own run: on main a
++  # run is release evidence, and a newer push must not cancel it (02:26Z, 7 December: a push was held back for that).
++  group: drone-view-browser-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
++  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+ 
+ env:
+   PW_VERSION: '1.63.0'              # the build machine's Playwright, so a red here and a red there mean the same thing
+@@ -349,9 +351,13 @@ jobs:
+               L.append('')
+               for kind, key in (('Failed tests', 'failed'), ('Flaky tests (failed, then passed alone)', 'flaky'),
+                                 ('Left out on purpose (pass only on the build machine; DV_DESELECT)', 'left_out')):
+-                  items = ['- %s, %s: `%s`' % (l, s, t) for s in sorted(rows) for l in legs if rows[s].get(l) for t in rows[s][l].get(key, [])]
++                  # engine by engine, so a dead engine's hundreds of errors can never push the other engine's reds off the list
++                  items = []
++                  for l in legs:
++                      mine = ['- %s, %s: `%s`' % (l, s, t) for s in sorted(rows) if rows[s].get(l) for t in rows[s][l].get(key, [])]
++                      items += mine[:400] + (['- %s: %d more not listed' % (l, len(mine) - 400)] if len(mine) > 400 else [])
+                   if items:
+-                      L += ['### ' + kind, ''] + items[:200] + ['']
++                      L += ['### ' + kind, ''] + items + ['']
+               print('IG5-DV SUMMARY ' + '; '.join('%s: %s' % (l, ', '.join('%d %s' % (n, k) for k, n in sorted(tally[l].items()))) for l in legs),
+                     file=sys.stderr)
+               return '\n'.join(L) + '\n'
+-- 
+2.43.0
+
