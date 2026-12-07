@@ -1,4 +1,4 @@
-# CONTEXT: what we are doing tonight, and why (kept by H1; updated 01:09Z, 7 December (machine clock)
+# CONTEXT: what we are doing tonight, and why (kept by H1; updated 01:20Z, 7 December (machine clock)
 
 One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact; this page is about intent.
 
@@ -40,8 +40,8 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 
 ## Open questions H1 is watching
 - The sandbox cannot reach the satellite host, so every picture made here shows the stylised grid (his 00:51 screenshot was one of ours). The satellite column of each picture sheet must come from GitHub (IG5); sandbox pictures get a caption. The give-up after 8 failed tiles (pilot.js:177) is still a real fault: TF1 adds retry with backoff.
-- The 03:41Z nightly rebuild falls inside the publish window: pin the pointer or pause the cron before 03:00.
-- 4c's manifest sits at a doubled path (neural.py DEST trap); trains/ ends at 4b.
+- The pointer is being pinned (IG6, Z2) before 03:00, so the 03:41Z nightly rebuild cannot change live; 4c then goes out as a preview at once.
+- The pylons the owner wants are ART-1's: N4 alone draws 0 to 1 lattice towers a view (233 m to 2.5 km), ART-1 13 to 18 plus the black-frame fix; ART-1 must be READY in 4c before its preview. A named red may go to a preview, never to live.
 - LiDAR at Cleve Hill already streams after arrival (bare earth, flat marsh: little to see). "LiDAR relief" hillshade layer inside TR06 adopted (LIDAR-1), with the honest fallback line.
 - Drone View 5 freeze list (NIGHT.md 00:55Z): 4c pylons, ART-1, A5, TR06 ground label, Walk here link, TF20 card line, PO1 badge removal; hard cut at 02:30 for anything not green.
 - The renderer: Drone View draws on a flat 2D canvas; GridAtlas and Grid Explorer draw on the GPU (MapLibre GL, real terrain). Near-VR fits the GPU. Asked: keep ENGINE-1's API renderer-neutral and measure the canvas ceiling; develop walk mode in Grid Explorer tonight and link Drone View to it at the same place, port later.
