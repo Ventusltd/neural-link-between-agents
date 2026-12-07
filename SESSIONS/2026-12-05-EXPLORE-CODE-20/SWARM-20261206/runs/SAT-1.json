@@ -1,8 +1,15 @@
 {
- "ended": null,
+ "ended": "2026-12-07T04:36:58Z",
  "id": "SAT-1",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SAT-1.json",
  "lane": "SAT",
+ "lessons": [
+  "Code search sees default branches only: the September satellite work was on gridatlas test branches. Scan every head and refs/pull/*/head with one pickaxe pass per repo.",
+  "Choose satellite scenes by cloud inside the box (SCL), never scene cloud: Cleve Hill 23 Nov 2026 was 69.8 % scene cloud but 1.7 % in the box.",
+  "PROJ_NETWORK=ON on a runner can return infinity when the OSTN15 grid cannot be fetched: pick an operation whose test point is finite, or keep it off for 10 m products and record the operation.",
+  "workflow_dispatch needs the workflow on the default branch: a manual-only workflow is merged before its first run (HTTP 404 on the branch).",
+  "Esri Wayback 'local changes' include re-renders and provider renames of one capture, and a release is a mosaic: read capture dates at several points and group by them."
+ ],
  "model": "claude-opus-5-5",
  "notes": [
   {
@@ -82,11 +89,23 @@
   }
  ],
  "order": "orders/SAT-1.md",
+ "patch": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/patches/SAT-1.patch",
+ "product": {
+  "base": "309b4c4a9b3edaaaaf9e1b6cc71ef011929b1a32",
+  "base_tag": null,
+  "branch": "sat/site-imagery-mosaic-dates",
+  "commits": 1,
+  "head": "1d12efce7f0bee1ca4d53bd741d0a9a01a35428a",
+  "repo": "Ventusltd/data-grid-gb",
+  "uncommitted_files": 0
+ },
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/SAT-1.md",
  "role": "satellite pipeline study and PR",
  "schema": "swarm-run.v1",
  "seq": 233,
  "started": "2026-12-07T01:29:13Z",
- "status": "active",
+ "status": "ready",
+ "summary": "Earlier satellite work found on gridatlas test branches of 11 Sep (scene-cloud selection was the fault). data-grid-gb site-imagery pipeline merged (#18, #19, #21); pilots at Little Crow and Cleve Hill green three times and repeatable: newest clear Sentinel-2 3 Dec and 23 Nov 2026, newer than the Esri basemap; radar, Wayback, EA flood views. Design for the top 2000 (1,726 boxes) and ENGINE-1 views. Optional PR #24 open (MERGE-ME).",
  "title": "Construction view from newer satellite pictures (Little Crow, Cleve Hill)",
- "updated": "2026-12-07T03:27:49Z"
+ "updated": "2026-12-07T04:36:58Z"
 }

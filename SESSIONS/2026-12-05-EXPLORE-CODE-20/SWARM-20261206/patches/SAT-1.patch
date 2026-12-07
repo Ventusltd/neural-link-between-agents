@@ -1,0 +1,158 @@
+From 1d12efce7f0bee1ca4d53bd741d0a9a01a35428a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 03:27:38 +0000
+Subject: [PATCH] site-imagery: Wayback capture dates read at all five points;
+ a mosaic says so
+
+From pilot run 47741748570: each Wayback release's capture date was read at one point only, but a release
+is a mosaic and a 5 km box can hold several captures; the same capture also appeared twice where Esri
+renamed the provider (DigitalGlobe to Maxar to Vantor).
+
+- Metadata is read at the box's five sample points for every release with local changes; the view title
+  gives the date, or the range "captured A to B (a mosaic)" when the box holds several; the view's date
+  is the newest capture in the box, and the manifest keeps every point's dates and providers.
+- Releases are grouped by their set of capture dates, so a provider rename is one picture; unknown dates
+  are never merged.
+- 34 offline tests pass; fixture verify passes. About 5 more metadata requests per release, paced.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ site-imagery/siteimg/pipeline.py   | 28 +++++++++++++++++-----------
+ site-imagery/siteimg/wayback.py    | 24 ++++++++++++++++++------
+ site-imagery/tests/test_siteimg.py | 17 ++++++++++-------
+ 3 files changed, 45 insertions(+), 24 deletions(-)
+
+diff --git a/site-imagery/siteimg/pipeline.py b/site-imagery/siteimg/pipeline.py
+index 1e324f6..bdf5ef1 100644
+--- a/site-imagery/siteimg/pipeline.py
++++ b/site-imagery/siteimg/pipeline.py
+@@ -124,24 +124,30 @@ class Site:
+             for r in wayback.walk(tm, nums, wayback.WALK_ZOOM, x, y):
+                 hits.setdefault(r, []).append((lon, lat))
+         layers_cache, out = {}, []
++        pts = geo.sample_points(self.box)
+         for r in sorted(hits, key=lambda k: (by[k]['publish_date'] or '', k), reverse=True):
+-            lon, lat = hits[r][0]
+-            try:
+-                md = wayback.metadata(self.client, by[r]['metadata_url'], lon, lat, layers_cache=layers_cache) if by[r]['metadata_url'] else {}
+-            except Exception as e:
+-                md = {}
+-                self._err('wayback metadata %d' % r, e)
+-            out.append(dict(by[r], points_with_this_version=len(hits[r]), **{k: md.get(k) for k in ('capture_date', 'provider', 'resolution_m', 'accuracy_m', 'layer')}))
++            mds = []
++            for lon, lat in pts:          # a release is a mosaic: read its capture records at all five points
++                try:
++                    mds.append(wayback.metadata(self.client, by[r]['metadata_url'], lon, lat, layers_cache=layers_cache) if by[r]['metadata_url'] else {})
++                except Exception as e:
++                    self._err('wayback metadata %d' % r, e)
++            dates = sorted({m['capture_date'] for m in mds if m.get('capture_date')})
++            first = next((m for m in mds if m.get('capture_date')), mds[0] if mds else {})
++            out.append(dict(by[r], points_with_this_version=len(hits[r]), capture_date=dates[-1] if dates else None,
++                            capture_dates=dates, points_with_metadata=sum(1 for m in mds if m.get('capture_date')),
++                            providers=sorted({m['provider'] for m in mds if m.get('provider')}),
++                            **{k: first.get(k) for k in ('provider', 'resolution_m', 'accuracy_m', 'layer')}))
+         for row in wayback.distinct_captures(out):
+             r, cap = row['release'], row.get('capture_date')
+             same = row['same_capture_releases']
+             self.views.append(manifest.view(
+                 'site:%s:wayback:%d' % (self.site['id'], r), 'wayback',
+-                'Esri Wayback picture captured %s%s, published %s' % (
+-                    manifest.human_date(cap),
++                'Esri Wayback picture %s%s, published %s' % (
++                    wayback.capture_phrase(row.get('capture_dates')),
+                     (' (%s%s)' % (row['provider'], ', %.1f m' % row['resolution_m'] if row.get('resolution_m') else '')) if row.get('provider') else '',
+                     manifest.human_date(row['publish_date'])),
+-                how=row['tile_url'], date=cap, date_kind='capture; publish %s' % row['publish_date'],
++                how=row['tile_url'], date=cap, date_kind='capture (newest of %d in the box); publish %s' % (len(row.get('capture_dates') or []), row['publish_date']),
+                 source=wayback.CONFIG_URL, licence='Esri terms of use (displayed from Esri, never copied)',
+                 credit=wayback.ATTRIBUTION,
+                 notes=['tiles are shown from Esri at view time; none are stored here'] +
+@@ -149,7 +155,7 @@ class Site:
+                 extra={'release': r, 'publish_date': row['publish_date'], 'same_capture_releases': same}))
+         self.man['wayback'] = {'releases_in_config': len(rels), 'walk_zoom': wayback.WALK_ZOOM, 'versions_with_local_changes': out,
+                                'distinct_captures': len(wayback.distinct_captures(out)),
+-                               'rule': 'tilemap local changes, newest release first; one view per distinct capture date and provider'}
++                               'rule': 'tilemap local changes at five points, newest release first; capture dates read at all five points; one view per distinct set of capture dates'}
+         bm = self.man['basemap']
+         caps = sorted(r['capture_date'] for r in out if r.get('capture_date'))
+         if not bm.get('newest_capture') and caps:
+diff --git a/site-imagery/siteimg/wayback.py b/site-imagery/siteimg/wayback.py
+index 8b44246..c6e859c 100644
+--- a/site-imagery/siteimg/wayback.py
++++ b/site-imagery/siteimg/wayback.py
+@@ -73,17 +73,19 @@ def walk(get_tilemap, release_numbers, z, x, y):
+ 
+ 
+ def distinct_captures(rows):
+-    """One entry per distinct picture: rows (newest release first) grouped by (capture date, provider).
++    """One entry per distinct picture: rows (newest release first) grouped by the capture dates found in the box.
+ 
+-    Esri re-renders tiles between releases, so tilemap reports a "local change" even when the capture is the same.
+-    The newest release of each capture stands for it; the others are listed with it. Unknown capture dates are kept
+-    one by one, never merged.
++    Esri re-renders tiles and renames providers (DigitalGlobe to Maxar to Vantor) between releases, so tilemap reports
++    a "local change" for the same picture. Releases whose capture dates at the box's sample points are the same are
++    one picture; the newest release stands for it and the others are listed with it. Unknown dates are never merged.
+     """
+     out, index = [], {}
+     for r in rows:
+-        key = (r.get('capture_date'), r.get('provider')) if r.get('capture_date') else ('unknown', r['release'])
++        dates = tuple(r.get('capture_dates') or ([r['capture_date']] if r.get('capture_date') else []))
++        key = dates if dates else ('unknown', r['release'])
+         if key in index:
+-            index[key]['same_capture_releases'].append({'release': r['release'], 'publish_date': r.get('publish_date')})
++            index[key]['same_capture_releases'].append({'release': r['release'], 'publish_date': r.get('publish_date'),
++                                                        'provider': r.get('provider')})
+         else:
+             first = dict(r, same_capture_releases=[])
+             index[key] = first
+@@ -91,6 +93,16 @@ def distinct_captures(rows):
+     return out
+ 
+ 
++def capture_phrase(dates):
++    """'captured 13 Jun 2025', or 'captured 13 May 2021 to 13 Jun 2025 (a mosaic)' when the box holds several."""
++    from .manifest import human_date
++    if not dates:
++        return 'capture date not stated'
++    if len(dates) == 1:
++        return 'captured %s' % human_date(dates[0])
++    return 'captured %s to %s (a mosaic)' % (human_date(dates[0]), human_date(dates[-1]))
++
++
+ def pick_attrs(a):
+     keys = ('SRC_DATE2', 'SRC_DATE', 'NICE_DESC', 'SRC_DESC', 'NICE_NAME', 'SAMP_RES', 'SRC_RES', 'SRC_ACC', 'MinMapLevel', 'MaxMapLevel')
+     return {k: a[k] for k in keys if k in a}
+diff --git a/site-imagery/tests/test_siteimg.py b/site-imagery/tests/test_siteimg.py
+index a3ec102..4d95548 100644
+--- a/site-imagery/tests/test_siteimg.py
++++ b/site-imagery/tests/test_siteimg.py
+@@ -129,14 +129,17 @@ class Wayback(unittest.TestCase):
+         self.assertEqual(asked, [30, 15, 5])
+ 
+     def test_one_view_per_distinct_capture(self):
+-        rows = [{'release': 30, 'publish_date': '2026-11-18', 'capture_date': '2025-06-13', 'provider': 'Vantor'},
+-                {'release': 29, 'publish_date': '2026-03-26', 'capture_date': '2025-06-13', 'provider': 'Vantor'},
+-                {'release': 20, 'publish_date': '2025-07-31', 'capture_date': '2021-05-13', 'provider': 'Maxar'},
+-                {'release': 15, 'publish_date': '2024-05-09', 'capture_date': None, 'provider': None},
+-                {'release': 12, 'publish_date': '2023-01-01', 'capture_date': None, 'provider': None}]
++        rows = [{'release': 30, 'publish_date': '2026-11-18', 'capture_dates': ['2025-06-13'], 'provider': 'Vantor'},
++                {'release': 29, 'publish_date': '2025-03-26', 'capture_dates': ['2025-06-13'], 'provider': 'Maxar'},
++                {'release': 20, 'publish_date': '2025-07-31', 'capture_dates': ['2021-05-13', '2025-06-13'], 'provider': 'Maxar'},
++                {'release': 15, 'publish_date': '2024-05-09', 'capture_dates': [], 'provider': None},
++                {'release': 12, 'publish_date': '2023-01-01', 'capture_dates': [], 'provider': None}]
+         d = wayback.distinct_captures(rows)
+-        self.assertEqual([x['release'] for x in d], [30, 20, 15, 12])
+-        self.assertEqual(d[0]['same_capture_releases'], [{'release': 29, 'publish_date': '2026-03-26'}])
++        self.assertEqual([x['release'] for x in d], [30, 20, 15, 12])      # a provider rename is the same picture
++        self.assertEqual(d[0]['same_capture_releases'], [{'release': 29, 'publish_date': '2025-03-26', 'provider': 'Maxar'}])
++        self.assertEqual(wayback.capture_phrase(['2021-05-13', '2025-06-13']), 'captured 13 May 2021 to 13 Jun 2025 (a mosaic)')
++        self.assertEqual(wayback.capture_phrase(['2025-06-13']), 'captured 13 Jun 2025')
++        self.assertEqual(wayback.capture_phrase([]), 'capture date not stated')
+ 
+     def test_publish_and_capture_dates_parse_separately(self):
+         rel = wayback.releases({'7': {'itemTitle': 'World Imagery (Wayback 2025-06-12)', 'itemURL': 'u/{level}/{row}/{col}', 'metadataLayerUrl': 'm'}})
+-- 
+2.43.0
+
