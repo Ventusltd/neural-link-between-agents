@@ -1,6 +1,6 @@
 # ST-5 package: the substation probe in drone-view-browser (SEE-1, owner addenda 69, 71, 72)
 
-READY 10:20Z 7 Dec, revised 10:32Z (it now reads ST-3's own cartridge API) (machine clock = GitHub clock). Workflow file only: the coordinator pushes it. ST-5 pushes nothing.
+READY 10:20Z 7 Dec, revised 10:26Z (it now reads ST-3's own cartridge API) (machine clock = GitHub clock). Workflow file only: the coordinator pushes it. ST-5 pushes nothing.
 
 ## Base and how to apply
 
