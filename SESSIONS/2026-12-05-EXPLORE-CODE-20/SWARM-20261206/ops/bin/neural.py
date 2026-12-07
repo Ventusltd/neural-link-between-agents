@@ -34,7 +34,7 @@ import sys
 REPO = os.environ.get('NEURAL_REPO', '/home/claude/neural-link-between-agents')
 SW = os.environ.get('NEURAL_SWARM', 'SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206')
 LOCK = os.environ.get('NEURAL_LOCK', '/tmp/vk/fly/locks/git.lock')
-TRAILER = ('\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n'
+TRAILER = ('\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n'
            'Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT\n')
 ID_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$')
 SECRET_RE = re.compile(
