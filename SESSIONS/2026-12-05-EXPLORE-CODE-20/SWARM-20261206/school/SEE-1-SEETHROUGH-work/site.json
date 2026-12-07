@@ -1,0 +1,840 @@
+{
+ "inputs": {
+  "/tmp/st1/src/model.js": "f4f93e963bb6ff1c32550014ae210c9723a8fd50",
+  "/tmp/st1/src/pf.js": "786a9cafaacbcf51eb6ca7e0298d53aa41e63a83",
+  "/tmp/st1/src/descent.js": "5a81bceb9387a56535a99a5111be7c08ea1e4795",
+  "/tmp/st1/src/grid-data.js": "07f62fc2a78b134a3f36b6d054c441a524b8111d",
+  "/tmp/st1/src/data/substations-footprints.odbl.json": "3ac172cd666de5b0bfc10adf3097998a73d25095",
+  "/home/claude/gridatlas/atlas/releases/202608300453-atlas-v9/data/grid_400kv.geojson": "79a006469a93c5292dc629e5f0acdc1fd841adfa",
+  "/home/claude/gridatlas/atlas/releases/202608300453-atlas-v9/data/grid_275kv.geojson": "156267fd6fb3175694de4bd74f6893fdae117294",
+  "/home/claude/gridatlas/atlas/releases/202608300453-atlas-v9/data/grid_220kv.geojson": "6320cca1b4f448c73a3dd06094101258bb5c9042",
+  "/home/claude/gridatlas/atlas/releases/202608300453-atlas-v9/data/grid_132kv.geojson": "5110929cb45de9e44a46d3ae4aa5bd2a4d67e111",
+  "/home/claude/gridatlas/atlas/releases/202608300453-atlas-v9/data/grid_66kv.geojson": "e8fec0419d5fde16fe4d88a59806607b57bfd558",
+  "/tmp/st1/src/data/osm/index.json": "828fb8c5d50c2f3d310bb48670b4630a530a968e"
+ },
+ "sites": [
+  {
+   "i": 530,
+   "name": "Thorpe Marsh Substation",
+   "lat": 53.57554,
+   "lon": -1.08943,
+   "volt": "400000",
+   "footprint": "11 points",
+   "osm": "none in the app: the page asks Overpass live (see3d.js:65-71); not asked here",
+   "stats": {
+    "i": 530,
+    "kvs": [
+     400
+    ],
+    "top": 400,
+    "voltage": "public file",
+    "fence": "mapped",
+    "busbars": "2 by rule",
+    "transformers": "none",
+    "buildings": 0,
+    "bays": 2,
+    "towers": 0,
+    "towersMapped": 0,
+    "towersInfill": 0,
+    "arms": 0,
+    "armKm": 0,
+    "gantries": "0 at mapped portals, 2 by rule",
+    "portals": 0
+   },
+   "frame": {
+    "hw": 118.4,
+    "hd": 108.4,
+    "area": 27525
+   },
+   "extent": 118.4,
+   "end": 5.59,
+   "segs": 1172,
+   "vertices": 2344,
+   "posBytes": 37504,
+   "groundBytes": 9376,
+   "groups": 11,
+   "grounds": 1,
+   "buildMs": 56,
+   "check": {
+    "ok": true,
+    "nonFinite": 0,
+    "segs": 1172,
+    "fence": true,
+    "groups": true,
+    "grounds": true
+   },
+   "kinds": {
+    "fence": {
+     "groups": 1,
+     "segs": 344,
+     "t0min": 1,
+     "t0max": 1,
+     "dur": [
+      1.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "gantry": {
+     "groups": 2,
+     "segs": 556,
+     "t0min": 2.3,
+     "t0max": 2.37,
+     "dur": [
+      0.8
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar-posts": {
+     "groups": 2,
+     "segs": 140,
+     "t0min": 3,
+     "t0max": 3.05,
+     "dur": [
+      0.7
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar": {
+     "groups": 2,
+     "segs": 6,
+     "t0min": 3.5,
+     "t0max": 3.5,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "bay": {
+     "groups": 2,
+     "segs": 42,
+     "t0min": 3.6,
+     "t0max": 3.6,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "bay-plant": {
+     "groups": 2,
+     "segs": 84,
+     "t0min": 3.3,
+     "t0max": 3.3,
+     "dur": [
+      0.6
+     ],
+     "mode": "rise",
+     "est": 0
+    }
+   }
+  },
+  {
+   "i": 3138,
+   "name": "Thorpe Marsh 275",
+   "lat": 53.57547,
+   "lon": -1.09657,
+   "volt": "275000",
+   "footprint": "5 points",
+   "osm": "none in the app: the page asks Overpass live (see3d.js:65-71); not asked here",
+   "stats": {
+    "i": 3138,
+    "kvs": [
+     275
+    ],
+    "top": 275,
+    "voltage": "public file",
+    "fence": "mapped",
+    "busbars": "2 by rule",
+    "transformers": "none",
+    "buildings": 0,
+    "bays": 6,
+    "towers": 23,
+    "towersMapped": 21,
+    "towersInfill": 2,
+    "arms": 6,
+    "armKm": 7.22,
+    "gantries": "0 at mapped portals, 6 by rule",
+    "portals": 0
+   },
+   "frame": {
+    "hw": 45.5,
+    "hd": 34.1,
+    "area": 5626
+   },
+   "extent": 45.5,
+   "end": 8.71,
+   "segs": 7262,
+   "vertices": 14524,
+   "posBytes": 232384,
+   "groundBytes": 58096,
+   "groups": 69,
+   "grounds": 24,
+   "buildMs": 83.9,
+   "check": {
+    "ok": true,
+    "nonFinite": 0,
+    "segs": 7262,
+    "fence": true,
+    "groups": true,
+    "grounds": true
+   },
+   "kinds": {
+    "fence": {
+     "groups": 1,
+     "segs": 148,
+     "t0min": 1,
+     "t0max": 1,
+     "dur": [
+      1.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "gantry": {
+     "groups": 6,
+     "segs": 1672,
+     "t0min": 2.3,
+     "t0max": 2.65,
+     "dur": [
+      0.8
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar-posts": {
+     "groups": 2,
+     "segs": 56,
+     "t0min": 3,
+     "t0max": 3.05,
+     "dur": [
+      0.7
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar": {
+     "groups": 2,
+     "segs": 6,
+     "t0min": 3.5,
+     "t0max": 3.5,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "bay": {
+     "groups": 6,
+     "segs": 126,
+     "t0min": 3.6,
+     "t0max": 3.6,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "bay-plant": {
+     "groups": 6,
+     "segs": 252,
+     "t0min": 3.3,
+     "t0max": 3.3,
+     "dur": [
+      0.6
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "tower": {
+     "groups": 23,
+     "segs": 3358,
+     "t0min": 4.1,
+     "t0max": 7.22,
+     "dur": [
+      0.7
+     ],
+     "mode": "rise",
+     "est": 2
+    },
+    "span": {
+     "groups": 23,
+     "segs": 1644,
+     "t0min": 4.59,
+     "t0max": 7.71,
+     "dur": [
+      0.55
+     ],
+     "mode": "reveal",
+     "est": 0
+    }
+   }
+  },
+  {
+   "i": 3446,
+   "name": "Thorpe Marsh",
+   "lat": 53.57921,
+   "lon": -1.08706,
+   "volt": "66000",
+   "footprint": "5 points",
+   "osm": "none in the app: the page asks Overpass live (see3d.js:65-71); not asked here",
+   "stats": {
+    "i": 3446,
+    "kvs": [
+     66
+    ],
+    "top": 66,
+    "voltage": "public file",
+    "fence": "mapped",
+    "busbars": "1 by rule",
+    "transformers": "none",
+    "buildings": 0,
+    "bays": 9,
+    "towers": 68,
+    "towersMapped": 66,
+    "towersInfill": 2,
+    "arms": 7,
+    "armKm": 8.77,
+    "gantries": "0 at mapped portals, 9 by rule",
+    "portals": 0
+   },
+   "frame": {
+    "hw": 29,
+    "hd": 17.8,
+    "area": 1940
+   },
+   "extent": 29,
+   "end": 9.55,
+   "segs": 17873,
+   "vertices": 35746,
+   "posBytes": 571936,
+   "groundBytes": 142984,
+   "groups": 166,
+   "grounds": 69,
+   "buildMs": 77,
+   "check": {
+    "ok": true,
+    "nonFinite": 0,
+    "segs": 17873,
+    "fence": true,
+    "groups": true,
+    "grounds": true
+   },
+   "kinds": {
+    "fence": {
+     "groups": 1,
+     "segs": 88,
+     "t0min": 1,
+     "t0max": 1,
+     "dur": [
+      1.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "gantry": {
+     "groups": 9,
+     "segs": 1890,
+     "t0min": 2.3,
+     "t0max": 2.86,
+     "dur": [
+      0.8
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar-posts": {
+     "groups": 1,
+     "segs": 21,
+     "t0min": 3,
+     "t0max": 3,
+     "dur": [
+      0.7
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar": {
+     "groups": 1,
+     "segs": 3,
+     "t0min": 3.5,
+     "t0max": 3.5,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "bay": {
+     "groups": 9,
+     "segs": 189,
+     "t0min": 3.6,
+     "t0max": 3.6,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "bay-plant": {
+     "groups": 9,
+     "segs": 378,
+     "t0min": 3.3,
+     "t0max": 3.3,
+     "dur": [
+      0.6
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "tower": {
+     "groups": 68,
+     "segs": 9928,
+     "t0min": 4.1,
+     "t0max": 8.067,
+     "dur": [
+      0.7
+     ],
+     "mode": "rise",
+     "est": 2
+    },
+    "span": {
+     "groups": 68,
+     "segs": 5376,
+     "t0min": 4.59,
+     "t0max": 8.557,
+     "dur": [
+      0.55
+     ],
+     "mode": "reveal",
+     "est": 0
+    }
+   }
+  },
+  {
+   "i": 1810,
+   "name": "Cleve Hill 400kV Substation",
+   "lat": 51.3382,
+   "lon": 0.94049,
+   "volt": "400000",
+   "footprint": "8 points",
+   "osm": "none in the app: the page asks Overpass live (see3d.js:65-71); not asked here",
+   "stats": {
+    "i": 1810,
+    "kvs": [
+     400
+    ],
+    "top": 400,
+    "voltage": "public file",
+    "fence": "mapped",
+    "busbars": "2 by rule",
+    "transformers": "none",
+    "buildings": 0,
+    "bays": 0,
+    "towers": 0,
+    "towersMapped": 0,
+    "towersInfill": 0,
+    "arms": 0,
+    "armKm": 0,
+    "gantries": "none",
+    "portals": 0
+   },
+   "frame": {
+    "hw": 52.7,
+    "hd": 38.5,
+    "area": 4785
+   },
+   "extent": 52.7,
+   "end": 5.59,
+   "segs": 220,
+   "vertices": 440,
+   "posBytes": 7040,
+   "groundBytes": 1760,
+   "groups": 5,
+   "grounds": 1,
+   "buildMs": 16.5,
+   "check": {
+    "ok": true,
+    "nonFinite": 0,
+    "segs": 220,
+    "fence": true,
+    "groups": true,
+    "grounds": true
+   },
+   "kinds": {
+    "fence": {
+     "groups": 1,
+     "segs": 144,
+     "t0min": 1,
+     "t0max": 1,
+     "dur": [
+      1.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "busbar-posts": {
+     "groups": 2,
+     "segs": 70,
+     "t0min": 3,
+     "t0max": 3.05,
+     "dur": [
+      0.7
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar": {
+     "groups": 2,
+     "segs": 6,
+     "t0min": 3.5,
+     "t0max": 3.5,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    }
+   }
+  },
+  {
+   "i": 5653,
+   "name": "Cleve Hill Solar Park Substation",
+   "lat": 51.33974,
+   "lon": 0.93878,
+   "volt": "400000",
+   "footprint": "14 points",
+   "osm": "none in the app: the page asks Overpass live (see3d.js:65-71); not asked here",
+   "stats": {
+    "i": 5653,
+    "kvs": [
+     400
+    ],
+    "top": 400,
+    "voltage": "public file",
+    "fence": "mapped",
+    "busbars": "2 by rule",
+    "transformers": "none",
+    "buildings": 0,
+    "bays": 0,
+    "towers": 0,
+    "towersMapped": 0,
+    "towersInfill": 0,
+    "arms": 0,
+    "armKm": 0,
+    "gantries": "none",
+    "portals": 0
+   },
+   "frame": {
+    "hw": 87.9,
+    "hd": 51.2,
+    "area": 13111
+   },
+   "extent": 87.9,
+   "end": 5.59,
+   "segs": 336,
+   "vertices": 672,
+   "posBytes": 10752,
+   "groundBytes": 2688,
+   "groups": 5,
+   "grounds": 1,
+   "buildMs": 1.1,
+   "check": {
+    "ok": true,
+    "nonFinite": 0,
+    "segs": 336,
+    "fence": true,
+    "groups": true,
+    "grounds": true
+   },
+   "kinds": {
+    "fence": {
+     "groups": 1,
+     "segs": 232,
+     "t0min": 1,
+     "t0max": 1,
+     "dur": [
+      1.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "busbar-posts": {
+     "groups": 2,
+     "segs": 98,
+     "t0min": 3,
+     "t0max": 3.05,
+     "dur": [
+      0.7
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar": {
+     "groups": 2,
+     "segs": 6,
+     "t0min": 3.5,
+     "t0max": 3.5,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    }
+   }
+  },
+  {
+   "i": 1326,
+   "name": "Bicker Fen Substation",
+   "lat": 52.9314,
+   "lon": -0.22093,
+   "volt": "400000;132000",
+   "footprint": "15 points",
+   "osm": "none in the app: the page asks Overpass live (see3d.js:65-71); not asked here",
+   "stats": {
+    "i": 1326,
+    "kvs": [
+     400,
+     132
+    ],
+    "top": 400,
+    "voltage": "public file",
+    "fence": "mapped",
+    "busbars": "3 by rule",
+    "transformers": "4 by rule",
+    "buildings": 0,
+    "bays": 9,
+    "towers": 60,
+    "towersMapped": 59,
+    "towersInfill": 1,
+    "arms": 9,
+    "armKm": 16.61,
+    "gantries": "0 at mapped portals, 9 by rule",
+    "portals": 0
+   },
+   "frame": {
+    "hw": 201.7,
+    "hd": 123.2,
+    "area": 68527
+   },
+   "extent": 201.7,
+   "end": 8.47,
+   "segs": 17480,
+   "vertices": 34960,
+   "posBytes": 559360,
+   "groundBytes": 139840,
+   "groups": 159,
+   "grounds": 61,
+   "buildMs": 24.3,
+   "check": {
+    "ok": true,
+    "nonFinite": 0,
+    "segs": 17480,
+    "fence": true,
+    "groups": true,
+    "grounds": true
+   },
+   "kinds": {
+    "fence": {
+     "groups": 1,
+     "segs": 640,
+     "t0min": 1,
+     "t0max": 1,
+     "dur": [
+      1.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "gantry": {
+     "groups": 9,
+     "segs": 2384,
+     "t0min": 2.3,
+     "t0max": 2.86,
+     "dur": [
+      0.8
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar-posts": {
+     "groups": 3,
+     "segs": 336,
+     "t0min": 3,
+     "t0max": 3.1,
+     "dur": [
+      0.7
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar": {
+     "groups": 3,
+     "segs": 9,
+     "t0min": 3.5,
+     "t0max": 3.5,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "transformer": {
+     "groups": 4,
+     "segs": 128,
+     "t0min": 3,
+     "t0max": 3.36,
+     "dur": [
+      0.8
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "bay": {
+     "groups": 9,
+     "segs": 189,
+     "t0min": 3.6,
+     "t0max": 3.6,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "bay-plant": {
+     "groups": 9,
+     "segs": 378,
+     "t0min": 3.3,
+     "t0max": 3.3,
+     "dur": [
+      0.6
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "droppers": {
+     "groups": 1,
+     "segs": 48,
+     "t0min": 3.6,
+     "t0max": 3.6,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "tower": {
+     "groups": 60,
+     "segs": 8760,
+     "t0min": 4.1,
+     "t0max": 6.98,
+     "dur": [
+      0.7
+     ],
+     "mode": "rise",
+     "est": 1
+    },
+    "span": {
+     "groups": 60,
+     "segs": 4608,
+     "t0min": 4.59,
+     "t0max": 7.47,
+     "dur": [
+      0.55
+     ],
+     "mode": "reveal",
+     "est": 0
+    }
+   }
+  },
+  {
+   "i": 4609,
+   "name": "Bicker Fen Wind Generation Substation",
+   "lat": 52.937,
+   "lon": -0.22317,
+   "volt": "33000",
+   "footprint": "5 points",
+   "osm": "none in the app: the page asks Overpass live (see3d.js:65-71); not asked here",
+   "stats": {
+    "i": 4609,
+    "kvs": [
+     33
+    ],
+    "top": 33,
+    "voltage": "public file",
+    "fence": "mapped",
+    "busbars": "1 by rule",
+    "transformers": "none",
+    "buildings": 0,
+    "bays": 0,
+    "towers": 0,
+    "towersMapped": 0,
+    "towersInfill": 0,
+    "arms": 0,
+    "armKm": 0,
+    "gantries": "none",
+    "portals": 0
+   },
+   "frame": {
+    "hw": 5.4,
+    "hd": 4.5,
+    "area": 96
+   },
+   "extent": 5.4,
+   "end": 5.59,
+   "segs": 33,
+   "vertices": 66,
+   "posBytes": 1056,
+   "groundBytes": 264,
+   "groups": 3,
+   "grounds": 1,
+   "buildMs": 5.3,
+   "check": {
+    "ok": true,
+    "nonFinite": 0,
+    "segs": 33,
+    "fence": true,
+    "groups": true,
+    "grounds": true
+   },
+   "kinds": {
+    "fence": {
+     "groups": 1,
+     "segs": 16,
+     "t0min": 1,
+     "t0max": 1,
+     "dur": [
+      1.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    },
+    "busbar-posts": {
+     "groups": 1,
+     "segs": 14,
+     "t0min": 3,
+     "t0max": 3,
+     "dur": [
+      0.7
+     ],
+     "mode": "rise",
+     "est": 0
+    },
+    "busbar": {
+     "groups": 1,
+     "segs": 3,
+     "t0min": 3.5,
+     "t0max": 3.5,
+     "dur": [
+      0.6
+     ],
+     "mode": "reveal",
+     "est": 0
+    }
+   }
+  }
+ ]
+}
