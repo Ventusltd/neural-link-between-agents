@@ -1,0 +1,38 @@
+--- a/mod/walk-fps.js	2026-12-07 00:36:37.276204975 +0000
++++ b/mod/walk-fps.js	2026-12-07 01:01:34.961453820 +0000
+@@ -49,16 +49,23 @@
+     // ---- Camera: MapLibre orbits a centre on the ground; put the centre ahead of the eye so the camera sits on it.
+     // Absolute metres. MapLibre 4 returns queryTerrainElevation relative to the centre's elevation (transform.elevation),
+     // so add that back; measured 27 Sept at the farm: camera altitude minus this ground = 1.70 m.
+-    const ground = (lo, la) => { const g = map.queryTerrainElevation ? map.queryTerrainElevation([lo, la]) : 0; return (g == null ? 0 : g) + (map.transform.elevation || 0); };
++    // null where the terrain does not say: unknown, never 0 m (TF20). No terrain source answers null; MapLibre 4.7.1 answers
++    // exactly 0 for a DEM tile that has not loaded (GE-WALK-STUDY item 7), so an exact 0 counts only once the terrain source
++    // has loaded (a real shore at sea level then still reads 0.0 m).
++    const terrainLoaded = () => { try { const t = map.getTerrain && map.getTerrain(); return !!(t && t.source && map.isSourceLoaded && map.isSourceLoaded(t.source)); } catch (e) { return false; } };
++    const ground = (lo, la) => { const g = map.queryTerrainElevation ? map.queryTerrainElevation([lo, la]) : null; if (g == null || !isFinite(g)) return null;
++      const h = g + (map.transform.elevation || 0); return h === 0 && !terrainLoaded() ? null : h; };
++    let gLast = null;                                                            // the last height the terrain gave, for the camera only
+     function place() {
+-      const g = ground(lon, lat), want = g + EYE;
++      const gNow = ground(lon, lat); if (gNow != null) gLast = gNow;
++      const g = gNow != null ? gNow : gLast != null ? gLast : (map.transform.elevation || 0), want = g + EYE;   // camera only; the line says unknown
+       eyeZ = eyeZ == null ? want : eyeZ + (want - eyeZ) * 0.25;                  // smooth the step over rough terrain
+       const p = pitch * Math.PI / 180, b = yaw * Math.PI / 180, m = mPerDeg(lat);
+       let d = EYE / Math.cos(p), cLo = lon, cLa = lat;
+       for (let i = 0; i < 2; i++) {                                               // centre ground height differs from the eye's
+         const ahead = d * Math.sin(p);
+         cLa = lat + Math.cos(b) * ahead / m.y; cLo = lon + Math.sin(b) * ahead / m.x;
+-        d = Math.max(0.3, (eyeZ - ground(cLo, cLa)) / Math.cos(p));
++        const gc = ground(cLo, cLa); d = Math.max(0.3, (eyeZ - (gc != null ? gc : g)) / Math.cos(p));
+       }
+       const tr = map.transform, H = canvas.clientHeight || 600, c2c = tr.cameraToCenterDistance || 1.5 * H;
+       const mpp = d / c2c, zoom = Math.log2(40075016.686 * Math.cos(cLa * Math.PI / 180) / (512 * mpp));
+@@ -93,7 +100,7 @@
+     function hud(t) {
+       const g = ground(lon, lat), sp = Math.hypot(vx, vy);
+       hudEl.innerHTML = '<div style="font-size:18px;line-height:18px">+</div>' + (t - stopped < 800 ? '<div>table</div>' : '');
+-      SIM.info && SIM.info(`First-person walk. Eye ${EYE} m above terrain; ground ${g.toFixed(1)} m (open terrain tiles, an estimate). ` +
++      SIM.info && SIM.info(`First-person walk. Eye ${EYE} m above terrain; ${g == null ? 'ground height unknown (terrain not loaded here)' : 'ground ' + g.toFixed(1) + ' m (open terrain tiles, an estimate)'}. ` +
+         `${lat.toFixed(6)}, ${lon.toFixed(6)} heading ${Math.round((yaw % 360 + 360) % 360)}°, ${sp.toFixed(1)} m/s. ` +
+         `Click to look with the mouse (Esc frees it), W A S D to walk, Shift to run, V to leave. Tables are solid.`);
+     }
