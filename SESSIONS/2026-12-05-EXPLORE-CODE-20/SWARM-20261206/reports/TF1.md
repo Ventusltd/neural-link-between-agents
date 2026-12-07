@@ -50,8 +50,20 @@ The uneven frame rate and the live tree were not run. The order to divert to the
 - context/country-to-site.md (6a658c7). Hourly summaries were sent to the coordinator.
 - Lesson school/GA-S12.md (f5cdfeb): docs/lightning/. In GridAtlas, nothing goes live until the owner has passed that exact generation on his phone at its own address and an independent veto has passed; going live is one commit that moves the pointer. Drone View redeploys main on every push and every night.
 
+## 5. Ground views (VR-1, ENGINE-1 ground; 00:35 to 01:35Z, 7 December)
+- **The owner's ruling decided the shape.** At 00:51 he said, of the offline stylised grid, "Especially I love the dark view navigator mode". At 00:53: "add them as additional layers and additional views". So nothing replaces the grid. My first build, which made the slate the default ground, is parked on pkg/TF1-ground-parked 80f6ce4 and is not for merging.
+- **pkg/TF1-ground 6939d7b on train/4c-pre 6405368** (READY: /tmp/vk/build/TF1-ground/READY; hunks for pilot.js and pilot.html: /tmp/vk/build/TF1/HUNKS-ground/).
+  - The default is unchanged. headless/test_ground.mjs pins the source and the picture of the stylised grid: the #020507 ground, the sky, the grid colours, the wire and its feather, and "Imagery offline: stylised grid". It passes on 4c-pre too, which proves the default did not move.
+  - VIEW "Dark navigator": Satellite with imagery off. No imagery tile is requested, and the credit says "Imagery off: stylised grid". Its frames draw the same things as the offline view (same layers, calls and colours) at 600 m, 6 km and 650 km.
+  - VIEW "Slate ground": procedural slate with a horizon haze. Land and sea are added from 10 km up, by pilot-ground.js (lazy, above 9 km). The coastline comes from the GLOBE 1 km land mask (NOAA, public domain), found in the pip package global-land-mask 1.0.0 (MIT), because GridAtlas and the installed packages had none. It has 47 rings and 3,994 points, is credited on screen, and pilot_ground.py rebuilds and checks it. The words are TF20's.
+  - TF15's panel gets PILOT.groundViews(): 'imagery', 'ground' and 'land', plus a 'ground' event.
+  - The test passes 20 checks; it is red on 4c-pre because the switches are missing there. test_pilot_view.py now expects 5 views, and the Y key reaches the two new ones. test_pilot_horizon.py is unchanged.
+- **H1's imagery stop.** It is already fixed on train/4c-pre and train/5-pre by B06's srcOpen (one probe every 30 s) and healTiles (on 'online' and on tab return). It is still present on live main 05bac4e (pilot.js:177). headless/test_imagery_retry.mjs passes 3 checks on 4c-pre and fails PROBE ("9 then 9") on main.
+- **Pending when this was written:** ci.sh at priority 3, with LINE_POINTS and PYLONS_FP, queued behind about 12 runs, and the picture sheet (brun ticket 106, about 02:12Z): 3 views at ART-1's places and heights, plus test_pilot_view.py's browser half.
+
 ## Findings
 - Satellite tiles cannot be reached from the build machine, so "no black ground" cannot be proved by the swarm. not a vaccine: the machine's network, not a tree.
 - The 20-frame creep after a tap at Cleve Hill. not a vaccine: only a flight shows it; F1's journey repeats it.
 - A town name took a tap meant for a site (fixed before READY). vaccine filed: none; test_names.mjs and T01 hold it in ci.sh.
 - Drone View has no pinned live generation (GA-S12). not a vaccine yet: GRIDATLAS-WAY and IG4's vaccines will carry it.
+- The offline grid is the owner's favourite look, not a fault to fix. not a vaccine: a ruling about taste; test_ground.mjs pins the look so no package can change it silently.
