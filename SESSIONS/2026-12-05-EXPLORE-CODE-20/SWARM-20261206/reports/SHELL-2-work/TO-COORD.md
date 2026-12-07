@@ -68,3 +68,13 @@ for SHELL-1's answers to its five proposals (section "For MOD-1" above).
 - **A scale flag with byte-identical PNGs.** In take 1 of SHELL-1a, thorpe_500_35 was flagged "render scale differs" although the two PNGs were byte-identical.
 - **Suggestion (TF8 decides).** Judge SCALE only when the pictures differ. Record the governor state at the moment of the screenshot. Treat a STEEL flag that the same build shows against itself as noise.
 - not a vaccine: a test-rig behaviour (vr_sheet thresholds), for TF8's judgement.
+
+## 03:33Z: a check refused SHELL-1a/b; fixed at the source, nothing loosened
+- **The refusal.** ci.sh on the test tree 44ba5e7 read "ci.sh GREEN: 0 broken, 16 expected, 1 not run", then "ci.sh with cvaa: RED (jobs rc 0, cvaa rc 1)". CVAA browser-tests-wait-on-condition found "474 findings, baseline 472"; Drone View 5 itself has 470.
+- **The cause.** IG6's two new browser tests (test_pilot_isolation.py, test_pilot_shell_boot.py) had two fixed sleeps each. Their ci.sh had never run.
+- **The fix.** The baseline is untouched. The four sleeps became bounded waits on conditions, at least as many frames as the old fixed times. Every assertion is unchanged.
+  - New heads: pkg/SHELL-1a-dv5 ccb6bf8, pkg/SHELL-1b-dv5 bbf75e7; test tree pkg/SHELL-2 51db00f.
+  - CVAA alone on 51db00f: "cvaa GREEN ... 0 broken findings".
+  - Browser run 4 (ticket 132): 51db00f "4 passed in 13.75s". The control on DV5 still fails as it should, "1 failed, 1 passed".
+  - The full ci.sh on 51db00f is queued at priority 3.
+- vaccine filed: none needed: CVAA's browser-tests-wait-on-condition caught it, as designed.
