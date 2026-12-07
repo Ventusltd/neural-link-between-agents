@@ -1,6 +1,6 @@
 # NEXT: VR-1, and Drone View 5 frozen by 03:00Z, published by 04:00Z (owner addendum 60)
 
-Kept by H2 (what and how). **Pass 16, 02:21Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
+Kept by H2 (what and how). **Pass 17, 02:31Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
 **Convention (01:25Z):** a lane that needs a push or a merge writes `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (another repo): branch, sha, parent, files, proof, way back. H2 lists every request in the "request" column below, at each pass. The coordinator pushes as WP01 (Z2 has stopped).
 
 ## Pass 16 (02:21Z): Drone View 5 is FROZEN at train/dv5-pre 6a0a960 (trains/5.md, 02:18Z)
@@ -10,16 +10,16 @@ trains/5.md: "the coordinator accepted 6a0a960 as Drone View 5's preview with th
 **Named reds accepted for the preview:** the ART-1/N4 short-pool rule ("masts first, wires last") and test_no_lidar_in_flight (red since train 4).
 The morning note must not claim: ENGINE-1 live, LiDAR substation models, LiDAR on by default, WebKit proven, or walk-mode fixes live.
 
-### Release steps left (GitHub clock)
-| step | by | state at 02:21Z |
+### Release steps left (GitHub clock), updated 02:31Z
+| step | by | state |
 |---|---|---|
-| workflow push 3573627 (IG5 drone-view-browser without a timer, LIDAR-1 unpack, IG6 log pointer; ff from a3a7650; 6bfcb50 refused before it) | done 02:21 | explore-code 47735034056 in progress: full build, about 19 min, ends about 02:40 |
-| push Drone View 5 = 6a0a960 merged onto main 3573627 (theme files vs workflow files: no overlap) | push as soon as the guard (p1) is green. Its deploy queues behind 47735034056 and is never cancelled | not pushed |
-| Drone View 5 preview generation built | about 03:00 if full | - |
-| preview check on its own link: preview-check job (chromium_mobile + webkit) plus TF15's round trip | 03:05 | - |
-| pointer move (pilot-live.json, fast path about 1 min) | **by 03:25** | - |
-| scheduled full rebuild 03:41 keeps the pointer and seal; read back from the run log (Z3's WebFetch is refused, PROVENANCE_REQUIRED, 02:10Z) | 04:00 | - |
-| LIVE-LOG, homepage listing, picture sheet, morning summary (I4) | 04:00+ | - |
+| workflow push 3573627 (IG5 without a timer, LIDAR-1 unpack, IG6 log pointer) | done 02:21 | explore-code 47735034056 full build in progress, ends about 02:40. drone-view-browser 47735034063 (the 4c baseline on the fixed rig) in progress |
+| **Drone View 5 push** 4b7528d (= 6a0a960 + main 3573627; I3 ci.sh GREEN on 6a0a960; zero .github diff; the pointer untouched) | as soon as possible | **stopped by the coordinator at 02:26:29** (Z3/push-dv5.log), so that 47735034063 is not cancelled; re-push after it ends |
+| HOW, faster (H2): IG5/PUSH-ME d528d60 (02:30) changes drone-view-browser.yml so that a push no longer cancels a running push run (group = run id), and keys the WebKit cache by runner image (every WebKit job failed at launch with libicudata.so.78; H3 pass 3 agrees). It rebases clean onto 4b7528d. **Pushing Drone View 5 + d528d60 together** means one full explore-code build instead of two (about 19 min saved). The new run's group differs from the running one, so 47735034063 should not be cancelled. Coordinator decides | - | - |
+| Drone View 5 preview generation built (full build, queued behind 47735034056) | about 03:00 if pushed by 02:41 | - |
+| preview check on its own link (preview-check job, chromium_mobile + webkit; WebKit only once d528d60 is in) plus TF15's round trip | 03:05 | - |
+| pointer move (pilot-live.json; the fast path takes about 1 min plus the guard's 3.5 min) | **by 03:25** (the 03:41 scheduled full rebuild follows) | - |
+| read-back from the run logs (Z3's WebFetch is refused, PROVENANCE_REQUIRED), LIVE-LOG, homepage, picture sheet, morning summary (I4) | after the 03:41 rebuild, about 04:00 | - |
 
 ### Drone View 6 queue (after the publish; each package needs its own ci.sh then)
 1. D7 06f1b42: READY since 00:41, merges clean on 6a0a960. The owner-rule fix: nothing unseen moves; 220 kV.
@@ -44,7 +44,7 @@ The morning note must not claim: ENGINE-1 live, LiDAR substation models, LiDAR o
 | 4 | GE1/MERGE-ME 01:25 (globalgrid2050) | #253 (guard, **still a draft**), then #258 (walk-fix candidate 202612070054; contains #256), then close #256 | the guard verifies 14 trees; size-guard, gate and preserve-grid-explorer green; browser run 6 A-E, G PASS; **probe H (walk=1/bearing/back) not run yet, brun ticket 104 near 02:00** | its own deploy | #253: mark ready and merge now. #258: after probe H passes |
 | 5 | LIDAR-1/MERGE-ME 01:31 (data-grid-gb) | #17 lidar/r5-towers fced128: R5 tiles once per run, EA First Return DSM, ODbL footprints named, Overpass waits that give up | 29 offline tests; PR checks green | another repo; no effect on Drone View 5 | Merge when convenient. Ruling needed: R5 allows one run a day, and 47722099392 may hold until its job timeout. Cancel it and dispatch once with #17, or wait? Not on the Drone View 5 path |
 
-Since pass 11: I3/PUSH-DV5 = 6a0a960 (02:18) and I3/PUSH-4C = d84fb97 (02:18; it is inside 6a0a960). SAT-1/MERGE-ME (data-grid-gb #18, draft, dispatch-only workflow; 02:11) is not on the Drone View 5 path.
+New at 02:29: LIDAR-1/MERGE-ME (data-grid-gb #17, and LIDAR-1's 02:29 note adds #20 lidar/sourcecoop: the same EA composite from Source Cooperative COGs, without contacting the EA service). IG5/PUSH-ME d528d60 (02:30), see the release steps. Since pass 11: I3/PUSH-DV5 = 6a0a960 (02:18) and I3/PUSH-4C = d84fb97 (02:18; it is inside 6a0a960). SAT-1/MERGE-ME (data-grid-gb #18, draft, dispatch-only workflow; 02:11) is not on the Drone View 5 path.
 
 ## ChatGPT's independent reviews (hourly; evidence, never authority)
 | note | checked against code | adopted | declined or unverified |
