@@ -1,0 +1,78 @@
+  note tree /tmp/vk/build/wt/FX1/tools/explore/theme; place search: stub; built: b03, b02, slip (no), projectInGo (no)
+  ok  the Vogel shots match neural.py shots --seed 20261206 30 5800
+  note the thirty places drawn (seed 20261206): Littlebrook Substation (400 kV, South East); Rochdale Substation (400 kV, North West); Burwell Substation (400 kV, Eastern); East Anglia ONE Substation (400 kV, Eastern); Knocknagael Substation (275 kV, Scotland); Aldwarke Substation (275 kV, Yorkshire and Humber); Ocker Hill Substation A (275 kV, West Midlands); Whitelee Wind Farm Extension Substation (275 kV, Scotland); Easterhouse Substation (275 kV, Scotland); Humber Gateway onshore substation (275 kV, Yorkshire and Humber); Commercial Road (132 kV, South West); Hunshelf Substation (132 kV, Yorkshire and Humber); Barnstaple Substation (132 kV, South West); Old Brompton Road Substation (132 kV, London); Nechells West BSP (132 kV, West Midlands); Scurf Dyke Gen (132 kV, Yorkshire and Humber); Monckton (66 kV, Yorkshire and Humber); Bedlington Switching Station (66 kV, North East); Llynfi Primary Substation (66 kV, Wales); Hawthorn Pit (66 kV, North East); Fraisthorpe Fields (66 kV, Yorkshire and Humber); Blackhorse Lane Substation (66 kV, London); Methlick  Primary Substation (33 kV, Scotland); Saltash Dunheved Road Substation (33 kV, South West); Parkgate Primary Substation (33 kV, South East); Hawton Wind Farm Substation (33 kV, East Midlands); Willington Primary (33 kV, North East); Trident Park Waste Generation Substation (33 kV, Wales); Thorpe Marsh Substation (400 kV, Yorkshire and Humber); Cleve Hill Solar Park Substation (400 kV, South East)
+  note run here (the default six; --full for all thirty): Knocknagael Substation; Commercial Road; Monckton; Methlick  Primary Substation; Thorpe Marsh Substation; Cleve Hill Solar Park Substation
+  note nearest list at the whole country: 1 touch(es), round Current view 51.96,-2.90; 20 rows; of the thirty places in it: Commercial Road
+  ok  the nearest list opens in one touch from SUBS: 20 rows
+  FAIL Knocknagael Substation (275 kV): the exact name in GO puts the right place first
+  ok  Knocknagael Substation (275 kV): the exact name in Find puts the right place first
+  ok  Knocknagael Substation (275 kV): "Knocknagael" finds the right place in GO or Find: GO -, Find 1
+  xfail Knocknagael Substation (275 kV): the slip "Knockagael" still finds it (not built: no package yet forgives a typing slip (SN1: "every match is contains or starts with")): GO: No postcode, address or place match. No substation or project of that name either. ; Find: No postcode, town, place or substation named “Knockagael” was found. Check the spelling, or try a postcode such as “SW1A 1AA”. 
+  ok  Knocknagael Substation (275 kV): postcode IV2 6AJ (1.4 km off) lists it among Find's nearest: row 1
+  xfail Knocknagael Substation (275 kV): REPD project "Knocknagael, Essich - Battery Energy Storage System" typed in GO finds the project (not built: no package yet lets GO search REPD project names (the REPD panel does)): No postcode, address or place match. No substation or project of that name either. 
+  ok  Knocknagael Substation (275 kV): REPD project "Knocknagael, Essich - Battery Energy Storage System" in the REPD panel comes first
+  ok  Knocknagael Substation (275 kV): FIND by the exact name ends in a hover over it in at most 5 touches: 3.6 s, 4 touches + 22 letters, ends 236 m up 378 m off
+  note Knocknagael Substation (275 kV), Scotland: GO exact - bare - first - slip -; Find exact 1 bare 1 first 1 slip -; postcode GO lands 1.4 km off, Find row 1; project GO not found, REPD panel row 1; go not flown (not found); find flight 3.6 s 4+22ch ends 236 m 378 m HOVER
+  FAIL Commercial Road (132 kV): the exact name in GO puts the right place first
+  ok  Commercial Road (132 kV): the exact name in Find puts the right place first
+  ok  Commercial Road (132 kV): "Commercial Road substation" finds the right place in GO or Find: GO -, Find 1
+  xfail Commercial Road (132 kV): the slip "Commecial Road" still finds it (not built: no package yet forgives a typing slip (SN1: "every match is contains or starts with")): GO: No postcode, address or place match. No substation or project of that name either. ; Find: No postcode, town, place or substation named “Commecial Road” was found. Check the spelling, or try a postcode such as “SW1A 1AA”. 
+  ok  Commercial Road (132 kV): postcode GL1 2TZ (0.2 km off) lists it among Find's nearest: row 1
+  xfail Commercial Road (132 kV): REPD project "Quayside House - Solar Panels" typed in GO finds the project (not built: no package yet lets GO search REPD project names (the REPD panel does)): No postcode, address or place match. Substations named “Quayside House - Solar Panels”, with projects: 1. Quayside House - Solar Panels
+  ok  Commercial Road (132 kV): REPD project "Quayside House - Solar Panels" in the REPD panel comes first
+  ok  Commercial Road (132 kV): FIND by the exact name ends in a hover over it in at most 5 touches: 3.5 s, 4 touches + 15 letters, ends 122 m up 195 m off
+  note Commercial Road (132 kV), South West: GO exact - bare - first - slip -; Find exact 1 bare 1 first 1 slip -; postcode GO lands 0.2 km off, Find row 1; project GO not found, REPD panel row 1; town Gloucester (0.8 km) Find row 1; go not flown (not found); find flight 3.5 s 4+15ch ends 122 m 195 m HOVER
+  FAIL Monckton (66 kV): the exact name in GO puts the right place first
+  ok  Monckton (66 kV): the exact name in Find puts the right place first
+  ok  Monckton (66 kV): "Monckton substation" finds the right place in GO or Find: GO -, Find 1
+  xfail Monckton (66 kV): the slip "Moncton" still finds it (not built: no package yet forgives a typing slip (SN1: "every match is contains or starts with")): GO: No postcode, address or place match. No substation or project of that name either. ; Find: No postcode, town, place or substation named “Moncton” was found. Check the spelling, or try a postcode such as “SW1A 1AA”. 
+  ok  Monckton (66 kV): postcode WF4 2DX (0.7 km off) lists it among Find's nearest: row 1
+  xfail Monckton (66 kV): REPD project "Manor Farm, South Hiendley - Solar Photovoltaic Farm" typed in GO finds the project (not built: no package yet lets GO search REPD project names (the REPD panel does)): No postcode, address or place match. Substations named “Manor Farm, South Hiendley - Solar Photovoltaic Farm”, with projects: 1. Manor Farm, South Hiendley - Solar Photovoltaic Farm
+  ok  Monckton (66 kV): REPD project "Manor Farm, South Hiendley - Solar Photovoltaic Farm" in the REPD panel comes first
+  ok  Monckton (66 kV): FIND by the exact name ends in a hover over it in at most 5 touches: 3.5 s, 4 touches + 8 letters, ends 77 m up 124 m off
+  note Monckton (66 kV), Yorkshire and Humber: GO exact - bare - first - slip -; Find exact 1 bare 1 first 1 slip -; postcode GO lands 0.7 km off, Find row 1; project GO not found, REPD panel row 1; go not flown (not found); find flight 3.5 s 4+8ch ends 77 m 124 m HOVER
+  FAIL Methlick  Primary Substation (33 kV): the exact name in GO puts the right place first
+  ok  Methlick  Primary Substation (33 kV): the exact name in Find puts the right place first
+  ok  Methlick  Primary Substation (33 kV): "Methlick  Primary" finds the right place in GO or Find: GO -, Find 1
+  xfail Methlick  Primary Substation (33 kV): the slip "Methick  Primary" still finds it (not built: no package yet forgives a typing slip (SN1: "every match is contains or starts with")): GO: No postcode, address or place match. No substation or project of that name either. ; Find: No postcode, town, place or substation named “Methick Primary” was found. Check the spelling, or try a postcode such as “SW1A 1AA”. 
+  ok  Methlick  Primary Substation (33 kV): postcode AB41 7DX (3.8 km off) lists it among Find's nearest: row 2
+  xfail Methlick  Primary Substation (33 kV): REPD project "Methlick Farmers Wind Energy Project" typed in GO finds the project (not built: no package yet lets GO search REPD project names (the REPD panel does)): No postcode, address or place match. Substations named “Methlick Farmers Wind Energy Project”, with projects: 1. Methlick Farmers Wind Energy Project
+  ok  Methlick  Primary Substation (33 kV): REPD project "Methlick Farmers Wind Energy Project" in the REPD panel comes first
+  ok  Methlick  Primary Substation (33 kV): FIND by the exact name ends in a hover over it in at most 5 touches: 3.6 s, 4 touches + 28 letters, ends 52 m up 84 m off
+  note Methlick  Primary Substation (33 kV), Scotland: GO exact - bare - first - slip -; Find exact 1 bare 1 first 1 slip -; postcode GO lands 3.8 km off, Find row 2; project GO not found, REPD panel row 1; go not flown (not found); find flight 3.6 s 4+28ch ends 52 m 84 m HOVER
+  FAIL Thorpe Marsh Substation (400 kV): the exact name in GO puts the right place first
+  ok  Thorpe Marsh Substation (400 kV): the exact name in Find puts the right place first
+  ok  Thorpe Marsh Substation (400 kV): "Thorpe Marsh" finds the right place in GO or Find: GO -, Find 1
+  xfail Thorpe Marsh Substation (400 kV): the slip "Thope Marsh" still finds it (not built: no package yet forgives a typing slip (SN1: "every match is contains or starts with")): GO: No postcode, address or place match. No substation or project of that name either. ; Find: No postcode, town, place or substation named “Thope Marsh” was found. Check the spelling, or try a postcode such as “SW1A 1AA”. 
+  ok  Thorpe Marsh Substation (400 kV): postcode DN3 1ET (0.4 km off) lists it among Find's nearest: row 1
+  xfail Thorpe Marsh Substation (400 kV): REPD project "Fenwick Solar Farm & Battery Storage" typed in GO finds the project (not built: no package yet lets GO search REPD project names (the REPD panel does)): No postcode, address or place match. Substations named “Fenwick Solar Farm & Battery Storage”, with projects: 2. Fenwick Solar Farm & Battery Storage | Fenwick Solar Farm & Battery Storage
+  ok  Thorpe Marsh Substation (400 kV): REPD project "Fenwick Solar Farm & Battery Storage" in the REPD panel comes first
+  ok  Thorpe Marsh Substation (400 kV): FIND by the exact name ends in a hover over it in at most 5 touches: 3.5 s, 4 touches + 23 letters, ends 316 m up 506 m off
+  note Thorpe Marsh Substation (400 kV), Yorkshire and Humber: GO exact - bare - first - slip -; Find exact 1 bare 1 first 2 slip -; postcode GO lands 0.4 km off, Find row 1; project GO not found, REPD panel row 1; town Doncaster (6.7 km) Find row -; go not flown (not found); find flight 3.5 s 4+23ch ends 316 m 506 m HOVER
+  FAIL Cleve Hill Solar Park Substation (400 kV): the exact name in GO puts the right place first
+  ok  Cleve Hill Solar Park Substation (400 kV): the exact name in Find puts the right place first
+  ok  Cleve Hill Solar Park Substation (400 kV): "Cleve Hill Solar Park" finds the right place in GO or Find: GO -, Find 1
+  xfail Cleve Hill Solar Park Substation (400 kV): the slip "Clve Hill Solar Park" still finds it (not built: no package yet forgives a typing slip (SN1: "every match is contains or starts with")): GO: No postcode, address or place match. No substation or project of that name either. ; Find: No postcode, town, place or substation named “Clve Hill Solar Park” was found. Check the spelling, or try a postcode such as “SW1A 1AA”. 
+  ok  Cleve Hill Solar Park Substation (400 kV): postcode ME13 9EE (1.7 km off) lists it among Find's nearest: row 1
+  xfail Cleve Hill Solar Park Substation (400 kV): REPD project "Cleve Hill Solar Project" typed in GO finds the project (not built: no package yet lets GO search REPD project names (the REPD panel does)): No postcode, address or place match. Substations named “Cleve Hill Solar Project”, with projects: 2. Cleve Hill Solar Project | Cleve Hill Solar Project
+  FAIL Cleve Hill Solar Park Substation (400 kV): REPD project "Cleve Hill Solar Project" in the REPD panel comes first
+  ok  Cleve Hill Solar Park Substation (400 kV): FIND by the exact name ends in a hover over it in at most 5 touches: 3.5 s, 4 touches + 32 letters, ends 316 m up 506 m off
+  note Cleve Hill Solar Park Substation (400 kV), South East: GO exact - bare - first - slip -; Find exact 1 bare 1 first 1 slip -; postcode GO lands 1.7 km off, Find row 1; project GO not found, REPD panel row 2; town Faversham (4 km) Find row 3; go not flown (not found); find flight 3.5 s 4+32ch ends 316 m 506 m HOVER
+  ok  the first word alone finds the right place in GO or Find for at least half the places: 6 of 6
+  note leg at 60 frames a second: {"agl":316,"dist":506,"speed":0,"onScreen":true,"card":"Cleve Hill Solar Park Substation"}, 3.5 s, 4 touches
+  ok  Cleve Hill by Find at 60 frames a second ends in a hover: 3.5 s, 4 touches, ends 316 m up 506 m off
+  note leg at 20 frames a second: {"agl":316,"dist":506,"speed":0,"onScreen":true,"card":"Cleve Hill Solar Park Substation"}, 4.2 s, 4 touches
+  ok  Cleve Hill by Find at 20 frames a second ends in a hover: 4.2 s, 4 touches, ends 316 m up 506 m off
+  note summary: exact name first in both boxes for 0 of 6; first word finds 6; a slip finds 0 of 6; flights 6, hovers 6, median 3.5 s; not found by any typed form: none
+headless finding (T06): 7 FAILED
+  red Knocknagael Substation (275 kV): the exact name in GO puts the right place first: rank -1; No postcode, address or place match. Substations named “Knocknagael Substation”: 1.; rows: Knocknagael Substation
+  red Commercial Road (132 kV): the exact name in GO puts the right place first: rank -1; No postcode, address or place match. Substations named “Commercial Road”: 1.; rows: Commercial Road
+  red Monckton (66 kV): the exact name in GO puts the right place first: rank -1; No postcode, address or place match. Substations named “Monckton”: 2.; rows: Monckton | Wakefield Monckton Road
+  red Methlick  Primary Substation (33 kV): the exact name in GO puts the right place first: rank -1; No postcode, address or place match. Substations named “Methlick Primary Substation”: 1.; rows: Methlick  Primary Substation
+  red Thorpe Marsh Substation (400 kV): the exact name in GO puts the right place first: rank -1; No postcode, address or place match. Substations named “Thorpe Marsh Substation”, with projects: 6.; rows: Thorpe Marsh Substation, 400 kV | Thorpe Marsh 275, 275 kV | Thorpe Marsh, 66 kV | Thorpe Marsh Power Station, Marsh Lane - Battery Energy Storage | Thorpe Marsh Power Station - Battery Energy Storage | Fordtead Lane, Thorpe Marsh - Battery Energy Facility
+  red Cleve Hill Solar Park Substation (400 kV): the exact name in GO puts the right place first: rank -1; No postcode, address or place match. Substations named “Cleve Hill Solar Park Substation”: 1.; rows: Cleve Hill Solar Park Substation
+  red Cleve Hill Solar Park Substation (400 kV): REPD project "Cleve Hill Solar Project" in the REPD panel comes first: rank 1: Breckon Hill Primary School, Breckon Hill Road - Solar Panels | Cleve Hill Solar Project | Cleve Hill Solar Project (Pipeline News could not be reached (Pipeline News unreachable: Failed to fetch globalgrid2050.com; Failed to fetch raw.githubusercontent.com), so these are GridAtlas’s registry: every technology and size, active statuses only. 11,329 REPD sites ready. 1,126 with capacity not stated: smallest pins, left out of any capacity order.)
+
+real	5m32.259s
+user	1m20.197s
+sys	0m1.191s
