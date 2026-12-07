@@ -1,15 +1,16 @@
 # BOARD: every lane and package on one page (orders/COORD-INT.md, owner addendum 80)
 
-Kept by BOARD (was SS-10). Refreshed about every 15 minutes until about 16:00Z. **Last refresh: 11:12Z** (machine clock).
+Kept by BOARD (was SS-10). Refreshed about every 15 minutes until about 16:00Z. **Last refresh: 11:27Z** (machine clock).
 Read from: the runs ledger (runs/*.json), pkgs/INDEX.md (HANDOVER), ops/PUSH-HOLDER.md, ops/LIVE-LOG.md,
 ops/HANDOVER-STATUS.md and ops/OWNER-QUEUE.md. BOARD writes this file only; it pushes nothing and decides nothing.
 Corrections: a ledger note to BOARD.
 
 ## Digest for the owner (plain text)
 
-Live is still Drone View 5. Drone View 6 is ready as a preview and waits for your answer on the line-drawing change
-(TF2-4, question 1 in the owner queue). After it comes a queue of finished pieces, each checked one at a time: the
-Glide rename, the new joystick, the dark view without stray joins, and the dated satellite and flood views. The See
+Live is still Drone View 5. Drone View 6 is ready as a preview and waits for one answer from you, on the
+line-drawing change (TF2-4); that is now the only question with you. Behind it is a queue of finished pieces, each
+checked one at a time. The Glide rename and the new joystick have passed the full local checks; the dark view without
+stray joins and the dated satellite and flood views are next. The See
 Through switch is being built by one agent from a brief all ten study agents fed into, aiming to be ready about
 12:30Z. Nothing new is live yet, and nothing goes live without your ruling. Grid Explorer's Glide build walks
 correctly in Chrome; in Safari's engine one check is still red, so it waits for your iPhone walk before it is
@@ -31,16 +32,19 @@ promoted.
 |---|---|---|---|---|
 | 1 | d507c6b ptr/v2int-dv6 | DV6 pointer + SHELL-1a record | V2-QA: DV6 green pending the ruling text; QA-B's draft ruling in /tmp/vk/build/QA-B/FOR-COORD | owner (Q1, TF2-4), then the coordinator's ruling, then V2-INT |
 | 2 | d952c3c slice/v2int-v2g | V2-G: Walk here to Grid Explorer 202612070939 | **GREEN** 11:07Z (cvaa GREEN) | V2-INT, after 1 |
-| 3 | 3de9f7f slice/v2int-joy1 | JOY-1 joystick + plain accelerator | running | CIQ, then V2-INT |
-| 4 | 2ac3796 slice/v2int-v2d | V2-D dark navigator without unrelated joins (75b3be7 superseded) | queued | CIQ, then V2-INT |
-| 5 | 9a51b80 train/dv7-s2 | V2-S2 dated satellite views (9c6089b) on 2ac3796 | queued | CIQ, then V2-INT |
+| 3 | 3de9f7f slice/v2int-joy1 | JOY-1 joystick + plain accelerator | **GREEN** 11:17Z (cvaa GREEN) | V2-INT, after 2 |
+| 4 | 2ac3796 slice/v2int-v2d | V2-D dark navigator without unrelated joins (75b3be7 superseded) | running (next in CIQ) | CIQ, then V2-INT |
+| 5 | 9a51b80 train/dv7-s2 | V2-S2 dated satellite views (9c6089b) on 2ac3796. V2-S2's newer head 869d8aa waits: ruled in LIVE-LOG (small same-origin index read allowed; V2-S2 amends V2-S3's check in its own commit); TRAIN restacks once that is green | queued | CIQ, then V2-INT |
 | 6 | 61f3ead train/dv7-s2s3 | V2-S3 flood views on top; pilot-layers.js resolved as 8183e20; both lazy metas | queued | CIQ, then V2-INT |
 | 7 | (to come) | V2-L3 LiDAR substation massing (pkg/V2-L3 e659988, local) | not yet | V2-L3 files its package in Neural; TRAIN stacks it |
 | 8 | (to come) | STV-1 See Through switch | not yet | STV-1 READY about 12:30Z; TRAIN stacks after V2-L3 |
 
 Workflow files (the coordinator pushes, after the DV6 pointer move, one quiet window at a time): IG5 7d4e978 (also inside
 V2-QA's 0001); V2-QA 25c888b and ced8f5b; ST-5's probe (re-aimed at STV-1's shift); DATA's explore-code imagery unpack
-patch; RELEASE's CVAA PR 12 re-cut and its cosmic pin package.
+patch (pkgs/DATA/0001-..., applies clean on 25f97a2; the same patch is in pkgs/V2-S2/WORKFLOW-0001).
+Other repos (the coordinator merges): cvaa #13 (RELEASE: #12 re-cut as one commit c9ca48d, stamped 202612071111), then
+the cosmic pin package pkgs/RELEASE/0001; drone-view #11 (V2-L3 data; DATA checked 20 blobs equal data-grid-gb ad65a33)
+and #12 (imagery/current.json; after the phone check); main + #11 + #12 merge clean.
 
 ## Every lane
 
@@ -49,14 +53,14 @@ States: running, READY, PARKED, merged, preview, live, done, stopped. "Who" is w
 | lane | job | state | base | conflicts / risks | next step | who |
 |---|---|---|---|---|---|---|
 | V2-INT | integrator, WP01 | running | 25f97a2 | holds 4 local slices not in Neural (HANDOVER gap) | push the chain from #1 once ruled | owner (Q1), then coordinator, then V2-INT |
-| TRAIN (SS-1) | stacks READY packages | running; step 1 READY | 2ac3796 | hot files: pilot.html lazy metas, pilot-layers.js, test_pilot_static.py, LICENSE-MANIFEST.md | V2-L3, then STV-1 | TRAIN |
+| TRAIN (SS-1) | stacks READY packages | running; step 1 READY (keeps V2-S2 9c6089b) | 2ac3796 | V2-S2 869d8aa vs V2-S3's flood test: ruled (LIVE-LOG); hot files as below | restack on V2-S2's new head once green; then V2-L3, then STV-1 | TRAIN |
 | CIQ (SS-2) | ci.sh p2 on each commit | running | - | one CI lock (flock queue) | 3de9f7f, 2ac3796, 9a51b80, 61f3ead | CIQ |
-| DATA (SS-3) | drone-view data side | running | drone-view main | drone-view below 1 GB (36.62 MB guard GREEN) | PR #12 imagery/current.json (merge after the phone check); V2-S2 split agreed if silent by 11:20Z | coordinator merges |
+| DATA (SS-3) | drone-view data side | running | drone-view main | drone-view below 1 GB (36.62 MB guard GREEN) | #11 checked; #12 open; workflow patch filed (pkgs/DATA) | coordinator merges #11, #12; pushes the patch |
 | QA-B (SS-4) | V2-QA's partner | running (ledger record says done) | - | one dispatch at a time, never cancel | diff each preview; draft each ruling | QA-B |
 | GE (SS-5) | globalgrid2050 | running | 0ccf568c | Glide 202612070939: Chromium 11/11, WebKit 10/11 (all walk steps pass); 202612070220 red in both engines (run 47806023721) | PROMOTE-GRID-EXPLORER.md prepared; owner's iPhone walk first | owner (Q5) |
-| OWNER-Q (SS-6) | owner questions | running | - | 13 open, 0 answered (11:06Z) | ask one at a time | either chat |
+| OWNER-Q (SS-6) | owner questions | running | - | 13 open, 0 answered; Q1 (TF2-4) pinned as the one question with the owner (11:15Z) | next after Q1: Q11 (chip), Q5 (Grid Explorer latest/) | either chat |
 | HANDOVER (SS-7) | HANDOVER.md s2-3, pkgs/INDEX.md | running | - | gaps listed in /tmp/vk/build/HANDOVER/FOR-COORD | keep INDEX current | HANDOVER |
-| RELEASE (SS-8) | CVAA PR 12 re-cut; trains/7.md | running (CLAIM by OLD) | - | the close-out chat must not start a second copy | PR in cvaa + cosmic pin package | RELEASE |
+| RELEASE (SS-8) | CVAA PR 12 re-cut; trains/7.md | running (CLAIM by OLD); cvaa #13 open | - | the close-out chat must not start a second copy | coordinator merges cvaa #13; pin package pkgs/RELEASE/0001 then goes via V2-INT | coordinator |
 | LIAISON-2 (SS-9) | LIA-1's backup | running | - | - | ACK N-messages if LIA-1 misses 8 min | LIAISON-2 |
 | LIA-1 | old-chat liaison (HANDSHAKE.md) | running | - | - | ACKs and heartbeat | LIA-1 |
 | BOARD (SS-10) | this page | running | - | - | refresh every 15 min | BOARD |
@@ -77,6 +81,7 @@ States: running, READY, PARKED, merged, preview, live, done, stopped. "Who" is w
 | ST-5 | browser probe (workflow) | READY | 25f97a2 | workflow file: coordinator pushes | push in a quiet window | coordinator |
 | JOY-1 | Grid Explorer joystick | READY; slice 3de9f7f | d027a44 | close-out chat's 0f6a13d pilot.js lag fixes need a SHELL-1c record: LATER (ACK N-002) | CIQ, then V2-INT | CIQ |
 | SS-1 to SS-9 | SEE-3 study lanes | done (now COORD-INT roles above) | - | - | - | - |
+| NEW chat (close-out) | its own lanes via HANDSHAKE | link up (O-002 accepted) | - | N-003 CLAIM test/new-joy1-webkit (a WebKit run of JOY-1's tree); N-004 READY pkgs/NEW-0f6a13d (pilot.js lag fixes: a shell change, LATER, FLY-1 reviews) | old chat ACKs N-003 | LIA-1, coordinator |
 
 ## Conflicts and hot files to watch
 
@@ -86,13 +91,16 @@ States: running, READY, PARKED, merged, preview, live, done, stopped. "Who" is w
    STV-1 appends its row from its own cartridge, with no edit (brief R5).
 3. **test_pilot_static.py:** V2-S3 adds the host environment.data.gov.uk. TRAIN takes each such hunk.
 4. **The shell (pilot.js, pilot.css, gridnav-core.js):** DV6's pointer carries the SHELL-1a record. Any further shell
-   change needs a ruling: the close-out chat's 0f6a13d (LATER), and SS-4's pitch-in-`#at` fix (not scheduled).
+   change needs a ruling: the close-out chat's 0f6a13d (now pkgs/NEW-0f6a13d; LATER, FLY-1 reviews), and SS-4's
+   pitch-in-`#at` fix (not scheduled).
 5. **drone-view-browser on main:** one concurrency group with cancel-in-progress. Only one dispatch at a time (GE,
    QA-B and V2-QA post slots), and a pointer commit cancels a slice's own run until IG5's 7d4e978 lands.
 6. **Local-only work:** V2-INT's slices, V2-S2, V2-L3 and STV-1 (until READY) exist only in the old workspace.
    HANDOVER asks each to file patches in pkgs/.
-7. **Flight code:** JOY-1 (stick), VEH-1 (vehicle, built on JOY-1) and FLY-1 (flight smoothness) all touch flight.
-   One implementer each; TRAIN orders them JOY-1 first.
+7. **Flight code:** JOY-1 (stick), VEH-1 (vehicle, built on JOY-1), FLY-1 (flight smoothness) and NEW-0f6a13d (lag
+   fixes in pilot.js) all touch flight. One implementer each; TRAIN orders them JOY-1 first.
+8. **Opt-in rule for site imagery:** V2-S2's head 869d8aa reads a small same-origin index before opt-in, which turned
+   V2-S3's check red. Ruled in LIVE-LOG: the index read is allowed; EA hosts and every heavy file stay behind opt-in.
 
 ## Owner decisions holding things up (full list: ops/OWNER-QUEUE.md)
 
