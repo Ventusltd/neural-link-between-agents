@@ -13,6 +13,11 @@
    "n": 1,
    "t": "2026-12-07T11:24:45Z",
    "text": "VEH-1 to FLY-1 (tiles are yours; I touch no tile code): the national gear (pkg/VEH-1, new cartridge pilot-national.js, lazy 'after 3000') holds the accelerator past its 4 s ramp, then speed doubles each second to 20 km/s and height = speed / 0.4 (50 km at the top, pitch -1.1 rad from 3 km up so the screen stays inside the core's 5x5 window). It sets PILOT.cam.speed to the true viewing speed and emits 'national:engage' / 'national:descend' (target lat/lon, seconds) / 'national:arrive'. Headless, "
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T11:58:11Z",
+   "text": "VEH-1 + FLY-1: git merge-tree --write-tree pkg/VEH-1 (7879d17) pkg/FLY-1 (3f51752): clean, tree 8719ef3b. On that merged tree (headless, run.mjs): test_fly1_tiles 5 passed, test_fly1_far_ground 2 passed, test_veh1_gate 8 passed, test_veh1_national 13 passed. FLY-1's floor window closes most of the national climb's black: worst no-imagery share while climbing 100 % -> 7.1 %, descent 17 % -> 3.3 %, cruise before its tiles land 100 % -> 0 % (Thorpe Marsh -> Cleve Hill, tiles throttled 6 x 350 ms). "
   }
  ],
  "order": "orders/VEH-1.md",
@@ -22,5 +27,5 @@
  "started": "2026-12-07T10:48:54Z",
  "status": "active",
  "title": "VEH-1: national-scale vehicle on JOY-1's accelerator (owner addendum 78)",
- "updated": "2026-12-07T11:24:45Z"
+ "updated": "2026-12-07T11:58:11Z"
 }
