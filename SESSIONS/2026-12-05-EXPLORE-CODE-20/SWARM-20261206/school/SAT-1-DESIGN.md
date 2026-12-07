@@ -8,7 +8,7 @@ SAT-1, 7 December 2026, about 02:10Z (machine clock). Builds on school/SAT-1-STU
 - On arrival, Drone View offers these as extra views to flick through. Nothing you have now is replaced.
 - Every view shows its capture date and source. "Newer than the basemap" appears only when it really is newer, and nothing is ever called live.
 - All free public data, fetched on GitHub. A fresh sharp scan on demand is paid and needs your own account; we never buy one.
-- Next step: merge pull request #18 (it runs only when started by hand), then run it for Little Crow and Cleve Hill.
+- Piloted at Little Crow and Cleve Hill on 7 December: both have a clear picture from the last two weeks, newer than the basemap.
 
 ## 1. The top 2000, measured
 - The source is Pipeline News V9.56 (globalgrid2050 uk_renewables_pipeline/202611191418). Its research-priority ranking (1,000) followed by Solar-1000 (1,000, the first solar REPD ids by number: a selection, not a ranking) gives exactly 2,000 ids with no overlap. 1,977 of them have a valid REPD point.
@@ -20,7 +20,7 @@ SAT-1, 7 December 2026, about 02:10Z (machine clock). Builds on school/SAT-1-STU
 - **Pinned input.** The workflow checks out globalgrid2050 at a named commit and runs `sites-from-pn`. The sites file has its own SHA-256 and is never hand-edited.
 - **Shards.** The 1,726 boxes are split into shards of about 60, one matrix job each, at most 4 at once. That is polite to the free catalogues and to Esri and the EA, and well within the free Actions minutes of a public repository. Expected cost per box: 6 to 10 catalogue searches, 15 to 40 range reads of cloud-optimised files from S3 or Azure (not counted against anyone's API), about 40 to 80 Esri requests at 0.5 s pacing, and about 15 EA requests. That is 2 to 4 minutes per box: an estimated 60 to 115 runner-hours per full refresh, about 15 to 29 hours of wall time with 4 jobs at once. The weekly subset is about 40 runner-hours. All of these are estimates until the pilot run measures them.
 - **Cadence.** Sentinel-2 passes every 5 days, but clear days are rare in winter. Weekly for boxes the REPD calls awaiting or under construction (about 768 ids); monthly for the rest. Wayback is only re-walked monthly.
-- **Storage (GRIDATLAS-WAY rule 3).** Artifacts expire, so each refresh becomes an immutable generation: one Release per generation, a zip per shard, with `index.json` and the manifests committed (small). A national run uses `--zooms none`: one 500 x 500 image per view, which the canvas engine draws directly. That is an estimated 0.3 to 1 MB per box as PNG, less as WebP after measurement. Tile pyramids stay for the pilots and for boxes someone opens.
+- **Storage (GRIDATLAS-WAY rule 3).** Artifacts expire, so each refresh becomes an immutable generation: one Release per generation, a zip per shard, with `index.json` and the manifests committed (small). A national run uses `--zooms none`: one 500 x 500 image per view, which the canvas engine draws directly. The pilot measured 6 MB per box with tiles (section 5). Tile pyramids stay for the pilots and for boxes someone opens.
 - **Gates.** `verify` passes for every box before a generation is indexed. A failing box keeps its last good generation, and the index names it.
 
 ## 3. The construction view in Drone View, through ENGINE-1
@@ -34,9 +34,10 @@ SAT-1, 7 December 2026, about 02:10Z (machine clock). Builds on school/SAT-1-STU
 - **LiDAR (LIDAR-1).** A strong vegetation-index fall in the box after a LiDAR survey date is evidence that the survey predates construction. It feeds the existing "pre-construction ground" check; it never overrides it.
 - **Net-zero tracking.** Per box and date, the share with a strong vegetation-index fall, shown beside the REPD status as "visible change in pictures, not a status". Change against an old REPD record becomes a neutral research note, never an accusation (CONTEXT rule 6).
 
-## 5. Not done, and why
-- The pilot has not run against the real services: this shell is refused, and GitHub dispatches only workflows on the default branch. It runs after the merge.
-- EUMETSAT cloud masks would need the owner's keys in data-grid-gb. Sentinel-2's own classification works without them.
-- Tasking is paid and needs the owner's account. Not proposed.
+## 5. Pilot results (data-grid-gb run 47737902154, main be6e1a0a, 02:47 to 02:53Z, verify "2 of 2 sites pass")
+- **Little Crow (REPD 6557).** Newest clear Sentinel-2 picture 3 December 2026: scene cloud 2.8 %, box cloud 0.1 %. It is newer than the Esri basemap, captured 13 June 2025. Earlier picture 28 November 2025; extras 22 September and 8 August 2026. Change: 3.7 % of the box fell strongly and 12.9 % rose. Radar 6 December 2026, 0.2 % radar-dark. 20 Wayback releases hold 7 distinct captures (2011 to 2025). Flood zones: 10 areas. As of 02:47Z: no warnings, no gauge within 5 km.
+- **Cleve Hill (REPD 6502).** Newest clear 23 November 2026, with scene cloud 69.8 % but box cloud 1.7 %: the box rule chose a picture that a scene rule would have refused. It is newer than Esri, captured 29 March 2025. Earlier 23 November 2025; extras 25 August and 9 July 2026. Change: 31 % fell strongly. The box holds the tidal Swale, and the farm has been operational since July 2025, so this is not construction. Radar: 11 % radar-dark (the estuary). 18 releases hold 8 captures. Flood zones: 222 areas. As of 02:51Z: no warnings, 1 gauge.
+- **Size.** 6.0 and 6.2 MB per box with z11 to z14 tiles; 164 and 168 requests, none failed after retries. A national generation of PNGs would be several GB, so national runs use `--zooms none`, WebP after measurement, and fewer extra scenes.
+- **Not seen here.** The pictures are in artifact site-imagery-47737902154 (11.2 MB, until 6 January 2027). This shell is refused at the artifact host, so a person or a browser lane should look before ENGINE-1 draws them.
 
 not a vaccine: a design; its checks (verify, the newer-than rule, not live) are already tests in pull request #18.
