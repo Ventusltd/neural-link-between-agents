@@ -273,6 +273,7 @@ def main(argv=None):
     s.add_argument('--wt'); s.add_argument('--status', default='ready', choices=STATUSES)
     s.add_argument('--summary'); s.add_argument('--lesson', action='append', default=[])
     s = sub.add_parser('put'); s.add_argument('src'); s.add_argument('dest'); s.add_argument('-m', '--message'); s.add_argument('--replace', action='store_true')
+    s = sub.add_parser('append'); s.add_argument('dest'); s.add_argument('text', nargs='*'); s.add_argument('--file'); s.add_argument('-m', '--message')
     s = sub.add_parser('run'); s.add_argument('id'); s.add_argument('fields', nargs='+')
     s = sub.add_parser('show'); s.add_argument('id', nargs='?')
     sub.add_parser('index')
@@ -309,6 +310,26 @@ def main(argv=None):
             with open(a.src, 'rb') as f:
                 paths.append(write(a.dest, screen_bytes(f.read(), a.src)))
             msg = a.message or ('Swarm: ' + a.dest)
+        elif a.cmd == 'append':
+            # append-only files (HANDOVER-STATUS, RELAY-TO-OLD-CHAT, LIVE-LOG, PUSH-LOG): read and extend under the lock,
+            # after the pull, so two writers never overwrite each other (put --replace of a stale copy can).
+            if a.dest.startswith('SESSIONS/') or a.dest.startswith('/'):
+                die('refusing dest %s: dest is relative to the swarm folder (vaccine dest-relative-to-swarm)' % a.dest)
+            if a.file:
+                with open(a.file, 'rb') as f:
+                    add = f.read()
+            else:
+                add = ' '.join(a.text).encode('utf-8')
+            if not add.strip():
+                die('nothing to append')
+            pa = swpath(os.path.normpath(a.dest))
+            old = open(pa, 'rb').read() if os.path.exists(pa) else b''
+            if old and not old.endswith(b'\n'):
+                old += b'\n'
+            if not add.endswith(b'\n'):
+                add += b'\n'
+            paths.append(write(a.dest, screen_bytes(old + add, a.dest)))
+            msg = a.message or ('Swarm: append to ' + a.dest)
         else:
             rec = load(a.id)
             if a.cmd == 'start':
