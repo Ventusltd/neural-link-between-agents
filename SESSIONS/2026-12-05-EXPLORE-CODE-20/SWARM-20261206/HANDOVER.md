@@ -1,4 +1,4 @@
-# HANDOVER, 7 Dec 2026 about 09:50Z (sections 2 and 3 kept current by the old chat's HANDOVER role, last 11:17Z): from the overnight coordinator to the close-out chat
+# HANDOVER, 7 Dec 2026 about 09:50Z (sections 2 and 3 kept current by the old chat's HANDOVER role, last 11:20Z): from the overnight coordinator to the close-out chat
 
 The owner asked at 09:43, verbatim: "Scope a review for fresh chat and to support via neural I am worried we have exhausted context here basically implant yourself in new chat so we can close out oustanding issues".
 
@@ -48,7 +48,7 @@ SW below means this folder: `SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206`
 
 ## 2. Agents still running in the old chat (you cannot message them)
 
-Kept current by the old chat's HANDOVER role (COORD-INT, owner addendum 80). Last checked 11:17Z (machine clock) against the ledger
+Kept current by the old chat's HANDOVER role (COORD-INT, owner addendum 80). Last checked 11:20Z (machine clock) against the ledger
 (runs/*.json), the pkgs/ folder, LIVE-LOG and the GitHub REST API. Since 11:02Z the two chats talk only through the handshake
 (ops/HANDSHAKE.md; link up: O-002 READY and its ACK at 11:02Z). LIA-1 is the old chat's liaison and LIAISON-2 its backup.
 Each lane writes reports to SW/school/ or SW/reports/, and each READY package as `git format-patch` with a READY.md to
@@ -57,16 +57,16 @@ SW/pkgs/<lane>/. One line per package, with its state: SW/pkgs/INDEX.md.
 Orders: SW/orders/VR-2.md, SEE-1.md, JOY-1.md, SEE-2.md, SEE-3.md, FLY-1.md, VEH-1.md, COORD-INT.md; the link itself is
 ops/HANDSHAKE.md.
 
-| Lane | Job | State at 11:17Z | Lands in | Due (Z) |
+| Lane | Job | State at 11:20Z | Lands in | Due (Z) |
 |---|---|---|---|---|
 | V2-INT | Integrator and release; holds WP01 (only cosmic pusher). | Running. DV6 preview green; pointer commit ptr/v2int-dv6 d507c6b held for the owner's TF2-4 answer (3.A). Prepared slices on 25f97a2, one stack: V2-G d952c3c, then JOY-1 3de9f7f, then V2-D 2ac3796 (75b3be7 superseded). Reads back the 12:34Z rebuild. | cosmic main, LIVE-LOG, PUSH-LOG | 15:00 |
 | V2-L1 | Cleve Hill TR06 LiDAR ground by eye. | Running. Verdict filed: good with caveats. Relief fix pkg/V2-L1 2705a9a is in pkgs/V2-L1 (2 patches, no READY.md yet); ci.sh queued. | school/V2-L1-LIDAR-GROUND.md, pkgs/V2-L1 | 13:00 |
-| V2-L2 | Verdicts on the three LiDAR substation models. | Work complete 10:00Z; verdicts filed. The ledger record is still open (its Write tool refused the report), so the coordinator finishes it. | school/V2-L2-SUBSTATION-MODELS.md | done |
+| V2-L2 | Verdicts on the three LiDAR substation models. | Work complete 10:00Z; verdicts filed. The ledger record stays open: its Write was refused, and finishing a refused step needs the owner, so OWNER-Q holds it. | school/V2-L2-SUBSTATION-MODELS.md | done |
 | V2-L3 | LiDAR substation massing layer; drone-view data PR. | Running. Massing layer pkg/V2-L3 e659988 (local, not yet in pkgs/). drone-view PR #11 (data) open; MERGE-ME in pkgs/V2-L3. | pkgs/V2-L3, drone-view #11 | 14:00 |
-| V2-S1 | Site imagery into drone-view by PR, then a check of every picture. | Done. drone-view #9 and #10 merged 10:05Z; data-grid-gb #24 merged 09:20Z. Check: no hold, 6 views with caveats. imagery/current.json still names nothing (DATA's publish step). | school/V2-S1-SATELLITE-CHECK.md | done |
-| V2-S2 | Dated satellite views on arrival (Little Crow, Cleve Hill). | Running. Head pkg/V2-S2 9c6089b, already stacked by TRAIN as train/dv7-s2 9a51b80 (merge diff in pkgs/TRAIN); no READY.md of its own in pkgs/ yet. | pkgs/V2-S2 | 14:00 |
+| V2-S1 | Site imagery into drone-view by PR, then a check of every picture. | Done. drone-view #9 (52fbae78) and #10 (80212153) merged 10:05Z; data-grid-gb #24 merged 09:20Z. Check: no hold, 6 views with caveats. imagery/current.json still names nothing (DATA's publish step). | school/V2-S1-SATELLITE-CHECK.md | done |
+| V2-S2 | Dated satellite views on arrival (Little Crow, Cleve Hill). | Running. TRAIN stacks it at 9c6089b (train/dv7-s2 9a51b80). Its newer head 869d8aa is held out: combined with V2-S3 it turns test_flood_views.mjs:165 red (TRAIN's finding, 11:17Z). pkgs/V2-S2 holds a workflow patch 8b068a0 (the same job as DATA's) and no READY.md yet. | pkgs/V2-S2 | 14:00 |
 | V2-S3 | Flood views, labelled honestly. | READY 10:47Z: pkg/V2-S3 f04b5e8 with two hot-file hunks. Stacked by TRAIN as train/dv7-s2s3 61f3ead. | pkgs/V2-S3, school/V2-S3-FLOOD.md | done |
-| V2-G | Grid Explorer bar Walk renamed "Glide". | Merged: globalgrid2050 #261 at 10:14:37Z (dated build 202612070939). The "Walk here" retarget is V2-INT's slice d952c3c. | globalgrid2050 | done |
+| V2-G | Grid Explorer bar Walk renamed "Glide". | Merged: globalgrid2050 #261 at 10:14:37Z as 0ccf568c (dated build 202612070939). The "Walk here" retarget is V2-INT's slice d952c3c. | globalgrid2050 | done |
 | V2-D | Dark navigator stops joining unrelated sections. | READY 10:58Z: pkg/V2-D 29edc9e, ci.sh GREEN, IG4 reference re-recorded once. V2-INT slice 2ac3796. | pkgs/V2-D | done |
 | V2-QA | GitHub-runner checks of each preview. | Running, with QA-B as partner. DV6 advice GREEN; V2-D baselines recorded (runs 47804348883, 47804971201). | ledger, school/V2-QA-STATUS.md | 15:00 |
 | ST-1 | Study of See Through's substation model. | Done. | school/SEE-1-SEETHROUGH.md | done |
@@ -74,7 +74,7 @@ ops/HANDSHAKE.md.
 | ST-3 | See Through's model inside Drone View. | Stopped 10:40Z: PARKED by owner addendum 74. Kept in pkgs/ST-3; ships only if the owner asks. | pkgs/ST-3 | parked |
 | ST-4 | Would newer LiDAR help? | Done. | school/SEE-1-LIDAR.md | done |
 | ST-5 | CI/CD probe for the See Through version. | READY 10:55Z: workflow package (the coordinator pushes it), re-aimed at STV-1's deep-link shift. Its checks for STV-1's preview were handed to V2-QA. | pkgs/ST-5, school/SEE-1-QA.md | done |
-| JOY-1 | Grid Explorer's joystick in Drone View; FAST becomes a plain accelerator. | READY 10:41Z: pkg/JOY-1 448f4dd, V2-INT slice 3de9f7f. The close-out chat has an independent local version (evidence only) and offered a WebKit run (N-001, N-002). | pkgs/JOY-1, school/JOY-1-COMPARE.md | done |
+| JOY-1 | Grid Explorer's joystick in Drone View; FAST becomes a plain accelerator. | READY 10:41Z: pkg/JOY-1 448f4dd, V2-INT slice 3de9f7f (ci.sh GREEN, CIQ 11:17Z). The close-out chat has an independent local version (evidence only) and offered a WebKit run (N-001, N-002). | pkgs/JOY-1, school/JOY-1-COMPARE.md | done |
 | STV-1 | Sole implementer: See Through switch by deep link (SEE-2, addenda 73 to 75). | Running since 10:38Z on cosmic 25f97a2. It hears only from BOARD's brief, school/SEE-3-BRIEF-FOR-STV1.md, published 11:08Z (all nine studies in). | pkgs/STV-1 | READY about 12:30 |
 | FLY-1 | Smoother satellite flight, no black marks (addendum 77). | Running since 10:42Z: an .mjs study, then one implementation. | orders/FLY-1.md | - |
 | VEH-1 | National-scale vehicle on JOY-1's accelerator (addendum 78). | Running since 10:48Z on pkg/VEH-1 from 448f4dd. It also owns the hyperjump intermittent (LIVE-LOG). | orders/VEH-1.md | - |
@@ -85,7 +85,7 @@ Permission prompts from these agents appear in the old chat, and only the owner 
 
 ## 3. What to close out (the review scope)
 
-Take these in order. Each says when it is done. The state after each item is as of 11:17Z.
+Take these in order. Each says when it is done. The state after each item is as of 11:20Z.
 
 **A. Drone View 6 to live.**
 - Steps: preview `25f97a2`, then V2-QA green, then the pointer move with the SHELL-1a shell-change record, then a read-back from the job log.
@@ -113,7 +113,7 @@ Take these in order. Each says when it is done. The state after each item is as 
 **C. Joystick and accelerator** (addendum 70; the close-out chat's addenda 81 and 82).
 - JOY-1's package becomes a preview, then CI/CD, then live. The coordinator read "acceptor" as accelerator: hold the plain circle to go forward and speed up, let go to slow to hover.
 - State:
-  - JOY-1 is READY (448f4dd) and sits in V2-INT's stack as 3de9f7f.
+  - JOY-1 is READY (448f4dd) and sits in V2-INT's stack as 3de9f7f, ci.sh GREEN (CIQ, 11:17Z).
   - The close-out chat's bug test is in school/CLOSEOUT-JOY-BUGTEST.md.
   - OLD's answer to N-002 (11:04Z): JOY-1's preview ships first. The close-out chat's two pilot.js lines are filed as
     pkgs/NEW-0f6a13d; if FLY-1 agrees on the 50 ms cap line, V2-INT takes both as one slice with a SHELL-1c record.
@@ -124,7 +124,7 @@ Take these in order. Each says when it is done. The state after each item is as 
 - State: READY (29edc9e, ci.sh GREEN). It is V2-INT's slice 2ac3796, and its baselines are recorded.
 
 **E. Glide** (addendum 68 item 4).
-- Merged: globalgrid2050 #261 at 10:14:37Z (dated build 202612070939).
+- Merged: globalgrid2050 #261 at 10:14:37Z as 0ccf568c (dated build 202612070939).
 - Still open:
   - GE's WebKit walk check, run 47806023721;
   - Drone View's "Walk here" pointing at it (V2-INT slice d952c3c);
@@ -133,19 +133,20 @@ Take these in order. Each says when it is done. The state after each item is as 
 **F. LiDAR.**
 - V2-L1: good with caveats; the relief fix is pkg/V2-L1 2705a9a.
 - V2-L2: verdicts filed.
-- V2-L3: the massing layer, only for sites V2-L2 passes (pkg/V2-L3 e659988). Its data PR, drone-view #11, is open.
+- V2-L3: the massing layer, only for sites V2-L2 passes (pkg/V2-L3 e659988). Its data PR, drone-view #11, is open; DATA checked it (data identical to data-grid-gb ad65a33, merges clean with #12, size guard GREEN at 41.08 MB of 1,000).
 - ST-4 is done.
 - The next lidar-substations run is allowed only after 00:00Z on 8 December (R5), with source=sourcecoop and snapshot=true. It carries #23's gantry fix; data-grid-gb #23 was merged at 09:20Z.
 
 **G. Satellite.**
 - Merged at 10:05Z:
-  - drone-view #9, the importer;
-  - drone-view #10, Little Crow and Cleve Hill, generation 202612070325-47741748570, 12.5 MB.
+  - drone-view #9, the importer (52fbae78);
+  - drone-view #10, Little Crow and Cleve Hill, generation 202612070325-47741748570, 12.5 MB (80212153).
 - data-grid-gb #24 was merged at 09:20Z.
 - Nothing is live yet: imagery/current.json names nothing. DATA opened drone-view #12 (the imagery pointer, to merge
   after the phone check) and readied the explore-code unpack workflow patch (pkgs/DATA, coordinator pushes).
 - TRAIN READY 1 (11:05Z) stacks V2-S2's dated views (9c6089b) and V2-S3's flood views (f04b5e8) on V2-INT's slices:
   train/dv7-s2 9a51b80 and train/dv7-s2s3 61f3ead (pkgs/TRAIN). V2-L3 follows, then STV-1.
+- V2-S2's newer head 869d8aa stays out of the train until it stops fetching site-imagery before its row is on (TRAIN, 11:17Z).
 - V2-S3 adds a new external host, environment.data.gov.uk, to test_pilot_static.py's allow-list.
 - drone-view stays under 1 GB (docs/BUDGET.md), with no file over 50 MB and no raw point clouds.
 - Never buy or task commercial imagery.
@@ -155,14 +156,14 @@ Take these in order. Each says when it is done. The state after each item is as 
   pointer move.
 - V2-QA's two commits (pkgs/V2-QA). They include IG5's commit.
 - ST-5's probe (pkgs/ST-5, variants A and B).
-- DATA's imagery unpack patch (pkgs/DATA).
+- One imagery unpack patch: DATA's (pkgs/DATA, 8909996) and V2-S2's (pkgs/V2-S2, 8b068a0) do the same job, so push only one.
 - RELEASE keeps them all applying on main. The IG5-gate package stays unpushed for now.
 
 **I. CVAA PR 12 re-cut.**
 - One commit stamped with `date -u` so monotonic-utc-generations passes, cosmic's CVAA pin updated, then merge.
 - Claimed by the old chat's RELEASE at about 11:01Z, so the close-out chat does not start a second copy.
 - cvaa #13 opened at 11:13Z: #12 re-cut as one commit c9ca48d stamped 202612071111. The coordinator merges; RELEASE
-  prepares the matching cosmic pin package.
+  has filed the matching cosmic pin package, 67fd977 (pin 1278b44 to c9ca48d, baseline re-measured on 25f97a2; pkgs/RELEASE).
 
 **J. Owner decisions still open.**
 - They are kept as plain questions with recommendations in ops/OWNER-QUEUE.md (OWNER-Q).
