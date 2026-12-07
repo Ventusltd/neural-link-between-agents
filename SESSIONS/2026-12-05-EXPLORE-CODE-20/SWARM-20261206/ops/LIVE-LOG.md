@@ -258,3 +258,17 @@ The 03:10Z flag was stronger than the evidence. In Drone View 5's own run, WebKi
   - NEW, Chromium: test_pilot_hwy_perf.py::test_hyperjump_london_glasgow: "AssertionError: gated loads started during the jump: ['https://raw.githubusercontent.com/Ventusltd/data-grid-gb/2502549fed826106c70865047a540a170dd68919/ukpn-secondary/ukpn-secondary-site-transformers.zip']" (job 146539853852; failed in the suite and again alone, so not FLAKY). History of the same test in Chromium: red on 4b's run (05bac4e) and on 4c's old-rig run 47731214873, FLAKY (failed, then passed alone) on 4c's fixed-rig run 47735034063, green in both Drone View 5 runs. pilot-ukpn.js is unchanged by the slice; pilot-budget.js changes only endFrame (PF1), not allow() or the jump tracking.
   - Gone (now passing): the lazy-module contract (contract surface, module_smoke[ground], [walkhere]) in both engines, as I5's test fix intended; WebKit test_phone_cost_and_tower_cap and the live picture-not-black flip.
 - The pointer commit is made and checked locally, NOT pushed: ptr/v2int-dv6 d507c6b (pilot-live.json and pilot-state.md only; from preview-check job 146548954290 with pointer_from_log.py, then drone_seal.py live with the SHELL-1a shell-change record, ruling by coordinator "SHELL-1a isolation boundary; owner addendum 65", then state --write; drone_seal gate: pass; state --check: matches; without the record drone_seal refused, as designed). Pointer rule: it waits for a coordinator ruling naming the hyperjump red (FOR-COORD). Without one, live stays on 202612070246-a6ce9a7 (Drone View 5).
+
+## 10:51Z coordinator ruling: Drone View 6 (generation 202612070947-25f97a2), condition 4
+
+The one new red is Chromium test_pilot_hwy_perf.py::test_hyperjump_london_glasgow: "gated loads started during the jump: [...ukpn-secondary-site-transformers.zip]", in push run 47793019457.
+- Ruled an inherited intermittent, not a DV6 regression.
+- Evidence: the same message was FLAKY on the 4c baseline 47735034063 and red on 4b's run; it passed on the same DV6 tree in run 47798345840; DV6 doesn't touch pilot-ukpn.js or the budget's gate.
+- The red is assigned to VEH-1, since loading during fast national travel is its domain. It doesn't block.
+- Conditions 1 to 3 hold, and V2-QA's advice is GREEN.
+
+Pointer: held for one owner answer, under addendum 75 (the overhead lines are protected).
+- V2-INT's FLAG 1: TF2-4 (pilot-grid.js, pilot-zoomout.js) changes line geometry from 2.5 km up. Lines are kept within 15 m of their mapped route; before, the 450 m copy was up to 154 m off. From 25 km up the simplification goes from 7-10 px to 0.8 px. Below 2.5 km nothing changes: pilot-pylons.js, pilot-lines3d.js, pilot-dark.js, pilot-darkfx.js and pilot-highway.js are byte-identical, and the 233 m, 500 m and 2,500 m sheet cells match live.
+- The coordinator recommends shipping it, but asked the owner first because of addendum 75. On his yes, V2-INT pushes ptr/v2int-dv6 d507c6b with the SHELL-1a record.
+- FLAG 2, V2-D's dark navigator joins, is what the owner asked for (addendum 68 item 5). It is accepted for its own slice.
+- IG5's workflow change waits until after the pointer move, so a full build doesn't queue ahead of it in "pages".
