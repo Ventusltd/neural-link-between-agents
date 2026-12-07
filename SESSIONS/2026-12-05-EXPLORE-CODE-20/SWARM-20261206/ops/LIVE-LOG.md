@@ -140,3 +140,9 @@ Timing: no cosmic push touching theme/pilot* or headless/ while Drone View 5's o
 - Live unchanged: the pointer names 202612070045-05bac4e (4b); 4c is not a live candidate (ruling about 01:55Z).
 - Way back: nothing live to undo. Code: scratch/z3-rollback-4c 8604bab (one commit, tree = 4ba6e44, fast-forward from a3a7650; 4ba6e44's tree was guard-green at 01:30Z), not pushed.
 Verdict: 4c is published as a preview at its own link; live is still 4b.
+
+## 02:24Z 7 Dec (GitHub clock): Drone View 5 push started as a PREVIEW (cosmic 3573627..4b7528d), by Z3 as WP01. Way back written first
+- Head 4b7528d = I3's slice 6a0a960 (PUSH-DV5) with main 3573627 merged in (no workflow change of its own; pointer files identical to main). Coordinator ruling (about 02:20Z): 6a0a960 accepted as a preview; its one browser red (N4's short-pool pylons rule with ART-1) is inherited from 4c and named; test_no_lidar_in_flight is a named stale test.
+- Live does not change: the pointer still names 202612070045-05bac4e (4b). Drone View 5 is published at its own link only, until the four green conditions (ruling above, 02:15Z) hold and the pointer commit is pushed (by about 03:38Z).
+- Way back: while a preview, nothing live to undo. Code: scratch/z3-rollback-dv5 f42310e, one commit whose tree equals 3573627 (guard-green 02:21Z), a fast-forward from 4b7528d, pushed by the holder. After a pointer move: drone_seal.py rollback, then state --write, commit pilot-live.json and pilot-state.md alone (back to 202612070045-05bac4e).
+- Manifest: trains/5.md (I3's candidate; Z3 adds the push, the pointer and the read-back).
