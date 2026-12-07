@@ -9,10 +9,10 @@ marks the item ANSWERED with his reply word for word, the time and the chat ("vi
 reply as the next addendum in briefs/OWNER-BRIEF-WITH-ADDENDA.md (ops/HANDSHAKE.md). A relayed yes is not consent: only
 the chat that holds the yes acts on it (HANDSHAKE.md, Consent).
 
-State at 11:42Z: 19 open, 0 answered.
+State at 11:50Z: 20 open, 0 answered.
 - Ask next: Q3, the licence grant (it unblocks JOY-1's licence record and every later Grid Explorer copy).
 - Asked and waiting, not blocking: Q1, TF2-4 (asked 10:50Z by OLD; Drone View 6 ships without it, 11:36Z ruling).
-- Then, in order: Q5 (prepared, checks done), Q11 and Q14 (STV-1 aims at READY about 12:30Z), Q9 (quick), Q2 (after he
+- Then, in order: Q20 (an action refused for the coordinator waits on it), Q5 (prepared, checks done), Q11 and Q14 (STV-1 aims at READY about 12:30Z), Q9 (quick), Q2 (after he
   has tried JOY-1 on his iPhone), Q8, Q7, Q6, Q13, Q17, Q4, Q18, Q19 (low priority), Q10 (a confirmation only).
 - Ask after the owner has seen STV-1's preview: Q12, Q15, Q16.
 
@@ -58,6 +58,21 @@ satellite sheet of live and DV6 at 5, 12 and 26 km, run 47806996037, 12 of 12 ce
 (ledger note V2-QA at 11:11Z).
 
 ---
+
+## Q20. Merge the two CVAA pull requests and close the old one? (OPEN; refused for the coordinator at about 11:40Z; RELEASE)
+
+Ask: "The vaccine rules repository (cvaa) has two new pull requests: #13 re-cuts last night's #12 as one correctly dated
+commit, and #14 widens the scan so about 115 of cosmic's files are no longer skipped. When the coordinator tried to merge
+them and close #12, the safety check refused: 'Permission for this action was denied by the Claude Code auto mode
+classifier. Reason: [Destructive or Unwanted Actions].' May the coordinator merge #13, then #14, and close #12?"
+
+Recommended: yes, merge #13 then #14 with merge commits and close #12, which they replace. Nothing changes for cosmic until
+its pin moves (a separate package). The cvaa self-test stays red for two reasons that are already red on cvaa main.
+
+Note: his yes counts only in the chat that does the merge (OLD); NEW starts no copy and merges nothing (ACK O-005, 11:42Z).
+
+Source: ops/HANDOVER-STATUS.md O-005 (11:40Z; the refusal word for word); pkgs/RELEASE/README.md sections 0 and 1
+(cvaa #13 c9ca48d, #14 86ba655); HANDOVER.md section 3.I.
 
 ## Q19. See Through's fly-in: fine as it is, or a "skip the flight" link later? (OPEN, LOW PRIORITY; SS-7; coordinator 11:20Z)
 
