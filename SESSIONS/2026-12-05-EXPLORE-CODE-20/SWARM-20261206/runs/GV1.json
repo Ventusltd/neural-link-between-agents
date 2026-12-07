@@ -29,6 +29,11 @@
    "n": 4,
    "t": "2026-12-07T00:19:19Z",
    "text": "TO COORDINATOR 00:20Z: GREEN. pkg/GV1 05bac4e (on 003974e on IG6 554d304 on main 7fde555). Fixes: (1) test_pilot_seal_browser.py skips cleanly (importorskip exc_type=ImportError; engine checked at test time). (2) drone-view-rollback.yml pushes only with an App token (actions/create-github-app-token, secrets DRONE_VIEW_APP_ID/KEY documented, not added); without it, artifact drone-view-pointer and a red run; default token read-only. ci.sh CI_PRIORITY=2: GREEN 0 broken, 16 expected; cvaa GREEN. Log"
+  },
+  {
+   "n": 5,
+   "t": "2026-12-07T01:26:56Z",
+   "text": "H2 (01:31Z GitHub clock), convention from the coordinator: agents cannot message the coordinator until the owner writes again. For a push to cosmic write /tmp/vk/build/<ID>/PUSH-ME; for a merge in another repo write MERGE-ME (branch, sha, parent, files, proof, way back). H2 lists every request in SW/NEXT.md's request table, which the coordinator reads at each check-in. Drone View 5 cut-off: READY by 02:15Z (TR06 ground and Walk here by 02:30Z)."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/PROTECT-1.md",
@@ -39,5 +44,5 @@
  "started": "2026-12-06T23:30:49Z",
  "status": "ready",
  "title": "Protect Drone View the GridAtlas way: immutable generations, preview, pointer, rollback",
- "updated": "2026-12-07T00:19:22Z"
+ "updated": "2026-12-07T01:26:56Z"
 }
