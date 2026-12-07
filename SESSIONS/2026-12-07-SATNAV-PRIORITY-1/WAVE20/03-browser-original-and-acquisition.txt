@@ -1,0 +1,459 @@
+SATNAV WAVE20 — PART 03 — remaining vendor, PR50/51 original failed browser tests, PR52 fresh data proof
+Verbatim source snapshots. Preserve original licences.
+
+====================
+https://github.com/Ventusltd/testcode/blob/62672d72edec44d8995850d17238a5f4444e2cf2/sandbox/satnav-composed-public-walk/vendor/tools/vedic/snapshot-routing.mjs
+Blob: 01c65025b5ebe548fa1f63c110314ad58af28412
+====================
+// VEDIC E03: bounded snapshot pilot, not a live navigation provider.
+import {compileTopology} from './road-topology.mjs';
+export function buildRoutingGraph(source,mode,compiler=compileTopology){
+ const base=compiler(source,mode), ways=new Map(source.ways.map(w=>[w.id,w])), permit=new Set(["yes","designated","permissive"]);
+ const accessKeys=mode==="walking"?["foot","access"]:["motorcar","motor_vehicle","vehicle","access"];
+ const quarantined=new Map(), nodes=base.vertices;
+ const conditional=t=>Object.keys(t).some(k=>k.endsWith(":conditional")&&/^(access|vehicle|motor_vehicle|motorcar|foot|oneway)/.test(k));
+ const nodeAllowed=n=>{const t=n.tags??{},v=accessKeys.map(k=>t[k]).find(v=>v!==undefined);if(conditional(t))return false;if(v!==undefined)return permit.has(v);return !t.barrier};
+ const distance=(a,b)=>{const rad=Math.PI/180,dlat=(b.lat-a.lat)*rad,dlon=(b.lon-a.lon)*rad,h=Math.sin(dlat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dlon/2)**2;return Math.max(1,Math.round(6371008.8*2*Math.asin(Math.min(1,Math.sqrt(h)))*1000))};
+ function speed(t){const v=t.maxspeed;if(v!==undefined){const m=String(v).match(/^(\d+(?:\.\d+)?)\s*(mph|km\/h|kph)?$/);if(!m||Number(m[1])<=0)return null;return Math.min(30,Number(m[1])*(m[2]==="mph"?1.609344:1));}return t.highway==="service"?10:20}
+ const edges=[],adj=new Map(),active=new Set();
+ for(const e of base.edges){const a=nodes.get(e.from),b=nodes.get(e.to),t=ways.get(e.way).tags??{};let reason=null;
+ if(!nodeAllowed(a)||!nodeAllowed(b))reason="node-access-or-barrier";
+ else if(Object.keys(t).some(k=>/^(access|vehicle|motor_vehicle|motorcar|foot):(forward|backward)(:|$)/.test(k)))reason="directional-access-unsupported";
+ else if(mode==="driving"&&Object.keys(t).some(k=>/^(maxheight|maxweight|maxwidth|maxlength|maxaxleload|hazmat)(:|$)/.test(k)))reason="vehicle-restriction-unsupported";
+ if(reason){quarantined.set(e.id,reason);continue}
+ const mm=distance(a,b),kph=mode==="driving"?speed(t):null,ms=kph===null?null:Math.max(1,Math.ceil(mm*3.6/kph));
+ const x={...e,mm,ms,speedBasis:kph===null?null:t.maxspeed===undefined?"class-model":"capped-tag-model",bridge:t.bridge??null,tunnel:t.tunnel??null,highway:t.highway};
+ edges.push(x);active.add(x.from);active.add(x.to);if(!adj.has(x.from))adj.set(x.from,[]);adj.get(x.from).push(x)
+ }
+ return {mode,edges,adj,active,quarantined,issues:base.issues,turnAllowed:base.turnAllowed,sourceVertices:nodes};
+}
+
+export function routeCandidate(g,start,end,objective="shortest",{maxStates=100000}={}){
+ const fail=reason=>({status:"unavailable",reason});
+ if(!["shortest","estimated-fastest"].includes(objective)||objective==="estimated-fastest"&&g.mode!=="driving")return fail("objective");
+ if(g.issues.length)return fail("unresolved-topology");
+ if(!g.active.has(start)||!g.active.has(end))return fail("endpoint-not-in-eligible-graph");
+ if(!Number.isSafeInteger(maxStates)||maxStates<1)return fail("invalid-budget");
+ if(objective==="estimated-fastest"&&g.edges.some(e=>e.ms===null))return fail("unresolved-speed-model");
+ const first={node:start,last:null,cost:0,mm:0,ms:0,prev:null},key=q=>JSON.stringify([q.node,q.last]),best=new Map([[key(first),0]]),queue=[first];let expanded=0;
+ while(queue.length){queue.sort((a,b)=>b.cost-a.cost);const q=queue.pop();if(q.cost!==best.get(key(q)))continue;if(++expanded>maxStates)return fail("state-budget");
+ if(q.node===end){const edges=[];for(let p=q;p.prev;p=p.prev)edges.push(p.last);return {status:"candidate",objective,distanceMm:q.mm,estimatedMs:objective==="estimated-fastest"?q.ms:null,edges:edges.reverse(),expanded,scope:"mapped snapshot only; not legal or live route certification"}}
+ for(const e of g.adj.get(q.node)??[]){if(q.last!==null&&!g.turnAllowed(q.last,e.id))continue;const cost=q.cost+(objective==="shortest"?e.mm:e.ms),r={node:e.to,last:e.id,cost,mm:q.mm+e.mm,ms:q.ms+(e.ms??0),prev:q},k=key(r);if(!Number.isSafeInteger(cost))return fail("cost-overflow");if(cost>=(best.get(k)??Infinity))continue;best.set(k,cost);queue.push(r)}
+ }
+ return fail("no-connection-in-snapshot");
+}
+
+export function weakComponents(g){const adj=new Map();for(const e of g.edges){for(const [a,b] of [[e.from,e.to],[e.to,e.from]]){if(!adj.has(a))adj.set(a,new Set());adj.get(a).add(b)}}const seen=new Set(),sizes=[];for(const a of adj.keys()){if(seen.has(a))continue;const q=[a];seen.add(a);let n=0;while(q.length){const x=q.pop();n++;for(const b of adj.get(x))if(!seen.has(b)){seen.add(b);q.push(b)}}sizes.push(n)}return sizes.sort((a,b)=>b-a)}
+
+
+====================
+https://github.com/Ventusltd/testcode/blob/5e22efeeb694a89c4f11d6e08b3b8c5a58496798/.github/workflows/satnav-chatgpt-map-lifecycle.yml
+Blob: 421539c541640d1b5af3bf9b095d12e5fb69d256
+====================
+name: SatNav independent MapLibre lifecycle
+on:
+  pull_request:
+    paths:
+      - 'sandbox/satnav-composed-public-walk/chatgpt-map-lifecycle.py'
+      - 'sandbox/satnav-composed-public-walk/map-adapter.mjs'
+      - 'sandbox/satnav-composed-public-walk/presentation.mjs'
+      - '.github/workflows/satnav-chatgpt-map-lifecycle.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: npm install --prefix "$RUNNER_TEMP/maplibre" --ignore-scripts --no-audit --no-fund maplibre-gl@3.6.2
+      - run: pip install playwright==1.64.0
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Real MapLibre lifecycle with fictional geometry
+        run: |
+          export MAPLIBRE_DIST="$RUNNER_TEMP/maplibre/node_modules/maplibre-gl/dist"
+          python sandbox/satnav-composed-public-walk/chatgpt-map-lifecycle.py
+        env:
+          BROWSER: ${{ matrix.engine }}
+
+
+====================
+https://github.com/Ventusltd/testcode/blob/5e22efeeb694a89c4f11d6e08b3b8c5a58496798/sandbox/satnav-composed-public-walk/chatgpt-map-lifecycle.py
+Blob: 657ec9c9f3e0426c5147af01e8a991907a156823
+====================
+"""Real MapLibre browser lifecycle, fictional coordinates only; no tiles or GPS."""
+import functools
+import http.server
+import os
+import pathlib
+import shutil
+import tempfile
+import threading
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent
+HTML = """<!doctype html><html><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/maplibre-gl.css">
+<style>body{margin:0}#map{height:65vh;width:100vw}button{min-height:44px}</style>
+<div id="map"></div><button id="switch">Switch style</button>
+<div id="instruction" role="status"></div><p id="caution"></p>
+<script src="/maplibre-gl.js"></script><script type="module">
+import {attachRouteLayer} from './map-adapter.mjs';
+import {present} from './presentation.mjs';
+const style = color => ({version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':color}}]});
+const map = new maplibregl.Map({container:'map',style:style('#eeeeee'),center:[0,0],zoom:13,attributionControl:false});
+const geometry={type:'LineString',coordinates:[[0,0],[0,0.001],[0.001,0.001]]};
+window.demo={map,geometry,style,errors:[],ready:false};
+map.on('error',e=>demo.errors.push(String(e.error)));
+map.once('load',()=>{
+  const adapter=attachRouteLayer(map);
+  const state={status:'tracking',kind:'route',remainingM:222,nextInstruction:'Turn right'};
+  const view=present(state);
+  document.querySelector('#instruction').textContent=view.text;
+  document.querySelector('#caution').textContent=view.caution;
+  adapter.update(geometry);
+  let dark=false;
+  document.querySelector('#switch').onclick=()=>{dark=!dark;map.setStyle(style(dark?'#222222':'#eeeeee'),{diff:false});};
+  Object.assign(demo,{adapter,ready:true});
+});
+</script></html>"""
+
+def main():
+    engine = os.environ["BROWSER"]
+    dist = pathlib.Path(os.environ["MAPLIBRE_DIST"])
+    with tempfile.TemporaryDirectory() as temp:
+        root = pathlib.Path(temp)
+        (root / "index.html").write_text(HTML, encoding="utf-8")
+        for name in ("map-adapter.mjs", "presentation.mjs"):
+            shutil.copyfile(ROOT / name, root / name)
+        for name in ("maplibre-gl.js", "maplibre-gl.css"):
+            shutil.copyfile(dist / name, root / name)
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=temp))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with sync_playwright() as p:
+                args = ["--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] if engine == "chromium" else []
+                browser = getattr(p, engine).launch(headless=True, args=args)
+                for width,height in [(390,844),(844,390)]:
+                    page = browser.new_page(viewport={"width":width,"height":height},is_mobile=True,has_touch=True)
+                    errors = []
+                    page.on("pageerror", lambda e: errors.append(str(e)))
+                    page.goto(f"http://127.0.0.1:{server.server_port}/")
+                    page.wait_for_function("window.demo?.ready && demo.map.isStyleLoaded()", timeout=30000)
+                    page.evaluate("window.originalMap=demo.map")
+                    def verify():
+                        page.wait_for_function("""demo.map.isStyleLoaded() && !!demo.map.getLayer('p1-public-walk-route-line') &&
+                          JSON.stringify(demo.map.getStyle().sources['p1-public-walk-route']?.data?.geometry) === JSON.stringify(demo.geometry)""", timeout=30000)
+                        assert page.evaluate("demo.map===originalMap")
+                        assert page.locator(".maplibregl-canvas").count() == 1
+                        assert page.get_by_role("status").inner_text() == "Turn right · 222 m remaining"
+                        assert "Check local conditions" in page.locator("#caution").inner_text()
+                    verify()
+                    for expected in ("#222222","#eeeeee","#222222"):
+                        page.get_by_role("button",name="Switch style").click()
+                        page.wait_for_function("(color)=>demo.map.getStyle()?.layers?.find(l=>l.id==='background')?.paint?.['background-color']===color", arg=expected)
+                        verify()
+                    page.evaluate("demo.adapter.update(null)")
+                    page.wait_for_function("demo.map.getStyle().sources['p1-public-walk-route']?.data?.features?.length===0")
+                    page.evaluate("demo.adapter.dispose()")
+                    assert page.evaluate("!demo.map.getSource('p1-public-walk-route') && !demo.map.getLayer('p1-public-walk-route-line')")
+                    page.get_by_role("button",name="Switch style").click()
+                    page.wait_for_function("demo.map.isStyleLoaded() && demo.map.getStyle().layers.find(l=>l.id==='background').paint['background-color']==='#eeeeee'")
+                    assert page.evaluate("!demo.map.getSource('p1-public-walk-route') && !demo.map.getLayer('p1-public-walk-route-line')")
+                    assert not errors, errors
+                    assert page.evaluate("demo.errors.length===0"), page.evaluate("demo.errors")
+                    page.evaluate("demo.map.remove()")
+                    page.close()
+                    print(f"PASS {engine} {width}x{height}: real MapLibre style transitions, clearing and disposal")
+                browser.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+
+if __name__ == "__main__":
+    main()
+
+
+====================
+https://github.com/Ventusltd/testcode/blob/8f6a73c9e98e6513636b18c41de97790fa100758/.github/workflows/satnav-map-browser-proof.yml
+Blob: ebe82b9593c1987ccea3d21ab266a05d63859de3
+====================
+name: SatNav real MapLibre lifecycle proof
+on:
+  pull_request:
+    paths:
+      - 'sandbox/satnav-map-browser-proof/**'
+      - 'sandbox/satnav-composed-public-walk/map-adapter.mjs'
+      - '.github/workflows/satnav-map-browser-proof.yml'
+permissions:
+  contents: read
+jobs:
+  real-map:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install pinned test dependencies
+        working-directory: sandbox/satnav-map-browser-proof
+        run: npm install --no-save --package-lock=false --ignore-scripts maplibre-gl@3.6.2 playwright@1.64.0
+      - name: Install browser
+        working-directory: sandbox/satnav-map-browser-proof
+        run: npx --no-install playwright install --with-deps ${{ matrix.browser }}
+      - name: Test actual map and rendered features
+        working-directory: sandbox/satnav-map-browser-proof
+        run: node browser.mjs ${{ matrix.browser }}
+
+
+====================
+https://github.com/Ventusltd/testcode/blob/8f6a73c9e98e6513636b18c41de97790fa100758/sandbox/satnav-map-browser-proof/browser.mjs
+Blob: aea3e9ebfce7fce9371ea40b4ba6784afb9d00de
+====================
+// Real MapLibre lifecycle test; fictional geometry only. No new navigator or GPS.
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {dirname,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium,webkit} from 'playwright';
+
+const root=dirname(fileURLToPath(import.meta.url));
+const require=createRequire(import.meta.url);
+const library=dirname(require.resolve('maplibre-gl/dist/maplibre-gl.js'));
+const adapter=join(root,'../satnav-composed-public-walk/map-adapter.mjs');
+const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/maplibre-gl.css"><style>html,body,#map{margin:0;width:100%;height:100%}</style></head><body><div id="map"></div><script src="/maplibre-gl.js"></script><script type="module">
+import {attachRouteLayer} from '/map-adapter.mjs';
+const geometry={type:'LineString',coordinates:[[-0.002,0],[0,0],[0.002,0]]};
+const vector={version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#dedede'}}]};
+const raster={version:8,sources:{fixture:{type:'raster',tiles:[location.origin+'/tile/{z}/{x}/{y}.png'],tileSize:256}},layers:[{id:'background',type:'background',paint:{'background-color':'#333333'}},{id:'fixture',type:'raster',source:'fixture'}]};
+const map=new maplibregl.Map({container:'map',style:vector,center:[0,0],zoom:14,attributionControl:false,fadeDuration:0});
+const errors=[];map.on('error',e=>errors.push(String(e.error??e)));
+window.proof={map,geometry,errors,ready:false,styles:[vector,raster]};
+map.once('load',()=>{const layer=attachRouteLayer(map);layer.update(geometry);Object.assign(window.proof,{layer,ready:true});});
+</script></body></html>`;
+const files={
+ '/maplibre-gl.js':[join(library,'maplibre-gl.js'),'text/javascript'],
+ '/maplibre-gl.css':[join(library,'maplibre-gl.css'),'text/css'],
+ '/map-adapter.mjs':[adapter,'text/javascript']
+};
+const server=createServer(async(req,res)=>{
+ try{
+ const path=new URL(req.url,'http://localhost').pathname;
+ if(path==='/'){res.writeHead(200,{'content-type':'text/html'});return res.end(html);}
+ if(/^\/tile\/\d+\/\d+\/\d+\.png$/.test(path)){res.writeHead(200,{'content-type':'image/png'});return res.end(tile);}
+ if(files[path]){const [file,type]=files[path];res.writeHead(200,{'content-type':type});return res.end(await readFile(file));}
+ res.writeHead(404);res.end();
+ }catch(e){res.writeHead(500);res.end(String(e));}
+});
+await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+const browserName=process.argv[2];
+const engine={chromium,webkit}[browserName];
+assert.ok(engine,'expected chromium or webkit');
+let browser;
+const routeID='p1-public-walk-route-line',sourceID='p1-public-walk-route';
+try{
+ browser=await engine.launch({headless:true});
+ for(const viewport of [{width:393,height:852},{width:852,height:393}]){
+  const page=await browser.newPage({viewport,isMobile:true,deviceScaleFactor:1,hasTouch:true});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await page.goto('http://127.0.0.1:'+server.address().port);
+   await page.waitForFunction(()=>window.proof?.ready,{},{timeout:30000});
+   const drawn=async()=>page.waitForFunction(({routeID,sourceID})=>{
+    const p=window.proof,m=p.map;
+    if(!m.isStyleLoaded()||!m.getSource(sourceID)||!m.getLayer(routeID))return false;
+    const xy=m.project([0,0]);
+    return m.queryRenderedFeatures(xy,{layers:[routeID]}).length>0;
+   },{routeID,sourceID},{timeout:20000});
+   await drawn();
+   for(const idx of [1,0]){
+    await page.evaluate(idx=>window.proof.map.setStyle(window.proof.styles[idx],{diff:false}),idx);
+    await drawn();
+    const layers=await page.evaluate(id=>window.proof.map.getStyle().layers.filter(l=>l.id===id).length,routeID);
+    assert.equal(layers,1,'one route layer after style replacement');
+   }
+   await page.evaluate(()=>window.proof.layer.update(null));
+   await page.waitForFunction(id=>{
+    const m=window.proof.map;
+    return m.queryRenderedFeatures(m.project([0,0]),{layers:[id]}).length===0;
+   },routeID,{timeout:20000});
+   await page.evaluate(()=>window.proof.layer.dispose());
+   assert.equal(await page.evaluate(({routeID,sourceID})=>Boolean(window.proof.map.getLayer(routeID)||window.proof.map.getSource(sourceID)),{routeID,sourceID}),false);
+   assert.deepEqual(await page.evaluate(()=>window.proof.errors),[],'MapLibre errors');
+   assert.deepEqual(errors,[],'browser JavaScript errors');
+   console.log('PASS '+browserName+' '+viewport.width+'x'+viewport.height+' actual rendered route, two style replacements, clear and dispose');
+  }finally{await page.close();}
+ }
+}finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+
+
+====================
+https://github.com/Ventusltd/testcode/blob/a7bd5c5e84472614fe48e3c304267d38212805ab/.github/workflows/satnav-fresh-osm-proof.yml
+Blob: 199767c47deb592985958e1b2e273ab412a55b5f
+====================
+name: SatNav bounded fresh road acquisition proof
+on:
+  pull_request:
+    paths:
+      - 'sandbox/satnav-fresh-osm-proof/**'
+      - '.github/workflows/satnav-fresh-osm-proof.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fresh-public-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Acquire once from fixed public Oxford bounds
+        run: python3 sandbox/satnav-fresh-osm-proof/acquire.py "$RUNNER_TEMP/fresh-osm"
+      - name: Verify new dataset and multi-edge walk using existing graph
+        run: node sandbox/satnav-fresh-osm-proof/prove.mjs "$RUNNER_TEMP/fresh-osm"
+      - name: Record receipt even when acquisition or routing fails
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/fresh-osm/receipt.json"; then
+            cat "$RUNNER_TEMP/fresh-osm/receipt.json"
+          fi
+
+
+====================
+https://github.com/Ventusltd/testcode/blob/a7bd5c5e84472614fe48e3c304267d38212805ab/sandbox/satnav-fresh-osm-proof/acquire.py
+Blob: 46b7b00f94ec392eb81d439e8dd83804d9d5135b
+====================
+# Recovered from Ventusltd/gridatlas@1bccceba6ea9f17c746bcaea863063b79352fd9f/tools/vedic/osm-pilot.py.
+# One fixed, previously reviewed public Oxford area; no GPS inputs.
+"""Bounded one-shot OSM source acquisition. Do not run from movement or a browser."""
+import hashlib, json, pathlib, sys, urllib.request, xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+OUT = pathlib.Path(sys.argv[1])
+OUT.mkdir(parents=True, exist_ok=False)
+URL = "https://api.openstreetmap.org/api/0.6/map?bbox=-1.2600,51.7510,-1.2580,51.7530"
+LIMIT = 2 * 1024 * 1024
+receipt = {"url": URL, "attribution": "© OpenStreetMap contributors", "licence": "ODbL-1.0", "licence_url": "https://www.openstreetmap.org/copyright", "attempted_utc": datetime.now(timezone.utc).isoformat(), "limit_bytes": LIMIT, "status": "unavailable"}
+try:
+    request = urllib.request.Request(URL, headers={"User-Agent":"Ventus-GridAtlas-RegionalPilot/1.0 (+https://github.com/Ventusltd/gridatlas)", "Accept-Encoding":"identity"})
+    with urllib.request.urlopen(request, timeout=25) as response:
+        if response.geturl() != URL:
+            raise ValueError("unexpected redirect")
+        raw = response.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise ValueError("source exceeds byte cap")
+    if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
+        raise ValueError("unsafe XML")
+    root = ET.fromstring(raw)
+    if root.tag != "osm" or root.get("version") != "0.6":
+        raise ValueError("unexpected OSM document")
+    def attrs(e):
+        return {"id":e.attrib["id"], "version":e.get("version"), "timestamp":e.get("timestamp"), "tags":{t.attrib["k"]:t.attrib["v"] for t in e.findall("tag")}}
+    data = {"nodes":[], "ways":[], "relations":[]}
+    for e in root:
+        if e.tag == "node":
+            data["nodes"].append({**attrs(e),"lat":float(e.attrib["lat"]),"lon":float(e.attrib["lon"])})
+        elif e.tag == "way":
+            data["ways"].append({**attrs(e),"nodes":[n.attrib["ref"] for n in e.findall("nd")]})
+        elif e.tag == "relation":
+            data["relations"].append({**attrs(e),"members":[{k:m.attrib[k] for k in ("type","ref","role")} for m in e.findall("member")]})
+    if not data["nodes"] or not data["ways"]:
+        raise ValueError("empty source graph")
+    encoded = json.dumps(data, sort_keys=True, separators=(",",":"), ensure_ascii=False).encode()
+    (OUT/"source.osm").write_bytes(raw)
+    (OUT/"topology.json").write_bytes(encoded)
+    receipt.update(source_revision="sha256:"+hashlib.sha256(raw).hexdigest(), upstream_revision_timestamp=(root.find("meta").get("osm_base") if root.find("meta") is not None else None), topology_bytes=len(encoded), status="acquired", acquired_utc=datetime.now(timezone.utc).isoformat(), source_bytes=len(raw), source_sha256=hashlib.sha256(raw).hexdigest(), topology_sha256=hashlib.sha256(encoded).hexdigest(), counts={k:len(v) for k,v in data.items()})
+except Exception as e:
+    receipt["error"] = f"{type(e).__name__}: {e}"
+finally:
+    (OUT/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
+    print(json.dumps(receipt))
+# Network failures are explicit evidence, not a successful live-source gate.
+sys.exit(0 if receipt["status"]=="acquired" else 2)
+
+
+====================
+https://github.com/Ventusltd/testcode/blob/a7bd5c5e84472614fe48e3c304267d38212805ab/sandbox/satnav-fresh-osm-proof/prove.mjs
+Blob: a703d4eab9f7008b44fb9f69321ec7bec94a8658
+====================
+// Reuse PR48's graph; diagnostic only, not a runtime provider.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {buildRoutingGraph,routeCandidate} from '../satnav-composed-public-walk/vendor/tools/vedic/snapshot-routing.mjs';
+const dir=process.argv[2];
+const read=name=>readFileSync(join(dir,name));
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const raw=read('source.osm'),bytes=read('topology.json'),receipt=JSON.parse(read('receipt.json'));
+assert.equal(receipt.status,'acquired');
+assert.equal(receipt.source_bytes,raw.length);
+assert.equal(receipt.topology_bytes,bytes.length);
+assert.equal(receipt.source_sha256,sha(raw));
+assert.equal(receipt.topology_sha256,sha(bytes));
+assert.equal(receipt.licence,'ODbL-1.0');
+assert.equal(receipt.source_revision,'sha256:'+sha(raw));
+assert.ok(receipt.upstream_revision_timestamp===null||Number.isFinite(Date.parse(receipt.upstream_revision_timestamp)), 'invalid upstream revision timestamp');
+const age=Date.now()-Date.parse(receipt.acquired_utc);
+assert.ok(Number.isFinite(age)&&age>=-5000&&age<=600000,'not acquired in this run');
+// A missing upstream timestamp remains an explicit unresolved database-freshness gate; the proof tests retrieval and content identity only.
+const data=JSON.parse(bytes);
+for(const key of ['nodes','ways','relations']) assert.equal(data[key].length,receipt.counts[key]);
+const graph=buildRoutingGraph(data,'walking');
+assert.deepEqual(graph.issues,[], 'unresolved topology');
+assert.ok(graph.edges.length>0);
+const edgeMap=new Map(graph.edges.map(e=>[e.id,e]));
+// Restrict the proof to the existing public pilot bounds; never use GPS.
+const inside=id=>{const p=graph.sourceVertices.get(id);return p&&p.lon>=-1.26&&p.lon<=-1.258&&p.lat>=51.751&&p.lat<=51.753};
+const starts=[...graph.active].filter(inside).sort();
+let found=null, attempts=0;
+outer: for(const start of starts.slice(0,30)){
+ const queue=[[start,0]],seen=new Set([start]);
+ while(queue.length){
+  const [at,depth]=queue.shift();
+  if(depth>=3&&++attempts<=100){
+   const result=routeCandidate(graph,start,at,'shortest',{maxStates:20000});
+   if(result.status==='candidate'&&result.edges.length>=3){
+    let prev=null,current=start,mm=0,valid=true;
+    for(const id of result.edges){
+     const e=edgeMap.get(id);
+     if(!e||e.from!==current||!inside(e.to)||(prev!==null&&!graph.turnAllowed(prev,id))){valid=false;break;}
+     current=e.to;prev=id;mm+=e.mm;
+    }
+    if(valid&&current===at){assert.equal(mm,result.distanceMm);found={edges:result.edges.length,distanceMm:mm};break outer;}
+   }
+  }
+  if(depth>=5||attempts>=100)continue;
+  for(const e of graph.adj.get(at)??[]){if(inside(e.to)&&!seen.has(e.to)){seen.add(e.to);queue.push([e.to,depth+1]);}}
+ }
+ if(attempts>=100)break;
+}
+assert.ok(found,'no multi-edge route in bounded pilot');
+console.log(JSON.stringify({status:'PASS',sourceRevision:receipt.source_revision,upstreamRevisionTimestamp:receipt.upstream_revision_timestamp,upstreamFreshnessVerified:false,sourceSha256:receipt.source_sha256,topologySha256:receipt.topology_sha256,counts:receipt.counts,route:found,scope:'freshly retrieved public Oxford pilot; not national coverage or field certification'},null,2));
+
