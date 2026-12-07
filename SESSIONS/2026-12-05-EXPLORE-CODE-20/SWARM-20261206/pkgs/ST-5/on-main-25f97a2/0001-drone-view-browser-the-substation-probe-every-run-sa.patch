@@ -1,4 +1,4 @@
-From 65d4a816332f8ec06cbe0b09d983440228d82739 Mon Sep 17 00:00:00 2001
+From 5329eb65331ca2030e85e8bdc7d085005f128b93 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 7 Dec 2026 10:19:34 +0000
 Subject: [PATCH] drone-view-browser: the substation probe: every run says, in
@@ -38,18 +38,19 @@ model in this build"), frame p50 33 ms; See Through model=webgl (166 draw groups
 errors; and ST-3's cartridge (cosmic 1473ddc with its three hunks, not yet published): Thorpe model=webgl (4 models
 standing, segments 0 -> 4 -> 46 at +1/+3/+6 s, the build-up; row "Substation detail: procedural; sizes estimated by voltage
 class; not a survey"), Eggborough model=none ("no substation within 2 km"), 0 page errors. Not yet run on GitHub; WebKit
-not runnable here.
+not runnable here. A no-browser flow test of the probe (a scripted page: a model still building at +10 s, nothing near, a
+row off then the 2D fallback, See Through) passes its 4 cases.
 
 Way back: git revert this commit (or delete the probe job and the two inputs; nothing else depends on them).
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
 ---
- .github/workflows/drone-view-browser.yml | 335 ++++++++++++++++++++++-
- 1 file changed, 332 insertions(+), 3 deletions(-)
+ .github/workflows/drone-view-browser.yml | 344 ++++++++++++++++++++++-
+ 1 file changed, 341 insertions(+), 3 deletions(-)
 
 diff --git a/.github/workflows/drone-view-browser.yml b/.github/workflows/drone-view-browser.yml
-index e384fcc..2bed44a 100644
+index e384fcc..aca5e3e 100644
 --- a/.github/workflows/drone-view-browser.yml
 +++ b/.github/workflows/drone-view-browser.yml
 @@ -37,6 +37,15 @@
@@ -102,7 +103,7 @@ index e384fcc..2bed44a 100644
              pytest -p dv ...                          (plugin: DV_ENGINE=webkit puts WebKit behind p.chromium; DV_MOBILE=1 keeps
                                                         the phone-sized cases, 390x844 with touch for contexts that name no size,
                                                         and leaves out cases parametrised wider than 900 px; a screenshot of every
-@@ -777,6 +794,272 @@ jobs:
+@@ -777,6 +794,281 @@ jobs:
                return 1 if bad_total else 0
  
  
@@ -249,10 +250,19 @@ index e384fcc..2bed44a 100644
 +                  except Exception as e:
 +                      return {'png': None, 'error': str(e)[:100]}
 +
++              def settled(st):   # a model still loading or building at +10 s gets two more looks (+16, +24 s): the network is slower than here
++                  sd, see = st.get('sd'), st.get('see')
++                  if sd:
++                      return (sd.get('first') or {}).get('phase') not in ('loading', 'arriving') and (st.get('sdRow') or {}).get('state') != 'loading'
++                  return not see or see.get('phase') not in ('loading', 'arriving')
++
 +              def window(name, t0):
-+                  """Samples at +1, +3, +6, +10 s from t0, pictures at +3 and +10 s, frames timed over +0.5 to +10 s."""
++                  """Samples at +1, +3, +6, +10 s from t0 (and +16, +24 s while the model is still loading or building), pictures at +3
++                  and +10 s, frames timed over +0.5 to +10 s (the same window for every target, so they compare)."""
 +                  tl, pics = [], {}
-+                  for s in (1, 3, 6, 10):
++                  for s in (1, 3, 6, 10, 16, 24):
++                      if s > 10 and settled(tl[-1]['state']):
++                          break
 +                      until(t0 + s * 1000)
 +                      st = pg.evaluate(PROBE_STATE); tl.append({'s': s, 'state': st})
 +                      if s in (3, 10):
@@ -375,7 +385,7 @@ index e384fcc..2bed44a 100644
            # ---------------------------------------------------------------- pytest plugin (loaded with -p dv)
            _launched = []
            _CHROMIUM_ONLY = ('executable_path', 'channel', 'args', 'ignore_default_args', 'chromium_sandbox')
-@@ -909,6 +1192,8 @@ jobs:
+@@ -909,6 +1201,8 @@ jobs:
                    sys.exit(live(args[0], args[1], args[2]))
                elif cmd == 'sheet':
                    sys.exit(sheet(args[0], args[1], args[2], *(args[3:])))
@@ -384,7 +394,7 @@ index e384fcc..2bed44a 100644
                elif cmd == 'summary':
                    sys.stdout.write(summary(args[0]))
                else:
-@@ -1155,8 +1440,52 @@ jobs:
+@@ -1155,8 +1449,52 @@ jobs:
            if-no-files-found: ignore
            retention-days: 30
  
