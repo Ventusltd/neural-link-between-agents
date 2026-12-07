@@ -1,5 +1,5 @@
 // TF4 (VR-1, walk controls): Grid Explorer's first-person walk (mod/walk-fps.js) in node, at 60, 20 and uneven frames.
-//   node test_walk_controls.mjs <walk-fps.js> [60|20|uneven] [--joy]   one line per check, then "N passed, M failed"
+//   node test_walk_controls.mjs <walk-fps.js> [60|20|uneven|5|2|1] [--joy]   one line per check, then "N passed, M failed"
 //   (--joy adds an optional check, a design choice for GE1: a thumb put down off the joystick's centre does not walk)
 // Checks: eye height on a 30 % slope uphill and downhill the same at every frame rate and within 0.15 m of 1.7 m; at
 // rest exactly 1.7 m; let go = still within 1 s and no drift; a thumb lifted while the walk was off does not walk on
@@ -11,6 +11,8 @@ const file = process.argv[2], fps = process.argv[3] || '60';
 let pass = 0, fail = 0; const ok = (what, cond, got) => { if (cond) pass++; else fail++; console.log(`${cond ? '  ok  ' : '  FAIL'} ${what}: ${got}`); };
 // a person's push: the thumb lands on the joystick's centre and slides (the same deflection on a fixed or a floating stick)
 const push = (p, J, c, dx, dy, id) => { p.ptr(J, 'pointerdown', c[0], c[1], id); p.ptr(J, 'pointermove', c[0] + dx, c[1] + dy, id); };
+// a walker sampled once a frame cannot be seen still before the frame after it stops: every 'still' bound gets one frame gap
+const GAP = (r => r === 'uneven' ? 0.07 : 1 / (+r || 60));
 const M = (a, b) => Math.hypot((b.lon - a.lon) * 68000, (b.lat - a.lat) * 111000);   // metres near 52.2 N
 const slope = (lo, la) => 50 + (lo + 1.2) * 68250 * 0.30;
 // at 60 frames: the reference eye height on the slope (the frame rate the old per-frame smoothing was tuned at)
@@ -24,7 +26,7 @@ for (const [name, yaw] of [['uphill', 90], ['downhill', 270]]) {
   const p = cur.p; p.ptr(cur.J, 'pointerup', cur.c[0], cur.c[1] - 55, 7); const t0 = p.now; let still = null, a = p.W().state();
   while (p.now - t0 < 3000) { const b0 = p.W().state(); p.frame(); const b = p.W().state(); if (still == null && M(b0, b) < 0.001) still = (p.now - t0) / 1000; }
   const s0 = p.W().state(); p.run(2000); const s1 = p.W().state();
-  ok(`let go ${name}: still in ${still == null ? 'more than 3' : still.toFixed(2)} s, then ${M(s0, s1).toFixed(3)} m in 2 s, eye ${p.eye().eyeAbove.toFixed(3)} m`, still != null && still <= 1.0 && M(s0, s1) < 0.01 && Math.abs(p.eye().eyeAbove - 1.7) < 0.01, 'still within 1 s, holds, eye 1.7 m');
+  ok(`let go ${name}: still in ${still == null ? 'more than 3' : still.toFixed(2)} s, then ${M(s0, s1).toFixed(3)} m in 2 s, eye ${p.eye().eyeAbove.toFixed(3)} m`, still != null && still <= 1.0 + GAP(fps) && M(s0, s1) < 0.01 && Math.abs(p.eye().eyeAbove - 1.7) < 0.01, 'still within 1 s (and a frame), holds, eye 1.7 m');
 }
 { // a thumb on the joystick, the walk left (V), the thumb lifted while it is off, the walk entered again
   const p = openWalk({ file, fps, ground: slope }), J = p.joy, c = [J._rect[0] + 60, J._rect[1] + 60];
@@ -80,13 +82,13 @@ for (const [name, yaw] of [['uphill', 90], ['downhill', 270]]) {
   for (const rate of ['60', '20', '5', '2', '1']) {
     const p = openWalk({ file, fps: rate, ground: () => 50 }), J = p.joy, top = [J._rect[0] + 60, J._rect[1] + 120 * 0.08];
     p.W().enter(); p.run(1000); p.ptr(J, 'pointerdown', top[0], top[1], 23); p.run(600); p.ptr(J, 'pointercancel', top[0], top[1], 23);
-    const t0 = p.now; let prev = p.W().state(), still = null;
+    const t0 = p.now, c0 = p.W().state(); let prev = c0, still = null;
     while (p.now - t0 < 2000) { p.frame(); const s = p.W().state(); if (still == null && s.lon === prev.lon && s.lat === prev.lat) still = (p.now - t0) / 1000; prev = s; }
-    const s0 = p.W().state(); p.run(1500); const s1 = p.W().state(), w = M(s0, s1);
-    seen.push(`${rate} fps ${still == null ? 'over 2' : still.toFixed(1)} s`);
-    if (still == null || still > 1.5 || w >= 0.05) bad.push(`${rate} fps: still ${still == null ? 'after more than 2' : still.toFixed(1)} s, then ${w.toFixed(2)} m`);
+    const s0 = p.W().state(), coast = M(c0, s0); p.run(1500); const s1 = p.W().state(), w = M(s0, s1);
+    seen.push(`${rate} fps ${still == null ? 'over 2' : still.toFixed(1)} s, ${coast.toFixed(2)} m`);
+    if (still == null || still > 1.5 + GAP(rate) || coast > 1.0 || w >= 0.05) bad.push(`${rate} fps: still ${still == null ? 'after more than 2' : still.toFixed(1)} s, coast ${coast.toFixed(2)} m, then ${w.toFixed(2)} m`);
   }
-  ok(`a cancelled touch at a run, at 60 to 1 frames a second: ${bad.length ? bad.join('; ') : 'still in ' + seen.join(', ')}`, !bad.length, 'still within 1.5 s by the clock at every frame rate, then nothing');
+  ok(`a cancelled touch at a run, at 60 to 1 frames a second: ${bad.length ? bad.join('; ') : 'still in ' + seen.join(', ')}`, !bad.length, 'still within 1.5 s by the clock (and a frame) at every frame rate, a coast of 1 m at most, then nothing');
 }
 { // the eye stays at 1.7 m however far down he looks: where the map's zoom limit would lift the camera, the look stops instead
   const bad = [], held = [];
@@ -111,7 +113,7 @@ for (const [name, yaw] of [['uphill', 90], ['downhill', 270]]) {
   p.ptr(J, 'pointerup', c[0], c[1] - 25, 31); const t0 = p.now; let prev = p.W().state(), still = null;
   while (p.now - t0 < 3000) { p.frame(); const s = p.W().state(); if (still == null && s.lon === prev.lon && s.lat === prev.lat) still = (p.now - t0) / 1000; prev = s; }
   ok(`two thumbs at ${fps}: the look turned the heading ${(y1 - y0).toFixed(0)} deg while walking; after the look thumb lifted, ${walked.toFixed(2)} m in 1 s along the new heading; joystick lifted: still in ${still == null ? 'more than 3' : still.toFixed(1)} s`,
-    Math.abs(y1 - y0) > 20 && walked > 0.4 && dirOk && still != null && still <= 1.0, 'look and walk together; each thumb does its own');
+    Math.abs(y1 - y0) > 20 && walked > 0.4 && dirOk && still != null && still <= 1.0 + GAP(fps), 'look and walk together; each thumb does its own');
 }
 if (process.argv.includes('--joy')) { // OPTIONAL (a design choice for GE1): a thumb put down off the joystick's centre and held still does not walk
   for (const off of [6, 20]) {
