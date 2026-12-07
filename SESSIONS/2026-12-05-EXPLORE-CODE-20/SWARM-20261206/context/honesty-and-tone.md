@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 00:4xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 00:5xZ by the machine clock.
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -43,6 +43,33 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
   ground here" (never 0 m). The walk line calls the walker's ground "open terrain tiles, an estimate" even where measured
   ground is streamed beside it: right for the eye height, but the two words sit side by side. Worth one line for GE1.
 - Drone View's LiDAR (pilot-lidar.js): "Detailed ground (1 m LiDAR survey): not published on this site" at rest.
+
+## The words for the model (VR-1 lane B; TF20 owns them, as LIDAR-1-PROCEDURAL-SPEC.md section 5 says)
+Every number or shape the model draws carries one provenance word. Plain words, lower case in running text, always with
+the source or the rule in brackets. For engine lookups (towerHeight, siteMassing, ground) the label travels with the value.
+| Word | Means | Written as |
+|---|---|---|
+| measured | read directly from a survey | "Ground 12.4 m, measured (EA LiDAR 1 m, 2019)"; year unknown: "(EA LiDAR 1 m, survey year not stated)" |
+| LiDAR-derived | computed from LiDAR returns or surfaces | "Height 48 m, LiDAR-derived (EA, 2019)"; massing: "LiDAR-derived (EA, 2018-2020), metre scale, not a survey" |
+| procedural | drawn by rule, not from a survey of this object | "Height 50 m, procedural (typical 400 kV)"; "sag procedural (by voltage class)"; lower bound: "procedural (LiDAR lower bound 31 m)" |
+| mapped | where OpenStreetMap or the release puts it | "outline mapped (OpenStreetMap)" |
+| estimated | inferred from mapped data | "position estimated (a mapped point of the line)"; "footprint estimated (300 m square, no outline mapped)" |
+| terrain model | the coarse public elevation model, not LiDAR | "Ground 12 m, terrain model (not LiDAR)" |
+| unknown / not stated | no source says | "Ground unknown (terrain not loaded)": never 0, never a blank that looks like a value, never an invisible object |
+Ground has five states only: measured (LiDAR); "LiDAR and terrain model blended (edge of the survey)"; terrain model (not
+LiDAR); "flat (no terrain here)"; unknown. A LiDAR word always carries its survey year, or says it is not stated. When any
+LiDAR value is on screen, one legend line: "LiDAR on screen: Environment Agency open data (OGL v3). Measured and
+LiDAR-derived values are marked; the rest is mapped or procedural." Attributions stay in the credit line; the provenance word
+goes in the card or sheet beside the value, where it can be read on a phone (the credit line is one clipped line at 390 px).
+Per part, now and when LiDAR lands:
+- Pylon position: estimated (today "estimated positions"; keep). Pylon height and shape: procedural (today "drawn by voltage
+  class, not surveyed"), or LiDAR-derived per tower when towers.json lands. Conductors and sag: procedural, always.
+- Substation outline (the fence): mapped (OpenStreetMap); rail height procedural (2.4 m). Massing: procedural blocks, or
+  LiDAR-derived; never mixed in one site; "LiDAR survey predates this site" where the as-built check fails.
+- Substation column (beacon): "column height by voltage class (procedural), not capacity or load".
+- Ground: the five states above. Today Drone View's readout gives "12 m AMSL" with no word: terrain model.
+- Walk: "Eye 1.7 m above the ground; ground 12 m, <ground word>".
+Check: a label is red when it has none of the words, a LiDAR word without a survey year or "not stated", or "0 m" with unknown.
 
 ## Rulings recorded
 - R1's return line (coordinator, about 00:37Z): a plain resume such as "Resume at <place>" is fine. Anything that counts
