@@ -5,7 +5,8 @@ Kept by I4. Updated 01:04Z, 7 December (machine clock). Since 00:17 the owner wa
 ## 1. Live now
 - **Drone View**: version 4 with 4b (132 and 66 kV at every height). The site was rebuilt at 01:00Z for the release protection (05bac4e). I4 read it at 01:02Z: the build note names 05bac4e, the grid file is unchanged from 4b, and the pylon file is not served yet.
 - Still missing on live: the pylons, the raised conductors and sharp ground. They come in 4c (part A below).
-- **GridAtlas**: generation 202612062355 is live (coordinator, 00:2xZ). 202612061623 went live at 22:53Z.
+- **GridAtlas**: generation 202612062355 is live (I4 read the live pointer at 01:05Z: 22 parts in order on the shell 202608300453-atlas-v9). 202612061623 had gone live at 22:53Z.
+- **Grid Explorer**: build 202612062324 is served, with its Walk button (I4, 01:05Z).
 - **LiDAR data**: data-grid-gb pull request 15 (the LiDAR pipeline) is merged. Its first build made 0 of 3 English sites (an Overpass error, and a missing catalogue entry that stopped the run). The fix is pull request 16.
 
 ## 2. The three things tonight
