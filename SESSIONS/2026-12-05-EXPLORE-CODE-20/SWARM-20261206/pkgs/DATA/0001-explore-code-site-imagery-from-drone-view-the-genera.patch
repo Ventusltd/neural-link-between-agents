@@ -1,0 +1,192 @@
+From 8909996c541640b0feefcd6e5b7020e7cf6fc094 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 11:14:58 +0000
+Subject: [PATCH] explore-code: site imagery from drone-view, the generation
+ its imagery/current.json names (optional, fail-safe; DATA)
+
+One step, identical in the fast and the full build job, right after the LiDAR step. It adds only _site/site-imagery/,
+beside lidar/ and outside explore-code/, so no Drone View generation or seal is touched. Inside pilot/ the data would be
+sealed into every immutable generation and carried forward with each one; beside lidar/ it is read as
+../../site-imagery/index.json from pilot/ and from every pilot-<generation>/, as lidar/ is.
+
+- Pointer: drone-view's imagery/current.json on main, changed only by a reviewed pull request (drone-view #12 names
+  generation 202612070325-47741748570 with its six on-screen caveats).
+- Fetch: a sparse, blob-filtered clone of drone-view's imagery/ only (public; no token, no new action).
+- Verify: every file against the generation's import.json (bytes and SHA-256, no extra files, no links); index.json
+  against the pointer's index_sha256; the pointer's sites against the index's; 50 MB at most (drone-view docs/BUDGET.md).
+- Publish: the generation folder byte for byte, plus current.json (the caveats), as _site/site-imagery/.
+- Anything else (no generation named, a file that does not verify, drone-view unreachable): no site-imagery/ folder and
+  a warning; the build goes on and Drone View says the dated pictures are not published.
+
+No trigger changes; no "uses:"; no secret. Tested against local copies of drone-view (#12's pointer: 160 files verified,
+162 published, 12,404,346 bytes; main's null pointer, a tampered tile, an unreachable repository: no folder, exit 0) and
+against GitHub (main: nothing published; #12's branch: 2.3 s, byte-identical).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .github/workflows/explore-code.yml | 141 +++++++++++++++++++++++++++++
+ 1 file changed, 141 insertions(+)
+
+diff --git a/.github/workflows/explore-code.yml b/.github/workflows/explore-code.yml
+index e9d0d5f..735e8bb 100644
+--- a/.github/workflows/explore-code.yml
++++ b/.github/workflows/explore-code.yml
+@@ -141,6 +141,76 @@ jobs:
+           fi
+           rm -rf _work/lidar
+           du -sh _site
++      - name: Site imagery from drone-view, the generation its imagery/current.json names (optional, fail-safe; DATA)
++        env:
++          DV_REPO: https://github.com/Ventusltd/drone-view
++        run: |
++          # Adds only _site/site-imagery/ (beside lidar/, outside explore-code/, so no Drone View generation or seal is
++          # touched). Drone View reads it as ../../site-imagery/ from pilot/ and every pilot-<generation>/, as it reads lidar/.
++          # The pointer is drone-view's imagery/current.json on main, changed only by a reviewed pull request (drone-view
++          # imagery/README.md). Every file must match the generation's import.json (bytes and SHA-256), index.json must be the
++          # one the pointer names, and the sites must be the index's. No generation named, or anything that does not verify,
++          # means no site-imagery/ folder: Drone View keeps its ordinary ground and says the dated pictures are not published.
++          # Data: Contains modified Copernicus Sentinel data; Environment Agency flood data (credits carried by each manifest).
++          rm -rf _work/dvimg _site/site-imagery && mkdir -p _work
++          if GIT_LFS_SKIP_SMUDGE=1 timeout 300 git clone -q --depth 1 --filter=blob:none --sparse "$DV_REPO" _work/dvimg \
++             && git -C _work/dvimg sparse-checkout set imagery \
++             && python3 - _work/dvimg/imagery _site/site-imagery <<'PY'
++          import hashlib, json, os, re, shutil, sys
++          img, out = sys.argv[1], sys.argv[2]
++          def fail(msg):
++              print('site imagery: ' + msg)
++              sys.exit(1)
++          cur = json.load(open(os.path.join(img, 'current.json'), encoding='utf-8'))
++          if cur.get('schema') != 'drone-view.imagery-current.v1':
++              fail('imagery/current.json has an unknown schema')
++          if not cur.get('sites'):
++              fail('imagery/current.json names no generation: nothing is published')
++          gen = str(cur.get('generation') or '')
++          if not re.fullmatch(r'\d{12}-\d+', gen) or cur.get('index') != 'sites/%s/index.json' % gen:
++              fail('imagery/current.json does not name a generation and its index.json')
++          gdir = os.path.join(img, 'sites', gen)
++          imp = json.load(open(os.path.join(gdir, 'import.json'), encoding='utf-8'))
++          files = imp.get('files') or {}
++          if imp.get('generation') != gen or 'index.json' not in files:
++              fail('import.json does not describe generation %s' % gen)
++          found = set()
++          for root, dirs, names in os.walk(gdir):
++              for n in dirs + names:
++                  p = os.path.join(root, n)
++                  if os.path.islink(p):
++                      fail('a link in the generation folder: %s' % p)
++                  if n in names:
++                      found.add(os.path.relpath(p, gdir).replace(os.sep, '/'))
++          found.discard('import.json')
++          if found != set(files):
++              fail('the generation folder and import.json differ by %d files' % len(found ^ set(files)))
++          total = 0
++          for rel, rec in sorted(files.items()):
++              b = open(os.path.join(gdir, rel), 'rb').read()
++              if len(b) != rec.get('bytes') or hashlib.sha256(b).hexdigest() != rec.get('sha256'):
++                  fail('%s does not match import.json' % rel)
++              total += len(b)
++          idx = open(os.path.join(gdir, 'index.json'), 'rb').read()
++          if hashlib.sha256(idx).hexdigest() != cur.get('index_sha256'):
++              fail('index.json is not the one imagery/current.json names')
++          if sorted(s.get('id') for s in json.loads(idx).get('sites') or []) != sorted(cur['sites']):
++              fail('the sites in imagery/current.json are not the sites in index.json')
++          if total > 50000000:
++              fail('%d bytes, over the 50 MB site imagery line of drone-view docs/BUDGET.md' % total)
++          shutil.copytree(gdir, out)
++          shutil.copyfile(os.path.join(img, 'current.json'), os.path.join(out, 'current.json'))
++          print('site imagery: generation %s, %d files, %d bytes, sites %s' % (gen, len(files), total, ' '.join(sorted(cur['sites']))))
++          PY
++          then
++            echo "site imagery from drone-view $(git -C _work/dvimg rev-parse HEAD)"
++            du -sh _site/site-imagery
++          else
++            rm -rf _site/site-imagery
++            echo "::warning::no usable site imagery from drone-view; Drone View says the dated pictures are not published"
++          fi
++          rm -rf _work/dvimg
++          du -sh _site
+       - name: Last deployed site (for the Drone View generations)
+         if: needs.plan.outputs.prev_run != ''
+         uses: actions/download-artifact@v4
+@@ -296,6 +366,77 @@ jobs:
+           rm -rf _work/lidar
+           du -sh _site
+ 
++      - name: Site imagery from drone-view, the generation its imagery/current.json names (optional, fail-safe; DATA)
++        env:
++          DV_REPO: https://github.com/Ventusltd/drone-view
++        run: |
++          # Adds only _site/site-imagery/ (beside lidar/, outside explore-code/, so no Drone View generation or seal is
++          # touched). Drone View reads it as ../../site-imagery/ from pilot/ and every pilot-<generation>/, as it reads lidar/.
++          # The pointer is drone-view's imagery/current.json on main, changed only by a reviewed pull request (drone-view
++          # imagery/README.md). Every file must match the generation's import.json (bytes and SHA-256), index.json must be the
++          # one the pointer names, and the sites must be the index's. No generation named, or anything that does not verify,
++          # means no site-imagery/ folder: Drone View keeps its ordinary ground and says the dated pictures are not published.
++          # Data: Contains modified Copernicus Sentinel data; Environment Agency flood data (credits carried by each manifest).
++          rm -rf _work/dvimg _site/site-imagery && mkdir -p _work
++          if GIT_LFS_SKIP_SMUDGE=1 timeout 300 git clone -q --depth 1 --filter=blob:none --sparse "$DV_REPO" _work/dvimg \
++             && git -C _work/dvimg sparse-checkout set imagery \
++             && python3 - _work/dvimg/imagery _site/site-imagery <<'PY'
++          import hashlib, json, os, re, shutil, sys
++          img, out = sys.argv[1], sys.argv[2]
++          def fail(msg):
++              print('site imagery: ' + msg)
++              sys.exit(1)
++          cur = json.load(open(os.path.join(img, 'current.json'), encoding='utf-8'))
++          if cur.get('schema') != 'drone-view.imagery-current.v1':
++              fail('imagery/current.json has an unknown schema')
++          if not cur.get('sites'):
++              fail('imagery/current.json names no generation: nothing is published')
++          gen = str(cur.get('generation') or '')
++          if not re.fullmatch(r'\d{12}-\d+', gen) or cur.get('index') != 'sites/%s/index.json' % gen:
++              fail('imagery/current.json does not name a generation and its index.json')
++          gdir = os.path.join(img, 'sites', gen)
++          imp = json.load(open(os.path.join(gdir, 'import.json'), encoding='utf-8'))
++          files = imp.get('files') or {}
++          if imp.get('generation') != gen or 'index.json' not in files:
++              fail('import.json does not describe generation %s' % gen)
++          found = set()
++          for root, dirs, names in os.walk(gdir):
++              for n in dirs + names:
++                  p = os.path.join(root, n)
++                  if os.path.islink(p):
++                      fail('a link in the generation folder: %s' % p)
++                  if n in names:
++                      found.add(os.path.relpath(p, gdir).replace(os.sep, '/'))
++          found.discard('import.json')
++          if found != set(files):
++              fail('the generation folder and import.json differ by %d files' % len(found ^ set(files)))
++          total = 0
++          for rel, rec in sorted(files.items()):
++              b = open(os.path.join(gdir, rel), 'rb').read()
++              if len(b) != rec.get('bytes') or hashlib.sha256(b).hexdigest() != rec.get('sha256'):
++                  fail('%s does not match import.json' % rel)
++              total += len(b)
++          idx = open(os.path.join(gdir, 'index.json'), 'rb').read()
++          if hashlib.sha256(idx).hexdigest() != cur.get('index_sha256'):
++              fail('index.json is not the one imagery/current.json names')
++          if sorted(s.get('id') for s in json.loads(idx).get('sites') or []) != sorted(cur['sites']):
++              fail('the sites in imagery/current.json are not the sites in index.json')
++          if total > 50000000:
++              fail('%d bytes, over the 50 MB site imagery line of drone-view docs/BUDGET.md' % total)
++          shutil.copytree(gdir, out)
++          shutil.copyfile(os.path.join(img, 'current.json'), os.path.join(out, 'current.json'))
++          print('site imagery: generation %s, %d files, %d bytes, sites %s' % (gen, len(files), total, ' '.join(sorted(cur['sites']))))
++          PY
++          then
++            echo "site imagery from drone-view $(git -C _work/dvimg rev-parse HEAD)"
++            du -sh _site/site-imagery
++          else
++            rm -rf _site/site-imagery
++            echo "::warning::no usable site imagery from drone-view; Drone View says the dated pictures are not published"
++          fi
++          rm -rf _work/dvimg
++          du -sh _site
++
+       - name: Estate identity (the base for fast Drone View releases)
+         run: |
+           python3 cosmic/tools/explore/ci/drone_fast.py estate --site _site/explore-code --sha "$GITHUB_SHA" \
+-- 
+2.43.0
+
