@@ -9,6 +9,11 @@
    "n": 0,
    "t": "2026-12-07T09:39:34Z",
    "text": "09:45Z worktree /tmp/vk/build/wt/V2-D, branch pkg/V2-D at train/dv5b-pre d027a44. d027a44 has neither pkg/D7 nor pkg/ENGINE-1-D7 nor pkg/IG4-cvaa (no preserve/ reference, no look test in the tree). Plan: gap fix in pilot-dark.js (segs flag) + pilot-darkfx.js (breaks in core/glow strokes, flow dots, pulse); colours untouched; new headless test; look reference re-cut; 20-site canvas comparison."
+  },
+  {
+   "n": 1,
+   "t": "2026-12-07T10:01:20Z",
+   "text": "10:10Z pkg/V2-D 5140523 (gap fix + headless/test_dark_no_join.mjs: d027a44 FAIL 37 joins, fix 12 passed; each part proven needed) ci1 GREEN 0 broken 15 expected 1 not run, cvaa GREEN. 29edc9e: IG4's look guard verbatim (blob 7081285e) + reference re-cut for addendum 68 item 5 (darkfx segment counts only), guard 15 passed. ci2 running; 20-site canvas check next."
   }
  ],
  "role": "implementation",
@@ -17,5 +22,5 @@
  "started": "2026-12-07T09:30:51Z",
  "status": "active",
  "title": "Dark navigator gap fix only (owner addendum 68 item 5)",
- "updated": "2026-12-07T09:39:34Z"
+ "updated": "2026-12-07T10:01:20Z"
 }
