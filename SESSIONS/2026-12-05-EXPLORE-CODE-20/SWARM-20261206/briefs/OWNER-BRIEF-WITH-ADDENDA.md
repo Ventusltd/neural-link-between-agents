@@ -408,3 +408,9 @@ Coordinator: Ventusltd/drone-view is the new home for the modular Drone View and
 "You are on your own now work hard good night"
 
 Coordinator: code stays in cosmic (one deploy path); drone-view holds heavy data (Parquet and DuckDB, LiDAR). Working through the night on VR-1, the freeze at 03:00Z and Drone View 5 by 04:00Z, with check-ins every 30 minutes and MORNING.md by 05:15Z.
+
+## Addendum 68 (09:28, owner, verbatim)
+
+"1 accept / 2 will do / 3 ok / 4. Glide / 5. Don't connected unrelated paths / 6. Bring in the LidAr images and satellite photos 10 fresh agents to qualitatively check and implement ASAP please"
+
+Coordinator, what each answers: (1) the owner ACCEPTS GridAtlas generation 202612062355 (his V9.216 with the 3D button), made live by #176; (2) he will look on his iPhone; (3) he will tap the permission prompts; (4) the bar's Walk button in Grid Explorer (a 10 m/s glide) is renamed "Glide", in a new dated build; (5) the dark navigator must not draw straight lines joining unrelated line sections (D7's gap fix), with everything else in his look unchanged (colours included); (6) orders/VR-2.md: 10 fresh Opus agents check the LiDAR products and the satellite photos by eye and bring them into Drone View as soon as possible.
