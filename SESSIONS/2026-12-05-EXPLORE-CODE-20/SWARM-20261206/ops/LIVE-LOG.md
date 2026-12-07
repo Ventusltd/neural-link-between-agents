@@ -165,3 +165,9 @@ Verdict: 4c is published as a preview at its own link; live is still 4b.
 - Runs: explore-code 47737099758 (full build, queued behind 3573627's 47735034056), drone-view-browser 47737099757 (Drone View 5's own run; nothing touching theme/pilot* is pushed until it ends).
 - Baselines for condition 4: Chromium against 47735034063 (4c tree on the fixed rig: 20 failing Chromium tests; WebKit failed at launch there); WebKit judged on its own, with the old-rig 4c run 47731214873 as a reference (coordinator).
 - Live unchanged: the pointer names 202612070045-05bac4e (4b). Way back for the code: one commit whose tree equals 3573627 (cf. scratch/z3-rollback-dv5 f42310e for 4b7528d).
+
+## About 02:50Z 7 Dec
+- Merged: drone-view #4 (9ec9dba0, LiDAR importer accepts probe.json and sources), data-grid-gb #20 (f495e09e, lidar-substations Source Cooperative source for England), data-grid-gb #19 (be6e1a0a, site-imagery fix). Way back for each: git revert -m 1 <merge>.
+- Grid Explorer 202612070054 is served: globalgrid2050 "Deploy GlobalGrid2050 Pages" run 47733793445 on 1c917b24 has build and deploy success; its overall red is the "Agent8 V9.22 acceptance" job, red on every deploy since 11:17Z yesterday (before tonight). The Walk here switch goes in the next slice (I5), not in Drone View 5.
+- Ruling: TF2-2 may re-pin A7's K05 stroke counts (more strokes = lines on their mapped route within about 1 px, not 7 to 10 px off), with TF2's offset test as the companion in the same commit and PF1's budget kept.
+- WebFetch now needs the owner's approval for everyone (a prompt went unanswered); read-backs use the GitHub API and run logs instead.
