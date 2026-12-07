@@ -1,4 +1,4 @@
-# Facts for MORNING.md, checked by H3 against GitHub run logs and the repositories (draft 03:30Z, updated 04:00Z; final at 04:45Z)
+# Facts for MORNING.md, checked by H3 against GitHub run logs and the repositories (draft 03:30Z, updated 04:12Z; final at 04:45Z)
 
 For I4. Each line: the fact in plain words for the owner, then the evidence for you. Machine clock = GitHub clock.
 Nothing here was seen on a real phone: every picture and tap check ran on GitHub in headless phone browsers at 390 x 844
@@ -16,10 +16,15 @@ the owner's approval), so "live" below is read from GitHub runs that opened the 
 2. **The previous version is kept and one step away.** Train 4b (generation 202612070045-05bac4e) is still published, unchanged.
    Going back is one pointer commit (git revert 5e6c11a), about a minute. No rollback has been tried on the live site tonight.
 3. **GridAtlas** generation 202612062355 with the "3D" button (atlas/current.json on gridatlas main; I4's served read at 01:05Z).
-4. **Grid Explorer**: the homepage still opens build 202612062324. The walk-mode fixes are published as a new dated build,
-   202612070054, which nothing links to yet.
-   - Evidence: globalgrid2050 #258 merged (1c917b24); "Deploy GlobalGrid2050 Pages" run 47733793445, build and deploy jobs success.
-   - That workflow ends red on a Pipeline News "V9.22 acceptance" job, red on every deploy since 6 December 01:38Z, before tonight.
+4. **Grid Explorer**: the homepage still opens build 202612062324. Two rounds of walk-mode fixes are published as new dated builds,
+   202612070054 and 202612070220, which nothing links to yet (the next Drone View slice points "Walk here" at 202612070220).
+   - Evidence: globalgrid2050 #258 (1c917b24) and #259 (ed931ebb) merged; "Deploy GlobalGrid2050 Pages" runs 47733793445 and
+     47741078433, build and deploy jobs success. That workflow ends red on a Pipeline News "V9.22 acceptance" job, red on every
+     deploy since 6 December 01:38Z, before tonight.
+   - How far the fixes are proven: headless Chrome at 390 x 844 and the node walk tests (reports/WALK-2.md: browser runs "13 passed,
+     0 failed" on the merged bytes; TF4 "14 passed" at 60, 20 and uneven frame rates). In Safari's engine only the old build
+     202612062324 was walked on GitHub (10 of 11 checks, item 16). Say "checked in Chrome's engine" unless a WebKit run of
+     202612070220 passes first.
 
 ## What Drone View 5 adds (all additions; nothing he had was taken away)
 5. **Pylons** stand along mapped overhead lines below 2,500 m, rising as you approach, with conductors and sag. Their shapes,
@@ -48,6 +53,16 @@ the owner's approval), so "live" below is read from GitHub runs that opened the 
     (composite): not verified against today's site". The data is served on the live site (build log of run 47737402704:
     "21M _site/lidar"). It appears only there, after the arrival countdown.
 13. **Explore Code**: badges, streaks and praise removed (his order, addenda 38 to 40); the chess is untouched.
+
+## Built tonight, not live yet (his 01:33 ask: a bulletproof shell, heavily modularised)
+13b. **The shell** is built and tested as three pieces:
+     - if one part fails, it is switched off alone, with a note on screen, and the rest keeps running (SHELL-1a);
+     - the shell starts, flies and shows the dark grid with no parts at all (SHELL-1b);
+     - a change to the shell itself needs a recorded reason and ruling (SHELL-1c).
+     The first block of the big pilot.js file has been moved out into its own part, unchanged (MOD-1). Evidence: ci.sh GREEN and
+     cvaa GREEN on 51db00f (live code plus the three pieces, SHELL-2 03:54Z). The drawing is identical with and without them at
+     156 of 156 test views, his dark view included. MOD-1's drawing records are identical at 144 of 144 cells. All of this waits in
+     the next slice (I5, d027a44). **Not live.**
 
 ## Proven, and not proven
 14. **Real satellite pictures**: proven on GitHub in both engines at phone size for Drone View 5 (12 of 12 test places each;
