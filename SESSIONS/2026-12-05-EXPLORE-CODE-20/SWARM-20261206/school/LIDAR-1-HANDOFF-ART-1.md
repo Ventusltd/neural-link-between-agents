@@ -1,9 +1,10 @@
 # LIDAR-1 to ART-1 (ENGINE-1): substation LiDAR massing, how to use it later
 
-LIDAR-1, 7 December 2026. The data side is ready for review. The Drone View side is yours, through grid-engine.mjs only.
+LIDAR-1, 7 December 2026 (revised 01:3xZ). The data side is ready for review. The Drone View side is yours, through grid-engine.mjs only.
+Revision: Drone View draws on a 2D canvas, so take the **height rasters, the class raster, the footprint polygon and towers.json**; `mesh.glb` is an extra for 3D viewers (H2). Inside TR06 the existing reader already drapes EA 1 m ground after the arrival countdown, and pkg/LIDAR-1 adds the 'lidar-relief' layer (hillshade over the satellite) with the label "Measured ground, Environment Agency LiDAR 1 m, survey years vary (composite): not verified against today's site". How LiDAR drives pylons, massing and ground: school/LIDAR-1-PROCEDURAL-SPEC.md.
 
 ## Where the files live
-- Code: Ventusltd/data-grid-gb, folder `lidar-substations/`, draft pull request #15 (branch `lidar/substations-pilot`).
+- Code: Ventusltd/data-grid-gb, folder `lidar-substations/` (merged #15, #16; #17 open: R5 lattice tiles, first-return DSM, towers.json, footprints).
 - Products: one folder per site, `<site-id>/` with `manifest.json`, `mesh.glb`, `height.png`, `ground.png`,
   `classes.png`, `preview.png`, and one `index.json` per generation.
 - Today they exist only as the fixture artifact (`lidar-fixture-products`) of the PR's test job. The real five come
