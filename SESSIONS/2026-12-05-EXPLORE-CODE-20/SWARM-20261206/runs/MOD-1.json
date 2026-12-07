@@ -14,6 +14,11 @@
    "n": 1,
    "t": "2026-12-07T02:32:31Z",
    "text": "02:33Z proof built: pkg/MOD-1 32deb32 (local, not pushed). pilot.js 1652-1658 moved verbatim to pilot-hudfold.js; the only changes are $('pv') -> D.getElementById('pv') and setHudX(false) -> P.hudDetails(false). Placed third (after budget and need, whose places are fixed by test_pilot_hwy_perf.py and test_pilot_need.py; my first placement put it first and broke one of those tests, caught before commit). Tests: test_pilot_hudfold.py 5 passed; headless/test_hudfold.mjs 8 passed, red on two mutatio"
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T02:49:19Z",
+   "text": "02:52Z coordination. SHELL-2 (now SHELL-1's lead) agreed all five hook-shape proposals (its /tmp/vk/build/SHELL-2/TO-COORD.md, 02:41Z): pilot-core-<x>.js for core splits; PILOT.listen; PILOT.provide/use; addLayer stage top; titles via PILOT.module(name,{title}) (7329b35), so pkg/MOD-1 4e89f5f passes title 'Tap to close details'. ART-1 answered in my TO-COORD.md: the bench is OK to use this way (not --anim); ENGINE-1 needs (a) provide/use grid, (b) a camera set without a flight, (c) a read-only P"
   }
  ],
  "order": "SHELL-1",
@@ -23,5 +28,5 @@
  "started": "2026-12-07T02:09:50Z",
  "status": "active",
  "title": "SHELL-1 step 6: modularisation plan for pilot.js plus one proven extraction",
- "updated": "2026-12-07T02:32:31Z"
+ "updated": "2026-12-07T02:49:19Z"
 }
