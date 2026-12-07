@@ -432,3 +432,9 @@ Coordinator: read as replacing FAST with a plain unlabelled circular accelerator
 "Adopt the see through code please 🙏 and make the change as a fresh new version then do CI CD testing"
 
 Coordinator: this answers the 09:35 question about WebGL. Ruling in orders/SEE-1.md (09:40Z ruling).
+
+## Addendum 72 (09:39, owner, verbatim)
+
+"I am disappointed when we have working code and we keep getting horrible flat subs"
+
+Coordinator: the owner is right. See Through has carried a working substation model since October, and Drone View should have adopted it instead of drawing flat markers. Lesson for every lane (GRIDATLAS-WAY): when the estate already has working code for a thing, adopt it verbatim first (photon rule), and build new only for what it lacks. Acted on: ST-3 adopts See Through's model.js and see3d.js verbatim with a first package aimed at about 12:00Z; ST-1 maps the host dependencies; V2-INT ships it as the next fresh preview version; ST-5 and V2-QA run CI/CD in Chromium and WebKit before the pointer moves.
