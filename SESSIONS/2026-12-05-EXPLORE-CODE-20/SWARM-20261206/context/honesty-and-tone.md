@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 02:1xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 02:3xZ by the machine clock.
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -87,6 +87,12 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
   placer at the top of the nearest standing frame or lattice tower. Harness on d84fb97 at Thorpe Marsh: placed and drawn at
   233 m (box 85-284 x 523-542 px) and 120 m. At 60 m the placer gives way to the substation's names (ART-1's design), so the
   words are not drawn there. Browser check at 390x844: run 3 (test_d), result below when in.
+
+- Where TF20's work stands at 02:30Z: pkg/TF20-4 (cards "not live; not a connection study", Where am I, the model-label words
+  and checks) is FOLDED into Drone View 5 (train/dv5-pre and dv5b-pre 6a0a960, merge b0c98ff). I3's ci.sh on 6a0a960 is
+  GREEN (/tmp/vk/build/I3/ci-dv5e.log; TF20's tests green in it). pkg/TF20-3 (REPD) is in 4c (6405368) and so in Drone View
+  5. pkg/TF20-5 b078f9b (the checks read TF15's ground rows and the not-built state) went to I5 for the next slice, with TF15's
+  panel. The two pilot.js hunks still wait for WP01. pkg/TF20 (train 5) is superseded by these for 4c and Drone View 5.
 
 ## Model labels (VR-1 lane B): where each part stands
 - Pylons, 4c: procedural and labelled ("estimated positions", "drawn by voltage class, not surveyed"). The label sits at the end of the
