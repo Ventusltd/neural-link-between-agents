@@ -1,4 +1,4 @@
-# Facts for MORNING.md, checked by H3 against GitHub run logs and the repositories (draft 03:30Z; final at 04:45Z)
+# Facts for MORNING.md, checked by H3 against GitHub run logs and the repositories (draft 03:30Z, updated 03:30Z; final at 04:45Z)
 
 For I4. Each line: the fact in plain words for the owner, then the evidence for you. Machine clock = GitHub clock.
 Nothing here was seen on a real phone: every picture and tap check ran on GitHub in headless phone browsers at 390 x 844
@@ -32,8 +32,9 @@ the owner's approval), so "live" below is read from GitHub runs that opened the 
    a "Slate ground" view. Satellite stays the default.
 8. **Sharp satellite ground** near the surface: tile tests pass in both engines (Safari's engine: "test_pilot_tiles.py PASSED",
    job 146359670137). The black picture at a speed change is fixed in the code (ART-1; its headless picture gate passes), and
-   no test picture of Drone View 5 is black in either engine. Drone View's own opening view in Safari's engine has not been
-   checked since the pointer move (the last check of that view, on 4b at 03:13Z, was mostly black).
+   no test picture of Drone View 5 is black in either engine. Drone View's own opening view on the live site was checked after
+   the pointer move (run 47741365844, 03:17Z): Safari's engine 64 Esri tiles, picture not black (lit share 0.73), no page errors;
+   Chrome's engine 76 tiles (0.65). The same check on 4b at 03:13Z, minutes before, was mostly black in Safari's engine (0.14).
 9. **GridAtlas and back**: a GridAtlas link lands in 3D at the place, and a way back to GridAtlas from GO and from a place card.
    **Checked in Chrome's engine only.** In Safari's engine the test failed on its own stand-in page, before reaching Drone View.
 10. **Walk here** (GO): opens Grid Explorer's walk at this place, in build 202612062324, which reads place only (not heading),
