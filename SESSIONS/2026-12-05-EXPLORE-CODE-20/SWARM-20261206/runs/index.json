@@ -40,7 +40,7 @@
   "ready": 76,
   "stopped": 1
  },
- "generated": "2026-12-07T02:31:36Z",
+ "generated": "2026-12-07T02:31:39Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -10534,6 +10534,11 @@
      "n": 8,
      "t": "2026-12-07T02:31:36Z",
      "text": "Views and layers panel (owner addendum 62): pkg/TF15-layers d35ddc5 on train/dv5-pre 6a0a960 (local, not pushed); missed the 02:30Z Drone View 5 cut (its ci.sh waited behind the lock), so it goes in the next preview, as the coordinator ruled. pilot-layers.js: one GRID section 'Layers and ground views', ENGINE-1 0.1.3's ids, titles and words (11 layers, 6 grounds); TF20's five data-p-state values and words; a tap switches the original; the Pylons row is a proxy for ART-1's GRID Pylons row (one sw"
+    },
+    {
+     "n": 9,
+     "t": "2026-12-07T02:31:39Z",
+     "text": "LESSONS (tooling, for any lane): (1) a foreground command that is moved to the background has a 30-minute limit, so a ci.sh or brun.sh ask that waits in a long queue can be stopped before its turn (it happened twice tonight): start long waits in the background with the long timeout from the start. (2) ci.sh's queue wait is 3600 s by default; at night the p1/p2 gates take the lock for hours, so a p3 run reports COULD NOT RUN (never a pass): set CI_LOCK_WAIT, the knob ci.sh names. (3) 'git stash -"
     }
    ],
    "order": "TESTFIX-20",
@@ -10543,8 +10548,8 @@
    "started": "2026-12-07T00:12:31Z",
    "status": "active",
    "title": "GridAtlas to 3D and back, addresses and Back",
-   "turns": 9,
-   "updated": "2026-12-07T02:31:36Z",
+   "turns": 10,
+   "updated": "2026-12-07T02:31:39Z",
    "used_by": []
   },
   {
