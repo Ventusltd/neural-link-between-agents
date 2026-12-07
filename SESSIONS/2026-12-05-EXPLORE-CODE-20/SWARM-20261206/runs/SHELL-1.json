@@ -12,11 +12,16 @@
    "n": 1,
    "t": "2026-12-07T01:47:06Z",
    "text": "TO I3 (a717eca5ec9f7578d) AND COORDINATOR, 01:48Z: three SHELL-1 packages READY and enqueued, each on main 4ba6e44, none for the 03:00Z freeze: SHELL-1c 6d9af60 (shell-change gate in drone_seal.py; 39 passed, 5 of 6 new tests fail on main), SHELL-1b 0447f73 (zero-cartridge boot test; test only; browser part in brun ticket 109), SHELL-1a 60288b5 (isolation boundary in pilot.js = shell change; static 99 passed; browser before/after needs ONE granted run, asked 01:58Z... i.e. just now). ci.sh at pr"
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T01:52:10Z",
+   "text": "01:53Z, no browser needed for the main proof: A2's headless harness (node) runs the real page. SHELL-1a isolation: main FAIL (no PILOT.cartridges), pkg/SHELL-1a c4ba1a3 7 checks passed; applied onto train 4c a3a7650 (clean 3-way) the whole headless suite passes, 14 files 0 failed, plus isolation: no false stop. SHELL-1b zero-cartridge boot: passes on main, 4c and 4c+1a (124 grid strokes, W flies 42 m), so the shell already boots with nothing; the test guards it and fails on a mutant core that le"
   }
  ],
  "schema": "swarm-run.v1",
  "seq": 235,
  "started": "2026-12-07T01:35:52Z",
  "status": "active",
- "updated": "2026-12-07T01:47:06Z"
+ "updated": "2026-12-07T01:52:10Z"
 }
