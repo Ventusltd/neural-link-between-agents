@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 03:04Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 03:14Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View**: version 4 with 4b (132 and 66 kV at every height), served as generation 202612070045-05bac4e, chosen by the pointer since 01:33Z (I4 read back at 01:35Z). The pylon file is not served yet.
@@ -50,6 +50,10 @@ Kept by I4. Updated 03:04Z, 7 December (machine clock). Agents cannot message th
 3. The owner's morning note is in MORNING.md (I4). It is true as of 02:15Z and will be updated before 05:15Z.
 4. Older questions still open (licence notices, hidden substations, offshore platforms): INDEX points 1, 8, 9, 11 and 20.
 Done tonight: the CVAA vaccine fold, GridAtlas pull requests 171 and 172, then generation 202612062355.
+
+## 4b. Waiting for a merge in other repositories (requests in H2's NEXT.md)
+- Grid Explorer (globalgrid2050): the guard #253 (still a draft), then the walk-fix candidate #258 (build 202612070054); #259, a later candidate, is a draft with its browser run pending. Drone View's "Walk here" still points at 202612062324 until the switch is checked.
+- LiDAR: data-grid-gb #17 (towers tiles, offline tests green); the drone-view repository's #5 (TR06 measured ground tiles as a generation, not live). The LiDAR substation build was dispatched again at 02:53Z from a mirror and is running.
 
 ## 5. Parked by VR-1 (kept, not lost)
 Train 5's other parts (the fingers, finding and search, the compass steering, pins from Pipeline News, the top strip and more) are READY or on train/5-pre and wait. I4's documentation package (pkg/DOCS-GA, three commits, not pushed) can go in later: its ci.sh run was stopped after waiting behind the lock, so it has not run.
