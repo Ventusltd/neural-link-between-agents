@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 03:30Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 03:47Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View 5 is live since 03:13:57Z** (GitHub clock), by a pointer commit (cosmic 5e6c11a). The live generation is 202612070246-a6ce9a7; the previous one, 202612070045-05bac4e (4b), stays published as the way back. Evidence: deploy run 47740773785's log says "live 202612070246-a6ce9a7". The fast path took 1 min 25 s from push to deploy. **Read back at 03:18 to 03:19Z** by IG5's live check (run 47741365844, GitHub's phone browsers, real network): the served build.json names a6ce9a7 in both Chromium and WebKit; satellite tiles load (76 and 64, none failed); the credit names Esri; the picture is not black (65% and 73% of pixels lit); no page errors. An earlier live job (run 47740773735) read the page 20 seconds before the deploy finished, so it saw 4b. I4's own page reads need an approval that nobody can give tonight.
@@ -9,7 +9,7 @@ Kept by I4. Updated 03:30Z, 7 December (machine clock, which equals GitHub's). I
 - **Way back**: revert 5e6c11a (or drone_seal.py rollback), a fast deploy of about a minute.
 - **GridAtlas**: generation 202612062355 is live (I4 read the live pointer at 01:05Z: 22 parts, including the Drone View hand-off button). It went live under delegated authority: the owner is to accept it or say "revert" (revert 1bccceba).
 - **Grid Explorer**: build 202612062324 is the main link, with its Walk button (I4, 01:05Z). Two rounds of walk fixes are merged and deployed as dated builds: 202612070054 (globalgrid2050 #258, 02:10Z) and 202612070220 (#259, 03:15Z). The fixes: no drift after the thumb lifts, eye held at 1.7 m, solid pylon legs and fences, and the nearest asset described under the cross. The site's deploy step succeeded both times. A later acceptance step for Pipeline News V9.22 failed in WebKit ("393px application JS errors"); that is another app on the same site. The main link and Drone View's "Walk here" still open 202612062324 until promoted.
-- **LiDAR**: the measured 1 m ground for square TR06 (Cleve Hill) is on the site under lidar/ (deploy log 02:41Z). No LiDAR substation model has been built yet; the build was dispatched again at 02:53Z.
+- **LiDAR**: the measured 1 m ground for square TR06 (Cleve Hill) is on the site under lidar/ (deploy log 02:41Z). **The first LiDAR substation models were built** at 03:03Z (data-grid-gb run 47738562099, "verify: 3 site folders, 0 problems"): Thorpe Marsh, Cleve Hill and Bicker Fen, as height rasters, massing meshes and previews. They are estimated from the Environment Agency composite (read from Source Cooperative's copy), as-built "unknown", kept on the review branch lidar/snapshot-47738562099, not yet checked against pictures, and not in Drone View.
 
 ## 2. The three things tonight
 
@@ -65,9 +65,11 @@ Done tonight: the CVAA vaccine fold, GridAtlas pull requests 171 and 172, then g
 Train 5's other parts (the fingers, finding and search, the compass steering, pins from Pipeline News, the top strip and more) are READY or on train/5-pre and wait. I4's documentation package (pkg/DOCS-GA, three commits, not pushed) can go in later: its ci.sh run was stopped after waiting behind the lock, so it has not run.
 
 ## 6. Open faults, by name
-- Pylons in Safari's engine: the 3D-lines test counted 0 towers, so pylons on an iPhone are unproven (IG5, ART-1). Note: the dark WebKit picture measured at 03:13Z (14% lit) was 4b's page; Drone View 5 measured 73% lit in WebKit at 03:19Z.
+- The globalgrid2050 homepage (ab444a6) lists Drone View 4 and Drone View 5 both at the live address, so "Drone View 4" now opens 5. Each entry should carry its own generation address (H3 pass 7).
+- GridAtlas and back is checked in Chrome's engine only; in Safari's engine its test failed on its own stand-in page, before reaching Drone View.
+- Pylons in Safari's engine: the pylon suite shows towers standing (18 in its own record, job 146359670137); two older marker tests in the 3D-lines suite counted none, cause unknown (H3's correction to the 03:10Z flag). Not seen on a real iPhone (IG5, ART-1). Note: the dark WebKit picture measured at 03:13Z (14% lit) was 4b's page; Drone View 5 measured 73% lit in WebKit at 03:19Z.
 - Grid Explorer 202612062324 in Safari's engine: page errors from failed LiDAR requests to the Environment Agency's service (IG5 walk check: 1 of 11 checks failed, 6 failed requests). Walk lanes GE1 and TF4.
-- Pylons may not stand in Safari's engine (WebKit test counted 0 towers): unproven on an iPhone; the next slice looks for the cause.
+- Two older 3D-lines marker tests find no towers in Safari's engine, while the pylon suite finds them standing; the cause is to be found. Pylons are not yet seen on a real iPhone.
 - LiDAR build: no site produced yet; the second build is running.
 - The upward creep in the look-round after arrival (pilot-inspect.js orbit): TF4 found it; to the walk/controls lanes.
 - The nightly 03:41 UTC rebuild without a commit: Drone View is now safe from it (pointer); the Explore Code estate is not.
