@@ -30,6 +30,11 @@
    "n": 4,
    "t": "2026-12-07T01:30:14Z",
    "text": "FINDING B04 (core pose; pilot.js hot file, WP01): after Back from GridAtlas into Drone View the #at pose restores lat, lon, height and heading but not the tilt (#at has no pitch): train/5-pre Thorpe came back at pitch -0.32 instead of -0.28, so the crosshair stood 379 m short of the substation (still on screen). Proposal: a fifth #at field for pitch, read when present. vaccine filed: none; proposed 'pose-round-trip' (write then read #at gives the same camera to 1 m and 0.01 rad), a data-only har"
+  },
+  {
+   "n": 5,
+   "t": "2026-12-07T01:30:17Z",
+   "text": "FINDING GridAtlas (cartridge drone-view-handoff, owner GA1 and the owner's merge; nothing pushed by TF15): with the page cache off (as under automation, or a phone that evicted the page) Back from Drone View reloads GridAtlas at its start view (54,-3.5 zoom 4.2) with no card: the tapped card and the map position are not in GridAtlas's own address. Proposal: at the moment the 3D link is used, history.replaceState GridAtlas's own deep-link form (latitude, longitude, zoom; repd_ref only when alread"
   }
  ],
  "order": "TESTFIX-20",
@@ -39,5 +44,5 @@
  "started": "2026-12-07T00:12:31Z",
  "status": "active",
  "title": "GridAtlas to 3D and back, addresses and Back",
- "updated": "2026-12-07T01:30:14Z"
+ "updated": "2026-12-07T01:30:17Z"
 }
