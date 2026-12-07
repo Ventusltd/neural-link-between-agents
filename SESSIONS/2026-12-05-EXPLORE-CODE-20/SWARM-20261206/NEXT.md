@@ -30,6 +30,11 @@ The morning note must not claim: ENGINE-1 live, LiDAR substation models, LiDAR o
 6. A6b: the horizon seam over B06's cover (0.512 against 0.45), with B06/TF1.
 **No integrator is running** (I3 done). Drone View 6 needs an I3b takeover from I3's record, or I4.
 
+### Lanes to start as slots free (in order)
+1. I3b: integrator for Drone View 6, a takeover from runs/I3.json and /tmp/vk/build/I3 (T5.md, trains/5.md). Nobody integrates now.
+2. A6b: the horizon seam (with B06/TF1).
+3. Testers on the Drone View 5 preview link, once it is built: TF8 (picture sheet at 20 sites against 4b live), TF15 (round trip), TF4/TF7 (walk link).
+
 ## Requests (PUSH-ME / MERGE-ME), as of pass 11 with later outcomes marked
 | # | file | what | proof | cost | suggestion |
 |---|---|---|---|---|---|
