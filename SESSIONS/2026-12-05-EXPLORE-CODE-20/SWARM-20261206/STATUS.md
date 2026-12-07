@@ -1,8 +1,9 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 23:58Z, 6 December by the machine clock.
+Kept by I4. Updated 00:21Z, 7 December (machine clock).
 
 ## 1. Live now
+- At 00:19Z a workflow-only push (7fde555, IG5's browser workflow) rebuilt the site. I4 read build.json naming 7fde555 and the grid file unchanged, so Drone View is still 4 with 4b.
 - The live Drone View is **version 4 with 4b**: 132 and 66 kV at every height, live 23:41Z (build d2988c0, read by I4 at 23:43Z). Version 4 itself went live at 23:00Z.
 - Checked by I4 at 23:02Z: the page head names build ac0be44, the build note says the same, the new inspection and stamp files are served, the core file carries the speed law, and the landmarks file is not served (taken out on purpose). The page shows no badges, streaks or play text.
 - New for the owner: FAST no longer flies off and a held stick no longer climbs by itself; letting go stops in about a second; Fly here in about three seconds; arrival frames the asset with the sheet folded away; Next and Previous along the network; names found as typed; Back never loses you; MORE then About shows the build.
@@ -45,6 +46,8 @@ Then I3's checks on the whole tree and a browser gate before Z1 can push it.
 Not yours any more: the held workflow files (addendum 34 lets Z1 commit them after train 4 is live and proven).
 
 ## 6. Open faults, by name
+- The new GitHub browser checks (IG5, mobile Chromium and Safari's engine) ran for the first time at 00:04Z and came out red in most groups. IG5 is to sort the real faults from set-up faults; until then, phone-engine testing is not proven.
+- The site rebuilds itself from main every night at 03:41 UTC with no commit (GRIDATLAS-WAY rule 5). Flagged to the coordinator for Z1.
 - A landmark can take a tap meant for a substation: landmarks taken out of train 4; open for a later train (WP16's owner).
 - A project with no stated size reads "0 MW" (1,126 pins): fixed in train 5 (D5).
 - Projects under 5 MW vanish from 2,500 m up, which hides those of unknown size: fixed in train 5 (R3, D5).
@@ -55,7 +58,7 @@ Not yours any more: the held workflow files (addendum 34 lets Z1 commit them aft
 - Two machine-timing reds in the gate (stick deceleration, zoom-out frame time) traced to load, not code; reruns pending.
 
 ## 7. Gaps between lanes
-- GridAtlas school: 15 of 19 lessons in. GRIDATLAS-WAY.md second cut is filed after H1 and H2 checked the first: twelve rules, each with a line for the owner, its check and whether Drone View keeps it today. Rule 1: nothing he has is lost without his say-so. The way in for future agents is school/README.md.
+- GridAtlas school: 15 of 19 lessons in. GRIDATLAS-WAY.md is at its third cut (13 rules), checked by H1 and H2. GRIDATLAS-WAY.md second cut is filed after H1 and H2 checked the first: twelve rules, each with a line for the owner, its check and whether Drone View keeps it today. Rule 1: nothing he has is lost without his say-so. The way in for future agents is school/README.md.
 - None open at 23:20Z. D2, D3 and A7's secondaries step, missing from train 5's plan earlier, are now in it (D2 and D3 merged). Train 4's manifest is filed and matches the live site. I2's items for A8 (the probe layer's group; H36 finding the fold in the inspection module) are in train 5 with A8b's corrected rules test. Its item for A2 (reading the module order the new way) came in with A2's harness. R5's ruling (no play layer on Drone View) is live in version 4.
 - To watch: I3's written plan lags its branch (the branch has about 30 merges; the table still says "planned" for most). The branch is the truth.
 
