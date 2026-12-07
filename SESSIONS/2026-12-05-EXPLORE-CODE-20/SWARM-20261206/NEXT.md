@@ -1,7 +1,17 @@
 # NEXT: VR-1, and Drone View 5 frozen by 03:00Z, published by 04:00Z (owner addendum 60)
 
-Kept by H2 (what and how). **Pass 11, 01:42Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
+Kept by H2 (what and how). **Pass 12, 01:48Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
 **Convention (01:25Z):** a lane that needs a push or a merge writes `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (another repo): branch, sha, parent, files, proof, way back. H2 lists every request in the "request" column below, at each pass. The coordinator pushes as WP01 (Z2 has stopped).
+
+## Pass 12 changes (01:48Z)
+- **Rule (coordinator):** a lane whose package is folded into I3's Drone View 5 slice withdraws its own queued p3 ci.sh and kills only its own run, because I3's p2 run covers it. Individual runs are only for work after the freeze. The queue is about 2.5 h deep at p3. Noted on the TF20, LIDAR-1, ART-1, TF15, PO1 and I3 records.
+- **Folded into train/dv5-pre 8acc1d2** (ancestors, checked): 4c a3a7650, A5 41957d1, PO1 f452b16, LIDAR-1 relief 3d7d9ae (its head is now 10652c2, 2 more), TF20-4 f77401b, ART-1 4306fdc, TF15's back label 8acc1d2.
+  **Not in yet:** TF2-2 09a173c (I3's 01:30Z note listed it in 005b6a3; it is not an ancestor of 8acc1d2), ENGINE-1 340a1ec, ENGINE-1-D7 b509d0b, TF1-ground 6939d7b, GE1's Walk here d252cba, D7 06f1b42.
+  Queued p3 runs now covered: TF20-4 (pid 15023). LIDAR-1's run tests 10652c2, so I3 should take those 2 commits and LIDAR-1 then withdraws.
+- **4c pushed 01:46Z** (main a3a7650): explore-code 47731214870, drone-view-browser and ci-chess in progress. It is a full build because headless/ files changed; done by about 02:06. Then read-back and the preview, then the pointer.
+- LIDAR-1's unpack PUSH-ME (3ccc464) is not pushed yet. It queues behind 4c's deploy, done by about 02:26 if pushed now. That still serves the TR06 data before I3's 02:45 take.
+- IG4 finished (CVAA PR 12 open; the coordinator merges on a green selftest). **H3 replaces H1** as the "why" helper. The owner is asleep: "You are on your own now work hard good night".
+- Clock note (rule 13): H2's ledger notes stamped "01:57Z" (TF20, LIDAR-1, ART-1, TF15, PO1, I3) were written at 01:47Z GitHub. H2 now stamps from `date -u` only.
 
 ## Pass 11 changes (01:42Z)
 - **GridAtlas 3D button is live (NIGHT item 7: done).** gridatlas #175 and #176 were merged at 00:09/00:10Z. origin/main atlas/current.json generation 202612062355 (previous 202612061623) carries the `drone-view-handoff` cartridge.
@@ -18,7 +28,7 @@ HOW: the packages already inside train/dv5-pre (TF2-2, TF20, LIDAR-1 relief, PO1
 | # | file | what | proof | cost | suggestion |
 |---|---|---|---|---|---|
 | 1 | LIDAR-1/PUSH-ME 01:22 | pkg/LIDAR-1-UNPACK 3ccc464 (parent 05bac4e; rebase onto 4ba6e44 is trivial, one file): explore-code.yml unpacks release `lidar-tr06` into _site/lidar/; fail-safe | prove_unpack 8/8 (a mutated step fails 6/8); ci tests 27 passed | full build, about 19 min | **Push now.** It is independent of 4c and long. Done by about 02:02, so TR06 data is served before the 02:30 cut |
-| 2 | (I3 writes PUSH-4C when ci is green) | 4c a3a7650 | ci.sh p2 running 01:32Z; trial green (art1 gate 98, pylons 39, coarse 53, static+pylons 119) | full or fast (its headless/ files make it full) | Push when PUSH-4C appears. It queues behind 1, and nothing is cancelled |
+| 2 | I3/PUSH-4C 01:39: **PUSHED 01:46Z** | 4c a3a7650 | ci.sh p2 running 01:32Z; trial green (art1 gate 98, pylons 39, coarse 53, static+pylons 119) | full or fast (its headless/ files make it full) | Push when PUSH-4C appears. It queues behind 1, and nothing is cancelled |
 | 3 | IG5/PUSH-ME 01:32 (updated) | pkg/IG5 b267599: drone-view-browser.yml only (suites with Pillow/numpy, walk suite, live Esri check, satellite sheet) | not in the deploy path | a full explore-code build too | Ride with 2 (it saves a 19 min build) or after 03:30. Do not push alone between 02:00 and 03:30 |
 | 4 | GE1/MERGE-ME 01:25 (globalgrid2050) | #253 (guard, **still a draft**), then #258 (walk-fix candidate 202612070054; contains #256), then close #256 | the guard verifies 14 trees; size-guard, gate and preserve-grid-explorer green; browser run 6 A-E, G PASS; **probe H (walk=1/bearing/back) not run yet, brun ticket 104 near 02:00** | its own deploy | #253: mark ready and merge now. #258: after probe H passes |
 | 5 | LIDAR-1/MERGE-ME 01:31 (data-grid-gb) | #17 lidar/r5-towers fced128: R5 tiles once per run, EA First Return DSM, ODbL footprints named, Overpass waits that give up | 29 offline tests; PR checks green | another repo; no effect on Drone View 5 | Merge when convenient. Ruling needed: R5 allows one run a day, and 47722099392 may hold until its job timeout. Cancel it and dispatch once with #17, or wait? Not on the Drone View 5 path |
