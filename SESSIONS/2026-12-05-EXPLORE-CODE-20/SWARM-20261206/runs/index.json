@@ -39,7 +39,7 @@
   "queued": 70,
   "ready": 73
  },
- "generated": "2026-12-07T00:45:33Z",
+ "generated": "2026-12-07T00:46:11Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -8966,14 +8966,19 @@
      "n": 7,
      "t": "2026-12-06T23:36:46Z",
      "text": "23:45Z train/4c-pre 39fcfe3 (wt/I3-4c) on 4b d2988c0: B14 306c8ea + hunks, A2 harness (test only, needed for B14/N4 proof), B06-recut, A6 squashed, N4-recut + hot + lazy, coarse-test fix, H28 regex + pylons 316 m fixes. Strict harness 10 files 0 failed; first load 1,096,586 (pylons 48,892 lazy); static+need 121; rules no-browser 13p/22s/5x. ci.sh prio 2 queued (I3/ci-4c.log)."
+    },
+    {
+     "n": 8,
+     "t": "2026-12-07T00:46:11Z",
+     "text": "00:58Z train/4c-pre 62f03fb: + main 05bac4e (zero .github diff), fixed waits in B06 tiles / N4 pylons tests turned into condition waits (CVAA 470 <= 472 locally; 3 waits marked fixed-wait with reasons), .orig removed, GV1's data-integrity copy in pilot-need.js + test (fails without). Browser run 1 on b10e4fa timed out at 600 s (pylons 22 + tiles 4 passed; A6 horizon ink FAILED, details lost). Run 2 queued: converted tiles+pylons + horizon ink/frame_time. ci.sh prio 2 queued at 62f03fb. ART-1 not"
     }
    ],
    "schema": "swarm-run.v1",
    "seq": 187,
    "started": "2026-12-06T21:58:57Z",
    "status": "active",
-   "turns": 8,
-   "updated": "2026-12-06T23:36:46Z",
+   "turns": 9,
+   "updated": "2026-12-07T00:46:11Z",
    "used_by": []
   },
   {
