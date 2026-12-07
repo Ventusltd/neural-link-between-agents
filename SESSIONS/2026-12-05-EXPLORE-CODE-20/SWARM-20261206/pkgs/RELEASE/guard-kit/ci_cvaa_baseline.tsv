@@ -11,11 +11,14 @@ self-grading-check	34	train/4-pre 62cdb35 (base/3 0be4eeb: 37)	A8's rules test; 
 browser-tests-wait-on-condition	472	train/4-pre 62cdb35 (base/3 0be4eeb: 354)	one per fixed sleep in a browser test (C3); each sleep replaced by a condition wait lowers it
 unknown-never-zero-in-code	12	train/4-pre 62cdb35 (base/3 0be4eeb: 11)	a missing value turned into 0 (C4), e.g. the voltage class functions; falls as D6's fixes land
 nearest-tap-wins-across-layers	1	train/4-pre 62cdb35 (base/3 0be4eeb: 1)	the core's tap loop in pilot.js stops at the first layer that answers (C5); 0 once it keeps the nearest
-# 7 December 2026, 11:2xZ (RELEASE, orders/COORD-INT.md; HANDOVER 3.I): the pin moved to CVAA c9ca48dbec16 (cvaa #13: #12's 18
-# Drone View vaccines re-cut as one commit stamped from date -u, plus two historical generation corrections in cvaa.json).
-# Supersedes IG4's ee4c78a pin (pkg/IG4-cvaa 0dccee9). Re-measured with ci_cvaa.sh at this pin on cosmic main 25f97a2 (Drone View 6):
-# the five lines above hold (browser-tests-wait-on-condition 470, unknown-never-zero-in-code 9, nearest-tap 1, trillion-loop 34,
-# self-grading-check 34; the two LOWER chances are left to the coordinator because packages in flight were measured against 472 and 12).
+# 7 December 2026, 11:4xZ (RELEASE, orders/COORD-INT.md; HANDOVER 3.I): the pin moved to CVAA 86ba655a4c44 (cvaa #14, stacked
+# on #13 c9ca48dbec16: #12's 18 Drone View vaccines re-cut as one commit stamped from date -u, two historical generation
+# corrections, and the source snapshot read at 16 MiB instead of 4 so that coverage never falls silently). Supersedes IG4's
+# ee4c78a pin (pkg/IG4-cvaa 0dccee9). Re-measured with ci_cvaa.sh at this pin on cosmic main 25f97a2 (Drone View 6), whole
+# tree read (6.65 MiB of 16): unknown-never-zero-in-code 12 (three findings the 4 MiB read hid: pilot-lightning.js:839,
+# pilot-lines3d.js:89, pilot-modes.js:147), trillion-loop 34 (no D0 truncated line; one more D4), browser-tests-wait 470,
+# nearest-tap 1, self-grading-check 34. The five lines above hold. trillion-loop's 34 is also the tripwire: if the read is
+# ever cut again its D0 line makes 35, so a silent fall in coverage turns this file red.
 drone-gate-before-deploy	3	main 25f97a2 (IG4 on train/4c-pre 6405368: 3)	explore-code.yml's fast, build and deploy jobs publish with no ci.sh job in front; 0 once a gate job runs ci.sh (IG5-gate plus IG4's hunk, coordinator's workflow push)
 drone-no-test-weakened	9	main 25f97a2 (IG4 on 6405368: 10)	added skips, dropped assertions, raised bounds in the last 150 test commits (6509bf7, d44b1b5, 05bac4e, 41b86cb, e2fab92, a448d4b, 8014543, f9f1003, 4315227); falls as the window moves; a commit that names the owner's addendum is not counted
 drone-pylon-art-preserved	1	main 25f97a2 (IG4 on 6405368: 1)	018159d (the pylons taken out on 6 December) while it is inside the 200-commit window
