@@ -8,9 +8,9 @@ pkg/LIDAR-1-UNPACK @ 3ccc464 (explore-code.yml, for the coordinator to push; /tm
 What the owner gets (inside TR06, Cleve Hill, after the arrival countdown turns LiDAR on):
 - layer 'lidar-relief': a hillshade of the same EA 1 m heights laid over the satellite picture, so the sea wall, dykes and
   drains show; Satellite view only, below 3,000 m; flat ground and no data stay clear; nothing fetched of its own.
-- credit line: "Measured ground, Environment Agency LiDAR 1 m, survey years vary (composite): not verified against today's
-  site · Contains Environment Agency information ..." (TR06's sources.json has no year; never an invented one; with
-  survey_years in an index it says "survey 2019-2022" etc.).
+- credit line (since 2700e82, in TF20's words): "Ground: measured (Environment Agency LiDAR 1 m, survey year not stated;
+  years vary in this composite), not verified against today's site · Contains Environment Agency information ..." (TR06's
+  sources.json has no year; never an invented one; with survey_years in an index: "survey 2019-2022").
 - fix: a failed LiDAR tile waits 60 s before it is asked again (it was re-queued every 250 ms).
 Inherited and kept: heights draped through the core hook, the arrival countdown, ?lidar=0 and ?lidar=1, every other square.
 Nothing removed or degraded (rule 5). The default-on attempt (pkg/LIDAR-1-defaulton 03f8b6c) is NOT in this package.
@@ -34,3 +34,10 @@ into train/dv5-pre without conflict (git merge-tree): 3e7b0e3 the browser test f
 in brun ticket 105 on 10652c2), and 10652c2 softer shading (shadow at most 170/255, light at most 140/255, k 5) so the satellite
 picture stays visible on steep faces such as the sea wall; headless test_lidar_relief.mjs still 9 checks passed. Optional: without
 them the relief is a little heavier on steep faces, nothing else differs.
+
+INCREMENT 2 (02:4xZ): pkg/LIDAR-1 @ 2700e82 adds the label in TF20's words (above) and the same for the layer title. TF20's
+checkLabel from train/dv5-pre's headless/model_words.mjs finds no problem in either, and the label now matches its
+GROUND.measured state (the 3d7d9ae wording did not: "not one of the five ground states"). headless test_lidar_relief.mjs:
+9 checks passed (it also runs TF20's checker when model_words.mjs is in the tree, as in dv5-pre); static + lidar/arrival
+no-browser tests: 105 passed. Merges clean into train/dv5-pre. The browser test's expected label is updated to match;
+it was not re-run on 2700e82 (its pass on 10652c2 used the earlier wording).
