@@ -87,3 +87,8 @@ Verdict: Train 4b (132 kV now) is live: cosmic d2988c0. Known and shipped as in 
 - cosmic main d2988c0..7fde555 by the coordinator as WP01 (owner allowed workflow pushes in chat, addendum 56): .github/workflows/drone-view-browser.yml (IG5). Guard GREEN. Way back: git revert 7fde555.
 - GridAtlas #175 merged with a merge commit (17d6e2df), a preview; #176 rebase-merged (1bccceba). Live pointer atlas/current.json = 202612062355 (owner's V9.216 + base-path + Drone View hand-off + sheet-above-dock), previous 202612061623. Way back: git revert 1bccceba.
 - cosmic pkg/GV1 (on IG6) refused by the push guard: a test collection error and a CVAA chaining-token finding; GV1 is fixing them.
+
+## 00:41Z 7 Dec: Drone View protection on main
+- cosmic main 7fde555..05bac4e by the coordinator as WP01: IG6 fast deploy and immutable generations; GV1 seal (SHA-256 per file, shell id, sealed page refusing changed modules, pilot-live.json pointer as live composition, preview gate, pilot-state.md lint, rollback workflow needing an App token). Guard GREEN.
+- Next: first sealed deploy, then IG6 makes pilot-live.json pinned to 4b content; Z2 pushes it; 4c then ships as a preview.
+- Way back: git revert 05bac4e 003974e 554d304.
