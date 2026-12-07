@@ -47,11 +47,16 @@
    "n": 8,
    "t": "2026-12-07T00:46:11Z",
    "text": "00:58Z train/4c-pre 62f03fb: + main 05bac4e (zero .github diff), fixed waits in B06 tiles / N4 pylons tests turned into condition waits (CVAA 470 <= 472 locally; 3 waits marked fixed-wait with reasons), .orig removed, GV1's data-integrity copy in pilot-need.js + test (fails without). Browser run 1 on b10e4fa timed out at 600 s (pylons 22 + tiles 4 passed; A6 horizon ink FAILED, details lost). Run 2 queued: converted tiles+pylons + horizon ink/frame_time. ci.sh prio 2 queued at 62f03fb. ART-1 not"
+  },
+  {
+   "n": 9,
+   "t": "2026-12-07T01:16:22Z",
+   "text": "01:20Z train/4c-pre 6405368: ci.sh GREEN 0 broken 16 expected, cvaa GREEN (470/472); browser run 2: 26 passed (pylons 22, tiles 4 with condition waits), A6 horizon ink seam red 0.512>0.45 (Z2: keep A6, named). Messaging to Z2/coordinator now refused by the session limit: Z2 should read trains/4c.md. dv5 slice train/dv5-pre 1111ac5 (4c + A5 + TF20 7c8c3ea + PO1), ci queued. Awaiting READY: ART-1, TF1 retry/dark-view, GE1 Walk here link, TF2 line accuracy, LIDAR-1, ENGINE-1."
   }
  ],
  "schema": "swarm-run.v1",
  "seq": 187,
  "started": "2026-12-06T21:58:57Z",
  "status": "active",
- "updated": "2026-12-07T00:46:11Z"
+ "updated": "2026-12-07T01:16:22Z"
 }
