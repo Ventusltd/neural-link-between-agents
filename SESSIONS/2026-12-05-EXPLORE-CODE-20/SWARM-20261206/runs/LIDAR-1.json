@@ -151,6 +151,11 @@
    "n": 28,
    "t": "2026-12-07T03:17:45Z",
    "text": "drone-view PR #6: importer for substations (step 3; code only; 11 tests; dry run on the real first generation: 3 sites, 20 files, 4,451,323 B, verify ok). MERGE-ME lists the open order: drone-view #5, data-grid-gb #22, drone-view #6, data-grid-gb #23."
+  },
+  {
+   "n": 29,
+   "t": "2026-12-07T03:49:01Z",
+   "text": "R5 check for the ChatGPT letter's s4 (H2's ledger said 'unverified'), rule by rule against ventus-grid-engine docs/site-tile.md, for data-grid-gb lidar-substations as merged (#17, #20) and in #23: (1) fixed 2,048 m BNG lattice tiles, clipped to the service envelope: geo.r5_tiles, cli._r5_tile/_r5_tile_sourcecoop. (2) one request per product per tile per run: _TILE_CACHE, _SC_CACHE (test: 'a tile was asked for twice'). (3) one at a time, >= 40 s per host, at most 16 per host per run and one dispa"
   }
  ],
  "order": "orders/LIDAR-1.md",
@@ -162,5 +167,5 @@
  "status": "ready",
  "summary": "LiDAR substation pipeline in data-grid-gb draft PR #15; offline tests green in CI; real fetch left to the manual workflow",
  "title": "LiDAR 3D models of major substations",
- "updated": "2026-12-07T03:17:45Z"
+ "updated": "2026-12-07T03:49:01Z"
 }
