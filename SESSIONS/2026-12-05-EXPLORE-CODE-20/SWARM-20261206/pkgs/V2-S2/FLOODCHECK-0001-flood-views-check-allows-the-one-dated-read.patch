@@ -1,0 +1,70 @@
+From a7b5912c649507e793b28bf4641092defbad0f5b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 11:31:56 +0000
+Subject: [PATCH] Drone View flood views check: allow pilot-dated.js's one read
+ of site-imagery/index.json, the coordinator's ruling of 7 Dec (V2-S2, in
+ V2-S3's test)
+
+The ruling: "Exactly one same-origin GET of site-imagery/index.json is allowed per page, only below 20 km, at most 16 KB,
+used only to offer dated views on arrival at a box. EA hosts and any imagery, flood or radar product or tile stay
+forbidden until the visitor opts in." With pilot-dated.js in the tree, test_flood_views.mjs takes exactly that one request
+(a fetch of the page's own origin's /site-imagery/index.json) out of the two lists that count site-imagery requests:
+- line 165, before the panel opens: the expected list stays [] (TRAIN found it red on train/dv7-s2s3 with V2-S2 869d8aa);
+- line 178, after the panel opens away from a box: the expected list stays ['/site-imagery/index.json'] (V2-S3's own read;
+  with pilot-dated.js the page also holds the dated read, the same URL, taken out once).
+No other assertion changes; without pilot-dated.js nothing is taken out. On pkg/V2-S3 alone: 56 checks passed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../explore/theme/headless/test_flood_views.mjs  | 16 +++++++++++++---
+ 1 file changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/tools/explore/theme/headless/test_flood_views.mjs b/tools/explore/theme/headless/test_flood_views.mjs
+index ace5622..4add9a8 100644
+--- a/tools/explore/theme/headless/test_flood_views.mjs
++++ b/tools/explore/theme/headless/test_flood_views.mjs
+@@ -19,11 +19,21 @@ import fs from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+ import crypto from 'node:crypto';
+-import { openPage, fixtures, lineFeature, subFeature } from './pilot-headless.mjs';
++import { openPage, fixtures, lineFeature, subFeature, ORIGIN } from './pilot-headless.mjs';
+ import { suite, assert } from './check.mjs';
+ 
+ const THEME = process.env.PILOT_THEME ? path.resolve(process.env.PILOT_THEME) : path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+ const MODULE = path.join(THEME, 'pilot-flood.js'), PANEL = path.join(THEME, 'pilot-layers.js');
++// The coordinator's ruling (7 December 2026, on V2-S2's dated views): with pilot-dated.js in the tree, exactly one
++// same-origin GET of site-imagery/index.json per page is allowed before the visitor opts in, only to offer dated views on
++// arrival at a box. EA hosts and every imagery, flood or radar product or tile stay forbidden until then. Only that one
++// request is taken out of the lists below; with no pilot-dated.js nothing is taken out, and every expected list is as before.
++const DATED = fs.existsSync(path.join(THEME, 'pilot-dated.js')), DATED_READ = (ORIGIN || 'http://127.0.0.1:8000') + '/site-imagery/index.json';
++function lessDatedRead(list) {
++  if (!DATED) return list;
++  const i = list.findIndex(r => r.kind === 'fetch' && r.url === DATED_READ);
++  return i < 0 ? list : list.slice(0, i).concat(list.slice(i + 1));
++}
+ const t = suite('flood views of a site box (radar water estimate, EA flood zones, EA warnings)');
+ t.ok('pilot-flood.js is in this tree', () => assert.ok(fs.existsSync(MODULE), 'no pilot-flood.js'));
+ 
+@@ -162,7 +172,7 @@ if (fs.existsSync(MODULE)) {
+   // ---------------------------------------------------------------- lazy: nothing asked for until the panel opens; rows honest away from any box
+   a.pose({ lat: 53.5755, lon: -1.0894, agl: 1500, pitch: -1.2 });   // Thorpe Marsh: no site box
+   a.run(2000);
+-  t.ok('nothing of site-imagery or the EA is asked for before the panel opens or a view is switched on', () => assert.deepEqual(a.requests(/site-imagery|environment\.data\.gov\.uk/), []));
++  t.ok('nothing of site-imagery or the EA is asked for before the panel opens or a view is switched on', () => assert.deepEqual(lessDatedRead(a.requests(/site-imagery|environment\.data\.gov\.uk/)), []));
+   await t.done(a);
+ 
+   const dir = makeSite();
+@@ -175,7 +185,7 @@ if (fs.existsSync(MODULE)) {
+     'g:sat', 'g:navigator', 'g:highway', 'g:map', 'g:slate', 'g:lidar']));
+   t.ok('away from any box: each row is off and says why, naming the nearest box (no count of 0)', () => rows.forEach(r => {
+     assert.equal(r.state, 'off', JSON.stringify(r)); assert.match(r.text, /no box here \(nearest: REPD 6502, \d+ km away\)/, r.text); assert.deepEqual(checkLayerRow(r.text, DS[r.state], r.id), [], r.text); }));
+-  t.ok('opening the panel asked for the index only: no manifest, picture or EA read away from the box', () => assert.deepEqual(b.requests(/site-imagery|environment\.data/).map(x => x.url.replace(/^https?:\/\/[^/]+/, '')), ['/site-imagery/index.json']));
++  t.ok('opening the panel asked for the index only: no manifest, picture or EA read away from the box', () => assert.deepEqual(lessDatedRead(b.requests(/site-imagery|environment\.data/)).map(x => x.url.replace(/^https?:\/\/[^/]+/, '')), ['/site-imagery/index.json']));
+   t.ok('the labels: "Radar water estimate, ..., not a measured flood", "EA Flood Map for Planning zones, not a live flood", warnings "none is shown"', () => {
+     assert.match(row(rows, 'flood:water').text, /^Radar water estimate, capture date not stated, not a measured flood: /);
+     assert.match(row(rows, 'flood:zones').text, /^EA Flood Map for Planning zones, not a live flood: zones 2 and 3/);
+-- 
+2.43.0
+
