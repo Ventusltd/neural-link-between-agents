@@ -1,0 +1,65 @@
+From 67fd977a2d9579e950048379475a3970ebafa4cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 11:18:18 +0000
+Subject: [PATCH] Drone View CI (RELEASE): CVAA pin 1278b44 -> c9ca48d (cvaa
+ #13, #12's 18 Drone View vaccines re-cut as one stamped commit) with the
+ baseline re-measured on main 25f97a2
+
+- ci_cvaa.sh: the default pin CI_CVAA_SHA moves from 1278b447a7e6 (the fold) to c9ca48dbec16 (Ventusltd/cvaa #13,
+  branch release/pr12-recut): #12's 22 files byte for byte, as one commit stamped 202612071111 from date -u, plus two
+  historical generation corrections in cvaa.json. It supersedes IG4's ee4c78a pin (pkg/IG4-cvaa 0dccee9), which can
+  never reach cvaa main because its commits break monotonic-utc-generations.
+- ci_cvaa_baseline.tsv: six new lines, measured with ci_cvaa.sh at this pin on cosmic main 25f97a2 (Drone View 6):
+  drone-gate-before-deploy 3, drone-no-test-weakened 9, drone-pylon-art-preserved 1, terrain-unknown-never-zero 8,
+  card-says-not-live 1, dark-view-look-preserved 2. The five existing lines are unchanged (measured 470, 9, 1, 34, 34);
+  their LOWER chances are left to the coordinator.
+- Results: on 25f97a2, "cvaa GREEN: pin c9ca48dbec16; 61 vaccines ran, 11 fired, 0 broken findings, 11 vaccines within
+  the baseline, 24 not evaluated"; on 25f97a2 plus pkgs/V2-D 0001 and 0002, "cvaa GREEN ... 10 fired, 0 broken"
+  (dark-view-look-preserved falls to 0). With the old baseline the same run is RED with 24 broken findings, so the pin
+  and the baseline move together, in one step, or not at all.
+- Install only after cvaa #13 is merged with a merge commit (the pin is fetched by its sha). Until then anyone can
+  trial it: CI_CVAA_SHA=c9ca48dbec16e5e3f0a3492ca86f084b16402e74 CI_CVAA_BASELINE=<this file> ci.sh <tree>.
+- Way back: restore ci_cvaa.sh and ci_cvaa_baseline.tsv from pkg/L01 974c8cf (the pin 1278b44 and its five lines).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/ci_cvaa.sh           |  2 +-
+ tools/explore/theme/ci_cvaa_baseline.tsv | 11 +++++++++++
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/ci_cvaa.sh b/tools/explore/theme/ci_cvaa.sh
+index fcc9921..82569f9 100644
+--- a/tools/explore/theme/ci_cvaa.sh
++++ b/tools/explore/theme/ci_cvaa.sh
+@@ -19,7 +19,7 @@
+ set -u
+ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ TREE="${1:?usage: ci_cvaa.sh TREE}"
+-SHA="${CI_CVAA_SHA:-1278b447a7e65dff5a7dd3e4018a71a2cd4fe2e7}"
++SHA="${CI_CVAA_SHA:-c9ca48dbec16e5e3f0a3492ca86f084b16402e74}"
+ REPO="${CI_CVAA_REPO:-/home/claude/src/cvaa}"
+ BASE="${CI_CVAA_BASELINE:-$HERE/ci_cvaa_baseline.tsv}"
+ t0=$(date +%s)
+diff --git a/tools/explore/theme/ci_cvaa_baseline.tsv b/tools/explore/theme/ci_cvaa_baseline.tsv
+index ce83766..eaf4dac 100644
+--- a/tools/explore/theme/ci_cvaa_baseline.tsv
++++ b/tools/explore/theme/ci_cvaa_baseline.tsv
+@@ -11,3 +11,14 @@ self-grading-check	34	train/4-pre 62cdb35 (base/3 0be4eeb: 37)	A8's rules test;
+ browser-tests-wait-on-condition	472	train/4-pre 62cdb35 (base/3 0be4eeb: 354)	one per fixed sleep in a browser test (C3); each sleep replaced by a condition wait lowers it
+ unknown-never-zero-in-code	12	train/4-pre 62cdb35 (base/3 0be4eeb: 11)	a missing value turned into 0 (C4), e.g. the voltage class functions; falls as D6's fixes land
+ nearest-tap-wins-across-layers	1	train/4-pre 62cdb35 (base/3 0be4eeb: 1)	the core's tap loop in pilot.js stops at the first layer that answers (C5); 0 once it keeps the nearest
++# 7 December 2026, 11:2xZ (RELEASE, orders/COORD-INT.md; HANDOVER 3.I): the pin moved to CVAA c9ca48dbec16 (cvaa #13: #12's 18
++# Drone View vaccines re-cut as one commit stamped from date -u, plus two historical generation corrections in cvaa.json).
++# Supersedes IG4's ee4c78a pin (pkg/IG4-cvaa 0dccee9). Re-measured with ci_cvaa.sh at this pin on cosmic main 25f97a2 (Drone View 6):
++# the five lines above hold (browser-tests-wait-on-condition 470, unknown-never-zero-in-code 9, nearest-tap 1, trillion-loop 34,
++# self-grading-check 34; the two LOWER chances are left to the coordinator because packages in flight were measured against 472 and 12).
++drone-gate-before-deploy	3	main 25f97a2 (IG4 on train/4c-pre 6405368: 3)	explore-code.yml's fast, build and deploy jobs publish with no ci.sh job in front; 0 once a gate job runs ci.sh (IG5-gate plus IG4's hunk, coordinator's workflow push)
++drone-no-test-weakened	9	main 25f97a2 (IG4 on 6405368: 10)	added skips, dropped assertions, raised bounds in the last 150 test commits (6509bf7, d44b1b5, 05bac4e, 41b86cb, e2fab92, a448d4b, 8014543, f9f1003, 4315227); falls as the window moves; a commit that names the owner's addendum is not counted
++drone-pylon-art-preserved	1	main 25f97a2 (IG4 on 6405368: 1)	018159d (the pylons taken out on 6 December) while it is inside the 200-commit window
++terrain-unknown-never-zero	8	main 25f97a2 (IG4 on 6405368: 7)	PILOT.ground returns 0 for unknown ground (pilot.js:242) and seven callers fall back to 0 (darkfx 370, fuse 75, inspect 215, lines3d 94, modes 147, nav 463, pylons 211); lines3d and pylons are the protected overhead lines (owner addendum 75), so those two wait for the owner
++card-says-not-live	1	main 25f97a2 (IG4 on 6405368: 2)	the core card (pilot.js showCard) lacks "Illustrative public-data model; not live."; a shell change (SHELL-1c record), then 0
++dark-view-look-preserved	2	main 25f97a2 (IG4 on 6405368: 2)	no reference and no guard on main until V2-D (pkgs/V2-D 0002) lands tools/explore/theme/preserve/dark-view-look.json and headless/test_dark_view_look.mjs; then lower it to 0
+-- 
+2.43.0
+
