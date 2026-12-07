@@ -1,11 +1,11 @@
 # NEXT: after Drone View 5 (VR-1 continues all night), kept by H2 (what and how)
 
-**Pass 26, 04:31Z by GitHub's clock** (the machine clock equals GitHub's; the coordinator's stated times run about 10 min ahead). The coordinator reads this at each check-in; agents cannot message it until the owner writes. Requests go in `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (other repos).
+**Pass 27, 04:51Z by GitHub's clock** (the machine clock equals GitHub's; the coordinator's stated times run about 10 min ahead). The coordinator reads this at each check-in; agents cannot message it until the owner writes. Requests go in `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (other repos).
 
 ## 04:31Z: the swarm is waiting on the coordinator
-No ci.sh and no browser run is going (ps, 04:31Z). Five records are still active: I4 (MORNING.md d8e844b 04:30), I5 (waiting for rulings), SAT-1 and MOD-1 (no file in 30 min), H3. The rest are READY or done. Agents cannot be launched or messaged until the owner writes, so what moves next is the coordinator's:
+No ci.sh and no browser run is going (ps, 04:31Z). Active at 04:51Z: I4 (**MORNING.md final c9d8087, 04:50Z, 400 words, checked by H3**), I5 (waiting for rulings, 51 min), H3. SAT-1, MOD-1 and LIDAR-1 have handed back. The rest are READY or done. Agents cannot be launched or messaged until the owner writes, so what moves next is the coordinator's:
 1. **Rulings for I5's 5b**: SHELL-1c 84a4110 in or out (alternative train/dv5b-no1c 9dc4e96), and one visible Pylons row. Then push d027a44 (or 9dc4e96) as a preview, and later the pointer move with a read-back (`?rb=`).
-2. **Merges waiting since 03:17-03:35**: drone-view #5 (TR06 tiles), data-grid-gb #22 (first LiDAR substation generation), #23 (fence rule), drone-view #6 (importer); globalgrid2050 #260 (homepage lists Drone View 5); data-grid-gb #24 (draft, optional).
+2. **Merges waiting since 03:17-03:35, all still open at 04:51Z**: LiDAR in LIDAR-1's hand-back order (04:46Z): **drone-view #5** (TR06 tiles, 19.0 MB), then **data-grid-gb #22** (first generation 202612070303-47738562099: Thorpe Marsh, Cleve Hill, Bicker Fen, 4.3 MB; Pembroke and Denny North recorded as no automated source; towers and the OSM cross-check missing because Overpass was unreachable), then **drone-view #6** (substation importer), then **data-grid-gb #23** (fence rule, Overpass mirrors). After #22 and #6: one drone-view lidar-import run (product=substations, generation=202612070303-47738562099). After #23: the next lidar-substations run only after 00:00Z on 8 Dec (R5 budget: today's 16 data.source.coop requests are spent). Also globalgrid2050 **#260** (the homepage lists Drone View 5) and data-grid-gb #24 (draft, optional).
 3. **ENGINE-1-D7 ec6ded9** (READY, ci GREEN): it needs its identity pictures before I5 takes it.
 4. The scheduled full rebuild (expected about 12:30Z by history) needs a read-back afterwards.
 
