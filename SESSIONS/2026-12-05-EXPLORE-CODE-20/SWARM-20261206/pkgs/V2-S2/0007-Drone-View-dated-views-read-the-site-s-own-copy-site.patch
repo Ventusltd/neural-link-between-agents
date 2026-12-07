@@ -1,0 +1,423 @@
+From 869d8aaeeefd1b61967d938f4cb5685abfc92463 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 11:12:48 +0000
+Subject: [PATCH 7/8] Drone View dated views read the site's own copy
+ (site-imagery/index.json at the site's root, as pilot-flood.js does) and the
+ pointer's on-screen caveats (V2-S2; the coordinator's publish step with DATA)
+
+- pilot-dated.js: INDEX_URL = '../../site-imagery/index.json', the copy cosmic's explore-code workflow unpacks from the
+  generation drone-view's imagery/current.json names (V2-S2's workflow patch, for the coordinator). A 404 there reads "not
+  published on this site (no site-imagery index here)", V2-S3's words. ?siteimg= (V2-S3's) is read as ?dated= is.
+- The pointer (drone-view.imagery-current.v1, as drone-view pull request 12 at a60fa102 writes it): read beside the index
+  (site-imagery/current.json), else two folders up (drone-view's own imagery/ layout). Only the sites it lists are
+  offered; a view it names under a site's caveats shows that caveat on the strip and in the panel row whenever it is
+  shown (V2-S1's six: Little Crow 28 Nov 2025 and change; Cleve Hill 23 Nov 2025, 25 Aug 2026, change, radar water).
+  No pointer (a bare generation in a preview): every site, no caveats. A pointer that cannot be read: nothing offered.
+- Fixture: current.json in the pointer's shape with pull request 12's six caveat texts (make_fixture.py writes it; the
+  index and manifests regenerate byte for byte).
+- test_dated_views.mjs: 52 checks (the default address asked once and 404 said in words; the pointer's caveats on screen;
+  a one-site pointer; no pointer; a pointer that fails). Also 52 on drone-view's generation with pull request 12's pointer
+  beside it. TF15 test_layers_panel.mjs: the dated row may also say "not published on this site"; 40 checks.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../site-imagery-fixture/current.json         | 29 ++++++++
+ .../site-imagery-fixture/make_fixture.py      | 21 ++++++
+ .../theme/headless/test_dated_views.mjs       | 71 ++++++++++++++-----
+ .../theme/headless/test_layers_panel.mjs      |  6 +-
+ tools/explore/theme/pilot-dated.js            | 69 +++++++++++++-----
+ 5 files changed, 156 insertions(+), 40 deletions(-)
+ create mode 100644 tools/explore/theme/headless/site-imagery-fixture/current.json
+
+diff --git a/tools/explore/theme/headless/site-imagery-fixture/current.json b/tools/explore/theme/headless/site-imagery-fixture/current.json
+new file mode 100644
+index 0000000..5a68e93
+--- /dev/null
++++ b/tools/explore/theme/headless/site-imagery-fixture/current.json
+@@ -0,0 +1,29 @@
++{
++ "checked": {
++  "by": "V2-S1, a by-eye check of every picture in this generation, 7 Dec 2026",
++  "verdict": "no hold: every view can be shown; the six views named under caveats only with their caveat on screen"
++ },
++ "fixture": "Test fixture for Drone View dated views (lane V2-S2), made by make_fixture.py with data-grid-gb site-imagery's own code. Real, from data-grid-gb run 47741748570 (main, 7 December 2026 03:21 to 03:25Z): boxes, scene ids, capture dates, cloud, change statistics, basemap dates, Wayback releases. Placeholders: file SHA-256 (of the text \"fixture placeholder: <path>\"), bytes null; no pictures are stored.",
++ "generation": "202612070325-47741748570",
++ "index": "sites/202612070325-47741748570/index.json",
++ "index_sha256": "c693f1754187fb42dc8bc8b733f34d6af9f13fc6d50449ff86c431fef62f5f07",
++ "schema": "drone-view.imagery-current.v1",
++ "sites": {
++  "repd-6502": {
++   "caveats": {
++    "site:repd-6502:change:2025-11-23:2026-11-23": "This change is the tide, not construction: most of the strong fall is the Swale and its creeks at a different tide, with haze in 2025. The farm was built before both dates, and its panel blocks show no strong fall.",
++    "site:repd-6502:s1water:2026-12-06": "Most of the radar-dark area is the Swale channel, with real ponds south of the farm. About 9 ha of specks on the panel blocks are panel faces, not water.",
++    "site:repd-6502:s2:2025-11-23": "Small clouds and their shadows on the east edge and over the Swale, and thin haze over the estuary. The farm is plainly visible.",
++    "site:repd-6502:s2:2026-08-25": "One cloud shadow over fields in the south-east."
++   },
++   "name": "Cleve Hill Solar Project"
++  },
++  "repd-6557": {
++   "caveats": {
++    "site:repd-6557:change:2025-11-28:2026-12-03": "Inside the survey box the strong fall is the new tracks, perimeter and compound. More of it lies outside the box: crop changes in the fields to the north, and works surfaces. The striped block at the east edge was already there in Nov 2025, and the plume leaves green speckle at the west edge.",
++    "site:repd-6557:s2:2025-11-28": "A steam plume from the steelworks shows at the west edge, about 1 km² and 2 km from the site, with coloured fringes from Sentinel-2's bands."
++   },
++   "name": "Little Crow Solar Park"
++  }
++ }
++}
+diff --git a/tools/explore/theme/headless/site-imagery-fixture/make_fixture.py b/tools/explore/theme/headless/site-imagery-fixture/make_fixture.py
+index 2db6d9a..a1470e2 100644
+--- a/tools/explore/theme/headless/site-imagery-fixture/make_fixture.py
++++ b/tools/explore/theme/headless/site-imagery-fixture/make_fixture.py
+@@ -16,6 +16,9 @@ What is real and what is not:
+     never 0). No picture is stored here: the headless harness never decodes an image.
+   - the tile lists are the z11 to z14 tiles over the box's WGS84 bounds (siteimg geo.tiles_for_bounds); the pipeline
+     skips a tile with no picture in it, so the real lists can be a little shorter.
++Also writes current.json, drone-view's pointer (schema drone-view.imagery-current.v1, as drone-view pull request 12 at
++a60fa102 sets it): the generation, the index's SHA-256, the sites, and the six on-screen caveats (V2-S1's check), quoted
++from that pull request; cosmic's workflow copies the pointer beside the index as site-imagery/current.json.
+ Needs pyproj (the pipeline's requirements). Apache-2.0 (Ventus Ltd).
+ """
+ import hashlib
+@@ -172,4 +175,22 @@ for sid in sorted(SITES):
+                   'generated_utc': m['generated_utc'], 'gridatlas_deep_link': m['gridatlas_deep_link'], 'box_bounds_wgs84': m['box']['bounds_wgs84'],
+                   'views': [{k: v.get(k) for k in ('id', 'kind', 'title', 'state', 'date', 'newer_than_basemap')} for v in m['views']]})
+ write(os.path.join(OUT, 'index.json'), {'schema': INDEX_SCHEMA, 'generated_utc': '2026-12-07T03:25:11Z', 'not_live': True, 'fixture': NOTE, 'sites': sites})
++# drone-view's pointer, as pull request 12 (a60fa102) writes it; the caveat words are quoted from it (V2-S1's six)
++CAVEATS = {
++    'repd-6557': {
++        'site:repd-6557:s2:2025-11-28': "A steam plume from the steelworks shows at the west edge, about 1 km\u00b2 and 2 km from the site, with coloured fringes from Sentinel-2's bands.",
++        'site:repd-6557:change:2025-11-28:2026-12-03': 'Inside the survey box the strong fall is the new tracks, perimeter and compound. More of it lies outside the box: crop changes in the fields to the north, and works surfaces. The striped block at the east edge was already there in Nov 2025, and the plume leaves green speckle at the west edge.'},
++    'repd-6502': {
++        'site:repd-6502:s2:2025-11-23': 'Small clouds and their shadows on the east edge and over the Swale, and thin haze over the estuary. The farm is plainly visible.',
++        'site:repd-6502:s2:2026-08-25': 'One cloud shadow over fields in the south-east.',
++        'site:repd-6502:change:2025-11-23:2026-11-23': 'This change is the tide, not construction: most of the strong fall is the Swale and its creeks at a different tide, with haze in 2025. The farm was built before both dates, and its panel blocks show no strong fall.',
++        'site:repd-6502:s1water:2026-12-06': 'Most of the radar-dark area is the Swale channel, with real ponds south of the farm. About 9 ha of specks on the panel blocks are panel faces, not water.'},
++}
++GEN = '202612070325-47741748570'
++write(os.path.join(OUT, 'current.json'), {
++    'schema': 'drone-view.imagery-current.v1', 'fixture': NOTE, 'generation': GEN, 'index': 'sites/%s/index.json' % GEN,
++    'index_sha256': manifest.sha256_file(os.path.join(OUT, 'index.json')),
++    'checked': {'by': 'V2-S1, a by-eye check of every picture in this generation, 7 Dec 2026',
++                'verdict': 'no hold: every view can be shown; the six views named under caveats only with their caveat on screen'},
++    'sites': {sid: {'name': PILOT[sid]['name'], 'caveats': CAVEATS[sid]} for sid in sorted(SITES)}})
+ print('fixture written: %d sites, %s' % (len(sites), ', '.join('%s %d views' % (s['id'], len(s['views'])) for s in sites)))
+diff --git a/tools/explore/theme/headless/test_dated_views.mjs b/tools/explore/theme/headless/test_dated_views.mjs
+index 96581cf..8e12f74 100644
+--- a/tools/explore/theme/headless/test_dated_views.mjs
++++ b/tools/explore/theme/headless/test_dated_views.mjs
+@@ -4,8 +4,11 @@
+ // scripts in node (A2's harness), with data-grid-gb site-imagery's shape (headless/site-imagery-fixture, made by its own
+ // code from pilot run 47741748570: Little Crow repd-6557 and Cleve Hill repd-6502; file hashes are placeholders):
+ //   lazy       pilot-dated.js is named once in a pilot-lazy meta, loads below 20 km and never in the first load;
+-//   no data    with no published index (the default until V2-S1's data lands) nothing is fetched, drawn or offered,
+-//              and the panel says no dated pictures are published yet;
++//   no data    the site's own copy (site-imagery/index.json at the site's root) is asked for once; with none there
++//              (404) nothing is drawn or offered and the panel says it is not published on this site;
++//   pointer    drone-view's current.json beside the index: only its sites are offered, and a view it names under a
++//              site's caveats shows that caveat on screen (V2-S1's six); without one, every site and no caveats; one
++//              that cannot be read offers nothing;
+ //   arrival    over the box below 6 km the box's manifest loads (no other) and one quiet line offers the pictures:
+ //              nothing switches on by itself, however long the camera stays, and no picture is fetched;
+ //   labels     each view carries its capture date in its title, its source, and "Contains modified Copernicus
+@@ -47,8 +50,11 @@ const DS = { on: 'on', loading: 'loading', off: 'off', 'not-loaded': 'notLoaded'
+ const GEN = ORIGIN + '/site-imagery/202612070321-47741748570/';
+ const INDEX = GEN + 'index.json';
+ const MAN = id => JSON.parse(fs.readFileSync(path.join(FX, id, 'manifest.json'), 'utf8'));
+-const routes = (over = {}) => ['index.json', 'repd-6557/manifest.json', 'repd-6502/manifest.json'].map(f =>
+-  over[f] === 'fail' ? { url: GEN + f, fail: true } : over[f] ? { url: GEN + f, json: over[f] } : { url: GEN + f, file: path.join(FX, f) });
++const routes = (over = {}) => ['index.json', 'current.json', 'repd-6557/manifest.json', 'repd-6502/manifest.json'].map(f =>
++  over[f] === 'fail' ? { url: GEN + f, fail: true } : over[f] === 404 ? { url: GEN + f, text: '', status: 404 } : over[f] ? { url: GEN + f, json: over[f] }
++    : fs.existsSync(path.join(FX, f)) ? { url: GEN + f, file: path.join(FX, f) } : { url: GEN + f, text: '', status: 404 });
++const POINTER = fs.existsSync(path.join(FX, 'current.json')) ? JSON.parse(fs.readFileSync(path.join(FX, 'current.json'), 'utf8')) : null;
++const CAVEAT = id => { for (const s of Object.values((POINTER && POINTER.sites) || {})) if (s.caveats && s.caveats[id]) return s.caveats[id]; return null; };
+ const LC = { lat: 53.5876, lon: -0.5834 };     // Little Crow's box centre (repd-6557, the run's box 491020-496020 E, 408010-413010 N)
+ const CH = { lat: 51.3415, lon: 0.9171 };      // Cleve Hill's (repd-6502)
+ const LONDON = { lat: 51.5074, lon: -0.1278 };
+@@ -81,23 +87,21 @@ if (fs.existsSync(MODULE)) {
+     assert.ok(!/src="pilot-dated\.js/.test(html));
+   });
+ 
+-  // ---------------------------------------------------------------- no published index: nothing fetched, drawn or offered
+-  // (the module's INDEX_URL is null until V2-S1's data is merged and pinned; once it is set this block checks that instead)
+-  const DEFAULT = (/\bvar INDEX_URL = (null|'[^']*');/.exec(fs.readFileSync(MODULE, 'utf8')) || [, 'missing'])[1];
+-  t.ok('the module names its default index address in one line (null until the data is pinned)', () => assert.notEqual(DEFAULT, 'missing'));
+-  if (DEFAULT !== 'null') t.note('INDEX_URL is set (' + DEFAULT + '): the no-data block is left to that address\'s own checks');
+-  else {
++  // ---------------------------------------------------------------- the site publishes no index: asked once, 404, said in words
++  t.ok('the module reads the site\'s own copy by default: ../../site-imagery/index.json (as pilot-flood.js does)',
++    () => assert.match(fs.readFileSync(MODULE, 'utf8'), /\bvar INDEX_URL = '\.\.\/\.\.\/site-imagery\/index\.json';/));
++  {
+     const page = open({ dated: null, url: '#at=53.5876,-0.5834,30000,0' });
+     t.ok('high up (30 km) the module is not on the page', () => { assert.equal(page.eval(() => !!PILOT.dated), false); assert.equal(page.eval(() => PILOT.need.list().find(m => m.name === 'dated').state), 'waiting'); });
+     at(page, LC, 1200);
+-    t.ok('below 20 km it loads, with no index address: nothing is fetched', () => {
++    t.ok('below 20 km it loads and asks this site for site-imagery/index.json once; none here (404)', () => {
+       assert.equal(page.eval(() => !!PILOT.dated), true);
+-      const s = status(page); assert.equal(s.index, 'none'); assert.equal(s.url, null);
+-      assert.deepEqual(page.requests().filter(r => /site-imagery/.test(r.url)), []);
++      const s = status(page); assert.equal(s.index, 'missing'); assert.equal(s.url, ORIGIN + '/site-imagery/index.json');
++      assert.deepEqual(page.requests().filter(r => /site-imagery/.test(r.url)).map(r => r.url), [ORIGIN + '/site-imagery/index.json']);
+     });
+-    t.ok('and the panel row says no dated pictures are published yet (not loaded, no switch)', () => {
++    t.ok('and the panel row says it is not published on this site (not loaded, no switch)', () => {
+       const r = page.eval(() => PILOT.dated.row()); assert.equal(r.state, 'not loaded'); assert.ok(r.fixed);
+-      assert.equal(r.note, page.eval(() => PILOT.dated.words.none));
++      assert.equal(r.note, page.eval(() => PILOT.dated.words.missing));
+     });
+     t.ok('nothing drawn, nothing offered, no credit line', () => {
+       assert.equal(page.frames(2).shot().count({ layer: 'dated', op: 'ink' }), 0); assert.equal(strip(page), null); assert.doesNotMatch(credit(page), /Copernicus/);
+@@ -107,17 +111,18 @@ if (fs.existsSync(MODULE)) {
+ 
+   // ---------------------------------------------------------------- arrival at Little Crow
+   const page = open({ url: '#at=53.5876,-0.5834,30000,0' });
+-  t.ok('the index is read once the module is on the page; no manifest yet', () => {
++  t.ok('the index and the pointer beside it are read once the module is on the page; no manifest yet', () => {
+     at(page, LC, 8000);
+     const s = status(page); assert.equal(s.index, 'ready'); assert.equal(s.sites, 2);
+-    assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json']);
++    assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json', 'current.json']);
++    if (POINTER) { assert.equal(s.pointer, POINTER.generation); assert.equal(s.caveats, Object.values(POINTER.sites).reduce((n, x) => n + Object.keys(x.caveats || {}).length, 0)); }
+   });
+   t.ok('over the box but above 6 km: not arrived, no manifest, no line', () => { assert.equal(status(page).site, null); assert.equal(strip(page), null); });
+   at(page, LC, 1200);
+   page.until(() => PILOT.dated.status().prompt === 'shown', { what: 'the line on arrival', idle: 50 });
+   t.ok('below 6 km over the box: this box\'s manifest loads, and no other', () => {
+     assert.equal(status(page).site, 'repd-6557');
+-    assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json', 'repd-6557/manifest.json']);
++    assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json', 'current.json', 'repd-6557/manifest.json']);
+   });
+   t.ok('one quiet line offers the pictures, says what they are and that they are not live', () => {
+     const s = strip(page); assert.equal(s.kind, 'prompt');
+@@ -171,9 +176,13 @@ if (fs.existsSync(MODULE)) {
+   const before = asked(page).length;
+   page.click('[data-p-dated-act="older"]');
+   page.until(() => PILOT.dated.status().frame.drawn > 0, { what: 'the change picture drawn', idle: 20 }); page.run(200);
+-  t.ok('older: the change picture, both dates, "not a classification", its caveat on screen, 2 of 5', () => {
++  t.ok('older: the change picture, both dates, "not a classification", its caveats on screen, 2 of 5', () => {
+     const s = strip(page); assert.equal(s.view, CHANGE_LC); assert.match(s.text, /Change, 28 Nov 2025 to 3 Dec 2026 \(not a classification\)/);
+     assert.match(s.text, /a fall is not proof of construction: tides, seasons, harvests and haze change it too · Contains modified Copernicus Sentinel data 2025-2026 · not live · 2 of 5/);
++    if (POINTER) assert.ok(s.text.includes(CAVEAT(CHANGE_LC)), 'the pointer\'s caveat for the change picture');
++  });
++  t.ok('the newest picture carries no caveat (the pointer names none for it)', () => {
++    const v = page.eval(() => PILOT.dated.views()).find(x => x.id === NEWEST_LC); assert.equal(v.caveat, '');
+   });
+   t.ok('drawn from its one picture on the box\'s corners: one file, the one it lists', () => {
+     assert.deepEqual(asked(page).slice(before), ['repd-6557/s2/change-20251128-20261203.png']); assert.equal(status(page).frame.from, 'box');
+@@ -183,6 +192,10 @@ if (fs.existsSync(MODULE)) {
+   t.ok('the oldest (28 Nov 2025, still newer than the basemap): 5 of 5, nothing older', () => {
+     const s = strip(page); assert.equal(s.view, 'site:repd-6557:s2:2025-11-28'); assert.match(s.text, /5 of 5/); assert.equal(s.older, 'true');
+   });
++  if (POINTER) t.ok('the pointer\'s caveat for 28 Nov 2025 (the steelworks plume) is on screen while it is shown', () => {
++    const c = CAVEAT('site:repd-6557:s2:2025-11-28'); assert.ok(c && /plume/.test(c), 'the pointer names the plume');
++    assert.ok(strip(page).text.includes(c), strip(page).text);
++  });
+   page.click('[data-p-dated-act="older"]'); page.run(100);
+   t.ok('a tap past the end changes nothing', () => assert.equal(status(page).on, 'site:repd-6557:s2:2025-11-28'));
+   page.click('[data-p-dated-act="newer"]'); page.run(200);
+@@ -301,6 +314,26 @@ if (fs.existsSync(MODULE)) {
+       assert.deepEqual(far.requests('elsewhere.example'), []); assert.equal(status(far).index, 'refused'); assert.equal(far.eval(() => PILOT.dated.row().note), far.eval(() => PILOT.dated.words.refused));
+     });
+     await t.done(far);
++    const only = open({ over: { 'current.json': { ...(POINTER || { schema: 'drone-view.imagery-current.v1', generation: '202612070325-47741748570' }), sites: { 'repd-6557': { name: 'Little Crow Solar Park', caveats: {} } } } } });
++    at(only, CH, 1500); only.run(1500);
++    t.ok('a pointer listing one site: only that site is offered (Cleve Hill is not, and fetches nothing)', () => {
++      assert.equal(status(only).sites, 1); assert.equal(status(only).site, null); assert.equal(strip(only), null);
++      assert.ok(!only.requests(GEN).some(r => r.url.includes('repd-6502/')));
++    });
++    await t.done(only);
++    const bare = open({ over: { 'current.json': 404 } }); at(bare, LC, 1200);
++    bare.until(() => PILOT.dated.status().prompt === 'shown', { what: 'the line without a pointer', idle: 50 });
++    t.ok('no pointer beside the index (a bare generation): every site, no caveats', () => {
++      const s = status(bare); assert.equal(s.sites, 2); assert.equal(s.pointer, null); assert.equal(s.caveats, 0);
++      const words = bare.eval(() => PILOT.dated.words);
++      assert.ok(bare.eval(() => PILOT.dated.views()).every(v => !v.caveat || v.caveat === words.change));
++    });
++    await t.done(bare);
++    const ptrBad = open({ over: { 'current.json': 'fail' } }); at(ptrBad, LC, 1200); ptrBad.run(500);
++    t.ok('a pointer that cannot be read: nothing offered (its caveats might be missing), "could not load"', () => {
++      assert.equal(status(ptrBad).index, 'failed'); assert.equal(strip(ptrBad), null); assert.equal(ptrBad.eval(() => PILOT.dated.row().state), 'failed');
++    });
++    await t.done(ptrBad);
+     const bad = open({ over: { 'index.json': 'fail' } }); at(bad, LC, 1200); bad.run(500);
+     t.ok('an index that cannot be read: "could not load", nothing offered or drawn, no page error', () => {
+       const s = status(bad); assert.equal(s.index, 'failed'); assert.equal(bad.eval(() => PILOT.dated.row().state), 'failed');
+diff --git a/tools/explore/theme/headless/test_layers_panel.mjs b/tools/explore/theme/headless/test_layers_panel.mjs
+index a01fcc1..797756c 100644
+--- a/tools/explore/theme/headless/test_layers_panel.mjs
++++ b/tools/explore/theme/headless/test_layers_panel.mjs
+@@ -95,11 +95,11 @@ if (fs.existsSync(MODULE)) {
+   t.ok('the substations row says mapped points and outlines, procedural columns (TF20)', () => assert.ok(row(rows, 'grid:subs').text.includes('Substations: mapped points and outlines (OpenStreetMap); columns by voltage class (procedural)'), row(rows, 'grid:subs').text));
+   t.ok('labels, meshes and dated views have no switch here, and say so', () => {
+     assert.ok(row(rows, 'labels').disabled && /no switch of their own yet/.test(row(rows, 'labels').text));
+-    // V2-S2: with pilot-dated.js in the tree the dated row says why it has no switch here (no index published, or the
+-    // module waits for 20 km), never "not in this release"; without it, as before
++    // V2-S2: with pilot-dated.js in the tree the dated row says why it has no switch here (no site-imagery index on this
++    // site, or the module waits for 20 km), never "not in this release"; without it, as before
+     const dated = fs.existsSync(path.join(THEME, 'pilot-dated.js'));
+     for (const id of ['meshes', 'dated']) assert.ok(row(rows, id).disabled && row(rows, id).state === 'not-loaded' &&
+-      (id === 'dated' && dated ? /not loaded · (no dated pictures are published for Drone View yet|loads when you first come below 20 km)/.test(row(rows, id).text) && !/not in this release/.test(row(rows, id).text)
++      (id === 'dated' && dated ? /not loaded · (not published on this site|no dated pictures are published for Drone View yet|loads when you first come below 20 km)/.test(row(rows, id).text) && !/not in this release/.test(row(rows, id).text)
+         : /not loaded · not in this release/.test(row(rows, id).text)), id + ': ' + row(rows, id).text);
+   });
+   t.ok('flow, switched on but not drawn, says "off here" and why (coordinator\'s words)', () => {
+diff --git a/tools/explore/theme/pilot-dated.js b/tools/explore/theme/pilot-dated.js
+index 19aa7ec..3f1c91a 100644
+--- a/tools/explore/theme/pilot-dated.js
++++ b/tools/explore/theme/pilot-dated.js
+@@ -14,10 +14,16 @@
+      without a capture date or without its licence line is not offered. Every label says "not live".
+    - The data: a data-grid-gb site-imagery generation (siteimg/manifest.py, schema data-grid-gb.site-imagery.v1). Its
+      index.json lists the boxes; each box's manifest.json lists its views with files, dates, sources, licences and
+-     SHA-256. Read from ?dated=<url of index.json>, else from INDEX_URL below. INDEX_URL stays null while drone-view's
+-     imagery/current.json names no generation (nothing there is live yet): nothing is fetched and the panel says that no
+-     dated pictures are published yet. ?dated=0 and ?offline=1 fetch nothing. ?dated= reads only from this site or
+-     from Ventus Ltd's own published repositories, so a link cannot dress another host's pictures as dated views.
++     SHA-256. The site's own copy is read: site-imagery/index.json beside lidar/ at the site's root, which cosmic's
++     explore-code workflow unpacks from the generation drone-view's imagery/current.json names, with that pointer beside
++     it as site-imagery/current.json (V2-S3's pilot-flood.js reads the same index). No index there (404): the panel says
++     "not published on this site". ?dated=<url of index.json> (or V2-S3's ?siteimg=) points elsewhere, read only from this
++     site or from Ventus Ltd's own published repositories, so a link cannot dress another host's pictures as dated views;
++     ?dated=0 and ?offline=1 fetch nothing.
++   - The pointer: when current.json is beside the index (or two folders up, in drone-view's own layout), only the sites
++     it lists are offered, and a view it names under a site's caveats is shown only with that caveat on screen (V2-S1's
++     six). Without a pointer (a bare generation in a preview) every site of the index is offered, with no caveats; a
++     pointer that cannot be read (other than 404) offers nothing until it can.
+    - Lazy. This file loads when the camera first comes below 20 km (a pilot-lazy meta; never in the first load). The
+      index loads once; a box's manifest when the camera is over the box below 6 km; picture files only for the view that
+      is on, only files that view lists (inside the box), at the zoom the height needs, and only those on screen.
+@@ -35,11 +41,10 @@
+   if (P.module) P.module('dated', { version: '1', owner: 'V2-S2', title: 'Dated views' });
+ 
+   // ---------------------------------------------------------------- where the pictures come from
+-  // The generation's index.json, pinned by commit. V2-S1 imported pilot run 47741748570 into drone-view (pull request 10,
+-  // commit 30acc521, imagery/sites/202612070325-47741748570), and drone-view's imagery/current.json names it only when it
+-  // goes live: this line is set in the same reviewed change, never ahead of it. Previews: ?dated=<that index.json on
+-  // GitHub raw at the commit>. Until then: none.
+-  var INDEX_URL = null;
++  // The site's copy of the generation drone-view's imagery/current.json names (cosmic explore-code workflow, site-imagery/
++  // at the site's root, beside lidar/); the pointer itself is copied beside it as current.json.
++  var INDEX_URL = '../../site-imagery/index.json';
++  var POINTER_SCHEMA = 'drone-view.imagery-current.v1';      // from drone-view imagery/current.json
+   var INDEX_SCHEMA = 'data-grid-gb.site-imagery-index.v1';   // from siteimg/__init__.py
+   var SITE_SCHEMA = 'data-grid-gb.site-imagery.v1';          // from siteimg/__init__.py
+   var COPERNICUS = /^Contains modified Copernicus Sentinel data \d{4}(-\d{4})?$/;   // from siteimg/manifest.py COPERNICUS_RE
+@@ -57,6 +62,7 @@
+     off: 'switched off on this page (?dated=0)',
+     offline: 'offline: not loaded',
+     refused: '?dated= names a host this page does not read dated pictures from',
++    missing: 'not published on this site (no site-imagery index here)',
+     notLive: 'not live',
+     satOnly: 'drawn in the Satellite view only (VIEW)',
+     // the change picture's caveat, on screen whenever it is shown (V2-S1's check: the Cleve Hill change is the tide)
+@@ -64,7 +70,7 @@
+     navigator: 'not drawn over the dark view navigator: choose Satellite in VIEW'
+   };
+ 
+-  var q = (W.location && W.location.search) || '', mq = /[?&]dated=([^&#]*)/.exec(q), flag = '';
++  var q = (W.location && W.location.search) || '', mq = /[?&]dated=([^&#]*)/.exec(q) || /[?&]siteimg=([^&#]*)/.exec(q), flag = '';
+   if (mq) { try { flag = decodeURIComponent(mq[1]); } catch (e) { flag = mq[1]; } }
+   var OFF = flag === '0', OFFLINE = !!P.offline;
+   function resolve(u, base) { try { return new URL(String(u), base || W.location.href).href; } catch (e) { return null; } }
+@@ -76,7 +82,7 @@
+ 
+   var S = {
+     url: OFF || OFFLINE || REFUSED ? null : asked || (INDEX_URL ? resolve(INDEX_URL) : null),
+-    idx: 'idle', idxErr: '', idxAt: -1e12, idxP: null, sites: [],
++    idx: 'idle', idxErr: '', idxAt: -1e12, idxP: null, sites: [], ptr: null, caveats: {},
+     here: null, man: {}, on: null, acted: {}, prompt: null,
+     tiles: {}, inflight: 0, frame: 0, tickAt: -1e12,
+     stat: { asked: 0, loaded: 0, failed: 0, quads: 0, tiles: 0, z: null, from: null }
+@@ -97,7 +103,7 @@
+     var ctl = W.AbortController ? new W.AbortController() : null;
+     var tm = setTimeout(function () { if (ctl) ctl.abort(); }, FETCH_MS);
+     return fetch(url, { mode: 'cors', credentials: 'omit', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+-      if (!r.ok) throw new Error('HTTP ' + r.status);
++      if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+       return r.json();
+     }).then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e; });
+   }
+@@ -115,11 +121,35 @@
+     S.idxP = getJSON(S.url).then(function (j) {
+       if (!j || j.schema !== INDEX_SCHEMA) throw new Error('not a site-imagery index (schema ' + (j && j.schema) + ')');
+       if (j.not_live !== true) throw new Error('the index does not say not_live');
+-      S.sites = (Array.isArray(j.sites) ? j.sites : []).map(siteOf).filter(Boolean);
+-      S.idx = 'ready'; S.idxErr = ''; changed(); tick(true); return true;
+-    }).catch(function (e) { S.idx = 'failed'; S.idxErr = String(e && e.message || e); S.idxP = null; changed(); return false; });
++      var all = (Array.isArray(j.sites) ? j.sites : []).map(siteOf).filter(Boolean);
++      return pointer().then(function (ptr) {
++        S.ptr = ptr; S.caveats = {};
++        if (ptr) Object.keys(ptr.sites).forEach(function (id) { var cv = ptr.sites[id] && ptr.sites[id].caveats;
++          if (cv && typeof cv === 'object') Object.keys(cv).forEach(function (vid) { if (typeof cv[vid] === 'string' && cv[vid]) S.caveats[vid] = cv[vid]; }); });
++        S.sites = ptr ? all.filter(function (s) { return Object.prototype.hasOwnProperty.call(ptr.sites, s.id); }) : all;
++        S.idx = 'ready'; S.idxErr = ''; changed(); tick(true); return true;
++      });
++    }).catch(function (e) {
++      S.idx = e && e.status === 404 && !e.pointer ? 'missing' : 'failed'; S.idxErr = String(e && e.message || e); S.idxP = null; changed(); return false;
++    });
+     return S.idxP;
+   }
++  // the pointer beside the index (the site's copy), else two folders up (drone-view's own imagery/ layout); none: null
++  function pointer() {
++    var at = [resolve('current.json', S.url)];
++    if (/\/imagery\/sites\/[^/]+\/index\.json$/.test(S.url.split('?')[0])) at.push(resolve('../../current.json', S.url));
++    function next(i) {
++      if (i >= at.length) return Promise.resolve(null);
++      return getJSON(at[i]).then(function (c) {
++        if (!c || c.schema !== POINTER_SCHEMA || !c.generation || !c.sites || typeof c.sites !== 'object') throw new Error('not a site-imagery pointer');
++        return c;
++      }, function (e) {
++        if (e && e.status === 404) return next(i + 1);
++        e.pointer = true; throw e;   // a pointer that cannot be read offers nothing: its caveats might be missing
++      });
++    }
++    return next(0);
++  }
+   function byId(id) { for (var i = 0; i < S.sites.length; i++) if (S.sites[i].id === id) return S.sites[i]; return null; }
+   function inBox(s, lat, lon, m) {
+     var b = s.b, dLat = m / 111320, dLon = m / (111320 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
+@@ -279,7 +309,7 @@
+       var v = c.view, st = tileState();
+       html = '<div class="p-dated" role="group" aria-label="Dated view of this site" data-p-dated="strip" data-p-dated-view="' + esc(v.id) + '">' +
+         btn('older', '‹', 'Older picture', c.i >= c.n - 1) +
+-        '<span class="p-dated-t" title="' + esc(v.title) + '"><b>' + esc(v.short) + '</b><small>' + (v.kind === 'change' ? esc(WORDS.change) + ' · ' : '') +
++        '<span class="p-dated-t" title="' + esc(v.title) + '"><b>' + esc(v.short) + '</b><small>' + (S.caveats[v.id] ? esc(S.caveats[v.id]) + ' · ' : '') + (v.kind === 'change' ? esc(WORDS.change) + ' · ' : '') +
+         esc(v.credit) + ' · ' + WORDS.notLive + ' · ' + (c.i + 1) + ' of ' + c.n +
+         (st ? ' · ' + esc(st) : '') + (satView() ? '' : ' · ' + esc(notHere())) + '</small></span>' +
+         btn('newer', '›', 'Newer picture', c.i <= 0) + btn('off', '×', 'Back to the basemap') + '</div>';
+@@ -456,6 +486,7 @@
+     if (S.idx === 'off') return { state: 'not loaded', note: WORDS.off, fixed: true };
+     if (S.idx === 'offline') return { state: 'not loaded', note: WORDS.offline, fixed: true };
+     if (S.idx === 'refused') return { state: 'not loaded', note: WORDS.refused, fixed: true };
++    if (S.idx === 'missing') return { state: 'not loaded', note: WORDS.missing, fixed: true };
+     if (S.idx === 'none' || (!S.url && S.idx === 'idle')) return { state: 'not loaded', note: WORDS.none, fixed: true };
+     if (S.idx === 'loading' || S.idx === 'idle') return { state: 'loading', note: 'loading the list of sites with dated pictures', fixed: true };
+     if (S.idx === 'failed') return { state: 'failed', note: 'could not load the list of sites with dated pictures', fixed: true };
+@@ -482,7 +513,8 @@
+       return { id: v.id, kind: v.kind, title: v.title, short: v.short, date: v.date, earlier: v.earlier, credit: v.credit, licence: v.licence,
+                source: v.kind === 'change' ? 'Copernicus Sentinel-2 L2A scenes ' + v.earlierItem + ' and ' + v.item : 'Copernicus Sentinel-2 L2A scene ' + v.item,
+                newer_than_basemap: v.rel === 'newer' && v.title.indexOf('newer than the basemap') >= 0, basemap: v.basemap,
+-               sha256: v.sha256, file: v.file, offer: v.offer, notes: v.notes.slice(), caveat: v.kind === 'change' ? WORDS.change : '',
++               sha256: v.sha256, file: v.file, offer: v.offer, notes: v.notes.slice(),
++               caveat: [S.caveats[v.id] || '', v.kind === 'change' ? WORDS.change : ''].filter(Boolean).join(' · '),
+                state: !v.offer ? 'not loaded' : on ? 'on' : 'off', note: !v.offer ? v.why : on ? (tileState() || 'drawn over the basemap inside the box') : '' };
+     });
+   }
+@@ -505,12 +537,13 @@
+       if (!arguments.length) return S.url;
+       if (S.on) show(null);
+       var u = url ? resolve(url) : null; REFUSED = !!u && !allowed(u);
+-      S.url = REFUSED ? null : u; S.idxP = null; S.idx = 'idle'; S.sites = []; S.man = {}; S.here = null; S.prompt = null; S.acted = {};
++      S.url = REFUSED ? null : u; S.idxP = null; S.idx = 'idle'; S.sites = []; S.man = {}; S.here = null; S.prompt = null; S.acted = {}; S.ptr = null; S.caveats = {};
+       ui(); loadIndex(); return S.url;
+     },
+     status: function () {
+       var e = S.here ? S.man[S.here] : null;
+       return { index: S.idx, error: S.idxErr || null, url: S.url, sites: S.sites.length, site: S.here, manifest: e ? e.state : null,
++               pointer: S.ptr ? S.ptr.generation : null, caveats: Object.keys(S.caveats).length,
+                on: S.on, prompt: S.prompt ? 'shown' : (S.here && S.acted[S.here] ? 'answered' : 'hidden'),
+                pictures: { asked: S.stat.asked, loaded: S.stat.loaded, failed: S.stat.failed, inflight: S.inflight },
+                frame: { from: S.stat.from, z: S.stat.z, wanted: S.stat.want || 0, drawn: S.stat.tiles, quads: S.stat.quads } };
+-- 
+2.43.0
+
