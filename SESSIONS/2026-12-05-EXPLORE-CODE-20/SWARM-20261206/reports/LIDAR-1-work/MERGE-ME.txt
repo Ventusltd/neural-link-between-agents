@@ -1,0 +1,88 @@
+MERGE-ME (LIDAR-1, 01:31Z 7 Dec): data-grid-gb pull request #17, for the coordinator to merge.
+PR:     https://github.com/Ventusltd/data-grid-gb/pull/17
+branch: lidar/r5-towers @ fced128   (parent: main 5eb72e1)
+files:  lidar-substations/** and .github/workflows/lidar-substations.yml only
+what:   R5 lattice tiles (each DSM/DTM tile once per run, clipped to the service envelope); EA First Return DSM with the
+        coverage ids recorded in Grid Explorer's r5.mjs (no GetCapabilities spent); r5.mjs receipt hash and measured-cell
+        rule; footprints embedded from GE1's substations-footprints.odbl.json (all 5 contain their point; ODbL named);
+        towers.json; cross_check_osm; Overpass waits 30 s / 60 s then gives up, a refusing LiDAR host is stopped for the
+        run (the old 5-min doubling back-off is what is most likely holding run 47722099392); richer build summary in the
+        log; optional snapshot=true pushes verified products to branch lidar/snapshot-<run>, never main.
+proof:  29 offline tests (tests/test_fetch_offline.py drives fetch-build end to end with a fake network); PR checks green.
+after merging: when run 47722099392 has ended, dispatch lidar-substations once (R5: one run a day), snapshot=true.
+way back: revert the merge commit.
+
+--- second request (01:42Z) ---
+drone-view pull request #2: https://github.com/Ventusltd/drone-view/pull/2
+branch: lidar/home-plan @ 4e4283a   (parent: main 73faa42)
+files:  lidar/README.md, lidar/current.json, lidar/manifest.schema.json (plan only; no data)
+what:   the home for derived LiDAR products in drone-view (rules, layout, 300 MB split by product, import path by PRs)
+way back: close the pull request or revert the merge.
+
+--- third request (01:44Z) ---
+drone-view pull request #3 (after #2): lidar/import-terrain @ fc72c19 (parent main 73faa42)
+files:  tools/lidar_import.py, tests/test_lidar_import.py, .github/workflows/lidar-import.yml (no data)
+proof:  6 offline tests. After merging #2 and #3: run lidar-import by hand (defaults: TR06, Ventusltd/cosmic, lidar-tr06,
+        run 47726047913); it pushes branch lidar/import-tr06-47726047913 for a fourth, data pull request.
+way back: revert the merge.
+
+--- fourth request (02:29Z) ---
+data-grid-gb pull request #20: https://github.com/Ventusltd/data-grid-gb/pull/20
+branch: lidar/sourcecoop @ 14c71f0 (parent main e9a1c6f)
+what:   England LiDAR from Source Cooperative COGs of the EA composite (DTM + First Return DSM); the EA service is not contacted
+        (it refused run 47722099392 through the 1-hour back-off; R5 rule 3 stops that fetcher until a person restarts it).
+budget: one run = data.source.coop 16 (Thorpe 4, Cleve Hill 8, Bicker Fen 4), Overpass 3, environment.data.gov.uk 0.
+proof:  31 offline tests (a fake Source Cooperative that fails the test if the EA host is asked).
+after merging: LIDAR-1 dispatches lidar-substations once with source=sourcecoop, snapshot=true (fits R5: 0 EA requests).
+way back: revert the merge; or dispatch with source=ea-wcs.
+
+--- fifth request (02:43Z) --- (drone-view #2 and #3 merged, thank you)
+drone-view pull request #4: https://github.com/Ventusltd/drone-view/pull/4
+branch: lidar/import-fix @ 8f32f1a (parent main)
+what:   the importer refused the real lidar-tr06 tarball on its probe.json (run 47737384918, fail-closed as designed);
+        it now takes probe.json and sources-<sq>.json too (listed with SHA-256); everything else still refused. 7 tests.
+after merging: LIDAR-1 re-runs lidar-import (defaults) -> branch lidar/import-tr06-47726047913 -> data pull request (19 MB).
+
+--- sixth request (02:53Z) --- (drone-view #4 and data-grid-gb #20 merged, thank you)
+drone-view pull request #5: https://github.com/Ventusltd/drone-view/pull/5  (TR06 data)
+branch: lidar/import-tr06-47726047913 (pushed by lidar-import run 47738559854)
+what:   lidar/terrain/TR06/202612070105-47726047913/: 986 files, 19,000,176 B (983 Terrarium tiles z14-z16, index.json,
+        probe.json, sources-tr06.json, manifest.json with the SHA-256 of every file); verify "ok"; LiDAR line 19.1 / 300 MB.
+        current.json unchanged (not live).
+way back: close it; once merged the folder is an immutable generation and is never live unless current.json names it.
+substation build: data-grid-gb lidar-substations run 47738562099 dispatched 02:53Z on main be6e1a0, source=sourcecoop,
+        snapshot=true (budget: data.source.coop 16, Overpass 3, environment.data.gov.uk 0). Its snapshot branch, when it
+        comes, will be the next data pull request.
+
+--- seventh request (03:11Z) ---
+data-grid-gb pull request #22: https://github.com/Ventusltd/data-grid-gb/pull/22  (first real substation generation)
+branch: lidar/snapshot-47738562099 @ bbd5010 (pushed by build run 47738562099 after verify passed)
+what:   lidar-substations/202612070303-47738562099/: Thorpe Marsh, Cleve Hill, Bicker Fen built from the EA composite DTM +
+        First Return DSM 1 m (Source Cooperative COGs; requests data.source.coop 16, EA 0); Pembroke and Denny North recorded
+        as no source automated. 4.3 MB. Towers and the OSM cross-check missing: Overpass 'Network is unreachable' (recorded).
+way back: close it, or revert the merge.
+
+--- after the restart (03:14Z) ---
+State checked before any redispatch: drone-view lidar-import run 47738559854 completed (success, 02:53Z) -> drone-view PR #5
+(TR06 data, still open); data-grid-gb lidar-substations run 47738562099 completed (success, 03:03Z) -> data-grid-gb PR #22
+(first generation, still open). Nothing redispatched: the import is done, and today's data.source.coop budget (16) is spent,
+so the next substation run is after 00:00Z on 8 December (R5).
+data-grid-gb pull request #23: https://github.com/Ventusltd/data-grid-gb/pull/23
+branch: lidar/fence-built @ 3120f8c
+what:   inside a mapped fence above-ground cells are drawn as built forms (gantries were coming out as trees); Overpass
+        mirrors; failed connections counted. 32 offline tests.
+Open for merging, in order of need: drone-view #5 (TR06 data), data-grid-gb #22 (first generation), data-grid-gb #23.
+
+--- (03:17Z) ---
+drone-view pull request #6: https://github.com/Ventusltd/drone-view/pull/6 (substation import, code only)
+branch: lidar/import-substations @ b5299fd; 11 offline tests; dry run on the real first generation: 3 sites, 20 files, 4,451,323 B, verify ok.
+after merging #6 and data-grid-gb #22: LIDAR-1 runs lidar-import product=substations generation=202612070303-47738562099 ref=main -> data PR.
+Open now, in order: drone-view #5 (TR06 data), data-grid-gb #22 (first generation), drone-view #6, data-grid-gb #23.
+
+=== STATE AT HAND-BACK (04:46Z) ===
+Open, merge in this order: drone-view #5 (TR06 data, 19.0 MB) -> data-grid-gb #22 (first generation, 4.3 MB) ->
+drone-view #6 (substation importer) -> data-grid-gb #23 (fence rule, Overpass mirrors).
+After #22 and #6: run drone-view lidar-import with product=substations, generation=202612070303-47738562099, ref=main
+(pushes lidar/import-substations-202612070303-47738562099 for a data PR). After #23 and 00:00Z on 8 December: one
+lidar-substations run (source=sourcecoop, snapshot=true) regenerates the three English sites with the fence rule and towers.
+Nothing pending on cosmic from LIDAR-1 beyond the relief increments for I3 (pkg/LIDAR-1 2700e82, enqueued).
