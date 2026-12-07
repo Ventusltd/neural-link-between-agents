@@ -1,6 +1,6 @@
 # ST-5 package: the probe in drone-view-browser: substation model, frame time, and the See Through shift (SEE-1, SEE-2)
 
-READY 10:57Z 7 Dec (machine clock = GitHub clock). Final version, re-aimed at STV-1's See Through shift (owner addendum 74).
+READY 10:55Z 7 Dec (machine clock = GitHub clock). Final version, re-aimed at STV-1's See Through shift (owner addendum 74).
 It is a workflow file, so the coordinator pushes it. ST-5 pushes nothing.
 
 ## Base and how to apply
@@ -16,7 +16,7 @@ One commit, `.github/workflows/drone-view-browser.yml` only (+548 / -3). Two var
   - Apply: `git am` on 25f97a2.
   - Local commit 4325a69 on pkg/ST-5-probe-main.
 
-Both were checked with `git am` on a clean 25f97a2 at 10:56Z. The result is byte-identical to the linted worktrees.
+Both were checked with `git am` on a clean 25f97a2 at 10:55Z. The result is byte-identical to the linted worktrees.
 
 Timing: its push starts a full drone-view-browser run on main. Do not push it while a Drone View preview's explore-code run
 is pending.
