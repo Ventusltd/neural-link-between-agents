@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 01:13Z, 7 December (machine clock). Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 01:29Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View**: version 4 with 4b (132 and 66 kV at every height). The site was rebuilt at 01:00Z for the release protection (05bac4e). I4 read it at 01:02Z: the build note names 05bac4e, the grid file is unchanged from 4b, and the pylon file is not served yet.
@@ -12,11 +12,13 @@ Kept by I4. Updated 01:13Z, 7 December (machine clock). Since 00:17 the owner wa
 ## 2. The three things tonight
 
 ### A. A near-VR model of the grid over the satellite picture (ENGINE-1, led by ART-1)
-- **Ships first: train 4c**, the pylons with their conductors along every mapped overhead line (positions labelled as estimated), the sharp ground, the horizon and a lighter first load (1,096,631 bytes, with the pylon file fetched only below 5,000 m). Its manifest is filed (trains/4c.md); the candidate head is 6405368. The no-browser checks are green. The browser run was not finished at 01:12Z: run 1 timed out, and run 2 is queued. Z2 checked a sealed 4c generation locally and it passed. 4c goes out as a preview generation once the pointer is pinned; going live is then a pointer move. The coordinator decides at 02:00Z if the pointer is not live by then.
+- **Ships first: train 4c**, the pylons with their conductors along every mapped overhead line (positions labelled as estimated), the sharp ground, the horizon and a lighter first load (1,096,631 bytes, with the pylon file fetched only below 5,000 m). The manifest is filed (trains/4c.md); the head is 6405368. ci.sh and the vaccines are green. Browser run 2: 26 passed (pylons 22, tiles 4). One red is kept and named: a faint seam in the horizon's ink (0.512 against 0.45). Z2 has stopped, and the coordinator now pushes as WP01. The order is: the pointer (4ba6e44), then 4c as a preview generation, then the Drone View 5 slice. Going live is then a pointer move.
+- **Drone View 5 slice** (I3, train/dv5-pre 1111ac5): 4c plus the hand-off both ways with GridAtlas (A5), the honesty labels (TF20) and the neutral Explore Code pages (PO1). Its ci.sh is queued.
 - **The engine**: ART-1 has built the comparison sites (September and October pylon art, Drone View before and now). D7 has filed how the engine animates (only seen overhead sections, one voltage table, nothing in a jump). TF1 has the ground, waiting on a ruling about the offline ground against A6's horizon. FX1 is measuring phone cost. TF2 checks placement of lines, pylons, substations and projects at five 10 km windows.
 
 ### B. LiDAR enhancing the model (LIDAR-1, labels by TF20)
-- The LiDAR build has produced no site yet; the fix (data-grid-gb pull request 16) is merged and a new build is running. LIDAR-1 defines how measured heights set pylon heights, substation massing and the ground. Labels will say measured, LiDAR-derived or procedural, and unknown is never zero.
+- The LiDAR substation build (data-grid-gb) has produced no site yet; the fix (pull request 16) is merged and a new build is running.
+- Separately, a measured LiDAR ground model (the 1 m terrain) for the 10 km square TR06, around Cleve Hill, was built and published as data at 01:05Z (cosmic release lidar-tr06). Whether Drone View shows it is not yet checked; the existing hook is behind ?lidar=1. LIDAR-1 defines how measured heights set pylon heights, substation massing and the ground. Labels will say measured, LiDAR-derived or procedural, and unknown is never zero.
 
 ### C. Grid Explorer's walk mode (GE1 lead; TF4 controls; TF7 navigation; TF15 round trip)
 - GE1 has studied the walk mode, wireframe and ground of the newest dated Grid Explorer build, 202612062324 (read only), ahead of fixes in a new dated build behind globalgrid2050 pull request 253's guard.
