@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 00:5xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:0xZ by the machine clock.
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -35,8 +35,23 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
   dated build: /tmp/vk/build/TF20/ge1/walk-fps.js.diff and test_walk_unknown_ground.cjs (fails on the published file, 8 of 8
   pass with the patch). The published build is not edited (rule 3).
 
+- pkg/TF20 d760170 (same branch as 7c8c3ea): Go to's "Where am I" said "230 m above ground" with the ground unknown (it
+  took the unknown ground as 0). Now "about 230 m above sea level; ground height unknown (terrain not loaded here)", as the
+  core readout does. Test: headless/test_ground_unknown_words.mjs, fails before, 7 pass after.
+- pkg/TF20-2 e416b1d, on train/4c-pre 62f03fb (VR-1 lane B): headless/model_words.mjs (the words below, and checkLabel)
+  and headless/test_model_labels.mjs. The product change is a hunk for WP01, /tmp/vk/build/TF20/HUNKS/pilot.js.ground-words.diff:
+  the GROUND readout says which source gave the height (measured, blended at the survey's edge, terrain model, unknown), and
+  PILOT.groundWords(lat, lon) gives the same words to Go to, the view in words and, later, the walk.
+- Found: **train/5-pre 42d85f6 lacks 06ccdf2** (4c's "estimated positions" on every pylon text). test_model_labels.mjs fails
+  on train 5 and passes on 4c, ART-1 and ENGINE-1. Whoever resumes train 5 merges 4c first, or 5 undoes 4c's labels.
+
 ## Model labels (VR-1 lane B): where each part stands
-- Pylons, 4c: procedural and labelled ("estimated positions", "drawn by voltage class, not surveyed").
+- Pylons, 4c: procedural and labelled ("estimated positions", "drawn by voltage class, not surveyed"). The label sits at the end of the
+  credit line (one nowrap 10 px line): the harness puts it at character 651 of 827 at Thorpe Marsh. Whether a phone shows it
+  is measured in TF20's browser run (/tmp/vk/build/TF20/browser/); a 7 s note says it once per session.
+- The pylons layer's title says "mapped substation fences (shape by voltage class, not surveyed)": the fence is the mapped
+  OSM outline; only its 2.4 m rail height is procedural. The title is shown nowhere the sweep reached (no pick on that
+  layer), so it is a wording note for ART-1, not a fix.
 - ENGINE-1 facade v0 (6909ce4): no labels of its own yet. LiDAR substation meshes are an empty slot ("not built").
 - Grid Explorer walk build: the LiDAR ground already says which is which: "measured ground: EA LiDAR 1 m ... receipt <sha>";
   DSM minus DTM is "derived"; nodes lifted to the coarser DEM are drawn dotted as "estimated"; outside coverage, "no measured
