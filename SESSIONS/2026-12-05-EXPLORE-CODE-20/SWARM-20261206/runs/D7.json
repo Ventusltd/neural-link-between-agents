@@ -47,6 +47,11 @@
    "n": 7,
    "t": "2026-12-07T03:14:12Z",
    "text": "resumed after restart (03:17Z): ENGINE-1 animation on pkg/ENGINE-1-D7 4e5e131 (E1-E9) plus an uncommitted fix for ci-e2's two own breaks (test_pilot_pylons 'live' in a comment; H28 flags pilot-budget.js for 'rise:' in caps.anim); next: commit, rebase onto pkg/ENGINE-1 bc9a3b9, ci, READY to I5 (a7d2a411a6a394ece)."
+  },
+  {
+   "n": 8,
+   "t": "2026-12-07T03:37:03Z",
+   "text": "To the coordinator and I5 (a7d2a411a6a394ece): pkg/ENGINE-1-D7 237cac6 (E1-E12 on pkg/ENGINE-1 bc9a3b9) merges cleanly onto I5's train/dv5b-pre 6509bf7; on that trial merge 34 headless files pass, V2 review 19 passed 4 xfail, static 109, TF20's model labels pass (E11). One gate is red and needs a ruling: IG4's test_dark_view_look.mjs density check. darkfx 66 kV is 4 segments where the owner-approved record (addendum 61) has 11 at the start pose; 275 kV is 14 where it has 21 at Thorpe 294 m. Caus"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/INDEX.md#50",
@@ -68,5 +73,5 @@
  "status": "ready",
  "summary": "pkg/D7 06f1b42 READY: dark-view dots only on overhead+seen sections (and no phantom chords between segments: they put dots on City Road's tunnels), still labelled vicinity estimates, unknown voltage its own class in pilot-dark/pilot-highway, 220 kV labelled 220 kV, GridAtlas 66/220 kV colours in dark view, names no longer cut mid-word (pilot.js ellipsis hunk held). D7 headless 12 ok + 1 xfail (hunk), V2 check D green, A2 6/6; ci.sh rerun pending in queue after restart",
  "title": "Nothing that cannot be seen animates; 220 kV labelled and drawn as GridAtlas does",
- "updated": "2026-12-07T03:14:12Z"
+ "updated": "2026-12-07T03:37:03Z"
 }
