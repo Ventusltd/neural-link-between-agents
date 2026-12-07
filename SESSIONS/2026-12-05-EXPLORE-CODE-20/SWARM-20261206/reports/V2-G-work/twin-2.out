@@ -1,0 +1,18 @@
+  ok   the same steps were played on both: 15 and 15
+  ok   every mode, lit button, camera number and first-person state identical at every step: 15 steps
+  ok   every word identical except the renames: walk · -> glide ·; V, or Walk -> V, or Glide
+  ok   child: the bar button glides at pitch 80, zoom 18.5, button lit: 80, 18.5, lit walk
+  ok   child: #spd reads "glide · 10 m/s · 36 km/h": glide · 10 m/s · 36 km/h
+  ok   parent (control): #spd read "walk · 10 m/s · 36 km/h": walk · 10 m/s · 36 km/h
+  ok   glide speed: 2 s of W moves 4 m in both: 4.00 m and 4.00 m
+  ok   with Shift: 1 s moves 6 m in both; #spd says 30 m/s: 6.00 m and 6.00 m; glide · 30 m/s · 108 km/h
+  ok   joystick lets go after a cancelled touch, both: 0 m and 0 m
+  ok   key 1 is the glide again (pitch 80, zoom 18.5, "glide ·"): 80, 18.5, glide · 10 m/s · 36 km/h
+  ok   keys 2 and 3 unchanged (drone 60 / 16.5, map 0 / 14): drone · 60 m/s · 216 km/h; map · 300 m/s · 1080 km/h
+  ok   first person (its own button) still walks, entered here from the glide (whose button stays lit, as in the parent): on true, lit walk,walk-fps
+  ok   first person's words: still "First-person walk", and now "V, or Glide, Drone or Map, to leave": First-person walk. Eye 1.7 m above terrain; ground 0.0 m (op ...
+  ok   the bar button pressed while walking leaves first person and glides (as before): on false, lit walk, pitch 80
+  ok   walk=1 (walk-here.js): first person on, facing the bearing 90, in both: child on true yaw 90; parent on true yaw 90
+  ok   walk=1 lands in first person, not the glide: the page stays in its map view, the Glide button not lit: mode map, lit walk-fps, #spd map · 300 m/s · 1080 km/h
+  ok   walk=1: the same in parent and child (mode, lit, camera): {"on":true,"yaw":90,"mode":"map","lit":"walk-fps","pitch":82,"zoom":22.277706137141564,"started":true,"spd":"map · 300 m/s · 1080 km/h"}
+glide twin (2 fps): 17 passed, 0 failed
