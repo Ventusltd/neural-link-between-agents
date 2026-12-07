@@ -1,0 +1,17 @@
+{
+ "_for": "IG13's tools/explore/theme/DRONE-VIEW-MANIFEST.json, when pkg/IG13 lands on a tree that has pkg/MOD-1 (dv_boundary.py M1 refuses an unlisted Drone View file)",
+ "modules_insert_after": "pilot-need.js",
+ "modules_add": "pilot-hudfold.js",
+ "first_load_files_add": "pilot-hudfold.js",
+ "files": {
+  "pilot-hudfold.js": {
+   "class": "drone-view", "role": "module", "owner": "MOD-1", "first_load": true,
+   "carried_from": {"file": "pilot.js", "commit": "a3a7650", "lines": "1652-1658",
+                    "sha256": "8e226d58c091d35a661b157487b3c44c253d41a2b73ab9d093d1b2ca8f991f9d",
+                    "behaviour": "carried forward verbatim; two core-private names replaced by public ones ($('pv') -> D.getElementById('pv'), setHudX(false) -> P.hudDetails(false)); listener order kept (after pilot-budget.js and pilot-need.js, neither touches #pv)"},
+   "capabilities": ["phone-short-tap-on-map-folds-flight-details"]
+  },
+  "test_pilot_hudfold.py": {"class": "drone-view", "role": "test", "owner": "MOD-1", "first_load": false},
+  "headless/test_hudfold.mjs": {"class": "drone-view", "role": "test", "owner": "MOD-1", "first_load": false}
+ }
+}
