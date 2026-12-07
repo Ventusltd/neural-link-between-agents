@@ -1,35 +1,46 @@
-# GA1: preview of the owner's preferred V9.216 composition with base-path (and Drone View), plus its promotion
+# GA1: the owner's preferred V9.216 composition with base-path, the Drone View hand-off, and the promotion
 
-## What was built
-- **Preview generation 202612062305**, PR #175 (draft), branch `preview/v9-202612040127-base-path`. It is preview 202612040127 (V9.216: all 19 cartridges and 53 runtime pins byte for byte), plus two modules:
-  - the base-path module (202612060240), straight after streaming-parquet-bridge, as in live 202612061623;
-  - the Drone View hand-off module from #174 (202612061920), placed last, after g203-compact-panel. The coordinator asked for it.
+## Result (00:00Z, 7 Dec)
+- **PR #175 (preview, draft): generation 202612062335.** It is preview 202612040127 (V9.216: 19 cartridges and 53 runtime pins byte for byte), plus three modules:
+  - base-path (202612060240), straight after streaming-parquet-bridge, as in live 202612061623;
+  - the Drone View hand-off (202612061920, from #174), after the last V9.216 cartridge;
+  - sheet-above-dock (202612062335, new).
 
-  Production files are untouched. Preview link once merged and published: https://gridatlas.globalgrid2050.com/atlas/v/202612062305/
-- **Promotion**, PR #176 (draft), branch `preview/v9216-base-path-drone-view-promote`, stacked on #175. It has two commits:
-  1. Gate and proofs:
-     - 13 generation-matched proofs for V9.216 cartridges that never had one (shared body `tools/proofs/carried-cartridge.mjs`);
-     - 5 older proofs now accept the new live state;
-     - verify-compose accepts `Promise.allSettled([` for the gazetteer.
-  2. The release commit: only atlas/current.json and STATE.md change. The pointer is written from the manifest by deriveCurrent.
+  Link once published: https://gridatlas.globalgrid2050.com/atlas/v/202612062335/
 
-  Way back: `git revert` of the release commit returns live to 202612061623.
-- **How #174 fits:** #175 contains #174's two commits unchanged, so the PRs merge in either order.
+  202612062305, the same composition without sheet-above-dock, stays in the branch as an earlier preview.
+- **PR #176 (promotion, draft, stacked on #175): generation 202612062355,** which is 202612062335 promoted unchanged as its own generation, as #172 did. Release commit `1127f012` changes only atlas/current.json and STATE.md.
+- **Way back:** `git revert 1127f012` (or its merged sha). Live returns to 202612061623. I rehearsed it: afterwards the pointer and STATE are byte-identical to main, and the gate exits 0.
+- **How the PRs combine:** #175 contains #174's commits unchanged, so they merge in either order.
+
+## Why sheet-above-dock
+On a phone a card arrives minimised as a bottom sheet. V9.216's compact dock was drawn over that sheet, so the "3D" could be seen but not tapped. The module reserves the dock's height as a bottom inset for the sheet. The dock is not moved, hidden or shrunk.
 
 ## Checks
-- `node tools/ci/pr-gate.mjs --base origin/main` exits 0 on both branches.
-- The proof of 202612062305 runs the base-path unit suite (23 pass) and the hand-off unit suite (10 pass).
-- Phone-size browser check (390x844, Chromium, local; the live hosts and CDN are blocked here):
-  - The composition loads at both addresses.
-  - The base-path rewrites happen.
-  - The Drone View View-menu item passes.
-  - **The card "3D" control FAILS on V9.216: the compact dock covers the minimised card bar.** Fixing it needs a new module and a new generation cut.
-  - Offtakers timed out at 15 s in this sandbox, on the preview and on live main alike. REPD DuckDB could not run here.
+- **PR gate:** exit 0 on both branches, and after the rehearsed revert.
+- **Proofs:**
+  - every one of the 22 cartridges is SHA-256 verified;
+  - every record is carried exactly from its source;
+  - the new module is tested in node:vm;
+  - the base-path suite gives 23 pass and the hand-off suite 10 pass;
+  - run-current: 22 proofs pass.
+- **Browser at 390x844, Chromium with touch, local:**
+  - Drone View: 9 of 9 PASS. The substation and arrival cards each show "3D", and each was tapped at its own coordinates and reached the Drone View address. Back works.
+  - View menu: PASS.
+  - Base-path: active at the domain (3 fetches and 2 XHRs rewritten).
+  - Offtakers timed out at 15 s on this machine, on live main as well. That is the environment, not the preview.
+  - REPD DuckDB could not run here.
 
-## Pylon question
-Neither GridAtlas generation draws pylons. The pylon animation belongs to Drone View (cosmic pilot-grid.js and pilot-lines3d.js). Drone View reads its grid data from ventusltd.github.io/gridatlas/, which has redirected since the CNAME commit (98b5004c). 172 did not cause it.
+## To make the promotion pass the gate
+- I added 13 generation-matched proofs for V9.216 cartridges that never had one (`tools/proofs/carried-cartridge.mjs`).
+- Five older proofs now accept the new live state. Three of them pinned the V9.197 pointer blob, which had already stopped holding on main since #172.
+- verify-compose now accepts `Promise.allSettled([` for the gazetteer's parallel lanes.
+
+## Pylons
+Neither GridAtlas generation draws pylons. The pylon animation is Drone View's: it reads ventusltd.github.io/gridatlas/, which has redirected since the CNAME commit. 172 did not cause it.
 
 ## Not done
-- #175 is not marked ready: REST cannot change draft status, and the card defect above stands.
-- Not checked on a physical iPhone.
 - No owner acceptance is recorded.
+- Not checked on a physical iPhone.
+- I cannot change draft status with REST; the coordinator runs `gh pr ready` and merges.
+- Lesson S15 is committed at school/GA-S15.md.
