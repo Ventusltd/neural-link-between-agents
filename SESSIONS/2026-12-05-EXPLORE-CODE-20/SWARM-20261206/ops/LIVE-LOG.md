@@ -233,3 +233,6 @@ The 03:10Z flag was stronger than the evidence. In Drone View 5's own run, WebKi
 ## About 09:20Z 7 Dec (owner back)
 - Merged with merge commits: drone-view #5 (29ffc904, TR06 measured-ground tiles), data-grid-gb #22 (1712583b, first LiDAR substation generation), drone-view #6 (8c4b3f8c, substation importer), data-grid-gb #23 (15fea654, fence rule), data-grid-gb #24 (ad65a33b, Wayback capture dates), globalgrid2050 #260 (7777aabd, homepage lists Drone View 5, each release at its own address; restore point homepage_v180), drone-view #8 (search page; the owner asked to push and merge it). Way back for each: git revert -m 1 <merge>.
 - Waiting: I5's next slice train/dv5b-pre d027a44 (layers panel, SHELL-1a/b/c, Walk here to 202612070220, lines on their mapped route, PF1, lazy-module test) needs two rulings (SHELL-1c 84a4110 in or out; one visible Pylons row) and a shell-change record before its pointer move. ENGINE-1-D7 ec6ded9 needs identity pictures. The scheduled full rebuild runs around 12:34Z, not 03:41Z; read it back.
+
+## 09:30Z 7 Dec: owner acceptance
+- Owner ACCEPT 202612062355 (GridAtlas live generation, his V9.216 with the 3D button), given in chat at 09:28Z. Recorded on GridAtlas #176.
