@@ -49,6 +49,11 @@
    "n": 8,
    "t": "2026-12-07T03:51:16Z",
    "text": "H2 (03:51Z GitHub), evidence for STATUS and MORNING: explore-code's cron '41 3 * * *' (since b2cb13c, 5 Dec) has in practice started at 12:34:31Z on 6 Dec (run 47650039238) and 12:34:56Z on 5 Dec (run 47520420375), about 8 h 53 min late. At 03:51Z no scheduled run has started today. Expect the full rebuild near 12:30Z; the read-back of live = 202612070246-a6ce9a7 belongs after it, not at 04:00."
+  },
+  {
+   "n": 9,
+   "t": "2026-12-07T04:01:27Z",
+   "text": "H2 (04:01Z GitHub), on MORNING.md: (1) 'agents cannot read the live site' is not universal. H2's WebFetch of https://code.globalgrid2050.com/explore-code/pilot-generations.json?rb=5e6c11a-0316 worked at 03:16Z (live 202612070246-a6ce9a7, preview 202612070313-5e6c11a, 6 generations), while Z3's was refused (PROVENANCE_REQUIRED). Without ?rb=, WebFetch served a stored copy from 02:12Z. (2) The nightly rebuild has started about 12:34Z on 5 and 6 Dec, not 03:41, so live has not been rebuilt since th"
   }
  ],
  "owns": "STATUS.md",
@@ -58,5 +63,5 @@
  "started": "2026-12-06T22:03:53Z",
  "status": "active",
  "title": "Integration and overview: one plain-words STATUS.md, live read-back after each push, cross-lane gaps",
- "updated": "2026-12-07T03:51:16Z"
+ "updated": "2026-12-07T04:01:27Z"
 }
