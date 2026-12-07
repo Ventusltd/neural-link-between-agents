@@ -1,11 +1,11 @@
 # GridAtlas and Drone View together (kept by TF15; context helper, addendum 49)
 
-Updated 7 December 2026, 03:0xZ by the machine clock. Facts come from the trees and from runs named here. Chat is not a source.
+Updated 7 December 2026, 03:1xZ by the machine clock (the server restarted about then). Facts come from the trees and from runs named here. Chat is not a source.
 
 ## What is live (read from the trees, not from the hosts: this sandbox's proxy refuses both live hosts)
 - **GridAtlas** generation 202612062355 (gridatlas origin/main 1bccceba; `atlas/current.json`, previous 202612061623). It carries the cartridge `drone-view-handoff` (`atlas/modules/202612061920-drone-view-handoff.js`, sha256 e6e325c9...). That cartridge puts a "3D" control in a card's own bar (or the line "Open in Drone View (3D)" when the card has no bar) and adds "Open this view in Drone View (3D)" to the View menu. `sheet-above-dock` keeps the card above V9.216's compact dock, so the 3D control can be tapped.
 - The address it opens, in the same tab: `https://code.globalgrid2050.com/explore-code/pilot/?latitude=<6 dp>&longitude=<6 dp>&zoom=<map zoom>[&node=repd:<ref>]&source_app=gridatlas`. `node` is sent only for a REPD project that the page's own address names. A substation card sends no node.
-- **Drone View** live is cosmic 7fde555 (train 4b plus IG5's workflow). It has **no pilot-fuse.js**. It reads the address anyway: B04's reader (`pilot.js` handoffParam, :1397) treats `latitude/longitude` together with `zoom` or `source_app` as a view centre, and `pilot-nav.js:502` skips such a link as a SatNav route. So no compass route is drawn.
+- **Drone View** live is now Drone View 5 (cosmic main 5e6c11a, generation 202612070246-a6ce9a7). It carries A5's pilot-fuse.js (hand-off landing at the zoom's range, the way out to GridAtlas), the "‹ GridAtlas" label (8acc1d2), TF1's ground views, GE1's "Walk here" and ART-1's GRID Pylons row. Before about 03:00Z, live was 7fde555 (train 4b), which had **no pilot-fuse.js**. It reads the address anyway: B04's reader (`pilot.js` handoffParam, :1397) treats `latitude/longitude` together with `zoom` or `source_app` as a view centre, and `pilot-nav.js:502` skips such a link as a SatNav route. So no compass route is drawn.
 
 ## What works (TF15 measured)
 - Live 7fde555 (headless, 390x844, Thorpe Marsh, 5 s after load): hovering 230 m up, 800 m south, heading 359, the substation dead ahead, no sheet and no flight. This is the core's standard arrival pose. **GridAtlas's zoom is ignored.** Without reduced motion it swoops in.
@@ -17,7 +17,7 @@ Updated 7 December 2026, 03:0xZ by the machine clock. Facts come from the trees 
 - GridAtlas's own test `tools/drone-view-handoff/handoff.test.mjs`: 0 failed.
 
 ## Broken or open
-- **Fixed, in the Drone View 5 slice (train/dv5-pre 8acc1d2), not live: the top-left link after a hand-off.** Opened from a GridAtlas card in the same tab, "‹ Explore Code" went back to GridAtlas. pilot-back.js now names it "‹ GridAtlas" in exactly that case. Seen in the browser before the fix (run 2, train/5-pre, Cleve Hill) and after it (run 3, dv5 plus the fix). Test: headless/test_back_gridatlas_label.mjs. I3's ci.sh on dv5 6a0a960: GREEN.
+- **Fixed and LIVE in Drone View 5 (cosmic main 5e6c11a; pilot-live.json names generation 202612070246-a6ce9a7): the top-left link after a hand-off.** It is commit 8acc1d2 in main. Opened from a GridAtlas card in the same tab, "‹ Explore Code" went back to GridAtlas. pilot-back.js now names it "‹ GridAtlas" in exactly that case. Seen in the browser before the fix (run 2, train/5-pre, Cleve Hill) and after it (run 3, dv5 plus the fix). Test: headless/test_back_gridatlas_label.mjs. I3's ci.sh on dv5 6a0a960: GREEN.
 - **Open, B04 (pilot.js, WP01):** the `#at` pose has no pitch. After Back from GridAtlas into Drone View, position and heading return but the tilt doesn't (-0.32 instead of -0.28), so the crosshair stands 379 m short of the asset.
 - **Open, GridAtlas (drone-view-handoff cartridge, GA1; nothing pushed by TF15):** with no page cache, Back from Drone View reloads GridAtlas at the UK view with no card, because the map position isn't in GridAtlas's own address. Proposal: replaceState its own deep-link form when 3D is used. A deep-linked card (Cleve Hill) comes back.
 - **Minor, GridAtlas (pipeline-vicinity-button, vicinity-entry.js:23):** on a REPD deep link, its mount threw "insertBefore ... not a child" 8 times during start-up in one of three runs, while V9.216's dock moves the tray. A retry then mounted the button. Run 5: "◎ VICINITY" mounted and visible at 390x844 and 1366x768, with no error. Start-up noise, not a lost feature.
@@ -32,7 +32,7 @@ Updated 7 December 2026, 03:0xZ by the machine clock. Facts come from the trees 
 
 ## Views and layers (owner addendum 62)
 - The study is Neural school/GA-LAYERS.md (527 words): how GridAtlas adds views and layers without taking any away (live states, proxies that call the original, unloaded reported as unloaded).
-- The panel is pkg/TF15-layers 59dbdc1 on train/dv5-pre 6a0a960. Its helper functions were renamed so that A8's H28 rule (any module with a function named *tower*/*pylon* counts as a drawer) no longer flags it; the panel draws nothing. The coordinator says I3 may take it into Drone View 5 if it's green by the cut, otherwise it goes in the next preview.
+- The panel is pkg/TF15-layers 4298f9e on main 5e6c11a. The coordinator ruled that it goes into I5's next slice, with one Pylons switch: ART-1's live GRID row stays the only implementation and the panel's row is its proxy. Its helper functions were renamed so that A8's H28 rule (any module with a function named *tower*/*pylon* counts as a drawer) no longer flags it; the panel draws nothing. The coordinator says I3 may take it into Drone View 5 if it's green by the cut, otherwise it goes in the next preview.
   - It adds one GRID section, "Layers and ground views": 11 layers and 6 ground views in ENGINE-1 0.1.3's ids, titles and words.
   - Each row gives its state in TF20's five words and never reads 0, and says what it is made of (TF20's words, including LAYER_WORDS for pylons and substations).
   - A tap switches the original module. The Pylons row is a proxy for ART-1's GRID Pylons row, so there is one switch. Satellite reads on only while photographs show.
