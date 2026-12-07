@@ -38,3 +38,4 @@ The owner, 09:28 on 7 December, was asked whether to rename the Grid Explorer ba
 - What it does: changes one line in cosmic `tools/explore/theme/pilot-walkhere.js`, from `var BUILD = '202612070220';` to `'202612070939'`.
 - Checked: `git apply --check` succeeds on cosmic main 25f97a28 and on train/dv5b-pre d027a44, which hold the same file. Cosmic's `test_pilot_walkhere.py` gives "6 passed" with it (and 6 passed without it).
 - Recommended: yes. The walk is identical, and people who arrive by Walk here then see the bar's "Glide" label that the owner chose.
+ MERGED: Ventusltd/globalgrid2050 #261 merged at 2026-12-07T10:14:37Z (GitHub merged_at) as merge commit 0ccf568c. latest/ and the homepage still open 202612062324: promoting 202612070939 is the owner's call (OWNER-QUEUE Q5, prepared in pkgs/GE). Recorded by HANDOVER (COORD-INT) on the coordinator's instruction, 11:20Z.
