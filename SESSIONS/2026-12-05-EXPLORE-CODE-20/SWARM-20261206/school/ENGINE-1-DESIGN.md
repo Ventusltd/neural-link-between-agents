@@ -30,6 +30,14 @@ ART-1, 7 December 2026, about 00:20Z by the machine clock. Owner addendum 55; or
 | REPD pins | pilot-repd.js (W06) | projects, "not stated" when the size is unknown |
 | Lazy loading | pilot-need.js (B14) | loads a module when first needed; first load at most 1,200,000 bytes |
 
+**Grid Explorer, energy-transition-simulator/202612062324** (globalgrid2050@b6146debe70245604bcd1063c1c8b8ebf2ed2759, published 6 Dec 23:31Z; GE1 is writing school/GE-WALK-STUDY.md). Its walk, ground and wire modules are byte-identical to September's 202609282123 (SHA-256 first 12: walk-fps.js 4c98ade47981, lidar-stream.js 07050332e0f8, wire-look.js 83e1f68dcdf4, morph.js 17e9c99485d4). Its pylons-real.js differs from September's only by the GridAtlas address (gridatlas.globalgrid2050.com in place of ventusltd.github.io/gridatlas, which since GridAtlas's CNAME of 6 Dec 02:18Z answers with a cross-origin redirect that Safari refuses) and by load errors shown on screen. That is the "grid animation gone missing" the owner reported, fixed there. ENGINE-1 reuses these **vendored verbatim with repo@sha rows in LICENSE-MANIFEST.md, never rewritten**; where they need MapLibre's camera they are kept whole and wrapped:
+- **mod/walk-fps.js: walk mode as the ground-level camera.** Eye 1.7 m above the terrain, 1.4 m/s walk and 6 m/s run, a body radius of 0.35 m, a WGS84 metres-per-degree, joystick and drag-to-look on phones, and solid tables. It goes in as the engine's `camera: 'walk'`; Drone View's flight camera stays as `camera: 'fly'`.
+- **mod/lidar-stream.js with lidar-stream/r5.mjs: terrain draping from measured ground.** Rule R5 in the browser: the 2,048 m tile under the view, DTM then DSM at least 40 s apart, an 8 m wire grid at each node's own DTM height, DSM minus DTM as posts, and "no measured ground here" (never 0 m). It is the same rule as ventus-grid-engine's site-tile.js. It joins the ground part beside B06's imagery and A6's horizon.
+- **world/bng.mjs and world/ostn15.mjs with its data**: the one BNG to WGS84 conversion (OSTN15 where loaded, Helmert otherwise, and the label says which).
+- **mod/pylons-real.js and mod/morph.js: the wireframe pylons, conductors and the rise.** They are already the reference: their `lattice`, `attach`, sag and cubic ease are carried in pilot-pylons.js. The remaining parts move next, with a draw-record test against the overlay's own output. These are the infill rule (kept off: none at assumed or infill points), the footprint drop and the one-colour wire look.
+- **mod/wire-look.js**: the distance fade (450 m on foot, plus 2.5 m per metre of height, up to 4 km) and the #9cdbff hairline. Drone View already uses that colour.
+LIDAR-1's visitor's-eye substation meshes sit on that same ground: the walk camera, the R5 ground and the meshes share one coordinate frame (place-frame and BNG) and one receipt form.
+
 ## 2. The API (facade v0, tonight)
 `grid-engine.mjs` is an ES module. Nothing in the page loads it yet: the first load is 1,198,270 of 1,200,000 bytes. Tests, the bench and later the page (through B14's loader) import it.
 - `init(host = globalThis, opts)` resolves when `host.PILOT` is ready. It returns an engine object and lists which parts are present (`parts()`: name, file, version, owner), read from the bus and never assumed.
@@ -54,10 +62,10 @@ A slot, `meshes`, takes LIDAR-1's format when it lands. Expected shape: per subs
 
 ## 6. Order of moves (after the night's ship)
 1. Facade with its identity test (tonight).
-2. The pylon art: pilot-pylons.js's pure parts (`plan`, `shape`, `lattice`, `attach`) move first, with a test that compares draw records byte for byte.
+2. The pylon art: pilot-pylons.js's pure parts and Grid Explorer's remaining pylon parts (verbatim, repo@sha) (`plan`, `shape`, `lattice`, `attach`) move first, with a test that compares draw records byte for byte.
 3. Level of detail and the budget (A7's law; ART-1's reserve).
 4. Lines (pilot-grid's line layer, pilot-lines3d) and the wide layer (B11).
-5. Flow (D7), ground (B06, A6), REPD.
+5. Flow (D7); ground (B06, A6, and Grid Explorer's lidar-stream R5 draping); the walk camera (walk-fps.js); REPD.
 6. LiDAR meshes.
 
 Each step ships as a preview generation, carries a cartridge SHA-256 (GV1), and passes the CVAA vaccines and ART-1's sheet. No cell of the sheet may get worse than N4 or ART-1.
