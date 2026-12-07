@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 03:31Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 03:33Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View 5 is live since 03:13:57Z** (GitHub clock), by a pointer commit (cosmic 5e6c11a). The live generation is 202612070246-a6ce9a7; the previous one, 202612070045-05bac4e (4b), stays published as the way back. Evidence: deploy run 47740773785's log says "live 202612070246-a6ce9a7". The fast path took 1 min 25 s from push to deploy. **Read back at 03:18 to 03:19Z** by IG5's live check (run 47741365844, GitHub's phone browsers, real network): the served build.json names a6ce9a7 in both Chromium and WebKit; satellite tiles load (76 and 64, none failed); the credit names Esri; the picture is not black (65% and 73% of pixels lit); no page errors. An earlier live job (run 47740773735) read the page 20 seconds before the deploy finished, so it saw 4b. I4's own page reads need an approval that nobody can give tonight.
@@ -56,7 +56,8 @@ Done tonight: the CVAA vaccine fold, GridAtlas pull requests 171 and 172, then g
 
 ## 4b. Waiting in other repositories
 - Grid Explorer: #253 (the guard), #258 and #259 are merged. Promoting a walk build to the main link is a separate step.
-- **For the owner to decide (DATA-1)**: this session's permission check refused DATA-1's push to the drone-view repository at 02:16Z. The branch is data-1/search-plane-20261207 d6248fa: 4.8 MB of Parquet, a manifest per dataset, a DuckDB query module, 16 tests and a size guard, all green. The coordinator will not push it for the lane. The owner can push it or approve it (bundle /tmp/vk/build/DATA1/data-1-search-plane.bundle, PR body /tmp/vk/build/DATA1/PR-BODY.md).
+- **DATA-1 done**: the owner said "Push it" at 03:26Z. The search plane (partitioned Parquet for DuckDB, a manifest per dataset, a query module, 16 tests, a size guard) is merged in the drone-view repository as pull request 7 (merge 642a730b, 03:28:59Z).
+- For the owner to decide: Grid Explorer's bar button "Walk" is still a 10 m/s glide (the real walk is View, then First person, or V). Renaming it "Glide" is his call.
 - SAT-1 pilot (run 47737902154): the newest clear Sentinel-2 scenes are 3 Dec 2026 at Little Crow and 23 Nov 2026 at Cleve Hill, both newer than the Esri basemap (June 2025 and March 2025). Change pictures against a year earlier were made. Not in Drone View.
 - LiDAR: data-grid-gb #17 (towers tiles, offline tests green); the drone-view repository's #5 (TR06 measured ground tiles as a generation, not live). The LiDAR substation build was dispatched again at 02:53Z from a mirror and is running.
 
