@@ -55,3 +55,51 @@ PR #254 and homepage PR #63 were merged at about 23:33Z and 23:40Z, under the fi
 ## Also
 
 Lesson S14 (GridAtlas tests/ and the WebKit probes) is in `school/GA-S14.md`.
+
+# Part 2 (7 December 2026): Grid Explorer walk mode (order VR-1, addendum 59)
+
+## Study
+`school/GE-WALK-STUDY.md` (neural 194c727) covers:
+- which files do walk, wireframe and ground;
+- what works;
+- twelve walk bugs with repros;
+- what ENGINE-1 and LIDAR-1 can vendor verbatim, and what they cannot.
+
+I sent short notes to ART-1 (ENGINE-1) and LIDAR-1. ART-1 then asked for a pure-module cut of pylons-real.js in a new dated build, after tonight's ship. That is not started.
+
+## Grid Explorer: the new dated candidate (globalgrid2050 PR #258)
+- **What:** `energy-transition-simulator/202612070054`, a child of 202612062324. September, October and 202612062324 are untouched, and `latest/` and the homepage are unchanged.
+- **What it fixes:**
+  - the stuck joystick after a cancelled touch;
+  - TF4's three control fixes (it walked by itself after re-entry; eye height depended on frame rate; speed surged at the stick's rim);
+  - TF20's unknown ground: "ground height unknown", never 0 m;
+  - one animation loop instead of two;
+  - Walk, Drone and Map now leave first person;
+  - `#info` is no longer overwritten every frame;
+  - two-finger pitch and double-tap zoom are off while walking, with handlers and maximum zoom restored afterwards.
+- **For Drone View:** it adds `walk=1`, `bearing` and a checked `back` link, which accepts only the estate's own hosts.
+- **Guard:** passes locally (14 identities); the guard CI job is green.
+- **Browser run 6** (Chromium, 390x844, touch, before and after on one harness): the candidate passes A, B, C, D, E and G.
+- **Browser run 7 (probe H) passed:** walk=1 arrives walking at the given place, facing the bearing exactly, eye 1.7 m. "Back to Drone View" shows with the exact address. A foreign back address is refused. No page errors.
+- **After merging main:** #258 merged main after #253 landed (3c0d6868). It is clean and the guard is green.
+- **TF4's later additions are in:** the eye floor of 1.2 m on a step up; the real eye height is now shown when the map cannot come down to 1.7 m. TF4's node test passes 11 of 11.
+- **Open, not blocking:**
+  - After a cancelled touch in first person, both builds drift slightly under software rendering: 0.06 m (served) and 0.16 m (candidate). Not explained; to recheck on a phone.
+  - The floating-origin joystick that TF4 offered is not taken. It changes the feel, so it is for the owner to decide.
+- **My mistake:** I swapped my test script while its brun ticket waited. TF4's browser run imported that file, so TF4 lost a run.
+
+**Merge order** (also in `/tmp/vk/build/GE1/MERGE-ME`): #253, then #258, then close #256. #258 already contains #256.
+
+**Way back:** `git revert -m 1` on #258's merge commit.
+
+## Drone View: "Walk here" (cosmic pkg/GE1 d252cba, READY for I3)
+- **What:** one sheet row that opens Grid Explorer's walk at the camera's place and heading. The way back returns to the `#at` pose.
+- **Which build:** it points at 202612062324, with an honest note. A one-line hunk switches it to 202612070054 once #258 is served.
+- **Tests:** the node test passes 6 of 6.
+- **On train/5-pre 42d85f6, with the package and its hunks:** test_pilot_static plus its own test 131 passed; test_pilot_need 18 passed; owner rules (no-browser set) 20 passed and 2 xfailed.
+- **Status:** enqueued for I3 at 02:04Z. ci.sh was still waiting in its lock queue.
+- **Hunks:** pilot.html (lazy meta), pilot-sheet.js (optional, files the row under GO) and the BUILD switch.
+
+## Corrections
+- My first study said that leaving and entering in one go doubles the speed. Run 6 showed it doubles the work per frame, not the speed. The study is corrected.
+- My first `neural.py put` used a `SESSIONS/...` destination and landed nested. It is re-filed at the proper path.
