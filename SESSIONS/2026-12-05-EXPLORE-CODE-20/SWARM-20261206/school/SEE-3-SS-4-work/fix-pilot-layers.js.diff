@@ -1,0 +1,23 @@
+--- tree/tools/explore/theme/pilot-layers.js	2026-12-07 09:37:59.000000000 +0000
++++ fixtree/tools/explore/theme/pilot-layers.js	2026-12-07 10:51:44.432381254 +0000
+@@ -97,7 +97,7 @@
+     }
+     if (g.id === 'navigator') {
+       var t = tf1('imagery');
+-      if (t && viewIs('sat') && t.get() === false) return { state: 'on' };
++      if (viewIs('nav') || (t && viewIs('sat') && t.get() === false)) return { state: 'on' };
+       if (viewIs('sat') && imageryOffline()) return { state: 'on', note: 'shown by itself while imagery is offline' };
+       if (t) return { state: 'off' };
+       return { state: 'off', note: 'shown by itself when imagery is offline; its own switch comes with the slate ground (TF1)' };
+@@ -172,9 +172,9 @@
+         if (g.id === 'sat') { var im = tf1('imagery'); if (im && im.get() === false) im.set(true); }
+         if (!viewIs(g.id)) P.view.set(g.id);   // remembered, as the VIEW radio remembers it
+       } else if (g.id === 'navigator') {
+-        var t = tf1('imagery'); if (t && P.view && P.view.set) { if (!viewIs('sat')) P.view.set('sat'); t.set(false); }
++        if (P.view && P.view.set) { if (!viewIs('nav')) P.view.set('nav'); }
+       } else if (g.id === 'slate') {
+-        var s = tf1('ground'); if (s) s.set('slate');
++        if (P.view && P.view.set) { if (!viewIs('slate')) P.view.set('slate'); } else { var s = tf1('ground'); if (s) s.set('slate'); }
+       }
+       return groundToday(g).state;
+     }
