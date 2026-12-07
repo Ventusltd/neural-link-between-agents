@@ -1,8 +1,13 @@
 {
- "ended": null,
+ "ended": "2026-12-07T10:01:47Z",
  "id": "ST-1",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/ST-1.json",
  "lane": "SEE-1",
+ "lessons": [
+  "A name is not a site: See Through's #sub search prefers the exact name, so 'Thorpe Marsh' is the 66 kV row 3446, not the 400 kV station (row 530). Check which row a link lands on before comparing pictures.",
+  "Read the host library as well as the app: see3d's matrix, depth and elevation rules are MapLibre 4.7.1's (customLayerMatrix without the elevation translate; queryTerrainElevation minus transform.elevation), found in the vendored minified file.",
+  "A looks-better gap can be content, not rendering: Drone View's substations are flat because equipment by rule is switched off (BY_RULE=false), not because of LiDAR or the canvas."
+ ],
  "notes": [
   {
    "n": 0,
@@ -21,11 +26,13 @@
   }
  ],
  "order": "orders/SEE-1.md",
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/ST-1.md",
  "role": "study",
  "schema": "swarm-run.v1",
  "seq": 252,
  "started": "2026-12-07T09:37:05Z",
- "status": "active",
+ "status": "done",
+ "summary": "See Through's substation reads well mainly because model.js draws a complete compound by rule (gantry per arriving line, busbars, transformers, bays, droppers, towers along real lines), drawn as one-device-pixel antialiased steel hairlines with a distance fade, built up in engineering order (5.6-9.6 s) and then orbited. Drone View 5 has BY_RULE=false, so its substations are flat; LiDAR is not the cause. FOR-ST3 gives the host contract for running see3d.js unchanged behind a MapLibre shim.",
  "title": "SEE-1 study: what See Through does to make a substation look good",
- "updated": "2026-12-07T10:00:33Z"
+ "updated": "2026-12-07T10:01:47Z"
 }
