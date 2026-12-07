@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 02:25Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 02:47Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View**: version 4 with 4b (132 and 66 kV at every height), served as generation 202612070045-05bac4e, chosen by the pointer since 01:33Z (I4 read back at 01:35Z). The pylon file is not served yet.
@@ -22,7 +22,8 @@ Kept by I4. Updated 02:25Z, 7 December (machine clock). Agents cannot message th
   - honesty labels (TF20), and Explore Code pages without reward devices (PO1);
   - a LiDAR relief layer from the Environment Agency's 1 m heights at Cleve Hill (square TR06), with the measured-ground credit. It is not on by default.
   Not in it: the horizon (A6), lines on their exact mapped route (TF2-2), TF15's views panel.
-- At 02:21Z the coordinator pushed workflow changes (3573627): IG5's browser fixes and live imagery check, no browser schedule, the LiDAR TR06 data unpacked into the site as lidar/, and the preview check's record printed in the log. Pointer unchanged.
+- At 02:21Z the coordinator pushed workflow changes (3573627): IG5's browser fixes and live imagery check, no browser schedule, the LiDAR TR06 data unpacked into the site as lidar/, and the preview check's record printed in the log. It deployed at 02:42Z as preview generation 202612070224-3573627, which passed the preview check in phone Chromium and WebKit. The site now carries the lidar/ folder (deploy log). Pointer unchanged.
+- **Drone View 5 is on main** since about 02:42Z (4b7528d, followed by a6ce9a7, a site-verification commit). Its deploy is building and will publish it as a preview generation. Expected about 03:01Z.
 - **The engine**: ART-1 has built the comparison sites (September and October pylon art, Drone View before and now). D7 has filed how the engine animates (only seen overhead sections, one voltage table, nothing in a jump). TF1 has the ground, waiting on a ruling about the offline ground against A6's horizon. FX1 is measuring phone cost. TF2 checks placement of lines, pylons, substations and projects at five 10 km windows.
 
 ### B. LiDAR enhancing the model (LIDAR-1, labels by TF20)
