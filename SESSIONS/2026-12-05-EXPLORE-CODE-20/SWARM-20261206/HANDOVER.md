@@ -1,4 +1,4 @@
-# HANDOVER, 7 Dec 2026 about 09:50Z (sections 2 and 3 kept current by the old chat's HANDOVER role, last 11:53Z): from the overnight coordinator to the close-out chat
+# HANDOVER, 7 Dec 2026 about 09:50Z (sections 2 and 3 kept current by the old chat's HANDOVER role, last 12:04Z): from the overnight coordinator to the close-out chat
 
 The owner asked at 09:43, verbatim: "Scope a review for fresh chat and to support via neural I am worried we have exhausted context here basically implant yourself in new chat so we can close out oustanding issues".
 
@@ -48,7 +48,7 @@ SW below means this folder: `SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206`
 
 ## 2. Agents still running in the old chat (you cannot message them)
 
-Kept current by the old chat's HANDOVER role (COORD-INT, owner addendum 80). Last checked 11:53Z (machine clock) against the ledger
+Kept current by the old chat's HANDOVER role (COORD-INT, owner addendum 80). Last checked 12:04Z (machine clock) against the ledger
 (runs/*.json), the pkgs/ folder, LIVE-LOG and the GitHub REST API. Since 11:02Z the two chats talk only through the handshake
 (ops/HANDSHAKE.md; link up: O-002 READY and its ACK at 11:02Z). LIA-1 is the old chat's liaison and LIAISON-2 its backup.
 Each lane writes reports to SW/school/ or SW/reports/, and each READY package as `git format-patch` with a READY.md to
@@ -57,12 +57,12 @@ SW/pkgs/<lane>/. One line per package, with its state: SW/pkgs/INDEX.md.
 Orders: SW/orders/VR-2.md, SEE-1.md, JOY-1.md, SEE-2.md, SEE-3.md, FLY-1.md, VEH-1.md, COORD-INT.md; the link itself is
 ops/HANDSHAKE.md.
 
-| Lane | Job | State at 11:53Z | Lands in | Due (Z) |
+| Lane | Job | State at 12:04Z | Lands in | Due (Z) |
 |---|---|---|---|---|
-| V2-INT | Integrator and release; holds WP01 (only cosmic pusher). | Running. Coordinator's ruling 11:36Z: Drone View 6 ships without TF2-4 for now. V2-INT's ca69327 (DV6 without TF2-4) is being pushed as a preview, guard running; it is not on GitHub at 11:52Z (cosmic main still 25f97a2). Chain rebased onto it: slice 6g = V2-G d7d901a + V2-L1 42697e9, cf9b936; 6j = JOY-1 91b3bc8; 6d = V2-D c3d7be5. The d507c6b chain is superseded. Reads back the 12:34Z rebuild. | cosmic main, LIVE-LOG, PUSH-LOG | 15:00 |
-| V2-L1 | Cleve Hill TR06 LiDAR ground by eye. | READY: verdict good with caveats; relief fix pkg/V2-L1 2705a9a with READY.md in pkgs/V2-L1. Now in V2-INT's slice 6g after V2-G (42697e9, cf9b936). | school/V2-L1-LIDAR-GROUND.md, pkgs/V2-L1 | 13:00 |
+| V2-INT | Integrator and release; holds WP01 (only cosmic pusher). | Running. Coordinator's ruling 11:36Z: Drone View 6 ships without TF2-4 for now. V2-INT's ca69327 (DV6 without TF2-4) is on cosmic main since 11:54Z as the preview; explore-code 47814675095 and drone-view-browser 47814675106 run, V2-QA watching. Chain rebased onto it: slice 6g = V2-G d7d901a + V2-L1 42697e9, cf9b936; 6j = JOY-1 91b3bc8; 6d = V2-D c3d7be5. The d507c6b chain is superseded. Reads back the 12:34Z rebuild. | cosmic main, LIVE-LOG, PUSH-LOG | 15:00 |
+| V2-L1 | Cleve Hill TR06 LiDAR ground by eye. | READY: verdict good with caveats; relief fix pkg/V2-L1 2705a9a with READY.md in pkgs/V2-L1. Now in V2-INT's slice 6g after V2-G (42697e9, cf9b936), ci.sh GREEN (CIQ 12:01Z). | school/V2-L1-LIDAR-GROUND.md, pkgs/V2-L1 | 13:00 |
 | V2-L2 | Verdicts on the three LiDAR substation models. | Work complete 10:00Z; verdicts filed. The ledger record stays open: its Write was refused, and finishing a refused step needs the owner, so OWNER-Q holds it. | school/V2-L2-SUBSTATION-MODELS.md | done |
-| V2-L3 | LiDAR substation massing layer; drone-view data PR. | Running. Massing layer pkg/V2-L3 e659988 (local, not yet in pkgs/). drone-view #11 was closed unmerged at 11:30:28Z on the coordinator's ruling (meshes stay in data-grid-gb); its re-cut without mesh.glb is drone-view #13, open. | pkgs/V2-L3, drone-view #11 | 14:00 |
+| V2-L3 | LiDAR substation massing layer; drone-view data PR. | Running. Massing layer now filed in pkgs/V2-L3 (6 patches). drone-view #11 was closed unmerged at 11:30:28Z on the coordinator's ruling (meshes stay in data-grid-gb); its re-cut without mesh.glb is drone-view #13, open. | pkgs/V2-L3, drone-view #11 | 14:00 |
 | V2-S1 | Site imagery into drone-view by PR, then a check of every picture. | Done. drone-view #9 (52fbae78) and #10 (80212153) merged 10:05Z; data-grid-gb #24 merged 09:20Z. Check: no hold, 6 views with caveats. imagery/current.json still names nothing (DATA's publish step). | school/V2-S1-SATELLITE-CHECK.md | done |
 | V2-S2 | Dated satellite views on arrival (Little Crow, Cleve Hill). | Running. TRAIN stacks it at 9c6089b (train/dv7-s2 81ef138 on V2-INT's c3d7be5). pkgs/V2-S2 now holds 10 patches, still no READY.md. Its newer head 869d8aa is held out: combined with V2-S3 it turns test_flood_views.mjs:165 red (TRAIN's finding, 11:17Z). pkgs/V2-S2 holds a workflow patch 8b068a0 (the same job as DATA's) and no READY.md yet. | pkgs/V2-S2 | 14:00 |
 | V2-S3 | Flood views, labelled honestly. | READY 10:47Z: pkg/V2-S3 f04b5e8 with two hot-file hunks. Stacked by TRAIN as train/dv7-s2s3 b37e1eb. | pkgs/V2-S3, school/V2-S3-FLOOD.md | done |
@@ -76,7 +76,7 @@ ops/HANDSHAKE.md.
 | ST-5 | CI/CD probe for the See Through version. | READY 10:55Z: workflow package (the coordinator pushes it), re-aimed at STV-1's deep-link shift. Its checks for STV-1's preview were handed to V2-QA. | pkgs/ST-5, school/SEE-1-QA.md | done |
 | JOY-1 | Grid Explorer's joystick in Drone View; FAST becomes a plain accelerator. | READY 10:41Z: pkg/JOY-1 448f4dd, V2-INT slice 6j 91b3bc8. The close-out chat's accepted claim N-003 pushed cosmic test/new-joy1-webkit 66139dc (JOY-1's patch on d027a44) for one WebKit run, drone-view-browser 47809731991: completed with failure; NEW's diff finds no regression against main's runs 47793019457, 47740773735 and 47737099757 (school/CLOSEOUT-JOY-WEBKIT.md, N-006). | pkgs/JOY-1, school/JOY-1-COMPARE.md | done |
 | STV-1 | Sole implementer: See Through switch by deep link (SEE-2, addenda 73 to 75). | Running since 10:38Z on cosmic 25f97a2. It hears only from BOARD's brief, school/SEE-3-BRIEF-FOR-STV1.md, published 11:08Z. BOARD accepted its R4 (the switch is the link itself, SS-1's pattern); it links the dated edition see-through/202611020012/ (coordinator's engineering ruling). | pkgs/STV-1 | READY about 12:30 |
-| FLY-1 | Smoother satellite flight, no black marks (addendum 77). | Running since 10:42Z: an .mjs study, then one implementation. | orders/FLY-1.md | - |
+| FLY-1 | Smoother satellite flight, no black marks (addendum 77). | Running since 10:42Z: an .mjs study, then one implementation (pkg/FLY-1 3f51752, local; merges clean with pkg/VEH-1 7879d17, headless tests pass). | orders/FLY-1.md | - |
 | VEH-1 | National-scale vehicle on JOY-1's accelerator (addendum 78). | Running since 10:48Z on pkg/VEH-1 from 448f4dd: a national gear (pilot-national.js, lazy). It also owns the hyperjump intermittent (LIVE-LOG). | orders/VEH-1.md | - |
 | LIA-1 | Old chat's liaison on the handshake (addendum 79). | Running since 10:57Z. O-002 READY sent; NEW's N-002 decisions are with the coordinator. | ops/HANDOVER-STATUS.md | 16:00 |
 | COORD-INT roles (addendum 80) | BOARD (was SS-10), TRAIN (SS-1), CIQ (SS-2), DATA (SS-3), QA-B (SS-4), GE (SS-5), OWNER-Q (SS-6), HANDOVER (SS-7), RELEASE (SS-8), LIAISON-2 (SS-9). | Running since about 11:00Z. The ten short SEE-3 studies are in school/SEE-3-SS-*.md; BOARD published the STV-1 brief at 11:08Z and keeps ops/BOARD.md every 15 minutes. GE prepared the Grid Explorer promotion for the owner (pkgs/GE, not done). DATA is ready (reports/DATA.md): drone-view #12 (imagery pointer) and the unpack workflow patch (pkgs/DATA). RELEASE opened cvaa #13. GE's WebKit walk run 47806023721 is running (dispatched 11:02Z). RELEASE has claimed the CVAA PR 12 re-cut. TRAIN handed back at 11:53Z with its queue blocked on other lanes: train/dv7-s2 81ef138 and train/dv7-s2s3 b37e1eb on V2-INT's c3d7be5 (pkgs/TRAIN); CIQ runs the chain in order. RELEASE is ready: the final CVAA pin 86ba655 goes on trial on TRAIN commits. | ops/BOARD.md, ops/OWNER-QUEUE.md, pkgs/TRAIN | 16:00 |
@@ -85,7 +85,7 @@ Permission prompts from these agents appear in the old chat, and only the owner 
 
 ## 3. What to close out (the review scope)
 
-Take these in order. Each says when it is done. The state after each item is as of 11:53Z.
+Take these in order. Each says when it is done. The state after each item is as of 12:04Z.
 
 **A. Drone View 6 to live.**
 - Steps: preview `25f97a2`, then V2-QA green, then the pointer move with the SHELL-1a shell-change record, then a read-back from the job log.
@@ -98,8 +98,9 @@ Take these in order. Each says when it is done. The state after each item is as 
     2.5 km up. It is ops/OWNER-QUEUE.md Q1, asked 10:50Z.
   - Evidence for his answer: V2-QA's satellite sheet of live and DV6 at 5, 12 and 26 km (run 47806996037): 12/12 ok
     per target and engine, logs equal.
-  - Coordinator's ruling 11:36Z: DV6 ships without TF2-4 for now. V2-INT's ca69327 is being pushed as a preview (guard
-    running; not on GitHub at 11:52Z). The pointer moves after its preview check; d507c6b's chain is superseded.
+  - Coordinator's ruling 11:36Z: DV6 ships without TF2-4 for now. V2-INT's ca69327 has been on cosmic main since 11:54Z
+    as the preview (explore-code 47814675095, drone-view-browser 47814675106). The pointer moves after its preview check;
+    d507c6b's chain is superseded.
   - TF2-4 itself waits for the owner (Q1).
   - Live is still Drone View 5, generation 202612070246-a6ce9a7; cosmic main is still 25f97a2.
 
@@ -135,9 +136,9 @@ Take these in order. Each says when it is done. The state after each item is as 
   - promoting latest/, which is the owner's call (OWNER-QUEUE Q5); GE prepared it in pkgs/GE (not done).
 
 **F. LiDAR.**
-- V2-L1: good with caveats; the relief fix pkg/V2-L1 2705a9a is READY and in V2-INT's slice 6g after V2-G (42697e9, cf9b936).
+- V2-L1: good with caveats; the relief fix pkg/V2-L1 2705a9a is READY and in V2-INT's slice 6g after V2-G (42697e9, cf9b936), ci.sh GREEN.
 - V2-L2: verdicts filed.
-- V2-L3: the massing layer, only for sites V2-L2 passes (pkg/V2-L3 e659988). Its data PR is now drone-view #13, the re-cut of #11 without mesh.glb (the coordinator's ruling: meshes stay in data-grid-gb). DATA had checked #11: data identical to data-grid-gb ad65a33, clean with #12, size guard GREEN.
+- V2-L3: the massing layer, only for sites V2-L2 passes (6 patches in pkgs/V2-L3). Its data PR is now drone-view #13, the re-cut of #11 without mesh.glb (the coordinator's ruling: meshes stay in data-grid-gb). DATA had checked #11: data identical to data-grid-gb ad65a33, clean with #12, size guard GREEN.
 - ST-4 is done.
 - The next lidar-substations run is allowed only after 00:00Z on 8 December (R5), with source=sourcecoop and snapshot=true. It carries #23's gantry fix; data-grid-gb #23 was merged at 09:20Z.
 
