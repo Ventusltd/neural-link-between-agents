@@ -40,7 +40,7 @@
   "ready": 76,
   "stopped": 1
  },
- "generated": "2026-12-07T02:29:11Z",
+ "generated": "2026-12-07T02:29:44Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -11281,6 +11281,11 @@
      "n": 2,
      "t": "2026-12-07T02:27:14Z",
      "text": "Pass 2b 02:26Z (urgent, sent): Z3's DV5 push (4b7528d, guard from 02:22:49Z) would have cancelled drone-view-browser 47735034063 (3573627, first fixed-rig run = the 4c baseline for green condition 4, first live Esri check); DV5's deploy queues behind 47735034056 anyway, so holding costs nothing. Coordinator stopped the push at 02:26:27Z (rc=143); re-push after the run. Ruled: B06's two tile tests are judged on their own in DV5's run, not as inherited."
+    },
+    {
+     "n": 3,
+     "t": "2026-12-07T02:29:44Z",
+     "text": "Pass 3 02:31Z (sent): (1) every WebKit job on the fixed rig fails at launch (run 47735034063: sheet/live/walk webkit, webkit 1-6; libicudata.so.78) because the old workflow on ubuntu-latest = 26.04 saved WebKit under pw-Linux-1.63.0-webkit and the new ubuntu-24.04 jobs restore it: delete that cache entry before the DV5 push; judge DV5 WebKit reds on their own. (2) First real-satellite proof in Chromium on GitHub: live 4b 12/12 cells 163 Esri tiles, 4c preview 12/12 211 tiles, 0 failed, 0 page er"
     }
    ],
    "role": "why helper; builds, pushes and merges nothing",
@@ -11289,8 +11294,8 @@
    "started": "2026-12-07T01:41:55Z",
    "status": "active",
    "title": "Why helper (replaces H1): keep the night's work true to the owner's intent, VR-1, until 05:15Z",
-   "turns": 3,
-   "updated": "2026-12-07T02:27:14Z",
+   "turns": 4,
+   "updated": "2026-12-07T02:29:44Z",
    "used_by": []
   },
   {
