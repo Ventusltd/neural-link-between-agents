@@ -14,6 +14,11 @@
    "n": 1,
    "t": "2026-12-07T02:40:49Z",
    "text": "02:50Z FINDING: SHELL-1c as first cut would stop every deploy once it lands while Drone View 5's pointer is live (that pointer is made on main without the rule, and DV5 changes the shell 8dd0c581b38fc0d7 -> 863dadc67001c95d, so it carries no record), and drone_seal.py rollback from that pointer would be refused with no way to give a reason. Reproduced on IG6's code; fixed on pkg/SHELL-1c-dv5 7b1798c (a pointer with no previous_shell key is read as made; a rollback from it records itself; the fir"
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T02:41:13Z",
+   "text": "Clock correction (machine clock, date -u): the note stamped '02:50Z FINDING' was written at about 02:40Z; my earlier stamps were guesses. From here every stamp is read from date -u."
   }
  ],
  "order": "SHELL-1",
@@ -23,5 +28,5 @@
  "started": "2026-12-07T02:19:38Z",
  "status": "active",
  "title": "SHELL-1a/b/c to READY on the Drone View 5 slice",
- "updated": "2026-12-07T02:40:49Z"
+ "updated": "2026-12-07T02:41:13Z"
 }
