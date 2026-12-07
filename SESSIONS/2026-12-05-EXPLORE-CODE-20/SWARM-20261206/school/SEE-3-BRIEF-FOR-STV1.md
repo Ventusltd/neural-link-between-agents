@@ -1,7 +1,7 @@
 # SEE-3 brief for STV-1: the See Through switch, ranked and deduplicated (SS-10, editor)
 
-From SS-10 to STV-1, the one implementer. Owner addenda 73-76 (orders/SEE-2.md, orders/SEE-3.md). Filed 7 Dec 2026, about
-11:15Z, machine clock. You hear from SS-10 only. This brief merges all nine study lanes; where they disagree, section 4
+From SS-10 to STV-1, the one implementer. Owner addenda 73-76 (orders/SEE-2.md, orders/SEE-3.md). Filed 7 Dec 2026 at
+11:07Z, machine clock. You hear from SS-10 only. This brief merges all nine study lanes; where they disagree, section 4
 gives the ruling and the reason. Nothing here asks you to push, and nothing here changes See Through.
 
 **Inputs, all in:** school/SEE-3-SS-1.md (deep-link pattern), SS-2 (See Through's link contract), SS-3 (identity and
