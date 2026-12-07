@@ -1,0 +1,108 @@
+From 9c6089bd799df82fca6daef8b4f48dfb7ed857d6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:39:30 +0000
+Subject: [PATCH 6/8] Drone View dated views: the change picture's caveat on
+ screen whenever it is shown (V2-S1's check: the Cleve Hill change is the
+ tide, not construction; V2-S2)
+
+- pilot-dated.js: the strip of a change picture reads "a fall is not proof of construction: tides, seasons, harvests and
+  haze change it too" before its licence line; PILOT.dated.views() carries each view's manifest notes and the caveat.
+- pilot-layers.js: the change picture's row carries the same caveat first.
+- test_dated_views.mjs: the strip and the panel row of the change picture say it; no other view does. 47 checks on the
+  fixture and on drone-view's imagery/sites/202612070325-47741748570 (DATED_FIXTURE); test_layers_panel 40 checks.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/headless/test_dated_views.mjs |  6 ++++--
+ tools/explore/theme/pilot-dated.js                | 10 +++++++---
+ tools/explore/theme/pilot-layers.js               |  2 +-
+ 3 files changed, 12 insertions(+), 6 deletions(-)
+
+diff --git a/tools/explore/theme/headless/test_dated_views.mjs b/tools/explore/theme/headless/test_dated_views.mjs
+index a7a6c19..96581cf 100644
+--- a/tools/explore/theme/headless/test_dated_views.mjs
++++ b/tools/explore/theme/headless/test_dated_views.mjs
+@@ -171,9 +171,9 @@ if (fs.existsSync(MODULE)) {
+   const before = asked(page).length;
+   page.click('[data-p-dated-act="older"]');
+   page.until(() => PILOT.dated.status().frame.drawn > 0, { what: 'the change picture drawn', idle: 20 }); page.run(200);
+-  t.ok('older: the change picture, both dates, "not a classification", 2 of 5', () => {
++  t.ok('older: the change picture, both dates, "not a classification", its caveat on screen, 2 of 5', () => {
+     const s = strip(page); assert.equal(s.view, CHANGE_LC); assert.match(s.text, /Change, 28 Nov 2025 to 3 Dec 2026 \(not a classification\)/);
+-    assert.match(s.text, /Contains modified Copernicus Sentinel data 2025-2026 · not live · 2 of 5/);
++    assert.match(s.text, /a fall is not proof of construction: tides, seasons, harvests and haze change it too · Contains modified Copernicus Sentinel data 2025-2026 · not live · 2 of 5/);
+   });
+   t.ok('drawn from its one picture on the box\'s corners: one file, the one it lists', () => {
+     assert.deepEqual(asked(page).slice(before), ['repd-6557/s2/change-20251128-20261203.png']); assert.equal(status(page).frame.from, 'box');
+@@ -212,6 +212,8 @@ if (fs.existsSync(MODULE)) {
+     assert.deepEqual(v.map(x => x.state), ['on', 'off', 'off', 'off', 'off']);
+     v.forEach(x => { assert.match(x.text, /Contains modified Copernicus Sentinel data/); assert.match(x.text, /SHA-256 [0-9a-f]{12}/); assert.deepEqual(checkLayerRow(x.text, DS[x.state]), [], x.text); });
+     assert.match(v[2].text, /^Sentinel-2 true colour, captured 22 Sep 2026 \(10 m\), newer than the basemap /, v[2].text);
++    assert.match(v[1].text, /^Change in vegetation index, 28 Nov 2025 to 3 Dec 2026 .* a fall is not proof of construction: tides, seasons, harvests and haze change it too · /, v[1].text);
++    assert.ok(!/a fall is not proof/.test(v[0].text + v[2].text), 'the caveat is the change picture\'s alone');
+   });
+   page.click(`[data-p-dated-view="${CHANGE_LC}"]`); page.run(400); r = rows();
+   t.ok('a tap on a view\'s row shows that view (one at a time)', () => { assert.equal(status(page).on, CHANGE_LC); assert.equal(r.find(x => x.id === CHANGE_LC).checked, 'true'); assert.equal(r.filter(x => x.checked === 'true' && x.id !== 'dated').length, 1); });
+diff --git a/tools/explore/theme/pilot-dated.js b/tools/explore/theme/pilot-dated.js
+index 63873f6..19aa7ec 100644
+--- a/tools/explore/theme/pilot-dated.js
++++ b/tools/explore/theme/pilot-dated.js
+@@ -59,6 +59,8 @@
+     refused: '?dated= names a host this page does not read dated pictures from',
+     notLive: 'not live',
+     satOnly: 'drawn in the Satellite view only (VIEW)',
++    // the change picture's caveat, on screen whenever it is shown (V2-S1's check: the Cleve Hill change is the tide)
++    change: 'a fall is not proof of construction: tides, seasons, harvests and haze change it too',
+     navigator: 'not drawn over the dark view navigator: choose Satellite in VIEW'
+   };
+ 
+@@ -159,11 +161,12 @@
+       if (d && t.indexOf(human(d)) < 0) t += ', captured ' + human(d);
+       if (rel === 'newer' && v.newer_than_basemap !== false) t += ', newer than the basemap'; else if (rel === 'older') t += ', older than the basemap';
+       var src = v.source && typeof v.source === 'object' ? v.source : {}, file = plan.box || (plan.zooms.length ? plan.tiles[Object.keys(plan.tiles)[0]] : null);
++      var notes = (Array.isArray(v.notes) ? v.notes : []).filter(function (n) { return typeof n === 'string' && !/^role: /.test(n); });
+       var fm = m.files && file && m.files[file] ? m.files[file] : null;
+       out.push({ id: String(v.id), kind: v.kind, date: d, earlier: earlier, rel: rel, basemap: bm, title: t, credit: credit,
+                  licence: String(v.licence || ''), item: src.item || src.newer || '', earlierItem: src.earlier || '',
+                  catalogue: src.catalogue || '', plan: plan, offer: !why, why: why,
+-                 file: file, sha256: fm && typeof fm.sha256 === 'string' ? fm.sha256 : null,
++                 file: file, sha256: fm && typeof fm.sha256 === 'string' ? fm.sha256 : null, notes: notes,
+                  short: v.kind === 'change' ? 'Change, ' + human(earlier) + ' to ' + human(d) + ' (not a classification)'
+                    : 'Sentinel-2, ' + human(d) + (rel === 'newer' && v.newer_than_basemap !== false ? ', newer than the basemap' : rel === 'older' ? ', older than the basemap' : '') });
+     });
+@@ -276,7 +279,8 @@
+       var v = c.view, st = tileState();
+       html = '<div class="p-dated" role="group" aria-label="Dated view of this site" data-p-dated="strip" data-p-dated-view="' + esc(v.id) + '">' +
+         btn('older', '‹', 'Older picture', c.i >= c.n - 1) +
+-        '<span class="p-dated-t" title="' + esc(v.title) + '"><b>' + esc(v.short) + '</b><small>' + esc(v.credit) + ' · ' + WORDS.notLive + ' · ' + (c.i + 1) + ' of ' + c.n +
++        '<span class="p-dated-t" title="' + esc(v.title) + '"><b>' + esc(v.short) + '</b><small>' + (v.kind === 'change' ? esc(WORDS.change) + ' · ' : '') +
++        esc(v.credit) + ' · ' + WORDS.notLive + ' · ' + (c.i + 1) + ' of ' + c.n +
+         (st ? ' · ' + esc(st) : '') + (satView() ? '' : ' · ' + esc(notHere())) + '</small></span>' +
+         btn('newer', '›', 'Newer picture', c.i <= 0) + btn('off', '×', 'Back to the basemap') + '</div>';
+     } else if (S.prompt && S.prompt === S.here) {
+@@ -478,7 +482,7 @@
+       return { id: v.id, kind: v.kind, title: v.title, short: v.short, date: v.date, earlier: v.earlier, credit: v.credit, licence: v.licence,
+                source: v.kind === 'change' ? 'Copernicus Sentinel-2 L2A scenes ' + v.earlierItem + ' and ' + v.item : 'Copernicus Sentinel-2 L2A scene ' + v.item,
+                newer_than_basemap: v.rel === 'newer' && v.title.indexOf('newer than the basemap') >= 0, basemap: v.basemap,
+-               sha256: v.sha256, file: v.file, offer: v.offer,
++               sha256: v.sha256, file: v.file, offer: v.offer, notes: v.notes.slice(), caveat: v.kind === 'change' ? WORDS.change : '',
+                state: !v.offer ? 'not loaded' : on ? 'on' : 'off', note: !v.offer ? v.why : on ? (tileState() || 'drawn over the basemap inside the box') : '' };
+     });
+   }
+diff --git a/tools/explore/theme/pilot-layers.js b/tools/explore/theme/pilot-layers.js
+index 955636a..a02ca91 100644
+--- a/tools/explore/theme/pilot-layers.js
++++ b/tools/explore/theme/pilot-layers.js
+@@ -297,7 +297,7 @@
+     return '<p class="p-sheet-dim">Dated views of this site (5 x 5 km): one at a time, over the satellite picture inside the box; not live</p>' +
+       list.map(function (v) {
+         var on = v.state === 'on', fixed = !v.offer, st = v.state === 'not loaded' ? 'not-loaded' : v.state;
+-        var sub = (v.credit ? v.credit + ' · ' : '') + (v.licence ? v.licence + ' · ' : '') + (v.source ? v.source + ' · ' : '') +
++        var sub = (v.caveat ? v.caveat + ' · ' : '') + (v.credit ? v.credit + ' · ' : '') + (v.licence ? v.licence + ' · ' : '') + (v.source ? v.source + ' · ' : '') +
+           (v.sha256 ? 'SHA-256 ' + v.sha256.slice(0, 12) + ' · ' : '') + (on ? 'on' : v.state === 'not loaded' ? 'not loaded' : 'off') + (v.note ? ' · ' + v.note : '');
+         return '<button type="button" class="p-sheet-row p-sheet-sw" role="switch" aria-checked="' + on + '" data-p-dated-view="' + esc(v.id) + '"' +
+           ' data-p-state="' + esc(st) + '"' + (fixed ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(v.title + ', ' + sub) + '">' +
+-- 
+2.43.0
+
