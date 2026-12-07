@@ -195,4 +195,18 @@ Notes on these files:
 2. "Estimates never animate" (GRIDATLAS-WAY.md:85). see3d animates by-rule plant. The owner's adoption ruling (addendum 71) may cover this; record the ruling in the READY.
 3. The network. On the first entry see3d fetches 1.18 MB of outlines (possibly a second copy), up to 6.0 MB raw or 1.4 MB gzip of line files, and may POST to Overpass. All of this happens after the page has loaded, so it is off the first-load budget, but a phone pays for it on arrival.
 
+## 11. Data next to the scripts, and the photon rule (added 09:58Z)
+
+- see3d reads data/substations-footprints.odbl.json and data/osm/ only from BASE, the folder see3d.js was loaded from (s:20-21, s:37, s:62-63). There is no override.
+- The photon rule says big datasets are never copied into cosmic; they are streamed (CARRY/PILOT-200-BRIEF.md:24; pilot-grid.js:4). Vendoring the scripts beside a copied data/ folder (1.34 MB of OpenStreetMap ODbL data) would break it.
+- Two ways to keep see3d.js unchanged without copying the data into cosmic:
+  - (a) A narrow fetch wrapper in the adapter that rewrites only the URLs beginning with BASE + 'data/', sending them to the frozen See Through edition on GitHub Pages (https://ventusltd.github.io/kuiper-belt/see-through/202611020012/data/...). A new edition is a new folder, so those bytes stay as at 55cd1ee. The outline file could instead go to the globalgrid2050@9a12d0e copy that Drone View already streams (the same blob, 3ac172cd), which also avoids downloading it twice.
+  - (b) The build puts data/ into the generation from kuiper-belt@55cd1ee. It lands in the generation, not the git tree, but it is a workflow change, which is Z1's.
+- I recommend (a): it is the smallest and needs no workflow change. Either way, say which in the READY.
+- Loading the three scripts straight from the edition URL (so BASE is the edition folder) would need no rewrite, but it is not vendoring, so it does not meet ruling 1 of addendum 71.
+
+## 12. Depth against the ground
+
+In See Through, MapLibre draws its terrain mesh with LEQUAL depth writes in depthRangeFor3D (ML drawTerrain), the same range it gives '3d' custom layers. A hill therefore hides the wires behind it. A separate overlay canvas has no such ground depth, so towers behind a hill would show through. At flat sites like Thorpe Marsh this does not matter. If it ever does, draw a depth-only ground mesh from PILOT.ground samples before render.
+
 Not a vaccine: a reading of the code for the implementer, a one-off.
