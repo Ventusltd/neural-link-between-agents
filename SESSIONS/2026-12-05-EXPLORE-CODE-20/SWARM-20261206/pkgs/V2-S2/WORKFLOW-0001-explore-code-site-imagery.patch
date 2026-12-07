@@ -1,4 +1,4 @@
-From 8b068a0c23bca05344592d933b99aceffe71b3bb Mon Sep 17 00:00:00 2001
+From 7c9f4f10e9a80d09337d09ff2c0b1614e46c858b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 7 Dec 2026 11:16:46 +0000
 Subject: [PATCH] explore-code: unpack the site-imagery generation drone-view's
@@ -13,27 +13,30 @@ the site's root, beside lidar/. One step after each LiDAR step (the fast job and
 - Fetched with git (depth 1, blob:none, two paths checked out: imagery/current.json, then the folder it names); no
   action added, no token, no permission changed, no trigger changed.
 - Kept only if every check passes: the pointer's schema and generation; index.json's SHA-256 equal to the pointer's; the
-  index not_live; the pointer's sites in the index; each manifest's SHA-256 equal to the index's; every file a manifest
+  pointer listing exactly the index's sites (Drone View offers a box from the index, its one read before opt-in, and
+  reads the pointer only after); the index not_live; each manifest's SHA-256 equal to the index's; every file a manifest
   lists present with its bytes and SHA-256; no link and no path outside the folder; at most 20,000,000 bytes (drone-view
   imagery/README.md: 20 MB a generation). Then the folder is copied byte for byte, with the pointer as current.json.
 - Anything else: no site-imagery/ folder and one warning; the step still passes, and Drone View says "not published on
   this site". Adds 12,452,327 bytes (13 MB) to the site today.
-Tested on this machine with the step's own text (bash -eo pipefail, as Actions runs it): at a60fa102 "site-imagery:
-generation 202612070325-47741748570, 2 sites, 12452327 bytes, 6 caveats"; at drone-view main 8021215 (pointer names
-nothing) and at a local copy with one tile byte changed: no folder, the warning, exit 0.
+Tested on this machine with the step's own text as parsed from this file (bash -eo pipefail, as Actions runs it): at
+a60fa102 "site-imagery: generation 202612070325-47741748570, 2 sites, 12452327 bytes, 6 caveats" (162 files; Drone View's
+test_dated_views.mjs then passes 60 checks on that folder); at drone-view main 8021215 (the pointer names nothing), at a
+local copy with one tile byte changed, and at one whose pointer lists one site of two: no folder, the warning, exit 0.
+CVAA (pin 1278b447a7e6) on main 25f97a2 with this commit: GREEN, 0 broken.
 Way back: revert this commit (site-imagery/ is no longer added; Drone View says not published on this site).
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
 ---
- .github/workflows/explore-code.yml | 124 +++++++++++++++++++++++++++++
- 1 file changed, 124 insertions(+)
+ .github/workflows/explore-code.yml | 126 +++++++++++++++++++++++++++++
+ 1 file changed, 126 insertions(+)
 
 diff --git a/.github/workflows/explore-code.yml b/.github/workflows/explore-code.yml
-index e9d0d5f..71d40a9 100644
+index e9d0d5f..4e3d7c0 100644
 --- a/.github/workflows/explore-code.yml
 +++ b/.github/workflows/explore-code.yml
-@@ -141,6 +141,68 @@ jobs:
+@@ -141,6 +141,69 @@ jobs:
            fi
            rm -rf _work/lidar
            du -sh _site
@@ -47,11 +50,12 @@ index e9d0d5f..71d40a9 100644
 +          # Adds only _site/site-imagery/ (outside explore-code/, so no Drone View generation or seal is touched): the
 +          # generation the pointer names, byte for byte, and the pointer beside it as current.json (its on-screen caveats).
 +          # Drone View's dated and flood views read site-imagery/index.json (pilot-dated.js, pilot-flood.js). Checked
-+          # before anything is kept: the pointer's index SHA-256, each manifest's SHA-256 against the index, every file a
-+          # manifest lists (bytes and SHA-256), not_live, no path outside the folder, and at most 20,000,000 bytes (drone-view
-+          # imagery/README.md: 20 MB a generation). Anything else means no site-imagery/ folder, and Drone View says "not
-+          # published on this site". Data: Copernicus Sentinel-2 and Sentinel-1 ("Contains modified Copernicus Sentinel
-+          # data <year>" on each view) and Environment Agency flood zones, credited per view; no Esri bytes.
++          # before anything is kept: the pointer's index SHA-256, the pointer listing exactly the index's sites, each
++          # manifest's SHA-256 against the index, every file a manifest lists (bytes and SHA-256), not_live, no path
++          # outside the folder, and at most 20,000,000 bytes (drone-view imagery/README.md: 20 MB a generation).
++          # Anything else means no site-imagery/ folder, and Drone View says "not published on this site".
++          # Data: Copernicus Sentinel-2 and Sentinel-1 ("Contains modified Copernicus Sentinel data <year>" on each view)
++          # and Environment Agency flood zones, credited per view; no Esri bytes.
 +          rm -rf _work/imagery _site/site-imagery && mkdir -p _work/imagery
 +          if git -C _work/imagery init -q && git -C _work/imagery config gc.auto 0 \
 +             && git -C _work/imagery remote add origin https://github.com/Ventusltd/drone-view \
@@ -71,7 +75,7 @@ index e9d0d5f..71d40a9 100644
 +          assert sha(os.path.join(src, 'index.json')) == cur['index_sha256'], 'index.json is not the one the pointer names'
 +          assert idx.get('schema') == 'data-grid-gb.site-imagery-index.v1' and idx.get('not_live') is True, 'not a site-imagery index'
 +          ids = {s['id'] for s in idx['sites']}
-+          assert set(cur['sites']) <= ids, 'the pointer lists a site the index does not have'
++          assert set(cur['sites']) == ids, 'the pointer must list exactly the index sites (Drone View offers a box from the index before it reads the pointer)'
 +          total = 0
 +          for s in idx['sites']:
 +              mp = inside(src, s['manifest'])
@@ -102,7 +106,7 @@ index e9d0d5f..71d40a9 100644
        - name: Last deployed site (for the Drone View generations)
          if: needs.plan.outputs.prev_run != ''
          uses: actions/download-artifact@v4
-@@ -295,6 +357,68 @@ jobs:
+@@ -295,6 +358,69 @@ jobs:
            fi
            rm -rf _work/lidar
            du -sh _site
@@ -116,11 +120,12 @@ index e9d0d5f..71d40a9 100644
 +          # Adds only _site/site-imagery/ (outside explore-code/, so no Drone View generation or seal is touched): the
 +          # generation the pointer names, byte for byte, and the pointer beside it as current.json (its on-screen caveats).
 +          # Drone View's dated and flood views read site-imagery/index.json (pilot-dated.js, pilot-flood.js). Checked
-+          # before anything is kept: the pointer's index SHA-256, each manifest's SHA-256 against the index, every file a
-+          # manifest lists (bytes and SHA-256), not_live, no path outside the folder, and at most 20,000,000 bytes (drone-view
-+          # imagery/README.md: 20 MB a generation). Anything else means no site-imagery/ folder, and Drone View says "not
-+          # published on this site". Data: Copernicus Sentinel-2 and Sentinel-1 ("Contains modified Copernicus Sentinel
-+          # data <year>" on each view) and Environment Agency flood zones, credited per view; no Esri bytes.
++          # before anything is kept: the pointer's index SHA-256, the pointer listing exactly the index's sites, each
++          # manifest's SHA-256 against the index, every file a manifest lists (bytes and SHA-256), not_live, no path
++          # outside the folder, and at most 20,000,000 bytes (drone-view imagery/README.md: 20 MB a generation).
++          # Anything else means no site-imagery/ folder, and Drone View says "not published on this site".
++          # Data: Copernicus Sentinel-2 and Sentinel-1 ("Contains modified Copernicus Sentinel data <year>" on each view)
++          # and Environment Agency flood zones, credited per view; no Esri bytes.
 +          rm -rf _work/imagery _site/site-imagery && mkdir -p _work/imagery
 +          if git -C _work/imagery init -q && git -C _work/imagery config gc.auto 0 \
 +             && git -C _work/imagery remote add origin https://github.com/Ventusltd/drone-view \
@@ -140,7 +145,7 @@ index e9d0d5f..71d40a9 100644
 +          assert sha(os.path.join(src, 'index.json')) == cur['index_sha256'], 'index.json is not the one the pointer names'
 +          assert idx.get('schema') == 'data-grid-gb.site-imagery-index.v1' and idx.get('not_live') is True, 'not a site-imagery index'
 +          ids = {s['id'] for s in idx['sites']}
-+          assert set(cur['sites']) <= ids, 'the pointer lists a site the index does not have'
++          assert set(cur['sites']) == ids, 'the pointer must list exactly the index sites (Drone View offers a box from the index before it reads the pointer)'
 +          total = 0
 +          for s in idx['sites']:
 +              mp = inside(src, s['manifest'])
