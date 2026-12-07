@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Drone View build push guard (installed by WP08/INT-3; local only, not committed).
+# Refuses any push unless COSMIC_PUSH_HOLDER equals the holder named (first word) in /tmp/vk/build/PUSH.lock.
+# Also refuses non-fast-forward (force) updates and branch deletions.
+# And (L01) refuses a push when ci.sh, every no-browser check, is red on the sha being pushed.
+LOCK=${PUSH_LOCK:-/tmp/vk/build/PUSH.lock}
+holder=$(awk 'NR==1{print $1}' "$LOCK" 2>/dev/null)
+if [ -z "$holder" ]; then echo "pre-push: REFUSED - $LOCK missing or empty; nobody holds the push token." >&2; exit 1; fi
+if [ "${COSMIC_PUSH_HOLDER:-}" != "$holder" ]; then
+  echo "pre-push: REFUSED - push token is held by '$holder' (PUSH.lock); COSMIC_PUSH_HOLDER='${COSMIC_PUSH_HOLDER:-}'." >&2
+  echo "pre-push: builders never push. The holder pushes with: COSMIC_PUSH_HOLDER=$holder git push ..." >&2
+  exit 1
+fi
+Z=0000000000000000000000000000000000000000
+shas=""
+while read -r lref lsha rref rsha; do
+  if [ "$lsha" = "$Z" ]; then echo "pre-push: REFUSED - deleting $rref is not allowed." >&2; exit 1; fi
+  if [ "$rsha" != "$Z" ] && ! git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
+    echo "pre-push: REFUSED - $rref would not fast-forward ($rsha -> $lsha). No force-push, ever; fetch and rebase." >&2; exit 1
+  fi
+  case " $shas " in *" $lsha "*) ;; *) shas="$shas $lsha" ;; esac
+done
+# ci.sh on each sha being pushed, in a throwaway worktree of exactly that sha. The sha's own ci.sh is used when it
+# has one; otherwise COSMIC_CI_SH (default: lane L01's copy). No ci.sh to run is a refusal, not a pass.
+CI_FALLBACK=${COSMIC_CI_SH:-/tmp/vk/build/wt/L01/tools/explore/theme/ci.sh}
+LOGS=${COSMIC_CI_LOGS:-/tmp/vk/build/ci-push}
+for sha in $shas; do
+  short=$(git rev-parse --short "$sha")
+  tmp=$(mktemp -d); log="$LOGS/$short.out"; mkdir -p "$LOGS"
+  if ! git worktree add --detach -q "$tmp/tree" "$sha" 2>"$tmp/err"; then
+    echo "pre-push: REFUSED - could not check out $short to run ci.sh: $(head -1 "$tmp/err")" >&2; rm -rf "$tmp"; exit 1
+  fi
+  ci="$tmp/tree/tools/explore/theme/ci.sh"; [ -f "$ci" ] || ci="$CI_FALLBACK"
+  if [ ! -f "$ci" ]; then
+    git worktree remove --force "$tmp/tree"; rm -rf "$tmp"
+    echo "pre-push: REFUSED - no ci.sh to run on $short (not in that tree, and $CI_FALLBACK is missing). Nothing was pushed." >&2; exit 1
+  fi
+  echo "pre-push: running ci.sh on $short (no browser; about two minutes) ..." >&2
+  # a hook runs with GIT_DIR set to this repository; ci.sh must read the throwaway tree's own HEAD and history
+  ( unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX; CI_OUT="$LOGS/$short" bash "$ci" "$tmp/tree" ) > "$log" 2>&1; rc=$?
+  git worktree remove --force "$tmp/tree" 2>/dev/null; rm -rf "$tmp"
+  if [ $rc -ne 0 ]; then
+    echo "pre-push: REFUSED - ci.sh is RED on $short, the commit you are pushing. Nothing was pushed." >&2
+    grep -m8 '^BROKEN' "$log" | cut -c1-220 | sed 's/^/pre-push:   /' >&2
+    [ $rc -eq 2 ] && tail -3 "$log" | sed 's/^/pre-push:   /' >&2
+    echo "pre-push: the whole result: $log. Fix the tree (or have its owner fix it), then push again." >&2
+    exit 1
+  fi
+  echo "pre-push: ci.sh GREEN on $short ($(grep -o '[0-9]* expected' "$log" | head -1) listed apart; $log)." >&2
+done
+echo "pre-push: allowed for holder $holder. Remember the PUSH-LOG.md line." >&2
+exit 0
