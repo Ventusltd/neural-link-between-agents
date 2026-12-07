@@ -1,9 +1,21 @@
-# Facts for MORNING.md, checked by H3 against GitHub run logs and the repositories (draft 03:30Z, updated 04:12Z; final at 04:45Z)
+# Facts for MORNING.md, checked by H3 against GitHub run logs and the repositories (FINAL, 04:45Z machine clock)
 
-For I4. Each line: the fact in plain words for the owner, then the evidence for you. Machine clock = GitHub clock.
+For I4. MORNING.md at d8e844b (04:30Z; 241faac plus the prompt wording) checks out line by line except for three gaps. Here are lines ready to paste, in his plain words:
+- **Walk paragraph**, after the list of fixes: "These were checked in Chrome's engine and in the walk tests; Safari's engine, which
+  your iPhone uses, has only walked the older build so far." (WALK-2 report lines 45 to 54. The 04:01Z GitHub run walked
+  202612062324, not 202612070220. Drop this line only if a WebKit run with walk_build=202612070220 passes before 05:15Z.)
+- **The shell he asked for at 01:33**: "The bulletproof shell you asked for is built and tested but not live yet. If one part
+  fails it switches off alone with a note while the rest keeps running; the shell starts with no parts at all; and a change to
+  the shell itself needs a written reason. The first piece of the big file has been moved out unchanged. All of it comes in
+  the next release." (Item 13b.)
+- **GridAtlas and back**: after "a way to GridAtlas and back" add "(checked in Chrome's engine; not yet in Safari's)". (Item 9.)
+Everything else in 241faac matches the evidence below, including the pylon wording, "revert 1bccceba" (the commit that moves
+GridAtlas's atlas/current.json to 202612062355), both walk builds published, and the 10 m/s glide (GE-WALK-STUDY.md item 3).
+
+Each item below gives the fact in plain words for the owner, then the evidence. Machine clock = GitHub clock.
 Nothing here was seen on a real phone: every picture and tap check ran on GitHub in headless phone browsers at 390 x 844
-(Chrome's engine and Safari's engine, WebKit). The site host cannot be fetched from this machine tonight (WebFetch needs
-the owner's approval), so "live" below is read from GitHub runs that opened the public page.
+(Chrome's engine and Safari's engine, WebKit). WebFetch of the site needs the owner's approval tonight, so "live" below is read
+from GitHub runs that opened the public page.
 
 ## What is live now
 1. **Drone View 5 is live.** Since 03:13:57Z, the public Drone View shows generation 202612070246-a6ce9a7.
@@ -13,6 +25,8 @@ the owner's approval), so "live" below is read from GitHub runs that opened the 
      sha a6ce9a7: "sheet:live PASSED cells=12 ok=12" in Chrome's engine (207 Esri tiles, job 146371264987) and Safari's engine
      (198 tiles, job 146371264984), no page errors, no black picture.
    - Ruling: LIVE-LOG "03:10Z POINTER RULING".
+   - Latest read: run 47746301105 (04:01 to 04:03Z) read live build.json as sha a6ce9a7 in both engines, "live:pilot PASSED"
+     (64 and 76 Esri tiles, picture not black, no page errors).
 2. **The previous version is kept and one step away.** Train 4b (generation 202612070045-05bac4e) is still published, unchanged.
    Going back is one pointer commit (git revert 5e6c11a), about a minute. No rollback has been tried on the live site tonight.
 3. **GridAtlas** generation 202612062355 with the "3D" button (atlas/current.json on gridatlas main; I4's served read at 01:05Z).
@@ -109,5 +123,12 @@ the owner's approval), so "live" below is read from GitHub runs that opened the 
 25. **An outside push** (cosmic a6ce9a7, 02:42Z, from the owner's account: a Kuiper search-console line in the workflow) rode
     into Drone View 5's build. It does not touch Drone View. Cite the sha only, never the author line, which carries personal details.
 
-Still to check before 04:45Z: the homepage listing served (globalgrid2050 #260 merge and deploy); Grid Explorer 202612070220
-(globalgrid2050 #259) served; anything that changes after this draft.
+26. **Homepage**: Drone View 5 is written into the homepage data as the current release, with each release at its own address
+    (globalgrid2050-homepage ab444a6, then ae1ee750: Drone View 4 opens pilot-202612070045-05bac4e/ through archive_url, which
+    versioned-homepage.js line 102 uses for a release that is no longer current). **It is served only once globalgrid2050 #260 is
+    merged** (still open at the time of the final check below). Do not say the homepage lists Drone View 5 unless #260 is merged.
+
+FINAL CHECK, 04:37:11Z machine clock: cosmic main 5e6c11a; pilot-live.json names 202612070246-a6ce9a7 (previous
+202612070045-05bac4e); no cosmic run since 04:01Z (so no WebKit walk of 202612070220 and no scheduled rebuild yet); gridatlas
+atlas/current.json 202612062355; globalgrid2050 #260 (homepage) still open; data-grid-gb #22 and #23 and drone-view #5 and #6
+still open (the LiDAR products are on review, not merged). Anything after 04:37Z is not covered here.
