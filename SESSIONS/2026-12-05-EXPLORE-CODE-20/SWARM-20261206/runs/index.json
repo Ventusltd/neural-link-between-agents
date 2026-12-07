@@ -39,7 +39,7 @@
   "queued": 70,
   "ready": 72
  },
- "generated": "2026-12-07T00:23:03Z",
+ "generated": "2026-12-07T00:23:06Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -9810,6 +9810,11 @@
      "n": 1,
      "t": "2026-12-07T00:23:03Z",
      "text": "FINDING: FX1 52bf0ca's GO lists the right site first for 6 of 6 (train/5-pre: 3 of 6), but its rows carry a Find id in data-p-sheet-graph and no coordinates, so T06's journey records distance null and scores 5 new reds. Fix on resume: end each row's <small> with 'lat, lon'; the journey is unchanged. not a vaccine: a one-off mismatch between a package and its journey, which T06 already catches."
+    },
+    {
+     "n": 2,
+     "t": "2026-12-07T00:23:06Z",
+     "text": "FINDING: GO still states absence: 'No substation of that name in the grid network either' (train/5-pre), 'No substation or project of that name either' (FX1 52bf0ca). Unknown is never none. Suggested: 'No substation of that name among the 5,800 GridAtlas lists. It may be there under another name, or not mapped.' not a vaccine: the wording is a judgement; CVAA's unknown-never-zero vaccine reads numbers, not sentences."
     }
    ],
    "order": "TESTFIX-20",
@@ -9819,8 +9824,8 @@
    "started": "2026-12-07T00:12:42Z",
    "status": "active",
    "title": "Find by name, postcode, project, typo",
-   "turns": 2,
-   "updated": "2026-12-07T00:23:03Z",
+   "turns": 3,
+   "updated": "2026-12-07T00:23:06Z",
    "used_by": []
   },
   {
