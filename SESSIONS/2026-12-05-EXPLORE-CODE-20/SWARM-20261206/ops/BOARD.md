@@ -1,6 +1,6 @@
 # BOARD: every lane and package on one page (orders/COORD-INT.md, owner addendum 80)
 
-Kept by BOARD (was SS-10). Refreshed about every 15 minutes until about 16:00Z. **Last refresh: 11:42Z** (machine clock).
+Kept by BOARD (was SS-10). Refreshed about every 15 minutes until about 16:00Z. **Last refresh: 11:51Z** (machine clock).
 Read from: the runs ledger (runs/*.json), pkgs/INDEX.md (HANDOVER), ops/PUSH-HOLDER.md, ops/LIVE-LOG.md,
 ops/HANDOVER-STATUS.md and ops/OWNER-QUEUE.md. BOARD writes this file only; it pushes nothing and decides nothing.
 Corrections: a ledger note to BOARD.
@@ -29,24 +29,20 @@ ruling, and your iPhone is the real test. The scheduled full rebuild holds the s
 
 ## The release chain, in order (cosmic; only V2-INT pushes)
 
-After ca69327 the chain rebases onto it (coordinator, 11:36Z): V2-G with V2-L1, then JOY-1, then V2-D, each its own
-preview, each pointer moving on green with a recorded ruling. The SHAs below are the pre-rebase ones (on 25f97a2).
-CIQ was RED on the superseded 2ac3796: test_pf1_phone_budget.mjs timed out (exit 124), and journey:placement, which
-is TF2-4's own test and leaves with the revert. The rebased commits are re-run.
+Rebased onto ca69327 at 11:42Z (V2-INT). d507c6b, the pointer for the TF2-4 generation, is dropped, and each slice's
+pointer commit is inserted at push time. Each slice is its own preview, and each pointer moves on green with a recorded
+ruling (coordinator, 11:36Z). CIQ stopped its runs on the old chain without a verdict. The old RED on 2ac3796
+(test_pf1_phone_budget.mjs timing out, and TF2-4's own journey:placement) is to be watched on c3d7be5.
 
 | # | commit | what | CI (CIQ) | next, who |
 |---|---|---|---|---|
-| 1 | ca69327 (main, pushing) | Drone View 6 without TF2-4, preview; its pointer then moves on green with the SHELL-1a record | GREEN at p2 (V2-INT 10:58Z); the guard re-runs at p1 | build and preview check; V2-QA and QA-B; the coordinator's ruling |
-| 2 | d952c3c slice/v2int-v2g | V2-G: Walk here to Grid Explorer 202612070939 | **GREEN** 11:07Z (cvaa GREEN) | V2-INT, after 1 |
-| 3 | 49aa11e + 13a5640 slice/v2int-v2gl | V2-L1: LiDAR relief at Cleve Hill on its ground (46a2c48 + 2705a9a cherry-picked -x; 20.5 px off before, 1.6 px after) | asked of CIQ | CIQ, then V2-INT |
-| 4 | a98da67 slice/v2int-joy1 | JOY-1 joystick + plain accelerator (new merge; was 3de9f7f, GREEN 11:17Z) | asked of CIQ | CIQ, then V2-INT |
-| 5 | 77ec239 slice/v2int-v2d | V2-D dark navigator without unrelated joins (new merge; was 2ac3796) | asked of CIQ | CIQ, then V2-INT |
-| 6 | train/dv7-s2, train/dv7-s2s3 | V2-S2 dated views (9c6089b), then V2-S3 flood views; were on 2ac3796 (9a51b80, 61f3ead). V2-S2's newer head 869d8aa waits on its ruled commit (LIVE-LOG) | restack needed | TRAIN restacks on 77ec239, then CIQ |
-| 7 | (to come) | V2-L3 LiDAR substation massing (pkg/V2-L3 e659988, local) | not yet | V2-L3 files its package; TRAIN stacks it |
-| 8 | (to come) | STV-1 See Through switch | not yet | STV-1 READY about 12:30Z; TRAIN stacks after V2-L3 |
-
-TRAIN's own placement of V2-L1, train/dv7-l1 05981fb (on d507c6b, pkgs/TRAIN/0003), matches V2-INT's slice 3 in
-content: no hot file, and it merges cleanly up to 61f3ead.
+| 1 | ca69327 (main, pushing since 11:39Z) | Drone View 6 without TF2-4, preview; its pointer then moves on green with the SHELL-1a record | GREEN at p2 (V2-INT 10:58Z); the guard re-runs at p1 | build and preview check; V2-QA and QA-B; the coordinator's ruling |
+| 2 | d7d901a + 42697e9 + cf9b936, slice 6g (slice/v2int-v2gl) | V2-G (Walk here to Grid Explorer 202612070939) + V2-L1 (the LiDAR relief at Cleve Hill on its ground) | waiting at p2 behind the guard | CIQ, then V2-INT |
+| 3 | 91b3bc8, slice 6j (slice/v2int-joy1) | JOY-1 joystick + plain accelerator. WebKit evidence: the close-out chat's run 47809731991 (school/CLOSEOUT-JOY-WEBKIT.md), evidence and not acceptance | queued | CIQ, then V2-INT |
+| 4 | c3d7be5, slice 6d (slice/v2int-v2d) | V2-D dark navigator without unrelated joins (merge with 29edc9e) | queued | CIQ, then V2-INT |
+| 5 | train/dv7-s2s3-next 6e46335 (c3d7be5, then 89c63cc V2-S2 833363d, then V2-S3 with the ruled flood-check change) | dated satellite views + flood views; hot files byte-identical to b37e1eb; green with no browser (flood 57, dated 60, layers 42, static and need 135) | queued (pkgs/TRAIN/0008, 0009) | CIQ, then V2-INT |
+| 6 | (to come) | V2-L3 LiDAR substation massing (pkg/V2-L3 e659988, local; drone-view #11 to be re-cut without mesh.glb) | not yet | V2-L3, then TRAIN |
+| 7 | pkg/STV-1 46a532e (local, on 25f97a2; test tree c05ea6b with the pilot.html hunk) | See Through switch. 68 headless checks; in Chromium it lands on row 3446 and Back restores the pose (reload and back-forward cache); WebKit is not on this machine | ci.sh queued at p3 | STV-1 files pkgs/STV-1 (READY about 12:30Z); TRAIN restacks after V2-L3 |
 
 Workflow files (the coordinator pushes, after the DV6 pointer move, one quiet window at a time): IG5 7d4e978 (also inside
 V2-QA's 0001); V2-QA 25c888b and ced8f5b; ST-5's probe (re-aimed at STV-1's shift); DATA's explore-code imagery unpack
@@ -64,19 +60,19 @@ States: running, READY, PARKED, merged, preview, live, done, stopped. "Who" is w
 
 | lane | job | state | base | conflicts / risks | next step | who |
 |---|---|---|---|---|---|---|
-| V2-INT | integrator, WP01 | running; pushing ca69327 | 25f97a2 | local slices not in Neural (HANDOVER gap) | read back the build; rebase the chain onto ca69327 | V2-INT |
+| V2-INT | integrator, WP01 | running; pushing ca69327; chain rebased 11:42Z | ca69327 | local slices not in Neural (HANDOVER gap) | read back ca69327's build; then slices 6g, 6j, 6d one at a time | V2-INT |
 | TRAIN (SS-1) | stacks READY packages | running; step 1 READY (keeps V2-S2 9c6089b) | 2ac3796 | V2-S2 869d8aa vs V2-S3's flood test: ruled (LIVE-LOG); hot files as below | restack on V2-S2's new head once green; then V2-L3, then STV-1 | TRAIN |
 | CIQ (SS-2) | ci.sh p2 on each commit | running | - | one CI lock (flock queue) | 3de9f7f, 2ac3796, 9a51b80, 61f3ead | CIQ |
 | DATA (SS-3) | drone-view data side | ledger: ended ready 11:23Z | drone-view main | drone-view below 1 GB (36.62 MB guard GREEN) | #12 open; workflow patch filed (pkgs/DATA, MERGE-ME.md) | coordinator merges #12; pushes the patch after DV6 |
 | QA-B (SS-4) | V2-QA's partner | running (ledger record says done) | - | one dispatch at a time, never cancel | diff each preview; draft each ruling | QA-B |
 | GE (SS-5) | globalgrid2050 | running | 0ccf568c | Glide 202612070939: Chromium 11/11, WebKit 10/11 (all walk steps pass); 202612070220 red in both engines (run 47806023721) | PROMOTE-GRID-EXPLORER.md prepared; owner's iPhone walk first | owner (Q5) |
-| OWNER-Q (SS-6) | owner questions | running | - | 0 answered; Q1 (TF2-4) pinned as the one question with the owner (11:15Z); Q19 added (See Through's fly-in, recommended as it is) | next after Q1: Q11 (chip), Q5 (Grid Explorer latest/) | either chat |
+| OWNER-Q (SS-6) | owner questions | running | - | 0 answered; Q1 (TF2-4) no longer blocks (11:36Z ruling) | ASK NEXT = Q3, the 5 Dec Apache grant covering the 7 Dec Grid Explorer lines (coordinator 11:41Z) | either chat |
 | HANDOVER (SS-7) | HANDOVER.md s2-3, pkgs/INDEX.md | running | - | gaps listed in /tmp/vk/build/HANDOVER/FOR-COORD | keep INDEX current | HANDOVER |
 | RELEASE (SS-8) | CVAA PR 12 re-cut; trains/7.md | ledger: ended ready 11:38Z; claim O-005 (OLD) | - | the close-out chat must not start a second copy | coordinator merges cvaa #13, then #14 (scan budget 4 to 16 MiB); pin packages pkgs/RELEASE/0001-0002 go via V2-INT; CIQ trials pin 86ba655 first | coordinator, CIQ |
 | LIAISON-2 (SS-9) | LIA-1's backup | running | - | - | ACK N-messages if LIA-1 misses 8 min | LIAISON-2 |
 | LIA-1 | old-chat liaison (HANDSHAKE.md) | running | - | - | ACKs and heartbeat | LIA-1 |
 | BOARD (SS-10) | this page | running | - | - | refresh every 15 min | BOARD |
-| STV-1 | See Through switch (SEE-2) | running | 25f97a2 | lazy meta in pilot.html (TRAIN hunk); no edit to pilot-layers.js (brief R5) | READY about 12:30Z per school/SEE-3-BRIEF-FOR-STV1.md | STV-1 |
+| STV-1 | See Through switch (SEE-2) | running; pkg/STV-1 46a532e | 25f97a2 | brief adopted except R1 (kept the stable see-through/ address: **coordinator asked to rule**, 11:5xZ) and R4 (row is an `<a role=switch>`: accepted) | ci.sh p3; file pkgs/STV-1 + READY.md | STV-1; the coordinator on R1 |
 | FLY-1 | smoother satellite flight (addendum 77) | running, no note yet | ? | flight code overlaps JOY-1 and VEH-1 | .mjs study, then one implementation; also reviews the close-out chat's 0f6a13d lag fixes | FLY-1 |
 | VEH-1 | national vehicle | running | pkg/JOY-1 448f4dd | built on JOY-1: rebase on slice 3de9f7f if JOY-1 changes | new cartridge (plan in its note) | VEH-1 |
 | V2-L1 | Cleve Hill LiDAR ground | READY (11:23Z) | 5e6c11a | caveats: pre-construction ground at the solar park; a 1.9 m survey-block step | TRAIN stacks pkg/V2-L1 2705a9a | TRAIN |
@@ -93,7 +89,7 @@ States: running, READY, PARKED, merged, preview, live, done, stopped. "Who" is w
 | ST-5 | browser probe (workflow) | READY | 25f97a2 | workflow file: coordinator pushes | push in a quiet window | coordinator |
 | JOY-1 | Grid Explorer joystick | READY; slice 3de9f7f | d027a44 | close-out chat's 0f6a13d pilot.js lag fixes need a SHELL-1c record: LATER (ACK N-002) | CIQ, then V2-INT | CIQ |
 | SS-1 to SS-9 | SEE-3 study lanes | done (now COORD-INT roles above) | - | - | - | - |
-| NEW chat (close-out) | its own lanes via HANDSHAKE | link up | - | N-003 accepted: pushed cosmic test/new-joy1-webkit 66139dc at 11:24Z (tree = pkgs/JOY-1 on d027a44), run drone-view-browser 47809731991; N-004 pkgs/NEW-0f6a13d (pilot.js lag fixes: a shell change, LATER, FLY-1 reviews) | QA-B and V2-QA read run 47809731991 (JOY-1 in WebKit) | QA-B, V2-QA |
+| NEW chat (close-out) | its own lanes via HANDSHAKE | link up | - | test/new-joy1-webkit 66139dc (accepted claim N-003): JOY-1 WebKit results filed (N-006, school/CLOSEOUT-JOY-WEBKIT.md, run 47809731991), accepted by OLD as evidence; N-004 pkgs/NEW-0f6a13d (pilot.js lag fixes: a shell change, LATER, FLY-1 reviews); ACK O-005 (OLD holds the CVAA re-cut) | its next step: report to the owner | NEW |
 
 ## Conflicts and hot files to watch
 
