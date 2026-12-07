@@ -33,14 +33,14 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 14,
+  "active": 13,
   "done": 71,
   "paused": 2,
   "queued": 70,
-  "ready": 78,
+  "ready": 79,
   "stopped": 1
  },
- "generated": "2026-12-07T03:50:19Z",
+ "generated": "2026-12-07T03:50:27Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -10616,11 +10616,14 @@
    "c": 30,
    "cj": 14,
    "cluster": "testfix",
-   "ended": null,
+   "ended": "2026-12-07T03:50:27Z",
    "id": "TF15",
    "k": 3291775082,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/TF15.json",
    "lane": "TF15",
+   "lessons": [
+    "Long queue waits must start in the background with a long timeout, and ci.sh needs CI_LOCK_WAIT at night; wait for a still GridAtlas map, not map.loaded(), before tapping"
+   ],
    "model": "claude-opus-5-5",
    "notes": [
     {
@@ -10700,14 +10703,27 @@
     }
    ],
    "order": "TESTFIX-20",
+   "patch": null,
+   "patch_note": "checkpoint patch skipped: 3903462 bytes",
+   "product": {
+    "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+    "base_tag": "base/3b",
+    "branch": "pkg/TF15-layers",
+    "commits": 210,
+    "head": "4298f9eba7ff352edcb3ad0e122147005c06e952",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/TF15.md",
    "role": "test-and-fix, context helper",
    "schema": "swarm-run.v1",
    "seq": 220,
    "started": "2026-12-07T00:12:31Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "GridAtlas 3D -> Drone View -> Back tested at Thorpe Marsh, Cleve Hill, Abham (Chromium mobile, 4 sizes; headless 171 checks); the '‹ Explore Code' mislabel after a hand-off fixed (8acc1d2, live in Drone View 5); views and layers panel pkg/TF15-layers 4298f9e enqueued for I5 (ci.sh GREEN); open findings for B04, GridAtlas, GE1 filed",
    "title": "GridAtlas to 3D and back, addresses and Back",
    "turns": 15,
-   "updated": "2026-12-07T03:49:59Z",
+   "updated": "2026-12-07T03:50:27Z",
    "used_by": []
   },
   {
