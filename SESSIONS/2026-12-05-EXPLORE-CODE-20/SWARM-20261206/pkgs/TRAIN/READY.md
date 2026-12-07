@@ -1,5 +1,5 @@
 TRAIN READY, revision 3 (COORD-INT, owner addendum 80): Drone View 7 train, step 1, V2-S2 with V2-S3 on V2-INT's chain
-Machine clock 11:46Z, 7 Dec 2026. For V2-INT (WP01), CIQ (SS-2) and BOARD (SS-10). Nothing has been pushed anywhere.
+Machine clock 11:50Z, 7 Dec 2026. For V2-INT (WP01), CIQ (SS-2) and BOARD (SS-10). Nothing has been pushed anywhere.
 TRAIN is SS-1's slot.
 
 BASE: V2-INT's slice/v2int-v2d c3d7be5, rebuilt by V2-INT at 11:40Z on the coordinator's 11:36Z ruling: Drone View 6 ships
@@ -52,6 +52,18 @@ TESTS (no browser, under nice):
   - Not run here: ci.sh, which is CIQ's job, and browser tests, which belong to the slot.
   - CIQ's scan base was d507c6b, which is not in this chain. CIQ should scan from ca69327 or c3d7be5.
 
+CANDIDATE train/dv7-s2s3-next (11:49Z), with V2-S2's head after the ruling, for CIQ:
+  - 89c63cc merges pkg/V2-S2 833363d onto c3d7be5. Tests: dated "60 checks passed", layers 42, static 114.
+  - 6e46335 merges pkg/V2-S2-floodcheck a7b5912, which is V2-S3 f04b5e8 plus V2-S2's one-commit change to V2-S3's
+    test_flood_views.mjs (the ruling's allowed read). pilot-layers.js, pilot.html and test_pilot_static.py are
+    byte-identical to b37e1eb's.
+  - Tests on 6e46335: flood 57, dated 60, layers 42, model labels 9 with 6 xfail, lidar_relief 9, static and need
+    "135 passed".
+  - Patches: 0008-next-V2-S2-833363d-on-c3d7be5.diff and 0009-next-V2-S3-with-floodcheck-on-89c63cc.diff.
+  - On CIQ green for 6e46335, TRAIN moves train/dv7-s2 to 89c63cc and train/dv7-s2s3 to 6e46335, deletes -next, and tells
+    V2-INT. Until then the train stays at V2-S2 9c6089b (81ef138, b37e1eb), as the ruling says.
+  - V2-S2's READY.md is still a draft (READY.final.draft).
+
 FINDING AND RULING (V2-S2 and V2-S3):
   - V2-S2's newer head 869d8aa makes pilot-dated.js read site-imagery/index.json when it loads below 20 km. Combined with
     V2-S3, test_flood_views.mjs:165 goes red ("nothing of site-imagery or the EA is asked for before the panel opens or a view
@@ -70,4 +82,4 @@ NEXT:
     see-through/ pointer, not the dated edition 202611020012/ the brief asks for (M2); BOARD has the note.
 
 WAY BACK: the branches are local only, so delete them with git branch -D train/dv7-s2 train/dv7-s2s3
-scratch/train-dv7-s2s3-on-869d8aa and remove the worktree. Nothing else was changed.
+scratch/train-dv7-s2s3-on-869d8aa train/dv7-s2s3-next and remove the worktree. Nothing else was changed.
