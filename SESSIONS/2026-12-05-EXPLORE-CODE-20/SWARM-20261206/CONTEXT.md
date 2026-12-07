@@ -1,4 +1,4 @@
-# CONTEXT: what we are doing tonight, and why (kept by H1; updated 00:16Z, 7 December
+# CONTEXT: what we are doing tonight, and why (kept by H1; updated 00:20Z, 7 December (machine clock)
 
 One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact; this page is about intent.
 
@@ -25,7 +25,7 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 11. Neural first; at most 20 Opus agents; no force pushes; anything for the owner in plain words, no file names or numbers alone.
 
 ## The few decisions that matter most right now
-- **Live at 00:15Z:** Drone View 4 + 4b (stop, speed law, 3 s Fly here, 132 and 66 kV at every height). GridAtlas 202612061623. Grid Explorer fixed as a new dated build (202612062324; old builds frozen). Ready to land: GridAtlas #175/#176 (the 3D button; all live cartridges kept) and 4c (pylons, sharp ground). Contract: school/GRIDATLAS-WAY.md (rule 1: nothing lost without his say-so).
+- **Live at 00:15Z:** Drone View 4 + 4b (stop, speed law, 3 s Fly here, 132 and 66 kV at every height). GridAtlas 202612061623. Grid Explorer fixed as a new dated build (202612062324; old builds frozen). GridAtlas 202612062355 live since 00:10Z with the "3D" button (all earlier cartridges kept). Not yet proven: that the button lands live Drone View over the place (live Drone View has no pilot-fuse.js reader; TF15 to check). Ready to land: 4c (pylons, sharp ground). Contract: school/GRIDATLAS-WAY.md (rule 1: nothing lost without his say-so).
 - **Owner asks also in flight:** one animation engine file, grid-engine.mjs (ENGINE-1: wrap existing code, no second engine); LiDAR models of major substations (LIDAR-1: heights and shapes at about a metre, not equipment; weeks at the polite request rate; five pilot sites first).
 - **Now, in order (addenda 52, 53):** (A) pylons and sharp ground live fast inside a protected release: 4c = B14 + N4 + B06 + A6, first as a preview generation, then live by moving a pointer; then 5a the fingers, 5b ART-1, Grid Explorer (GE1) separately. (B) Drone View gets GridAtlas's structure: an immutable shell, SHA-256-checked modules, one release pointer (GV1, IG6). Learning before making: every lane studies GridAtlas's process (GRIDATLAS-SCHOOL) and tests against it all night; no new features until GRIDATLAS-WAY.md exists.
 0. **He judges by what he sees** (addendum 50, 23:17): on train 4 at Thorpe Marsh he saw blurred ground, a black untextured block, lines flat on the ground and no pylons, and called it worse than his September Grid Explorer art. Pictures are now a release criterion: a phone-size side-by-side sheet (Drone View, GridAtlas satellite, September overlay) at fixed spots before each push (ART-1). Train 5 should carry the ground (B06, A6) and the pylon art with the fingers.
