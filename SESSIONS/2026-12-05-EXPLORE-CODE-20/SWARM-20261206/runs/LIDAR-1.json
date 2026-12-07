@@ -76,6 +76,11 @@
    "n": 13,
    "t": "2026-12-07T01:42:07Z",
    "text": "drone-view PR #2 (lidar/home-plan): plan for derived LiDAR products in drone-view (lidar/README.md, current.json with nothing live, manifest.schema.json); 300 MB split: TR06 terrain 20 MB (measured 18,972,616 B), more squares 130 MB, pilot substations 5 MB, 275/400 kV rasters 120 MB, headroom 25 MB; hillshade computed in the browser, not stored; data arrives by PRs (TR06 from cosmic's lidar-tr06 Release next). Added to MERGE-ME."
+  },
+  {
+   "n": 14,
+   "t": "2026-12-07T01:44:08Z",
+   "text": "drone-view PR #3 (lidar/import-terrain): tools/lidar_import.py + tests (6) + hand-run workflow that imports cosmic's lidar-tr06 Release tiles into lidar/terrain/TR06/<gen>/ with a manifest (SHA-256 of every file; 'survey years vary ... not verified against today's site'), refuses unsafe members, checks budgets, pushes lidar/import-<sq>-<run> for review (never main, never current.json). In MERGE-ME after #2."
   }
  ],
  "order": "orders/LIDAR-1.md",
@@ -87,5 +92,5 @@
  "status": "ready",
  "summary": "LiDAR substation pipeline in data-grid-gb draft PR #15; offline tests green in CI; real fetch left to the manual workflow",
  "title": "LiDAR 3D models of major substations",
- "updated": "2026-12-07T01:42:07Z"
+ "updated": "2026-12-07T01:44:08Z"
 }
