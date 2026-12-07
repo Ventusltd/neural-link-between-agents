@@ -1,0 +1,931 @@
+From f7103282af3c552fb37891f637b26f110c08300f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:16:51 +0000
+Subject: [PATCH 1/6] Drone View LiDAR substation massing: extruded blocks from
+ the height above the ground inside each site's fence, on the 2D canvas,
+ lazily near a site below 2 km; every site holds until V2-L2 passes it (V2-L3,
+ order VR-2, owner addendum 68)
+
+pilot-massing.js (new, lazy cartridge 'massing'): reads drone-view lidar/substations/202612070303-47738562099 (drone-view
+PR #11, data-grid-gb run 47738562099) from raw.githubusercontent.com: per site its manifest (SHA-256 pinned here), height.png
+and ground.png (each checked against that manifest), 51 to 371 kB a site; never mesh.glb (Drone View has no WebGL).
+- Inside the mapped OpenStreetMap fence, every 1 m cell with surface minus ground >= the manifest's 1 m threshold is a built
+  form (data-grid-gb #23's fence rule); no data stays ground, never 0 m. Cells merge into blocks of one height (0.5 m steps,
+  as the generation's mesh) at 1, 2, 4 and 8 m levels of detail; the finest whose cells are >= 2 px, coarser while more than
+  900 blocks (phone) or 2,000 are on screen, said in words. Blocks stand on the core's ground, far to near, faces batched in
+  six bands (at most 18 fills), lit from the north-west as the LiDAR relief.
+- Placed on the OSM fence it was built from: OS Helmert (pilot-goto.js) plus a pinned per-site shift (Thorpe Marsh -0.27/+2.21,
+  Cleve Hill +2.15/+0.40, Bicker Fen +0.59/+2.50 m east/north), the exact difference between the pipeline's BNG fence and its
+  OSM outline (paired vertices, residual under 1 cm; the test measures it again from $PYLONS_FP).
+- Label beside the site (two placer lines) and in the credit line: "LiDAR-derived (EA composite, survey years vary), not a
+  survey", "survey year not stated: today's equipment not verified", EA OGL v3, OSM ODbL for the fence outline.
+- Drawn over the satellite photographs only: never in the dark navigator, Grid Highway, Map or slate ground (their look kept).
+- VERDICT: every site 'hold' (no V2-L2 verdict at 09:5xZ); a held site is never fetched or drawn. ?massing=0 off; ?offline=1
+  fetches nothing; a mismatched file draws nothing and says so.
+pilot-layers.js (TF15's panel): a layer that is its own module answers for its row (row(), set(on)); before its lazy module
+loads, B14's list says 'not loaded' (with when) or 'not built'. The meshes row's words carry the order's label and TF20's year
+rule. test_layers_panel.mjs: the meshes expectation follows (held or when it loads, no switch); 'dated' unchanged.
+headless/test_massing.mjs (new): 30 checks on the real generation; red on d027a44 (no module).
+Hunks for WP01: pilot.html (lazy meta "pilot-massing.js below 2000"), LICENSE-MANIFEST.md (data reference rows).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_layers_panel.mjs      |  12 +-
+ tools/explore/theme/headless/test_massing.mjs | 333 +++++++++++++
+ tools/explore/theme/pilot-layers.js           |  21 +-
+ tools/explore/theme/pilot-massing.js          | 463 ++++++++++++++++++
+ 4 files changed, 825 insertions(+), 4 deletions(-)
+ create mode 100644 tools/explore/theme/headless/test_massing.mjs
+ create mode 100644 tools/explore/theme/pilot-massing.js
+
+diff --git a/tools/explore/theme/headless/test_layers_panel.mjs b/tools/explore/theme/headless/test_layers_panel.mjs
+index 578f8f0..01178a8 100644
+--- a/tools/explore/theme/headless/test_layers_panel.mjs
++++ b/tools/explore/theme/headless/test_layers_panel.mjs
+@@ -93,9 +93,17 @@ if (fs.existsSync(MODULE)) {
+   // TF20's LAYER_WORDS (pkg/TF20-4 f559698): a model layer's row says how its things are placed and drawn
+   t.ok('the pylons row says estimated positions, procedural shape and sag (TF20)', () => assert.ok(row(rows, 'pylons').text.includes('Pylons: estimated positions (mapped points of the line); shape and sag procedural (by voltage class)'), row(rows, 'pylons').text));
+   t.ok('the substations row says mapped points and outlines, procedural columns (TF20)', () => assert.ok(row(rows, 'grid:subs').text.includes('Substations: mapped points and outlines (OpenStreetMap); columns by voltage class (procedural)'), row(rows, 'grid:subs').text));
+-  t.ok('labels, meshes and dated views have no switch here, and say so', () => {
++  t.ok('labels and dated views have no switch here, and say so', () => {
+     assert.ok(row(rows, 'labels').disabled && /no switch of their own yet/.test(row(rows, 'labels').text));
+-    for (const id of ['meshes', 'dated']) assert.ok(row(rows, id).disabled && row(rows, id).state === 'not-loaded' && /not loaded · not in this release/.test(row(rows, id).text), id + ': ' + row(rows, id).text);
++    for (const id of ['dated']) assert.ok(row(rows, id).disabled && row(rows, id).state === 'not-loaded' && /not loaded · not in this release/.test(row(rows, id).text), id + ': ' + row(rows, id).text);
++  });
++  // LiDAR massing (V2-L3, pilot-massing.js): with its module in the tree the row answers for it; while no site has passed its
++  // check (V2-L2) it says it is held, or, before its lazy module loads, when it loads; never a switch that does nothing
++  const massing = fs.existsSync(path.join(THEME, 'pilot-massing.js'));
++  t.ok(massing ? 'LiDAR massing says why it is not loaded (held until checked, or when its module loads), with no switch' : 'LiDAR massing: not in this release, no switch', () => {
++    const r = row(rows, 'meshes');
++    assert.ok(r.disabled && r.state === 'not-loaded', 'meshes: ' + r.text);
++    assert.match(r.text, massing ? /not loaded · (held: no site has passed its check|its module loads below 2,000 m)/ : /not loaded · not in this release/, r.text);
+   });
+   t.ok('flow, switched on but not drawn, says "off here" and why (coordinator\'s words)', () => {
+     const r = row(rows, 'flow');
+diff --git a/tools/explore/theme/headless/test_massing.mjs b/tools/explore/theme/headless/test_massing.mjs
+new file mode 100644
+index 0000000..3cde5fa
+--- /dev/null
++++ b/tools/explore/theme/headless/test_massing.mjs
+@@ -0,0 +1,333 @@
++// LiDAR substation massing (lane V2-L3, order VR-2, owner addendum 68): pilot-massing.js on A2's harness, with the real
++// generation 202612070303-47738562099 (data-grid-gb lidar-substations, imported to drone-view by PR #11).
++//
++// It proves, in node with no browser:
++//  pure     SHA-256 equals node's own on every padding edge; Terrarium decoding (alpha 0 is no data, never 0 m); the fence
++//           mask matches the pipeline's own count of fence cells at all three sites (within one cell); blocks come only from
++//           cells inside the fence, above the 1 m threshold, with data; levels of detail keep the tallest cell.
++//  place    pinned per-site shifts put the fence exactly on its OpenStreetMap outline (Grid Explorer's footprints, the
++//           pipeline's own input; $PYLONS_FP or the globalgrid2050 clone): every vertex within 5 cm.
++//  hold     with the tree's own verdicts (every site holds until V2-L2 passes it) nothing is fetched or drawn at any site,
++//           and the layers panel's 'meshes' row says why, with no switch.
++//  lazy     with WP01's pilot-lazy meta applied (the hunk this package asks for), the module is not in the page at all at
++//           start, loads only below 2,000 m, and fetches nothing while every site holds.
++//  shown    with Thorpe Marsh passed (the tree's module with that one verdict changed, as V2-L2's commit would): nothing is
++//           fetched above 2,000 m or 2 km away; near the site only its manifest, height.png and ground.png, each checked by
++//           SHA-256; blocks are drawn over the photographs, from far to near, with the label beside the site in two lines and
++//           in the credit line; never in the Grid Highway, the dark navigator or the Map (the row says "off here"); off by
++//           its switch and by ?massing=0; a raster that does not match its SHA-256 draws nothing and says so.
++// Pixels, colour, frame time and real PNG decoding stay with the browser (test_pilot_massing.py through brun.sh).
++// Data: the generation folder from $MASSING_GEN_DIR, else the data-grid-gb clone (git show origin/main:...), else the
++// drone-view clone; without any, the page checks skip (red under HEADLESS_NOSKIP=1).
++// Run: node tools/explore/theme/headless/test_massing.mjs   (PILOT_THEME=<tree>/tools/explore/theme). Apache-2.0.
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import zlib from 'node:zlib';
++import crypto from 'node:crypto';
++import { execFileSync } from 'node:child_process';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++const HERE = path.dirname(fileURLToPath(import.meta.url));
++const HL = process.env.PILOT_HEADLESS ? path.resolve(process.env.PILOT_HEADLESS) : HERE;
++const { openPage } = await import(pathToFileURL(path.join(HL, 'pilot-headless.mjs')).href);
++const { suite, assert } = await import(pathToFileURL(path.join(HL, 'check.mjs')).href);
++const THEME = process.env.PILOT_THEME ? path.resolve(process.env.PILOT_THEME) : path.resolve(HERE, '..');
++const MODULE = path.join(THEME, 'pilot-massing.js');
++const GEN = '202612070303-47738562099';
++const HOME = `https://raw.githubusercontent.com/Ventusltd/drone-view/main/lidar/substations/${GEN}/`;
++const LABEL = 'LiDAR-derived (EA composite, survey years vary), not a survey';
++const SITES = ['thorpe-marsh', 'cleve-hill', 'bicker-fen'];
++const THORPE = { lat: 53.5755, lon: -1.0894 };
++const t = suite('LiDAR substation massing (V2-L3): blocks from the height above the ground inside the fence');
++
++t.ok('pilot-massing.js is in this tree', () => assert.ok(fs.existsSync(MODULE), `no ${MODULE}`));
++if (!fs.existsSync(MODULE)) { await t.done(); process.exit(1); }
++const SRC = fs.readFileSync(MODULE, 'utf8');
++const a0 = SRC.indexOf('/*MASSING:PURE:BEGIN*/'), a1 = SRC.indexOf('/*MASSING:PURE:END*/');
++const PURE = new Function(SRC.slice(a0, a1) + '\nreturn MASSING_PURE;')();
++
++// ---------------------------------------------------------------------------------------------- helpers (node side)
++function png(buf) {   // 8-bit, non-interlaced PNG (colour type 6 RGBA or 0 grey) -> RGBA bytes, as a browser's getImageData gives them
++  let p = 8, w = 0, h = 0, ct = -1; const idat = [];
++  while (p < buf.length) {
++    const len = buf.readUInt32BE(p), type = buf.toString('latin1', p + 4, p + 8), d = buf.subarray(p + 8, p + 8 + len);
++    if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; if (d[8] !== 8 || d[12] !== 0) throw new Error('png: only 8-bit, non-interlaced'); }
++    else if (type === 'IDAT') idat.push(d); else if (type === 'IEND') break;
++    p += 12 + len;
++  }
++  const bpp = ct === 6 ? 4 : ct === 0 ? 1 : 0; if (!bpp) throw new Error('png: colour type ' + ct);
++  const raw = zlib.inflateSync(Buffer.concat(idat)), stride = w * bpp, px = new Uint8Array(w * h * bpp); let prev = new Uint8Array(stride);
++  for (let y = 0; y < h; y++) {
++    const f = raw[y * (stride + 1)], line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)), cur = px.subarray(y * stride, (y + 1) * stride);
++    for (let x = 0; x < stride; x++) {
++      const A = x >= bpp ? cur[x - bpp] : 0, B = prev[x], C = x >= bpp ? prev[x - bpp] : 0; let v = line[x];
++      if (f === 1) v += A; else if (f === 2) v += B; else if (f === 3) v += (A + B) >> 1;
++      else if (f === 4) { const q = A + B - C, pa = Math.abs(q - A), pb = Math.abs(q - B), pc = Math.abs(q - C); v += pa <= pb && pa <= pc ? A : pb <= pc ? B : C; }
++      cur[x] = v & 255;
++    }
++    prev = cur;
++  }
++  if (bpp === 4) return { w, h, rgba: px };
++  const rgba = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) { rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = px[i]; rgba[i * 4 + 3] = 255; }
++  return { w, h, rgba };
++}
++// the generation folder: $MASSING_GEN_DIR, else extracted from a local clone into a scratch folder (read-only use)
++function generation() {
++  if (process.env.MASSING_GEN_DIR && fs.existsSync(path.join(process.env.MASSING_GEN_DIR, 'index.json'))) return { dir: process.env.MASSING_GEN_DIR, from: '$MASSING_GEN_DIR' };
++  const tries = [['/home/claude/data-grid-gb', `origin/main:lidar-substations/${GEN}`], ['/home/claude/drone-view', `origin/main:lidar/substations/${GEN}`],
++    ['/home/claude/drone-view', `origin/lidar/import-substations-${GEN}:lidar/substations/${GEN}`]];
++  for (const [repo, ref] of tries) {
++    try {
++      const out = fs.mkdtempSync(path.join(os.tmpdir(), 'massing-gen-'));
++      for (const s of SITES) {
++        fs.mkdirSync(path.join(out, s));
++        for (const f of ['manifest.json', 'height.png', 'ground.png']) fs.writeFileSync(path.join(out, s, f), execFileSync('git', ['-C', repo, 'show', `${ref}/${s}/${f}`], { maxBuffer: 1 << 26 }));
++      }
++      fs.writeFileSync(path.join(out, 'index.json'), execFileSync('git', ['-C', repo, 'show', `${ref}/index.json`]));
++      return { dir: out, from: `${repo} ${ref}` };
++    } catch (e) { /* the next clone */ }
++  }
++  return null;
++}
++// a theme folder that is this tree with some files replaced (links to everything else); nothing in the tree is written
++function themeWith(files) {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'massing-theme-'));
++  for (const name of fs.readdirSync(THEME)) if (!(name in files)) fs.symlinkSync(path.join(THEME, name), path.join(dir, name));
++  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), text);
++  return dir;
++}
++const HTML = fs.readFileSync(path.join(THEME, 'pilot.html'), 'utf8');
++const META = '<meta name="pilot-lazy" content="pilot-massing.js below 2000">';
++const lazyHtml = HTML.includes('content="pilot-massing.js') ? HTML : HTML.replace(/(<meta name="pilot-lazy" content="[^"]+">)(?!.*<meta name="pilot-lazy")/s, '$1' + META);
++const passed = id => SRC.replace(new RegExp(`'${id}': 'hold'`), `'${id}': 'show'`);
++
++// ---------------------------------------------------------------------------------------------- pure
++t.ok('SHA-256 equals node\'s own at every padding edge (0 to 130 bytes, 64 kB, 300 kB)', () => {
++  const lens = [...Array(131).keys(), 65536, 300001];
++  for (const n of lens) { const b = crypto.randomBytes(n); assert.equal(PURE.sha256(new Uint8Array(b)), crypto.createHash('sha256').update(b).digest('hex'), `length ${n}`); }
++  return `${lens.length} lengths`;
++});
++t.ok('Terrarium: (128, 0, 0) is 0 m, 1 cm steps, alpha 0 is no data (NaN, never 0 m)', () => {
++  const h = PURE.terrarium(new Uint8Array([128, 0, 0, 255, 128, 7, 128, 255, 128, 0, 0, 0, 127, 255, 0, 255]));
++  assert.equal(h[0], 0); assert.equal(h[1], 7.5); assert.ok(Number.isNaN(h[2])); assert.equal(h[3], -1);
++});
++const R6 = { width: 6, height: 6, cell_m: 1, west: 0, north: 6 };
++t.ok('the fence mask takes cells whose centre is inside the ring (even-odd)', () => {
++  const m = PURE.fenceMask([[[1, 1], [5, 1], [5, 5], [1, 5], [1, 1]]], R6);
++  const rows = []; for (let j = 0; j < 6; j++) rows.push(Array.from(m.slice(j * 6, j * 6 + 6)).join(''));
++  assert.deepEqual(rows, ['000000', '011110', '011110', '011110', '011110', '000000']);
++});
++t.ok('blocks: only fence cells with data and at least the threshold above the ground; one height merged; no data stays ground', () => {
++  const N = NaN, g = new Float32Array(36).fill(2), s = Float32Array.from([
++    2, 2, 2, 2, 2, 2,
++    2, 7, 7, 2, 2.5, 2,
++    2, 7, 7, 2, 5, 9,     // (5, 2) is 7 m up but outside the fence
++    2, 2, N, 5, 5, 2,     // (2, 3) has no data
++    2, 2, 2, 2, 2, 2,
++    9, 2, 2, 2, 2, 2]);   // (0, 5) outside the fence
++  const mask = PURE.fenceMask([[[1, 1], [5, 1], [5, 5], [1, 5], [1, 1]]], R6), b = PURE.blocks(R6, s, g, mask, { thr: 1 });
++  const L0 = Array.from(b.levels[0].list);
++  assert.deepEqual(b.stats, { fence: 16, nodata: 1, above: 7, hmax: 5 });
++  assert.deepEqual(L0, [1, 1, 3, 3, 10, 4, 2, 5, 4, 6, 3, 3, 4, 4, 6]);   // 2x2 of 5 m, then the 3 m cells: (4,2)-(4,3) and (3,3)
++  assert.ok(b.levels.every(l => l.count > 0 && Array.from(l.list).every((v, i) => i % 5 !== 4 || v > 0)), 'a block of 0 m');
++  assert.deepEqual(Array.from(b.levels[1].list).slice(0, 5), [0, 0, 2, 2, 5]);   // 2 m cells keep the tallest: 5 m in 1 m steps
++});
++
++const GENDIR = generation();
++const FP = [process.env.PYLONS_FP, '/home/claude/src/globalgrid2050/energy-transition-simulator/202609282123/mod/substations-footprints.odbl.json'].find(f => f && fs.existsSync(f));
++const GOTO = fs.readFileSync(path.join(THEME, 'pilot-goto.js'), 'utf8');
++const gB = GOTO.indexOf('\n', GOTO.indexOf('OS National Grid (pure maths)')) + 1;
++const BNG = new Function(GOTO.slice(gB, GOTO.indexOf('// ----', gB)) + '\nreturn { bngToWgs84 };')();
++if (!GENDIR) {
++  if (process.env.HEADLESS_NOSKIP) t.ok('the generation files are on this machine', () => assert.fail('no $MASSING_GEN_DIR and no data-grid-gb or drone-view clone'));
++  else t.skip('no generation files ($MASSING_GEN_DIR, or a data-grid-gb / drone-view clone): page checks skipped');
++  await t.done(); process.exit(0);
++}
++t.note(`generation ${GEN} from ${GENDIR.from}`);
++const MAN = {}, PX = {};
++for (const s of SITES) {
++  MAN[s] = JSON.parse(fs.readFileSync(path.join(GENDIR.dir, s, 'manifest.json'), 'utf8'));
++  for (const f of ['height.png', 'ground.png']) { const b = fs.readFileSync(path.join(GENDIR.dir, s, f)); PX[s + '/' + f] = { sha: crypto.createHash('sha256').update(b).digest('hex'), ...png(b) }; }
++}
++const IDX = JSON.parse(fs.readFileSync(path.join(GENDIR.dir, 'index.json'), 'utf8'));
++t.ok('the module pins each site manifest\'s SHA-256 as the generation\'s index.json gives it', () => {
++  for (const s of IDX.sites) assert.ok(SRC.includes(`manifest: '${s.manifest_sha256}'`), s.id);
++  return IDX.sites.map(s => s.id + ' ' + s.manifest_sha256.slice(0, 12)).join(', ');
++});
++t.ok('on the real rasters the fence mask matches the pipeline\'s own fence-cell count (within one cell)', () => {
++  return SITES.map(s => {
++    const m = MAN[s], mask = PURE.fenceMask(m.footprint.rings_bng, m.raster); let n = 0; for (const v of mask) n += v;
++    assert.ok(Math.abs(n - m.stats.footprint_cells) <= 1, `${s}: ${n} against ${m.stats.footprint_cells}`); return `${s} ${n}/${m.stats.footprint_cells}`;
++  }).join(', ');
++});
++const COUNTS = {};
++t.ok('real blocks: every level within the phone\'s reach at 4 m cells, the tallest under 16 m, no data counted apart', () => {
++  return SITES.map(s => {
++    const m = MAN[s], r = m.raster, hs = PURE.terrarium(PX[s + '/height.png'].rgba), gs = PURE.terrarium(PX[s + '/ground.png'].rgba);
++    const b = PURE.blocks(r, hs, gs, PURE.fenceMask(m.footprint.rings_bng, r), { thr: m.stats.above_ground_threshold_m });
++    COUNTS[s] = b.levels.map(l => l.count);
++    assert.ok(b.stats.above > 0 && b.stats.hmax > 1 && b.stats.hmax < 16, JSON.stringify(b.stats));
++    assert.ok(b.levels[2].count <= 900, `${s} 4 m cells: ${b.levels[2].count}`);
++    return `${s}: ${b.stats.above} cells above ground in the fence, up to ${b.stats.hmax.toFixed(1)} m; blocks ${COUNTS[s].join(' / ')} (1, 2, 4, 8 m cells)`;
++  }).join('; ');
++});
++if (FP) {
++  const fp = JSON.parse(fs.readFileSync(FP, 'utf8'));
++  t.ok('placed on the OpenStreetMap fence it was built from: every vertex within 5 cm after the pinned shift', () => {
++    return SITES.map(s => {
++      const m = MAN[s], osm = fp.f.find(x => x[0] === m.site.source_feature.feature_index)[2], ring = m.footprint.rings_bng[0];
++      const sh = new RegExp(`id: '${s}'[^}]*shift: \\[(-?[\\d.]+), (-?[\\d.]+)\\]`).exec(SRC); assert.ok(sh, `${s}: no shift in the module`);
++      const kx = 111320 * Math.cos(m.site.lat * Math.PI / 180), ky = 111320;   // the core's own local metres (pilot.js toLocal)
++      let worst = 0;
++      ring.forEach(([e, n], i) => { const w = BNG.bngToWgs84(e, n), x = w.lon * kx + Number(sh[1]), y = w.lat * ky + Number(sh[2]); worst = Math.max(worst, Math.hypot(x - osm[i][0] * kx, y - osm[i][1] * ky)); });
++      assert.ok(worst < 0.05, `${s}: ${worst.toFixed(3)} m`); return `${s} ${worst.toFixed(3)} m`;
++    }).join(', ');
++  });
++} else t.note('no Grid Explorer footprints file ($PYLONS_FP): the placement check is not run');
++
++// ---------------------------------------------------------------------------------------------- pages
++const ROUTES = [];
++for (const s of SITES) for (const f of ['manifest.json', 'height.png', 'ground.png']) ROUTES.push({ url: HOME + s + '/' + f, file: path.join(GENDIR.dir, s, f) });
++const OFF_GRID = { 'p-grid-on': { 400: false, 275: false, 132: false, 66: false, subs: false } };
++function open(theme, opts = {}) {
++  const page = openPage({ theme, storage: OFF_GRID, images: 'ok', routes: opts.routes || ROUTES, url: opts.url || '' });
++  page.until(() => window.PILOT && PILOT.debug().ready && !PILOT.debug().flight, { what: 'the page', idle: 100 });
++  page.run(500);
++  return page;
++}
++const asked = page => page.requests(/lidar\/substations\//).map(r => r.url.slice(r.url.indexOf('/substations/') + 13));
++const fills = shot => shot.select({ layer: 'massing' }).filter(c => c.op === 'fill');
++const rowOf = page => page.eval(() => { const p = PILOT.layersPanel; if (!p) return null; const r = p.catalogue().layers.find(x => x.id === 'meshes'); return r ? { state: r.state, note: r.note, says: r.says } : null; });
++function poseAt(page, lat, lon, agl, pitch = -1.45, hdg = 0) { page.pose({ lat, lon, agl, pitch, hdg, hold: true }); page.frames(30); }
++function prefill(page, sites) {   // the harness decodes no PNG: the real rasters, decoded here, go into the module's cache by SHA-256
++  for (const s of sites) for (const f of ['height.png', 'ground.png']) {
++    const d = PX[s + '/' + f];
++    page.eval((sha, b64) => { const x = atob(b64), u = new Uint8ClampedArray(x.length); for (let i = 0; i < x.length; i++) u[i] = x.charCodeAt(i); PILOT.massing._decoded.set(sha, u); return u.length; }, d.sha, Buffer.from(d.rgba).toString('base64'));
++  }
++}
++
++// ---- 1. the tree as it is: every site holds
++const T0 = open(THEME);
++if (!T0.eval(() => !!PILOT.layersPanel)) T0.script(fs.readFileSync(path.join(THEME, 'pilot-layers.js'), 'utf8'));   // its pilot.html meta is WP01's
++const lazyInTree = HTML.includes('content="pilot-massing.js');
++if (!lazyInTree) t.note('pilot-massing.js is not named in this tree\'s pilot.html (the hunk is for WP01): it loads as a plain script here; the lazy checks use a copy of the tree with the meta');
++for (const [lat, lon, agl] of [[THORPE.lat, THORPE.lon, 300], [51.3382, 0.9405, 300], [52.9314, -0.2209, 300]]) poseAt(T0, lat, lon, agl);
++T0.run(1500);
++t.ok('every site holds by default (no verdict from V2-L2 yet): nothing fetched at any of the three sites, below 2,000 m', () => {
++  const st = T0.eval(() => PILOT.massing ? PILOT.massing.sites().map(s => s.id + ':' + s.verdict + ':' + s.state) : null);
++  assert.deepEqual(st, ['thorpe-marsh:hold:idle', 'cleve-hill:hold:idle', 'bicker-fen:hold:idle']);
++  assert.deepEqual(asked(T0), []); return st.join(', ');
++});
++t.ok('and nothing drawn: no call in the layer, no label, no credit', () => {
++  assert.equal(fills(T0.frames(2).shot()).length, 0);
++  assert.ok(!T0.eval(() => document.getElementById('credit').textContent).includes('LiDAR-derived'));
++});
++t.ok('the layers panel\'s LiDAR massing row says it is held and why, with no switch', () => {
++  const r = rowOf(T0); assert.ok(r, 'no meshes row');
++  assert.equal(r.state, 'not loaded'); assert.match(r.note, /held: no site has passed its check against satellite pictures yet \(Thorpe Marsh, Cleve Hill and Bicker Fen\)/);
++  assert.equal(r.says, LABEL + " · survey year not stated: today's equipment not verified");   // the order's words, and TF20's year rule
++  T0.eval(() => { PILOT.openPanel('menu'); return 1; }); T0.run(1200);
++  const b = T0.eval(() => { const x = document.querySelector('[data-p-layers] [data-p-layer="meshes"]'); return x ? { s: x.getAttribute('data-p-state'), d: x.getAttribute('aria-disabled'), t: x.textContent.replace(/\s+/g, ' ').trim() } : null; });
++  assert.ok(b && b.s === 'not-loaded' && b.d === 'true', JSON.stringify(b)); assert.ok(b.t.includes(LABEL) && /not loaded · held/.test(b.t), b.t);
++  return b.t;
++});
++
++// ---- 2. with WP01's lazy meta: not in the first load, loads below 2,000 m
++const T1dir = themeWith({ 'pilot.html': lazyHtml });
++const T1 = open(T1dir, { url: `#at=${THORPE.lat},${THORPE.lon},6000,0` });
++t.ok('with the pilot-lazy meta the page names it as lazy, with no script tag', () => {
++  const html = T1.eval(() => document.documentElement.outerHTML);
++  assert.ok(!/<script src="pilot-massing\.js/.test(html), 'a script tag'); assert.ok(html.includes('content="pilot-massing.js below 2000"'), 'no meta');
++});
++poseAt(T1, THORPE.lat, THORPE.lon, 4000);
++t.ok('at 4,000 m it has not loaded: the module is waiting and the panel\'s row says when it loads', () => {
++  const e = T1.eval(() => PILOT.need.list().find(x => x.name === 'massing'));
++  assert.equal(e && e.state, 'waiting'); assert.equal(T1.eval(() => !!PILOT.massing), false);
++  if (!T1.eval(() => !!PILOT.layersPanel)) T1.script(fs.readFileSync(path.join(THEME, 'pilot-layers.js'), 'utf8'));
++  const r = rowOf(T1); assert.ok(r && r.state === 'not loaded' && /its module loads below 2,000 m/.test(r.note), JSON.stringify(r)); return r.note;
++});
++poseAt(T1, THORPE.lat, THORPE.lon, 1500); T1.run(1500);
++t.ok('below 2,000 m it loads; still nothing fetched while every site holds', () => {
++  assert.equal(T1.eval(() => PILOT.need.list().find(x => x.name === 'massing').state), 'loaded');
++  assert.equal(T1.eval(() => !!PILOT.massing), true); assert.deepEqual(asked(T1), []);
++});
++
++// ---- 3. Thorpe Marsh passed (V2-L2's commit would change exactly this verdict)
++const T2dir = themeWith({ 'pilot.html': lazyHtml, 'pilot-massing.js': passed('thorpe-marsh') });
++const T2 = open(T2dir, { url: `#at=${THORPE.lat + 0.12},${THORPE.lon},1500,0` });   // 13 km north, below 2,000 m: the module loads
++poseAt(T2, THORPE.lat + 0.12, THORPE.lon, 1500); T2.run(800);
++t.ok('passed, but 13 km away: the module is here and fetches nothing', () => { assert.equal(T2.eval(() => !!PILOT.massing), true); assert.deepEqual(asked(T2), []); });
++prefill(T2, ['thorpe-marsh']);
++poseAt(T2, THORPE.lat, THORPE.lon, 3000); T2.run(1500);
++t.ok('over the site at 3,000 m: nothing fetched (above 2,000 m)', () => assert.deepEqual(asked(T2), []));
++poseAt(T2, THORPE.lat, THORPE.lon, 300);
++T2.until(() => PILOT.massing.sites()[0].state === 'ready' || PILOT.massing.sites()[0].state === 'failed', { what: 'Thorpe Marsh loaded', idle: 50 });
++t.ok('below 2,000 m and near: only Thorpe Marsh\'s manifest, height.png and ground.png, each checked by SHA-256', () => {
++  const s = T2.eval(() => PILOT.massing.sites()[0]);
++  assert.equal(s.state, 'ready', s.why); assert.deepEqual(asked(T2).sort(), [`${GEN}/thorpe-marsh/ground.png`, `${GEN}/thorpe-marsh/height.png`, `${GEN}/thorpe-marsh/manifest.json`]);
++  assert.equal(s.bytes, 9292 + 81219 + 61264); assert.deepEqual(s.blocks.map(b => b.count), COUNTS['thorpe-marsh']);
++  return `${s.bytes.toLocaleString('en-GB')} bytes; blocks ${s.blocks.map(b => b.count).join(' / ')}`;
++});
++T2.run(1200);
++let shot = T2.frames(2).shot();
++const st2 = T2.eval(() => PILOT.massing.status());
++t.ok('straight down from 300 m over the photographs: blocks are drawn, in a few fills (the faces batched far to near)', () => {
++  const f = fills(shot); assert.ok(st2.drawn.drawn && st2.drawn.blocks > 100, JSON.stringify(st2.drawn)); assert.ok(f.length > 0 && f.length <= 18, `${f.length} fills`);
++  assert.ok(st2.photos, 'photographs not counted as loaded');
++  return `${st2.drawn.blocks} blocks, ${st2.drawn.faces} faces at ${st2.drawn.cell} m cells in ${f.length} fills`;
++});
++t.ok('the label is beside the site, in two lines that read as the order\'s words, and in the credit line', () => {
++  const lab = T2.eval(() => PILOT.labels().drawn.filter(l => l.group === 'massing').map(l => l.t));
++  assert.deepEqual(lab, ['LiDAR-derived (EA composite,', 'survey years vary), not a survey']); assert.equal(lab.join(' '), LABEL);
++  const c = T2.eval(() => document.getElementById('credit').textContent);
++  for (const w of ['Thorpe Marsh massing: ' + LABEL, "survey year not stated: today's equipment not verified", 'Contains Environment Agency information', 'OGL v3', '© OpenStreetMap contributors (ODbL)']) assert.ok(c.includes(w), w);
++  return lab.join(' / ');
++});
++t.ok('its catalogue row is on, with the count of blocks', () => { const r = rowOf(T2); assert.equal(r.state, 'on'); assert.match(r.note, /^Thorpe Marsh: [\d,]+ blocks \(\d m cells/); return r.note; });
++const top = T2.eval(() => PILOT.massing.status().drawn), off = 294 / Math.tan(35 * Math.PI / 180);   // ART-1's Thorpe Marsh pose: 294 m, 35 degrees down, heading 240
++poseAt(T2, THORPE.lat + off * Math.cos(Math.PI / 3) / 111320, THORPE.lon + off * Math.sin(Math.PI / 3) / (111320 * Math.cos(THORPE.lat * Math.PI / 180)), 294, -35 * Math.PI / 180, 240);
++T2.run(600); shot = T2.frames(2).shot();
++t.ok('from the side (ART-1\'s Thorpe Marsh pose, 294 m, 35 degrees down, from the north-east): sides and tops in three shades', () => {
++  const side = T2.eval(() => PILOT.massing.status().drawn), cols = [...new Set(fills(shot).map(c => (c.rgb || []).slice(0, 3).join(',')))].sort();
++  assert.ok(Math.abs(shot.cam.pitch + 35 * Math.PI / 180) < 0.02 && Math.abs(shot.cam.hdg - 240) < 1, JSON.stringify(shot.cam));
++  assert.ok(side.drawn && side.blocks > 0, JSON.stringify(side)); assert.deepEqual(cols, ['122,118,112', '178,174,166', '226,222,212']);
++  return `${side.blocks} blocks, ${side.faces} faces at ${side.cell} m cells (straight down: ${top.blocks} blocks, ${top.faces} faces)`;
++});
++for (const [view, words] of [['highway', 'Grid Highway'], ['nav', 'dark navigator'], ['map', 'Map']]) {
++  T2.eval(v => { PILOT.view.set(v); return 1; }, view); T2.run(1300);
++  const sh = T2.frames(2).shot(), r = rowOf(T2);
++  t.ok(`in the ${words} nothing is drawn (its look is kept) and the row says "off here"`, () => {
++    assert.equal(fills(sh).length, 0); assert.equal(r.state, 'off'); assert.match(r.note, /drawn over the satellite photographs only/);
++    assert.ok(!T2.eval(() => document.getElementById('credit').textContent).includes('LiDAR-derived'));
++  });
++}
++T2.eval(() => { PILOT.view.set('sat'); return 1; }); T2.run(1300);
++t.ok('back in Satellite it draws again', () => assert.ok(fills(T2.frames(2).shot()).length > 0));
++T2.eval(() => PILOT.massing.set(false)); T2.run(300);
++t.ok('its switch turns it off: nothing drawn, the row says off, loaded', () => { assert.equal(fills(T2.frames(2).shot()).length, 0); const r = rowOf(T2); assert.equal(r.state, 'off'); assert.match(r.note, /loaded, not drawn/); });
++T2.eval(() => PILOT.massing.set(true)); T2.run(300);
++t.ok('and on again', () => assert.ok(fills(T2.frames(2).shot()).length > 0));
++
++// ---- 4. a raster that does not match its SHA-256 draws nothing, and the row says so; ?massing=0 fetches nothing
++const bad = fs.mkdtempSync(path.join(os.tmpdir(), 'massing-bad-')), hb = fs.readFileSync(path.join(GENDIR.dir, 'thorpe-marsh', 'height.png'));
++hb[hb.length - 20] ^= 1; fs.writeFileSync(path.join(bad, 'height.png'), hb);
++const T3 = open(T2dir, { url: `#at=${THORPE.lat + 0.12},${THORPE.lon},1500,0`, routes: ROUTES.map(r => r.url.endsWith('thorpe-marsh/height.png') ? { url: r.url, file: path.join(bad, 'height.png') } : r) });
++poseAt(T3, THORPE.lat + 0.12, THORPE.lon, 1500); T3.run(800); prefill(T3, ['thorpe-marsh']);
++poseAt(T3, THORPE.lat, THORPE.lon, 300);
++T3.until(() => PILOT.massing.sites()[0].state === 'failed' || PILOT.massing.sites()[0].state === 'ready', { what: 'Thorpe Marsh refused', idle: 50 });
++T3.run(1500);
++t.ok('a height.png changed by one byte: refused, nothing drawn, not asked again, and the row says why', () => {
++  const s = T3.eval(() => PILOT.massing.sites()[0]); assert.equal(s.state, 'failed'); assert.match(s.why, /height\.png did not match its SHA-256: no LiDAR drawn here/);
++  assert.equal(fills(T3.frames(2).shot()).length, 0); assert.equal(asked(T3).filter(u => u.endsWith('height.png')).length, 1);
++  if (!T3.eval(() => !!PILOT.layersPanel)) T3.script(fs.readFileSync(path.join(THEME, 'pilot-layers.js'), 'utf8'));
++  const r = rowOf(T3); assert.equal(r.state, 'failed'); return r.note;
++});
++const T4 = open(T2dir, { url: `?massing=0#at=${THORPE.lat},${THORPE.lon},300,0` });
++poseAt(T4, THORPE.lat, THORPE.lon, 300); T4.run(1500);
++t.ok('?massing=0: nothing fetched or drawn, and the row says it is switched off on this page', () => {
++  assert.deepEqual(asked(T4), []); assert.equal(fills(T4.frames(2).shot()).length, 0);
++  if (!T4.eval(() => !!PILOT.layersPanel)) T4.script(fs.readFileSync(path.join(THEME, 'pilot-layers.js'), 'utf8'));
++  const r = rowOf(T4); assert.equal(r.state, 'off'); assert.match(r.note, /switched off on this page/);
++});
++await t.done(T0, T1, T2, T3, T4);
+diff --git a/tools/explore/theme/pilot-layers.js b/tools/explore/theme/pilot-layers.js
+index 05d5ab5..16a2720 100644
+--- a/tools/explore/theme/pilot-layers.js
++++ b/tools/explore/theme/pilot-layers.js
+@@ -58,7 +58,7 @@
+     { id: 'repd', title: 'REPD projects', says: 'REPD projects: register locations (DESNZ REPD via GridAtlas); size "not stated" where unknown' },
+     { id: 'flow', title: 'Flow', says: 'Flow: moving dots only on overhead sections seen from above (illustrative, not live)' },
+     { id: 'labels', title: 'Labels', says: 'Labels: names from the mapped data' },
+-    { id: 'meshes', title: 'LiDAR substation massing', says: 'LiDAR-derived (EA LiDAR, survey year not stated), metre scale, not a survey' },   // 0.1.3 reads 'survey years from the manifest': no year until built (TF20's rule)
++    { id: 'meshes', title: 'LiDAR substation massing', says: 'LiDAR-derived (EA composite, survey years vary), not a survey · survey year not stated' },   // the order's words (VR-2, V2-L3) and TF20's year rule; pilot-massing.js gives its own once loaded
+     { id: 'dated', title: 'Dated views of the site (5 x 5 km)',
+       says: 'Dated views: each picture with its date and source, shown over the satellite inside the box, one at a time; added, never replacing' }
+   ];
+@@ -156,8 +156,24 @@
+       return { state: 'on', note: fs.reduced ? 'reduced motion: the dots stay still' : '' };
+     }
+     if (L.id === 'labels') return { state: 'on', note: 'placed without overlap; no switch of their own yet', fixed: true };
++    var own = ownRow(L.id); if (own) return own;
+     return { state: 'not built', note: 'not in this release', fixed: true };
+   }
++  // A layer that is its own module answers for its row (V2-L3): PILOT[mod].row() -> { state, note, word, fixed, intent } and
++  // PILOT[mod].set(on). Before the module has loaded, B14's loader says whether it is in this release: listed in a pilot-lazy
++  // meta is 'not loaded' (with when it loads), not listed is 'not built'.
++  var OWN = { meshes: { mod: 'massing', when: 'its module loads below 2,000 m; a site shows only once it has passed its check against satellite pictures' } };
++  function ownMod(id) { var o = OWN[id], m = o && P[o.mod]; return m && typeof m.row === 'function' && typeof m.set === 'function' ? m : null; }
++  function ownRow(id) {
++    var o = OWN[id]; if (!o) return null;
++    var m = ownMod(id), r = null;
++    if (m) { try { r = m.row(); } catch (e) { r = null; } return r && STATES[r.state] ? r : { state: 'failed', note: 'its module did not answer' }; }
++    var e = null; try { e = P.need && P.need.list ? P.need.list().filter(function (x) { return x.name === o.mod; })[0] : null; } catch (x) { e = null; }
++    if (!e) return null;
++    if (e.state === 'failed') return { state: 'failed', note: 'its module did not load', fixed: true };
++    if (e.state === 'loading') return { state: 'loading', note: 'loading its module', fixed: true };
++    return { state: 'not loaded', note: o.when, fixed: true };
++  }
+   function setToday(id, on) {
+     var g = null, L = null, i;
+     for (i = 0; i < GROUNDS.length; i++) if (GROUNDS[i].id === id) g = GROUNDS[i];
+@@ -194,6 +210,7 @@
+       else { layerWant = !!on; holdUntilLoaded(); }   // no GRID row and not loaded yet: kept for this page, applied on arrival
+       return layerToday(L).state;
+     }
++    var om = ownMod(L.id); if (om) { try { om.set(!!on); } catch (e) { /* the row keeps its last true state */ } }
+     return layerToday(L).state;
+   }
+   // a module's own row in GRID, by its attribute (GridAtlas layer-control-found-by-data-layer-id); this module draws nothing
+@@ -210,7 +227,7 @@
+     catalogue: function () {
+       return {
+         grounds: GROUNDS.map(function (g) { var s = groundToday(g); return { id: g.id, title: g.title, says: g.says, state: s.state, note: s.note || '' }; }),
+-        layers: LAYERS.map(function (L) { var s = layerToday(L); return { id: L.id, title: L.title, says: L.says, state: s.state, word: s.word || '', note: s.note || '', retry: !!s.retry, fixed: !!s.fixed, intent: s.intent }; })
++        layers: LAYERS.map(function (L) { var s = layerToday(L); return { id: L.id, title: L.title, says: s.says || L.says, state: s.state, word: s.word || '', note: s.note || '', retry: !!s.retry, fixed: !!s.fixed, intent: s.intent }; })
+       };
+     },
+     set: setToday
+diff --git a/tools/explore/theme/pilot-massing.js b/tools/explore/theme/pilot-massing.js
+new file mode 100644
+index 0000000..ce965f9
+--- /dev/null
++++ b/tools/explore/theme/pilot-massing.js
+@@ -0,0 +1,463 @@
++/* Drone View module "massing" (lane V2-L3, order VR-2; owner addendum 68, 09:28 7 Dec 2026: "Bring in the LidAr images and
++   satellite photos ... implement ASAP"): LiDAR substation massing, drawn as extruded blocks on the 2D canvas.
++   - What it draws: inside a substation's mapped fence (the OpenStreetMap outline in the site's manifest), every 1 m cell whose
++     height above the ground (surface height.png minus ground ground.png, Terrarium, alpha 0 = no data) is at least the
++     manifest's threshold (1 m) is a built form. That is data-grid-gb #23's fence rule, applied here to the first generation
++     (in which lattice gantries came out as trees). Cells of one height (0.5 m steps, as the generation's own mesh) are
++     merged into blocks, and each block stands on the ground the camera flies over (the core's terrain), drawn far to near.
++     No-data cells inside the fence stay ground: never a block, never 0 m. Nothing procedural is added on top.
++   - Source: Ventusltd/drone-view lidar/substations/202612070303-47738562099/ (drone-view PR #11, imported by its
++     lidar-import from data-grid-gb lidar-substations, run 47738562099): Environment Agency composite DTM and First Return
++     DSM, 1 m, survey years not stated. The glTF meshes are not read: Drone View draws on a 2D canvas (ENGINE-1-DESIGN 5).
++   - Label, beside the site and in the credit line while blocks are drawn: "LiDAR-derived (EA composite, survey years vary),
++     not a survey", with the EA attribution (OGL v3), "(c) OpenStreetMap contributors (ODbL)" for the fence, and "survey year
++     not stated: today's equipment not verified" (the generation's as-built check is unknown).
++   - Only the sites lane V2-L2 passes (VERDICT below). A site on hold is never fetched and never drawn. Every site holds
++     until V2-L2 says otherwise; a change to VERDICT is a commit that names V2-L2's verdict.
++   - Lazy: this file loads below 2,000 m (B14's pilot-lazy meta, WP01's hunk), never in the first load. A site's files
++     (its manifest, height.png and ground.png: 51 to 371 kB) load only with the camera below 2,000 m above the ground and
++     within 2,000 m of that site. ?massing=0 turns it off; ?offline=1 fetches nothing.
++   - Checked: the site manifest's SHA-256 is pinned here, and each raster's SHA-256 is checked against that manifest. A
++     mismatch means no LiDAR here (nothing drawn, the row says why), never a wrong picture.
++   - Drawn over the satellite photographs only. The dark navigator, Grid Highway, Map and slate ground keep the owner's look;
++     there the row says "off here".
++   - The catalogue row 'meshes' (TF15's layers panel) reads row() and switches through set(on): on, off, off here, loading,
++     not loaded (held, or not near a site), could not load.
++   Pure parts (between the MASSING:PURE markers, no page needed) are tested in node: headless/test_massing.mjs.
++   API: PILOT.massing = { row(), set(on), status(), sites(), pure: { sha256, terrarium, fenceMask, blocks } }.
++   Licence: Apache-2.0 (as the theme). Data: OGL v3 (Environment Agency) and ODbL 1.0 (OpenStreetMap contributors). */
++(function () {
++  'use strict';
++
++  /*MASSING:PURE:BEGIN*/
++  var MASSING_PURE = (function () {
++    var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
++      0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
++      0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
++      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70,
++      0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a,
++      0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
++    // SHA-256 (FIPS 180-4) of a byte array, as 64 lower-case hex digits: one path in every browser and in node, secure
++    // context or not (crypto.subtle is not everywhere). A few milliseconds for a raster of a few hundred kB.
++    function sha256(u8) {
++      var n = u8.length, len = ((n + 9 + 63) >> 6) << 6, m = new Uint8Array(len), w = new Int32Array(64), i, j;
++      m.set(u8); m[n] = 0x80;
++      var hi = Math.floor(n / 0x20000000), lo = (n << 3) >>> 0;   // the length in bits, big-endian, in the last 8 bytes
++      m[len - 8] = hi >>> 24; m[len - 7] = (hi >>> 16) & 255; m[len - 6] = (hi >>> 8) & 255; m[len - 5] = hi & 255;
++      m[len - 4] = lo >>> 24; m[len - 3] = (lo >>> 16) & 255; m[len - 2] = (lo >>> 8) & 255; m[len - 1] = lo & 255;
++      var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a, h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
++      for (var off = 0; off < len; off += 64) {
++        for (i = 0; i < 16; i++) { j = off + i * 4; w[i] = (m[j] << 24) | (m[j + 1] << 16) | (m[j + 2] << 8) | m[j + 3]; }
++        for (i = 16; i < 64; i++) {
++          var x = w[i - 15], y = w[i - 2];
++          w[i] = (w[i - 16] + (((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3)) + w[i - 7] +
++                  (((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10))) | 0;
++        }
++        var a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
++        for (i = 0; i < 64; i++) {
++          var t1 = (h + (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
++          var t2 = ((((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
++          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
++        }
++        h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
++      }
++      return [h0, h1, h2, h3, h4, h5, h6, h7].map(function (v) { return ('0000000' + (v >>> 0).toString(16)).slice(-8); }).join('');
++    }
++    // Terrarium RGBA -> heights in metres (R*256 + G + B/256 - 32768), NaN where alpha is 0 (no data: never 0 m)
++    function terrarium(px) {
++      var n = px.length >> 2, out = new Float32Array(n);
++      for (var i = 0; i < n; i++) { var j = i << 2; out[i] = px[j + 3] === 0 ? NaN : px[j] * 256 + px[j + 1] + px[j + 2] / 256 - 32768; }
++      return out;
++    }
++    // 1 where a cell's centre is inside the fence (even-odd over every ring, in BNG metres); r = manifest.raster
++    function fenceMask(rings, r) {
++      var W = r.width, H = r.height, cell = r.cell_m, out = new Uint8Array(W * H), xs = [];
++      for (var j = 0; j < H; j++) {
++        var yn = r.north - (j + 0.5) * cell; xs.length = 0;
++        for (var k = 0; k < rings.length; k++) {
++          var ring = rings[k];
++          for (var p = 0, q = ring.length - 1; p < ring.length; q = p++) {
++            var y0 = ring[q][1], y1 = ring[p][1];
++            if ((y0 > yn) !== (y1 > yn)) xs.push(ring[q][0] + (yn - y0) / (y1 - y0) * (ring[p][0] - ring[q][0]));
++          }
++        }
++        xs.sort(function (a, b) { return a - b; });
++        for (var s = 0; s + 1 < xs.length; s += 2) {
++          var i0 = Math.max(0, Math.ceil((xs[s] - r.west) / cell - 0.5)), i1 = Math.min(W - 1, Math.ceil((xs[s + 1] - r.west) / cell - 0.5) - 1);
++          for (var i = i0; i <= i1; i++) out[j * W + i] = 1;
++        }
++      }
++      return out;
++    }
++    // The cells of one height merged into blocks, greedily: the widest run of one height in a row, then down while it holds.
++    // -> [i0, j0, i1, j1, steps, ...]: cells [i0, i1) x [j0, j1) of this grid, height steps x step metres.
++    function merge(agh, W, H, step) {
++      var n = W * H, qv = new Uint16Array(n), used = new Uint8Array(n), list = [], k, x;
++      for (k = 0; k < n; k++) if (agh[k] === agh[k]) qv[k] = Math.max(1, Math.round(agh[k] / step));
++      for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
++        var k0 = j * W + i, v = qv[k0]; if (!v || used[k0]) continue;
++        var i1 = i + 1; while (i1 < W && qv[j * W + i1] === v && !used[j * W + i1]) i1++;
++        var j1 = j + 1;
++        grow: for (; j1 < H; j1++) for (x = i; x < i1; x++) { k = j1 * W + x; if (qv[k] !== v || used[k]) break grow; }
++        for (var yy = j; yy < j1; yy++) for (x = i; x < i1; x++) used[yy * W + x] = 1;
++        list.push(i, j, i1, j1, v);
++      }
++      return new Int32Array(list);
++    }
++    // f x f cells into one: the tallest of them (the outline from afar keeps its height; a coarse block says "up to")
++    function coarsen(agh, W, H, f) {
++      var w = Math.ceil(W / f), h = Math.ceil(H / f), out = new Float32Array(w * h), k;
++      for (k = 0; k < out.length; k++) out[k] = NaN;
++      for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
++        var v = agh[j * W + i]; if (v !== v) continue;
++        k = ((j / f) | 0) * w + ((i / f) | 0); if (!(out[k] >= v)) out[k] = v;
++      }
++      return { a: out, w: w, h: h };
++    }
++    // Blocks from the height above the ground inside the fence, at levels of detail [[cells merged, height step m], ...]
++    // (default 1 m cells in 0.5 m steps, as the generation's mesh; then 2, 4 and 8 m cells). A cell is a block cell when it is
++    // inside the fence, both rasters have data there, and surface minus ground is at least o.thr (the manifest's 1 m).
++    // -> { levels: [{ f, step, cell, list, count }], stats: { fence, nodata, above, hmax } }
++    function blocks(r, hs, gs, mask, o) {
++      o = o || {};
++      var W = r.width, H = r.height, n = W * H, thr = o.thr > 0 ? o.thr : 1, LV = o.levels || [[1, 0.5], [2, 1], [4, 2], [8, 2]];
++      var agh = new Float32Array(n), st = { fence: 0, nodata: 0, above: 0, hmax: 0 };
++      for (var k = 0; k < n; k++) {
++        agh[k] = NaN; if (!mask[k]) continue;
++        st.fence++;
++        var a = hs[k], b = gs[k];
++        if (a !== a || b !== b) { st.nodata++; continue; }   // no data: ground, never a block and never 0 m
++        var d = a - b; if (!(d >= thr)) continue;
++        agh[k] = d; st.above++; if (d > st.hmax) st.hmax = d;
++      }
++      var levels = LV.map(function (L) {
++        var c = L[0] === 1 ? { a: agh, w: W, h: H } : coarsen(agh, W, H, L[0]), list = merge(c.a, c.w, c.h, L[1]);
++        return { f: L[0], step: L[1], cell: L[0] * r.cell_m, list: list, count: list.length / 5 };
++      });
++      return { levels: levels, stats: st };
++    }
++    return { sha256: sha256, terrarium: terrarium, fenceMask: fenceMask, blocks: blocks };
++  })();
++  /*MASSING:PURE:END*/
++
++  if (typeof window === 'undefined' || !window.PILOT) return;
++  var W = window, D = document, P = W.PILOT, PURE = MASSING_PURE;
++  P.module('massing', { version: '1', owner: 'V2-L3', title: 'LiDAR massing' });
++
++  var GEN = '202612070303-47738562099';
++  var HOME = 'https://raw.githubusercontent.com/Ventusltd/drone-view/main/lidar/substations/' + GEN + '/';
++  var LABEL = 'LiDAR-derived (EA composite, survey years vary), not a survey';
++  var TAG = ['LiDAR-derived (EA composite,', 'survey years vary), not a survey'];   // LABEL as two lines beside the site (a phone's width)
++  var EA = 'Contains Environment Agency information © Environment Agency and/or database right, OGL v3';
++  var OSM = 'Substation fences © OpenStreetMap contributors (ODbL)';
++  var ASBUILT = "survey year not stated: today's equipment not verified";
++  var LOAD_M = 2000, DRAW_M = 2500, RETRY_MS = 60000, TRIES = 3, KEY = 'p-massing-on';
++  // V2-L2's verdict per site (order VR-2: "Only sites V2-L2 passes"): 'show', 'caveat' (drawn, with V2-L2's words in
++  // caveat[id]) or 'hold' (never fetched, never drawn). Every site holds until V2-L2 says otherwise.
++  var VERDICT = {
++    from: 'V2-L2: no verdict yet (no /tmp/vk/build/V2-L2/VERDICT.txt and none in its ledger at 09:5xZ, 7 Dec 2026): every site holds',
++    sites: { 'thorpe-marsh': 'hold', 'cleve-hill': 'hold', 'bicker-fen': 'hold' },
++    caveat: {}
++  };
++  // The generation's sites: bbox (WGS84) and each site manifest's SHA-256 from its index.json; kB = manifest + height.png +
++  // ground.png, what this page fetches near the site. shift = metres east and north added after the OS Helmert conversion
++  // (pilot-goto.js bngToWgs84, about 2 m): the site's fence in BNG is its OpenStreetMap outline (Grid Explorer
++  // substations-footprints.odbl.json, the pipeline's own input) converted by the pipeline, and pairing its vertices with
++  // that outline leaves exactly this shift (residual under 1 cm at every vertex; headless/test_massing.mjs measures it again).
++  var SITES = [
++    { id: 'thorpe-marsh', name: 'Thorpe Marsh', bbox: [-1.091378, 53.574472, -1.087452, 53.576581], kb: 152, shift: [-0.27, 2.21],
++      manifest: '6e29cdd80b8848e90c89dc23500dbb47591a6d25063c63c921150db4fff3b0ca' },
++    { id: 'cleve-hill', name: 'Cleve Hill', bbox: [0.939486, 51.337605, 0.941429, 51.338807], kb: 51, shift: [2.15, 0.40],
++      manifest: 'f841b523500190edab5e3d31abdc1e7b55307c2cb9351bd891c979b1ce38412b' },
++    { id: 'bicker-fen', name: 'Bicker Fen', bbox: [-0.223841, 52.929242, -0.217997, 52.933524], kb: 371, shift: [0.59, 2.50],
++      manifest: '987824b4799430e520724d7987e9f21b3804c91e960c2fe6c856f86b09958d64' }
++  ];
++  var FILL = { top: 'rgba(226,222,212,0.92)', lit: 'rgba(178,174,166,0.92)', shade: 'rgba(122,118,112,0.92)' };   // lit from the north-west, as the relief
++  var BANDS = 6;
++
++  var mq = /[?&]massing=([^&#]*)/.exec(location.search), flag = mq ? decodeURIComponent(mq[1]) : '';
++  var PAGE_OFF = flag === '0', OFFLINE = !!P.offline;
++  // another copy of the same generation (a test server, or a drone-view branch before its merge): the files are still checked
++  var BASE = /^(\/|\.\.?\/|https:\/\/raw\.githubusercontent\.com\/Ventusltd\/drone-view\/)/.test(flag) ? new URL(flag.replace(/\/?$/, '/'), location.href).href : HOME;
++
++  function now() { return W.performance ? W.performance.now() : Date.now(); }
++  function lsGet(k) { try { return W.localStorage.getItem(k); } catch (e) { return null; } }
++  function lsSet(k, v) { try { W.localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
++  function fin(v) { return typeof v === 'number' && isFinite(v); }
++  function shown(s) { var v = VERDICT.sites[s.id]; return v === 'show' || v === 'caveat'; }
++  function names(list) { var n = list.map(function (s) { return s.name; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0] || ''; }
++  function distTo(s, c) {   // metres from the point under the camera to the site's box
++    var b = s.bbox, kx = 111320 * Math.cos(c.lat * Math.PI / 180);
++    var dx = Math.max(b[0] - c.lon, 0, c.lon - b[2]) * kx, dy = Math.max(b[1] - c.lat, 0, c.lat - b[3]) * 110574;
++    return Math.sqrt(dx * dx + dy * dy);
++  }
++
++  var want = lsGet(KEY) !== '0', S = {}, decoded = new Map(),   // decoded RGBA by SHA-256, until its site is built (the harness's tests put theirs here)
++      tickAt = -1e9, photosOK = false, photosAt = -1e9, originVer = 0;
++  var stat = { drawn: false, site: '', level: -1, cell: 0, blocks: 0, faces: 0, finest: -1, thinned: false };
++  SITES.forEach(function (s) { S[s.id] = { st: 'idle', why: '', tries: 0, next: 0, bytes: 0, m: null, r: null, lv: null, stats: null, xf: null, base: {}, baseAt: {}, ord: {} }; });
++
++  // ---------------------------------------------------------------- the photographs are the ground (Satellite view, imagery loaded)
++  function viewSat(v) {
++    if ((v ? v.mode : P.mode && P.mode()) !== 'sat') return false;                       // Grid Highway (core 'grid'), Map
++    if (P.view && typeof P.view.get === 'function' && P.view.get() !== 'sat') return false;   // the dark navigator, slate ground
++    return !(typeof P.imagery === 'function' && P.imagery() === false);                 // imagery switched off
++  }
++  function photos() {
++    if (!viewSat(null)) return false;
++    var d = null; try { d = P.debug ? P.debug() : null; } catch (e) { d = null; }
++    return !!(d && d.ground && d.ground.sat && d.ground.sat.ok);   // offline, the stylised grid stands in: kept as it is
++  }
++
++  // ---------------------------------------------------------------- loading, near a site that has passed, checked by SHA-256
++  function refuse(msg) { var e = new Error(msg); e.refused = true; return e; }
++  function bytesOf(url) {
++    return fetch(url, { mode: 'cors', credentials: 'omit' }).then(function (r) {
++      if (!r.ok) throw new Error('HTTP ' + r.status);
++      return r.arrayBuffer();
++    }).then(function (b) { return new Uint8Array(b); });
++  }
++  function check(m, s) {
++    var r = m && m.raster, f = m && m.footprint;
++    if (!m || m.label !== 'estimated from LiDAR, not a survey') throw refuse('its manifest has lost its label');
++    if (!m.site || m.site.id !== s.id) throw refuse('its manifest names another site');
++    if (!r || r.crs !== 'EPSG:27700' || r.row0 !== 'north' || !(r.cell_m > 0) || !(r.width > 0) || !(r.height > 0) || !fin(r.west) || !fin(r.north)) throw refuse('its raster is not described as expected');
++    if (!f || !Array.isArray(f.rings_bng) || !f.rings_bng.length) throw refuse('it has no fence outline');
++    if (f.estimated !== false) throw refuse('its fence is estimated, not mapped');
++    if (!m.files || !m.files['height.png'] || !m.files['ground.png']) throw refuse('its manifest lists no height rasters');
++  }
++  function decode(u8, sha, r) {   // PNG -> RGBA, exactly as stored (no colour management, alpha not premultiplied)
++    if (decoded.has(sha)) return Promise.resolve(decoded.get(sha));
++    var blob = new Blob([u8], { type: 'image/png' });
++    var p = typeof W.createImageBitmap === 'function' ? W.createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
++      : new Promise(function (res, rej) {
++        var u = URL.createObjectURL(blob), im = new Image();
++        im.onload = function () { URL.revokeObjectURL(u); res(im); }; im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('decode')); };
++        im.src = u;
++      });
++    return p.then(function (im) {
++      if (im.width !== r.width || im.height !== r.height) { if (im.close) im.close(); throw refuse('a raster is not the size its manifest gives'); }
++      var c = D.createElement('canvas'); c.width = r.width; c.height = r.height;
++      var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); if (im.close) im.close();
++      var px = g.getImageData(0, 0, r.width, r.height).data; decoded.set(sha, px); return px;
++    });
++  }
++  function median(a) {
++    var v = []; for (var i = 0; i < a.length; i++) if (a[i] === a[i]) v.push(a[i]);
++    v.sort(function (x, y) { return x - y; }); return v.length ? v[v.length >> 1] : NaN;
++  }
++  function build(s, e, hpx, gpx) {
++    var m = e.m, r = m.raster, hs = PURE.terrarium(hpx), gs = PURE.terrarium(gpx);
++    // decoded as stored? the ground's median within 3 m of the manifest's origin height (a colour-managed decode is off by metres)
++    var oh = m.mesh ? +m.mesh.origin_height_m : NaN;
++    if (fin(oh) && !(Math.abs(median(gs) - oh) <= 3)) throw refuse('its heights did not decode as stored');
++    var b = PURE.blocks(r, hs, gs, PURE.fenceMask(m.footprint.rings_bng, r), { thr: m.stats && m.stats.above_ground_threshold_m });
++    e.r = r; e.lv = b.levels; e.stats = b.stats; e.ring = m.footprint.rings_bng; e.xf = null; e.base = {}; e.baseAt = {}; e.ord = {};
++  }
++  function load(s, e) {
++    e.st = 'loading'; e.tries++; e.why = '';
++    var dir = BASE + s.id + '/';
++    bytesOf(dir + 'manifest.json').then(function (mb) {
++      if (PURE.sha256(mb) !== s.manifest) throw refuse('its manifest did not match the SHA-256 recorded here');
++      var m = JSON.parse(new TextDecoder('utf-8').decode(mb)); check(m, s); e.m = m; e.bytes = mb.length;
++      return Promise.all(['height.png', 'ground.png'].map(function (f) {
++        return bytesOf(dir + f).then(function (b) {
++          if (PURE.sha256(b) !== m.files[f].sha256) throw refuse(f + ' did not match its SHA-256');
++          e.bytes += b.length; return decode(b, m.files[f].sha256, m.raster);
++        });
++      }));
++    }).then(function (px) {
++      build(s, e, px[0], px[1]); e.st = 'ready';
++      decoded.delete(e.m.files['height.png'].sha256); decoded.delete(e.m.files['ground.png'].sha256);   // the blocks are kept; the pixels are not needed again
++      P.emit('massing:site', { id: s.id, state: 'ready' });
++    })
++      .catch(function (err) {
++        e.st = 'failed'; e.next = now() + RETRY_MS;
++        if (err && err.refused) { e.why = err.message + ': no LiDAR drawn here'; e.tries = TRIES; } else e.why = 'its files could not be fetched';
++        P.emit('massing:site', { id: s.id, state: 'failed', why: e.why });
++      });
++  }
++  P.onFrame(function () {
++    var t = now(); if (t - tickAt < 250) return; tickAt = t;
++    if (t - photosAt > 1000) { photosAt = t; photosOK = photos(); }
++    if (PAGE_OFF || OFFLINE || !want) return;
++    var c = P.camLL ? P.camLL() : null; if (!c || !fin(c.agl) || !(c.agl < LOAD_M)) return;
++    SITES.forEach(function (s) {
++      var e = S[s.id]; if (!shown(s) || distTo(s, c) >= LOAD_M) return;
++      if (e.st === 'idle' || (e.st === 'failed' && e.tries < TRIES && t >= e.next)) load(s, e);
++    });
++  });
++
++  // ---------------------------------------------------------------- placing: BNG metres -> the core's local metres
++  function place(s, e) {
++    var conv = P.goto && P.goto.bngToWgs84, r = e.r; if (typeof conv !== 'function' || !P.fromLatLon) return null;
++    function at(E, N) { var w = conv(E, N), q = P.fromLatLon(w.lat, w.lon); return [q[0] + s.shift[0], q[1] + s.shift[1]]; }
++    var o = at(r.west, r.north), a = at(r.west + 100, r.north), b = at(r.west, r.north - 100);
++    var xf = { ox: o[0], oy: o[1], ax: (a[0] - o[0]) / 100, ay: (a[1] - o[1]) / 100, bx: (b[0] - o[0]) / 100, by: (b[1] - o[1]) / 100 };
++    xf.det = xf.ax * xf.by - xf.bx * xf.ay;
++    return xf;   // x = ox + ax * de + bx * dn, y = oy + ay * de + by * dn (de metres east of the west edge, dn south of the north edge)
++  }
++  function groundAt(x, y) { var ll = P.toLatLon(x, y), z = +P.ground(ll[0], ll[1]); return fin(z) ? z : 0; }
++  function bases(e, L, lv) {   // the core's ground under each block's centre, so blocks stand where the camera flies
++    var xf = e.xf, cs = lv.cell, n = lv.count, z = new Float32Array(n), q = lv.list;
++    for (var k = 0; k < n; k++) {
++      var de = (q[k * 5] + q[k * 5 + 2]) / 2 * cs, dn = (q[k * 5 + 1] + q[k * 5 + 3]) / 2 * cs;
++      z[k] = groundAt(xf.ox + xf.ax * de + xf.bx * dn, xf.oy + xf.ay * de + xf.by * dn);
++    }
++    e.base[L] = z; e.baseAt[L] = now(); return z;
++  }
++
++  // ---------------------------------------------------------------- drawing
++  var P8 = new Float32Array(16), CI = new Float64Array(8);
++  function drawSite(g, v, s, e, cap) {
++    if (!e.xf || e.xfVer !== originVer) { e.xf = place(s, e); e.xfVer = originVer; e.base = {}; e.baseAt = {}; e.ord = {}; }
++    var xf = e.xf, r = e.r; if (!xf || !e.lv) return false;
++    var c = v.cam, cl = P.fromLatLon(c.lat, c.lon), cz = c.alt, W2 = (r.east - r.west) / 2, H2 = (r.north - r.south) / 2;
++    var sx = xf.ox + xf.ax * W2 + xf.bx * H2, sy = xf.oy + xf.ay * W2 + xf.by * H2, gz = groundAt(sx, sy);
++    var d = Math.max(1, Math.sqrt((cl[0] - sx) * (cl[0] - sx) + (cl[1] - sy) * (cl[1] - sy) + (cz - gz) * (cz - gz))), ppm = v.f / d;
++    // the camera in the raster's own metres (for which faces it can see)
++    var ux = cl[0] - xf.ox, uy = cl[1] - xf.oy, cde = (ux * xf.by - xf.bx * uy) / xf.det, cdn = (xf.ax * uy - xf.ay * ux) / xf.det;
++    // the finest level whose cells are at least 2 px across here; coarser while more blocks than the cap are on screen
++    var L = 0; while (L < e.lv.length - 1 && e.lv[L].cell * ppm < 2) L++;
++    var finest = L, lv, q, n, base, on, k, de, dn;
++    for (;;) {
++      lv = e.lv[L]; q = lv.list; n = lv.count;
++      base = e.base[L]; if (!base || now() - e.baseAt[L] > 2000) base = bases(e, L, lv);
++      on = 0;
++      for (k = 0; k < n; k++) {
++        de = (q[k * 5] + q[k * 5 + 2]) / 2 * lv.cell; dn = (q[k * 5 + 1] + q[k * 5 + 3]) / 2 * lv.cell;
++        var p = v.projectXYZ(xf.ox + xf.ax * de + xf.bx * dn, xf.oy + xf.ay * de + xf.by * dn, base[k]);
++        if (p && p.x > -60 && p.y > -60 && p.x < v.w + 60 && p.y < v.h + 60) on++;
++      }
++      if (on <= cap || L === e.lv.length - 1) break;
++      L++;
++    }
++    stat.site = s.name; stat.level = L; stat.cell = lv.cell; stat.finest = finest; stat.thinned = L > finest;
++    // far to near: re-sorted when the camera has moved 4 m or more
++    var ord = e.ord[L], key = Math.round(cl[0] / 4) + ',' + Math.round(cl[1] / 4) + ',' + Math.round(cz / 4);
++    if (!ord || ord.key !== key) {
++      var dd = new Float32Array(n), ix = new Array(n);
++      for (k = 0; k < n; k++) {
++        de = (q[k * 5] + q[k * 5 + 2]) / 2 * lv.cell; dn = (q[k * 5 + 1] + q[k * 5 + 3]) / 2 * lv.cell;
++        var ex = xf.ox + xf.ax * de + xf.bx * dn - cl[0], ey = xf.oy + xf.ay * de + xf.by * dn - cl[1];
++        dd[k] = ex * ex + ey * ey; ix[k] = k;
++      }
++      ix.sort(function (a, b) { return dd[b] - dd[a]; });
++      ord = e.ord[L] = { key: key, ix: ix };
++    }
++    // the fence (OpenStreetMap outline) on the ground, under the blocks
++    g.save(); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,0.6)'; g.beginPath();
++    for (var ri = 0; ri < e.ring.length; ri++) {
++      var ring = e.ring[ri], open = false;
++      for (var pi = 0; pi < ring.length; pi++) {
++        var fde = ring[pi][0] - r.west, fdn = r.north - ring[pi][1], fx = xf.ox + xf.ax * fde + xf.bx * fdn, fy = xf.oy + xf.ay * fde + xf.by * fdn;
++        var fp = v.projectXYZ(fx, fy, groundAt(fx, fy));
++        if (!fp) { open = false; continue; }
++        if (open) g.lineTo(fp.x, fp.y); else { g.moveTo(fp.x, fp.y); open = true; }
++      }
++    }
++    g.stroke();
++    // blocks, in BANDS bands of the far-to-near order; in each band the shaded sides, the lit sides, then the tops
++    var cs = lv.cell, step = lv.step, faces = 0, drawn = 0, per = Math.max(1, Math.ceil(n / BANDS));
++    var proj = e.proj && e.proj.length >= per * 17 ? e.proj : (e.proj = new Float32Array(per * 17));
++    for (var b0 = 0; b0 < n; b0 += per) {
++      var b1 = Math.min(n, b0 + per), m = 0;
++      for (var oi = b0; oi < b1; oi++) {
++        k = ord.ix[oi];
++        var i0 = q[k * 5] * cs, j0 = q[k * 5 + 1] * cs, i1 = q[k * 5 + 2] * cs, j1 = q[k * 5 + 3] * cs, z0 = base[k], z1 = z0 + q[k * 5 + 4] * step;
++        CI[0] = i0; CI[1] = j0; CI[2] = i1; CI[3] = j0; CI[4] = i1; CI[5] = j1; CI[6] = i0; CI[7] = j1;   // NW, NE, SE, SW
++        var ok = true, off = true;
++        for (var ci = 0; ci < 4; ci++) {
++          var X = xf.ox + xf.ax * CI[ci * 2] + xf.bx * CI[ci * 2 + 1], Y = xf.oy + xf.ay * CI[ci * 2] + xf.by * CI[ci * 2 + 1];
++          var pb = v.projectXYZ(X, Y, z0), pt = v.projectXYZ(X, Y, z1);
++          if (!pb || !pt) { ok = false; break; }
++          P8[ci * 2] = pb.x; P8[ci * 2 + 1] = pb.y; P8[8 + ci * 2] = pt.x; P8[8 + ci * 2 + 1] = pt.y;
++          if ((pt.x > -40 && pt.x < v.w + 40 && pt.y > -40 && pt.y < v.h + 40) || (pb.x > -40 && pb.x < v.w + 40 && pb.y > -40 && pb.y < v.h + 40)) off = false;
++        }
++        if (!ok || off) continue;
++        // which faces the camera can see: west and north (lit), east and south (shade), the top
++        var vis = (cde < i0 ? 1 : 0) | (cdn < j0 ? 2 : 0) | (cde > i1 ? 4 : 0) | (cdn > j1 ? 8 : 0) | (cz > z1 ? 16 : 0);
++        if (!vis) continue;
++        proj.set(P8, m * 17); proj[m * 17 + 16] = vis; m++; drawn++;
++      }
++      for (var pp = 0; pp < 3; pp++) {
++        var any = false, want3 = pp === 0 ? 12 : pp === 1 ? 3 : 16;
++        for (var mi = 0; mi < m; mi++) {
++          var o = mi * 17, fv = proj[o + 16] & want3; if (!fv) continue;
++          if (!any) { g.beginPath(); any = true; }
++          if (want3 === 16) { quad(g, proj, o + 8, o + 10, o + 12, o + 14); faces++; continue; }
++          if (fv & 1) { quad(g, proj, o + 6, o + 0, o + 8, o + 14); faces++; }       // west: SW, NW at the base, NW, SW at the top
++          if (fv & 2) { quad(g, proj, o + 0, o + 2, o + 10, o + 8); faces++; }       // north
++          if (fv & 4) { quad(g, proj, o + 2, o + 4, o + 12, o + 10); faces++; }      // east
++          if (fv & 8) { quad(g, proj, o + 4, o + 6, o + 14, o + 12); faces++; }      // south
++        }
++        if (any) { g.fillStyle = pp === 0 ? FILL.shade : pp === 1 ? FILL.lit : FILL.top; g.fill(); }
++      }
++    }
++    g.restore();
++    stat.blocks = drawn; stat.faces = faces;
++    // the label beside the site, through the core's placer (TF20: the credit line is out of a phone's sight)
++    var sp = v.projectXYZ(sx, sy, gz);
++    if (sp && P.label && drawn) {
++      P.label(TAG[0], sp.x, sp.y, { pri: 62, d: d, color: '#f2efe6', r: 4, max: 40, group: 'massing', key: 'massing-1' });
++      P.label(TAG[1], sp.x, sp.y + 34, { pri: 62, d: d, color: '#f2efe6', r: 4, max: 40, group: 'massing', key: 'massing-2' });
++    }
++    return drawn > 0;
++  }
++  function quad(g, a, i, j, k, l) { g.moveTo(a[i], a[i + 1]); g.lineTo(a[j], a[j + 1]); g.lineTo(a[k], a[k + 1]); g.lineTo(a[l], a[l + 1]); g.closePath(); }
++
++  var creditTxt = '';
++  function credit(s) {
++    var t = s ? s.name + ' massing: ' + LABEL + ' · ' + ASBUILT + (VERDICT.caveat[s.id] ? ' · ' + VERDICT.caveat[s.id] : '') + ' · ' + EA + ' · ' + OSM : '';
++    if (t !== creditTxt) { creditTxt = t; P.credit('massing', t || null); }
++  }
++  function draw(g, v) {
++    stat.drawn = false; stat.blocks = 0; stat.faces = 0; stat.site = ''; stat.level = -1; stat.thinned = false;
++    var c = v.cam, hit = null;
++    if (want && !PAGE_OFF && c && c.agl < DRAW_M && viewSat(v) && photosOK) {
++      var cap = Math.min(v.w, v.h) < 600 ? 900 : 2000;
++      for (var i = 0; i < SITES.length && !hit; i++) {
++        var s = SITES[i], e = S[s.id];
++        if (shown(s) && e.st === 'ready' && distTo(s, c) < DRAW_M && drawSite(g, v, s, e, cap)) hit = s;
++      }
++    }
++    stat.drawn = !!hit; credit(hit);
++  }
++  var layer = P.addLayer({ id: 'massing', title: 'LiDAR substation massing (LiDAR-derived, EA composite; not a survey)', order: 46, visible: want, draw: draw,
++    onOrigin: function () { originVer++; } });
++
++  // ---------------------------------------------------------------- the catalogue row (TF15's layers panel) and the switch
++  function count(n, one, many) { return n.toLocaleString('en-GB') + ' ' + (n === 1 ? one : many); }
++  function row() { var r = rowState(); r.says = LABEL + ' · ' + ASBUILT; return r; }
++  function rowState() {
++    var pass = SITES.filter(shown), held = SITES.filter(function (s) { return !shown(s); });
++    if (PAGE_OFF) return { state: 'off', note: 'switched off on this page (?massing=0)', fixed: true };
++    if (!pass.length) return { state: 'not loaded', note: 'held: no site has passed its check against satellite pictures yet (' + names(held) + ')', fixed: true };
++    var heldWords = held.length ? '; held: ' + names(held) : '';
++    if (OFFLINE) return { state: 'not loaded', note: 'offline: not fetched' + heldWords, fixed: true };
++    var ready = pass.filter(function (s) { return S[s.id].st === 'ready'; });
++    if (!want || (layer && layer.visible === false)) return { state: 'off', note: ready.length ? 'loaded, not drawn' : '' };
++    if (stat.drawn) return { state: 'on', note: stat.site + ': ' + count(stat.blocks, 'block', 'blocks') + ' (' + stat.cell + ' m cells' + (stat.thinned ? ', merged to keep the picture smooth' : '') + ')' };
++    var c = P.camLL ? P.camLL() : null, near = c && fin(c.agl) && c.agl < DRAW_M ? ready.filter(function (s) { return distTo(s, c) < DRAW_M; }) : [];
++    if (near.length && !viewSat(null)) return { state: 'off', word: 'off here', note: 'its switch is on; drawn over the satellite photographs only' };
++    if (near.length && !photosOK) return { state: 'off', word: 'off here', note: 'its switch is on; the satellite photographs have not loaded' };
++    var ld = pass.filter(function (s) { return S[s.id].st === 'loading'; })[0];
++    if (ld) return { state: 'loading', note: 'loading ' + ld.name + ' (about ' + ld.kb + ' kB)' };
++    var bad = pass.filter(function (s) { return S[s.id].st === 'failed'; })[0];
++    if (bad) return { state: 'failed', note: bad.name + ': ' + S[bad.id].why };
++    return { state: 'not loaded', note: 'loads below 2,000 m within 2 km of ' + names(pass) + heldWords, intent: true };
++  }
++  function set(on) {
++    want = !!on; lsSet(KEY, want ? '1' : '0');
++    if (P.setLayerVisible) P.setLayerVisible('massing', want); else if (layer) layer.visible = want;
++    if (!want) credit(null);
++    return row().state;
++  }
++  P.massing = {
++    version: '1', generation: GEN, base: BASE, label: LABEL, row: row, set: set,
++    sites: function () { return SITES.map(function (s) { var e = S[s.id]; return { id: s.id, name: s.name, verdict: VERDICT.sites[s.id], state: e.st, why: e.why, bytes: e.bytes, tries: e.tries,
++      blocks: e.lv ? e.lv.map(function (l) { return { cell: l.cell, step: l.step, count: l.count }; }) : null, stats: e.stats }; }); },
++    status: function () { return { want: want, off: PAGE_OFF, offline: OFFLINE, photos: photosOK, verdict: VERDICT.from, drawn: Object.assign({}, stat), credit: creditTxt }; },
++    pure: PURE, _decoded: decoded   // decoded rasters by SHA-256 until built (the harness decodes no PNG: its tests put them here)
++  };
++})();
+-- 
+2.43.0
+
