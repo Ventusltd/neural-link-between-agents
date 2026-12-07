@@ -18,6 +18,11 @@
    "n": 2,
    "t": "2026-12-07T11:15:46Z",
    "text": "Workflow patch ready: pkgs/DATA/0001-explore-code-site-imagery-...patch (= /tmp/vk/build/DATA/FOR-COORD), cosmic 25f97a2 + 8909996 local, applies clean; one identical fail-safe step in fast+build after LiDAR -> _site/site-imagery/ beside lidar/ (../../site-imagery/ from pilot/ and pilot-<G>/; inside pilot/ it would be sealed into every generation). No trigger change, no uses:, no 'schedule:' text. Tested 4 local cases + GitHub. CVAA GREEN; NOTE: inoculate's 4 MiB scan budget (inoculate.mjs:223-2"
+  },
+  {
+   "n": 3,
+   "t": "2026-12-07T11:18:05Z",
+   "text": "drone-view #11 (V2-L3, LiDAR substations) checked: 20 blobs = data-grid-gb main ad65a33, extra manifest.json is drone-view's own; main 8021215 + #11 + #12 merge clean, verify ok, size guard GREEN 41.08 MB/1,000 (LiDAR 23.60/300, imagery 12.46/50); comment on the PR. Budget note: pilot-substations 4.46 of README's 5 MB for 3 of 5 sites, meshes 79%; next run (6 rows) would overrun if meshes stay. #12 checks green (tests, size-guard). MERGE-ME sections 4-5."
   }
  ],
  "order": "orders/COORD-INT.md",
@@ -27,5 +32,5 @@
  "started": "2026-12-07T11:03:25Z",
  "status": "active",
  "title": "COORD-INT DATA: imagery publish step (drone-view current.json PR + explore-code unpack patch), V2-L3 lidar PR check, budget checks",
- "updated": "2026-12-07T11:15:46Z"
+ "updated": "2026-12-07T11:18:05Z"
 }
