@@ -1,0 +1,34 @@
+From 81272c64a9b939ab9b263d514b9a4357183cee07 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:12:07 +0000
+Subject: [PATCH 3/8] Drone View pilot.html: pilot-dated.js loaded when first
+ needed, below 20 km (WP01's hot file; equals
+ /tmp/vk/build/V2-S2/HUNKS/pilot.html.diff)
+
+One lazy meta after the layers one: <meta name="pilot-lazy" content="pilot-dated.js below 20000">. No script tag; the
+first load grows by the meta's own bytes only (1,123,960 to 1,124,099 bytes by test_pilot_static.first_load, limit
+1,200,000); pilot-dated.js (28,849 bytes served) and pilot-dated.css (676) are fetched by pilot-need.js when the camera
+first comes below 20 km.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot.html | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/pilot.html b/tools/explore/theme/pilot.html
+index 2866d58..d3c8094 100644
+--- a/tools/explore/theme/pilot.html
++++ b/tools/explore/theme/pilot.html
+@@ -2,7 +2,7 @@
+ <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Drone View"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+ <title>Drone View — fly over Britain's electricity grid — GlobalGrid2050 Explore Code</title>
+ <meta name="description" content="Fly over Britain's electricity grid in 3D: real substations, pylons and 400 kV, 275 kV and 132 kV lines from OpenStreetMap, and the places this site's code is about.">
+-<meta name="pilot-lazy" content="pilot-pylons.js below 5000"><meta name="pilot-lazy" content="pilot-ground.js above 9000"><meta name="pilot-lazy" content="pilot-walkhere.js after 3000"><meta name="pilot-lazy" content="pilot-layers.js after 3000"><link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-highway.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-zoomout.css"><link rel="stylesheet" href="pilot-inspect.css"><link rel="stylesheet" href="pilot-legible.css"><link rel="stylesheet" href="pilot-arrival.css"><link rel="stylesheet" href="pilot-compass.css"><link rel="stylesheet" href="pilot-offline.css"></head><body data-pl-nohud>
++<meta name="pilot-lazy" content="pilot-pylons.js below 5000"><meta name="pilot-lazy" content="pilot-ground.js above 9000"><meta name="pilot-lazy" content="pilot-walkhere.js after 3000"><meta name="pilot-lazy" content="pilot-layers.js after 3000"><meta name="pilot-lazy" content="pilot-dated.js below 20000"><link rel="stylesheet" href="pilot.css"><!--pilot-module-css--><link rel="stylesheet" href="pilot-sheet.css"><link rel="stylesheet" href="pilot-goto.css"><link rel="stylesheet" href="pilot-modes.css"><link rel="stylesheet" href="pilot-ukpn.css"><link rel="stylesheet" href="pilot-grid.css"><link rel="stylesheet" href="pilot-repd.css"><link rel="stylesheet" href="pilot-vicinity.css"><link rel="stylesheet" href="pilot-lightning.css"><link rel="stylesheet" href="pilot-nav.css"><link rel="stylesheet" href="pilot-dark.css"><link rel="stylesheet" href="pilot-darkfx.css"><link rel="stylesheet" href="pilot-highway.css"><link rel="stylesheet" href="pilot-ticker.css"><link rel="stylesheet" href="pilot-subfind.css"><link rel="stylesheet" href="pilot-stick.css"><link rel="stylesheet" href="pilot-opening.css"><link rel="stylesheet" href="pilot-zoomout.css"><link rel="stylesheet" href="pilot-inspect.css"><link rel="stylesheet" href="pilot-legible.css"><link rel="stylesheet" href="pilot-arrival.css"><link rel="stylesheet" href="pilot-compass.css"><link rel="stylesheet" href="pilot-offline.css"></head><body data-pl-nohud>
+ <canvas id="pv" aria-label="Flight view over the selected place" role="img"></canvas>
+ <header id="hud" aria-live="off" data-p-zone="bar">
+   <div class="hud-strip">
+-- 
+2.43.0
+
