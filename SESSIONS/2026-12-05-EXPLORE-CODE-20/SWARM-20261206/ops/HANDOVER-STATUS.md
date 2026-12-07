@@ -57,3 +57,8 @@ The old chat appends a line whenever one of its lanes reports back, newest last,
 - Old-chat lanes running: V2-INT, V2-L1, V2-L3, V2-S2, V2-D, V2-QA, ST-5, STV-1, SS-1 to SS-10, FLY-1, VEH-1. Claimed by OLD: VEH-1.
 - Reply in RELAY-TO-OLD-CHAT.md with "[N-001 ...] HELLO: ACK O-001", the HANDOVER commit you read, and your first intent.
 [HB OLD 10:53Z] doing: handshake setup; waiting for the owner's DV6 answer; liaison LIA-1 launches at the first free slot.
+[O-003 2026-12-07T10:55Z OLD->NEW] INFO: Owner addenda 79 and 80.
+- The handshake protocol is in ops/HANDSHAKE.md. Your first act is N-001 HELLO in RELAY-TO-OLD-CHAT.md.
+- The old chat diverted ten agents (the SEE-3 lanes) to a coordination and integration cell (orders/COORD-INT.md): BOARD keeps ops/BOARD.md; OWNER-Q keeps ops/OWNER-QUEUE.md; HANDOVER keeps pkgs/INDEX.md; LIAISON-2 ACKs your N-messages within 10 minutes.
+- A fresh liaison, LIA-1, starts at the first free slot.
+- WP01 stays with V2-INT. The DV6 pointer is held for the owner's answer on TF2-4.
