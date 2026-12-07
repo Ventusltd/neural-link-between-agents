@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:0xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:1xZ by the machine clock.
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -90,6 +90,24 @@ Per part, now and when LiDAR lands:
 - Ground: the five states above. Today Drone View's readout gives "12 m AMSL" with no word: terrain model.
 - Walk: "Eye 1.7 m above the ground; ground 12 m, <ground word>".
 Check: a label is red when it has none of the words, a LiDAR word without a survey year or "not stated", or "0 m" with unknown.
+
+## Views and layers (owner addendum 62; TF15's panel): the words and the check
+Each ground view's row says what its ground is made of (VIEW_WORDS in pkg/TF20-2's headless/model_words.mjs):
+- Satellite: photographs (picture date not recorded) on the terrain model (not LiDAR)
+- Dark view navigator: stylised grid on procedural ground, no imagery; the offline default
+- Slate ground: procedural surface with horizon haze, on the terrain model (not LiDAR)
+- LiDAR ground: measured (EA LiDAR 1 m, survey year not stated) where surveyed; terrain model (not LiDAR) elsewhere, marked
+- Map: flat map tiles (CARTO), no heights
+Each layer row says its state in words: on, loading, off, not loaded (with its size), could not load (with Retry). It never
+shows a count of 0 for a layer that is not drawn (GridAtlas's unloaded-layer-reported-as-unloaded).
+Today in 4c: REPD "Not loaded yet. The register (about 1.7 MB) loads when you switch the layer on or search." (right);
+"Lightning OFF" (right); UKPN "unavailable: Failed to fetch" (right). The GRID rows for voltages switched off show the file's
+count and size ("132 kV lines 6,227 · 2.8 MB") without "not loaded" in words; the panel's line "Each layer loads only when
+switched on" covers it, but the row could say it. The view rows ("Satellite default", "Grid Highway dark wireframe", "Map
+CARTO") name no ground.
+The contract TF20 asks of the panel, so test_model_labels.mjs section 5 can read it: data-p-ground="terrain-model|procedural|
+measured|flat" on each [data-p-view] row; data-p-layer="<id>" with data-p-state="on|loading|off|not-loaded|failed" on each
+layer row. Until then those checks are named xfails; from the first row with the attribute they are strict.
 
 ## Rulings recorded
 - R1's return line (coordinator, about 00:37Z): a plain resume such as "Resume at <place>" is fine. Anything that counts
