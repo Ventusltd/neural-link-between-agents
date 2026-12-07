@@ -7,7 +7,7 @@ When the owner answers: mark the item ANSWERED with his reply word for word, the
 NEW"), and file the reply as the next addendum in briefs/OWNER-BRIEF-WITH-ADDENDA.md (ops/HANDSHAKE.md). A relayed yes is
 not consent: only the chat that holds the yes acts on it (HANDSHAKE.md, Consent).
 
-State at 11:12Z: 13 open, 0 answered. Asked and waiting: Q1 (10:50Z, OLD) and Q2 (about 10:43Z, OLD). Proposed, the
+State at 11:06Z: 13 open, 0 answered. Asked and waiting: Q1 (10:50Z, OLD) and Q2 (about 10:43Z, OLD). Proposed, the
 coordinator confirms before they are asked: Q10, Q12.
 
 Suggested order to ask next: Q3 (JOY-1's slice is in V2-INT's stack), Q11 and Q10 (STV-1 aims at READY about 12:30Z),
@@ -27,7 +27,7 @@ Source: pkgs/JOY-1/READY.md line 90, item 3 ("Grid Explorer turns 60 deg/s at fu
 change, not made)"); ops/HANDOVER-STATUS.md, 10:42Z entry ("For the owner: ..."); ops/HANDOVER-STATUS.md, ACK N-002 at
 11:04Z (the lag fixes, package 0f6a13d: LATER, FLY-1 reviews).
 
-## Q12. Which Thorpe Marsh opens from your pose? (PROPOSED by OWNER-Q from SS-3, 11:12Z; ask with STV-1's preview)
+## Q12. Which Thorpe Marsh opens from your pose? (PROPOSED by OWNER-Q from SS-3, 11:06Z; ask with STV-1's preview)
 
 Ask: "From your Thorpe Marsh view (the link ending 68,300), the See Through button will open the named 66 kV compound
 'Thorpe Marsh', the one your own Thorpe Marsh link opens. An unnamed 275 kV compound stands nearer, 141 m ahead on the
