@@ -33,14 +33,14 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 12,
+  "active": 11,
   "done": 72,
   "paused": 2,
   "queued": 70,
-  "ready": 79,
+  "ready": 80,
   "stopped": 1
  },
- "generated": "2026-12-07T03:54:45Z",
+ "generated": "2026-12-07T03:55:03Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -11841,11 +11841,16 @@
   {
    "c": 28,
    "cj": 15,
-   "ended": null,
+   "ended": "2026-12-07T03:55:03Z",
    "id": "SHELL-2",
    "k": 1958580332,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SHELL-2.json",
    "lane": "SHELL-2",
+   "lessons": [
+    "A rule that changes what the deploy gate checks must be tried against the pointer already live: SHELL-1c's first cut would have stopped every deploy and refused the rollback, because Drone View 5's pointer was made before the rule.",
+    "Run ci.sh with cvaa before calling a package READY: the new browser tests carried four fixed sleeps that only CVAA's wait-on-condition vaccine saw.",
+    "A picture sheet needs a noise floor: two takes of the same build go RED on TF8's tool, so shoot the base twice; A2's harness draw streams (with points) give a timing-free identity check that a one-unit colour change trips."
+   ],
    "model": "claude-opus-5-5",
    "notes": [
     {
@@ -11895,14 +11900,27 @@
     }
    ],
    "order": "SHELL-1",
+   "patch": null,
+   "patch_note": "checkpoint patch skipped: 3932596 bytes",
+   "product": {
+    "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+    "base_tag": "base/3b",
+    "branch": "pkg/SHELL-2",
+    "commits": 221,
+    "head": "51db00f2636cf249040ee589e8fbfd2399eca27d",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/SHELL-2.md",
    "role": "builder",
    "schema": "swarm-run.v1",
    "seq": 239,
    "started": "2026-12-07T02:19:38Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "SHELL-1a/b/c rebased onto main 5e6c11a (Drone View 5 live) and READY for I5: pkg/SHELL-1a-dv5 ccb6bf8, pkg/SHELL-1b-dv5 bbf75e7, pkg/SHELL-1c-dv5 7c78472. Start-fault browser case 4 passed (control on DV5 fails as it should); ci.sh with cvaa GREEN on 51db00f; drawing identical at 156 poses (A2 harness); browser sheets within the rig's own noise; shell-change record prepared (863dadc67001c95d -> 8d63060c62111fa9, ruling by the coordinator). 1c fixed for pointers made before the rule (the live pointer is one): coordinator to rule. Nothing pushed.",
    "title": "SHELL-1a/b/c to READY on the Drone View 5 slice",
    "turns": 9,
-   "updated": "2026-12-07T03:54:45Z",
+   "updated": "2026-12-07T03:55:03Z",
    "used_by": []
   },
   {
