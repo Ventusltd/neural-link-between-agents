@@ -1,0 +1,253 @@
+From e659988a915c0eaf314061eaedad80323623d180 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:20:00 +0000
+Subject: [PATCH 2/6] Drone View LiDAR massing: the browser test (real PNG
+ decoding, pixels, frame time) for brun.sh (V2-L3)
+
+test_pilot_massing.py builds the published page from a copy of the theme with WP01's pilot-lazy meta and Thorpe Marsh passed,
+serves the real generation at /massing/ (?massing= override), answers satellite tiles with one plain tile, aborts the rest; at
+390x844 with touch in Chromium it checks the lazy load, the three files, that the browser's decoding gives the same block counts
+as node (2,998 / 1,174 / 427 / 171), painted pixels of the massing's top colour (none with ?massing=0), the label, nothing in the
+dark navigator; frame time with the layer on and off at ART-1's Thorpe Marsh pose is reported, not judged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/test_pilot_massing.py | 225 ++++++++++++++++++++++
+ 1 file changed, 225 insertions(+)
+ create mode 100644 tools/explore/theme/test_pilot_massing.py
+
+diff --git a/tools/explore/theme/test_pilot_massing.py b/tools/explore/theme/test_pilot_massing.py
+new file mode 100644
+index 0000000..e4624d0
+--- /dev/null
++++ b/tools/explore/theme/test_pilot_massing.py
+@@ -0,0 +1,225 @@
++"""LiDAR substation massing in a real browser (lane V2-L3, order VR-2): what A2's harness cannot prove (real PNG decoding,
++pixels, frame time). headless/test_massing.mjs holds the rest (30 checks, no browser).
++
++The published page (inject.py copy_assets + sync_pilot) is built from a copy of this theme with WP01's pilot-lazy meta for
++pilot-massing.js and Thorpe Marsh's verdict set to 'show' (as V2-L2's commit would; the tree itself holds every site). It runs
++at 390x844 with touch in Chromium. The real generation 202612070303-47738562099 (Thorpe Marsh's manifest, height.png and
++ground.png, from $MASSING_GEN_DIR or the data-grid-gb clone) is served at /massing/ through the module's ?massing= override;
++satellite tile requests are answered with one plain grey-green tile, so the photographs count as loaded; everything else
++non-local is aborted.
++Checks: the module loads lazily below 2,000 m and fetches only Thorpe Marsh's three files; the browser decodes the rasters
++exactly as stored (the block counts equal those computed in node from the same files: 2,998 / 1,174 / 427 / 171); blocks are
++painted (pixels of the massing's top colour appear, and none with ?massing=0); the label is beside the site; the dark
++navigator shows none. Frame time with the layer on and off at ART-1's Thorpe Marsh pose is reported, not judged, on this
++loaded machine. Run only through brun.sh:
++    /tmp/vk/build/bin/brun.sh V2-L3 python3 -m pytest -q tools/explore/theme/test_pilot_massing.py
++"""
++from __future__ import annotations
++
++import functools, http.server, importlib.util, json, math, os, shutil, socketserver, struct, subprocess, sys, tempfile, threading, time, zlib
++from pathlib import Path
++
++import pytest
++
++HERE = Path(__file__).resolve().parent
++GEN = '202612070303-47738562099'
++THORPE = (53.5755, -1.0894)
++COUNTS = [2998, 1174, 427, 171]           # node, from the same files (headless/test_massing.mjs)
++TOP = (215, 213, 202)                     # the massing's top colour rgba(226,222,212,0.92) over the grey-green tile (92,112,84)
++LABEL = 'LiDAR-derived (EA composite, survey years vary), not a survey'
++REPORT = os.environ.get('PILOT_MASSING_REPORT')
++
++
++def _chromium():
++    try:
++        from playwright.sync_api import sync_playwright  # noqa: F401
++    except Exception:
++        return None
++    for c in sorted(Path('/opt/pw-browsers').glob('chromium-*/chrome-linux64/chrome')):
++        return str(c)
++    return ''
++
++
++CH = _chromium()
++
++
++def _png(w, h, rgb):   # a plain RGB PNG, no library
++    raw = b''.join(b'\x00' + bytes(rgb) * w for _ in range(h))
++    chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
++    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
++
++
++def _decode_rgb(png: bytes):   # 8-bit RGB or RGBA, non-interlaced (a Playwright screenshot) -> (w, h, bpp, bytes)
++    p, idat, w = 8, [], 0
++    while p < len(png):
++        n, t = struct.unpack('>I', png[p:p + 4])[0], png[p + 4:p + 8]
++        d = png[p + 8:p + 8 + n]
++        if t == b'IHDR':
++            w, h, bd, ct = struct.unpack('>IIBB', d[:10])
++            bpp = {2: 3, 6: 4}[ct]
++        elif t == b'IDAT':
++            idat.append(d)
++        p += 12 + n
++    raw, stride = zlib.decompress(b''.join(idat)), w * bpp
++    out, prev = bytearray(), bytearray(stride)
++    for y in range(h):
++        f, line = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
++        for x in range(stride):
++            a = line[x - bpp] if x >= bpp else 0
++            b, c = prev[x], (prev[x - bpp] if x >= bpp else 0)
++            if f == 1: line[x] = (line[x] + a) & 255
++            elif f == 2: line[x] = (line[x] + b) & 255
++            elif f == 3: line[x] = (line[x] + ((a + b) >> 1)) & 255
++            elif f == 4:
++                pp = a + b - c; pa, pb, pc = abs(pp - a), abs(pp - b), abs(pp - c)
++                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
++        out += line; prev = line
++    return w, h, bpp, bytes(out)
++
++
++def _near(img, rgb, tol=14):
++    w, h, bpp, px = img
++    return sum(1 for i in range(0, len(px), bpp) if abs(px[i] - rgb[0]) <= tol and abs(px[i + 1] - rgb[1]) <= tol and abs(px[i + 2] - rgb[2]) <= tol)
++
++
++def _generation(out: Path):
++    src = os.environ.get('MASSING_GEN_DIR')
++    for f in ('manifest.json', 'height.png', 'ground.png'):
++        dst = out / 'massing' / 'thorpe-marsh' / f; dst.parent.mkdir(parents=True, exist_ok=True)
++        if src and (Path(src) / 'thorpe-marsh' / f).is_file():
++            shutil.copyfile(Path(src) / 'thorpe-marsh' / f, dst); continue
++        r = subprocess.run(['git', '-C', '/home/claude/data-grid-gb', 'show', f'origin/main:lidar-substations/{GEN}/thorpe-marsh/{f}'], capture_output=True)
++        if r.returncode:
++            return False
++        dst.write_bytes(r.stdout)
++    return True
++
++
++@pytest.fixture(scope='module')
++def served(tmp_path_factory):
++    if CH is None:
++        pytest.skip('Playwright unavailable')
++    work = tmp_path_factory.mktemp('massing')
++    theme = work / 'theme'
++    shutil.copytree(HERE, theme, ignore=shutil.ignore_patterns('__pycache__', '.pytest_cache'))
++    html = (theme / 'pilot.html').read_text()
++    if 'content="pilot-massing.js' not in html:   # WP01's hunk, as the merge will carry it
++        html = html.replace('<meta name="pilot-lazy" content="pilot-layers.js after 3000">',
++                            '<meta name="pilot-lazy" content="pilot-layers.js after 3000"><meta name="pilot-lazy" content="pilot-massing.js below 2000">')
++        (theme / 'pilot.html').write_text(html)
++    js = (theme / 'pilot-massing.js').read_text()
++    assert "'thorpe-marsh': 'hold'" in js or "'thorpe-marsh': 'show'" in js
++    (theme / 'pilot-massing.js').write_text(js.replace("'thorpe-marsh': 'hold'", "'thorpe-marsh': 'show'"))
++    spec = importlib.util.spec_from_file_location('pilot_inject_massing', theme / 'inject.py')
++    inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
++    site = work / 'site'
++    vers = inj.copy_assets(site); inj.sync_pilot(site, vers)
++    (site / 'index.html').write_text('<!doctype html><title>hub</title>')
++    (site / 'favicon.ico').write_bytes(b'')
++    (site / 'theme').mkdir(exist_ok=True); (site / 'theme' / 'play-index.json').write_text('{}')
++    if not _generation(site):
++        pytest.skip('no generation files ($MASSING_GEN_DIR or the data-grid-gb clone)')
++    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
++    handler.log_message = lambda *a, **k: None
++    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler); srv.daemon_threads = True
++    threading.Thread(target=srv.serve_forever, daemon=True).start()
++    yield {'url': f'http://127.0.0.1:{srv.server_address[1]}/pilot/index.html'}
++    srv.shutdown()
++
++
++@pytest.fixture(scope='module')
++def browser():
++    from playwright.sync_api import sync_playwright
++    with sync_playwright() as p:
++        b = p.chromium.launch(**({'executable_path': CH} if CH else {}))
++        yield b
++        b.close()
++
++
++TILE = _png(256, 256, (92, 112, 84))
++
++
++def _open(browser, url):
++    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
++    def route(r):
++        u = r.request.url
++        if u.startswith('http://127.0.0.1'): return r.continue_()
++        if 'arcgisonline.com' in u: return r.fulfill(status=200, body=TILE, headers={'content-type': 'image/png', 'access-control-allow-origin': '*'})
++        return r.abort()
++    ctx.route('**/*', route)
++    pg = ctx.new_page(); errs, asked = [], []
++    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'net::ERR_FAILED' not in m.text else None)
++    pg.on('pageerror', lambda e: errs.append(str(e)))
++    pg.on('request', lambda r: asked.append(r.url.split('/massing/', 1)[1]) if '/massing/' in r.url else None)
++    pg.goto(url, wait_until='load')
++    pg.wait_for_function("!!(window.PILOT && PILOT.debug && PILOT.debug().ready)", timeout=20000)
++    return ctx, pg, errs, asked
++
++
++def _hover(pg, lat, lon, alt, dist=0, hdg=0):
++    pg.evaluate(f'PILOT.stop && PILOT.stop(); PILOT.flyTo({lat}, {lon}, {{instant: true, dist: {dist}, alt: {alt}, hdg: {hdg}, source: "test", beacon: false}}); 1')
++
++
++def _frames(pg, ms=3000):   # rAF intervals over ms of the page's own clock
++    return pg.evaluate('''ms => new Promise(res => { const t = []; let last = performance.now(); const t0 = last;
++        (function f(now) { t.push(now - last); last = now; if (now - t0 < ms) requestAnimationFrame(f); else res(t.slice(1)); })(last); })''', ms)
++
++
++def _p90(xs):
++    xs = sorted(xs); return round(xs[int(0.9 * (len(xs) - 1))], 1) if xs else None
++
++
++def test_massing_in_the_browser(served, browser):
++    ctx, pg, errs, asked = _open(browser, served['url'] + f'?massing=/massing/#at={THORPE[0] + 0.12},{THORPE[1]},1500,0')
++    try:
++        pg.wait_for_function("!!window.PILOT.massing", timeout=20000)   # below 2,000 m: the lazy module is fetched
++        assert asked == [], f'fetched far from the site: {asked}'
++        _hover(pg, THORPE[0], THORPE[1], 300)
++        pg.wait_for_function("PILOT.massing.sites()[0].state === 'ready' || PILOT.massing.sites()[0].state === 'failed'", timeout=60000)
++        s = pg.evaluate('PILOT.massing.sites()[0]')
++        assert s['state'] == 'ready', s
++        assert sorted(asked) == ['thorpe-marsh/ground.png', 'thorpe-marsh/height.png', 'thorpe-marsh/manifest.json'], asked
++        assert [b['count'] for b in s['blocks']] == COUNTS, s['blocks']   # the browser decoded the rasters exactly as stored
++        pg.wait_for_function("PILOT.massing.status().drawn.drawn === true", timeout=20000)
++        st = pg.evaluate('PILOT.massing.status()')
++        on = _decode_rgb(pg.screenshot())
++        top_px = _near(on, TOP)
++        assert top_px > 300, f'{top_px} pixels of the massing top colour'
++        labels = pg.evaluate("PILOT.labels().drawn.filter(l => l.group === 'massing').map(l => l.t)")
++        assert ' '.join(labels) == LABEL, labels
++        assert LABEL in pg.evaluate("document.getElementById('credit').textContent")
++        # ART-1's Thorpe Marsh pose: 294 m, 35 degrees down, heading 240; frame time with the layer on, then off
++        _hover(pg, THORPE[0], THORPE[1], 294, dist=294 / math.tan(math.radians(35)), hdg=240)
++        pg.wait_for_timeout(1500)
++        side = pg.evaluate('PILOT.massing.status().drawn')
++        f_on = _frames(pg)
++        lay_ms = pg.evaluate("(PILOT.debug().layers.find(l => l.id === 'massing') || {}).ms")
++        pg.evaluate('PILOT.massing.set(false)'); pg.wait_for_timeout(500)
++        f_off = _frames(pg)
++        pg.evaluate('PILOT.massing.set(true)')
++        # the dark navigator keeps its look: nothing drawn there
++        pg.evaluate("PILOT.view.set('nav'); 1"); pg.wait_for_timeout(1500)
++        nav = pg.evaluate('PILOT.massing.status().drawn.drawn')
++        assert nav is False
++        rep = {'blocks_top_down': st['drawn'], 'top_colour_px': top_px, 'side': side, 'layer_ms_avg': lay_ms,
++               'frames_on': {'n': len(f_on), 'p90_ms': _p90(f_on)}, 'frames_off': {'n': len(f_off), 'p90_ms': _p90(f_off)},
++               'bytes': s['bytes'], 'user_agent': pg.evaluate('navigator.userAgent')}
++        print('MASSING-REPORT ' + json.dumps(rep))
++        if REPORT:
++            Path(REPORT).write_text(json.dumps(rep, indent=1))
++        assert not errs, errs
++    finally:
++        ctx.close()
++
++
++def test_massing_off_draws_nothing(served, browser):
++    ctx, pg, errs, asked = _open(browser, served['url'] + f'?massing=0#at={THORPE[0]},{THORPE[1]},300,0')
++    try:
++        _hover(pg, THORPE[0], THORPE[1], 300)
++        pg.wait_for_timeout(4000)
++        assert asked == []
++        off = _decode_rgb(pg.screenshot())
++        assert _near(off, TOP) < 50, _near(off, TOP)
++        assert not errs, errs
++    finally:
++        ctx.close()
+-- 
+2.43.0
+
