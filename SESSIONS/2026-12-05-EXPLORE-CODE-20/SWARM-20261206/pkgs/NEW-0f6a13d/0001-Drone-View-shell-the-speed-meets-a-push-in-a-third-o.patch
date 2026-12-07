@@ -1,0 +1,56 @@
+From 0f6a13d19288eb7077433ab2f4f69f0245fa0847 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:57:13 +0000
+Subject: [PATCH] Drone View shell: the speed meets a push in a third of a
+ second, and slow frames no longer slow the flight (JOY close-out)
+
+Two lines of pilot.js, so a shell change (a pointer move to it needs a SHELL-1c shell-change record):
+- LAW.TAU_UP 0.4 -> 0.15 s: with the stick fixed (the cartridge commit before this one) the core's slew was half of the
+  remaining lag. Same rig as the bug test (Chromium, 390x844 touch, 320 m): half speed 0.40 -> 0.29 s, 90 percent
+  0.74 -> 0.51 s. TAU_DOWN, STOP_S and the release settle are unchanged (release to hover 1.07 s).
+- frame(): a step follows the clock down to 10 frames a second (dt cap 0.05 -> 0.1 s). Under 20 frames a second a phone
+  flew slower than the strip said: with the processor slowed, 10 fps moved the ground at 52 percent of the speed shown;
+  now 97 percent. Review GEMINI-1 asked for this ("fix soon").
+
+Tests unchanged and green on it: test_pilot_law.mjs (25 checks), test_pilot_law_page.mjs (10 scenarios),
+test_pilot_static.py (111), test_pilot_stick.py and test_pilot_law.py (Chromium).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDDLS8Q2PnQXBfZrMD7
+---
+ tools/explore/theme/pilot.js | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/pilot.js b/tools/explore/theme/pilot.js
+index fe3285a..304b6f8 100644
+--- a/tools/explore/theme/pilot.js
++++ b/tools/explore/theme/pilot.js
+@@ -1339,10 +1339,13 @@
+   // The stick's own dead zone and soft square are in pilot-stick.js. frac() adds the fine zone: a fifth of the travel is
+   // about 3 percent of the top speed (walking pace at 180 m), half the travel about a fifth, the rim all of it. A thumb
+   // pushed sideways turns on the spot (TURN_LOCK). Pulling back is the brake: the core never flies backwards.
++  // The stick (owner addendum 70, Grid Explorer's joystick) sends the throttle that makes frac() a straight line in the
++  // push (pilot-stick.js toCore); keys and modules keep the fine zone. TAU_UP 0.15 s (was 0.4): the speed meets a push in
++  // about a third of a second, not two thirds (close-out bug test, 7 Dec: 0.9 s to the asked speed was "slow and horrible").
+   /*LAW:BEGIN*/
+   var LAW = (function () {
+     var L = { WINDOW_M: 10000, K: 0.25, V_MIN: 10, V_MAX: 250, K_FAR: 0.05, BOOST: 2, FLOOR_V: 160, FLOOR_K: 0.38, H_MIN: 15,
+-              CURVE: 1.5, TURN_LOCK: 0.25, TAU_UP: 0.4, TAU_DOWN: 0.25, STOP_S: 0.8, REDUCED_K: 0.6 };
++              CURVE: 1.5, TURN_LOCK: 0.25, TAU_UP: 0.15, TAU_DOWN: 0.25, STOP_S: 0.8, REDUCED_K: 0.6 };
+     // top speed in m/s at a height above ground in m
+     L.cap = function (agl, boost, reduced) {
+       var h = Math.max(L.H_MIN, +agl || 0), v = Math.max(Math.min(L.K * h, L.V_MAX), L.K_FAR * h);
+@@ -1387,7 +1390,9 @@
+   function frame(now) {
+     var raw = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; frameNo++;
+     if (raw > 0) fps = fps * 0.95 + (1 / raw) * 0.05;
+-    var dt = Math.min(0.05, raw) * timeScale, agl0 = cam.z - ground(cam.x, cam.y);
++    // a frame's step follows the clock down to 10 frames a second (it stopped at 20): under 20 a phone flew slower than
++    // the strip said (close-out bug test, 7 Dec: 15 frames a second gave 70 percent of the speed shown); review GEMINI-1
++    var dt = Math.min(0.1, raw) * timeScale, agl0 = cam.z - ground(cam.x, cam.y);
+     demPause = agl0 > 3000 || imgPause;
+     if (!demOK && frameNo % 30 === 0) { var dl = toLL(cam.x, cam.y); demAt(dl[0], dl[1]); }   // R5: no terrain yet: keep asking under the camera (retry times and pause apply)
+     if (flight) flyStep(raw * timeScale);
+-- 
+2.43.0
+
