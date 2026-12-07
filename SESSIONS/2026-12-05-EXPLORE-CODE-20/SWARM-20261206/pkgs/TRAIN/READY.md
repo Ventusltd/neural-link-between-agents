@@ -58,5 +58,19 @@ OPEN, NEXT:
   - Claims: TRAIN wrote nothing to the link files. neural.py has no append mode, and a put --replace could overwrite a line
     written at the same moment. If the close-out chat might stack these packages too, the coordinator should post the CLAIM.
 
-WAY BACK: the branches are local only, so delete them with git branch -D train/dv7-s2 train/dv7-s2s3 and remove the worktree.
+FINDING 11:20Z (V2-S2 moved): pkg/V2-S2 is now 869d8aa (11:12:48Z). In it, pilot-dated.js sets INDEX_URL to
+  '../../site-imagery/index.json' (it was null) and reads that index once, when it loads below 20 km.
+  - Restacked on 869d8aa and merged with V2-S3 f04b5e8 (same resolution), V2-S3's laziness check fails:
+    test_flood_views.mjs:165 "FAIL nothing of site-imagery or the EA is asked for before the panel opens or a view is
+    switched on". The harness records fetch .../site-imagery/index.json at 90 ms (404) at Thorpe Marsh, 1,500 m, panel shut.
+  - The other checks on that tree pass: dated 52, layers 42, model labels 9 with 6 xfail, static and need 135 passed.
+  - Kept for reproduction as scratch/train-dv7-s2s3-on-869d8aa 32dcf77 (not for merge).
+  - The train stays at the green pair: V2-S2 9c6089b, so train/dv7-s2 9a51b80 and train/dv7-s2s3 61f3ead are unchanged.
+  - Decision for V2-S2 and V2-S3, or the coordinator: which laziness rule governs the shared index. TRAIN changes neither
+    module nor test.
+  not a vaccine: the existing headless test already catches it on the combined tree; it is a contract choice between two
+  packages.
+
+WAY BACK: the branches are local only, so delete them with git branch -D train/dv7-s2 train/dv7-s2s3
+  scratch/train-dv7-s2s3-on-869d8aa and remove the worktree.
 Nothing else was changed.
