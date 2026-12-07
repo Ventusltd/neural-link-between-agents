@@ -103,7 +103,9 @@ V2-S3 (order VR-2; owner addenda 63, 64 and 68: flood monitoring "could be valua
 - CVAA on the package: GREEN, no new finding. Its "LOWER" lines (unknown-never-zero 9 to 7) are not a cure: the vaccines
   read a 4 MiB snapshot, and the new files push pilot-highway.js:48 and pilot-inspect.js:215 out of it. Do not lower
   the baseline from this run.
-- ci.sh: see the READY file (run at priority 3 on pkg/V2-S3-ci, the package plus WP01's two hunks).
+- ci.sh at priority 3 with I3's LINE_POINTS and PYLONS_FP, on pkg/V2-S3-ci 301578b (the package plus WP01's two hunks):
+  "ci.sh GREEN: 0 broken, 15 expected, 1 not run; no browser process seen; 252.9 s", "ci.sh with cvaa: GREEN"; I5 recorded
+  15 expected on d027a44 too (NEXT.md); headless:flood_views "57 checks passed".
 
 ## 8. Not proved here
 - The live EA read against the real service: the EA host is refused by this machine's proxy, so CORS is unverified.
