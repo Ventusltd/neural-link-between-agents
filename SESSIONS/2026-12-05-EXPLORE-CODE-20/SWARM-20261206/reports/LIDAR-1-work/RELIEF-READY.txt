@@ -27,4 +27,10 @@ Tests:
   390x844 inside TR06 with LiDAR on (the layer draws at most ~11 tiles x 8 textured triangles a frame; each tile shaded
   once, about 65,000 cells).
 If it cannot pass: Drone View 5's note says only "measured ground heights at Cleve Hill".
-Way back: drop 3d7d9ae (the layer and label go; heights stay as on train/4c-pre).
+Way back: drop 3d7d9ae, 3e7b0e3 and 10652c2 (the layer, its test and the label go; heights stay as on train/4c-pre).
+
+INCREMENT for I3 (02:1xZ): train/dv5-pre already holds 3d7d9ae (merge 336d5fd). pkg/LIDAR-1 @ 10652c2 adds two commits that merge
+into train/dv5-pre without conflict (git merge-tree): 3e7b0e3 the browser test file only (test_pilot_lidar_relief.py, "1 passed"
+in brun ticket 105 on 10652c2), and 10652c2 softer shading (shadow at most 170/255, light at most 140/255, k 5) so the satellite
+picture stays visible on steep faces such as the sea wall; headless test_lidar_relief.mjs still 9 checks passed. Optional: without
+them the relief is a little heavier on steep faces, nothing else differs.
