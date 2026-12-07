@@ -1,8 +1,10 @@
 // TF4 (VR-1, walk controls): Grid Explorer's first-person walk (mod/walk-fps.js) in node, at 60, 20 and uneven frames.
-//   node test_walk_controls.mjs <walk-fps.js> [60|20|uneven]      prints one line per check and "N passed, M failed"
+//   node test_walk_controls.mjs <walk-fps.js> [60|20|uneven] [--findings]   one line per check, then "N passed, M failed"
+//   (--findings adds the open finding that waits for a ruling: the eye rises when he looks steeply down on a tall phone)
 // Checks: eye height on a 30 % slope uphill and downhill the same at every frame rate and within 0.15 m of 1.7 m; at
 // rest exactly 1.7 m; let go = still within 1 s and no drift; a thumb lifted while the walk was off does not walk on
-// re-entry; leave and blur drop everything held; a thumb resting at the joystick's rim does not surge.
+// re-entry; leave and blur drop everything held; a thumb resting at the joystick's rim does not surge; leave and enter
+// in one task keep the pace; a 2 m step crossed at a run never takes the eye under 1 m above the ground.
 import { openWalk } from './walkharness.mjs';
 const file = process.argv[2], fps = process.argv[3] || '60';
 let pass = 0, fail = 0; const ok = (what, cond, got) => { if (cond) pass++; else fail++; console.log(`${cond ? '  ok  ' : '  FAIL'} ${what}: ${got}`); };
@@ -39,6 +41,32 @@ for (const [name, yaw] of [['uphill', 90], ['downhill', 270]]) {
     if (p.now >= tN) { tN += 100; k++; p.ptr(J, 'pointermove', c[0], c[1] - 50 * (k % 2 ? 0.93 : 0.97), 10); } }
   const sp = v.slice(5), lo = Math.min(...sp), hi = Math.max(...sp);
   ok(`thumb trembling at the rim (0.93 to 0.97) for 3 s: speed ${lo.toFixed(1)} to ${hi.toFixed(1)} m/s`, hi - lo < 1.0, 'no surge between walk and run');
+}
+{ // leave and enter in the same task (GE1's P4): one walk loop, so the walking pace is unchanged
+  const p = openWalk({ file, fps, ground: () => 50 }), J = p.joy, c = [J._rect[0] + 60, J._rect[1] + 60];
+  const pace = () => { p.ptr(J, 'pointerdown', c[0], c[1] - 25, 11); p.run(1500); const a = p.W().state(), t0 = p.now; p.run(2000); const b = p.W().state(); const v = M(a, b) / ((p.now - t0) / 1000); p.ptr(J, 'pointerup', c[0], c[1] - 25, 11); p.run(1500); return v; };
+  p.W().enter(); p.run(300); const v1 = pace(); p.W().leave(); p.W().enter(); p.run(300); const v2 = pace();
+  ok(`walking pace at half the joystick, before and after leave+enter in one task: ${v1.toFixed(2)} and ${v2.toFixed(2)} m/s`, Math.abs(v2 - v1) < 0.05 * v1, 'unchanged');
+}
+{ // a 2 m step in the ground (a kerb, a bank) crossed at a run: the eye eases over it, never under 1 m nor over 3.7 m above the ground
+  const step = (lo, la) => 50 + ((lo + 1.2) * 68250 > 30 ? 2 : 0);
+  const p = openWalk({ file, fps, ground: step }), J = p.joy, c = [J._rect[0] + 60, J._rect[1] + 60];
+  p.W().enter(); p.run(300); p.W().set({ yaw: 90 }); p.ptr(J, 'pointerdown', c[0], c[1] - 55, 12);
+  let lo = 99, hi = -99; const end = p.now + 12000; while (p.now < end) { p.frame(); const e = p.eye().eyeAbove; lo = Math.min(lo, e); hi = Math.max(hi, e); }
+  p.ptr(J, 'pointerup', c[0], c[1] - 55, 12); p.run(1500); const rest = p.eye().eyeAbove;
+  ok(`a 2 m step crossed at a run at ${fps}: eye ${lo.toFixed(2)} to ${hi.toFixed(2)} m above the ground under it, ${rest.toFixed(2)} m at rest`, lo >= 1.0 && hi <= 3.7 && Math.abs(rest - 1.7) < 0.01, 'eases over it, 1.7 m at rest');
+}
+if (process.argv.includes('--findings')) { // OPEN FINDING (a judgement for GE1, not part of the fix): the eye at every look pitch the walk allows, on tall phones (MapLibre's camera: altitude = cos(pitch) x camera-to-centre distance
+  // in metres + the centre's ground, Transform.getCameraPosition in 4.7.1; walk-fps.js asks jumpTo for a zoom, which MapLibre holds at 24)
+  for (const h of [844, 932]) {
+    const bad = [];
+    for (const pitch of [55, 60, 62, 65, 70, 82, 85]) {
+      const p = openWalk({ file, fps, h, ground: () => 50 }); p.W().enter(); p.W().set({ pitch }); p.run(400);
+      const j = p.jumps[p.jumps.length - 1], z = Math.min(24, j.zoom), mpp = 40075016.686 * Math.cos(j.center[1] * Math.PI / 180) / (512 * Math.pow(2, z));
+      const eye = Math.cos(j.pitch * Math.PI / 180) * 1.5 * h * mpp; if (Math.abs(eye - 1.7) > 0.05) bad.push(`${j.pitch} deg: ${eye.toFixed(2)} m`);
+    }
+    ok(`eye at every look pitch on a 390 x ${h} screen: ${bad.length ? bad.join(', ') : 'all 1.70 m'}`, !bad.length, 'the eye is 1.7 m however far down he looks');
+  }
 }
 console.log(`walk controls at ${fps}: ${pass} passed, ${fail} failed (${file})`);
 process.exitCode = fail ? 1 : 0;
