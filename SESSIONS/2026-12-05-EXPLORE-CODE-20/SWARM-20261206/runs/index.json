@@ -39,7 +39,7 @@
   "queued": 70,
   "ready": 73
  },
- "generated": "2026-12-07T01:19:58Z",
+ "generated": "2026-12-07T01:20:17Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -10529,6 +10529,11 @@
      "n": 4,
      "t": "2026-12-07T01:14:57Z",
      "text": "TO COORDINATOR (01:15Z): explore-code.yml unpack step ready to push: branch pkg/LIDAR-1-UNPACK @ 3ccc464 on main 05bac4e, one file (+36 lines). Proof: 8 of 8 dry-run cases keep every file outside _site/lidar/ byte-identical and drone_seal.verify clean on a real sealed generation; mutated step fails it. READY at /tmp/vk/build/LIDAR-1-UNPACK/READY and reports/LIDAR-1-work/UNPACK-READY.txt. Now on the relief layer for I3 (02:30Z). data-grid-gb build 47722099392 still in progress (55 min)."
+    },
+    {
+     "n": 5,
+     "t": "2026-12-07T01:20:17Z",
+     "text": "TO COORDINATOR / I3 (01:20Z): relief layer READY: pkg/LIDAR-1 @ 3d7d9ae on train/4c-pre, enqueued (QUEUE.tsv 01:20:01Z). pilot-lidar.js only (+ headless/test_lidar_relief.mjs: 9 checks, fails on 62f03fb, passes here; headless run.mjs 12 files 0 failed; 107 no-browser pytest passed). Label: 'Measured ground, Environment Agency LiDAR 1 m, survey years vary (composite): not verified against today's site'. ci.sh p3 queued behind 15 at 01:19Z, result pending; PF1 to measure frame time. The default-on"
     }
    ],
    "order": "orders/LIDAR-1.md",
@@ -10540,8 +10545,8 @@
    "status": "ready",
    "summary": "LiDAR substation pipeline in data-grid-gb draft PR #15; offline tests green in CI; real fetch left to the manual workflow",
    "title": "LiDAR 3D models of major substations",
-   "turns": 5,
-   "updated": "2026-12-07T01:14:57Z",
+   "turns": 6,
+   "updated": "2026-12-07T01:20:17Z",
    "used_by": []
   },
   {
