@@ -1,4 +1,4 @@
-From ced8f5b06bcca56ec2ccc1b5be1af1a11d56a35d Mon Sep 17 00:00:00 2001
+From 6262404213c234467055b97f4aaead779f701d3b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 7 Dec 2026 09:39:40 +0000
 Subject: [PATCH 2/2] drone-view-browser: the picture sheet says what each cell
@@ -9,30 +9,33 @@ VR-2 adds layers (LiDAR substation massing, dated satellite views, flood views) 
 job logs: the sheet's PNGs are artifacts it cannot download. Today a sheet cell logs tiles, dark share, verdict and the credit only.
 
 1. Each sheet cell also logs, after its picture: IG5-LAYERS, every row of the layers panel (TF15's PILOT.layersPanel.catalogue(),
-   or the engine's catalogue) grouped by state, plus the words of any massing, dated, flood, water, zone, radar or LiDAR row that
-   is on, loading or failed; IG5-WORDS, up to 8 visible page texts that name LiDAR, Sentinel, Copernicus, flood, radar, a survey,
-   a capture date, an estimate or a planning zone (the honesty labels). Page errors are printed into the log (IG5-SHEET-ERRORS),
-   not only counted.
+   or the engine's catalogue), its site views (V2-S3's catalogue().views) grouped by state, the words of any massing, dated,
+   flood, water, zone, radar, warning or LiDAR row that is on, loading or failed, and each dated view of the site
+   (V2-S2's PILOT.dated.views(): id, state, title with its capture date, licence line, caveat, "newer than the basemap" with
+   the basemap's date, SHA-256); IG5-WORDS, up to 8 visible page texts that name LiDAR, Sentinel, Copernicus, flood, radar, a
+   survey, a capture date, an estimate, a planning zone or "not live" (the on-screen caveats). Page errors are printed into
+   the log (IG5-SHEET-ERRORS), not only counted.
 2. Two sites that callers can name, not in the default list: littlecrow (centre of Little Crow's 5 x 5 km imagery box,
    data-grid-gb site-imagery/sites.pilot.json repd-6557) and bickerfen (data-grid-gb lidar-substations bicker-fen point).
-3. A dispatch input, sheet_layers (id or id=off, comma separated), switches layers panel rows before the cells
-   (IG5-SHEET-SET logs what each switch answered). Empty, the default, leaves the page as it opens.
+3. A dispatch input, sheet_layers (id or id=off, comma separated), switches layers panel rows after every camera move, asking
+   again for up to 6 s until the row answers the state wanted (the dated row needs the camera inside a site's box);
+   IG5-SHEET-SET logs each answer when it changes. Empty, the default, leaves the page as it opens.
 Nothing else changes: same poses, same default sites and targets, same verdicts (BLACK, NO IMAGERY, ERROR), same summary.
 
-On top of IG5's 7d4e978 (a push or dispatch never cancels another run), which VR-2 needs as much: several lanes will dispatch
+On top of IG5's 7d4e978 (a push or dispatch never cancels another run), which VR-2 needs as much: several lanes dispatch
 sheet runs on main, and with today's per-event-and-ref group each new dispatch cancels the one running.
-Checked: actionlint clean; the embedded dv.py compiles; the new page snippets run in node against a fake page (catalogue rows,
-a hidden text left out, a promise from set). Not yet run on GitHub.
+Checked: actionlint clean; the embedded dv.py compiles; the new page snippets run in node against fake pages (catalogue rows
+and site views, a hidden text left out, a dated list, a row that comes on at the third ask). Not yet run on GitHub.
 The way back: git revert this commit.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
 ---
- .github/workflows/drone-view-browser.yml | 69 +++++++++++++++++++++++-
- 1 file changed, 68 insertions(+), 1 deletion(-)
+ .github/workflows/drone-view-browser.yml | 81 +++++++++++++++++++++++-
+ 1 file changed, 80 insertions(+), 1 deletion(-)
 
 diff --git a/.github/workflows/drone-view-browser.yml b/.github/workflows/drone-view-browser.yml
-index cc43709..f902c49 100644
+index cc43709..bd7d23f 100644
 --- a/.github/workflows/drone-view-browser.yml
 +++ b/.github/workflows/drone-view-browser.yml
 @@ -94,8 +94,11 @@ on:
@@ -43,7 +46,7 @@ index cc43709..f902c49 100644
 +        description: 'Sites: thorpe, abham, clevehill, l275, littlecrow (Little Crow 5 x 5 km box), bickerfen (Bicker Fen 400/132 kV)'
          default: 'thorpe,abham,clevehill,l275'
 +      sheet_layers:
-+        description: 'Layers panel rows to switch before the cells, id or id=off separated by commas (e.g. meshes,dated); empty = as the page opens'
++        description: 'Layers panel rows to switch on (id) or off (id=off) after every camera move, comma separated (e.g. meshes,dated); empty = as the page opens'
 +        default: ''
        shards:
          description: 'Parallel jobs per engine'
@@ -60,19 +63,22 @@ index cc43709..f902c49 100644
            }
            SHEET_POSES = '233:12,500:35,2500:35'
            GRID_ON = "try { localStorage.setItem('p-grid-on', JSON.stringify({'400': true, '275': true, '132': true, '66': true, subs: true})); } catch (e) {}"
-@@ -595,6 +603,41 @@ jobs:
+@@ -595,6 +603,51 @@ jobs:
              try { o.lod = PILOT.debug().lod; } catch (e) {} try { o.cam = PILOT.camLL(); } catch (e) {}
              try { if (PILOT.pylons && PILOT.pylons.stats) { const s = PILOT.pylons.stats().frame || {}; o.pylons = { towers: s.towers, lattice: s.lattice, spans: s.spans, why: s.why }; } } catch (e) {}
              const c = document.getElementById('credit'); o.credit = c ? c.textContent : ''; return o; })()"""
 +          # VR-2 (V2-QA): what each cell shows besides the imagery, in words, so a run can be judged from its log: every row of
 +          # the layers panel (TF15's PILOT.layersPanel.catalogue(), or the engine's catalogue) with its state, and the visible page
 +          # text that names a LiDAR, Sentinel, Copernicus, flood, radar, survey, capture or estimate (the honesty labels).
-+          DV_LAYERS = r"""(() => { const o = { src: null, rows: [], words: [] };
++          DV_LAYERS = r"""(() => { const o = { src: null, rows: [], words: [], dated: [] };
 +            try { const lp = window.PILOT && PILOT.layersPanel, e = window.PILOT && PILOT.engine; let c = null;
 +              if (lp && lp.catalogue) { o.src = 'layersPanel'; c = lp.catalogue(); } else if (e && e.catalogue) { o.src = 'engine'; c = e.catalogue(); }
-+              if (c) for (const r of [].concat(c.grounds || [], c.layers || [])) o.rows.push({ id: String(r.id), title: String(r.title || ''), state: String(r.state), says: String(r.says || r.title || ''), note: String(r.note || '') });
++              if (c) for (const r of [].concat(c.grounds || [], c.layers || [], c.views || [])) o.rows.push({ id: String(r.id), title: String(r.title || ''), state: String(r.state), says: String(r.says || r.title || ''), note: String(r.note || '') });
 +            } catch (err) { o.err = String(err).slice(0, 120); }
-+            try { const re = /LiDAR|Sentinel|Copernicus|[Ff]lood|[Rr]adar|[Cc]aptured|[Ss]urvey|[Ee]stimat|[Dd]ated|[Pp]lanning zone/, seen = new Set();
++            try { const d = window.PILOT && PILOT.dated; if (d && d.views) for (const v of (d.views() || [])) o.dated.push({ id: String(v.id), state: String(v.state), title: String(v.title || ''),
++                licence: String(v.licence || v.credit || ''), caveat: String(v.caveat || ''), newer: v.newer_than_basemap === true, basemap: String(v.basemap || ''), sha256: String(v.sha256 || '').slice(0, 12) });
++            } catch (err) { o.dated_err = String(err).slice(0, 120); }
++            try { const re = /LiDAR|Sentinel|Copernicus|[Ff]lood|[Rr]adar|[Cc]aptured|[Ss]urvey|[Ee]stimat|[Dd]ated|[Pp]lanning zone|not live/, seen = new Set();
 +              const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
 +              while ((n = w.nextNode()) && o.words.length < 8) { const t = (n.textContent || '').replace(/\s+/g, ' ').trim(), el = n.parentElement;
 +                if (!el || t.length < 4 || !re.test(t)) continue; const b = el.getBoundingClientRect(), cs = getComputedStyle(el);
@@ -80,12 +86,16 @@ index cc43709..f902c49 100644
 +                const s = t.slice(0, 160); if (!seen.has(s)) { seen.add(s); o.words.push(s); } }
 +            } catch (err) {}
 +            return o; })()"""
-+          DV_SET = """(a) => new Promise((ok) => { const t0 = Date.now(); (function go() {
++          # A switch asked for with sheet_layers is applied after every camera move, so a row that needs the camera inside a
++          # site's box (the dated views) can come on there; it is asked again for up to 6 s until it answers the state wanted.
++          DV_SET = """(a) => new Promise((ok) => { const t0 = Date.now(); let last = null; (function go() {
 +              const lp = window.PILOT && PILOT.layersPanel;
 +              if (!lp || !lp.set) { if (Date.now() - t0 < 12000) return setTimeout(go, 250); return ok('no layers panel on this page'); }
-+              try { Promise.resolve(lp.set(a.id, a.on)).then((r) => ok(JSON.stringify(r === undefined ? null : r).slice(0, 160)), (e) => ok('refused: ' + String(e).slice(0, 120))); }
++              try { Promise.resolve(lp.set(a.id, a.on)).then((r) => { last = r; const st = r && typeof r === 'object' ? r.state : r;
++                  if ((a.on ? (st === 'on' || st === 'loading') : st === 'off') || Date.now() - t0 > 6000) return ok(JSON.stringify(r === undefined ? null : r).slice(0, 160));
++                  setTimeout(go, 500); }, (e) => ok('refused: ' + String(e).slice(0, 120))); }
 +              catch (e) { ok('threw: ' + String(e).slice(0, 120)); } })(); })"""
-+          NEW_KINDS = re.compile(r'mesh|massing|dated|flood|water|zone|radar|sentinel|lidar|change', re.I)
++          NEW_KINDS = re.compile(r'mesh|massing|dated|flood|water|zone|radar|sentinel|lidar|change|warning', re.I)
 +
 +
 +          def _layers_words(lay):
@@ -98,27 +108,39 @@ index cc43709..f902c49 100644
 +              line = 'src=%s | ' % lay.get('src') + ' | '.join('%s: %s' % (s, ','.join(ids)) for s, ids in by.items())
 +              said = ['%s=%s: %s%s' % (r['id'], r['state'], r['says'][:150], (' (' + r['note'][:80] + ')') if r['note'] else '')
 +                      for r in lay['rows'] if NEW_KINDS.search(r['id'] + ' ' + r.get('title', '')) and r['state'] in ('on', 'loading', 'failed')]
++              said += ['dated %s=%s: %s | %s%s%s | sha256 %s' % (v['id'], v['state'], v['title'][:110], v['licence'][:70],
++                       (' | caveat: ' + v['caveat'][:90]) if v['caveat'] else '', ' | newer than the basemap (%s)' % v['basemap'][:20] if v['newer'] else '',
++                       v['sha256'] or 'not given') for v in (lay.get('dated') or [])]
 +              return line, said
  
  
            def _black(png):
-@@ -733,6 +776,15 @@ jobs:
+@@ -733,6 +786,9 @@ jobs:
                            pg.wait_for_timeout(1500)
                        except Exception as e:
                            notes.append('page did not start: %s' % str(e)[:200])
-+                      for item in [x.strip() for x in (os.environ.get('SHEET_LAYERS') or '').split(',') if x.strip()]:
-+                          if notes:
-+                              break
-+                          lid, _, val = item.partition('=')
-+                          try:
-+                              said = pg.evaluate(DV_SET, {'id': lid, 'on': val.strip().lower() not in ('off', 'false', '0')})
-+                          except Exception as e:
-+                              said = 'error: %s' % str(e)[:120]
-+                          print('IG5-SHEET-SET %s %s %s -> %s' % (leg, label, item, said), flush=True)
++                      wants = [(x.strip().partition('=')[0], x.strip().partition('=')[2].strip().lower() not in ('off', 'false', '0'), x.strip())
++                               for x in (os.environ.get('SHEET_LAYERS') or '').split(',') if x.strip()]
++                      said_before = {}
                        d = out / 'sheet' / label; d.mkdir(parents=True, exist_ok=True)
                        for site in sites:
                            la, lo, hdg, _ = SHEET_SITES[site]
-@@ -763,6 +815,20 @@ jobs:
+@@ -743,6 +799,14 @@ jobs:
+                               try:
+                                   n0, ok0, f0 = seen['n'], t['ok'], t['failed'] + t['http_error']
+                                   moved = pg.evaluate(DV_CAM, {'lat': la, 'lon': lo, 'agl': agl, 'tilt': tilt, 'hdg': hdg})
++                                  for lid, on, item in wants:
++                                      try:
++                                          said = pg.evaluate(DV_SET, {'id': lid, 'on': on})
++                                      except Exception as e:
++                                          said = 'error: %s' % str(e)[:120]
++                                      if said_before.get(item) != said:   # logged when the answer changes, not at every cell
++                                          print('IG5-SHEET-SET %s %s %s %s -> %s' % (leg, label, site, item, said), flush=True)
++                                          said_before[item] = said
+                                   t0 = time.time()
+                                   while time.time() - t0 < 14:               # the imagery settles: no new tile for 1.5 s, at least 2.5 s
+                                       pg.wait_for_timeout(500)
+@@ -763,6 +827,20 @@ jobs:
                                print('IG5-SHEET %s %s %-9s %-15s tiles=%-3s failed=%-2s dark=%-5s %s | %s' % (
                                    leg, label, site, c['pose'], c.get('tiles', '-'), c.get('tiles_failed', '-'), c.get('dark_share', '-'),
                                    c['verdict'], (c.get('credit') or c.get('error') or '')[:110]), flush=True)
@@ -139,7 +161,7 @@ index cc43709..f902c49 100644
                        ctx.close()
                        title = 'IG5 satellite column, %s: %s, %s, 390x844 2x touch; ART-1/TF8 poses; real Esri imagery' % (label, words, leg)
                        _contact(cells, out / 'sheet' / ('sheet-%s-%s.png' % (label, leg)), title)
-@@ -1149,6 +1215,7 @@ jobs:
+@@ -1149,6 +1227,7 @@ jobs:
            TARGETS: ${{ inputs.sheet_targets || format('this=ref:{0} live=https://code.globalgrid2050.com/explore-code/pilot/', github.sha) }}
            POSES: ${{ inputs.sheet_poses || '233:12,500:35,2500:35' }}
            SITES: ${{ inputs.sheet_sites || 'thorpe,abham,clevehill,l275' }}
