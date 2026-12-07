@@ -1,6 +1,6 @@
 # GridAtlas and Drone View together (kept by TF15; context helper, addendum 49)
 
-Updated 7 December 2026, 00:3xZ by the machine clock. Facts come from the trees and from runs named here. Chat is not a source.
+Updated 7 December 2026, 01:1xZ by the machine clock. Facts come from the trees and from runs named here. Chat is not a source.
 
 ## What is live (read from the trees, not from the hosts: this sandbox's proxy refuses both live hosts)
 - **GridAtlas** generation 202612062355 (gridatlas origin/main 1bccceba; `atlas/current.json`, previous 202612061623). It carries the cartridge `drone-view-handoff` (`atlas/modules/202612061920-drone-view-handoff.js`, sha256 e6e325c9...). That cartridge puts a "3D" control in a card's own bar (or the line "Open in Drone View (3D)" when the card has no bar) and adds "Open this view in Drone View (3D)" to the View menu. `sheet-above-dock` keeps the card above V9.216's compact dock, so the 3D control can be tapped.
@@ -17,14 +17,20 @@ Updated 7 December 2026, 00:3xZ by the machine clock. Facts come from the trees 
 - GridAtlas's own test `tools/drone-view-handoff/handoff.test.mjs`: 0 failed.
 
 ## Broken or open
-- Browser round trip (real GridAtlas card tap, then 3D, then real Drone View, then Back / A5's way out): **queued** (TF15 run 1, brun ticket 74). WebKit is not installable here: Chromium only.
+- **Fixed, not live: the top-left "‹ Explore Code" after a hand-off.** Opened from a GridAtlas card in the same tab, the link said "Back to Explore Code" but a tap went back to GridAtlas: pilot.js:1656 steps back whenever there is an entry behind and a referrer. In pkg/TF15 7472de2 (on train/dv5-pre, local, not pushed), pilot-back.js names it "‹ GridAtlas" (text, aria-label, title) in exactly that case. The address and the tap are unchanged, and a new tab, Explore Code or another site keep the old words. Test: headless/test_back_gridatlas_label.mjs, red on 4c, green with the fix. It lives in B03's module because A5's tests forbid pilot-fuse.js from reading the referrer or history. Owner of the slice: I3.
+- Browser round trip (real GridAtlas card tap, then 3D, then real Drone View, then Back / A5's way out): run 1 measured nothing. The test rig tapped while GridAtlas's start-up flight was still moving the map, and the Cleve Hill card was still moving with the deep-link flight. That was the rig, not the product. Run 2, with settle waits and a check of the feature under the finger, is queued. WebKit is not installable here: Chromium only.
 - Note for A5 and GridAtlas (no fault on phones): the 3D control sends the map's raw zoom, but GridAtlas's own deep links mean "framed for 393 px". Drone View reads an incoming zoom as raw. On a phone the two agree within 0.1. A Pipeline News link (393-framed) opened in Drone View on a wide screen would show more ground than GridAtlas does.
 - The order's hash for A5 on train/5-pre, a717eca5ec9f7578d, is not a commit in the cosmic clone. A5 is in train/5-pre as ec6be17.
 
 ## Who owns what
 - GridAtlas cartridges: GA1 (preview flow) and the owner's merges. Drone View's half: A5 (pilot-fuse.js) and B04 (core reader). Back: B03 (pilot-back.js). Train 5: I3. Push: Z1.
 
+## Views and layers (owner addendum 62)
+- The study is Neural school/GA-LAYERS.md (527 words): how GridAtlas adds views and layers without taking any away (live states, proxies that call the original, unloaded reported as unloaded).
+- The panel is pkg/TF15-layers d291064, for after the 03:00Z freeze as agreed. It adds one GRID section, "Layers and ground views", with ENGINE-1's ids (grid-engine.mjs 0.1.2). Each row's state is in words and never reads 0, and each ground row says what it is made of (TF20). A tap switches the original module. Its pilot.html hunk is a lazy meta. Test: headless/test_layers_panel.mjs, 33 checks.
+
 ## What changed tonight
 - 22:53Z GridAtlas 202612061623 live. 2305 was promoted, then reverted (ee991b0f). 202612062355 is live at 1bccceba: V9.216, base-path, the Drone View hand-off and sheet-above-dock.
 - 00:04Z cosmic 7fde555 (IG5 workflow) on main; Drone View's code is train 4b.
-- A5 is in train/5-pre, not live.
+- A5 is in train/5-pre, not live, and is re-applied onto 4c in train/dv5-pre (3a3b451) for the Drone View 5 slice.
+- 01:0xZ TF15's back-label fix was rebased onto train/dv5-pre for I3.
