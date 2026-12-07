@@ -60,6 +60,13 @@ Chromium 158 headless, WebGL renderer llvmpipe; 390x844 CSS; a 1 px read-back en
    outside the page's own frame (frames about 43 ms apart, page work 0.5 to 0.7 ms), a3a7650 rose to q0 (pixel ratio 2)
    at 2.8 s and the package held q1; with room (frames 16.6 ms) both rose (4.25 s and 5.25 s).
 
+## Live Drone View 5 (main 5e6c11a, generation 202612070246-a6ce9a7): the new baseline
+First load 1,116,845 of 1,200,000. Lazy code 77,946: pilot-pylons.js 51,697 (below 5 km), pilot-ground.js 20,938 (above
+9 km, so at boot from 25 km), pilot-walkhere.js 5,311 (after 3 s). Lazy data on a descent 2,868,888 (unchanged). Draw
+counts equal ENGINE-1's at all 24 poses (strokes up to 8,374, ground drawImage up to 354). Retained heap 47.6 MB at boot,
+56.2 MB at 40 m. test_pf1_phone_budget 13 passed; test_pf1_governor fails (the governor fault is live). Main merged with
+pkg/PF1 (clean): headless run.mjs 23 files, 0 failed; both PF1 gates green.
+
 ## Gates (pkg/PF1, 6 commits on train/4c-pre d84fb97, head 6d0c732, governor fix 2e79094; not pushed)
 - headless/test_pf1_governor.mjs (with the fix): 60 fps / 40 ms steps down at 2 s and 4 s; 20 fps / 40 ms the same;
   60 fps / 10 ms rises after 4 s; 20 fps / 10 ms and uneven / 10 ms never rise; 20 fps / 20 ms holds.
