@@ -16,3 +16,6 @@ Heavy modularisation (after the freeze, in steps):
 7. ENGINE-1 (grid-engine.mjs) is itself a cartridge behind the same API, and the views and layers panel lists cartridges as views and layers.
 
 Tonight: the design note (school/SHELL-1-DESIGN.md) and the isolation boundary, the zero-cartridge boot test and the shell-change gate as packages, not in the 03:00Z freeze unless trivially safe. Lead: IG6. Rules: GRIDATLAS-WAY.md, preservation, nothing removed, previews first.
+
+## Addition 01:45Z (addendum 66): build it in Ventusltd/drone-view
+The modular shell and cartridges are built in the new repository Ventusltd/drone-view (contract: its AGENTS.md; budget: docs/BUDGET.md, below 1 GB), not by rewriting cosmic. Start from the current Drone View files vendored verbatim with cosmic@sha as the first cartridge set (photon rule), wrap them in the shell, then expand individual functions as separate cartridges. Cosmic's Drone View and its generations stay exactly as they are. Pull requests only in drone-view; the coordinator merges.
