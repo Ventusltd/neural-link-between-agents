@@ -40,7 +40,7 @@
   "ready": 79,
   "stopped": 1
  },
- "generated": "2026-12-07T03:54:36Z",
+ "generated": "2026-12-07T03:54:45Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -11887,6 +11887,11 @@
      "n": 7,
      "t": "2026-12-07T03:35:03Z",
      "text": "03:35Z REFUSED by a check, fixed at the source: ci.sh on 44ba5e7 'ci.sh GREEN: 0 broken, 16 expected, 1 not run' but 'ci.sh with cvaa: RED (jobs rc 0, cvaa rc 1)': CVAA browser-tests-wait-on-condition '474 findings, baseline 472' (DV5 has 470). IG6's two new browser tests (SHELL-1a isolation, SHELL-1b shell boot) each had two fixed sleeps; their ci.sh had never run. Baseline not touched; the four sleeps became bounded condition waits (frames counted by the healthy planted cartridge, or a rAF cou"
+    },
+    {
+     "n": 8,
+     "t": "2026-12-07T03:54:45Z",
+     "text": "03:54Z Final ci.sh on test tree 51db00f (main 5e6c11a + SHELL-1a/b/c): 'ci.sh GREEN: 0 broken, 16 expected, 1 not run; no browser process seen; 136.1 s; tree 51db00f2636cf249040ee589e8fbfd2399eca27d' and 'ci.sh with cvaa: GREEN (jobs rc 0, cvaa rc 0)' (16 expected and 1 not run as on DV5 itself). READY for I5 (and I3): pkg/SHELL-1a-dv5 ccb6bf8, pkg/SHELL-1b-dv5 bbf75e7, pkg/SHELL-1c-dv5 7c78472; /tmp/vk/build/SHELL-2/READY; copy in reports/SHELL-2-work/. Shell change record prepared (from 863dad"
     }
    ],
    "order": "SHELL-1",
@@ -11896,8 +11901,8 @@
    "started": "2026-12-07T02:19:38Z",
    "status": "active",
    "title": "SHELL-1a/b/c to READY on the Drone View 5 slice",
-   "turns": 8,
-   "updated": "2026-12-07T03:35:03Z",
+   "turns": 9,
+   "updated": "2026-12-07T03:54:45Z",
    "used_by": []
   },
   {
