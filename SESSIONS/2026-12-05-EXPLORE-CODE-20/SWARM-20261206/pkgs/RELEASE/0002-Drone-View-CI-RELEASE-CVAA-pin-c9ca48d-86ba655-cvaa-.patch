@@ -1,0 +1,71 @@
+From 7a6262fd0139e14f269b1eca971fc9147ad614cc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 11:36:23 +0000
+Subject: [PATCH 2/2] Drone View CI (RELEASE): CVAA pin c9ca48d -> 86ba655
+ (cvaa #14: the source snapshot reads 16 MiB, so coverage never falls
+ silently); baseline re-measured with the whole tree read
+
+- ci_cvaa.sh: the default pin moves to 86ba655a4c44 (Ventusltd/cvaa #14, stacked on #13). It is #13's commit plus one
+  commit that raises inoculate.mjs's bounded read of code and text from 4 MiB to 16 MiB. Cosmic carries 6.65 MiB, and at
+  4 MiB the read stopped inside tools/explore/theme/: unknown-never-zero-in-code and the trillion loop never scanned
+  about 115 files, and said so only when they had nothing else to report. Each workflow step added earlier in the walk
+  pushed more out (DATA's site-imagery step moved pilot-inspect.js:215 out; the four waiting workflow patches, two lines).
+- ci_cvaa_baseline.tsv: the RELEASE comment block re-measured at this pin on main 25f97a2, whole tree read:
+  unknown-never-zero-in-code 12, within its cap of 12. The 4 MiB read hid pilot-lightning.js:839, pilot-lines3d.js:89
+  and pilot-modes.js:147. trillion-loop 34 (its D0 truncated line gone, one more D4). No cap changes. trillion-loop's 34
+  is now also the tripwire: if the read is ever cut again, D0 makes it 35 and the guard goes red.
+- Results, each ci_cvaa.sh's own last line:
+  - main 25f97a2: "cvaa GREEN: pin 86ba655a4c44; 61 vaccines ran, 11 fired, 0 broken findings".
+  - 25f97a2 plus IG5 7d4e978, V2-QA 0002, ST-5's probe and DATA's site imagery: "cvaa GREEN ... 11 fired, 0 broken". Its
+    findings are line for line those of main.
+  - 25f97a2 plus pkgs/V2-D: "cvaa GREEN ... 10 fired, 0 broken"; dark-view-look-preserved falls to 0.
+- Install after cvaa #13 and #14 are merged with merge commits, between pushes, pin and baseline together.
+- Way back: the previous commit (pin c9ca48d), or pkg/L01 974c8cf (pin 1278b44 and its five lines).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/ci_cvaa.sh           |  2 +-
+ tools/explore/theme/ci_cvaa_baseline.tsv | 13 ++++++++-----
+ 2 files changed, 9 insertions(+), 6 deletions(-)
+
+diff --git a/tools/explore/theme/ci_cvaa.sh b/tools/explore/theme/ci_cvaa.sh
+index 82569f9..9fc99f1 100644
+--- a/tools/explore/theme/ci_cvaa.sh
++++ b/tools/explore/theme/ci_cvaa.sh
+@@ -19,7 +19,7 @@
+ set -u
+ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ TREE="${1:?usage: ci_cvaa.sh TREE}"
+-SHA="${CI_CVAA_SHA:-c9ca48dbec16e5e3f0a3492ca86f084b16402e74}"
++SHA="${CI_CVAA_SHA:-86ba655a4c441867b6e980e892b0d1f1befa82ea}"
+ REPO="${CI_CVAA_REPO:-/home/claude/src/cvaa}"
+ BASE="${CI_CVAA_BASELINE:-$HERE/ci_cvaa_baseline.tsv}"
+ t0=$(date +%s)
+diff --git a/tools/explore/theme/ci_cvaa_baseline.tsv b/tools/explore/theme/ci_cvaa_baseline.tsv
+index eaf4dac..804fa7d 100644
+--- a/tools/explore/theme/ci_cvaa_baseline.tsv
++++ b/tools/explore/theme/ci_cvaa_baseline.tsv
+@@ -11,11 +11,14 @@ self-grading-check	34	train/4-pre 62cdb35 (base/3 0be4eeb: 37)	A8's rules test;
+ browser-tests-wait-on-condition	472	train/4-pre 62cdb35 (base/3 0be4eeb: 354)	one per fixed sleep in a browser test (C3); each sleep replaced by a condition wait lowers it
+ unknown-never-zero-in-code	12	train/4-pre 62cdb35 (base/3 0be4eeb: 11)	a missing value turned into 0 (C4), e.g. the voltage class functions; falls as D6's fixes land
+ nearest-tap-wins-across-layers	1	train/4-pre 62cdb35 (base/3 0be4eeb: 1)	the core's tap loop in pilot.js stops at the first layer that answers (C5); 0 once it keeps the nearest
+-# 7 December 2026, 11:2xZ (RELEASE, orders/COORD-INT.md; HANDOVER 3.I): the pin moved to CVAA c9ca48dbec16 (cvaa #13: #12's 18
+-# Drone View vaccines re-cut as one commit stamped from date -u, plus two historical generation corrections in cvaa.json).
+-# Supersedes IG4's ee4c78a pin (pkg/IG4-cvaa 0dccee9). Re-measured with ci_cvaa.sh at this pin on cosmic main 25f97a2 (Drone View 6):
+-# the five lines above hold (browser-tests-wait-on-condition 470, unknown-never-zero-in-code 9, nearest-tap 1, trillion-loop 34,
+-# self-grading-check 34; the two LOWER chances are left to the coordinator because packages in flight were measured against 472 and 12).
++# 7 December 2026, 11:4xZ (RELEASE, orders/COORD-INT.md; HANDOVER 3.I): the pin moved to CVAA 86ba655a4c44 (cvaa #14, stacked
++# on #13 c9ca48dbec16: #12's 18 Drone View vaccines re-cut as one commit stamped from date -u, two historical generation
++# corrections, and the source snapshot read at 16 MiB instead of 4 so that coverage never falls silently). Supersedes IG4's
++# ee4c78a pin (pkg/IG4-cvaa 0dccee9). Re-measured with ci_cvaa.sh at this pin on cosmic main 25f97a2 (Drone View 6), whole
++# tree read (6.65 MiB of 16): unknown-never-zero-in-code 12 (three findings the 4 MiB read hid: pilot-lightning.js:839,
++# pilot-lines3d.js:89, pilot-modes.js:147), trillion-loop 34 (no D0 truncated line; one more D4), browser-tests-wait 470,
++# nearest-tap 1, self-grading-check 34. The five lines above hold. trillion-loop's 34 is also the tripwire: if the read is
++# ever cut again its D0 line makes 35, so a silent fall in coverage turns this file red.
+ drone-gate-before-deploy	3	main 25f97a2 (IG4 on train/4c-pre 6405368: 3)	explore-code.yml's fast, build and deploy jobs publish with no ci.sh job in front; 0 once a gate job runs ci.sh (IG5-gate plus IG4's hunk, coordinator's workflow push)
+ drone-no-test-weakened	9	main 25f97a2 (IG4 on 6405368: 10)	added skips, dropped assertions, raised bounds in the last 150 test commits (6509bf7, d44b1b5, 05bac4e, 41b86cb, e2fab92, a448d4b, 8014543, f9f1003, 4315227); falls as the window moves; a commit that names the owner's addendum is not counted
+ drone-pylon-art-preserved	1	main 25f97a2 (IG4 on 6405368: 1)	018159d (the pylons taken out on 6 December) while it is inside the 200-commit window
+-- 
+2.43.0
+
