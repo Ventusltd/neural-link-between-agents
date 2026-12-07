@@ -62,3 +62,21 @@ https://github.com/Ventusltd/drone-view/pull/11, at 41a1c89 on base 1c6697e. My 
   - The proposed next run (six more rows, after 00:00Z 8 Dec) would overrun the 5 MB pilot allowance as a second immutable generation, if meshes stay. The 300 MB line still has room.
   - Decide before that run: revise the allowance in lidar/README.md, or leave the meshes out (the national line already says "no mesh").
 - **The published site** (drone-view AGENTS.md: "any published site stays below 1 GB"): cosmic's latest github-pages artifact is 111,402,166 B compressed (run 47793019478). The patch adds about 12.4 MB of PNG and JSON, which do not compress further.
+
+## 6. What is left, and who acts (DATA's queue is empty at 11:23Z)
+- **V2-S2: no reply by 11:20Z, so the split stands.** Its last ledger note is from 10:12Z and its READY.draft from 10:41Z. Its module needs two things before #12 goes live:
+  - the one line `var INDEX_URL = '../../site-imagery/index.json';` (pilot-dated.js, today `null`). It resolves from pilot/ and every pilot-<G>/ as pilot-lidar.js's `../../lidar/index.json` does.
+  - each of the six views showing its caveat on screen, read from `../../site-imagery/current.json` (`sites.<id>.caveats`). Today it shows only the generic change caveat.
+  - If V2-S2 has stopped, TRAIN or V2-INT can carry the one line as an integration hunk on your say. The caveat display is a feature, so it stays V2-S2's (one implementer).
+- **Coordinator:**
+  - Merge #11 when you choose.
+  - Merge #12 only after the phone check shows the dated views with their caveats.
+  - Push the workflow patch after the DV6 pointer move.
+- **After both, check:**
+  1. The explore-code run log shows "site imagery: generation 202612070325-47741748570, 160 files, 12404346 bytes, sites repd-6502 repd-6557" and "site imagery from drone-view <sha>".
+  2. `https://code.globalgrid2050.com/site-imagery/index.json` answers 200, with SHA-256 18a9fb14e32a156eede3fd3877dac83ac91642b2788db92f8813413ade857c29.
+  3. `site-imagery/current.json` carries the six caveats.
+  4. Before #12 merges, the step logs "names no generation: nothing is published" and the site has no site-imagery/ folder.
+- **Worktrees kept for you:**
+  - /tmp/vk/build/wt/DATA-dv: drone-view, branch imagery/current-202612070325-47741748570, pushed as #12.
+  - /tmp/vk/build/wt/DATA-cosmic: cosmic, local branch data/site-imagery-unpack at 8909996, the patch's commit. Not pushed.
