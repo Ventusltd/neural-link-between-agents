@@ -1,0 +1,947 @@
+CC-001 / COURSE OF TIME
+CC001-ROAD-A03 — ENGINEERING TURN 02
+PRACTICAL CODE, CI, DATA PUBLICATION AND SIX-AGENT HANDOVER
+7 December 2026
+
+1. EXECUTION AUTHORITY AND CURRENT STATE
+
+This engineering turn concerns one existing application and one coordinated road data programme. It does not commission another map, database engine, satellite display, routing algorithm or GPS controller. The Course of Time has assigned Agent 03 exclusively to geographical partitioning, DuckDB, Parquet and publication. Agents 01 and 02 supply actual source evidence. Agents 04, 05 and 06 consume the resulting products. The exact code appendix at the end is fetched from the isolated A03 branch and represents a reproducible engineering checkpoint. Subsequent agents should use the GitHub commit rather than copy a moving branch without checking its identity. This document combines actual committed code, independently observed previous CI, and explicitly marked next engineering practice. It is not a claim that every proposed test has been executed.
+
+Repository: https://github.com/Ventusltd/roads-local
+Draft pull request: https://github.com/Ventusltd/roads-local/pull/2
+Branch: engineering/cc001-a03-columnar-publication
+Initial CI verified head: 6d209c0ecbe27c82be13815d7e8b0aa38b90b427
+Turn 02 code head: e8cfc42c25d6b565caa9d9c1c50eb2b29bb5c541
+Canonical issue: https://github.com/Ventusltd/neural-link-between-agents/issues/135
+A03 ACK: https://github.com/Ventusltd/neural-link-between-agents/issues/135#issuecomment-7498528859
+Initial CI job: https://github.com/Ventusltd/roads-local/actions/runs/47936935455/job/147039975660
+New CI: https://github.com/Ventusltd/roads-local/actions/runs/47937751259
+New CI job: https://github.com/Ventusltd/roads-local/actions/runs/47937751259/job/147042811189
+
+The first eight fixture tests have independently verified successful logs. The new CI was in progress when this guide was prepared; read the subsequent Neural Link evidence comment for its eventual observed status. Never silently reinterpret a queued, cancelled or skipped step as a pass. No GridAtlas production file was edited.
+
+2. CODE PRACTICE: KEEP ONE SOURCE OF TRUTH
+
+Before implementing a feature, inspect the actual existing files and their commits. The immediate temptation when inheriting an unfamiliar project is to write a new utility that does nearly the same thing. That is how unnecessary parallel architectures arise. In the present case pack_tile.py already provides deterministic DuckDB 1.3.2 conversion, ZSTD compression and full-row readback. Its input is an object with nodes, ways and relations. It stores original records in record_json and keeps their source order within each kind. There is no benefit in rewriting this conversion merely to produce a slightly different data structure. Use the code exactly as inherited until a demonstrable performance or correctness requirement justifies an agreed schema revision.
+
+The new physical_partition.py precedes that converter. publication_gate.py follows the converter. replay_a01_artifact.py joins the existing source handoff to these components. This separation is intentional: acquisition, topology selection, compression and verification remain independently observable stages. A source error must never be diagnosed as a Parquet error, and successful compression must not be mistaken for verified acquisition coverage. A change to the Overpass query belongs to A01. A change to a bulk downloader belongs to A02. If the same interface needs an adjustment, publish the proposed change to Neural Link and agree the contract before editing shared files.
+
+The checked-out implementation can be examined with these commands:
+
+    git fetch origin
+    git switch engineering/cc001-a03-columnar-publication
+    git rev-parse HEAD
+    git diff --check
+    git diff --stat 3c91de08d834364bb7abdcee78587f0a051cab2e...HEAD
+    git show HEAD:columnar/physical_partition.py
+
+Use git show with the full immutable commit from the header for independent verification. Do not infer that the latest branch contents match this turn.
+
+3. REAL SOURCE HANDOFF: DO NOT REACQUIRE
+
+A01 repaired the incomplete Overpass topology and obtained a real snapshot. The relevant source artifact is 16112627521 from run 47936738689, job 147039289251. The artifact metadata independently identifies the producing commit as 42bb7251d90a9195a9821c745d893f78fd389165 and the archive size as 642620 bytes. Its recorded SHA256 is 0e2b55f103d96f814214ba460394e4e6478660e020307e88ee427b3d87ccfc6c. It expires on 6 January 2027 unless separately preserved. That expiration is significant: a test relying on the current artifact will fail after expiration unless the immutable source is durably retained or the replay pin is deliberately revised.
+
+The raw source is 1462399 bytes, SHA256 ef374fb93c3a47023bbe377fe4e365fd9e1e549a6812ee3d57b02843407ad3a4. The normalized source is dbbd23cfb2130a44b24ef65db0e17287044b611e86f4c44b585142523e5fbe61. The A01 compressed original is f645e4aac416a491f574cb72d4df30c6ce861582b3b93039a7eaa4b5f1e52210 and 251690 bytes. Its source revision is 2026-12-07T22:41:09Z. There are 8855 nodes, 2370 local ways and 11 relations in the normalized handoff; the raw acquisition additionally retains seven external ways. These numbers are A01's reported receipt, not a prediction of the A03 derived partition count. The A03 code independently compares the raw and normalized records. It intentionally recomputes the partition counts.
+
+This is the replay procedure, using the runner's approved repository authentication rather than any stored credential:
+
+    gh api repos/Ventusltd/roads-local/actions/artifacts/16112627521/zip > a01.zip
+    sha256sum a01.zip
+    python columnar/replay_a01_artifact.py a01.zip candidate
+
+Do not publish tokens, environment dumps or authenticated download links. Do not retry the original public Overpass query simply because a downstream consumer has not yet received the artifact. If the archive checksum differs, stop, inspect the artifact metadata and obtain a verified replacement pin through the source owner. Do not relax the checksum assertion.
+
+4. PHYSICAL TILE IDENTITY AND THE LONG SEGMENT DEFECT
+
+The inherited VEDIC projected grid uses EPSG:27700, pitch 2048 metres and origin zero. A tile is the closed square between i times pitch and i plus one times pitch, and between j times pitch and j plus one times pitch. A useful immutable identity also includes dataset, revision, projection, origin and representation. The same pair of indices in another dataset or revision does not identify the same bytes. The regression cell 252/88 has projected bounds 516096, 180224, 518144, 182272. This cell must retain its identity independently of the size of the original Overpass query and independently of the position of the browser.
+
+The previous five-by-five normalized fixture design caused the archived Oxford route to request twenty tiles where the memory limit permitted sixteen. The root cause was not that a short walk intrinsically needed twenty physical two-kilometre tiles. It was the mismatch between normalized fixture cells and an actual physical grid. Do not reintroduce that mistake. The new Python cover operates on projected integer millimetres and computes every cell touched by a segment, including intermediate cells whose endpoints are elsewhere. It uses exact rational crossing parameters, then examines crossing points and the midpoint of each interval. This is compatible with the closed-cell geometry semantics in the inherited VEDIC implementation. The independent oracle clips a segment against every candidate square using rational parameter intervals. These are different methods and their comparison provides more meaningful evidence than reusing the implementation under test to calculate the expected answer.
+
+For future integration, compare the Python result to the actual JavaScript tileCover on identical integer-millimetre lattice inputs. Do not assume identical projection libraries produce the same unquantized coordinates. Pin projection versions, preserve quantization semantics, and include negative positions, seam-aligned segments, exact corner hits, zero-length segments and very long diagonals.
+
+5. PROJECTION AND NATIONAL COVERAGE
+
+The Great Britain grid is not automatically a complete national projection policy. England, Scotland, Wales and Northern Ireland are required by the Course of Time. The first implementation deliberately accepts only EPSG:27700 and refuses other projection identities. That refusal is a scope safeguard, not a statement that Northern Ireland is excluded from the programme. Agent 02 must provide the precise source geography; Agents 03 and 04 must agree a coordinate and tile identity contract for Northern Ireland before emitting those entries. Agent 06 must then recognise both projected domains when selecting a geographic partition.
+
+The proper verification is to use authoritative CRS definitions and the existing geographic engine, sample coordinates throughout the required domain, test forward and inverse transformations, quantify distortions relevant to distance and tile selection, and document transformations used in the build. A geographic longitude and latitude bounding box is useful for display and discovery; it is not a substitute for stable physical tile identities. An arbitrary box normalized into rows and columns cannot be compared to a fixed projected grid.
+
+If two regions use different grids, their immutable keys must include the CRS. The runtime must not accidentally request a tile in one grid using coordinates expressed in another grid. A long journey crossing a region boundary may require a carefully verified cross-grid graph interface. Do not invent a road edge across water or a ferry route merely because two coordinates are close. Source topology, not proximity, establishes connectivity.
+
+6. COMPLETE WAYS AND RELATION DEPENDENCIES
+
+The selected representation is complete-original-ways.v1. A primary way belongs to a tile when at least one of its projected segments touches that physical tile. Every node in the original way remains present in the product, even if some nodes lie outside the tile. This avoids introducing invented OSM node identities at tile boundaries. It also lets the inherited graph compiler consume unchanged ordered node lists. A way which crosses four cells may therefore be present in all four products. Its record must be identical within the same source revision. The browser's stitch operation deduplicates by record kind and original OSM identity, not by coordinate approximation or array position.
+
+A relevant restriction relation is selected when it has a primary way member. The product retains the relation and all its direct node and way members. If a member way is not itself a primary selected way, record it in dependency_way_ids. This distinction is crucial. The presence of a dependency way in a tile is not a new claim that the local data owner owns the national major-road display geometry. Nor is it a claim that a pedestrian is legally entitled to use every member. A05 applies the inherited access and restriction rules. A03 retains the facts without determining routing eligibility.
+
+Some source relations may have nested relation members or other unsupported structures. The current code rejects those rather than pretending they were interpreted. A future implementation should explicitly model relation closure with bounded traversal, detect cycles, preserve member order and roles, and record unsupported semantics before enabling graph consumption. Do not silently drop a relation because it is inconvenient. Do not build a second routing engine to interpret the record.
+
+7. SEAM TESTING AND SOURCE IDENTITIES
+
+The implemented tests compare 2000 deterministic segment cases in both directions with an independent exact clipping oracle. The test count and the number of assertions are distinct. A single unittest test method contains the seeded comparison loop, and the workflow output reports methods rather than every loop iteration as a separate test. A regression at a corner must be reproducible with the exact endpoints and seed. Keep the specific direct tests for intermediate cells, exact corner points, seam-aligned segments and negative coordinates even though some randomized cases also exercise those conditions.
+
+The source identity tests exercise a complete way crossing several cells. The same original way, its original nodes and the attached restriction relation must survive consistently across all selected products. A conflicting duplicate source node raises an exception; an identical duplicate can be deduplicated. Missing referenced nodes and unresolved relation members are rejected. These controlled tests prove the stated local behavior, not the completeness of the national road network. A later end-to-end fixture should consume the actual generated Parquet files, reconstruct the source by the original identity, invoke the inherited A05 routing interface and compare the result with the inherited unpartitioned source. Do not use two independently modified solvers in such a comparison.
+
+A practical next invariant is that joining any set of same-revision tiles in a different order yields the same normalized topology. Test both input permutations and repeated copies. Record exact source hashes and expected connected node IDs. If a mismatch is found, classify the cause as source conflict, selection error, missing relation dependency, serialization change or graph integration defect. The corresponding owner then addresses the defect without overwriting another agent's lane.
+
+8. MANIFEST CONTRACT FOR A04 AND A06
+
+A03 emits a receipt with dataset, revision, representation, crs, pitch_m, origin, tile_i, tile_j, bounds_projected, source_timestamp, source_sha256, source_artifact_id, source_archive_sha256, counts, attribution, licence, licence_url, status, coverage, primary_way_ids, dependency_way_ids and parquet. The parquet object retains the existing packer fields: file, tile_i, tile_j, rows, bytes, sha256, source_sha256, duckdb and compression. The top-level source hash identifies the original acquisition. The nested source hash identifies the selected normalized topology input to pack_tile. These hashes need not be equal and must not be conflated.
+
+A04 currently accepts catalogue entries with i, j, url, bytes and sha256, with dataset, revision, representation and CRS supplied in the demand context. The mapping from the candidate receipt is deliberately straightforward: i equals tile_i, j equals tile_j, bytes equals parquet.bytes, and sha256 equals parquet.sha256. However url is deliberately null until a genuinely accessible, independently checked HTTPS object exists. Never fill it with a guessed URL or a temporary authenticated artifact endpoint. A03 should publish a small adapter contract or have A04 implement this mapping under its own ownership. The representation, revision and CRS must be carried unchanged when constructing the immutable tile key.
+
+There are separate concepts of data availability, byte readiness, topology completeness and geographic coverage. A valid hash proves the returned bytes match the specified bytes. It does not prove that the source contained all roads in the cell. A ready tile can have incomplete source coverage. A route planner must not confuse verified downloaded bytes with a verified complete graph. The current Overpass artifact is useful for bounded real-data integration, but its coverage status explicitly states partial-source-candidate-not-complete. A06 may inspect and test it, but it must not call it complete west London or national routing.
+
+9. MISSING, EMPTY, DEFERRED AND FAILED
+
+A missing entry indicates that the catalogue has no accepted publication for a requested identity. A deferred entry indicates that a known partition could not currently be admitted under memory or scheduling policy. A failed entry indicates that acquisition, fetch, verification or decode has failed. A ready entry indicates that the relevant stage has actually succeeded. These conditions must be visible to the application and must not all collapse to an empty array of ways. An empty verified source partition is a different case: coverage has been independently established and no records exist for that identity.
+
+The existing publication gate requires explicit coverage evidence for an empty receipt and zero counts. Its presence check is not an independent verification of that evidence; the source owner and later coverage verifier must establish it. An Overpass empty-query-result is intentionally rejected by the gate. A query could return no results because of a source problem, an area filter, a temporary response issue, or a gap in the available source. It is not sufficient evidence of a verified empty physical tile.
+
+For a negative browser test, request an identity absent from the catalogue and assert that the result is missing, not ready. Repeat with an admitted entry that fails its hash check, with a known entry deferred by a full budget, and with a genuine verified-empty receipt. Verify that the route planner receives the distinctions unchanged. The exact UI language belongs to Agent 06. A road-following route must not be silently replaced by a direct line presented as mapped guidance. Bearing-only guidance, where supported by the existing application, remains explicitly a different mode.
+
+10. BYTE VERIFICATION AND REPRODUCIBILITY
+
+The current converter stores record_json canonically and orders rows by record type and source ordinal. The new workflow performs two independent conversions from the exact artifact, compares the Parquet outputs using cmp, and compares the generated manifest bytes. Reproducibility is meaningful only with the same source, transformation code, dependency versions and relevant execution assumptions. DuckDB 1.3.2 and pyproj 3.7.0 are pinned in CI. The workflow uses the inherited commit-pinned checkout, setup-python and artifact-upload actions. No national download is initiated.
+
+Run the following practice commands after acquiring the pinned archive:
+
+    python -m pip install duckdb==1.3.2 pyproj==3.7.0
+    python -m unittest discover -s columnar -p test_publication_gate.py -v
+    python -m unittest discover -s columnar -p test_physical_partition.py -v
+    python columnar/replay_a01_artifact.py a01.zip candidate
+    python columnar/replay_a01_artifact.py a01.zip repeated
+    cmp candidate/local-252-88.parquet repeated/local-252-88.parquet
+    cmp candidate/manifest.json repeated/manifest.json
+
+A source record can be byte-equivalent in canonical JSON while appearing in a different order in the incoming response. The packer preserves ordinals in the selected normalized source, and the selection sorts original identities numerically. This gives a stable selected order. Avoid using a database query without an explicit ORDER BY when the output must be reproduced. Likewise avoid parallel exports with uncontrolled partition ordering. If future performance work introduces concurrency, prove deterministic final assembly rather than assuming it.
+
+The publication gate reopens the actual file to inspect record type counts, distinct identity counts, tile columns and Parquet compression. It independently checks file length and SHA256 before decode. It does not currently verify every record against the raw source by itself; the converter and replay provide that separate assurance. Keep these distinctions in evidence reporting.
+
+11. REAL DATA HANDOVER AND PUBLICATION
+
+The immediate real-data output should be candidate/local-252-88.parquet, candidate/topology.json, candidate/manifest.json and candidate/SHA256SUMS. The new CI retains these as an Actions artifact if all preceding stages pass. That is durable for the configured retention period, but it is not a permanent browser-accessible publication. Do not send a workflow artifact link to the browser as if it were an ordinary unauthenticated data endpoint. The next publication gate must produce an immutable public versioned data object and independently verify it from an unauthenticated browser-compatible context.
+
+Agent 03 should examine the established data-gridatlas publishing architecture, including versioned paths and manifests used by the shared bridge. A release asset can be suitable for long-term source retention while being unsuitable for browser fetch because of authentication, redirects, CORS, file limits or range behavior. Use the existing infrastructure publication method wherever possible rather than creating another web service. A small first candidate may be suitable for a static immutable path; the eventual national estate requires storage capacity and request economics to be measured, not assumed.
+
+Before advertising a public object, fetch it without authenticated headers, check the exact final response URL and status, verify byte length and SHA256, examine the appropriate access-control headers, and if the chosen reader requires range requests test a real byte range. A successful HEAD response alone is inadequate because a redirect or error document may have different GET bytes. Test from the actual GridAtlas browser origin and actual DuckDB-WASM version. Do not claim CORS success from a command-line download alone. Do not move the protected production composition to test a new publication.
+
+12. NATIONAL-SCALE PIPELINE: NEXT ENGINEERING PRACTICE
+
+The present Python selection loads one acquired shard into memory. It is intentionally not a national PBF importer. An implementation that loads every UK node and way into Python dictionaries may fail at national scale. Agent 02 is responsible for obtaining the immutable PBF and its receipt. Agent 03 should use a staged streaming approach that retains original source identities and ordered references while controlling working-set memory.
+
+The proposed practice is to create a bounded on-disk build staging area for nodes, ways and relevant relations, using DuckDB and its existing Parquet methodologies. The first pass should record the exact source revision, raw bytes and source counts. The next pass should select all relevant highway ways while preserving their node references. Coordinate resolution must use the original node ID, not fabricated coordinates. Relevant restriction members must be retained even when they belong to a different highway class. A spatial segment index should produce a mapping of physical tile identities to primary way identities. That mapping can be externally sorted and deduplicated before complete-way closure and per-tile packing.
+
+The proposed SQL shape is illustrative, not an executed migration:
+
+    CREATE TABLE way_tiles(
+        tile_i INTEGER,
+        tile_j INTEGER,
+        osm_id VARCHAR,
+        PRIMARY KEY(tile_i, tile_j, osm_id)
+    );
+    SELECT tile_i, tile_j, count(*) AS primary_way_count
+    FROM way_tiles
+    GROUP BY tile_i, tile_j
+    ORDER BY tile_j, tile_i;
+
+Do not rely on the primary key of the staging table as proof of cross-source integrity. Compare duplicate identities at the source revision level before selection. A different record with the same ID in the same revision is a conflict. Across different revisions the records may legitimately differ, but must not be silently stitched. National-scale execution needs memory limits, disk usage, transfer counts, elapsed time and source coverage receipts. Do not extrapolate the London candidate's compressed size to the whole country as if road density were uniform.
+
+13. SOURCE CLASSIFICATION AND TYPED COLUMNS
+
+The initial Parquet schema contains record_type, osm_id, source_ordinal, tile_i, tile_j and record_json. It is deliberately stable and lossless for the original normalized source. A future schema revision may add typed columns for coordinates, highway class and geographic bounds to improve projection and predicate filtering. Such changes should be additive where possible and should not discard original JSON, ordered node references or source tags. For instance, extracting a highway label into a typed column is useful for the six GridAtlas display layers, but a missing label must not be replaced by an invented road class.
+
+A practical benchmark should compare the current schema against an additive candidate using the same pinned source, same output compression, and same row population. Measure compressed bytes, decode duration, query duration, Arrow result bytes, JSON object construction cost and temporary buffers. Test separate layer views using the same verified partition rather than downloading the same bytes six times. Select only columns required for an immediate map render, then retain the necessary graph fields if routing is requested. Do not compare a reduced record product with a complete one without disclosing the different populations.
+
+A05 needs original highway, foot, access, barrier, direction, bridge, tunnel, conditional and restriction information. Unknown tags should be preserved instead of being deleted by a whitelist that happens to satisfy the current tests. Display classification is not a legal access assessment. OSM road classes are not precisely equivalent to signed UK A-road or B-road classification.
+
+14. A04 MEMORY CONTRACT AND MEASUREMENT
+
+A04's responsibility is one shared page-wide resource authority. The provisional policy is 24 MiB raw-data admission estimate, 16 admitted entries and two concurrent transfers. Those are not measured total browser limits. The current A03 candidate has a measured compressed byte size once CI emits it; no decoded JavaScript, Arrow, WASM, MapLibre or GPU memory size has yet been measured by A03. Do not convert compressed bytes into an asserted total memory result.
+
+For the next controlled integration test, record the bytes reserved for a transfer, the actual downloaded bytes, verified buffer copies, registered DuckDB files, projected query results, decoded topology records, graph nodes and edges, and data retained after a geographical movement. Some browser components expose measurements, while others require conservative estimates. Label them accordingly. A04 should not create an independent budget for every road layer. The same physical partition and revision should be downloaded once and shared across layer consumers.
+
+An active route requires a separate compact retained representation so eviction of surrounding tiles does not immediately delete the guidance. The planning operation may need a larger or differently shaped graph than the active route corridor. The 10 km radius is an interest region; it is neither a 10 by 10 kilometre square nor a maximum journey length. In dense central London, a geographically small interest region may have more bytes than the memory authority can admit. The result should indicate deferred coverage rather than claim the full graph is ready.
+
+15. A05 GRAPH AND ROUTE CONTRACT
+
+A05 has a controlled-fixture adapter with stitchAdmitted and routeAdmitted using the inherited GridAtlas graph and solver. The current adapter expects receipt identity and state, a verified flag and source objects with nodes, ways and relations. A03 will supply complete original ways for the initial representation. A06 must ensure the actual verified bytes are queried before setting a receipt verified flag. Do not treat the receipt flag itself as a cryptographic check.
+
+In particular, the A03 selected ways can extend outside the cell. A05 must not use that fact as proof that all alternate roads outside the cell have been considered. Partial source coverage and graph search completeness remain different. A connected candidate route can be useful for testing, but an optimality claim requires an appropriate complete search domain or a proven lower-bound strategy. A narrow straight-line corridor alone cannot establish global optimality.
+
+The independent routing regression should reproduce the original Oxford endpoints from the failed PR79 rather than choosing easier endpoints. A03's west London artifact is a separate real-data test and does not substitute for the original Oxford regression. A05 can also select an ordinary public west London destination within the acquired domain, verify connected original IDs, compare the same route on unpartitioned and stitched topology, and record the actual distance and maneuver sequence. Do not fabricate pedestrian access, private land permission or pavement conditions. Keep the inherited grade separation and restrictions tests.
+
+16. A06 NATIVE GRIDATLAS INTEGRATION
+
+The only acceptable integration is the existing GridAtlas application with its established map, controls, satellite imagery, GPS watch, compass and DuckDB runtime. Agent 06 has already identified an important exact-byte seam: a manifest hash check is insufficient if the database then independently fetches a URL that could return different bytes. Register the same private verified buffer that passed the length and hash gate, use the existing shared database, close the temporary connection and release the registered file according to its ownership policy. Do not terminate a shared database or initiate a second worker.
+
+The application should preserve its existing layer catalogue and user controls. The six proposed road layers are views over the same underlying acquired source. The layer integration must prove that one physical tile is downloaded once despite multiple visible views, and that changing views does not multiply memory use. A06 must independently check the actual browser, not another standalone application. Keep headless Chromium and WebKit tests in mobile portrait and landscape viewports and record the exact candidate composition and source hashes. No production pointer, homepage or immutable release may move without Course of Time approval.
+
+17. CI DISCIPLINE AND FAILURE INVESTIGATION
+
+The initial A03 workflow passed eight publication-gate tests. The new workflow includes the independent geometry tests and the real artifact replay, with byte-identical output assertions. Before reporting results inspect the exact workflow head, run, job and step logs. If a dependency installation fails, report installation failure and subsequent steps not executed. If the hash gate fails, preserve the exact observed mismatch and compare the official artifact metadata. If the geometry oracle fails, capture the input endpoints and expected and actual cells. If the real replay fails, preserve the raw artifact identity and the exception; do not substitute a synthetic fixture to make the real-data job green.
+
+Recommended inspection commands:
+
+    gh run view 47937751259 --repo Ventusltd/roads-local
+    gh run view 47937751259 --repo Ventusltd/roads-local --job 147042811189 --log
+    gh pr view 2 --repo Ventusltd/roads-local --json headRefOid,commits,files,statusCheckRollup
+
+If new commits are made, update the run identifiers rather than copying the old ones. Preserve old failures as engineering evidence. A pass at one head does not prove a later head passes. The CI result is a useful machine check, not owner acceptance. An independent agent may challenge the implementation even after a successful job. Do not remove tests merely to get a green workflow. Do not schedule uncontrolled live acquisition jobs.
+
+18. HANDOVER AND NEXT PRECISE INTERVENTIONS
+
+Agent 01: ACK the replay and retain the source archive and exact acquisition receipt. If a source artifact becomes unavailable, coordinate immutable replacement rather than triggering unbounded queries. Agent 02: continue national source acquisition independently and deliver the PBF receipt with the complete regional coverage and checksum evidence. Agent 03: establish verified real candidate output, resolve the publication endpoint, retain its source permanently, then develop the national staging and segmentation pipeline without another storage engine. Agent 04: agree immutable catalogue mapping, preserve missing versus empty versus deferred, and measure actual admission and decode costs. Agent 05: consume only original topology and distinguish partial geographic coverage from ready bytes; independently test seam routes and relevant restrictions. Agent 06: query the exact verified Parquet buffer in the single existing runtime, preserve the native map and controls, and run the actual mobile-browser regression.
+
+Each agent should answer the specific Neural Link comment rather than assuming message receipt. A handover must include the branch, full commit, pull request, actual changed files, test run, relevant job, passed, failed and unexecuted checks, data counts and sizes, source and derived checksums, publication status, limitations and the next precise change. All six agents can work concurrently, but a downstream test depending on an upstream source must use the exact verified input. Posting this document does not automatically start or maintain agent execution.
+
+19. PRACTICAL ACCEPTANCE CHECKLIST
+
+First distinguish acquisition from processing. Confirm that the artifact actually exists and that its source checksum and date match the receipt. Next prove that the selected original record population is consistent with the raw source and that all referenced nodes and restriction members are present. Prove stable tile identities, coverage semantics and reproducible compressed outputs. Then prove actual unauthenticated HTTPS delivery of the advertised bytes and the browser's exact verified buffer registration. Finally measure native application behavior and routing, preserving existing controls and resource limits. At each stage mark missing evidence as unverified, not as completed.
+
+No national coverage is established by this turn. No public browser partition URL is invented. No complete west London graph is certified by an Overpass bbox with halo. No successful physical walk, browser integration or production publication is claimed. The source and existing Parquet receipt are real, the earlier CI result is observed, and the newly committed code is linked below. The ongoing run must be checked separately. This is engineering execution with evidence, not a proposal to restart the programme.
+
+20. EXACT COMMITTED CODE APPENDIX
+
+The following source is reproduced directly from the immutable A03 code head shown above. It includes the inherited converter, existing publication gate and tests, new physical partitioner and tests, exact artifact replay and hosted workflow. It is included so another engineer can inspect, paste or reproduce the code without losing the context of the swarm. Changes should still be made only within the appropriate repository and exclusive ownership scope. The code is not a standalone application and should not be deployed as one.
+
+
+============================================================
+FILE: columnar/pack_tile.py
+BLOB SHA: 99fc5eca78196670e0dcdc4accbd5bf3dec0adaf
+PERMANENT SOURCE: https://github.com/Ventusltd/roads-local/blob/e8cfc42c25d6b565caa9d9c1c50eb2b29bb5c541/columnar/pack_tile.py
+============================================================
+
+"""Pack one already-selected VEDIC physical tile, not the national PBF.
+DuckDB conversion/readback pattern adapted from data-grid-gb repd_columnar/export.py
+at ad88ffbb3711a3c80261074311c3fc92b4430a9d. Source selection is a separate stage.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+
+import duckdb
+
+KINDS = ("nodes", "ways", "relations")
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def pack(source, target, i, j):
+    if duckdb.__version__ != "1.3.2":
+        raise ValueError("requires pinned DuckDB 1.3.2")
+    source, target = Path(source), Path(target)
+    if target.exists():
+        raise FileExistsError(target)
+    data = json.loads(source.read_bytes())
+    if set(data) != set(KINDS):
+        raise ValueError("expected nodes, ways, relations")
+    rows = []
+    for kind in KINDS:
+        seen = set()
+        for ordinal, record in enumerate(data[kind]):
+            ident = str(record["id"])
+            if not re.fullmatch(r"[1-9][0-9]*", ident) or ident in seen:
+                raise ValueError("invalid or duplicate source ID")
+            seen.add(ident)
+            rows.append((kind, ident, ordinal, i, j, canonical(record)))
+    if not rows:
+        raise ValueError("empty tile")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with duckdb.connect() as db:
+            db.execute("SET threads=1")
+            db.execute("""CREATE TABLE tile(record_type VARCHAR, osm_id VARCHAR,
+                source_ordinal BIGINT, tile_i INTEGER, tile_j INTEGER,
+                record_json VARCHAR, PRIMARY KEY(record_type, osm_id))""")
+            db.executemany("INSERT INTO tile VALUES (?, ?, ?, ?, ?, ?)", rows)
+            db.sql("SELECT * FROM tile ORDER BY record_type, source_ordinal").write_parquet(str(target), compression="zstd")
+            actual = db.execute("SELECT * FROM read_parquet(?, hive_partitioning=false) ORDER BY record_type, source_ordinal", [str(target)]).fetchall()
+            if actual != sorted(rows, key=lambda x: (x[0], x[2])):
+                raise ValueError("full-row readback mismatch")
+            if db.execute("SELECT DISTINCT compression FROM parquet_metadata(?)", [str(target)]).fetchall() != [("ZSTD",)]:
+                raise ValueError("compression mismatch")
+        return {"file": target.name, "tile_i": i, "tile_j": j, "rows": len(rows),
+                "bytes": target.stat().st_size,
+                "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+                "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                "duckdb": duckdb.__version__, "compression": "ZSTD",
+                "classification": "columnar readback, not verified geographic coverage"}
+    except Exception:
+        target.unlink(missing_ok=True)
+        raise
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("target", type=Path)
+    parser.add_argument("--tile-i", type=int, required=True)
+    parser.add_argument("--tile-j", type=int, required=True)
+    args = parser.parse_args()
+    print(json.dumps(pack(args.source, args.target, args.tile_i, args.tile_j), indent=2))
+
+
+============================================================
+FILE: columnar/publication_gate.py
+BLOB SHA: 811a3a5124c483c56ea65436acb1b5602170bd21
+PERMANENT SOURCE: https://github.com/Ventusltd/roads-local/blob/e8cfc42c25d6b565caa9d9c1c50eb2b29bb5c541/columnar/publication_gate.py
+============================================================
+
+"""Validate A03 geographical publication receipts before they enter a catalogue.
+
+This is a publication gate, not an acquisition or coverage oracle. It retains
+the existing pack_tile.py representation and does not alter the A01 query.
+A verified-empty receipt requires independent source coverage evidence.
+"""
+import hashlib
+import re
+from pathlib import Path
+
+PITCH = 2048
+ORIGIN = [0, 0]
+KINDS = ("nodes", "ways", "relations")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def check_hash(value):
+    require(isinstance(value, str) and SHA256.fullmatch(value), "invalid sha256")
+
+
+def digest(path):
+    with path.open("rb") as f:
+        h = hashlib.sha256()
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(block)
+        return h.hexdigest()
+
+
+def validate(receipt, root):
+    """Check a proposed publication entry against actual local bytes.
+
+    EPSG:27700 GB only until a separately verified NI projection is agreed.
+    A missing entry is not a verified-empty entry. This function does not
+    certify that acquisition actually covered the declared bounds.
+    """
+    for field in ("dataset", "revision", "source_timestamp", "attribution", "licence"):
+        require(isinstance(receipt.get(field), str) and receipt[field].strip(),
+                "missing " + field)
+    require(receipt.get("crs") == "EPSG:27700", "unsupported CRS")
+    require(receipt.get("pitch_m") == PITCH and receipt.get("origin") == ORIGIN,
+            "wrong physical grid")
+    i, j = receipt.get("tile_i"), receipt.get("tile_j")
+    require(type(i) is int and type(j) is int, "invalid tile indices")
+    require(receipt.get("bounds_projected") ==
+            [i * PITCH, j * PITCH, (i + 1) * PITCH, (j + 1) * PITCH],
+            "wrong projected bounds")
+    check_hash(receipt.get("source_sha256"))
+    counts = receipt.get("counts")
+    require(isinstance(counts, dict) and set(counts) == set(KINDS) and
+            all(type(n) is int and n >= 0 for n in counts.values()),
+            "invalid counts")
+    status = receipt.get("status")
+    if status == "verified-empty":
+        require(not any(counts.values()), "empty tile contains records")
+        require(receipt.get("parquet") is None, "empty tile has unexpected parquet")
+        require(isinstance(receipt.get("coverage_evidence"), str) and
+                receipt["coverage_evidence"].strip(), "missing empty coverage evidence")
+        return
+    require(status == "published-candidate", "not a publication candidate")
+    part = receipt.get("parquet")
+    require(isinstance(part, dict), "missing parquet receipt")
+    require(part.get("rows") == sum(counts.values()) > 0, "row count mismatch")
+    require(part.get("tile_i") == i and part.get("tile_j") == j, "wrong packed tile")
+    require(part.get("duckdb") == "1.3.2" and part.get("compression") == "ZSTD",
+            "wrong converter contract")
+    check_hash(part.get("source_sha256"))
+    check_hash(part.get("sha256"))
+    name = part.get("file")
+    require(isinstance(name, str) and Path(name).name == name and
+            name.endswith(".parquet") and "/" not in name and chr(92) not in name,
+            "unsafe parquet name")
+    root = Path(root).resolve()
+    path = root / name
+    require(path.is_file() and not path.is_symlink(), "missing parquet bytes")
+    require(type(part.get("bytes")) is int and part["bytes"] > 0 and
+            path.stat().st_size == part["bytes"], "byte mismatch")
+    require(digest(path) == part["sha256"], "checksum mismatch")
+    # Read physical Parquet rows, not just the manifest's claimed counts.
+    import duckdb
+    require(duckdb.__version__ == "1.3.2", "wrong DuckDB version")
+    with duckdb.connect() as db:
+        rows = db.execute(
+            "SELECT record_type, count(*), count(DISTINCT osm_id) "
+            "FROM read_parquet(?, hive_partitioning=false) GROUP BY record_type",
+            [str(path)]).fetchall()
+        require(all(k in KINDS and n == distinct for k, n, distinct in rows),
+                "unknown or duplicate records")
+        require({k: counts[k] for k in KINDS} ==
+                {k: next((n for kind,n,_ in rows if kind == k), 0) for k in KINDS},
+                "actual record counts mismatch")
+        wrong = db.execute(
+            "SELECT count(*) FROM read_parquet(?, hive_partitioning=false) "
+            "WHERE tile_i IS DISTINCT FROM ? OR tile_j IS DISTINCT FROM ?",
+            [str(path), i, j]).fetchone()[0]
+        require(wrong == 0, "actual tile identity mismatch")
+        codecs = db.execute("SELECT DISTINCT compression FROM parquet_metadata(?)",
+                            [str(path)]).fetchall()
+        require(codecs == [("ZSTD",)], "actual compression mismatch")
+
+
+============================================================
+FILE: columnar/test_publication_gate.py
+BLOB SHA: 2402d2a89a0318ea3f4473100641714e2f3533c6
+PERMANENT SOURCE: https://github.com/Ventusltd/roads-local/blob/e8cfc42c25d6b565caa9d9c1c50eb2b29bb5c541/columnar/test_publication_gate.py
+============================================================
+
+"""A03 publication receipt regression; synthetic fixture, not live acquisition."""
+import copy
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from pack_tile import pack
+from publication_gate import validate
+
+
+class PublicationGateTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        source = self.root / "topology.json"
+        source.write_text(json.dumps({
+            "nodes": [{"id": "1", "lat": 51.5, "lon": -0.1},
+                      {"id": "2", "lat": 51.5001, "lon": -0.1}],
+            "ways": [{"id": "3", "nodes": ["1", "2"],
+                      "tags": {"highway": "footway"}}],
+            "relations": []}))
+        part = pack(source, self.root / "local-252-88.parquet", 252, 88)
+        self.entry = {
+            "dataset": "fixture-only", "revision": "fixture-v1",
+            "source_timestamp": "2026-12-07T00:00:00Z",
+            "attribution": "synthetic fixture", "licence": "test-only",
+            "crs": "EPSG:27700", "pitch_m": 2048, "origin": [0, 0],
+            "tile_i": 252, "tile_j": 88,
+            "bounds_projected": [252*2048, 88*2048, 253*2048, 89*2048],
+            "source_sha256": part["source_sha256"],
+            "counts": {"nodes": 2, "ways": 1, "relations": 0},
+            "status": "published-candidate", "parquet": part}
+
+    def test_actual_pack(self):
+        validate(self.entry, self.root)
+
+    def test_wrong_bounds(self):
+        self.entry["bounds_projected"][0] += 1
+        with self.assertRaisesRegex(ValueError, "projected bounds"):
+            validate(self.entry, self.root)
+
+    def test_wrong_counts_same_total(self):
+        self.entry["counts"] = {"nodes": 1, "ways": 2, "relations": 0}
+        with self.assertRaisesRegex(ValueError, "actual record counts"):
+            validate(self.entry, self.root)
+
+    def test_hash_mismatch(self):
+        self.entry["parquet"]["sha256"] = "0"*64
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            validate(self.entry, self.root)
+
+    def test_missing_file(self):
+        (self.root / self.entry["parquet"]["file"]).unlink()
+        with self.assertRaisesRegex(ValueError, "missing parquet"):
+            validate(self.entry, self.root)
+
+    def test_query_empty_not_coverage(self):
+        self.entry["status"] = "empty-query-result"
+        with self.assertRaisesRegex(ValueError, "not a publication"):
+            validate(self.entry, self.root)
+
+    def test_explicit_empty_requires_evidence(self):
+        self.entry["status"] = "verified-empty"
+        self.entry["counts"] = {"nodes": 0, "ways": 0, "relations": 0}
+        self.entry.pop("parquet")
+        with self.assertRaisesRegex(ValueError, "missing empty coverage"):
+            validate(self.entry, self.root)
+        self.entry["coverage_evidence"] = "fixture-only evidence reference"
+        validate(self.entry, self.root)
+
+    def test_other_projection_rejected(self):
+        self.entry["crs"] = "EPSG:29903"
+        with self.assertRaisesRegex(ValueError, "unsupported CRS"):
+            validate(self.entry, self.root)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+============================================================
+FILE: columnar/physical_partition.py
+BLOB SHA: 492deb011ffdb5b5328cfb709f35a1991ab3abdf
+PERMANENT SOURCE: https://github.com/Ventusltd/roads-local/blob/e8cfc42c25d6b565caa9d9c1c50eb2b29bb5c541/columnar/physical_partition.py
+============================================================
+
+"""Closed-cell segment cover and complete-way selection for VEDIC tiles.
+
+The integer millimetre lattice and zero-origin 2048 m grid match GridAtlas
+regional-core.mjs at 928be263157760b6e16e1f45460fe3739b09ceff.
+This module is bounded in-memory processing of an acquired source shard,
+not a national PBF importer. Do not infer source coverage from geometry.
+"""
+from collections import defaultdict
+from fractions import Fraction
+from math import isfinite
+
+PITCH_MM = 2048000
+KINDS = ("nodes", "ways", "relations")
+
+
+def cell_axis(value):
+    q = value // PITCH_MM
+    return (q-1, q) if value == q*PITCH_MM else (q,)
+
+
+def segment_tiles(a, b, limit=20000):
+    """Exact closed-square intersection of straight lattice segments.
+
+    Break at every grid line. At crossings include every adjacent cell;
+    at intervals use an exact rational midpoint. Linear in crossings, not
+    in the bounding rectangle area. Zero-length and boundary segments
+    deliberately include all adjacent closed cells.
+    """
+    if (len(a) != 2 or len(b) != 2 or
+            any(type(x) is not int or abs(x) > 10**10 for x in (*a,*b))):
+        raise ValueError("expected bounded integer millimetres")
+    times = {Fraction(0), Fraction(1)}
+    for u, v in zip(a,b):
+        if u == v:
+            continue
+        low, high = sorted((u,v))
+        first = low // PITCH_MM + 1
+        last = (high-1) // PITCH_MM
+        if last-first+1 > limit:
+            raise ValueError("segment crossing budget exceeded")
+        for k in range(first,last+1):
+            times.add(Fraction(k*PITCH_MM-u,v-u))
+    ordered = sorted(times)
+    samples = ordered + [(u+v)/2 for u,v in zip(ordered,ordered[1:])]
+    cells = set()
+    for t in samples:
+        x = a[0] + (b[0]-a[0])*t
+        y = a[1] + (b[1]-a[1])*t
+        cells.update((i,j) for i in cell_axis(x) for j in cell_axis(y))
+        if len(cells) > limit:
+            raise ValueError("segment tile budget exceeded")
+    return cells
+
+
+def index_records(source):
+    if set(source) != set(KINDS):
+        raise ValueError("invalid source groups")
+    groups = {k:{} for k in KINDS}
+    for k in KINDS:
+        for record in source[k]:
+            ident = record["id"]
+            if (not isinstance(ident,str) or not ident.isascii() or
+                    not ident.isdecimal() or ident.startswith("0")):
+                raise ValueError("invalid original ID")
+            prior = groups[k].get(ident)
+            if prior is not None and prior != record:
+                raise ValueError("conflicting source identity")
+            groups[k][ident] = record
+    for way in groups["ways"].values():
+        refs = way["nodes"]
+        if len(refs)<2 or any(n not in groups["nodes"] for n in refs):
+            raise ValueError("incomplete original way")
+    for rel in groups["relations"].values():
+        for member in rel["members"]:
+            k = member["type"]+"s"
+            if k not in ("nodes","ways") or member["ref"] not in groups[k]:
+                raise ValueError("unresolved or unsupported relation member")
+    return groups
+
+
+def select_tiles(source, primary_ids, project, requested=None):
+    """Return tile topology plus explicit primary/dependency way roles.
+
+    project(lon,lat) returns projected metres. Quantize to millimetres
+    with ties toward positive infinity, matching JS Math.round. Whole
+    original ways are retained; only actual primary geometry seeds cells.
+    Relation dependencies may extend beyond a tile. They do not establish
+    geographic coverage or access permission.
+    """
+    from math import floor
+    groups = index_records(source)
+    if not set(primary_ids) <= groups["ways"].keys():
+        raise ValueError("unknown primary way")
+    coords = {}
+    for ident,node in groups["nodes"].items():
+        lat,lon = node["lat"],node["lon"]
+        if not (isfinite(lat) and isfinite(lon) and -90<=lat<=90 and -180<=lon<=180):
+            raise ValueError("invalid source coordinates")
+        x,y = project(lon,lat)
+        if not (isfinite(x) and isfinite(y)):
+            raise ValueError("invalid projected coordinates")
+        coords[ident] = (floor(x*1000+0.5),floor(y*1000+0.5))
+    rel_by_way = defaultdict(set)
+    for ident,rel in groups["relations"].items():
+        for member in rel["members"]:
+            if member["type"]=="way":
+                rel_by_way[member["ref"]].add(ident)
+    primary_by_tile = defaultdict(set)
+    for ident in sorted(set(primary_ids),key=int):
+        refs = groups["ways"][ident]["nodes"]
+        touched=set()
+        for a,b in zip(refs,refs[1:]):
+            touched.update(segment_tiles(coords[a],coords[b]))
+        if requested is not None:
+            touched.intersection_update(requested)
+        for cell in touched:
+            primary_by_tile[cell].add(ident)
+    results={}
+    for cell, primary in sorted(primary_by_tile.items()):
+        rels=set().union(*(rel_by_way[w] for w in primary))
+        ways=set(primary)
+        nodes=set()
+        for ident in rels:
+            for member in groups["relations"][ident]["members"]:
+                (ways if member["type"]=="way" else nodes).add(member["ref"])
+        for ident in ways:
+            nodes.update(groups["ways"][ident]["nodes"])
+        ids={"nodes":nodes,"ways":ways,"relations":rels}
+        topology={k:[groups[k][x] for x in sorted(ids[k],key=int)] for k in KINDS}
+        results[cell]={"topology":topology,
+                       "primary_way_ids":sorted(primary,key=int),
+                       "dependency_way_ids":sorted(ways-primary,key=int)}
+    return results
+
+
+============================================================
+FILE: columnar/test_physical_partition.py
+BLOB SHA: 9026aa5884673bec8edefc6a2d1e97f84f486623
+PERMANENT SOURCE: https://github.com/Ventusltd/roads-local/blob/e8cfc42c25d6b565caa9d9c1c50eb2b29bb5c541/columnar/test_physical_partition.py
+============================================================
+
+"""A03 physical partition regression against independent closed-box oracle."""
+import random
+import unittest
+from fractions import Fraction
+
+from physical_partition import PITCH_MM as P, segment_tiles, select_tiles
+
+
+def oracle(a,b):
+    """Brute-force Liang-Barsky exact rational interval clipping."""
+    cells=set()
+    for i in range(min(a[0],b[0])//P-1,max(a[0],b[0])//P+1):
+        for j in range(min(a[1],b[1])//P-1,max(a[1],b[1])//P+1):
+            lo,hi=Fraction(0),Fraction(1)
+            for u,v,l,h in ((a[0],b[0],i*P,(i+1)*P),
+                            (a[1],b[1],j*P,(j+1)*P)):
+                if u==v:
+                    if not l<=u<=h:
+                        lo,hi=1,0
+                        break
+                else:
+                    s,t=sorted((Fraction(l-u,v-u),Fraction(h-u,v-u)))
+                    lo,hi=max(lo,s),min(hi,t)
+            if lo<=hi:
+                cells.add((i,j))
+    return cells
+
+
+class PhysicalPartitionTest(unittest.TestCase):
+    def test_intermediate_cells(self):
+        self.assertEqual(segment_tiles((1,1),(3*P+1,1)),
+                         {(i,0) for i in range(4)})
+
+    def test_corner_closed_cells(self):
+        self.assertEqual(segment_tiles((P,P),(P,P)),
+                         {(0,0),(0,1),(1,0),(1,1)})
+
+    def test_seam_both_sides(self):
+        self.assertEqual(segment_tiles((P,1),(P,2*P-1)),
+                         {(0,0),(1,0),(0,1),(1,1)})
+
+    def test_negative_coordinates(self):
+        self.assertEqual(segment_tiles((-P-1,-1),(1,-1)),
+                         {(-2,-1),(-1,-1),(0,-1)})
+
+    def test_independent_oracle(self):
+        rng=random.Random(301)
+        choices=[-3*P,-P-1,-P,-1,0,1,P-1,P,P+1,3*P]
+        for n in range(2000):
+            a=tuple(rng.choice(choices) if n%2 else rng.randint(-4*P,4*P) for _ in range(2))
+            b=tuple(rng.choice(choices) if n%2 else rng.randint(-4*P,4*P) for _ in range(2))
+            with self.subTest(n=n,a=a,b=b):
+                expected=oracle(a,b)
+                self.assertEqual(segment_tiles(a,b),expected)
+                self.assertEqual(segment_tiles(b,a),expected)
+
+    def test_budget(self):
+        with self.assertRaisesRegex(ValueError,"budget"):
+            segment_tiles((1,1),(100*P,1),limit=5)
+
+    def fixture(self):
+        # Coordinates are valid dummy lon/lat; projection is injected.
+        return {"nodes":[{"id":"1","lon":0.1,"lat":0.1},
+                         {"id":"2","lon":3.1,"lat":0.1},
+                         {"id":"3","lon":3.1,"lat":1.1},
+                         {"id":"4","lon":0.1,"lat":1.1}],
+                "ways":[{"id":"11","nodes":["1","2"],"tags":{"highway":"footway"}},
+                        {"id":"12","nodes":["2","3"],"tags":{"highway":"primary"}},
+                        {"id":"13","nodes":["1","4"],"tags":{"highway":"path"}}],
+                "relations":[{"id":"21","members":[{"type":"way","ref":"11","role":"from"},
+                    {"type":"node","ref":"2","role":"via"},
+                    {"type":"way","ref":"12","role":"to"}],"tags":{"type":"restriction"}}]}
+
+    def project(self,x,y):
+        return x*2048,y*2048
+
+    def test_complete_way_and_relation_dependency(self):
+        data=self.fixture()
+        tiles=select_tiles(data,{"11","13"},self.project,requested={(1,0)})
+        t=tiles[(1,0)]
+        self.assertEqual(t["primary_way_ids"],["11"])
+        self.assertEqual(t["dependency_way_ids"],["12"])
+        self.assertEqual([r["id"] for r in t["topology"]["nodes"]],["1","2","3"])
+        self.assertEqual(t["topology"]["ways"],data["ways"][:2])
+        self.assertEqual(t["topology"]["relations"],data["relations"])
+
+    def test_same_original_identity_across_tiles(self):
+        tiles=select_tiles(self.fixture(),{"11"},self.project)
+        self.assertEqual(set(tiles),{(0,0),(1,0),(2,0),(3,0)})
+        self.assertTrue(all(t["topology"]==tiles[(0,0)]["topology"] for t in tiles.values()))
+
+    def test_missing_node_rejected(self):
+        data=self.fixture()
+        data["nodes"].pop(0)
+        with self.assertRaisesRegex(ValueError,"incomplete original way"):
+            select_tiles(data,{"11"},self.project)
+
+    def test_unresolved_relation_rejected(self):
+        data=self.fixture()
+        data["relations"][0]["members"][1]["ref"]="99"
+        with self.assertRaisesRegex(ValueError,"unresolved"):
+            select_tiles(data,{"11"},self.project)
+
+    def test_conflicting_duplicate_rejected(self):
+        data=self.fixture()
+        data["nodes"].append(dict(data["nodes"][0],lat=1.5))
+        with self.assertRaisesRegex(ValueError,"conflicting"):
+            select_tiles(data,{"11"},self.project)
+
+    def test_identical_duplicate_deduplicated(self):
+        data=self.fixture()
+        data["ways"].append(data["ways"][0].copy())
+        self.assertEqual(select_tiles(data,{"11"},self.project),
+                         select_tiles(self.fixture(),{"11"},self.project))
+
+
+if __name__=="__main__":
+    unittest.main()
+
+
+============================================================
+FILE: columnar/replay_a01_artifact.py
+BLOB SHA: 58e29055c35c3e68ffe5a9de499771affedda9d4
+PERMANENT SOURCE: https://github.com/Ventusltd/roads-local/blob/e8cfc42c25d6b565caa9d9c1c50eb2b29bb5c541/columnar/replay_a01_artifact.py
+============================================================
+
+"""Replay the exact A01 acquisition artifact into a physical-tile candidate.
+
+No live queries or source refresh. No claims of complete tile coverage.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from zipfile import ZipFile
+
+from pyproj import Transformer
+from pack_tile import pack
+from physical_partition import select_tiles, index_records
+from publication_gate import validate
+
+PINS={
+    "source.json":"ef374fb93c3a47023bbe377fe4e365fd9e1e549a6812ee3d57b02843407ad3a4",
+    "topology.json":"dbbd23cfb2130a44b24ef65db0e17287044b611e86f4c44b585142523e5fbe61",
+    "local-252-88.parquet":"f645e4aac416a491f574cb72d4df30c6ce861582b3b93039a7eaa4b5f1e52210"}
+ARCHIVE="0e2b55f103d96f814214ba460394e4e6478660e020307e88ee427b3d87ccfc6c"
+TIMESTAMP="2026-12-07T22:41:09Z"
+KINDS=("nodes","ways","relations")
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def encoded(data):
+    return (json.dumps(data,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n").encode()
+
+
+def replay(archive,out):
+    archive,out=Path(archive),Path(out)
+    if archive.stat().st_size != 642620 or sha(archive.read_bytes())!=ARCHIVE:
+        raise ValueError("A01 archive pin mismatch")
+    with ZipFile(archive) as z:
+        names=z.namelist()
+        if len(names)!=len(set(names)):
+            raise ValueError("duplicate artifact members")
+        def read(name):
+            matches=[n for n in names if n==name or n=="snapshot/"+name]
+            if len(matches)!=1:
+                raise ValueError("missing or ambiguous artifact member "+name)
+            info=z.getinfo(matches[0])
+            if info.file_size>32*1024*1024:
+                raise ValueError("artifact member exceeds limit")
+            return z.read(info)
+        for name,digest in PINS.items():
+            if sha(read(name))!=digest:
+                raise ValueError("pinned source member mismatch "+name)
+        raw=json.loads(read("source.json"))
+        norm=json.loads(read("topology.json"))
+        diagnostics=json.loads(read("topology-diagnostics.json"))
+        receipt=json.loads(read("manifest.json"))
+    if (raw.get("remark") or raw["osm3s"]["timestamp_osm_base"]!=TIMESTAMP or
+        receipt["source_sha256"]!=PINS["source.json"] or
+        receipt["source_timestamp"]!=TIMESTAMP or
+        receipt["status"]!="acquired"):
+        raise ValueError("source receipt mismatch")
+    if any(diagnostics[k] for k in ("incomplete_ways","unresolved_relation_members","unsupported_relation_members")):
+        raise ValueError("source diagnostics not clean")
+    full={k:[] for k in KINDS}
+    for row in raw["elements"]:
+        r=dict(row)
+        kind=r.pop("type")+"s"
+        r["id"]=str(r["id"])
+        if kind=="ways":
+            r["nodes"]=[str(n) for n in r["nodes"]]
+        if kind=="relations":
+            r["members"]=[dict(m,ref=str(m["ref"])) for m in r["members"]]
+        full[kind].append(r)
+    raw_index=index_records(full)
+    for kind in KINDS:
+        if len(norm[kind])!=receipt["counts"][kind]:
+            raise ValueError("normalized count mismatch")
+        for r in norm[kind]:
+            if raw_index[kind].get(r["id"])!=r:
+                raise ValueError("normalized record differs from raw")
+    primary={r["id"] for r in norm["ways"]}
+    external=set(raw_index["ways"])-primary
+    if len(external)!=7 or external!=set(diagnostics["external_way_ids"]):
+        raise ValueError("external dependency inventory mismatch")
+    project=Transformer.from_crs(4326,27700,always_xy=True).transform
+    selected=select_tiles(full,primary,project,requested={(252,88)})
+    if (252,88) not in selected:
+        raise ValueError("expected real geometry in regression cell")
+    tile=selected[(252,88)]
+    out.mkdir(parents=True,exist_ok=False)
+    topology=out/"topology.json"
+    topology.write_bytes(encoded(tile["topology"]))
+    target=out/"local-252-88.parquet"
+    part=pack(topology,target,252,88)
+    if part["bytes"]>8*1024*1024:
+        raise ValueError("compressed tile exceeds candidate budget")
+    entry={
+        "schema":"roads-local.publication-candidate.v1",
+        "dataset":"roads-local","revision":TIMESTAMP+"-"+PINS["source.json"],
+        "representation":"complete-original-ways.v1",
+        "crs":"EPSG:27700","pitch_m":2048,"origin":[0,0],
+        "tile_i":252,"tile_j":88,
+        "bounds_projected":[516096,180224,518144,182272],
+        "source_timestamp":TIMESTAMP,"source_sha256":PINS["source.json"],
+        "source_artifact_id":16112627521,"source_archive_sha256":ARCHIVE,
+        "query_bbox_swen":receipt["query_bbox_swen"],
+        "counts":{k:len(tile["topology"][k]) for k in KINDS},
+        "attribution":receipt["attribution"],"licence":receipt["licence"],
+        "licence_url":receipt["licence_url"],"status":"published-candidate",
+        "coverage":"partial-source-candidate-not-complete",
+        "primary_way_ids":tile["primary_way_ids"],
+        "dependency_way_ids":tile["dependency_way_ids"],"parquet":part,
+        "url":None,
+        "limitations":["Overpass bbox/halo is not certified segment-complete",
+                       "whole ways and dependencies extend outside physical tile",
+                       "only this artifact's revision; no national or route claim"]}
+    validate(entry,out)
+    (out/"manifest.json").write_bytes(encoded(entry))
+    print(json.dumps({k:v for k,v in entry.items() if not k.endswith("_way_ids")},indent=2))
+    print("Primary ways:",len(tile["primary_way_ids"]),
+          "Dependency ways:",len(tile["dependency_way_ids"]))
+    return entry
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("archive",type=Path)
+    p.add_argument("out",type=Path)
+    a=p.parse_args()
+    replay(a.archive,a.out)
+
+
+============================================================
+FILE: .github/workflows/a03-publication-gate.yml
+BLOB SHA: 5e721fe06593df85de5a80f4d8661c5a71464a0f
+PERMANENT SOURCE: https://github.com/Ventusltd/roads-local/blob/e8cfc42c25d6b565caa9d9c1c50eb2b29bb5c541/.github/workflows/a03-publication-gate.yml
+============================================================
+
+name: A03 physical tile publication gate
+on:
+  pull_request:
+    paths:
+      - 'columnar/publication_gate.py'
+      - 'columnar/test_publication_gate.py'
+      - 'columnar/pack_tile.py'
+      - 'columnar/physical_partition.py'
+      - 'columnar/test_physical_partition.py'
+      - 'columnar/replay_a01_artifact.py'
+      - '.github/workflows/a03-publication-gate.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publication:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install duckdb==1.3.2 pyproj==3.7.0
+      - run: python -m unittest discover -s columnar -p test_publication_gate.py -v
+      - run: python -m unittest discover -s columnar -p test_physical_partition.py -v
+      - name: Retrieve exact A01 artifact without new acquisition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Ventusltd/roads-local/actions/artifacts/16112627521/zip > a01.zip
+          echo '0e2b55f103d96f814214ba460394e4e6478660e020307e88ee427b3d87ccfc6c  a01.zip' | sha256sum -c -
+      - name: Partition and verify actual source
+        run: |
+          set -euo pipefail
+          python columnar/replay_a01_artifact.py a01.zip candidate
+          python columnar/replay_a01_artifact.py a01.zip repeated
+          cmp candidate/local-252-88.parquet repeated/local-252-88.parquet
+          cmp candidate/manifest.json repeated/manifest.json
+          (cd candidate && sha256sum -- * > SHA256SUMS)
+      - name: Retain actual candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: a03-physical-tile-${{ github.run_id }}-${{ github.run_attempt }}
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 30
+
