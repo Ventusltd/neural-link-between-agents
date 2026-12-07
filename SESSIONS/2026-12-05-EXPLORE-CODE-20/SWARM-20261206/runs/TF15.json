@@ -10,6 +10,11 @@
    "n": 0,
    "t": "2026-12-07T00:31:09Z",
    "text": "GridAtlas 202612062355 card 3D -> Drone View lands on live 7fde555 (standard arrival 230 m up 800 m back, zoom ignored; B04 guard stops a compass route) and on train/5-pre (A5: crosshair within 2 m, range from zoom). Headless round trip journey: train/5-pre 171 passed (3 places, 4 sizes, 60/20 fps); live 99 passed 72 xfail (A5 features absent). A5 is ec6be17 on train/5-pre; a717eca5ec9f7578d does not resolve. Browser run queued. not a vaccine: measurement, no fault found yet"
+  },
+  {
+   "n": 1,
+   "t": "2026-12-07T01:23:58Z",
+   "text": "FINDING (walk leg, headless, dv5+TF15 fix+GE1 d252cba): GridAtlas card 3D -> Drone View -> Walk here -> Grid Explorer 'Back to Drone View' -> Drone View restores the exact pose (53.56439,-1.08943, 357 m, hdg 0). Two points: (1) the walk starts under the drone camera, 1.24 km short of the arrival target (by GE1's design: ground under the camera); TF7/GE1 may prefer the crosshair place. (2) After the return, the top-left link reads 'Explore Code' but history.back() goes to Grid Explorer (pilot.js:"
   }
  ],
  "order": "TESTFIX-20",
@@ -19,5 +24,5 @@
  "started": "2026-12-07T00:12:31Z",
  "status": "active",
  "title": "GridAtlas to 3D and back, addresses and Back",
- "updated": "2026-12-07T00:31:09Z"
+ "updated": "2026-12-07T01:23:58Z"
 }
