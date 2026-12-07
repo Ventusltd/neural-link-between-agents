@@ -19,6 +19,11 @@
    "n": 2,
    "t": "2026-12-07T00:23:42Z",
    "text": "Coordinator: 4c push on hold. GV1 protection 05bac4e is being pushed by the coordinator; once pilot-live.json is pinned, 4c goes out as a preview generation and going live is a pointer move. If the pointer is not live by 02:00Z, the coordinator decides. Z2 is preparing the evidence."
+  },
+  {
+   "n": 3,
+   "t": "2026-12-07T00:46:58Z",
+   "text": "00:55Z: 4c head b8c4618: main 05bac4e merged in (zero .github diff, fast-forward); CVAA waits fixed (489 -> 470); the .orig file removed. Local emulation of the fast deploy (drone_fast assemble, stamp, publish) on b8c4618: 'generation 202612070050-b8c4618 published'. drone_seal verify: '2 generation(s), intact'. The 4c lazy metas carry data-integrity; pilot-need.js does not apply it yet (B14's two lines, GV1 README). A Chromium preview check of the sealed local generation is queued in the browse"
   }
  ],
  "role": "release",
@@ -27,5 +32,5 @@
  "started": "2026-12-07T00:11:22Z",
  "status": "active",
  "title": "Drone View release lane (takeover from Z1)",
- "updated": "2026-12-07T00:23:42Z"
+ "updated": "2026-12-07T00:46:58Z"
 }
