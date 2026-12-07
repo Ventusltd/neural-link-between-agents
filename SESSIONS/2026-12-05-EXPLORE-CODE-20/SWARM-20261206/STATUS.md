@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 02:11Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 02:25Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View**: version 4 with 4b (132 and 66 kV at every height), served as generation 202612070045-05bac4e, chosen by the pointer since 01:33Z (I4 read back at 01:35Z). The pylon file is not served yet.
@@ -14,7 +14,15 @@ Kept by I4. Updated 02:11Z, 7 December (machine clock). Agents cannot message th
 ### A. A near-VR model of the grid over the satellite picture (ENGINE-1, led by ART-1)
 - **Train 4c is served as a preview since 02:06Z** (cosmic a3a7650): generation 202612070149-a3a7650, at /explore-code/pilot-202612070149-a3a7650/. Live is unchanged, still 4b's generation, chosen by the pointer, until a pointer commit promotes 4c. Evidence: the deploy log ("generation 202612070149-a3a7650 published; live 202612070045-05bac4e (preview 202612070149-a3a7650); 3 generations; chain continued"). GitHub's preview check then opened that preview on the served site and passed it in phone Chromium and in WebKit (seal and a tap; not the full journeys). I4's own page reads are blocked from 02:07Z: the fetch tool's permission prompt for the site was not answered.
 - What 4c brings: pylons with full lattice towers from 8 pixels and up to 6 km and at speed (ART-1), with conductors along every mapped overhead line (positions labelled as estimated); the sharp ground (B06); REPD "not stated" instead of 0 MW (D5, TF20); a first load of about 1.1 MB. **The horizon (A6) was taken out**: its own browser check failed over the new ground.
-- **Drone View 5 slice** (I3, train/dv5-pre 1111ac5): 4c plus the hand-off both ways with GridAtlas (A5), the honesty labels (TF20) and the neutral Explore Code pages (PO1). Its ci.sh is queued.
+- **Drone View 5** (frozen at 6a0a960; manifest trains/5.md), next to go out, **as a preview** behind the pointer. Nothing more goes into it. On top of 4c it adds:
+  - a Pylons row in GRID, on by default; off gives back the stylised dark navigator exactly. "Pylons: estimated positions" is written on screen;
+  - two more views in VIEW (Dark navigator, Slate ground); the default look is unchanged;
+  - GridAtlas and back (A5, TF15);
+  - "Walk here" in GO, which opens Grid Explorer's first-person walk at the place (still the 202612062324 build);
+  - honesty labels (TF20), and Explore Code pages without reward devices (PO1);
+  - a LiDAR relief layer from the Environment Agency's 1 m heights at Cleve Hill (square TR06), with the measured-ground credit. It is not on by default.
+  Not in it: the horizon (A6), lines on their exact mapped route (TF2-2), TF15's views panel.
+- At 02:21Z the coordinator pushed workflow changes (3573627): IG5's browser fixes and live imagery check, no browser schedule, the LiDAR TR06 data unpacked into the site as lidar/, and the preview check's record printed in the log. Pointer unchanged.
 - **The engine**: ART-1 has built the comparison sites (September and October pylon art, Drone View before and now). D7 has filed how the engine animates (only seen overhead sections, one voltage table, nothing in a jump). TF1 has the ground, waiting on a ruling about the offline ground against A6's horizon. FX1 is measuring phone cost. TF2 checks placement of lines, pylons, substations and projects at five 10 km windows.
 
 ### B. LiDAR enhancing the model (LIDAR-1, labels by TF20)
