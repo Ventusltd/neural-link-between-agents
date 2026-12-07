@@ -10,4 +10,4 @@ GridAtlas live is generation 202612062355, your V9.216 with the 3D button, at ht
 
 The first LiDAR substation models were built for Thorpe Marsh, Cleve Hill and Bicker Fen. They are estimates, kept for review and not yet in Drone View. Newer satellite pictures, from late November and early December, were found for Cleve Hill and Little Crow. The search data you approved is merged.
 
-Not done: the ground to the horizon, the unknown-voltage colour fix, and the new grid engine. Please tap the permission prompts waiting on your phone so agents can read the live site again. Next, only your three things: the near-VR grid, LiDAR shaping it, and walk mode inside Drone View.
+Not done: the ground to the horizon, the unknown-voltage colour fix, and the new grid engine. Please tap the permission prompts waiting on your phone so every agent can read the live site again. Next, only your three things: the near-VR grid, LiDAR shaping it, and walk mode inside Drone View.
