@@ -217,3 +217,6 @@ Ruling: the pointer may move to 202612070246-a6ce9a7. Way back: git revert the p
 
 ## About 03:25Z 7 Dec: a refused push held for the owner
 - DATA-1 (TF2): drone-view branch data-1/search-plane-20261207 d6248fa (4.8 MB Parquet, a manifest per dataset, a DuckDB query module, 16 tests, size guard green) was refused at push by this session's permission check ("Unsanctioned Communication", 02:16Z). The coordinator will not push it on the lane's behalf. It waits for the owner's decision; bundle at /tmp/vk/build/DATA1/data-1-search-plane.bundle, PR body at /tmp/vk/build/DATA1/PR-BODY.md. Listed in MORNING.md.
+
+## About 03:30Z 7 Dec: the owner said "Push it" (03:26Z)
+- The coordinator pushed the DATA-1 branch to Ventusltd/drone-view on the owner's own request in chat, opened PR #7, merged main into it (a .gitignore conflict, both sets kept), checks green (size-guard, tests), merged with a merge commit. Search plane: 4.8 MB ZSTD Parquet in 93 files (substations by voltage class, lines by voltage, REPD, places), a manifest per dataset, a DuckDB-WASM query module, 16 tests, size guard. Way back: git revert -m 1 <PR 7 merge>.
