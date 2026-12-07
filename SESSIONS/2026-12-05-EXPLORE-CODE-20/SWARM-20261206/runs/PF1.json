@@ -33,6 +33,11 @@
    "n": 5,
    "t": "2026-12-07T02:36:15Z",
    "text": "ci.sh (CI_PRIORITY=3) on pkg/PF1 dfd92c6: 'ci.sh RED: 1 broken, 16 expected, 1 not run' - the one broken is headless:pylons (test_pylons.mjs skipped: LINE_POINTS not set, a skip fails under HEADLESS_NOSKIP); PF1's jobs green (pf1_governor 6 passed, pf1_phone_budget 13 passed 78.6 s); cvaa GREEN. I3's green run on a3a7650 exported LINE_POINTS and PYLONS_FP (bin/gate4c.sh); re-queued ci.sh with the same two variables. Browser run 3 (governor with control a3a7650) queued"
+  },
+  {
+   "n": 6,
+   "t": "2026-12-07T02:36:31Z",
+   "text": "browser run 3 (Chromium 158, 390x844 @3x touch; WebKit not installable here), governor with a control on the old build: 'busy elsewhere' (a second rAF callback holds the main thread 40 ms; page work p50 0.5-0.7 ms; frames ~43 ms apart): control a3a7650 rose q1->q0 (dpr 2) at 2.8 s; package dfd92c6 held q1 (frameGap p50 43.3/p90 46.3 ms). 'room' (frames 16.6/19.5 ms): control rose at 4.25 s, package at 5.25 s. Fix proven in Chromium, control fails as expected"
   }
  ],
  "order": "orders/VR-1.md",
@@ -42,5 +47,5 @@
  "started": "2026-12-07T00:45:33Z",
  "status": "active",
  "title": "ENGINE-1 phone performance: frame time, bytes, memory, LOD at 390x844; budgets as gate tests; 2D canvas ceiling",
- "updated": "2026-12-07T02:36:15Z"
+ "updated": "2026-12-07T02:36:31Z"
 }
