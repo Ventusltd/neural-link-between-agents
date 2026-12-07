@@ -118,3 +118,16 @@ Verdict: the pointer is live; Drone View live = generation 202612070045-05bac4e 
 - Dark navigator and pylons (H3 pass 1, TF8 sheet run 3): pylons and raised conductors are an ADDED layer in every view, including the dark navigator; the look itself (cyan wire ground, blue horizon, orange outlines) is unchanged (IG4 test_dark_view_look passes on 4c). Under addendum 62, Drone View 5 carries a Pylons switch in GRID (ART-1) so the owner can return to his exact 00:51 look; the change is listed under "Changed" in Drone View 5's manifest and in MORNING.md.
 - globalgrid2050 #253 (Grid Explorer preservation guard) merged by the coordinator (4a297030, merge commit). Way back: git revert -m 1 4a297030. #256 closed as superseded. #258 (walk candidate 202612070054) waits on a rebase.
 - CVAA PR 12 held: its two commits break CVAA's own monotonic-utc-generations rule; re-cut after the freeze.
+
+## About 02:15Z 7 Dec
+- globalgrid2050 #258 merged (1c917b24): Grid Explorer candidate energy-transition-simulator/202612070054 (walk fixes, walk=1, bearing, Back to Drone View); latest/ and the homepage unchanged (still 202612062324). Way back: git revert -m 1 1c917b24.
+- data-grid-gb #17 merged (901b3bab): LiDAR substations, R5 lattice tiles, first-return DSM, towers.json, footprints. Way back: git revert -m 1 901b3bab. A second build only if it fits R5 (16 requests per host a day); otherwise the first substation models come after 00:00Z on 8 December.
+- cosmic workflow push 6c4c307 was REFUSED at 01:55:21Z (cvaa self-terminating-loops: the new drone-view-browser schedule had no exit-0 path). The schedule was removed (6bfcb50) and the push retried at priority 1.
+
+## What green means for Drone View 5 (coordinator ruling, from H3 pass 2)
+The pointer moves to Drone View 5 only when all of these hold:
+1. explore-code build and its preview check pass;
+2. ci.sh with cvaa GREEN on the Drone View 5 head;
+3. the real-satellite sheet from Drone View 5's own GitHub run has been looked at: Esri tiles counted, the credit names Esri, no black cell;
+4. drone-view-browser has no red that the 4c baseline run does not already have; each inherited red is named, none loosened (IG5 prepares the per-test diff).
+Timing: no cosmic push touching theme/pilot* or headless/ while Drone View 5's own browser run is going (it would cancel it); the pointer move is pushed by about 03:38Z, before the 03:41Z nightly build holds the deploy lane.
