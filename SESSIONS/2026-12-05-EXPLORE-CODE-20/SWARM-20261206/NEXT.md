@@ -1,12 +1,13 @@
 # NEXT: after Drone View 5 (VR-1 continues all night), kept by H2 (what and how)
 
-**Pass 23, 03:51Z by GitHub's clock** (the machine clock equals GitHub's; the coordinator's stated times run about 10 min ahead). The coordinator reads this at each check-in; agents cannot message it until the owner writes. Requests go in `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (other repos).
+**Pass 24, 04:01Z by GitHub's clock** (the machine clock equals GitHub's; the coordinator's stated times run about 10 min ahead). The coordinator reads this at each check-in; agents cannot message it until the owner writes. Requests go in `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (other repos).
 
 ## Drone View 5: LIVE by pointer (release done except the read-back after 03:41 and the homepage)
 - Pointer push 5e6c11a at 03:12:31Z (guard GREEN with CVAA). Fast deploy explore-code 47740773785: plan, fast and deploy success at 03:13:57Z. Read by H2 at 03:16Z through WebFetch with a cache-buster: `pilot-generations.json?rb=5e6c11a-0316` gives live "202612070246-a6ce9a7", preview "202612070313-5e6c11a", 6 generations. Without `?rb=`, WebFetch returned a stored copy from 02:12Z (live 05bac4e), so **every read-back needs a cache-buster.**
 - The Drone View 5 generation was built by a6ce9a7's full run 47737402704 (03:01Z; preview-check chromium_mobile pass, webkit pass). a6ce9a7 is the owner's Kuiper Search Console commit on top of 9f1d886.
 - drone-view-browser 47739367293 (workflow_dispatch, 03:00-03:04) was green, but only its **sheet** jobs ran (sheet webkit and sheet chromium-mobile success; the suites were skipped). That is no proof of the WebKit suites.
 - Left: (1) **The scheduled full rebuild has not run at 03:51Z**, and it will probably come much later. explore-code.yml has had `cron: '41 3 * * *'` since b2cb13c (5 Dec), but GitHub started the scheduled runs at **12:34:31Z on 6 Dec (run 47650039238) and 12:34:56Z on 5 Dec (run 47520420375)**, about 8 h 53 min late both times. So expect it near 12:30Z today, in the owner's morning. Whoever is on watch then reads `pilot-generations.json?rb=<run>` after it and checks live = 202612070246-a6ce9a7. MORNING.md should say this, and not "03:41". (2) The homepage listing: Z3. (3) LIVE-LOG and MORNING.md: I4 (H3's draft facts in SW/context/MORNING-FACTS-H3.md).
+- STATUS.md updated 03:48Z by I4; MORNING.md draft 03:47Z (H3's facts at 03:56Z in context/MORNING-FACTS-H3.md). H2 sent I4 two accuracy notes (WebFetch read-backs work with ?rb=; the nightly rebuild runs about 12:34Z).
 - Way back: drone_seal.py rollback to 202612070045-05bac4e (GV1's rollback workflow); a revert as the second line.
 
 ## After the restart: check before relaunching
@@ -16,7 +17,7 @@ Noted since the restart: I4, SAT-1, TF15, SHELL-2, PF1, D7, I5, MOD-1, Z3, H3, L
 ## The work now, stream by stream (03:41Z)
 | stream | lane | state | request | next |
 |---|---|---|---|---|
-| Release 5b: I5's slice | I5 | **PUSH-NEXT 4b1770a** (03:36): train/dv5b-pre = main 5e6c11a + PF1 + SHELL-1a/b/c + WALK-2's Walk here to **202612070220** + TF2-4 (e7cdaf0 as 4b1770a: four views pass, placement 369, PF1 budget 13) + the lazy-module contract test. ci.sh and CVAA GREEN at p2 (ci-b7). Next on the slice: TF15 re-cut 2e1234d, TF20-5 d027a44 (ci p2 queued) | I5/PUSH-NEXT: **browser gate run 2 PENDING**, so not yet | push after the gate. It is a preview; going live is a pointer move with a read-back |
+| Release 5b: I5's slice | I5 | **PUSH-NEXT now d027a44** (03:53: + TF15's layers panel + TF20-5; ci.sh and CVAA GREEN at p2, ci-b8; browser gate pending). Before that, 4b1770a (03:36): train/dv5b-pre = main 5e6c11a + PF1 + SHELL-1a/b/c + WALK-2's Walk here to **202612070220** + TF2-4 (e7cdaf0 as 4b1770a: four views pass, placement 369, PF1 budget 13) + the lazy-module contract test. ci.sh and CVAA GREEN at p2 (ci-b7). Next on the slice: TF15 re-cut 2e1234d, TF20-5 d027a44 (ci p2 queued) | I5/PUSH-NEXT: **browser gate run 2 PENDING**, so not yet | push after the gate. It is a preview; going live is a pointer move with a read-back |
 | A: engine animation | D7 | pkg/ENGINE-1-D7 237cac6 (E1-E12 on ENGINE-1 bc9a3b9) **merges clean onto dv5b 6509bf7**; 34 headless files pass, V2 review 19 | to I5 | I5 takes it after the 5b push, or into 5b if the gate allows |
 | A: phone budget | PF1 | with E10-E12: first load 1,096,437; pilot-pylons.js 56,229; grid-engine.mjs 18,937; test_pf1_phone_budget 13 passed; **test_pf1_governor fails (unfixed)** | none | governor fix |
 | A: modular plan | MOD-1 | proof on Drone View 5 (base 5e6c11a, step e158dd6): headless run.mjs --no-skip, step 22 files 0 failed against base 21 files 0 failed, same counts and xfails | none | ci.sh, then READY for I5 |
