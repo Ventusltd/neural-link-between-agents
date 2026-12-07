@@ -1,0 +1,845 @@
+CC-001 / COURSE OF TIME
+GRIDATLAS NATIVE ROAD CONSUMER — AGENT 06 TURN 02
+PRACTICAL IMPLEMENTATION, TESTING AND SWARM HANDOVER
+7 December 2026
+
+READ THIS FIRST
+
+This is the engineering handover for the second native integration turn of the six-agent road programme. It is not a new application proposal and it is not authority to publish production. The code appendix is taken verbatim from the actual A06 candidate commit. The preceding implementation practice explains how to exercise that code, identify the remaining contracts, and move the verified pieces into the existing GridAtlas application. Every exercise labelled NEXT is an unexecuted test or engineering intervention, not a claim of success. The two independently downloaded road artifacts are actual public OSM data, while the new JavaScript unit tests use controlled fixture buffers and mock DuckDB connections. These distinctions are essential to interpreting the CI results.
+
+1. CURRENT EXECUTION AND REPRODUCTION
+
+Repository: https://github.com/Ventusltd/gridatlas
+Draft PR: https://github.com/Ventusltd/gridatlas/pull/180
+Exclusive branch: engineering/cc001-a06-native-integration
+Protected main: 6b9a336e832034781ac4593e4f368c4e603db7ec
+Protected composition: 202612062355
+Candidate: f590d32a2b61360d0f49f402ec28da00f1a3430c
+Predecessor fully passing run: https://github.com/Ventusltd/gridatlas/actions/runs/47938050561
+New candidate run: https://github.com/Ventusltd/gridatlas/actions/runs/47938795218
+Canonical coordination: https://github.com/Ventusltd/neural-link-between-agents/issues/135
+
+The sequence of actual code changes is deliberate. The first turn introduced a small verified-buffer probe. This turn added a production-shaped consumer boundary, then a comprehensive test suite, then an additive invocation in the existing mandatory offline gate. The last atomic commit reconciles the A04 page-wide auxiliary reservation API and A05 explicit complete coverage API. No code was added to the live composition or the immutable release shell. The native consumer still needs to be wired into an isolated native candidate after the actual interfaces and browser evidence are available. There is no duplicate MapLibre object, new routing engine, GPS watcher, compass or DuckDB instance in this contribution.
+
+Reproduce the exact revision locally using a clean checkout, rather than the moving engineering branch. These are read-only checkout and test commands, not release commands:
+
+    git fetch origin f590d32a2b61360d0f49f402ec28da00f1a3430c
+    git switch --detach f590d32a2b61360d0f49f402ec28da00f1a3430c
+    git rev-parse HEAD
+    node --version
+    node --check tools/cc001-native/road-consumer.mjs
+    node --test tools/cc001-native/verified-road-buffer.test.mjs
+    node --test tools/cc001-native/road-consumer.test.mjs
+    node tools/scope/loop.mjs lint
+    node tools/scope/loop.mjs state --stdout > /tmp/cc001-state.md
+    cmp STATE.md /tmp/cc001-state.md
+    git diff --check 6b9a336e832034781ac4593e4f368c4e603db7ec HEAD
+
+The GitHub Actions runner uses Node 22.23.4. The prior 6-test local probe ran on Node 22.16.0. The full local repository cannot be cloned in this session because github.com does not resolve in the local environment; GitHub connector reads and writes and hosted CI were available. Do not confuse that network restriction with a defect in GridAtlas. The actual hosted predecessor job 147044037367 reports 6/6 original tests and 27/27 new tests, with zero failures and zero skips in both suites. It also reports 25/25 mandatory cartridge gate checks. The predecessor workflow completed successfully, including size guard and the network twin. The new head adds three more tests and was still running at the handover snapshot. Inspect its exact run and logs before claiming 36/36 or final acceptance.
+
+2. INDEPENDENT REAL SOURCE CHECK
+
+The real source is A01 artifact 16112627521, from run 47936738689, not a new Overpass request. The ZIP was downloaded independently through GitHub and checked in the local Python environment. Its archive SHA256 is 0e2b55f103d96f814214ba460394e4e6478660e020307e88ee427b3d87ccfc6c and size is 642620 bytes. All six named payloads in SHA256SUMS matched. Source timestamp is 2026-12-07T22:41:09Z. Raw source bytes 1462399, SHA ef374fb93c3a47023bbe377fe4e365fd9e1e549a6812ee3d57b02843407ad3a4. Normalised topology SHA dbbd23cfb2130a44b24ef65db0e17287044b611e86f4c44b585142523e5fbe61. Original Parquet size 251690 bytes and SHA f645e4aac416a491f574cb72d4df30c6ce861582b3b93039a7eaa4b5f1e52210. The ZIP contained 8855 nodes, 2370 local ways and 11 relations, 11236 normalised records. All local records matched the raw response after exact string ID conversion. Every local way reference resolved. Eight references from restrictions required seven external ways, all present in the original raw response but not in the local-only normalised product. The actual source diagnostics contained no unresolved raw dependencies. This is a topological dependency distinction, not an access-right determination.
+
+A03 then produced a physically selected tile and closed its needed dependencies. Its artifact 16112831727 from run 47937751259 was also independently downloaded. ZIP 311260 bytes, SHA 3b2f58857508ebd35b7ada1c67cfa314ee7d59a146ac03c06c1b39f4c884d37e. Three named internal member checksums matched. New compressed Parquet 184433 bytes, SHA e244a3ffe616ea706bbf7b2247131712aafbf94c5b788c4ef96b65fc12ae6d89. The selected topology contains 5682 nodes, 1577 ways, 9 relations, 7268 rows. 1572 primary ways and 5 dependency ways form disjoint sets whose union equals the actual way inventory. Every selected normalised record equals the original raw OSM record after the prescribed normalization. No missing way nodes or relation members were found in this selected product. The independent local environment did not have DuckDB; byte hashes, Parquet magic and JSON source identity were verified, not local Parquet decoding. A03's hosted conversion and readback are separate evidence.
+
+For replay, use the exact archive, not a replacement fetched from the current OSM database. An authenticated CLI can request the original workflow artifact through the GitHub API without printing any token. Pin the expected archive digest before opening it:
+
+    gh api repos/Ventusltd/roads-local/actions/artifacts/16112627521/zip > a01.zip
+    gh api repos/Ventusltd/roads-local/actions/artifacts/16112831727/zip > a03.zip
+    sha256sum a01.zip a03.zip
+
+If an artifact URL is expired, an HTTP error, or the archive digest differs, stop. Do not rewrite the expected digest from the downloaded response. Record the HTTP status and contact A01 or A03 for an immutable retained copy. The original artifact is finite-retention evidence, not a production tile URL. If the CLI refuses a redirect or lacks the necessary Actions read permissions, use the approved connector or the repository's existing artifact replay workflow. Do not add a private access token to a public issue, build log or browser.
+
+A minimal independent source comparison exercise follows. It does not decode Parquet and must not be called a Parquet test:
+
+    import hashlib, json, zipfile
+    from pathlib import Path
+
+    def checked_zip(path, pin):
+        raw = Path(path).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == pin
+        z = zipfile.ZipFile(path)
+        for line in z.read("SHA256SUMS").decode().splitlines():
+            digest, name = line.split(maxsplit=1)
+            name = name.strip().lstrip("*")
+            assert hashlib.sha256(z.read(name)).hexdigest() == digest
+        return z
+
+    def normalize(element):
+        record = dict(element)
+        kind = record.pop("type") + "s"
+        record["id"] = str(record["id"])
+        if kind == "ways":
+            record["nodes"] = list(map(str, record["nodes"]))
+        if kind == "relations":
+            record["members"] = [dict(m, ref=str(m["ref"])) for m in record["members"]]
+        return kind, record
+
+    with checked_zip("a01.zip", "0e2b55f103d96f814214ba460394e4e6478660e020307e88ee427b3d87ccfc6c") as a01:
+        raw = json.loads(a01.read("source.json"))
+        index = {"nodes": {}, "ways": {}, "relations": {}}
+        for element in raw["elements"]:
+            kind, record = normalize(element)
+            prior = index[kind].get(record["id"])
+            assert prior is None or prior == record
+            index[kind][record["id"]] = record
+
+    with checked_zip("a03.zip", "3b2f58857508ebd35b7ada1c67cfa314ee7d59a146ac03c06c1b39f4c884d37e") as a03:
+        source = json.loads(a03.read("topology.json"))
+        manifest = json.loads(a03.read("manifest.json"))
+        ids = {kind: {r["id"] for r in records} for kind, records in source.items()}
+        for kind, records in source.items():
+            assert len(ids[kind]) == len(records) == manifest["counts"][kind]
+            for record in records:
+                assert record == index[kind][record["id"]]
+        assert all(n in ids["nodes"] for w in source["ways"] for n in w["nodes"])
+        assert all(m["ref"] in ids[m["type"]+"s"] for r in source["relations"] for m in r["members"])
+        assert sum(map(len, source.values())) == 7268
+        assert manifest["coverage"] == "partial-source-candidate-not-complete"
+
+A more hardened diagnostic should bound archive and expanded bytes, reject duplicate filenames and unexpected entries, use the pinned SHA as the external root of trust and retain the exact receipt. The local independent verifier did that for the A01 sample. The code exercise above is intentionally readable; it compares real source identities, but it is not a general ZIP upload service. A03 retains national publication ownership. This comparison does not recalculate the complete national index or reimplement its physical segment selection.
+
+3. SEPARATE THE THREE CLASSES OF COVERAGE
+
+The difficult lesson of this turn is that verified bytes, dependency closure and complete geographic coverage are separate properties. A row can be identical to the OSM raw source yet the source query can still omit an entirely different road crossing a tile. A selected physical tile can contain all the member records needed to reconstruct the selected ways, yet have no evidence that every required segment was selected upstream. The new A03 manifest explicitly states partial-source-candidate-not-complete. Never convert that string into complete because the checksum passed.
+
+A03's source receipt is authenticated by a separately pinned manifest. A04's admission authority provides the bytes. A06 validates the storage contract and reads those exact bytes. A05 validates the graph contract and calculates a path through the admitted snapshot. These are distinct trust transitions. If a partial source sample is being decoded for a diagnostic, its byte receipt can pass validateRoadReceipt and decodeBorrowedRoadTile. It must not pass withAdmittedRoadRoute. The last commit enforces that condition before allocating decoded source or invoking routing.
+
+The coverage input currently has two explicit checks: the caller supplies coverageVerified true only after independent coverage evidence, and the immutable receipt must have coverage equal to complete. The latter exact token is a proposed agreed interface, not an existing certification for the A03 sample. Coordinate the final field with A03 before assembling complete data. An unknown token or missing property fails closed. A legitimate verified-empty entry similarly requires an explicit coverage receipt, no Parquet file, zero source counts and an independent evidence reference. It is not an empty array invented to make the graph solver continue.
+
+Exercise the negative cases. Construct an authenticated fixture manifest with the same immutable digest but a partial coverage classification. Pass coverageVerified true by mistake. The expected result is unavailable with incomplete-coverage, zero decodes and zero graph calls. Change coverage to undefined; expect the same failure. Try a mixed revision pair even when both individual hashes match. Reject the complete plan before decoding. Delete one required key; report missing, not an inaccessible route. Repeat with deferred, pending and failed states. Those are data states, not graph states. A05 should report disconnected only after required admitted graph coverage is actually complete under the route planner's search scope.
+
+4. STORAGE CONTRACT AND ACTUAL BYTES
+
+The established packed table uses record_type, osm_id, source_ordinal, tile_i, tile_j and record_json. A01 and A03 produce those columns through the existing pinned DuckDB 1.3.2 Python packer. The browser's existing DuckDB-WASM package is 1.29.0, so the browser readback must be checked separately. The consumer should not copy the old national display query and merely substitute a remote URL. The current legacy bridge checks its data manifest hash and reads its Parquet URL through the shared database, but that path does not independently verify the fetched partition bytes against the partition digest before the query. The new road consumer uses the already-admitted bytes, copies them while still synchronously borrowed, calculates a cryptographic digest on that private copy, registers the exact checked buffer, then queries the temporary registered file by a generated local filename. No URL is accepted as SQL. The caller's mutable typed array cannot become a different file after the digest has been checked.
+
+The mandatory SQL preflight first counts rows and sums record JSON character lengths. If the actual row count differs from the manifest or the declared decoder budget cannot accommodate the materialisation, it exits before asking for the complete row data. That is an admission control, not proof of peak WASM memory. SQL may allocate internal storage, scan Parquet dictionaries and materialise temporary vectors before the preflight returns. Unicode code point versus JavaScript UTF-16 lengths also differ; JavaScript performs a second limit check. The conservative estimate therefore needs empirical adjustment rather than a claim that it is a hard browser process cap.
+
+Each returned record is checked for source kind, decimal string OSM ID, matching JSON identity, physical tile identity and unique ordinal. Original node IDs beyond JavaScript's safe integer limit remain distinct strings. Do not convert them to Number, even for sorting, and do not permit a query that casts osm_id to an integer. Coordinates are finite within WGS84 ranges. Way node references are ordered string IDs, and relation member order and roles are preserved. Storage validation does not make a crossing a junction; the graph compiler owns topological semantics, access, barriers and restrictions. A05 has a separate reference decoded-row verifier; avoid running duplicate row validation in the product. The A06 storage boundary validates once and the A05 graph boundary consumes the source objects.
+
+Test the actual DuckDB-WASM row representation because the mock uses BigInt for source_ordinal and numeric tile indices. If the real Arrow adapter yields a different supported representation, record the exact runtime version and row shape, then make the smallest deliberate conversion at the storage boundary. Do not loosen string ID requirements to accommodate an Arrow type mistake. Compare full decoded source records with the independently verified topology.json, including the order of way nodes and relation members. If object property order differs, compare canonical object equality rather than arbitrary JSON text ordering.
+
+5. SHARED MEMORY LEASE AND LIFETIME PRACTICE
+
+A04 has one page-wide memory candidate, not one independent budget per checkbox. Its latest announced API is reserveAuxiliary(id,{bytes,kind}) alongside updateDemand, status, borrow, removeDemand and snapshot. The native consumer now accepts that reservation method automatically if an explicit testing reservation injection is not supplied. The configured auxiliary budget defaults to zero upstream; no implicit enlargement is authorised. A deny result means do not borrow and do not allocate another copy. The policy needs a measured budget decision at combined-candidate level. Keeping a separate auxiliary estimate does not itself establish the total browser working-set limit.
+
+A04's raw reservation estimate includes transfer and cached raw payload costs. A06's separate working-set estimate includes private copy/registration, a conservative JSON character allowance, a per-row object allowance and fixed overhead. There may be overlap in estimates. This is a conservative provisional accounting method, not a measured sum of heap, WASM, native buffers and GPU memory. Test the reported raw and auxiliary ledgers separately. Never multiply the same per-layer budget by the six road display controls. A display view and a routing consumer share an immutable payload identity. The same bytes should not be downloaded repeatedly when several layers display different classifications of one geographic partition.
+
+The lifetime contract is explicit. The temporary connection closes before the temporary registered file is dropped. Only the new file owned by this call is dropped. The shared database is not terminated. On a normal decode, the returned source is held until the caller releases its lease. On a query failure, cancellation or cleanup failure, the lease is released and no success result is published. On route assembly, all decoded source leases are held while A05 uses them, and released when the compact route result is returned. A05 must verify that the returned route does not retain a hidden reference to the entire graph or decoded records. If it does, either return an explicitly compact projection or retain the appropriate budget until that ownership ends.
+
+Exercise cancellation at four boundaries: before admission, after private copy, after temporary registration and while the query is in flight. The underlying DuckDB query may not be interruptible without a connection cancellation API; the abort check after completion still prevents stale publication. Do not terminate the shared worker to cancel an unrelated consumer. Record a pending query as pending resource use until its cleanup completes. A new destination, route stop or application disposal should invalidate the previous request through the existing session or generation token and AbortSignal. Late callbacks must not overwrite current directions, distance or arrival state.
+
+A combined test can monitor the lease ledger and temporary connection ownership without exposing private coordinates. Repeat the same admitted tile several times, create two consumer demands for the same immutable identity, remove one demand, then move to a different tile. Compare transfer count and reported resident bytes. The test should observe one shared raw fetch for an overlapping identity; a later re-decode after release may be legitimate. Test peak auxiliary reservation with one operation in flight and a second request denied, then release and retry. The memory authority must not forget the first lease merely because its geographic demand has moved. It is still allocated until the consumer actually releases it.
+
+6. ACTUAL NATIVE BROWSER DIAGNOSTIC — NEXT
+
+This is the next concrete product-facing exercise, not an executed browser result in this turn. Do not wait for national coverage to test the existing browser's actual Parquet decoder. Use the exact A03 physical partial tile and only exercise the diagnostic decode path. The original application has an immutable shell, hashed cartridges and a shared runtime under window.__GRIDATLAS_DUCKDB_RUNTIME__. Load the existing application from a read-only local preview server or an isolated authorised candidate, not a new HTML page containing a map. The existing preview server in tools/journey/serve.mjs serves mjs files with JavaScript MIME type. Start it on a loopback port using the existing tools/satnav/serve.mjs wrapper. The browser should be headless Chromium and WebKit mobile viewports.
+
+    node tools/satnav/serve.mjs 8873
+
+The native application composer route to inspect is the existing atlas route, protected composition 202612062355. Verify the actual route responds and its current.json identifies that generation. Never create a new copy of the immutable release shell just to install the test. A test-only dynamic import of tools/cc001-native/road-consumer.mjs is possible through the same-origin local preview server. This import must not be added to atlas/current.json during the diagnostic. Wait for the real map and the existing DuckDB runtime holder, including the runtime promise. Snapshot the map instance, runtime holder, database and worker object identities before decode and compare them afterwards. No test may count a new standalone map as success.
+
+The following is a practical browser evaluation sketch, to be executed using Playwright after obtaining the exact A03 archive and authenticating its manifest. The input array transports an already verified fixture buffer into the browser; this is test injection and not evidence of production HTTPS delivery or shared cache performance. The explicit reservation is a diagnostic instrumentation lease, not an alternative product memory authority. Use the A04 real shared authority on the combined candidate in the next stage.
+
+    async function decodeNativeDiagnostic(input) {
+      const beforeMap = window.__GRIDATLAS_V9_MAP__;
+      const beforeHolder = window.__GRIDATLAS_DUCKDB_RUNTIME__;
+      if (!beforeMap || !beforeHolder?.promise) throw Error("native runtime not ready");
+      const before = await beforeHolder.promise;
+      const consumer = await import("/tools/cc001-native/road-consumer.mjs");
+      let leased = 0;
+      let releases = 0;
+      const fixture = Uint8Array.from(input.bytes);
+      const memory = {
+        borrow(id, key, fn) {
+          if (id !== "diagnostic" || key !== "partial-252-88") return false;
+          fn(fixture);
+          return true;
+        }
+      };
+      const reserve = ({estimatedBytes}) => {
+        if (leased || estimatedBytes > input.auxiliaryTestCap) return null;
+        leased = estimatedBytes;
+        return {release() { leased = 0; releases += 1; }};
+      };
+      const result = await consumer.decodeBorrowedRoadTile({
+        memory, consumer:"diagnostic", key:"partial-252-88",
+        receipt:input.receipt, runtime:beforeHolder, reserve,
+        limits:{maxRows:input.maxRows,maxJsonChars:input.maxJsonChars}
+      });
+      try {
+        const after = await window.__GRIDATLAS_DUCKDB_RUNTIME__.promise;
+        if (beforeMap !== window.__GRIDATLAS_V9_MAP__) throw Error("map changed");
+        if (beforeHolder !== window.__GRIDATLAS_DUCKDB_RUNTIME__) throw Error("runtime replaced");
+        if (before.database !== after.database || before.worker !== after.worker)
+          throw Error("DuckDB runtime identity changed");
+        return {source:result.source, rows:result.rows,
+                decodedJsonChars:result.decodedJsonChars,
+                estimatedBytes:result.estimatedBytes,
+                leaseActive:leased > 0};
+      } finally {
+        result.release();
+        if (leased !== 0 || releases !== 1) throw Error("lease leak");
+      }
+    }
+
+Use the actual topology.json length as evidence when setting diagnostic character limits, plus a documented bounded allowance for row string materialisation. Do not simply increase the production raw policy until the fixture passes. The test input should contain the verified immutable A03 receipt, actual Parquet byte array and explicit measured test limits. Compare source arrays exactly with topology.json after normalising object key order, and compare their counts: 5682, 1577, 9. Test the same bytes with a deliberately wrong digest, then verify that the map and original runtime still function. Test a smaller row limit to ensure preflight denial. Preserve screenshots and page errors from the actual application. Do not use an unlicensed or fabricated satellite source. If the existing application's normal imagery is unavailable in a particular runner, classify it honestly and preserve the source error.
+
+The next stage replaces the fixture memory object with the actual A04 createPageMemory instance inherited from its verified branch. In a controlled browser regression, HTTPS responses can be intercepted by Playwright to return the exact pinned fixture bytes without claiming actual publication. The actual public publication test must subsequently exercise the real immutable HTTPS URL, verify status, CORS and digest, and report separately. Never send a full national dataset to this test. Keep the same 2048 metre physical identity rather than dividing a tiny Oxford extent into arbitrary subtiles.
+
+7. ROUTE HANDOFF AND NATIVE GUIDANCE
+
+A05's initial fixture adapter passed its two hosted 11-test runs. Its later exact head 7bd50884fe59fb1aa3cedbc33caeb6688850a4f3 has a completed successful run 47937994041. A05 reports twenty fixture cases and six archived real Oxford cases. The original failed PR79 endpoint pair was preserved, with the historical source fitting one stable physical cell 220/100. The reported route is 155413 millimetres through nine edges using the inherited solver. This demonstrates why reusing stable physical tile identities is better than splitting a small arbitrary bbox into a five-by-five synthetic grid. It is not evidence of a deployed GridAtlas walking route. A05 also reports a separate manoeuvre model distance of 155589 millimetres. The 176 millimetre difference must be reconciled using one canonical remaining-distance authority rather than two independent values competing in the user interface.
+
+The coordinator now owns a separate native guidance seam namespace tools/cc001-guidance. A06 owns the final application assembly and no duplicate turn calculation. The existing recovery controller and native walking cartridge should retain their original route lifecycle and GPS/compass ownership. The provider contract should return the inherited compact geometry and route metadata plus validated manoeuvres. If an existing recovery adapter discards those fields, preserve them in a bounded compatible adapter rather than another controller. Test a successful path through the original walking action, multiple observation turn confirmation, decreasing remaining distance, arrival confirmation, manual camera authority, offline recovery and stop disposal. Preserve bearing-only guidance as an explicitly separate mode when mapped coverage is unavailable. Never draw a straight-line bearing as a connected mapped route.
+
+A route-planning request should name an explicit required tile set and revision; a viewing demand is not automatically the planning search region. A ten kilometre interest radius is not a maximum journey distance. The route planner may need progressively expanded or hierarchical search beyond the visible area. A narrow corridor is a scheduling heuristic, not proof that every shortest path lies inside it. Test alternative detours around a barrier or disconnected network, a junction at a physical tile seam and a long path beyond the immediate interest radius. A missing required tile causes incomplete coverage; it does not prove that no route exists. Retain the compact chosen route separately from the disposable graph working set, then stream upcoming alternatives only as needed.
+
+8. CI AND DELIVERY CONTROL
+
+A06 added the tests to tools/ci/pr-gate.mjs rather than creating a tenth workflow or editing A04's shared workflow file. The existing cartridge-gate workflow invokes this script and reports both original and new checks. The prior job ran against a GitHub-generated PR merge checkout; its run identifies the exact PR head, and the tested candidate files must be compared with the head blobs if the base moves. The offline gate retains lint, state parity, composition checks, registered loader checks, release tooling, the preservation check, keys and the existing SatNav tests. Do not treat a skipped conditional browser job as a pass. In the prior run the native road tests actually executed, whereas the dedicated native browser lane did not execute for this branch.
+
+Use the following commands to inspect the latest candidate without rerunning anything or cancelling another agent:
+
+    gh api repos/Ventusltd/gridatlas/pulls/180 --jq '.head.sha'
+    gh api 'repos/Ventusltd/gridatlas/actions/runs?head_sha=f590d32a2b61360d0f49f402ec28da00f1a3430c'
+    gh api repos/Ventusltd/gridatlas/actions/runs/47938795218/jobs
+    gh api repos/Ventusltd/gridatlas/actions/runs/47938795218
+
+If an actual job fails, retain its log and reproduce the exact assertion locally or on the next controlled hosted run. Do not simply retry a logic failure until an unrelated run is green. Distinguish runner installation, platform networking, source availability and product failures. The source data artifacts must remain independently hash-verifiable. The candidate should not be merged merely because an offline gate passes. A combined browser CI addition should be coordinated with A04 inside the existing nine-workflow inventory, pin the exact checked-out candidate and execute headless mobile Chromium and WebKit. Retain the existing mobile regression tests and the actual network and source hashes. A previous WebKit offline navigation issue was addressed by the separate inherited Playwright version investigation; do not automatically revert to the version that reproduced the harness defect without checking the exact current browser requirements.
+
+For combined assembly, compare every candidate's changed paths with the intended write boundary. Inherit the verified A04 memory source and its tests, the agreed A03 publication contract, and the verified A05 graph source and tests. Preserve the exact historical code identity and attribution; where a module must be adapted record a diff and test. The A04 workflow change and A06 gate change occupy different files. Do not create a second gate that performs the same work twice when the combined branch can use one existing check. The coordinator's guidance seam is separate and should be inherited only after it has its own exact-head evidence. Use an isolated candidate and the established immutable generation cut mechanism only after there is real browser evidence. Production pointer and STATE.md remain unchanged until the explicit acceptance procedure. A draft PR is engineering evidence, not a release.
+
+9. SWARM HANDSHAKES AND NEXT ACTION
+
+A01: bounded real data and replay complete. Preserve the raw source and dependency inventory; do not reacquire the same source merely to produce another success receipt. A02: continue permitted resumable national bulk acquisition. The latest expanded A02 workflow was pending at inspection, so no national source is claimed. A03: the independently checked partial physical tile is suitable for actual browser decode diagnostics. Publish a durable immutable candidate delivery URL when your evidence gates permit; keep partial coverage explicit. Agree the exact complete coverage token and separate verified-empty contract with A04, A05 and A06. A04: retain the page-wide resource policy and auxiliary lease method; supply measured accounting and avoid one budget per road layer. A05: keep the inherited graph and solver. Consume already validated source objects in the production path, preserve graph-level dependency checks and return a compact result without holding the surrounding graph. The coordinator retains the native guidance seam and should reconcile the distance authority. A06 next precise intervention is actual browser decode of the partial physical tile through the native shared runtime, before native route integration with complete verified data.
+
+The most useful action now is not another general paper or duplicate prototype. It is the real data browser test using the exact A03 Parquet bytes, followed by a combined test with the real memory authority and inherited graph. Both stages can progress while national acquisition continues. A successful partial decode is valuable evidence, even though it cannot establish complete route coverage. Record the exact bytes, the resulting original IDs, the shared runtime identities, the cleanup and memory observations. Then connect the real complete publication receipt to the existing native map and SatNav, not to a separate navigation page.
+
+The following appendix contains the actual committed A06 source and regression code. It is supplied in full so the swarm can inspect, copy and reproduce it rather than restart the design. The CI excerpt is the exact additive portion of the existing gate, not the entire inherited gate. The predecessor results are verified; final-head results must be read from the linked run and subsequent Neural Link message. No production promotion or owner acceptance is claimed.
+
+
+================================================================
+EXACT CODE APPENDIX
+================================================================
+
+FILE: tools/cc001-native/verified-road-buffer.test.mjs
+BLOB: 79fc5c0159014604acaf169301c3cd9d25e97ba4
+SOURCE: https://github.com/Ventusltd/gridatlas/blob/f590d32a2b61360d0f49f402ec28da00f1a3430c/tools/cc001-native/verified-road-buffer.test.mjs
+
+// CC001-ROAD-A06: isolated contract probe, not a production cartridge.
+// Caller supplies an admitted buffer; reserve for the private copy and decoder.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
+
+export async function queryAdmittedRoadBuffer({ runtime, bytes, expectedBytes, sha256, signal, crypto = globalThis.crypto }) {
+  const check = () => { if (signal?.aborted) throw new DOMException('Aborted', 'AbortError'); };
+  check();
+  if (!(bytes instanceof Uint8Array) || !Number.isSafeInteger(expectedBytes) || expectedBytes <= 0 || bytes.byteLength !== expectedBytes || !/^[a-f0-9]{64}$/.test(sha256)) throw new Error('Invalid partition receipt');
+  // Copy before await: a caller cannot mutate the bytes between digest and registration.
+  const admitted = new Uint8Array(bytes);
+  const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', admitted))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (digest !== sha256) throw new Error('Partition SHA-256 mismatch');
+  check();
+  if (!runtime?.promise) throw new Error('Shared runtime unavailable');
+  const { database } = await runtime.promise;
+  check();
+  const name = `cc001_road_${crypto.randomUUID().replaceAll('-', '')}.parquet`;
+  let registered = false;
+  let connection;
+  try {
+    await database.registerFileBuffer(name, admitted);
+    registered = true;
+    check();
+    connection = await database.connect();
+    check();
+    // Provisional A03 schema: schema changes require explicit reconciliation.
+    const result = await connection.query(`SELECT record_type, osm_id, source_ordinal, record_json FROM read_parquet('${name}') ORDER BY record_type, source_ordinal`);
+    check();
+    return result.toArray().map(row => typeof row.toJSON === 'function' ? row.toJSON() : row);
+  } finally {
+    try { if (connection) await connection.close(); }
+    finally { if (registered) await database.dropFile(name); }
+  }
+}
+
+const bytes = new Uint8Array([1, 2, 3]); // synthetic bytes, not a Parquet artifact
+const hash = '039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81';
+function harness({ queryError = false, closeError = false, onRegister } = {}) {
+  const log = [];
+  let actual;
+  let registeredName;
+  const database = {
+    async registerFileBuffer(name, buffer) { registeredName = name; actual = [...buffer]; log.push('register'); onRegister?.(); },
+    async connect() { log.push('connect'); return {
+      async query(sql) { log.push('query'); assert.ok(sql.includes(`read_parquet('${registeredName}')`)); if (queryError) throw new Error('query failure'); return { toArray: () => [{ osm_id: '123' }] }; },
+      async close() { log.push('close'); if (closeError) throw new Error('close failure'); }
+    }; },
+    async dropFile(name) { assert.equal(name, registeredName); log.push('drop'); }
+  };
+  return { log, get actual() { return actual; }, runtime: { promise: Promise.resolve({ database }) } };
+}
+const options = h => ({ runtime: h.runtime, bytes, expectedBytes: 3, sha256: hash, crypto: webcrypto });
+test('queries the verified registered bytes, closes only its own connection and drops its temporary file', async () => {
+  const h = harness();
+  assert.deepEqual(await queryAdmittedRoadBuffer(options(h)), [{ osm_id: '123' }]);
+  assert.deepEqual(h.actual, [1, 2, 3]);
+  assert.deepEqual(h.log, ['register', 'connect', 'query', 'close', 'drop']);
+});
+test('rejects wrong length and digest before touching the runtime', async () => {
+  const h = harness();
+  await assert.rejects(queryAdmittedRoadBuffer({ ...options(h), expectedBytes: 4 }), /receipt/);
+  await assert.rejects(queryAdmittedRoadBuffer({ ...options(h), sha256: '0'.repeat(64) }), /SHA-256/);
+  assert.deepEqual(h.log, []);
+});
+test('mutating caller bytes after invocation cannot change registered bytes', async () => {
+  const h = harness(); const input = new Uint8Array(bytes);
+  const pending = queryAdmittedRoadBuffer({ ...options(h), bytes: input }); input.fill(9);
+  await pending; assert.deepEqual(h.actual, [1, 2, 3]);
+});
+test('absence of existing shared runtime fails closed', async () => {
+  const h = harness();
+  await assert.rejects(queryAdmittedRoadBuffer({ ...options(h), runtime: null }), /Shared runtime unavailable/);
+  assert.deepEqual(h.log, []);
+});
+test('query and close failures still release the registered file', async () => {
+  for (const config of [{ queryError: true }, { closeError: true }]) {
+    const h = harness(config);
+    await assert.rejects(queryAdmittedRoadBuffer(options(h)), /failure/);
+    assert.deepEqual(h.log, ['register', 'connect', 'query', 'close', 'drop']);
+  }
+});
+test('cancellation before registration and after registration never queries stale bytes', async () => {
+  const a = new AbortController(); a.abort(); const h = harness();
+  await assert.rejects(queryAdmittedRoadBuffer({ ...options(h), signal: a.signal }), { name: 'AbortError' });
+  assert.deepEqual(h.log, []);
+  const b = new AbortController(); const k = harness({ onRegister: () => b.abort() });
+  await assert.rejects(queryAdmittedRoadBuffer({ ...options(k), signal: b.signal }), { name: 'AbortError' });
+  assert.deepEqual(k.log, ['register', 'drop']);
+});
+
+
+FILE: tools/cc001-native/road-consumer.mjs
+BLOB: e56f42a11cd0025b6b97880dfd53980b2147bc91
+SOURCE: https://github.com/Ventusltd/gridatlas/blob/f590d32a2b61360d0f49f402ec28da00f1a3430c/tools/cc001-native/road-consumer.mjs
+
+// CC001-ROAD-A06 — isolated native consumer seam; not a live cartridge.
+// A03/A04/A05 interfaces pinned in the Neural Link handover. No network,
+// map, GPS, runtime creation, cache or routing engine in this module.
+// Coverage and temporary reservation are explicit integration dependencies.
+
+export function validateRoadReceipt(receipt) {
+  const require = (condition, message) => { if (!condition) throw new Error(message); };
+  const string = value => typeof value === "string" && value.trim().length > 0;
+  const digest = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+  const integer = value => Number.isSafeInteger(value);
+  require(receipt && typeof receipt === "object", "missing receipt");
+  for (const field of ["dataset", "revision", "source_timestamp", "attribution", "licence"]) require(string(receipt[field]), `invalid ${field}`);
+  require(Number.isFinite(Date.parse(receipt.source_timestamp)), "invalid source timestamp");
+  require(receipt.crs === "EPSG:27700" && receipt.pitch_m === 2048 &&
+    Array.isArray(receipt.origin) && receipt.origin.length === 2 && receipt.origin.every(n => n === 0), "unsupported physical grid");
+  const i = receipt.tile_i, j = receipt.tile_j;
+  require(integer(i) && integer(j) && [i,j,i+1,j+1].every(n => integer(n * 2048)), "invalid tile indices");
+  const bounds = [i*2048,j*2048,(i+1)*2048,(j+1)*2048];
+  require(Array.isArray(receipt.bounds_projected) && receipt.bounds_projected.length === 4 &&
+    bounds.every((n,k) => n === receipt.bounds_projected[k]), "wrong tile bounds");
+  require(digest(receipt.source_sha256), "invalid source digest");
+  const kinds = ["nodes","ways","relations"];
+  require(receipt.counts && Object.keys(receipt.counts).length === 3 &&
+    kinds.every(k => integer(receipt.counts[k]) && receipt.counts[k] >= 0), "invalid source counts");
+  const rows = kinds.reduce((n,k) => n + receipt.counts[k],0);
+  require(integer(rows), "row count overflow");
+  if (receipt.status === "verified-empty") {
+    require(rows === 0 && receipt.parquet == null && string(receipt.coverage_evidence), "invalid empty receipt");
+    return Object.freeze({kind:"empty",dataset:receipt.dataset,revision:receipt.revision,i,j,rows,counts:Object.freeze({...receipt.counts})});
+  }
+  const part = receipt.parquet;
+  require(receipt.status === "published-candidate" && part && rows > 0, "not a packed candidate");
+  require(part.rows === rows && part.tile_i === i && part.tile_j === j, "packed tile identity/count mismatch");
+  require(part.duckdb === "1.3.2" && part.compression === "ZSTD", "unsupported converter");
+  require(integer(part.bytes) && part.bytes > 0 && digest(part.sha256) && digest(part.source_sha256), "invalid packed bytes receipt");
+  require(typeof part.file === "string" && /^[A-Za-z0-9_.-]+\.parquet$/.test(part.file) && !part.file.startsWith("."), "unsafe file name");
+  return Object.freeze({kind:"packed",dataset:receipt.dataset,revision:receipt.revision,i,j,rows,counts:Object.freeze({...receipt.counts}),
+    bytes:part.bytes,sha256:part.sha256,sourceSha256:part.source_sha256});
+}
+
+export function parseRoadRows(rows, receipt, {maxJsonChars, maxRows}) {
+  const require = (condition,message) => { if (!condition) throw new Error(message); };
+  const validId = value => typeof value === "string" && /^[1-9][0-9]*$/.test(value);
+  require(Number.isSafeInteger(maxRows) && maxRows > 0 && Number.isSafeInteger(maxJsonChars) && maxJsonChars > 0,"explicit decode limits required");
+  require(Array.isArray(rows) && rows.length === receipt.rows && rows.length <= maxRows,"decoded row count mismatch or budget exceeded");
+  const source = {nodes:[],ways:[],relations:[]};
+  const ids = {nodes:new Set(),ways:new Set(),relations:new Set()};
+  const ordinals = {nodes:new Set(),ways:new Set(),relations:new Set()};
+  let chars = 0;
+  for (const row of rows) {
+    const kind = row.record_type;
+    require(Object.hasOwn(source,kind),"unknown record type");
+    require(validId(row.osm_id),"invalid string OSM ID");
+    require(row.tile_i === receipt.i && row.tile_j === receipt.j,"row belongs to different tile");
+    const rawOrdinal = row.source_ordinal;
+    require(typeof rawOrdinal === "number" || typeof rawOrdinal === "bigint","invalid source ordinal type");
+    const ordinal = Number(rawOrdinal);
+    require(Number.isSafeInteger(ordinal) && ordinal >= 0 && ordinal < receipt.counts[kind],"invalid source ordinal");
+    require(!ids[kind].has(row.osm_id) && !ordinals[kind].has(ordinal),"duplicate source ID or ordinal");
+    require(typeof row.record_json === "string","missing record JSON");
+    chars += row.record_json.length;
+    require(Number.isSafeInteger(chars) && chars <= maxJsonChars,"decoded JSON budget exceeded");
+    const record = JSON.parse(row.record_json);
+    require(record && typeof record === "object" && !Array.isArray(record) && record.id === row.osm_id,"record/row ID mismatch");
+    if (kind === "nodes") {
+      require(Number.isFinite(record.lat) && Math.abs(record.lat) <= 90 &&
+        Number.isFinite(record.lon) && Math.abs(record.lon) <= 180,"invalid node coordinates");
+    } else if (kind === "ways") {
+      require(Array.isArray(record.nodes) && record.nodes.length >= 2 && record.nodes.every(validId),"invalid ordered way nodes");
+    } else {
+      require(Array.isArray(record.members) && record.members.every(m => m && ["node","way","relation"].includes(m.type) && validId(m.ref) && typeof m.role === "string"),"invalid relation members");
+    }
+    if (record.tags !== undefined) require(record.tags && typeof record.tags === "object" && !Array.isArray(record.tags) &&
+      Object.values(record.tags).every(v => typeof v === "string"),"invalid OSM tags");
+    ids[kind].add(row.osm_id);
+    ordinals[kind].add(ordinal);
+    source[kind].push({ordinal,record});
+  }
+  for (const kind of Object.keys(source)) {
+    require(source[kind].length === receipt.counts[kind],"per-kind count mismatch");
+    source[kind] = source[kind].sort((a,b)=>a.ordinal-b.ordinal).map(x=>x.record);
+  }
+  return {source,decodedJsonChars:chars,rows:rows.length};
+}
+
+export async function decodeBorrowedRoadTile({memory,consumer,key,receipt,runtime,reserve,limits,signal,crypto=globalThis.crypto}) {
+  const abort = () => {if(signal?.aborted) throw new DOMException("Aborted","AbortError");};
+  abort();
+  const packed = validateRoadReceipt(receipt);
+  if(packed.kind!=="packed") throw new Error("empty coverage must be independently authenticated");
+  if(!limits || !Number.isSafeInteger(limits.maxRows) || limits.maxRows < packed.rows ||
+     !Number.isSafeInteger(limits.maxJsonChars) || limits.maxJsonChars <= 0) throw new Error("decode limits insufficient");
+  const reserveWorking = typeof reserve==="function" ? reserve : typeof memory?.reserveAuxiliary==="function" ?
+    ({consumer,estimatedBytes})=>memory.reserveAuxiliary(consumer,{bytes:estimatedBytes,kind:"road-decode"}) : null;
+  if(!reserveWorking) throw new Error("shared temporary resource reservation required");
+  if(!memory || typeof memory.borrow!=="function" || typeof consumer!=="string" || !consumer || typeof key!=="string" || !key) throw new Error("invalid shared memory interface");
+  if(!runtime?.promise) throw new Error("existing shared runtime unavailable");
+  // An admission estimate, not a browser-process measurement. Reservation ownership
+  // includes returned source until the consumer releases it. No private cache.
+  const estimate = packed.bytes*3 + limits.maxJsonChars*2 + packed.rows*256 + 65536;
+  if(!Number.isSafeInteger(estimate)) throw new Error("reservation overflow");
+  const lease = reserveWorking({consumer,key,rawBytes:packed.bytes,estimatedBytes:estimate,classification:"estimated temporary and decoded working set"});
+  if(!lease || typeof lease.release!=="function") throw new Error("temporary reservation denied");
+  let owned, database, connection, filename, registered=false, retained=false;
+  const errors=[];
+  let decoded;
+  try {
+    abort();
+    let called=0;
+    const borrowed=memory.borrow(consumer,key,bytes=>{
+      if(++called!==1 || !(bytes instanceof Uint8Array) || bytes.byteLength!==packed.bytes) throw new Error("invalid admitted bytes");
+      owned=new Uint8Array(bytes);
+    });
+    if(borrowed!==true || called!==1 || !owned) throw new Error("partition not admitted");
+    const digest=[...new Uint8Array(await crypto.subtle.digest("SHA-256",owned))].map(n=>n.toString(16).padStart(2,"0")).join("");
+    if(digest!==packed.sha256) throw new Error("partition digest mismatch");
+    abort();
+    ({database}=await runtime.promise);
+    abort();
+    filename=`cc001_road_${crypto.randomUUID().replaceAll("-","")}.parquet`;
+    if(!/^cc001_road_[a-f0-9]{32}\.parquet$/.test(filename)) throw new Error("unsafe temporary filename");
+    // Never call read_parquet on the remote URL. Register the exact verified bytes.
+    await database.registerFileBuffer(filename,owned);
+    registered=true;
+    owned=undefined;
+    abort();
+    connection=await database.connect();
+    abort();
+    // Bound materialisation before fetching record JSON; check row count and
+    // character budget without returning the whole dataset to JavaScript.
+    const summary=await connection.query(`SELECT count(*) AS rows, coalesce(sum(length(record_json)),0) AS chars FROM read_parquet('${filename}')`);
+    const summaryRows=summary.toArray();
+    const first=summaryRows[0]?.toJSON?.()??summaryRows[0];
+    if(summaryRows.length!==1 || Number(first?.rows)!==packed.rows || !Number.isSafeInteger(Number(first?.chars)) || Number(first.chars)>limits.maxJsonChars) throw new Error("Parquet preflight budget/count mismatch");
+    abort();
+    const table=await connection.query(`SELECT record_type,osm_id,source_ordinal,tile_i,tile_j,record_json FROM read_parquet('${filename}') ORDER BY record_type,source_ordinal`);
+    abort();
+    const rows=table.toArray().map(r=>r.toJSON?.()??r);
+    decoded=parseRoadRows(rows,packed,limits);
+    abort();
+  } catch(error) {
+    errors.push(error);
+  } finally {
+    owned=undefined;
+    if(connection) try {await connection.close();} catch(error){errors.push(error);}
+    if(registered) try {await database.dropFile(filename);} catch(error){errors.push(error);}
+    if(!errors.length && decoded && !signal?.aborted) retained=true;
+    if(!retained) try {lease.release();} catch(error){errors.push(error);}
+  }
+  if(errors.length===1) throw errors[0];
+  if(errors.length>1) throw new AggregateError(errors,"decode and cleanup failed");
+  abort();
+  let released=false;
+  return {source:decoded.source,rows:decoded.rows,decodedJsonChars:decoded.decodedJsonChars,estimatedBytes:estimate,
+    release(){if(!released){released=true;lease.release();}}};
+}
+
+export async function withAdmittedRoadRoute({plan,decode,routeAdmitted,compiler,signal}) {
+  const unavailable=(reason,detail={})=>({status:"unavailable",reason,...detail});
+  if(!plan || typeof plan.dataset!=="string" || !plan.dataset || typeof plan.revision!=="string" || !plan.revision ||
+    !Array.isArray(plan.required) || !plan.required.length || new Set(plan.required).size!==plan.required.length ||
+    !plan.required.every(k=>typeof k==="string"&&k) || !Array.isArray(plan.tiles)) return unavailable("invalid-plan");
+  if(typeof decode!=="function" || typeof routeAdmitted!=="function" || !compiler) return unavailable("inherited interfaces unavailable");
+  const byKey=new Map();
+  for(const tile of plan.tiles) {
+    if(!tile || !plan.required.includes(tile.key))continue;
+    if(byKey.has(tile.key))return unavailable("duplicate-tile",{key:tile.key});
+    byKey.set(tile.key,tile);
+  }
+  // No decoding until every required tile is ready and independently coverage-verified.
+  // A03 published-candidate alone is NOT proof of complete tile coverage.
+  for(const key of plan.required) {
+    const tile=byKey.get(key);
+    if(!tile || !["ready","empty"].includes(tile.state) || tile.coverageVerified!==true)
+      return unavailable("incomplete-admission",{key,state:tile?.state??"missing"});
+    if(tile.dataset!==plan.dataset||tile.revision!==plan.revision)return unavailable("mixed-revision",{key});
+    // A03 explicitly labels the current real sample partial. A caller boolean
+    // cannot upgrade a receipt that lacks separately verified complete scope.
+    if(tile.receipt?.coverage!=="complete")return unavailable("incomplete-coverage",{key,coverage:tile.receipt?.coverage??"unknown"});
+  }
+  const holds=[],tiles=[];
+  let result;
+  const errors=[];
+  try {
+    for(const key of plan.required) {
+      if(signal?.aborted)throw new DOMException("Aborted","AbortError");
+      const tile=byKey.get(key);
+      const receipt=validateRoadReceipt(tile.receipt);
+      if(receipt.dataset!==plan.dataset||receipt.revision!==plan.revision)throw new Error("receipt revision mismatch");
+      if(tile.state==="empty") {
+        if(receipt.kind!=="empty")throw new Error("empty state mismatch");
+        tiles.push({key,dataset:plan.dataset,revision:plan.revision,state:"empty",verified:true,coverage:"complete",source:{nodes:[],ways:[],relations:[]}});
+      } else {
+        if(receipt.kind!=="packed")throw new Error("ready state mismatch");
+        const decoded=await decode(tile,signal);
+        if(!decoded||typeof decoded.release!=="function")throw new Error("missing decoded lease");
+        holds.push(decoded);
+        tiles.push({key,dataset:plan.dataset,revision:plan.revision,state:"ready",verified:true,coverage:"complete",source:decoded.source});
+      }
+    }
+    if(signal?.aborted)throw new DOMException("Aborted","AbortError");
+    // No new graph builder/solver. Route result must be compact and not retain
+    // source/graph references; A05 must confirm that contract before deployment.
+    result=await routeAdmitted({dataset:plan.dataset,revision:plan.revision,required:plan.required,tiles,start:plan.start,end:plan.end},compiler);
+    if(signal?.aborted)throw new DOMException("Aborted","AbortError");
+  } catch(error){errors.push(error);}
+  finally{
+    for(const held of holds.reverse())try{held.release();}catch(error){errors.push(error);}
+  }
+  if(errors.length)return unavailable("decode-or-route-failed",{errors:errors.map(e=>String(e.message??e))});
+  return result;
+}
+
+
+FILE: tools/cc001-native/road-consumer.test.mjs
+BLOB: 5babe03f8dfd563759dd3923d82440958ecd0eae
+SOURCE: https://github.com/Ventusltd/gridatlas/blob/f590d32a2b61360d0f49f402ec28da00f1a3430c/tools/cc001-native/road-consumer.test.mjs
+
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {webcrypto} from "node:crypto";
+import {validateRoadReceipt,parseRoadRows,decodeBorrowedRoadTile,withAdmittedRoadRoute} from "./road-consumer.mjs";
+
+const sampleBytes = new Uint8Array([1,2,3]);
+const sampleHash = "039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81";
+const ids = ["9007199254740993","9007199254740995"];
+const limits = {maxRows:20,maxJsonChars:2048};
+const node = (id,lat=51.52,lon=-0.31)=>({id,lat,lon,tags:{}});
+const way = {id:"100",nodes:ids,tags:{highway:"footway",foot:"yes"}};
+const record = (kind,ordinal,obj)=>({record_type:kind,osm_id:obj.id,source_ordinal:BigInt(ordinal),tile_i:252,tile_j:88,record_json:JSON.stringify(obj)});
+const fixtureRows = ()=>[record("nodes",0,node(ids[0])),record("nodes",1,node(ids[1],51.521)),record("ways",0,way)];
+function receipt(overrides={}) {
+  return {dataset:"roads-local",revision:"fixture-r1",source_timestamp:"2026-12-07T22:41:09Z",
+    attribution:"© OpenStreetMap contributors",licence:"ODbL-1.0",
+    crs:"EPSG:27700",pitch_m:2048,origin:[0,0],tile_i:252,tile_j:88,
+    bounds_projected:[252*2048,88*2048,253*2048,89*2048],source_sha256:"a".repeat(64),
+    counts:{nodes:2,ways:1,relations:0},status:"published-candidate",coverage:"complete",
+    parquet:{file:"local-252-88.parquet",tile_i:252,tile_j:88,rows:3,bytes:3,sha256:sampleHash,source_sha256:"b".repeat(64),duckdb:"1.3.2",compression:"ZSTD"},...overrides};
+}
+const emptyReceipt = ()=>receipt({status:"verified-empty",counts:{nodes:0,ways:0,relations:0},parquet:null,coverage_evidence:"fixture-only complete coverage"});
+const parse = (rows=fixtureRows(),r=receipt(),l=limits)=>parseRoadRows(rows,validateRoadReceipt(r),l);
+function harness(options={}) {
+  const events=[];
+  const rows=options.rows??fixtureRows();
+  const buf=new Uint8Array(options.bytes??sampleBytes);
+  let name, releases=0, queryCount=0, copied;
+  let hook = options.hook??(()=>{});
+  const event = e=>{events.push(e);hook(e);if(options.fail===e)throw new Error("fixture "+e+" failure");};
+  const database={
+    async registerFileBuffer(n,b){name=n;copied=[...b];event("register");},
+    async connect(){event("connect");return {
+      async query(sql){
+        assert.ok(sql.includes("read_parquet('"+name+"')"));
+        assert.ok(!sql.includes("https://"));
+        const ordinal=++queryCount;
+        event(ordinal===1?"preflight":"query");
+        if(ordinal===1)return {toArray:()=>[{rows:options.summaryRows??BigInt(rows.length),chars:options.summaryChars??BigInt(rows.reduce((n,r)=>n+r.record_json.length,0))}]};
+        return {toArray:()=>rows.map(r=>({toJSON:()=>r}))};
+      },
+      async close(){event("close");if(options.closeFails)throw new Error("fixture close failure");}
+    };},
+    async dropFile(n){assert.equal(n,name);event("drop");}
+  };
+  const memory={borrow(c,k,fn){
+    assert.equal(c,"walking");
+    assert.equal(k,"fixture-key");
+    event("borrow");
+    if(options.notAdmitted)return false;
+    fn(buf);
+    if(options.doubleBorrow)fn(buf);
+    if(options.mutateAfterBorrow)buf.fill(9);
+    return true;
+  }};
+  const runtime={promise:Promise.resolve({database})};
+  const reserve = r=>{
+    event("reserve");assert.equal(r.rawBytes,3);assert.ok(r.estimatedBytes>3);
+    if(options.deny)return null;
+    return {release(){releases++;event("release");}};
+  };
+  const run=(overrides={})=>decodeBorrowedRoadTile({memory,consumer:"walking",key:"fixture-key",receipt:receipt(),runtime,reserve,limits,crypto:webcrypto,...overrides});
+  return {events,run,get releases(){return releases;},get copied(){return copied;},get queryCount(){return queryCount;}};
+}
+
+test("A03 published candidate validates without certifying geographic coverage",()=>{
+  const r=validateRoadReceipt(receipt());
+  assert.equal(r.kind,"packed");assert.equal(r.rows,3);assert.equal(r.bytes,3);
+  assert.equal(r.i,252);assert.equal(r.j,88);assert.ok(Object.isFrozen(r));
+  assert.ok(Object.isFrozen(r.counts));assert.equal(r.coverageVerified,undefined);
+});
+test("physical grid rejects displaced origin, bounds, wrong CRS, fractional index and unsafe arithmetic",()=>{
+  for(const patch of [{origin:[1,0]},{bounds_projected:[0,0,2048,2048]},{crs:"EPSG:4326"},{tile_i:252.5},{tile_i:Number.MAX_SAFE_INTEGER},{pitch_m:1000}]){
+    assert.throws(()=>validateRoadReceipt(receipt(patch)));
+  }
+});
+test("rejects absent licence, invalid dates, false counts, malformed source digests",()=>{
+  for(const patch of [{licence:""},{source_timestamp:"not a date"},{counts:{nodes:2,ways:-1,relations:0}},{counts:{nodes:2,ways:1,relations:0,other:0}},{source_sha256:"invalid"}]){
+    assert.throws(()=>validateRoadReceipt(receipt(patch)));
+  }
+});
+test("rejects malformed packed receipt and path injection",()=>{
+  for(const patch of [{rows:4},{tile_i:253},{bytes:0},{sha256:"0"},{compression:"SNAPPY"},{duckdb:"1.4.0"},{file:"../local.parquet"},{file:"a' OR 1=1.parquet"}]){
+    assert.throws(()=>validateRoadReceipt(receipt({parquet:{...receipt().parquet,...patch}})));
+  }
+});
+test("verified empty requires zero counts and evidence; missing cannot masquerade as empty",()=>{
+  assert.equal(validateRoadReceipt(emptyReceipt()).kind,"empty");
+  for(const patch of [{coverage_evidence:""},{counts:{nodes:1,ways:0,relations:0}},{parquet:receipt().parquet},{status:"missing"}]){
+    assert.throws(()=>validateRoadReceipt({...emptyReceipt(),...patch}));
+  }
+});
+test("original identifiers larger than JS safe integer remain distinct strings",()=>{
+  const r=parse();
+  assert.deepEqual(r.source.nodes.map(n=>n.id),ids);
+  assert.deepEqual(r.source.ways[0].nodes,ids);
+  assert.equal(r.source.ways[0].tags.foot,"yes");
+  assert.equal(r.rows,3);assert.ok(r.decodedJsonChars>0);
+});
+test("ordinal order reconstructed irrespective of transport row order",()=>{
+  const r=parse(fixtureRows().reverse());
+  assert.deepEqual(r.source.nodes.map(n=>n.id),ids);
+});
+test("row count and decode limits are explicit rather than unbounded",()=>{
+  assert.throws(()=>parse(fixtureRows().slice(0,2)),/row count/);
+  assert.throws(()=>parse(fixtureRows(),receipt(),{maxRows:2,maxJsonChars:2048}),/row count/);
+  assert.throws(()=>parse(fixtureRows(),receipt(),{maxRows:20,maxJsonChars:1}),/JSON budget/);
+  assert.throws(()=>parse(fixtureRows(),receipt(),{maxRows:20}),/limits/);
+});
+test("rejects wrong tile identity, unknown record kind, duplicate source ID and ordinal",()=>{
+  const rows=fixtureRows();
+  for(const patch of [{tile_i:251},{record_type:"toString"},{osm_id:ids[0]},{source_ordinal:0n}]){
+    assert.throws(()=>parse([rows[0],{...rows[1],...patch},rows[2]]));
+  }
+});
+test("rejects numerical OSM ID, mismatching JSON identity and invalid node coordinates",()=>{
+  const rows=fixtureRows();
+  for(const replacement of [{...rows[0],osm_id:Number(ids[0])},record("nodes",0,node(ids[0],91)),{...rows[0],record_json:JSON.stringify(node(ids[1]))},{...rows[0],record_json:"{"}]){
+    assert.throws(()=>parse([replacement,rows[1],rows[2]]));
+  }
+});
+test("rejects invalid way membership and non-string tag values",()=>{
+  for(const replacement of [{...way,nodes:[ids[0]]},{...way,nodes:[ids[0],5]},{...way,tags:{foot:true}}]){
+    const rows=fixtureRows();rows[2]=record("ways",0,replacement);
+    assert.throws(()=>parse(rows));
+  }
+});
+test("restriction member order and role retained for inherited graph validation",()=>{
+  const rel={id:"200",members:[{type:"way",ref:"100",role:"from"},{type:"node",ref:ids[0],role:"via"},{type:"way",ref:"100",role:"to"}],tags:{type:"restriction",restriction:"no_u_turn"}};
+  const r=receipt({counts:{nodes:2,ways:1,relations:1},parquet:{...receipt().parquet,rows:4}});
+  const decoded=parse([...fixtureRows(),record("relations",0,rel)],r);
+  assert.deepEqual(decoded.source.relations,[rel]);
+  assert.throws(()=>parse([...fixtureRows(),record("relations",0,{...rel,members:[{type:"bad",ref:"100",role:"from"}]})],r));
+});
+test("successful decode queries verified buffer and retains shared lease until explicit release",async()=>{
+  const h=harness({mutateAfterBorrow:true});
+  const out=await h.run();
+  assert.deepEqual(h.copied,[1,2,3]);
+  assert.deepEqual(h.events,["reserve","borrow","register","connect","preflight","query","close","drop"]);
+  assert.equal(h.releases,0);assert.equal(out.rows,3);
+  assert.deepEqual(out.source.nodes.map(n=>n.id),ids);
+  out.release();out.release();assert.equal(h.releases,1);
+});
+test("reservation denied means no borrow, query or connection",async()=>{
+  const h=harness({deny:true});await assert.rejects(h.run(),/reservation denied/);
+  assert.deepEqual(h.events,["reserve"]);assert.equal(h.releases,0);
+});
+test("missing reservation function and missing shared runtime fail closed before borrowing",async()=>{
+  const h=harness();
+  await assert.rejects(h.run({reserve:null}),/reservation required/);
+  await assert.rejects(h.run({runtime:null}),/runtime unavailable/);
+  assert.deepEqual(h.events,[]);
+});
+test("missing or wrongly sized admitted buffer releases reservation",async()=>{
+  for(const opt of [{notAdmitted:true},{bytes:[1,2]},{doubleBorrow:true}]){
+    const h=harness(opt);await assert.rejects(h.run());
+    assert.deepEqual(h.events,["reserve","borrow","release"]);assert.equal(h.releases,1);
+  }
+});
+test("tampered bytes fail digest prior to shared runtime registration",async()=>{
+  const h=harness({bytes:[1,2,4]});
+  await assert.rejects(h.run(),/digest mismatch/);
+  assert.deepEqual(h.events,["reserve","borrow","release"]);
+});
+test("metadata preflight prevents materialising oversized or inconsistent Parquet",async()=>{
+  for(const opt of [{summaryRows:4n},{summaryChars:100000n}]){
+    const h=harness(opt);await assert.rejects(h.run(),/preflight/);
+    assert.equal(h.queryCount,1);assert.equal(h.releases,1);
+    assert.deepEqual(h.events.slice(-3),["close","drop","release"]);
+  }
+});
+test("query, connection and cleanup failures release owned resources",async()=>{
+  for(const stage of ["connect","preflight","query","close","drop"]){
+    const h=harness({fail:stage});await assert.rejects(h.run(),/failure/);
+    assert.equal(h.releases,1);assert.ok(h.events.includes("drop"));
+    if(stage!=="connect")assert.ok(h.events.includes("close"));
+  }
+});
+test("multiple failures retain diagnostic causes rather than masking query failure",async()=>{
+  const h=harness({fail:"query",closeFails:true});
+  await assert.rejects(h.run(),e=>e instanceof AggregateError&&e.errors.length===2&&e.errors[0].message.includes("query"));
+  assert.equal(h.releases,1);
+});
+test("cancel before admission, after register and after query",async()=>{
+  for(const stage of ["before","register","query"]){
+    const ac=new AbortController();
+    const h=harness({hook:e=>{if(e===stage)ac.abort();}});
+    if(stage==="before")ac.abort();
+    await assert.rejects(h.run({signal:ac.signal}),{name:"AbortError"});
+    if(stage==="before")assert.deepEqual(h.events,[]);
+    else{assert.equal(h.releases,1);assert.ok(h.events.includes("drop"));}
+    if(stage==="register")assert.ok(!h.events.includes("connect"));
+  }
+});
+const planFixture = ()=>({dataset:"roads-local",revision:"fixture-r1",required:["k1","k2"],start:ids[0],end:ids[1],
+  tiles:[{key:"k1",dataset:"roads-local",revision:"fixture-r1",state:"ready",coverageVerified:true,receipt:receipt()},
+    {key:"k2",dataset:"roads-local",revision:"fixture-r1",state:"empty",coverageVerified:true,receipt:emptyReceipt()}]});
+function routeHarness(options={}) {
+  let decodes=0,routes=0,releases=0;
+  const compiler={buildRoutingGraph:()=>{},routeCandidate:()=>{}};
+  const decode=async(tile,signal)=>{
+    decodes++;
+    if(options.failDecode===tile.key)throw new Error("fixture decode");
+    options.onDecode?.(tile,signal);
+    return {source:parse().source,release(){releases++;if(options.failRelease)throw new Error("fixture release");}};
+  };
+  const routeAdmitted=async(req,actual)=>{
+    routes++;assert.equal(actual,compiler);
+    assert.equal(req.tiles.length,2);
+    assert.equal(req.tiles[0].verified,true);
+    assert.ok(req.tiles.every(tile=>tile.coverage==="complete"));
+    assert.deepEqual(req.tiles[1].source,{nodes:[],ways:[],relations:[]});
+    assert.deepEqual(req.required,["k1","k2"]);
+    if(options.failRoute)throw new Error("fixture route");
+    return {status:"fixture-route",distance:100};
+  };
+  return {run:(plan=planFixture(),signal)=>withAdmittedRoadRoute({plan,decode,routeAdmitted,compiler,signal}),
+    stats:()=>({decodes,routes,releases})};
+}
+test("route handoff preserves A05 interface and releases temporary source after compact result",async()=>{
+  const h=routeHarness();const result=await h.run();
+  assert.equal(result.status,"fixture-route");assert.deepEqual(h.stats(),{decodes:1,routes:1,releases:1});
+});
+test("missing, deferred, failed, pending and unverified coverage never reach decode or graph",async()=>{
+  for(const state of ["missing","deferred","failed","pending","ready"]){
+    const p=planFixture();p.tiles[0].state=state;p.tiles[0].coverageVerified=false;
+    const h=routeHarness();assert.equal((await h.run(p)).reason,"incomplete-admission");
+    assert.deepEqual(h.stats(),{decodes:0,routes:0,releases:0});
+  }
+});
+test("duplicate required key, duplicate receipt and mixed revision reject before graph",async()=>{
+  for(const mutate of [p=>p.required.push("k1"),p=>p.tiles.push(p.tiles[0]),p=>p.tiles[1].revision="old"]){
+    const p=planFixture();mutate(p);const h=routeHarness();
+    assert.equal((await h.run(p)).status,"unavailable");
+    assert.deepEqual(h.stats(),{decodes:0,routes:0,releases:0});
+  }
+});
+test("A01 acquired sample is not silently promoted to A03 published candidate",async()=>{
+  const p=planFixture();p.tiles[0].receipt.status="acquired";
+  const h=routeHarness();assert.equal((await h.run(p)).status,"unavailable");
+  assert.deepEqual(h.stats(),{decodes:0,routes:0,releases:0});
+});
+test("failure in later receipt validation releases earlier decoded source",async()=>{
+  const p=planFixture();p.tiles[1].receipt.coverage_evidence="";
+  const h=routeHarness();assert.equal((await h.run(p)).status,"unavailable");
+  assert.deepEqual(h.stats(),{decodes:1,routes:0,releases:1});
+});
+test("route failure, cleanup failure and stale result do not publish successful guidance",async()=>{
+  for(const opt of [{failRoute:true},{failRelease:true}]){
+    const h=routeHarness(opt);assert.equal((await h.run()).status,"unavailable");
+    assert.deepEqual(h.stats(),{decodes:1,routes:1,releases:1});
+  }
+  const ac=new AbortController();
+  const h=routeHarness({onDecode:()=>ac.abort()});
+  assert.equal((await h.run(planFixture(),ac.signal)).status,"unavailable");
+  assert.deepEqual(h.stats(),{decodes:1,routes:0,releases:1});
+});
+
+test("A03 partial or unknown receipt coverage overrides accidental caller coverage flag",async()=>{
+  for(const coverage of ["partial-source-candidate-not-complete",undefined]){
+    const p=planFixture();p.tiles[0].receipt.coverage=coverage;
+    const h=routeHarness();assert.equal((await h.run(p)).reason,"incomplete-coverage");
+    assert.deepEqual(h.stats(),{decodes:0,routes:0,releases:0});
+  }
+});
+test("A04 page-wide auxiliary reservation can be injected without another memory authority",async()=>{
+  let releases=0,reservations=0;
+  const memory={borrow(id,key,fn){fn(sampleBytes);return true;},
+    reserveAuxiliary(id,req){assert.equal(id,"walking");assert.equal(req.kind,"road-decode");assert.ok(req.bytes>3);reservations++;
+      return {release(){releases++;}};}};
+  const h=harness();
+  const decoded=await h.run({memory,reserve:undefined});
+  assert.equal(reservations,1);assert.equal(releases,0);
+  decoded.release();decoded.release();assert.equal(releases,1);
+});
+test("A04 page-wide auxiliary budget denial does not initiate borrow",async()=>{
+  let borrowed=false;
+  const memory={borrow(){borrowed=true;return false;},reserveAuxiliary(){return null;}};
+  const h=harness();
+  await assert.rejects(h.run({memory,reserve:undefined}),/reservation denied/);
+  assert.equal(borrowed,false);assert.deepEqual(h.events,[]);
+});
+
+
+FILE: tools/ci/pr-gate.mjs
+BLOB: 5a3caf02c72127345db5cfeaaf44c18b01fc30aa
+SOURCE: https://github.com/Ventusltd/gridatlas/blob/f590d32a2b61360d0f49f402ec28da00f1a3430c/tools/ci/pr-gate.mjs
+
+// CC001-ROAD-A06 candidate: additive tests in the existing offline gate.
+// Never create a tenth workflow or replace the inherited checks. Once the
+// namespace is present, removal of either mandatory suite is a gate failure.
+const cc001Native = 'tools/cc001-native/';
+if (fs.existsSync(path.join(ROOT, cc001Native)) || changed.some(f => f.startsWith(cc001Native))) {
+  for (const file of ['verified-road-buffer.test.mjs', 'road-consumer.test.mjs']) {
+    step('cc001-native-' + file, ['node', '--test', path.join(cc001Native, file)]);
+  }
+}
+
+
+
