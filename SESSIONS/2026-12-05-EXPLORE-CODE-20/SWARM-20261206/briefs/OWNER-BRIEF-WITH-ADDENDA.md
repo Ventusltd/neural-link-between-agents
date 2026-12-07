@@ -386,3 +386,9 @@ Coordinator: orders/SAT-1.md (study and pilot tonight, not in the freeze).
 "Imagine how EPC - drone warp speed arrives - you scan for more image views (remember always additional views, not removing) and then you see flashes of different conditions onsite especially flood monitoring could be valuable"
 
 Coordinator: SAT-1 extends to site conditions on arrival: a set of dated image views to flick through (Sentinel-2 optical, Wayback history, radar for flood through cloud), plus flood context (EA flood zones; EA flood warnings where live). Always added views, never replacing; every view dated and labelled; nothing called live unless it is.
+
+## Addendum 65 (01:33, owner, verbatim)
+
+"Yes make the shell bullet proof and heavily modularise so we can build it"
+
+Coordinator: orders/SHELL-1.md; IG6 leads.
