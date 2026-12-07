@@ -78,6 +78,11 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
   says "estimated" except "Pylons are drawn below 2,500 m above the ground and when not flying fast", which says when they are
   drawn and matches what is drawn.
 
+- GE1's candidate walk build energy-transition-simulator/202612070054 (branch ge1/ets-202612070054-walk-fixes, 1afe579b):
+  unknown ground is unknown (null, and MapLibre's exact 0 while the DEM source loads); TF20's walk test gives 10 of 10 on it
+  (the published 202612062324 still fails). Its known-ground words are "ground 12.3 m (open terrain tiles, an estimate)":
+  honest; to match the shared words they would read "ground 12.3 m, terrain model (not LiDAR)" (a suggestion, not a fault).
+
 ## Model labels (VR-1 lane B): where each part stands
 - Pylons, 4c: procedural and labelled ("estimated positions", "drawn by voltage class, not surveyed"). The label sits at the end of the
   credit line (one nowrap 10 px line): the harness puts it at character 651 of 827 at Thorpe Marsh. Whether a phone shows it
