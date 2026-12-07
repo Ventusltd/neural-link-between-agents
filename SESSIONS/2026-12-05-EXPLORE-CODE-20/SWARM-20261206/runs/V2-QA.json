@@ -29,6 +29,11 @@
    "n": 4,
    "t": "2026-12-07T10:08:40Z",
    "text": "10:13Z DV6 202612070947-25f97a2 checked. Sheet GREEN both engines (run 47796191236: 12/12 cells, 207 Esri tiles, 0 page errors, credit Esri, darkest 0.137). Red diff vs DV5: Chromium 1 NEW, hwy_perf hyperjump_london_glasgow (ukpn-secondary zip fetched during the jump; owners Grid Highway PERF + W04; likely the old intermittent from 4b/4c runs, unproven); WebKit no new red of its own (3 known flippers). Layers: none new in DV6 (massing/dated rows 'not built'). Pointer: condition 4 open (hyperjump"
+  },
+  {
+   "n": 5,
+   "t": "2026-12-07T10:17:32Z",
+   "text": "10:26Z DV6's one new Chromium red (hwy_perf hyperjump_london_glasgow) has the IDENTICAL message on 4c's fixed-rig run 47735034063, where it was FLAKY (failed, then passed alone): an old intermittent (pilot-ukpn.js polls the budget gate every 250 ms; its Worker fetch is outside the window.fetch gate, so a load released just before the jump can start just after). V2-QA advice: rule it inherited, not loosened (owners Grid Highway PERF + W04). Nothing in the DV6 pictures against the pointer move."
   }
  ],
  "order": "orders/VR-2.md",
@@ -38,5 +43,5 @@
  "started": "2026-12-07T09:31:27Z",
  "status": "active",
  "title": "VR-2 check lane: phone runs (Chromium, WebKit) of each preview: satellite sheet, red diff against live, qualitative layer review, live read-back",
- "updated": "2026-12-07T10:08:40Z"
+ "updated": "2026-12-07T10:17:32Z"
 }
