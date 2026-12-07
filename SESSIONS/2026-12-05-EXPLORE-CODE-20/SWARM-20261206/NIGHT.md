@@ -42,3 +42,10 @@ Only VR-1 (orders/VR-1.md): the near-VR grid model over satellite (ENGINE-1), Li
 5. Grid Explorer walk mode: a new dated build with fixes (GE1), merged through PR 253's guard; "Walk here" link from Drone View.
 6. LiDAR: pilot models built on GitHub (run 47722099392 or later), checked against imagery; towers.json.
 7. Morning summary for the owner in plain words.
+
+## 00:55Z: what Drone View 5 freezes at 03:00Z (H1 pass 6, adopted)
+A (model): 4c pylons with ART-1's lattice and black-frame fix; ENGINE-1 facade if its pictures are byte-identical; TF1's offline ground if passed.
+B (LiDAR): Cleve Hill's TR06 measured ground (EA 1 m DTM, already in cosmic tools/lidar and pilot-lidar.js) on by default inside that 10 km square, labelled "measured ground, Environment Agency LiDAR 1 m, survey <year>"; procedural ground elsewhere. LiDAR substation models only once a data-grid-gb build passes; the morning note must not claim them before.
+C (walk): a "Walk here" link that opens Grid Explorer walk mode at the same place and heading (GE1's fixed dated build if merged by 03:00Z, else 202612062324 with an honest note), with a way back to Drone View.
+Owner orders already promised: TF20's "not live" line on substation and line cards (pkg/TF20 7c8c3ea) and PO1's removal of badges, streaks and praise from Explore Code (pkg/PO1 f452b16).
+Plus A5 (GridAtlas arrives at the right height, and the way back).
