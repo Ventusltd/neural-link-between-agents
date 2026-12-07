@@ -62,3 +62,52 @@
   rebuilt from its commit.
 - Roll back: revert the commit; it is fast with no risk. After a revert, `pilot/` is the newest build again and the
   generation folders drop off the site. Their artifacts are kept for 7 days.
+
+## Update 01:36Z: live, measured, pointer in place
+
+**What is live.**
+- **IG6 and GV1 are on cosmic main:** 7fde555..05bac4e, pushed 00:41:21Z (IG6 554d304, GV1 003974e and 05bac4e).
+- **The pointer is on main:** 4ba6e44, pushed 01:32:04Z by the coordinator, which I made and handed over. It holds only
+  tools/explore/theme/pilot-live.json and pilot-state.md, and it pins generation 202612070045-05bac4e.
+
+**First run, run 47724064287: a full build, as designed.**
+- Push to deployed took 18 min 40 s: plan 20 s ("no last full build to start from"), build 17 min 53 s, deploy 16 s, then the
+  preview check 1 min 33 s.
+- It published the first sealed generation, 202612070045-05bac4e, which carries train 4b's Drone View files.
+- The phone check on the deployed site passed in Chromium (390x844 with touch) and in WebKit.
+
+**Second run, run 47729649809: the first fast run.** This is the pointer commit.
+- Push to deployed took 59 s: plan 7 s, fast 26 s, deploy 16 s. A full build took 18 min 40 s. Then the preview check took 1 min 23 s.
+- The gate passed, and the log said: "generation 202612070132-4ba6e44 published; live 202612070045-05bac4e (preview
+  202612070132-4ba6e44); 2 generations; chain continued". That is exactly what my local dry run predicted.
+
+**Read back from the live site (WebFetch):**
+- `pilot-generations.json`: live 202612070045-05bac4e, live_decided_by tools/explore/theme/pilot-live.json, preview
+  202612070132-4ba6e44. The first generation's digest is unchanged (3c1b20c7...).
+- `pilot/index.html` meta tags: pilot-generation 202612070045-05bac4e, pilot-build and pilot-estate 05bac4e.
+- `estate-build.json`: 05bac4e, built 00:45:08Z, run 47724064287, cut 00:54:32.
+- The generation's manifest: shell 8dd0c581b38fc0d7, 53 modules, and it is the first sealed generation.
+- The phone check of the preview generation passed in Chromium and in WebKit (job 146336150083).
+
+**How I got the pointer's check record and manifest digest.** This sandbox's proxy refuses the artifact host and the live
+site, so I could not download either directly.
+- I rebuilt the generation locally from 05bac4e, using the run's PILOT_BUILT_UTC (from the log), its run id, and the
+  estate cut (read back).
+- The rebuild's folder digest equals the live digest 3c1b20c7..., and that digest covers every file, manifest.json
+  included. So the local copy is byte for byte the published one, and manifest_sha256 126dd387... is the live manifest's.
+- The check record was copied from the GitHub job log ("chromium_mobile: pass", "webkit: pass") and says that it was.
+- As extra evidence, drone_preview's Chromium check on the identical local copy also passed (seal ok, manifest 126dd387).
+
+**126dd387 against 3c1b20c7 is not a mismatch.** 126dd387 is the SHA-256 of the generation's manifest.json, which is what
+the pointer pins. 3c1b20c7 is IG6's folder digest over every file's path and SHA-256, which is what pilot-generations.json
+records. They are two different measures, and both match the live site.
+
+**Other work this session.**
+- school/GA-S19.md is written with GV1.
+- pkg/IG6b (links that work at any folder depth, test_pilot_depth.py passed in Chromium) is ON HOLD, because GV1 kept the
+  layout with generations beside pilot/.
+
+**Next.**
+- 4c will publish as a preview generation. Taking it live is the same two-file pointer commit, and it takes the fast
+  path, so about a minute.
+- Roll back the pointer: revert 4ba6e44, or run drone_seal.py rollback.
