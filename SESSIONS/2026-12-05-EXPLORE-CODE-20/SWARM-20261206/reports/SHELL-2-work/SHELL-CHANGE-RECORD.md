@@ -16,10 +16,8 @@ give.** Nobody has ruled yet. Before the move, the coordinator records the rulin
   "ruling": {"by": "coordinator", "note": "<the coordinator's ruling, e.g. the LIVE-LOG line>"}
 }
 ```
-- **from** is the shell live at the time of the move:
-  - 863dadc67001c95d if Drone View 5 (6a0a960) is live by then;
-  - 8dd0c581b38fc0d7 if 4b (202612070045-05bac4e, live today) still is.
-- **to** = 8d63060c62111fa9 is the shell of 6a0a960 with SHELL-1a, as on pkg/SHELL-1a-dv5 7329b35 and pkg/SHELL-2 d3e9f6f. If the next slice also changes pilot.js, pilot.css or gridnav-core.js (TF15's panel, A6, a pilot.js split step), **to** will be that slice's shell. drone_seal.py computes it, so nothing here needs editing; the reason should then name every shell change in the slice.
+- **from** = 863dadc67001c95d is the shell live now: Drone View 5, generation 202612070246-a6ce9a7, live since pointer commit 5e6c11a. The pointer names that id, and it equals my measurement. If 4b were brought back first, from would be 8dd0c581b38fc0d7.
+- **to** = 8d63060c62111fa9 is the shell of 6a0a960 with SHELL-1a, as on pkg/SHELL-1a-dv5 ccb6bf8 and pkg/SHELL-2 51db00f; pilot.js has not changed since 7329b35. If the next slice also changes pilot.js, pilot.css or gridnav-core.js (TF15's panel, A6, a pilot.js split step), **to** will be that slice's shell. drone_seal.py computes it, so nothing here needs editing; the reason should then name every shell change in the slice.
 - **How these ids were measured.**
   - Each was computed exactly as drone_seal.py seal does: SHA-256 over the served core files. The script is /tmp/vk/build/SHELL-2/scripts/shell_id.py.
   - The method reproduces live 4b's id 8dd0c581b38fc0d7 from 05bac4e.
@@ -36,7 +34,7 @@ python3 tools/explore/ci/drone_seal.py state --write
 - The check record comes from the preview-check job log, through pointer_from_log.py (3573627, IG6-log), or from drone_preview.py.
 - **The way back** is `drone_seal.py rollback` (or the drone-view-rollback workflow). It writes its own record (kind "rollback") and needs no ruling. This was proven in the dry run.
 
-## If SHELL-1c lands before Drone View 5's pointer is made
+## If SHELL-1c had landed before Drone View 5's pointer was made (it did not: 5e6c11a is live)
 Then Drone View 5's own move is a shell change too (8dd0c581b38fc0d7 -> 863dadc67001c95d, because DV5 changes pilot.js and pilot.css), and it needs a record:
 `--shell-change "Drone View 5 slice (owner addendum 59, VR-1): pylons row, ground views, GridAtlas hand-off, walk here, honesty labels, LiDAR relief; see SW/trains or I3/5.md" --ruling-by coordinator`.
 If DV5's pointer is made first, with main's drone_seal.py, take SHELL-1c with 7b1798c: the first cut would stop the next deploy and refuse the rollback (see TO-COORD.md).
