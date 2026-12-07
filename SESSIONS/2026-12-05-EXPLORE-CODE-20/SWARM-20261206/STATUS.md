@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 02:47Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 03:04Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View**: version 4 with 4b (132 and 66 kV at every height), served as generation 202612070045-05bac4e, chosen by the pointer since 01:33Z (I4 read back at 01:35Z). The pylon file is not served yet.
@@ -14,7 +14,7 @@ Kept by I4. Updated 02:47Z, 7 December (machine clock). Agents cannot message th
 ### A. A near-VR model of the grid over the satellite picture (ENGINE-1, led by ART-1)
 - **Train 4c is served as a preview since 02:06Z** (cosmic a3a7650): generation 202612070149-a3a7650, at /explore-code/pilot-202612070149-a3a7650/. Live is unchanged, still 4b's generation, chosen by the pointer, until a pointer commit promotes 4c. Evidence: the deploy log ("generation 202612070149-a3a7650 published; live 202612070045-05bac4e (preview 202612070149-a3a7650); 3 generations; chain continued"). GitHub's preview check then opened that preview on the served site and passed it in phone Chromium and in WebKit (seal and a tap; not the full journeys). I4's own page reads are blocked from 02:07Z: the fetch tool's permission prompt for the site was not answered.
 - What 4c brings: pylons with full lattice towers from 8 pixels and up to 6 km and at speed (ART-1), with conductors along every mapped overhead line (positions labelled as estimated); the sharp ground (B06); REPD "not stated" instead of 0 MW (D5, TF20); a first load of about 1.1 MB. **The horizon (A6) was taken out**: its own browser check failed over the new ground.
-- **Drone View 5** (frozen at 6a0a960; manifest trains/5.md), next to go out, **as a preview** behind the pointer. Nothing more goes into it. On top of 4c it adds:
+- **Drone View 5** (frozen at 6a0a960; manifest trains/5.md), now a preview (see below). Nothing more goes into it. On top of 4c it adds:
   - a Pylons row in GRID, on by default; off gives back the stylised dark navigator exactly. "Pylons: estimated positions" is written on screen;
   - two more views in VIEW (Dark navigator, Slate ground); the default look is unchanged;
   - GridAtlas and back (A5, TF15);
@@ -23,7 +23,7 @@ Kept by I4. Updated 02:47Z, 7 December (machine clock). Agents cannot message th
   - a LiDAR relief layer from the Environment Agency's 1 m heights at Cleve Hill (square TR06), with the measured-ground credit. It is not on by default.
   Not in it: the horizon (A6), lines on their exact mapped route (TF2-2), TF15's views panel.
 - At 02:21Z the coordinator pushed workflow changes (3573627): IG5's browser fixes and live imagery check, no browser schedule, the LiDAR TR06 data unpacked into the site as lidar/, and the preview check's record printed in the log. It deployed at 02:42Z as preview generation 202612070224-3573627, which passed the preview check in phone Chromium and WebKit. The site now carries the lidar/ folder (deploy log). Pointer unchanged.
-- **Drone View 5 is on main** since about 02:42Z (4b7528d, followed by a6ce9a7, a site-verification commit). Its deploy is building and will publish it as a preview generation. Expected about 03:01Z.
+- **Drone View 5 is served as a preview since 02:59Z**: generation 202612070246-a6ce9a7, at /explore-code/pilot-202612070246-a6ce9a7/. GitHub's preview check opened it on the served site at 03:01Z and passed it in phone Chromium and in WebKit (seal and a tap). Live is still 4b's generation, chosen by the pointer. Evidence: deploy run 47737402704's log; I4's own page reads stay blocked.
 - **The engine**: ART-1 has built the comparison sites (September and October pylon art, Drone View before and now). D7 has filed how the engine animates (only seen overhead sections, one voltage table, nothing in a jump). TF1 has the ground, waiting on a ruling about the offline ground against A6's horizon. FX1 is measuring phone cost. TF2 checks placement of lines, pylons, substations and projects at five 10 km windows.
 
 ### B. LiDAR enhancing the model (LIDAR-1, labels by TF20)
@@ -42,11 +42,11 @@ Kept by I4. Updated 02:47Z, 7 December (machine clock). Agents cannot message th
 ## 3. Release protection (needed before 4c and every preview)
 - **The pointer is live since 01:33Z** (cosmic 4ba6e44). Drone View now serves the generation the pointer names, 202612070045-05bac4e (version 4b). The next build, 202612070132-4ba6e44, became a preview at its own address instead of going live. I4 read both back at 01:35Z. That push took the new fast path: 58 seconds from push to live, instead of about 18 minutes.
 - GV1 and IG6 are **live since 01:00Z** (cosmic 05bac4e). They bring dated generations, a SHA-256 seal per generation, a page that visibly refuses changed modules, and a rollback workflow. I4 read back the first generation, 202612070045-05bac4e, at its own address. Since 01:33Z the pointer names it.
-- The nightly rebuild at 03:41 UTC would still change live without a commit (GRIDATLAS-WAY rule 5). Flagged to the coordinator for Z1 and Z2.
+- The nightly rebuild at 03:41 UTC still runs. Since the pointer went live it cannot change which Drone View you see, only the rest of Explore Code (GRIDATLAS-WAY rule 5).
 
 ## 4. Only the owner can do
 1. Accept GridAtlas generation 202612062355 (his V9.216 with the Drone View 3D button), made live by the coordinator under delegated authority, or say "revert" (one commit: revert 1bccceba).
-2. Look at the 4c preview on the phone: https://code.globalgrid2050.com/explore-code/pilot-202612070149-a3a7650/. Promoting it is a pointer commit.
+2. Look at the Drone View 5 preview on the phone: https://code.globalgrid2050.com/explore-code/pilot-202612070246-a6ce9a7/ (4c alone: https://code.globalgrid2050.com/explore-code/pilot-202612070149-a3a7650/). Promoting either is one pointer commit.
 3. The owner's morning note is in MORNING.md (I4). It is true as of 02:15Z and will be updated before 05:15Z.
 4. Older questions still open (licence notices, hidden substations, offshore platforms): INDEX points 1, 8, 9, 11 and 20.
 Done tonight: the CVAA vaccine fold, GridAtlas pull requests 171 and 172, then generation 202612062355.
@@ -58,7 +58,7 @@ Train 5's other parts (the fingers, finding and search, the compass steering, pi
 - No pylons, flat lines, blurred ground on live: 4c.
 - LiDAR build: no site produced yet; the second build is running.
 - The upward creep in the look-round after arrival (pilot-inspect.js orbit): TF4 found it; to the walk/controls lanes.
-- The nightly 03:41 UTC rebuild without a commit.
+- The nightly 03:41 UTC rebuild without a commit: Drone View is now safe from it (pointer); the Explore Code estate is not.
 - IG5's red phone-browser groups, being sorted.
 - Unknown voltage drawn as 33 kV, and unseen things animating: fixed in D7 (READY), not live.
 
@@ -69,7 +69,7 @@ Train 5's other parts (the fingers, finding and search, the compass steering, pi
 - **READY to LIVE**: trains 3 and 3b (12 packages): median 2 h 15 min, range 1 h 01 to 3 h 38. Train 4 (live 23:00Z): B01 4 h 20 min (READY 18:40Z), N1 3 h 21 min (READY 19:39Z), N3 3 h 13 min (READY 19:47Z). The clock starts at the first queue entry, or at the READY file where a package never queued.
 - **Waiting for the browser** (the slot's own numbers at 22:24Z, ticket system since 19:53Z): a builder's run waits a median 11 min 44 s, 90th percentile 31 min 31 s, worst 39 min 57 s, for a run of about 2 min 22 s. Gates wait almost nothing. Before tickets, the median was 8 min 20 s and the worst nearly an hour. 18 of 29 builder runs were red.
 - **Integration failures on the candidate for train 4**: I1 traced 9 reds while the candidate was assembled. 4 were real package faults (landmarks colour, the place tour's timing, the card's close button covered, the place tour pushed off screen); the rest were stale tests or machine load. Z1's full browser gate: 10 of 31 suites red on the first run. One push was stopped at 22:23Z on a tester's finding, and landmarks were taken out at 22:32Z after a third form of the same tap fault.
-- **Deploy time** (GitHub, push to live): push 2 took 12 min 04 s, train 3 17 min 25 s, train 3b 17 min 43 s, train 4 17 min 46 s, train 4b 17 min 55 s, the workflow push 7fde555 15 min, the release protection 05bac4e 18 min 38 s, train 4c a3a7650 19 min 13 s (all full builds); the pointer push 4ba6e44 took the fast path in 58 s. Almost all of it is the build; the deploy itself is about 14 s.
+- **Deploy time** (GitHub, push to live): push 2 took 12 min 04 s, train 3 17 min 25 s, train 3b 17 min 43 s, train 4 17 min 46 s, train 4b 17 min 55 s, the workflow push 7fde555 15 min, the release protection 05bac4e 18 min 38 s, train 4c a3a7650 19 min 13 s, Drone View 5 a6ce9a7 17 min 24 s (all full builds); the pointer push 4ba6e44 took the fast path in 58 s. Almost all of it is the build; the deploy itself is about 14 s.
 - **Verified rollback time**: none yet. No rollback has been done on the live site; the way back has only been rehearsed on this machine (L02).
 - **READY work not yet live**: about 32 READY records after train 4 (42 before; about 10 went live, and landmarks stayed out). B11 and A7 went live in train 4b; most of the rest is in train 5. Some of the 42 are tools or documents that never ship to the page.
 
