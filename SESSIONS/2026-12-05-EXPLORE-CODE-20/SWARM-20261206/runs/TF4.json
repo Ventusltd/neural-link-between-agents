@@ -30,6 +30,11 @@
    "n": 4,
    "t": "2026-12-07T01:08:12Z",
    "text": "CORRECTION 01:12Z: my earlier note said hovering.mjs gave '46 checks passed' on four trees. That was wrong. The suite's last line counts only the passes, and every hover log also has 2 FAIL lines: untouched at 300 km and at 650 km the pitch moves 0.0170 rad in 15 s, on live, 4c, N6 and t5 at 60, 20 and uneven. T02's stop logs have 0 FAIL lines. The ci.sh run on 8e8a6ac was killed by my session's background time limit before its summary line, so there is no ci verdict yet. Investigating the pitch"
+  },
+  {
+   "n": 5,
+   "t": "2026-12-07T01:13:34Z",
+   "text": "01:20Z (1) TF1 'creep' and 'flights by name climb by themselves', classified frame by frame. I re-ran a copy of fly_f1.mjs that keeps every rise (TF1's JSON keeps the first 4), at 20 fps, on t5. find legs 2 and 3: 26 and 25 rises. 13 and 12 are the Fly there arc in flight; 13 and 13 are not in flight and fall in two bursts of 11+2 frames, exactly F1's two look-round drags. tap leg 3: all 13 rises fall in its two drags. No rise happened untouched. The drags are pilot-inspect.js's orbit after an a"
   }
  ],
  "order": "TESTFIX-20",
@@ -39,5 +44,5 @@
  "started": "2026-12-07T00:12:40Z",
  "status": "active",
  "title": "Stopping and hovering at every height",
- "updated": "2026-12-07T01:08:12Z"
+ "updated": "2026-12-07T01:13:34Z"
 }
