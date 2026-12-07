@@ -40,7 +40,7 @@
   "ready": 75,
   "stopped": 1
  },
- "generated": "2026-12-07T02:18:24Z",
+ "generated": "2026-12-07T02:18:32Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -10093,6 +10093,11 @@
      "n": 10,
      "t": "2026-12-07T02:14:37Z",
      "text": "02:14Z At the coordinator's word: ci retry withdrawn (process and wait entry gone); pkg/TF4 da65aef PARKED for train 5 in /tmp/vk/build/TF4/READY (no ci verdict, not enqueued). Next: hand my walk test and the remaining control issues (cancelled-touch drift, eye rising when looking steeply down) to WALK-2 for its new dated candidate."
+    },
+    {
+     "n": 11,
+     "t": "2026-12-07T02:18:32Z",
+     "text": "02:18Z Walk, for WALK-2. The two remaining control issues are fixed in one 41-line diff on merged 202612070054 (walk-fps.202612070054.TF4-walk2.diff; file sha256 cd76c76f). (1) GE1's B2 'cancelled-touch drift' is not a stuck thumb: the velocity eased by the capped dt (0.1 s), so on a ~1 fps software GPU a let-go took 8 s. It now eases by the real time: still in 0.8-1.0 s at 60 to 1 fps. (2) The eye rose to 2.08/2.29 m looking steeply down (MapLibre's zoom-24 limit). The look now stops at the ste"
     }
    ],
    "order": "TESTFIX-20",
@@ -10102,8 +10107,8 @@
    "started": "2026-12-07T00:12:40Z",
    "status": "active",
    "title": "Stopping and hovering at every height",
-   "turns": 11,
-   "updated": "2026-12-07T02:14:37Z",
+   "turns": 12,
+   "updated": "2026-12-07T02:18:32Z",
    "used_by": []
   },
   {
