@@ -301,6 +301,8 @@ def main(argv=None):
         elif a.cmd == 'put':
             if not os.path.isfile(a.src):
                 die('no such file: %s' % a.src)
+            if a.dest.startswith('SESSIONS/') or a.dest.startswith('/'):
+                die('refusing dest %s: dest is relative to the swarm folder, e.g. trains/4c.md or school/GA-S1.md (vaccine dest-relative-to-swarm; a SESSIONS/... dest nests the file under SWARM-20261206/SESSIONS/...)' % a.dest)
             dest_abs = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), a.dest)
             if a.dest.startswith('orders/') and os.path.exists(dest_abs) and not getattr(a, 'replace', False):
                 die('refusing to overwrite an existing order: %s (vaccine order-never-overwritten; write a new file, or pass --replace for a deliberate revision and keep the old text under a new name)' % a.dest)
