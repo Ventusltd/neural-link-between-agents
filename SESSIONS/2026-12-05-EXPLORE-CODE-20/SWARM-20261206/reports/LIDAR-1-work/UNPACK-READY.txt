@@ -1,5 +1,5 @@
 READY: LIDAR-1-UNPACK (for the coordinator to push; a workflow change)
-Branch pkg/LIDAR-1-UNPACK @ 3ccc464, on main 05bac4e. One file: .github/workflows/explore-code.yml (+36 lines, 2 steps).
+Branch pkg/LIDAR-1-UNPACK @ 9624c95, on main a3a7650 (rebased 02:1xZ; was 3ccc464 on 05bac4e; same change). One file: .github/workflows/explore-code.yml (+36 lines, 2 steps).
 What: in both deploy paths (fast, after the Drone View assemble that clears the site root; build, after "Assemble the
 site") download lidar-tr06-tiles.tar.gz from the lidar-tr06 Release (run 47726047913) and extract only its lidar/
 member into _site; keep it only if lidar/index.json exists. Anything else: nothing added, a warning, the step succeeds.
