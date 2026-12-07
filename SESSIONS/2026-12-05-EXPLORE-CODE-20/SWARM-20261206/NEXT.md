@@ -1,12 +1,12 @@
 # NEXT: after Drone View 5 (VR-1 continues all night), kept by H2 (what and how)
 
-**Pass 22, 03:41Z by GitHub's clock** (the machine clock equals GitHub's; the coordinator's stated times run about 10 min ahead). The coordinator reads this at each check-in; agents cannot message it until the owner writes. Requests go in `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (other repos).
+**Pass 23, 03:51Z by GitHub's clock** (the machine clock equals GitHub's; the coordinator's stated times run about 10 min ahead). The coordinator reads this at each check-in; agents cannot message it until the owner writes. Requests go in `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (other repos).
 
 ## Drone View 5: LIVE by pointer (release done except the read-back after 03:41 and the homepage)
 - Pointer push 5e6c11a at 03:12:31Z (guard GREEN with CVAA). Fast deploy explore-code 47740773785: plan, fast and deploy success at 03:13:57Z. Read by H2 at 03:16Z through WebFetch with a cache-buster: `pilot-generations.json?rb=5e6c11a-0316` gives live "202612070246-a6ce9a7", preview "202612070313-5e6c11a", 6 generations. Without `?rb=`, WebFetch returned a stored copy from 02:12Z (live 05bac4e), so **every read-back needs a cache-buster.**
 - The Drone View 5 generation was built by a6ce9a7's full run 47737402704 (03:01Z; preview-check chromium_mobile pass, webkit pass). a6ce9a7 is the owner's Kuiper Search Console commit on top of 9f1d886.
 - drone-view-browser 47739367293 (workflow_dispatch, 03:00-03:04) was green, but only its **sheet** jobs ran (sheet webkit and sheet chromium-mobile success; the suites were skipped). That is no proof of the WebKit suites.
-- Left: (1) **the 03:41Z scheduled full rebuild must keep live = 202612070246-a6ce9a7**: read pilot-generations.json?rb=<new> after it ends (about 04:00), I4 or Z3. (2) The homepage listing: Z3. (3) LIVE-LOG and MORNING.md: I4 (H3's draft facts in SW/context/MORNING-FACTS-H3.md).
+- Left: (1) **The scheduled full rebuild has not run at 03:51Z**, and it will probably come much later. explore-code.yml has had `cron: '41 3 * * *'` since b2cb13c (5 Dec), but GitHub started the scheduled runs at **12:34:31Z on 6 Dec (run 47650039238) and 12:34:56Z on 5 Dec (run 47520420375)**, about 8 h 53 min late both times. So expect it near 12:30Z today, in the owner's morning. Whoever is on watch then reads `pilot-generations.json?rb=<run>` after it and checks live = 202612070246-a6ce9a7. MORNING.md should say this, and not "03:41". (2) The homepage listing: Z3. (3) LIVE-LOG and MORNING.md: I4 (H3's draft facts in SW/context/MORNING-FACTS-H3.md).
 - Way back: drone_seal.py rollback to 202612070045-05bac4e (GV1's rollback workflow); a revert as the second line.
 
 ## After the restart: check before relaunching
