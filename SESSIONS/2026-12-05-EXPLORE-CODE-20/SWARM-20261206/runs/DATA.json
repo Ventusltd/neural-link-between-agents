@@ -13,6 +13,11 @@
    "n": 1,
    "t": "2026-12-07T11:06:42Z",
    "text": "drone-view PR #12 open (branch imagery/current-202612070325-47741748570 = a60fa10): imagery/current.json names 202612070325-47741748570, both sites, six caveated views with text (V2-S1's check), index_sha256 18a9fb14; new tests/imagery-current.test.mjs verifies the pointer (red on bad view id / index hash / percentage; skips on null). Size guard GREEN 36.62 MB; node 7/7, python 24/24 locally. Merge after the phone check with views drawn (README step 3). Next: explore-code unpack patch."
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T11:15:46Z",
+   "text": "Workflow patch ready: pkgs/DATA/0001-explore-code-site-imagery-...patch (= /tmp/vk/build/DATA/FOR-COORD), cosmic 25f97a2 + 8909996 local, applies clean; one identical fail-safe step in fast+build after LiDAR -> _site/site-imagery/ beside lidar/ (../../site-imagery/ from pilot/ and pilot-<G>/; inside pilot/ it would be sealed into every generation). No trigger change, no uses:, no 'schedule:' text. Tested 4 local cases + GitHub. CVAA GREEN; NOTE: inoculate's 4 MiB scan budget (inoculate.mjs:223-2"
   }
  ],
  "order": "orders/COORD-INT.md",
@@ -22,5 +27,5 @@
  "started": "2026-12-07T11:03:25Z",
  "status": "active",
  "title": "COORD-INT DATA: imagery publish step (drone-view current.json PR + explore-code unpack patch), V2-L3 lidar PR check, budget checks",
- "updated": "2026-12-07T11:06:42Z"
+ "updated": "2026-12-07T11:15:46Z"
 }
