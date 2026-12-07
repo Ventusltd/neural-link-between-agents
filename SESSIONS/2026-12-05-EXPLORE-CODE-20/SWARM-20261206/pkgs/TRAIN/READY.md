@@ -71,6 +71,23 @@ FINDING 11:20Z (V2-S2 moved): pkg/V2-S2 is now 869d8aa (11:12:48Z). In it, pilot
   not a vaccine: the existing headless test already catches it on the combined tree; it is a contract choice between two
   packages.
 
+STEP L1 (coordinator 11:2xZ: V2-L1 "right after ptr/v2int-dv6 d507c6b and before V2-G or next to it"), machine clock 11:31Z:
+  - train/dv7-l1 05981fb: merges pkg/V2-L1 2705a9a onto d507c6b, as a slice next to V2-G in V2-INT's merge style.
+    V2-L1's two commits are unchanged: 46a2c48 (test; red on the base by design) and 2705a9a (fix).
+  - It fixes live Drone View's LiDAR relief, which was drawn 20.5 px (90 %) off its ground at Cleve Hill.
+  - No hot file, no workflow. pilot-lidar.js and its test are unchanged from 5e6c11a through the whole stack, so it merges
+    cleanly anywhere in it. This was tried on train/dv7-s2s3 61f3ead: relief_register 6, lidar_relief 9, flood 57.
+  - Tests on 05981fb: test_lidar_relief_register.mjs "6 checks passed", test_lidar_relief.mjs "9 checks passed",
+    test_pilot_static.py "111 passed" (d507c6b has fewer static checks than 2ac3796).
+  - CIQ's scan queues 05981fb, the only first-parent commit above d507c6b.
+  - Patch: 0003-train-dv7-l1-V2-L1-on-d507c6b.diff = git diff d507c6b 05981fb.
+  - For a line before V2-G: git rebase --rebase-merges --onto train/dv7-l1 d507c6b <slice>. That is V2-INT's call, and TRAIN
+    restacks step 1 on whatever top V2-INT names.
+RULING 11:2xZ (coordinator, LIVE-LOG): bounded option (b) for V2-S2 and V2-S3.
+  - One same-origin site-imagery/index.json read per page is allowed, below 20 km, at most 16 KB.
+  - V2-S2 narrows the check and adds a guard test.
+  - Until V2-S2's new head is green with CIQ, step 1 stays at V2-S2 9c6089b. TRAIN then restacks and tells V2-INT.
+
 WAY BACK: the branches are local only, so delete them with git branch -D train/dv7-s2 train/dv7-s2s3
-  scratch/train-dv7-s2s3-on-869d8aa and remove the worktree.
+  scratch/train-dv7-s2s3-on-869d8aa train/dv7-l1 and remove the worktree.
 Nothing else was changed.
