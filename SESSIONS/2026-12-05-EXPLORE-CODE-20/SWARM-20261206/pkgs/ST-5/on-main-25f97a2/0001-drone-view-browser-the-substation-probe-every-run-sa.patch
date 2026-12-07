@@ -1,0 +1,414 @@
+From d037090cb769890a404c0d7ddca8cdc769202579 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:19:34 +0000
+Subject: [PATCH] drone-view-browser: the substation probe: every run says, in
+ Chromium and WebKit at 390x844, whether WebGL is available, whether the
+ substation model or the 2D fallback drew, the frame time at the owner's
+ Thorpe Marsh and Eggborough poses, and every page error (ST-5, SEE-1)
+
+Owner addenda 69, 71 (adopt See Through's code as a fresh new version, then CI/CD) and 72, and the coordinator's list for
+ST-5. None of the existing jobs prints these: the sheet prints tiles, dark share and credit; live prints tiles, credit, lit
+share and page errors.
+
+- New job "probe" (both engines; every run whatever `what` says; Run workflow with what = probe runs it alone):
+  dv.py probe TARGETS OUT LEG SITES. Two dispatch inputs: probe_targets, probe_sites (9 inputs in all; 10 once V2-QA's sheet_layers is in).
+- Sites: thorpe = the owner's 09:33 link #at=53.57809,-1.08390,68,300. eggborough = the owner's 09:37 screenshot (HDG 242,
+  AGL 320); its position is reconstructed, on GridAtlas's Drax to Eggborough line (grid_400kv vertex 11, 53.73018,-1.07702,
+  3.9 km NE of Eggborough 400 kV, bearing 242 to it). Optional: clevehill, bickerfen.
+- Targets: push and pull request: this=ref:<sha> (built with its own inject.py), live, and See Through itself
+  (st:<url>, its own #sub=<name>&view=3d link) as the reference. Dispatch: probe_targets (default live, preview=gen:preview,
+  seethrough).
+- Log lines: ST5-GL (engine, WebGL and WebGL2, renderer); ST5-PROBE per cell and window (model=webgl|2d|none|error and why,
+  requestAnimationFrame frame p50/p90/max and frames over 50 ms, Drone View's own work p95, quality and pixel ratio, lit
+  share at +3 and +10 s, page errors, the model's draw groups and clock at +1, +3, +6 and +10 s, the substation row);
+  ST5-ERRORS (page errors, console errors, failed requests by host). results/probe-<label>.json joins the summary table;
+  pictures at +3 and +10 s go in the dv-probe-<engine> artifact.
+- Model or fallback is read from See Through's own SeeThrough3D.state() (draws > 0: the WebGL model drew), the cartridge's
+  PILOT.budget.stats().subdetail {mode: webgl|2d|off|error, drew, why} (the only way a run can see the 2D fallback; asked of
+  ST-3 in the ledger), its layers-panel row (switched on when off, then timed again), and pilot-lazy metas or
+  PILOT.modules() naming it.
+- A Drone View target fails on: its page not starting, a page error, a model error. Frame time and WebGL are printed, not
+  judged (the runner has no GPU: compare targets within one job, never with a phone). See Through is printed and never
+  fails a run.
+
+Checked here: actionlint 1.7.9 clean; the embedded dv.py compiles; the same dv.py probe run on the build machine (brun,
+Chromium 158, offline bench answering GridAtlas from the local clone, no imagery or terrain) on Drone View 5 (5e6c11a),
+Drone View 6 (25f97a2) and See Through (kuiper-belt 55cd1ee): WebGL yes (llvmpipe); Drone View model=none ("no substation
+model in this build"), frame p50 33 ms; See Through model=webgl (166 draw groups, 17,873 segments at Thorpe Marsh), 0 page
+errors. Not yet run on GitHub; WebKit not runnable here.
+
+Way back: git revert this commit (or delete the probe job and the two inputs; nothing else depends on them).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .github/workflows/drone-view-browser.yml | 309 ++++++++++++++++++++++-
+ 1 file changed, 306 insertions(+), 3 deletions(-)
+
+diff --git a/.github/workflows/drone-view-browser.yml b/.github/workflows/drone-view-browser.yml
+index e384fcc..9af4e4f 100644
+--- a/.github/workflows/drone-view-browser.yml
++++ b/.github/workflows/drone-view-browser.yml
+@@ -37,6 +37,15 @@
+ # pull request pictures its own commit and the live page; Run workflow (what = sheet or both) takes sheet_targets.
+ # Cells (PNG), one contact sheet per target and engine, and per-cell tile counts (log lines IG5-SHEET) are uploaded.
+ #
++# Probe (SEE-1, owner addenda 69, 71 and 72; ST-5): on every run, whatever `what` says, both engines at 390x844 (3x, touch)
++# stand at the owner's two poses (Thorpe Marsh #at=53.57809,-1.08390,68,300; the Drax to Eggborough line at 320 m,
++# heading 242) and print, per target: is WebGL available (ST5-GL), did the substation model draw in WebGL, did the 2D
++# fallback draw, or neither (ST5-PROBE model=webgl|2d|none|error, from See Through's own SeeThrough3D.state(), the
++# cartridge's PILOT.budget.stats().subdetail, and its layers-panel row, switched on when it is off), the frame time
++# (requestAnimationFrame intervals p50/p90/max on a runner with no GPU: compare targets within one job, not with a phone)
++# and every page error (ST5-ERRORS). See Through itself (st:<url>, its own #sub=<name>&view=3d link) is the reference.
++# Run workflow with what = probe runs only this. Pictures at +3 and +10 s are uploaded as dv-probe-<engine>.
++#
+ # Actions are pinned by commit (the GridAtlas way: a mutable tag could run code inside a check everyone trusts).
+ #
+ # The way back: delete this file (git rm .github/workflows/drone-view-browser.yml). Nothing else depends on it.
+@@ -77,9 +86,9 @@ on:
+   workflow_dispatch:
+     inputs:
+       what:
+-        description: 'both (everything), drone (Drone View and engine suites), walk (walk previews and the live imagery check), sheet (satellite picture sheet)'
++        description: 'both (everything), drone (Drone View and engine suites), walk (walk previews and the live imagery check), sheet (satellite picture sheet), probe (only the substation probe, which every run also does)'
+         type: choice
+-        options: [both, drone, walk, sheet]
++        options: [both, drone, walk, sheet, probe]
+         default: both
+       walk_build:
+         description: 'Grid Explorer build for the walk journey: latest, or a dated build such as 202612062324'
+@@ -96,6 +105,12 @@ on:
+       sheet_sites:
+         description: 'Sites: thorpe, abham, clevehill, l275'
+         default: 'thorpe,abham,clevehill,l275'
++      probe_targets:
++        description: 'Substation probe targets, label=spec separated by spaces; spec = URL | gen:<id> | gen:preview | ref:<git ref> | st:<See Through URL>'
++        default: 'live=https://code.globalgrid2050.com/explore-code/pilot/ preview=gen:preview seethrough=st:https://ventusltd.github.io/kuiper-belt/see-through/'
++      probe_sites:
++        description: 'Probe poses: thorpe (owner 09:33, 68 m hdg 300), eggborough (owner 09:37, 320 m hdg 242), clevehill, bickerfen'
++        default: 'thorpe,eggborough'
+       shards:
+         description: 'Parallel jobs per engine'
+         default: '6'
+@@ -146,6 +161,8 @@ jobs:
+             python dv.py live    URL OUT LEG          (public Drone View: Esri tiles counted, credit names Esri, never 'Imagery offline')
+             python dv.py sheet   TARGETS OUT LEG [POSES [SITES]]  (satellite column of the picture sheet at ART-1/TF8's poses;
+                                                        TARGETS 'label=spec ...', spec = https://... | gen:<id>|preview|newest | ref:<git ref>)
++            python dv.py probe   TARGETS OUT LEG [SITES]  (substation probe at the owner's poses: WebGL, model or 2D fallback, frame
++                                                       time, page errors; spec as sheet, or st:<url> for See Through itself)
+             pytest -p dv ...                          (plugin: DV_ENGINE=webkit puts WebKit behind p.chromium; DV_MOBILE=1 keeps
+                                                        the phone-sized cases, 390x844 with touch for contexts that name no size,
+                                                        and leaves out cases parametrised wider than 900 px; a screenshot of every
+@@ -777,6 +794,246 @@ jobs:
+               return 1 if bad_total else 0
+ 
+ 
++          # ---------------------------------------------------------------- substation probe (SEE-1, owner addenda 69, 71 and 72; ST-5)
++          # Every run, in both engines at 390x844 (3x, touch, as an iPhone): is WebGL available; did the substation model draw
++          # (See Through's see3d.js in WebGL), did the 2D fallback draw, or neither; the frame time at the owner's poses; any page
++          # errors. Drone View targets stand where the owner's links stand (#at=lat,lon,height,heading). See Through targets
++          # (st:<url>) open its own deep link (#sub=<name>&view=3d) with its own camera, as the reference. Frame time is the
++          # requestAnimationFrame interval on GitHub's runner (no GPU: software raster and software WebGL), so compare targets
++          # inside one job and one engine; it is not a phone's number. Log lines: ST5-PROBE (one per cell and window), ST5-GL,
++          # ST5-ERRORS; results/probe-<label>.json for the summary; pictures in the dv-probe-<engine> artifact.
++          PROBE_SITES = {   # name: (lat, lon, height m, heading, See Through search name, words)
++              'thorpe': (53.57809, -1.08390, 68, 300, 'Thorpe Marsh', "Thorpe Marsh, the owner's 09:33 link #at=53.57809,-1.08390,68,300"),
++              'eggborough': (53.73018, -1.07702, 320, 242, 'Eggborough Substation',
++                             "Drax to Eggborough line 3.9 km NE of Eggborough 400 kV, the owner's 09:37 screenshot (HDG 242, AGL 320); "
++                             'position taken from the line (GridAtlas grid_400kv vertex 11, bearing 242 to the substation)'),
++              'clevehill': (51.33585, 0.93519, 150, 30, 'Cleve Hill', 'Cleve Hill 400 kV, 500 m short of the substation'),
++              'bickerfen': (52.92916, -0.21448, 150, 300, 'Bicker Fen', 'Bicker Fen 400/132 kV, 500 m short of the substation'),
++          }
++          PROBE_INIT = """(() => { if (window.__probe) return; const f = window.__probe = { t: [], dt: [] }; let last = 0;
++            const loop = (now) => { if (last) { f.t.push(now); f.dt.push(now - last); if (f.t.length > 30000) { f.t.splice(0, 15000); f.dt.splice(0, 15000); } }
++              last = now; requestAnimationFrame(loop); };
++            requestAnimationFrame(loop); })();"""
++          PROBE_FRAMES = """(a) => { const f = window.__probe || { t: [], dt: [] }, d = [];
++            for (let i = 0; i < f.t.length; i++) if (f.t[i] >= a.from && f.t[i] <= a.to) d.push(f.dt[i]);
++            d.sort((x, y) => x - y); const q = (p) => d.length ? +d[Math.min(d.length - 1, Math.floor(p * d.length))].toFixed(1) : null;
++            return { n: d.length, s: +((a.to - a.from) / 1000).toFixed(1), p50: q(0.5), p90: q(0.9), max: d.length ? +d[d.length - 1].toFixed(1) : null,
++                     long: d.filter((x) => x > 50).length }; }"""
++          PROBE_GL = """(() => { const o = { webgl2: false, webgl: false };
++            for (const k of ['webgl2', 'webgl']) { try { const c = document.createElement('canvas'), g = c.getContext(k);
++                if (!g) continue; o[k] = true;
++                if (!o.renderer) { const x = g.getExtension('WEBGL_debug_renderer_info');
++                  o.renderer = String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)).slice(0, 90); o.version = String(g.getParameter(g.VERSION)).slice(0, 50); }
++                const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } catch (e) { o.err = String(e).slice(0, 90); } }
++            return o; })()"""
++          # What drew: See Through's own API (see3d.js, kept verbatim in the cartridge), the cartridge's word through Drone View's
++          # stats extension point (PILOT.budget.statsExtra('subdetail', fn), fn() -> {mode: 'webgl'|'2d'|'off', drew, why, ...}),
++          # and the layers panel row (TF15's catalogue) whose id or title names the substation detail or See Through.
++          PROBE_STATE = r"""(() => { const o = {}, num = (v, k) => (v == null || !isFinite(+v)) ? null : +(+v).toFixed(k);
++            try { const s = window.SeeThrough3D && SeeThrough3D.state && SeeThrough3D.state();
++              if (s) { const st = s.stats || {};
++                o.see = { phase: s.phase, t: num(s.t, 2), end: num(s.end, 2), draws: s.draws, segs: s.segs, err: String(s.err || '').slice(0, 160), osm: s.osm || null,
++                          renderMs: num(s.renderMs, 2), zoom: num(s.zoom, 2), pitch: num(s.pitch, 1),
++                          stats: { top: st.top, fence: st.fence, gantries: st.gantries, busbars: st.busbars, transformers: st.transformers, towers: st.towers } }; }
++            } catch (e) { o.seeErr = String(e).slice(0, 120); }
++            try { if (window.PILOT) { o.dv = true; const b = PILOT.budget && PILOT.budget.stats ? PILOT.budget.stats() : null;
++                if (b) { o.budget = { workP50: b.workP50, workP95: b.workP95, q: b.q, dpr: b.dpr, seg: b.seg }; if (b.subdetail !== undefined) o.sub = b.subdetail; } } } catch (e) { o.budgetErr = String(e).slice(0, 120); }
++            try { const re = /sub\w*[ _-]?detail|see.?through|substation model/i, lp = window.PILOT && PILOT.layersPanel;
++              if (lp && lp.catalogue) { const c = lp.catalogue(), r = [].concat(c.grounds || [], c.layers || []).filter((r) => re.test(String(r.id) + ' ' + String(r.title || '')));
++                if (r.length) o.row = { via: 'layersPanel', id: String(r[0].id), title: String(r[0].title || ''), state: String(r[0].state), says: String(r[0].says || '').slice(0, 160) }; }
++              if (!o.row && window.PILOT && PILOT.layers) { const l = PILOT.layers().filter((l) => re.test(String(l.id) + ' ' + String(l.name || l.label || l.title || '')));
++                if (l.length) o.row = { via: 'PILOT.layers', id: String(l[0].id), title: String(l[0].name || l[0].label || l[0].title || ''), state: l[0].visible ? 'on' : 'off', says: '' }; }
++            } catch (e) { o.rowErr = String(e).slice(0, 120); }
++            try { const re = /see.?through|sub.?detail|substation.?model|see3d/i;
++              if (o.dv) { o.lazy = Array.from(document.querySelectorAll('meta[name="pilot-lazy"]')).map((m) => m.content).filter((c) => re.test(c));
++                o.mods = PILOT.modules ? PILOT.modules().map((m) => m.name).filter((n) => re.test(n)) : null; } } catch (e) {}
++            if (!o.dv) { try { const i = document.querySelector('input'); if (i) o.name = String(i.value || '').slice(0, 60);
++                o.says = String(document.body.innerText || '').replace(/\s*\n\s*/g, ' | ').slice(0, 220); } catch (e) {} }
++            o.canvases = Array.from(document.querySelectorAll('canvas')).filter((c) => c.width && c.height && c.getBoundingClientRect().width > 0).length;
++            return o; })()"""
++          PROBE_ON = """(a) => { try { const lp = window.PILOT && PILOT.layersPanel;
++              if (a.via === 'layersPanel' && lp && lp.set) return Promise.resolve(lp.set(a.id, true)).then((r) => 'layersPanel.set: ' + JSON.stringify(r === undefined ? null : r).slice(0, 100), (e) => 'refused: ' + String(e).slice(0, 100));
++              if (window.PILOT && PILOT.setLayerVisible) { PILOT.setLayerVisible(a.id, true); return 'PILOT.setLayerVisible'; }
++              return 'no way to switch it on'; } catch (e) { return 'threw: ' + String(e).slice(0, 100); } }"""
++
++
++          def _model(st):
++              """webgl | 2d | error | none, and the evidence in words."""
++              sub, see = st.get('sub'), st.get('see')
++              if isinstance(sub, dict) and sub.get('mode'):
++                  m = str(sub['mode']).lower()
++                  kind = 'webgl' if m == 'webgl' else '2d' if m in ('2d', 'canvas', 'fallback') else 'error' if m == 'error' else 'none'
++                  return kind, 'cartridge: mode=%s drew=%s why=%s' % (m, sub.get('drew'), str(sub.get('why') or '')[:90])
++              if see:
++                  if see.get('err'):
++                      return 'error', 'see3d err: %s' % see['err'][:110]
++                  if (see.get('draws') or 0) > 0:
++                      return 'webgl', 'see3d drew %s groups, %s segments (phase %s, t %s of %s s)' % (see.get('draws'), see.get('segs'), see.get('phase'), see.get('t'), see.get('end'))
++                  return 'none', 'see3d open, nothing drawn yet (phase %s)' % see.get('phase')
++              if st.get('dv'):
++                  if st.get('lazy') or st.get('mods'):
++                      return 'none', 'nothing drawn here: this build declares %s, loaded %s' % (st.get('lazy') or '-', st.get('mods') or 'none')
++                  return 'none', 'no substation model in this build (no SeeThrough3D, no PILOT.budget.stats().subdetail, no module named for it)'
++              return 'none', "See Through's 3D view is not open (page says: %s)" % (st.get('says') or '')[:120]
++
++
++          def _fr(f):
++              return 'frame_p50=%s p90=%s max=%s n=%s long=%s' % (f.get('p50'), f.get('p90'), f.get('max'), f.get('n'), f.get('long')) if f else 'frame=none'
++
++
++          def _probe_cell(ctx, kind, url, site, d, label, leg):
++              """One page: open, find the start, sample the state at +1, +3, +6 and +10 s, time the frames, switch the substation row on
++              if it is there and off (Drone View), and time again. Returns the cell's record; prints ST5-PROBE lines."""
++              la, lo, h, hdg, stname, words = PROBE_SITES[site]
++              import urllib.parse
++              pg = ctx.new_page(); errs, cons, fails = [], [], {}
++
++              def on_console(m):
++                  if m.type == 'error':
++                      cons.append(m.text[:200])
++
++              def on_fail(r):
++                  h = urllib.parse.urlsplit(r.url).netloc or r.url[:40]
++                  fails[h] = fails.get(h, 0) + 1
++              pg.on('pageerror', lambda e: errs.append(str(e)[:240]))
++              pg.on('console', on_console)
++              pg.on('requestfailed', on_fail)
++              c = {'site': site, 'kind': kind, 'words': words, 'windows': []}
++              now = lambda: pg.evaluate('performance.now()')
++
++              def until(t_ms):
++                  while True:
++                      left = t_ms - now()
++                      if left <= 0:
++                          return
++                      pg.wait_for_timeout(min(500, left))
++
++              def shot(name):
++                  p = d / ('%s_%s_%s.png' % (label, site, name))
++                  try:
++                      png = pg.screenshot(path=str(p))
++                      return {'png': p.name, 'lit': _lit(png)}
++                  except Exception as e:
++                      return {'png': None, 'error': str(e)[:100]}
++
++              def window(name, t0):
++                  """Samples at +1, +3, +6, +10 s from t0, pictures at +3 and +10 s, frames timed over +0.5 to +10 s."""
++                  tl, pics = [], {}
++                  for s in (1, 3, 6, 10):
++                      until(t0 + s * 1000)
++                      st = pg.evaluate(PROBE_STATE); tl.append({'s': s, 'state': st})
++                      if s in (3, 10):
++                          pics[s] = shot('%s_%ds' % (name, s))
++                  fr = pg.evaluate(PROBE_FRAMES, {'from': t0 + 500, 'to': t0 + 10000})
++                  last = tl[-1]['state']; model, why = _model(last)
++                  anim = ' '.join('%ds:%s/%s' % (x['s'], (x['state'].get('see') or {}).get('draws', '-'), (x['state'].get('see') or {}).get('t', '-')) for x in tl)
++                  w = {'window': name, 'frames': fr, 'model': model, 'why': why, 'timeline': tl, 'pictures': pics,
++                       'budget': last.get('budget'), 'row': last.get('row')}
++                  c['windows'].append(w)
++                  b = last.get('budget') or {}
++                  print('ST5-PROBE %s %s %-10s %-8s webgl=%s model=%s %s work_p95=%s q=%s dpr=%s lit3=%s lit10=%s errors=%d | %s | draws/t %s%s' % (
++                      leg, label, site, name, c.get('webgl', '?'), model, _fr(fr), b.get('workP95', '-'), b.get('q', '-'), b.get('dpr', '-'),
++                      (pics.get(3) or {}).get('lit'), (pics.get(10) or {}).get('lit'), len(errs), why[:150], anim,
++                      (' | row %s=%s "%s"' % (last['row']['id'], last['row']['state'], last['row'].get('says', '')[:80])) if last.get('row') else ''), flush=True)
++                  return w
++
++              try:
++                  if kind == 'seethrough':
++                      pg.goto(url.split('#')[0] + '#sub=%s&view=3d' % urllib.parse.quote(stname), wait_until='load', timeout=60000)
++                      if not re.search(r'/\d{12}/', pg.url):   # see-through/ forwards to its newest dated folder, the hash kept
++                          pg.wait_for_url(re.compile(r'/\d{12}/'), timeout=30000)
++                      pg.wait_for_load_state('load')
++                      gl = pg.evaluate(PROBE_GL)
++                      c['webgl'] = 'yes' if (gl.get('webgl') or gl.get('webgl2')) else 'no'; c['gl'] = gl
++                      t_load = now()
++                      try:   # the deep link searches, flies, then opens the 3D view; the model builds when its data has come
++                          pg.wait_for_function('(window.SeeThrough3D && SeeThrough3D.state && SeeThrough3D.state() && SeeThrough3D.state().phase !== "loading")'
++                                               ' || /CANNOT DRAW THE REAL MAP/.test(document.body.innerText)', polling=200, timeout=90000)
++                          st = pg.evaluate(PROBE_STATE)
++                          c['start'] = ('model built %.1f s after load' % ((now() - t_load) / 1000)) if st.get('see') else \
++                              'the page says it cannot draw the map (WebGL): %s' % (st.get('says') or '')[:120]
++                      except Exception:
++                          st = pg.evaluate(PROBE_STATE)
++                          c['start'] = '3D view %s after 90 s' % ('still loading' if st.get('see') else 'never opened')
++                      c['name'] = pg.evaluate(PROBE_STATE).get('name')
++                      print('ST5-PROBE %s %s %-10s start: %s; the search box says %r' % (leg, label, site, c['start'], c['name']), flush=True)
++                      window('arrival', now())
++                  else:
++                      pg.goto(url.split('#')[0] + '#at=%.5f,%.5f,%d,%d' % (la, lo, h, hdg), wait_until='load', timeout=60000)
++                      gl = pg.evaluate(PROBE_GL)
++                      c['webgl'] = 'yes' if (gl.get('webgl') or gl.get('webgl2')) else 'no'; c['gl'] = gl
++                      pg.wait_for_function('window.PILOT && PILOT.debug && PILOT.debug().ready', timeout=60000)
++                      c['start'] = 'Drone View ready'
++                      w = window('arrival', now())
++                      row = w.get('row')
++                      if row and row.get('state') not in ('on', 'loading'):
++                          said = pg.evaluate(PROBE_ON, row); c['switched'] = said
++                          print('ST5-PROBE %s %s %-10s switch %s (%s) on: %s' % (leg, label, site, row['id'], row.get('via'), said), flush=True)
++                          window('row_on', now())
++              except Exception as e:
++                  c['error'] = str(e)[:240]
++                  print('ST5-PROBE %s %s %-10s ERROR %s' % (leg, label, site, c['error']), flush=True)
++              c['page_errors'] = errs[:10]; c['console_errors'] = cons[:10]; c['failed_hosts'] = dict(sorted(fails.items(), key=lambda x: -x[1])[:6])
++              if errs or cons or fails:
++                  print('ST5-ERRORS %s %s %-10s page=%d console=%d failed_requests=%s%s%s' % (
++                      leg, label, site, len(errs), len(cons), json.dumps(c['failed_hosts']),
++                      (' | page: ' + ' || '.join(errs[:3])) if errs else '', (' | console: ' + ' || '.join(cons[:3])) if cons else ''), flush=True)
++              pg.close()
++              return c
++
++
++          def probe(targets, out, leg, sites='thorpe,eggborough', repo='cosmic', base='https://code.globalgrid2050.com/explore-code'):
++              """Every target x site in one engine at 390x844 (3x, touch): WebGL, model or fallback, frame time, page errors."""
++              from playwright.sync_api import sync_playwright
++              out = Path(out); work = out / 'build'; work.mkdir(parents=True, exist_ok=True)
++              sites = [x for x in sites.split(',') if x in PROBE_SITES]
++              items = [t.split('=', 1) if '=' in t else (re.sub(r'\W+', '_', t)[:20], t) for t in re.split(r'[\s,]+', targets.strip()) if t]
++              bad_total = 0
++              with sync_playwright() as p:
++                  b = (p.webkit if leg == 'webkit' else p.chromium).launch()
++                  print('ST5-GL %s browser %s %s' % (leg, b.browser_type.name, b.version), flush=True)
++                  for label, spec in items:
++                      kind = 'seethrough' if spec.startswith('st:') else 'droneview'
++                      try:
++                          url, words = (spec[3:], 'See Through, its own deep link and camera') if kind == 'seethrough' else _resolve(spec, repo, str(work), base)
++                      except Exception as e:
++                          url, words = None, 'could not prepare %s: %s' % (spec, str(e)[:200])
++                      print('ST5-PROBE %s %s: %s -> %s' % (leg, label, words, url), flush=True)
++                      res = {'suite': 'probe:' + label, 'leg': leg, 'target': spec, 'url': url, 'words': words, 'flaky': [], 'fixed_waits': 0, 'left_out': []}
++                      if not url:
++                          res.update(status='error', counts={'tests': 1, 'failures': 1, 'errors': 0, 'skipped': 0}, failed=[words])
++                      else:
++                          ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, has_touch=True, is_mobile=True)
++                          ctx.add_init_script(PROBE_INIT)
++                          d = out / 'probe' / label; d.mkdir(parents=True, exist_ok=True)
++                          build = {}
++                          if kind == 'droneview':
++                              try:
++                                  r = ctx.request.get(url.split('#')[0].rsplit('/', 1)[0] + '/build.json', headers={'Cache-Control': 'no-cache'})
++                                  build = r.json() if r.ok else {}
++                              except Exception:
++                                  pass
++                          cells = [_probe_cell(ctx, kind, url, s, d, label, leg) for s in sites]
++                          ctx.close()
++                          if cells and cells[0].get('gl'):
++                              g = cells[0]['gl']
++                              print('ST5-GL %s %s webgl=%s webgl2=%s renderer=%r version=%r%s' % (leg, label, g.get('webgl'), g.get('webgl2'), g.get('renderer'), g.get('version'),
++                                    (' err=' + g['err']) if g.get('err') else ''), flush=True)
++                          bad = ['%s: %s' % (c['site'], c['error']) for c in cells if c.get('error')]
++                          bad += ['%s: %d page errors' % (c['site'], len(c['page_errors'])) for c in cells if c.get('page_errors')]
++                          bad += ['%s %s: model error: %s' % (c['site'], w['window'], w['why']) for c in cells for w in c.get('windows', []) if w['model'] == 'error']
++                          if kind == 'seethrough':   # the reference page is printed in full but never turns a Drone View run red
++                              res['reference_notes'], bad = bad, []
++                          res.update(status='failed' if bad else 'passed', build={k: build.get(k) for k in ('sha', 'built_utc', 'release') if k in build},
++                                     cells=cells, counts={'tests': len(cells), 'failures': len(bad), 'errors': 0, 'skipped': 0}, failed=bad)
++                          print('IG5-DV %s probe:%s %s cells=%d failed=%d sha=%s' % (leg, label, res['status'].upper(), len(cells), len(bad), build.get('sha')), flush=True)
++                      bad_total += 1 if res['status'] != 'passed' else 0
++                      (out / 'results').mkdir(parents=True, exist_ok=True)
++                      (out / 'results' / ('probe-%s.json' % label)).write_text(json.dumps(res, indent=1))
++                  b.close()
++              return 1 if bad_total else 0
++
++
+           # ---------------------------------------------------------------- pytest plugin (loaded with -p dv)
+           _launched = []
+           _CHROMIUM_ONLY = ('executable_path', 'channel', 'args', 'ignore_default_args', 'chromium_sandbox')
+@@ -909,6 +1166,8 @@ jobs:
+                   sys.exit(live(args[0], args[1], args[2]))
+               elif cmd == 'sheet':
+                   sys.exit(sheet(args[0], args[1], args[2], *(args[3:])))
++              elif cmd == 'probe':
++                  sys.exit(probe(args[0], args[1], args[2], *(args[3:])))
+               elif cmd == 'summary':
+                   sys.stdout.write(summary(args[0]))
+               else:
+@@ -1155,8 +1414,52 @@ jobs:
+           if-no-files-found: ignore
+           retention-days: 30
+ 
++  probe:
++    needs: plan
++    runs-on: ubuntu-24.04
++    timeout-minutes: 25
++    strategy:
++      fail-fast: false
++      matrix:
++        leg:
++          - { name: chromium-mobile, browser: chromium }
++          - { name: webkit, browser: webkit }
++    name: probe ${{ matrix.leg.name }}
++    steps:
++      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++        with:
++          persist-credentials: false
++      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
++        with:
++          python-version: '3.12'
++      - name: Playwright browsers cache
++        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
++        with:
++          path: ~/.cache/ms-playwright
++          key: pw-${{ runner.os }}-ubuntu-24.04-${{ env.PW_VERSION }}-${{ matrix.leg.browser }}
++      - run: pip install pillow playwright==${{ env.PW_VERSION }} && python -m playwright install --with-deps ${{ matrix.leg.browser }}
++      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
++        with:
++          name: dv-tool
++          path: ${{ runner.temp }}/dv
++      - name: Substation probe at the owner's poses (WebGL, model or fallback, frame time, page errors)
++        env:
++          TARGETS: ${{ inputs.probe_targets || format('this=ref:{0} live=https://code.globalgrid2050.com/explore-code/pilot/ seethrough=st:https://ventusltd.github.io/kuiper-belt/see-through/', github.sha) }}
++          SITES: ${{ inputs.probe_sites || 'thorpe,eggborough' }}
++          LEG: ${{ matrix.leg.name }}
++        run: python "$RUNNER_TEMP/dv/dv.py" probe "$TARGETS" dv-out "$LEG" "$SITES" .
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
++        if: always()
++        with:
++          name: dv-probe-${{ matrix.leg.name }}
++          path: |
++            dv-out/probe
++            dv-out/results
++          if-no-files-found: ignore
++          retention-days: 30
++
+   summary:
+-    needs: [plan, browser, walk, live, sheet]
++    needs: [plan, browser, walk, live, sheet, probe]
+     if: always() && needs.plan.result == 'success'
+     runs-on: ubuntu-24.04
+     timeout-minutes: 5
+-- 
+2.43.0
+
