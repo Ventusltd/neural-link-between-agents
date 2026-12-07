@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:4xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:5xZ by the machine clock.
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -70,6 +70,13 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
   * The place for the word is the pylons row of the views and layers panel (TF15, addendum 62): LAYER_WORDS in
     model_words.mjs, and checkLayerRow(text, state, id) asks a model layer's row for a provenance word (pkg/TF20-4 f559698).
   WebKit: not run (this machine has Chromium only).
+
+- pkg/TF20-4 (on 4c a3a7650; one branch, one ci.sh run): the card fix and "Where am I" (cherry-picked from pkg/TF20), the
+  model-label words and checks (from pkg/TF20-2), model layer rows need a provenance word (f559698), and the owner's second
+  honesty label on the grid cards: "Illustrative public-data model; not live; not a connection study." (dac6fa3). The
+  core-card hunk carries the same line. Re-swept 4c a3a7650 (ART-1's towers in): no 0 for unknown, no praise, every pylon text
+  says "estimated" except "Pylons are drawn below 2,500 m above the ground and when not flying fast", which says when they are
+  drawn and matches what is drawn.
 
 ## Model labels (VR-1 lane B): where each part stands
 - Pylons, 4c: procedural and labelled ("estimated positions", "drawn by voltage class, not surveyed"). The label sits at the end of the
