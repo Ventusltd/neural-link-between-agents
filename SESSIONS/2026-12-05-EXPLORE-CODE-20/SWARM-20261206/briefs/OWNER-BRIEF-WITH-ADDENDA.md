@@ -378,3 +378,11 @@ Coordinator: nothing is withdrawn; new looks are added, never swapped in. Drone 
 "What would I also be epic is to request a more recent satellite image scan of an area under construction to monitor progress, if you survey the estate ChatGPT may have done this work already on little crow solar farm, the idea is if we can update procedurally a small grid area let's say 5X5KM we can monitor real construction progress unless the satellite is newer, this could support lidar and virtual reality and net zero tracking vs the top 2000 REPD projects IDs available via pipeline news and already with gridaltas deep map links built in that go to the exact area and fire ventus grid engine in straight lines"
 
 Coordinator: orders/SAT-1.md (study and pilot tonight, not in the freeze).
+
+## Addendum 64 (01:29 and 01:30, owner, verbatim)
+
+"Or if environment agency lidar satelite or EUMETSAT is more recently - ChatGPT definitely did this work and the issue was cloud cover but we did it before if you use code explorer tools to find it and or python git scans"
+
+"Imagine how EPC - drone warp speed arrives - you scan for more image views (remember always additional views, not removing) and then you see flashes of different conditions onsite especially flood monitoring could be valuable"
+
+Coordinator: SAT-1 extends to site conditions on arrival: a set of dated image views to flick through (Sentinel-2 optical, Wayback history, radar for flood through cloud), plus flood context (EA flood zones; EA flood warnings where live). Always added views, never replacing; every view dated and labelled; nothing called live unless it is.
