@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 04:47Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 05:06Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View 5 is live since 03:13:57Z** (GitHub clock), by a pointer commit (cosmic 5e6c11a). The live generation is 202612070246-a6ce9a7; the previous one, 202612070045-05bac4e (4b), stays published as the way back. Evidence: deploy run 47740773785's log says "live 202612070246-a6ce9a7". The fast path took 1 min 25 s from push to deploy. **Read back at 03:18 to 03:19Z** by IG5's live check (run 47741365844, GitHub's phone browsers, real network): the served build.json names a6ce9a7 in both Chromium and WebKit; satellite tiles load (76 and 64, none failed); the credit names Esri; the picture is not black (65% and 73% of pixels lit); no page errors. An earlier live job (run 47740773735) read the page 20 seconds before the deploy finished, so it saw 4b. Read back again at 04:02Z (run 47746301105): still a6ce9a7, in both engines. I4's own page reads need an approval that nobody can give tonight.
@@ -57,7 +57,13 @@ Kept by I4. Updated 04:47Z, 7 December (machine clock, which equals GitHub's). I
 5. Older questions still open (licence notices, hidden substations, offshore platforms): INDEX points 1, 8, 9, 11 and 20.
 Done tonight: the CVAA vaccine fold, GridAtlas pull requests 171 and 172, then generation 202612062355.
 
-## 4b. Waiting in other repositories
+## 4b. Waiting for the coordinator
+- Drone View 5b (I5, candidate d027a44: PF1, the shell parts SHELL-1a/b/c, Walk here pointed at 202612070220, TF2-4, TF15's layers panel, TF20-5, the lazy-module test fix): ci.sh and the vaccines green; waiting for two rulings (SHELL-1c; one Pylons row or two).
+- ENGINE-1-D7 (ec6ded9) READY for I5: the unknown-voltage colour and the animation of unseen things, fixed in the engine package.
+- The homepage listing fix (globalgrid2050 #260, checks green), still open.
+- LiDAR merges, in order: drone-view #5, data-grid-gb #22, drone-view #6, data-grid-gb #23 (LIDAR-1 has handed back).
+
+## 4c. Other repositories
 - Grid Explorer: #253 (the guard), #258 and #259 are merged. Promoting a walk build to the main link is a separate step.
 - **DATA-1 done**: the owner said "Push it" at 03:26Z. The search plane (partitioned Parquet for DuckDB, a manifest per dataset, a query module, 16 tests, a size guard) is merged in the drone-view repository as pull request 7 (merge 642a730b, 03:28:59Z).
 - For the owner to decide: Grid Explorer's bar button "Walk" is still a 10 m/s glide (the real walk is View, then First person, or V). Renaming it "Glide" is his call.
