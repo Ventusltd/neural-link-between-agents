@@ -1,0 +1,85 @@
+{
+ "about": "SHELL-2: a dry run of the \"shell change\" record that SHELL-1a's pointer move will need, with the real trees and the real",
+ "steps": [
+  {
+   "1 live 4b": {
+    "generation": "202612070045-05bac4e",
+    "shell": "8dd0c581b38fc0d7"
+   }
+  },
+  {
+   "2 DV5 preview": {
+    "generation": "202612070300-6a0a960",
+    "live": "202612070045-05bac4e"
+   }
+  },
+  {
+   "3 DV5 live (main drone_seal)": {
+    "shell": "863dadc67001c95d",
+    "previous_generation": "202612070045-05bac4e",
+    "has previous_shell key": false,
+    "has shell_change key": false
+   }
+  },
+  {
+   "4 deploy landing SHELL-1c (7b1798c): publish": {
+    "generation": "202612070400-d3e9f6f",
+    "live": "202612070300-6a0a960",
+    "result": "published"
+   }
+  },
+  {
+   "4b the same pointer and site under IG6 first cut gate": [
+    "the shell changed (8dd0c581b38fc0d7 -> 863dadc67001c95d) and no \"shell change\" record names that change (drone_seal.py live --shell-change REASON --ruling-by coordinator|owner)"
+   ]
+  },
+  {
+   "4c rollback from DV5 pointer, first cut": "REFUSED: drone_seal REFUSED: generation 202612070045-05bac4e changes the shell (863dadc67001c95d -> 8dd0c581b38fc0d7). A shell change is an event: give --shell-change \"t"
+  },
+  {
+   "5a SHELL-1a live without a record": "REFUSED: drone_seal REFUSED: generation 202612070400-d3e9f6f changes the shell (863dadc67001c95d -> 8d63060c62111fa9). A shell change is an event: give --shell-change \"the reason\" and --ruling-by coordinator|owner."
+  },
+  {
+   "5b SHELL-1a live with the record": {
+    "shell_change": {
+     "from": "863dadc67001c95d",
+     "to": "8d63060c62111fa9",
+     "kind": "change",
+     "reason": "cartridge isolation boundary (SHELL-1 a): a cartridge that throws while it starts, or 3 times in 10 s, is switched off by itself with one plain line on screen and the rest runs; a cartridge may name itself (PILOT.module title)",
+     "ruling": {
+      "by": "coordinator",
+      "note": "DRY RUN by SHELL-2: not a ruling"
+     }
+    },
+    "previous_shell": "863dadc67001c95d",
+    "gate --site": "pass"
+   }
+  },
+  {
+   "5c pilot-state.md line": [
+    "- Shell change: `863dadc67001c95d` \u2192 `8d63060c62111fa9` (change): cartridge isolation boundary (SHELL-1 a): a cartridge that throws while it starts, or 3 times in 10 s, is switched off by itself with one plain line on screen and the rest runs; a cartridge may name itself (PILOT.module title); ruling by coordinator"
+   ]
+  },
+  {
+   "6 rollback": {
+    "generation": "202612070300-6a0a960",
+    "shell_change": {
+     "from": "8d63060c62111fa9",
+     "to": "863dadc67001c95d",
+     "kind": "rollback",
+     "reason": "rollback to 202612070300-6a0a960, live before 202612070400-d3e9f6f; its shell was live then",
+     "ruling": {
+      "by": "rollback"
+     }
+    },
+    "gate --site": "pass"
+   }
+  },
+  {
+   "6b rollback from the DV5 pointer (made before the rule), 7b1798c": {
+    "generation": "202612070045-05bac4e",
+    "kind": "rollback"
+   }
+  }
+ ]
+}
