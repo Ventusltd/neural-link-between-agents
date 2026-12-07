@@ -1,0 +1,105 @@
+start 03:15:42Z e158dd6 on origin/main 5e6c11a (Drone View 5 live)
+ci.sh: waiting up to 3600 s for /tmp/vk/build/locks/ci.lock at priority 3, 5 in the queue (running: 26625 03:14:43Z p2 /tmp/vk/build/wt/I5-ci-b5)
+ci.sh 2026-12-07T03:42:13Z sha e158dd60a48dd79470b3d5c4e7b6845d4d9be7ba
+ci.sh: tree /tmp/vk/build/wt/MOD-1 at e158dd6; 29 jobs, 2 at a time; expected failures listed apart; logs /tmp/vk/build/MOD-1/ci-out-dv5
+  done gate:test_names_match_the_way_people_type in 16.2 s (rc 0)
+  done rules in 15.5 s (rc 0)
+  done four-views in 7.7 s (rc 0)
+  done gate in 49.7 s (rc 0)
+  done headless:arrival_inspect in 11.2 s (rc 0)
+  done headless:back_gridatlas_label in 2.1 s (rc 0)
+  done headless:card_not_live in 1.9 s (rc 0)
+  done headless:duplicate_label in 1.9 s (rc 0)
+  done headless:art1_gate in 12.0 s (rc 0)
+  done headless:ground_unknown_words in 1.0 s (rc 0)
+  done headless:h13_voltages in 4.5 s (rc 0)
+  done headless:ground in 11.6 s (rc 0)
+  done headless:h17_grid_off in 1.9 s (rc 0)
+  done headless:hudfold in 1.6 s (rc 0)
+  done headless:imagery_retry in 2.2 s (rc 0)
+  done headless:lod_units in 0.1 s (rc 0)
+  done headless:model_labels in 1.0 s (rc 0)
+  done headless:lidar_relief in 4.7 s (rc 0)
+  done headless:no_tower_coarse in 2.4 s (rc 0)
+  done headless:need in 7.0 s (rc 0)
+  done headless:pylons_row in 3.0 s (rc 0)
+  done headless:repd_zero_not_stated in 0.8 s (rc 0)
+  done headless:selfcheck in 1.5 s (rc 0)
+  done headless:stray_line in 1.0 s (rc 0)
+  done headless:wide_kinds in 5.0 s (rc 0)
+  done headless:pylons in 26.2 s (rc 0)
+  done journey:gridatlas_round_trip in 17.3 s (rc 0)
+  done syntax in 0.7 s (rc 0)
+  done sweep:48 files in 58.4 s (rc 1)
+
+== jobs (fixed order)
+green    syntax                          0.7 s  88 .js/.mjs and 75 .py files
+green    gate                           49.7 s  205 passed, 5 skipped, 41 deselected, 1 xfailed; GREEN
+green    gate:test_names_match_the_way_people_type   16.2 s  1 passed
+NOT RUN  sweep (left out)                0.0 s  tools/explore/theme/test_seethrough.py::IndexEvidence::test_every_match_is_on_its_line: 36 s alone, See Thr...
+green    sweep:48 files                 58.4 s  2 failed, 212 passed, 393 skipped, 1 deselected, 2 xfailed, 6 errors; fixed since the baseline: 1
+green    rules                          15.5 s  14 passed, 4 xfailed
+green    headless:arrival_inspect       11.2 s  ok 11.05 s arrival and inspection (recordings B, C, E, F): 23 checks passed in 10.88 s
+green    headless:art1_gate             12.0 s  ok 11.97 s ART-1 gate (lattice towers and raised conductors at the benchmark places): 99 checks passed in 1...
+green    headless:back_gridatlas_label    2.1 s  ok 2.07 s back: the top-left link says where it goes after a GridAtlas hand-off: 9 checks passed in 1.99 s
+green    headless:card_not_live          1.9 s  ok 1.81 s cards say illustrative public data, not live (TF20): 23 checks passed, 1 xfail in 1.70 s
+green    headless:duplicate_label        1.9 s  ok 1.81 s duplicate label (one place, one name): 7 checks passed in 1.70 s
+green    headless:ground                11.6 s  ok 11.55 s ground views: the stylised grid kept, imagery off, the slate ground (TF1): 20 checks passed in 1...
+green    headless:ground_unknown_words    1.0 s  ok 0.98 s no "above ground" where the ground is unknown (TF20): 7 checks passed in 0.89 s
+green    headless:h13_voltages           4.5 s  ok 4.43 s H13 (four voltages at street, regional and national height): 18 checks passed in 4.35 s
+green    headless:h17_grid_off           1.9 s  ok 1.84 s H17 (GRID off: no line, tower or dot anywhere): 16 checks passed in 1.73 s
+green    headless:hudfold                1.6 s  ok 1.46 s hudfold (the phone tap that folds the flight details, as a cartridge): 8 checks passed in 1.29 s
+green    headless:imagery_retry          2.2 s  ok 2.16 s satellite imagery comes back after a weak start (TF1, H1): 3 checks passed in 2.10 s
+green    headless:lidar_relief           4.7 s  ok 4.62 s LiDAR relief layer over the satellite in TR06 (LIDAR-1): 9 checks passed in 4.51 s
+green    headless:lod_units              0.1 s  ok 0.03 s lod units: 7 checks passed
+green    headless:model_labels           1.0 s  ok 0.98 s model labels: measured, LiDAR-derived, procedural (TF20): 6 checks passed, 8 xfail in 0.92 s
+green    headless:need                   7.0 s  ok 6.94 s need (modules fetched when first needed): 9 checks passed in 6.73 s
+green    headless:no_tower_coarse        2.4 s  ok 2.31 s no tower on the coarse copy: 53 checks passed
+green    headless:pylons                26.2 s  ok 26.17 s pylons (at the mapped points of overhead lines): 39 checks passed in 26.05 s
+green    headless:pylons_row             3.0 s  ok 2.96 s the GRID panel's Pylons row: a way back to the stylised grid without pylons: 5 checks passed in 2...
+green    headless:repd_zero_not_stated    0.8 s  ok 0.78 s REPD: capacity not stated reads not stated, never 0 MW (TF20): 9 checks passed in 0.72 s
+green    headless:selfcheck              1.5 s  ok 1.48 s self-check: 26 checks passed in 1.43 s
+green    headless:stray_line             1.0 s  ok 0.99 s stray line (GRID off over London): 16 checks passed in 0.94 s
+green    headless:wide_kinds             5.0 s  ok 4.92 s wide kinds (132 and 66 kV at every height): 34 checks passed in 4.83 s
+green    journey:gridatlas_round_trip   17.3 s  headless TF15 GridAtlas to 3D and back: 171 checks passed in 17.20 s
+green    four-views                      7.7 s  law in tree; all checks passed  [lane copy /tmp/vk/build/A7/headless]
+
+== broken (0): one line each: job | test | file:line | owner | what
+
+== expected (16): a check whose package has not landed; they do not fail the run (QA_STRICT=1 makes them fail)
+EXPECTED  gate | test_pilot_release.py::test_r22_deploy_waits_for_the_pilot_gate | tools/explore/theme/test_pilot_release.py:169 | waits for B10,WP01 | not committed yet: B10 HUNKS/explore-code.yml.diff (WP01 or the owner): pilot-gate job before build
+EXPECTED  sweep:48 files | tools/explore/theme/test_pilot_hwy_perf.py::test_fix3_lines3d_pool_and_no_per_band_dash | tools/explore/theme/test_pilot_hwy_perf.py:? | unowned | PERF fix 3 not folded yet (hunk /tmp/vk/build/WP14/HUNKS/WP15-pilot-lines3d-fix3.diff for WP15): setLineDash inside a per-band loop: 0; takes from the shared pool: False
+EXPECTED  sweep:48 files | tools/explore/theme/test_pilot_hwy_perf.py::test_fix7_offline_prefetch_pauses_during_a_jump | tools/explore/theme/test_pilot_hwy_perf.py:? | unowned | PERF fix 7 not folded yet (hunk /tmp/vk/build/WP14/HUNKS/WP36-pilot-offline-fix7.diff for WP36): pilot-offline.js never asks PILOT.budget.jumping()
+EXPECTED  sweep:48 files | tools/explore/theme/test_pilot_legibility.py::test_tokens_defined_once_in_core_css | tools/explore/theme/test_pilot_legibility.py:45 | unowned (known) | KNOWN red on base/3 (ci_baseline.txt): FAILED AssertionError: pilot-highway.css redefines shared tokens (keep them in pilot.css only): ['--ga-glass'] assert not ['--ga-glass']
+EXPECTED  sweep:48 files | tools/explore/theme/test_pilot_legibility.py::test_legible_layer_loads_last_and_core_places_labels | tools/explore/theme/test_pilot_legibility.py:51 | unowned (known) | KNOWN red on base/3 (ci_baseline.txt): FAILED AssertionError: pilot-legible.css must be the last module stylesheet: ['pilot-arrival.css', 'pilot-compass.css', 'pilot-offline.css'] assert (['pilot-sheet.css', 'pilot-go...
+EXPECTED  sweep:48 files | tools/explore/theme/test_pilot_lightning.py::test_parity_with_reference_engine_on_a_real_flash | tools/explore/theme/test_pilot_lightning.py:100 | unowned (known) | KNOWN red on base/3 (ci_baseline.txt): ERROR failed on setup with "ImportError: no browser in ci.sh"
+EXPECTED  sweep:48 files | tools/explore/theme/test_pilot_lightning.py::test_empty_dataset | tools/explore/theme/test_pilot_lightning.py:100 | unowned (known) | KNOWN red on base/3 (ci_baseline.txt): ERROR failed on setup with "ImportError: no browser in ci.sh"
+EXPECTED  sweep:48 files | tools/explore/theme/test_pilot_lightning.py::test_polygon_and_multipolygon_locations | tools/explore/theme/test_pilot_lightning.py:100 | unowned (known) | KNOWN red on base/3 (ci_baseline.txt): ERROR failed on setup with "ImportError: no browser in ci.sh"
+EXPECTED  sweep:48 files | tools/explore/theme/test_pilot_lightning.py::test_voltage_filter | tools/explore/theme/test_pilot_lightning.py:100 | unowned (known) | KNOWN red on base/3 (ci_baseline.txt): ERROR failed on setup with "ImportError: no browser in ci.sh"
+EXPECTED  sweep:48 files | tools/explore/theme/test_pilot_lightning.py::test_tie_order_matches_reference | tools/explore/theme/test_pilot_lightning.py:100 | unowned (known) | KNOWN red on base/3 (ci_baseline.txt): ERROR failed on setup with "ImportError: no browser in ci.sh"
+EXPECTED  sweep:48 files | tools/explore/theme/test_pilot_lightning.py::test_failed_load_is_unknown_not_none | tools/explore/theme/test_pilot_lightning.py:100 | unowned (known) | KNOWN red on base/3 (ci_baseline.txt): ERROR failed on setup with "ImportError: no browser in ci.sh"
+EXPECTED  rules | test_highway_rules.py::test_h27_always_dark_and_never_a_light_start | tools/explore/theme/test_highway_rules.py:2186 | waits for D3 | EXPECTED, not a broken rule: waiting for D3 :: no other screen draws OpenStreetMap standard tiles: the Go to overview map is CARTO dark, as the Map view is (D3); no stylesheet gives any surface a near-white background...
+EXPECTED  rules | test_highway_rules.py::test_h29_an_identifier_is_never_used_as_a_label | tools/explore/theme/test_highway_rules.py:2256 | waits for N5 | EXPECTED, not a broken rule: waiting for N5 :: the secondaries layer never draws a site's identifier (EPN-S..., LPN-S...) as its label; the identifier belongs on the card (N5)
+EXPECTED  rules | test_highway_rules.py::test_h34_the_same_journey_is_tested_in_gridatlas_side_by_side | tools/explore/theme/test_highway_rules.py:2328 | waits for A9,G1 | EXPECTED, not a broken rule: waiting for A9 :: an automated test runs journey G1 in both apps (every voltage and substation over the whole country, satellite, down to one site, nothing disappears, the seconds) (A9)
+EXPECTED  rules | test_highway_rules.py::test_h37_the_go_no_go_checklist_names_real_tests | tools/explore/theme/test_highway_rules.py:2404 | waits for B08,WP07,WP16,WP28 | EXPECTED, not a broken rule: waiting for B08, WP07, WP16, WP28 :: the tests it says are on pkg/B08 have landed (B08); the tests it says are on pkg/WP07 have landed (WP07); the tests it says are on pkg/WP16 have landed...
+EXPECTED  headless:model_labels | test_model_labels.mjs :: layers: every layer row says its state (not loaded when it is not, never a count of 0); a model layer says how it is placed and drawn | tools/explore/theme/headless/test_model_labels.mjs:123 | waits for TF15 | not built yet: the views and layers panel (owner addendum 62, TF15: rows with data-p-view, and data-p-layer with data-p-state): no [data-p-layer][data-p-sta
+
+== fixed since the baseline (1): delete these lines from /tmp/vk/build/wt/L01/tools/explore/theme/ci_baseline.txt
+FIXED  tools/explore/theme/test_pilot_keymap.py::test_help_line_and_labels_are_not_hand_written
+
+== not run (1): never counted as a pass
+NOT RUN  sweep (left out) | tools/explore/theme/test_seethrough.py::IndexEvidence::test_every_match_is_on_its_line: 36 s alone, See Through not Drone View; CI_FULL=1 runs it
+
+ci.sh GREEN: 0 broken, 16 expected, 1 not run; no browser process seen; 161.8 s; tree e158dd60a48dd79470b3d5c4e7b6845d4d9be7ba; started 2026-12-07T03:42:13Z; logs /tmp/vk/build/MOD-1/ci-out-dv5
+
+== cvaa: vaccines from CVAA 1278b447a7e6 against /tmp/vk/build/wt/MOD-1
+EXPECTED  cvaa | trillion-loop | ci_cvaa_baseline.tsv | - | 34 findings within the baseline 34 (train/4-pre 62cdb35 (base/3 0be4eeb: 33))
+EXPECTED  cvaa | self-grading-check | ci_cvaa_baseline.tsv | - | 34 findings within the baseline 34 (train/4-pre 62cdb35 (base/3 0be4eeb: 37))
+EXPECTED  cvaa | browser-tests-wait-on-condition | ci_cvaa_baseline.tsv | - | 470 findings within the baseline 472 (train/4-pre 62cdb35 (base/3 0be4eeb: 354))
+EXPECTED  cvaa | unknown-never-zero-in-code | ci_cvaa_baseline.tsv | - | 9 findings within the baseline 12 (train/4-pre 62cdb35 (base/3 0be4eeb: 11))
+EXPECTED  cvaa | nearest-tap-wins-across-layers | ci_cvaa_baseline.tsv | - | 1 findings within the baseline 1 (train/4-pre 62cdb35 (base/3 0be4eeb: 1))
+LOWER  cvaa | browser-tests-wait-on-condition | 470 findings now, baseline 472: lower it in ci_cvaa_baseline.tsv (a ratchet only falls)
+LOWER  cvaa | unknown-never-zero-in-code | 9 findings now, baseline 12: lower it in ci_cvaa_baseline.tsv (a ratchet only falls)
+cvaa GREEN: pin 1278b447a7e6; 49 vaccines ran, 5 fired, 0 broken findings, 5 vaccines within the baseline, 18 not evaluated (never counted as a pass); 41 s
+ci.sh with cvaa: GREEN  (jobs rc 0, cvaa rc 0)
+exit 0 at 03:44:55Z
