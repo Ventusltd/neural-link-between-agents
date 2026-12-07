@@ -1,6 +1,6 @@
 # V2-L1: LiDAR measured ground at Cleve Hill (OS square TR06), checked by eye
 
-VR-2 lane V2-L1 (qualitative check), 7 December 2026, 09:30Z to 10:15Z by the machine clock. Order: orders/VR-2.md.
+VR-2 lane V2-L1 (qualitative check), 7 December 2026, 09:30Z to 11:25Z by the machine clock. Order: orders/VR-2.md.
 
 ## Verdict: good with caveats
 
@@ -105,7 +105,11 @@ VR-2 lane V2-L1 (qualitative check), 7 December 2026, 09:30Z to 10:15Z by the ma
 7. **MINOR, build label.**
    - index.json `reprojection.ostn15: false` and lidar-tr06.yml's "OSTN15 not the first operation" warning are false
      negatives. projinfo's summary names the OSTN15 grid operation as "OSGB36 to WGS 84 (9)", without the word OSTN15.
-   - Problem-free evidence: the measured 2.1 m shift against Helmert shows the grid was used.
+   - Evidence the grid was used:
+     - the measured 2.1 m shift against Helmert;
+     - the build log (cosmic run 47726047913, job 146324483562) shows "Downloading
+       https://cdn.proj.org/uk_os_OSTN15_NTv2_OSGBtoETRS.tif", then operation (9) listed first with no "grid missing",
+       then the warning.
 
 ## Pictures (/tmp/vk/build/V2-L1/png; EA LiDAR OGL v3, OSM outlines ODbL; not published)
 | File | Size | SHA-256 | What it shows |
@@ -142,7 +146,7 @@ VR-2 lane V2-L1 (qualitative check), 7 December 2026, 09:30Z to 10:15Z by the ma
 - Base: pilot-lidar.js is the same blob (2511b29) in 5e6c11a, the dv5b train d027a44 and today's main 25f97a2, so `git am`
   applies on any of them.
 - Test: it fails on 5e6c11a (20.5 px at 90 %) and passes after the fix. test_lidar_relief.mjs is unchanged and green.
-- ci.sh: see READY.md.
+- ci.sh on the head 2705a9a: "ci.sh with cvaa: GREEN" (0 broken, 16 expected and already known, 1 not run; 320.6 s). Details in READY.md.
 - Copies: SW/pkgs/V2-L1/ (two format-patch files and READY.md) and /tmp/vk/build/V2-L1/READY.
 
 ## Refusals (reported, not worked round)
