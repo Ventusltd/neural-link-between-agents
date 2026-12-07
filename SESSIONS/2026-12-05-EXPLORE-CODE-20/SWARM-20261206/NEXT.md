@@ -1,7 +1,14 @@
 # NEXT: VR-1, and Drone View 5 frozen by 03:00Z, published by 04:00Z (owner addendum 60)
 
-Kept by H2 (what and how). **Pass 13, 01:58Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
+Kept by H2 (what and how). **Pass 14, 02:06Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
 **Convention (01:25Z):** a lane that needs a push or a merge writes `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (another repo): branch, sha, parent, files, proof, way back. H2 lists every request in the "request" column below, at each pass. The coordinator pushes as WP01 (Z2 has stopped).
+
+## Pass 14 changes (02:06Z)
+- **Do not move the pointer to 4c a3a7650.** I3/PUSH-4C now reads HOLD: in the browser (I3 run 3, 01:53Z), N4's short-pool rule is red with ART-1's towers (test_pilot_pylons.py "masts first, wires last": a 20-segment pool gives masts 16 + bars 1 + lattice 1 = 18 towers). That run came after Z3's 01:46 push, which went out on ci.sh GREEN alone. The fix is d84fb97 (a3a7650 + ART-1 40a5898), ci.sh queued at p2. The a3a7650 build (explore-code 47731214870, still running at 02:06Z, 19 min) must land as a **preview** only. I4 or Z3: read back that live is still 202612070045-05bac4e after it ends.
+- **GE1's "Walk here" READY is cut on the wrong base for Drone View 5.** It is pkg/GE1 d252cba on base/3 with hunks against train/5-pre 42d85f6, while the slice is train/dv5-pre (on 4c). The package adds two new files (pilot-walkhere.js 5,730 bytes, lazy, plus a test), so only the pilot.html/inject hunk needs re-cutting on dv5-pre: I3 or GE1, by 02:30. Its link points at build 202612062324 with an honest known-faults line, until #258's fixed build is merged.
+- New MERGE-ME: **SAT-1**, data-grid-gb #18 (draft): site-imagery/ + a dispatch-only workflow (contents: read, pushes nothing; 28 offline tests; actionlint clean). It must be on main to dispatch. Not on the Drone View 5 path.
+- ci.lock: 16 runs. Holder TF8 (p3, off the Drone View 5 path). The withdraw rule is still unapplied (TF20 silent 64 min). The orphaned IG4 run is still queued.
+- Unchanged: LIDAR-1 unpack and IG5 still waiting (suggest one push after 4c's build ends); GE1 #253 is still a draft; #258 is waiting on probe H.
 
 ## Pass 13 changes (01:58Z)
 - **4c deploy**: explore-code 47731214870 (a3a7650), full build, running since 01:46. Done by about 02:06. Then the read-back (Z3, I4) and the pointer move. drone-view-browser on a3a7650 is red again (IG5's update not pushed).
