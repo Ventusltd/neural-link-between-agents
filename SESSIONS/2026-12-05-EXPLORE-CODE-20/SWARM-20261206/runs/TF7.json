@@ -24,6 +24,11 @@
    "n": 3,
    "t": "2026-12-07T00:35:21Z",
    "text": "THEME SWITCH 00:4xZ (VR-1, addendum 59): TF7 is now walk navigation under GE1: drone<->walk, walking to a pylon/substation, the way back. Code under test: globalgrid2050 energy-transition-simulator/202612062324 (GE1-site d5e71097) overlay.html setMode + mod/walk-fps.js. Plan: node harness with a stub map that runs the build's own walk-fps.js and setMode text, so no browser slot; fixes go as diffs for GE1's next dated build, never into a published folder."
+  },
+  {
+   "n": 4,
+   "t": "2026-12-07T00:48:40Z",
+   "text": "COMPASS ON LIVE 7fde555 (18 flights; 'tape bug only ... 0 checks passed, 18 xfail in 458.60 s', the xfail being the missing steering line, train 5 brings it): target set by a Fly here stopped by the stick; the bug stays on the place; a person flying full ahead passes 12-74 m from it and only knows when the bug swings behind: overshoot 43 m (2 km out), 150 m (20 km), 105-423 m (200 km). 1 touch each, bug on the tape at every look, 60 and 20 fps the same. FINDING for the coordinator: by stick at 1"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/TESTFIX-20.md#TF7",
@@ -33,5 +38,5 @@
  "started": "2026-12-07T00:12:28Z",
  "status": "active",
  "title": "Test and fix: Steering compass to a target by hand",
- "updated": "2026-12-07T00:35:21Z"
+ "updated": "2026-12-07T00:48:40Z"
 }
