@@ -1,0 +1,20 @@
+--- tree/tools/explore/theme/pilot-back.js	2026-12-07 09:37:59.000000000 +0000
++++ fixtree/tools/explore/theme/pilot-back.js	2026-12-07 10:51:44.426682256 +0000
+@@ -24,6 +24,8 @@
+   var NEAR_M = 300;          // a position closer than this to where you are is not a step back
+   var MAX = 12;              // entries kept (the start is never dropped)
+   var hist = [], armed = false, isReady = false, acted = false, pushed = false, ignorePop = 0, backDest = null, liveHref = location.href;
++  var HKEY = 'p-back-hist';   // SS-4 candidate: back into our own entry after an eviction or reload
++  try { if (history.state && history.state.pilotBack) { pushed = true; var h0 = JSON.parse(sessionStorage.getItem(HKEY) || 'null'); if (h0 && h0.length) { hist = h0; armed = true; } } } catch (e) {}
+   function noop() {}
+   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+   function dist(a, b) { return P.dist ? P.dist(a.lat, a.lon, b.lat, b.lon) : 6378137 * Math.acos(Math.min(1, Math.sin(a.lat * Math.PI / 180) * Math.sin(b.lat * Math.PI / 180) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.cos((b.lon - a.lon) * Math.PI / 180))); }
+@@ -117,7 +119,7 @@
+     pb.hidden = i < 0 || !!backDest; if (!pb.hidden) { pb.querySelector('small').textContent = where(hist[i]); pb.setAttribute('aria-label', 'Back to previous position, ' + where(hist[i])); }
+     sb.hidden = !sf; if (sf) { sb.querySelector('small').textContent = 'Where this flight began · ' + where(hist[0]); sb.setAttribute('aria-label', 'Back to start, ' + where(hist[0])); }
+   }
+-  function changed() { if (P.openPanelName && P.openPanelName()) renderRows(); ensure(); }
++  function changed() { try { sessionStorage.setItem(HKEY, JSON.stringify(hist)); } catch (e) {} if (P.openPanelName && P.openPanelName()) renderRows(); ensure(); }
+ 
+   // ---------------------------------------------------------------- the phone's Back
+   function phone() { return W.innerWidth < 900; }
