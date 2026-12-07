@@ -194,3 +194,8 @@ Ruling: the pointer may move to 202612070246-a6ce9a7. Way back: git revert the p
 - 5e6c11a changes tools/explore/theme/pilot-live.json and pilot-state.md only: generation 202612070246-a6ce9a7 (manifest 830407ed90646400bdbce620c7513b3a55b4f0c69dcc470c5753a2f3c2de0695, shell 863dadc67001c95d, 58 modules), previous_generation 202612070045-05bac4e, checks for both generations. Made with pointer_from_log.py from preview-check job 146366526054, then drone_seal.py live and state --write; drone_seal gate: pass.
 - Way back: python3 tools/explore/ci/drone_seal.py rollback && python3 tools/explore/ci/drone_seal.py state --write, commit the two files alone, push as the holder (fast path, about a minute); or git revert 5e6c11a. 4b's generation 202612070045-05bac4e stays published and checked.
 - Read-back to follow (run log: the fast deploy's pointer gate and "live 202612070246-a6ce9a7"; IG5's live check on the next drone-view-browser run reads the served build.json).
+
+## 03:12Z 7 Dec: DRONE VIEW 5 LIVE BY POINTER
+- cosmic main a6ce9a7..5e6c11a by Z3 as WP01: pilot-live.json names generation 202612070246-a6ce9a7 (Drone View 5) as live; previous 202612070045-05bac4e (train 4b). Made from the preview-check job log (run 47737402704, job 146366526054) with pointer_from_log.py; drone_seal gate pass; state check matches. Deploy: explore-code run 47740773785.
+- Way back: git revert 5e6c11a (fast deploy, about a minute), or the drone-view-rollback workflow once its App token exists.
+- About 03:17Z the server restarted and stopped every agent; 14 were resumed from their saved work.
