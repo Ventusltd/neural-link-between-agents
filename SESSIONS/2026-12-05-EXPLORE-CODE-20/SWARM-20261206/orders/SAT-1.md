@@ -13,3 +13,6 @@ Steps (study first; GRIDATLAS-WAY.md applies):
 3. Pilot: Little Crow solar farm (and Cleve Hill). Then design the step to the top 2000 REPD ids from Pipeline News, each with its GridAtlas deep link.
 4. Drone View use (later, through ENGINE-1): a dated "construction view" layer inside the 5x5 km box, labelled with its capture date and "10 m Sentinel-2, newer than the basemap" only when it really is newer, never shown as live.
 Not tonight's freeze. Push nothing to cosmic; pull requests only elsewhere.
+
+## Addition 01:35Z (addendum 64): site conditions on arrival, flood first
+When the drone arrives at a site, Drone View can offer more image views of the 5x5 km box as additional views (never replacing any): dated optical scenes (Sentinel-2) and Wayback versions to flick through, a radar view (Copernicus Sentinel-1 radar sees through cloud and is a standard way to map standing water), and flood context (Environment Agency flood zones; EA flood warnings and river levels only where they are genuinely live, labelled with their time). The point is an EPC contractor or a visitor seeing flashes of the site in different conditions, especially flooding. Every view carries its capture date and source; a scene that is older than the basemap says so. Design it as ENGINE-1 view entries (catalogue/set) so TF15's panel lists them.
