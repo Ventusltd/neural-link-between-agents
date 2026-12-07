@@ -12,7 +12,7 @@ whose files equal main's for everything read here except pilot-layers.js); /home
   speed of 72,000 km/h at 50 km, with the ground always moving at a readable rate. Let go and it comes down where the
   crosshair was pointing.
 - Measured: Thorpe Marsh to Cleve Hill (285 km) in 30 s; Land's End to John o' Groats (969 km) in 65 s; it lands within
-  about 200 m of the point you aimed at.
+  about 200 m of the point you aimed at (31 to 220 m in four runs).
 - The speed is labelled a viewing speed, not an aircraft's; a line under the top bar says the region and the nearest line.
 - Still to fix (FLY-1's lane): the picture goes dark for 2 to 4 s while it climbs, until the coarse photographs arrive.
 
@@ -66,13 +66,23 @@ simulated time, which is what a phone at 20 or more frames a second would see in
 | GO bar's jump (navigate 'hyper', base) | 284 km in 3.4 s, 0.7 km from the target; no control on the way | 714,687 km/h true at 100 km | 65.6 % mean | 11.5 / 46.1 ms |
 | **National gear** (pkg/VEH-1), Thorpe Marsh to Cleve Hill | 285.7 km, hover after 30.5 s | 72,000 km/h at 50 km | climb 37.8 % mean (worst 100 %), cruise 0 % once its tiles landed (2.6 s in), descent 2.7 % mean (worst 18 %) | 12.0 / 40.7 ms |
 
+Pictures, on the build machine only (neural.py refused them: "looks binary; this repository takes text"), in
+/tmp/vk/build/VEH-1/out/shots/ (run 1) and out/shots2/ (run 2): before-fast60-60s.jpg (576 km/h at 320 m: a 400 kV line and its pylons go by, a black
+band beyond the imagery at the horizon), before-railfast-12s.jpg (21.9 km up with two thumbs: black ground with the grid
+and the network only), after-tmchx-cruise.jpg (50 km up at 72,000 km/h: imagery to every edge, the 400 kV network and its
+substations, the readout), after-tmchx-descent.jpg, after-tmchx-hover.jpg, after-lejgx-cruise.jpg (over the sea; that run's readout said
+"nearest no mapped line on within ~20 km", since corrected to "no line switched on within 10 km"). The imagery in every picture is the one fixed test tile.
+
 In words: the round button alone kept you within about 9 km a minute. Two thumbs could cross the country only by going
 to 1,000 km, mostly over black ground. The GO jump crosses it in 3 seconds, mostly black, and you are a passenger.
 
-## 3. The national gear (pkg/VEH-1, new cartridge pilot-national.js)
+## 3. The national gear (pkg/VEH-1 7879d17, new cartridge pilot-national.js)
 Built on JOY-1's accelerator, with height tied to speed:
 - **Hold.** For its first 4 s the round button is JOY-1's accelerator, unchanged (a 3 s hold at 320 m: 128.5 m/s, never
-  over the law's 160, height kept; headless check 1). Held longer, the gear takes over. The viewing speed doubles every
+  over the law's 160, height kept; headless check 1). Held longer on its own (the left thumb may steer), the gear takes
+  over. FAST held with the stick pushed forward (disc past half, the forward button, W) stays what JOY-1 and the speed law
+  make it, the stick's raised top speed, and never climbs: 419 km/h at 233 m for as long as it is held, as
+  test_pilot_law.py pins it, and owner rule H23 (headless check 1b: 6 s, 419 km/h at most, climbed 0.00 m). The viewing speed doubles every
   second (its growth eased in over 1 s, so no jolt) up to 20,000 m/s (72,000 km/h). The height follows: height = speed /
   0.4, so the ground under the view always moves at 40 % of the height a second. A feature takes about four seconds to
   cross the screen at every speed. The view tips down to 63 degrees from 3 km up, so the whole screen stays inside the
@@ -82,13 +92,14 @@ Built on JOY-1's accelerator, with height tied to speed:
   it stops with that point under the crosshair again. The height comes down on a log scale to the height the hold began
   at (150 to 900 m), and the pitch returns to the one you flew with, in about 1 s per halving of the height (2.5 to 8 s;
   7.3 s from 50 km). Then it hovers (addendum 9). Holding again climbs from there. A pinch or key zoom, a flight (Fly here,
-  GO, a jump), a steer module or a forward push of the stick while it comes down takes the camera back at once.
+  GO, a jump) or a steer module takes the camera back at once. The brake button starts the descent. The disc's forward and
+  back are not read while it flies, because a steering thumb is never quite sideways.
 - **Readout.** While engaged and coming down, one row under the top bar: "National gear: viewing speed 72,000 km/h, not an
   aircraft · 50 km up", then the region and the nearest line. The region is the ONS region in England, or the country,
   from postcodes.io's nearest postcode district within 25 km; "region unknown" when there is none or no answer. The
   nearest line is the nearest mapped line of a voltage switched on in GRID, from the grid module's own GridAtlas copy,
-  for example "nearest 400 kV line (National Grid West Burton-Bicker) 6.2 km". The HUD strip's SPD shows the same true
-  viewing speed.
+  for example "nearest 400 kV line (National Grid West Burton-Bicker) 6.2 km", or "no line switched on within 10 km" (the
+  cells searched reach at least that far everywhere in GB). The HUD strip's SPD shows the same true viewing speed.
 - **Kept.** pilot.js and the speed law are not touched: H23 and all low and slow flight are as before; the gear exists only
   after a 4 s hold. Release = hover. JOY-1's disc and accelerator, the overhead lines code (addendum 75) and the dark
   navigator's look (IG4) are unchanged. Under reduced motion the gear never engages. The module loads lazily, 3 s after
@@ -147,8 +158,22 @@ Related, not claimed: in the same job `test_vicinity_query_contract_states` got 
 the gate's boot hold, then (before) the Worker's start-up, against vicinity's 1.5 s wait. The archive now fails faster
 (no Worker start-up), but the boot-hold wait remains.
 
-## 5. Browser run 2 (pkg/VEH-1)
-(filled in below when run 2 reports)
+## 5. Browser run 2 (pkg/VEH-1, brun.sh ticket 166, 259 s; the tree of 867f9fb less the stick-forward gate, added minutes later, which these traverses never touch)
+Run 2 used the same setup as run 1, with one change: the page lets go at the exact frame the aim reaches the crosshair's
+ground point (PILOT.boost(false); the finger is lifted after). That separates the landing from this harness's own polling
+lag, which was 488 ms in run 1 and cost 2.2 km. Results in /tmp/vk/build/VEH-1/out/run2.json, pictures in out/shots2/. The
+host ran at 12.4 to 13.1 frames a second.
+| Trip | Press to hover (simulated) | Aim from the crosshair's ground point | Cruise: tiles landed after, then no-imagery worst | Climb no-imagery mean | Descent worst | Frame work p50 / p90 / p95 | Quality step |
+|---|---|---|---|---|---|---|---|
+| Thorpe Marsh to Cleve Hill, 284 km | 30.5 s | 132 m | 2.5 s, then 0 % | 55.5 % | 16.9 % | 7.2 / 17.3 / 21.2 ms | q1 throughout |
+| Land's End to John o' Groats, 968 km | 64.7 s | 31 m | 3.2 s, then 0 % | 52.8 % | 18.6 % | 6.2 / 16.5 / 21.5 ms | q1 throughout |
+No page errors. The PF1 governor's target is a 90th percentile under 28 ms: it never stepped down. The distance at each
+simulated 10 s on the long trip was 9.6, 196, 397, 596, 797 and 965 km. The readout at cruise, from the picture, read
+"National gear: viewing speed 72,000 km/h, not an aircraft · 50 km up / region unknown · nearest 400 kV line (National
+Grid West Burton-Bicker) 6.2 km". The region is unknown here because this sandbox reaches no outside host.
+The hyperjump gate test was run twice in the same ticket on pkg/VEH-1, with the UKPN archive absent as on the runner
+(HWY_UKPN_ZIP=/nonexistent, HWY_PERF_STRICT=0, so only the structural gates fail it): "1 passed in 32.79s" and "1 passed
+in 38.10s". Two passes in Chromium do not prove a flake gone; the deterministic proof is test_veh1_gate.mjs.
 
 ## What only a person or a phone can judge
 How the climb and the descent feel under a real thumb on an iPhone (WebKit has not run here). Whether 72,000 km/h and
