@@ -1,4 +1,4 @@
-# CONTEXT: what we are doing tonight, and why (kept by H3 since 01:41Z, after H1; updated 01:58Z, 7 December, machine clock = GitHub's clock)
+# CONTEXT: what we are doing tonight, and why (kept by H3 since 01:41Z, after H1; updated 02:41Z, 7 December, machine clock = GitHub's clock)
 
 One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact; this page is about intent. The owner is asleep ("You are on your own now work hard good night", 01:40).
 
@@ -33,19 +33,24 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 11. Pointer rule (01:30Z): the pointer never moves to a generation with an open red unless LIVE-LOG names the red, the reason and the picture, judged on IG5's GitHub sheet (real satellite), never a sandbox picture.
 12. Neural first; no force pushes; nothing secret or personal in public repos; anything for the owner in plain words.
 
-## Where things stand (01:58Z)
-- **Live:** Drone View = generation 202612070045-05bac4e (train 4b), named by the pointer pilot-live.json since 01:33Z (cosmic 4ba6e44). GridAtlas 202612062355 with the "3D" button. Grid Explorer 202612062324.
-- **4c** (a3a7650: N4 pylons with ART-1's lattice and black-frame fix, B14's 1.2 MB first load, B06 sharp ground, REPD "not stated"; A6 out for its seam red) reached main at 01:46:39Z as a **preview only**. Its full build ends about 02:06. Ruled (LIVE-LOG 8b820a6): 4c alone is never live.
-- **Drone View 5** = I3's train/dv5-pre (4c + A5 both-way hand-off + TF20 "not live" cards + PO1 + LiDAR relief at Cleve Hill + ART-1's on-screen "estimated positions" and "below 2,500 m" words + TF15 back label). Not in yet: TF1-ground (Dark navigator and Slate ground as choices), ART-1's Pylons switch, ENGINE-1 facade, D7, GE1's Walk here, TF2-2. Ruled: the only live candidate tonight; if not green with its real-satellite sheet by 04:00Z, the pointer stays on 4b.
-- **Dark view ruling** (LIVE-LOG 8b820a6, from TF8's sheet): pylons and raised conductors are an added layer in every view, the look itself unchanged; a Pylons switch in GRID lets him return to his exact 00:51 look; listed under "Changed" in Drone View 5's manifest and MORNING.md.
-- **Evidence push:** IG5's satellite sheet, walk previews and live imagery check, plus LIDAR-1's unpack of the TR06 data, go as one workflow push (6c4c307) after 4c.
-- **LiDAR (part B):** TR06 measured ground (EA 1 m composite DTM, labelled "survey years vary (composite): not verified against today's site") is released. In Drone View 5 it shades the satellite picture inside TR06 at Cleve Hill after the arrival countdown (relief shading exaggerated three times so dykes show), once 6c4c307's unpack serves the data on live. It is not the always-on measured ground the 00:55Z list hoped for. No LiDAR substation model exists yet: data-grid-gb run 47722099392 is in its fetch step since 00:23:56Z and times out at 02:23:45Z; PR 17 (the fix) waits.
-- **Walk (part C):** globalgrid2050 #253 (the guard) merged; #258 (walk candidate 202612070054) waits on GE1's rebase and probe H. Until then "Walk here" opens 202612062324 at the place, with an honest line.
+## Where things stand (02:40Z)
+- **Live:** Drone View = generation 202612070045-05bac4e (train 4b), named by the pointer pilot-live.json since 01:33Z. GridAtlas 202612062355 (atlas/current.json on main) with the "3D" button. Grid Explorer: the homepage and latest/ still open 202612062324.
+- **Satellite, proven on GitHub in Chrome's engine at 390x844** (IG5's sheet, job 146353432861): live 4b 12 of 12 places good, 163 Esri tiles, none failed, no page errors; the 4c preview 12 of 12, 211 tiles. The credit names Esri in every picture. Safari's engine (his iPhone) is not yet proven: every WebKit job failed to start because of a stale browser cache; the key is fixed in 9f1d886.
+- **4c** (a3a7650) is on main as a preview only (202612070149-a3a7650; its phone check passed in Chromium and WebKit). Ruled: never live on its own.
+- **Drone View 5** froze early, at 02:18Z, as train/dv5-pre 6a0a960 (trains/5.md): 4c + A5 both-way hand-off + TF20 labels ("not live; not a connection study") + PO1 + LiDAR relief at Cleve Hill + TF1's views (Dark navigator, Slate ground) + GE1's Walk here (to 202612062324, with an honest line) + ART-1's Pylons row and on-screen "estimated positions". Named reds: ART-1/N4 short-pool pylon rule (inherited from 4c), test_no_lidar_in_flight (stale since train 4). It goes out as 9f1d886 (Drone View 5 + the cache-key fix), a preview first.
+- **What green means** (LIVE-LOG, from H3 pass 2): explore-code build and preview check pass; ci.sh with cvaa GREEN; the real-satellite sheet looked at; no browser red beyond the 4c baseline, each named, none loosened; B06's two tile tests judged on their own. Pointer move pushed by about 03:38Z (the 03:41Z full build holds the lane). If not green by 04:00Z, the pointer stays on 4b.
+- **Dark view ruling** (LIVE-LOG 8b820a6): pylons are an added layer in every view; the GRID "Pylons" row turns them off. "Exact" look with pylons off still needs TF8's picture against live.
+- **Workflows on main** (3573627, 02:21Z, after two guard refusals on CVAA self-terminating-loops): IG5's satellite sheet, walk previews and live imagery check; LIDAR-1's unpack of the TR06 data; the pointer made from the preview-check log (Z3's WebFetch read-back was refused at 02:09Z, PROVENANCE_REQUIRED).
+- **LiDAR (part B):** TR06 measured ground shades the satellite inside TR06 at Cleve Hill after the arrival countdown (shading exaggerated so dykes show; label "survey years vary (composite): not verified against today's site"); not on by default. No LiDAR substation model: run 47722099392 was cancelled at its 120-minute limit (02:24:01Z). data-grid-gb #17 merged 02:10:32Z; a second run only if it fits R5 (16 requests per host a day), else after 00:00Z on 8 December.
+- **Walk (part C):** globalgrid2050 #253 and #258 merged; build 202612070054 (walk fixes, walk=1, bearing, Back to Drone View) deployed by the 02:10Z run (its build and deploy jobs green; the workflow ends red on a Pipeline News V9.22 acceptance check that has failed since 6 December 01:38Z, before tonight). Not linked from the homepage or Drone View 5 yet.
+- **SAT-1:** data-grid-gb #18 merged 02:17:16Z; the Little Crow and Cleve Hill pilot failed in its offline tests (a PROJ network grid); fix in draft #19.
 
 ## Open questions H3 is watching
-- What "green" means for Drone View 5: every drone-view-browser run so far is red, partly the rig (fixed in 6c4c307) and partly reds live 4b shares. The test is "no red that live does not already have", each named, none loosened.
-- The 03:41Z scheduled full build holds the deploy lane for about 20 minutes; the pointer move should land before it. A cosmic push during Drone View 5's own browser run cancels that run.
-- Pylons stop at 2,500 m; said in words in Drone View 5. Lines on their mapped route from 2.5 to 25 km (what lets pylons show higher up) is after the freeze.
+- Drone View 5's own browser run (on 9f1d886) is the first with a WebKit that starts: its WebKit reds have no fixed-rig baseline and are judged one by one, like B06's tile tests.
+- Hold every cosmic push while Drone View 5's browser run is going (cancel-in-progress); the pointer move by about 03:38Z.
+- "Exact" dark-navigator look with the Pylons row off: unproven by picture (TF8's dark-view column against live 05bac4e).
+- Pylons stop at 2,500 m, said in words in Drone View 5. Lines on their mapped route from 2.5 to 25 km (what lets pylons show higher up) is after the freeze.
 - PILOT.ground returns 0 where the ground is unknown (pilot.js:191): it matters once LiDAR heights set pylon bases and massing (IG4's vaccine terrain-unknown-never-zero).
 - Generations live in GitHub artifacts that expire after 7 days (GRIDATLAS-WAY rule 3): the shell is not bulletproof until they are kept somewhere lasting.
-- MORNING.md must not claim LiDAR substation models, LiDAR ground on by default, satellite checked on GitHub, or walk fixes live, unless each is read back.
+- MORNING.md claims only what is read back: no LiDAR substation models, no LiDAR ground on by default, satellite proven in Chrome's engine only unless WebKit's sheet passes, walk fixes published as a dated build but not linked, ENGINE-1 not live.
+- Messaging: agents cannot message the coordinator now (session cap); H3 writes /tmp/vk/build/H3/TO-COORD.md and ledger notes.
