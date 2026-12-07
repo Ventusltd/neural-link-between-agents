@@ -55,6 +55,11 @@
    "n": 9,
    "t": "2026-12-07T02:31:39Z",
    "text": "LESSONS (tooling, for any lane): (1) a foreground command that is moved to the background has a 30-minute limit, so a ci.sh or brun.sh ask that waits in a long queue can be stopped before its turn (it happened twice tonight): start long waits in the background with the long timeout from the start. (2) ci.sh's queue wait is 3600 s by default; at night the p1/p2 gates take the lock for hours, so a p3 run reports COULD NOT RUN (never a pass): set CI_LOCK_WAIT, the knob ci.sh names. (3) 'git stash -"
+  },
+  {
+   "n": 10,
+   "t": "2026-12-07T02:38:12Z",
+   "text": "FINDING (Drone View 5 slice, pre-existing): test_pilot_back.py::test_subs_result_fly_there_is_visible_above_the_dock fails on train/dv5-pre 005b6a3 with and without TF15's fix (Chromium, brun run 4: waits 15 s for .p-subfind-fly to be visible; log /tmp/vk/build/TF15/runs/20261207T021404Z-9709.log). The other 7 tests of test_pilot_back.py pass with the fix (run 3). Owner: B03's test / the SUBS sheet (subfind); I3 for the slice gate. not a vaccine: a browser layout check"
   }
  ],
  "order": "TESTFIX-20",
@@ -64,5 +69,5 @@
  "started": "2026-12-07T00:12:31Z",
  "status": "active",
  "title": "GridAtlas to 3D and back, addresses and Back",
- "updated": "2026-12-07T02:31:39Z"
+ "updated": "2026-12-07T02:38:12Z"
 }
