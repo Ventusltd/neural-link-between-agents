@@ -1,6 +1,6 @@
 # The GridAtlas way, for Drone View: the contract every lane reads before making anything
 
-Third cut by I4, 6 December 2026, 23:59Z by the machine clock. Built from 15 lessons (GA-S1 to S3, S5 to S14, S18, S19) and H1's and H2's reviews. It will be revised as more lessons land.
+Third cut by I4, 6 December 2026, 23:59Z by the machine clock; small corrections at 00:06Z on 7 December. Built from 15 lessons (GA-S1 to S3, S5 to S14, S18, S19) and H1's and H2's reviews. It will be revised as more lessons land.
 
 ## For the owner, in five lines
 - **What this protects: your work.** Nothing you have in Drone View is taken away without asking you.
@@ -54,7 +54,7 @@ Rule 1 is the reason for all the others. Rules 2 to 9 are the means. Rules 10 to
 **7. A phone change is proven in WebKit and in touch Chromium at phone size, with bounded waits and a control run on the old build.** (GA-S14)
 - For you: it is tested the way your iPhone runs it.
 - Check: probes in both engines at 390x844 (also 360x800, 430x932 and one landscape). Each waits on a condition with a time limit; "not run" is its own result, never green. The previous build must fail the new assertion.
-- Today: **cannot run tonight.** This machine has Chromium only, and IG5's GitHub browser workflow is blocked by a permission refusal.
+- Today: **unproven until IG5's workflow has run green on GitHub; never claimed before that.** This machine has Chromium only. IG5's workflow (mobile Chromium and WebKit on the same commit) was pushed as cosmic 7fde555 at 00:04Z.
 
 **8. A candidate runs from its own link before it is promoted.** (GA-S19)
 - For you: you can look at the next release on your phone before it becomes the live one.
@@ -69,6 +69,7 @@ Rule 1 is the reason for all the others. Rules 2 to 9 are the means. Rules 10 to
 **10. New work is a bounded module on a known base, never a rewrite or a copy of the whole app.** (GridAtlas atlas/README.md: "New features must be bounded cartridges; do not copy the whole application")
 - For you: big improvements arrive in pieces you can check, not as one leap that may lose things.
 - Check: a new engine gathers existing code behind one interface a piece at a time. Each piece moves only with a side-by-side test showing the same pictures and numbers as before, and old files are retired only after that. ENGINE-1 cites rules 1, 8 and 10.
+- Command: **coming with IG13**: its boundary check refuses a change that crosses Drone View's folder boundary without saying so, run by `ci.sh --drone-view` (pkg/IG13 6fc30cc).
 - Today: **kept in part** (modules on the PILOT bus), while pilot.js keeps growing.
 
 **11. Drawing is budgeted and measured in the phone's browser; search and drawing are separate.** (GridAtlas AGENTS.md)
@@ -86,11 +87,11 @@ Rule 1 is the reason for all the others. Rules 2 to 9 are the means. Rules 10 to
   - satellite and dark chrome by default;
   - a neutral, government-level tone, with no badges, streaks, points or praise.
 - Check: the owner-rules test, the pattern register's tests and the CVAA vaccine "unknown-never-zero-in-code". A release that breaks any of these is as broken as one that breaks the pointer.
-- Today: **mostly kept** in train 5. D7 still has two functions that draw a missing voltage as 33 kV, and things that cannot be seen still animate.
+- Today: **mostly kept.** The two functions that draw a missing voltage as 33 kV, and the animation of things that cannot be seen, are fixed in D7 (READY tonight) but not yet live.
 
 **13. Every statement in the record is measured with its source pinned, or labelled as an estimate or unverified.** (GA-S18)
 - For you: what you are told can be traced to a commit, a file or a measurement.
-- Check: a finding names its commit or hash and the command that measured it. A failure stays in the record beside its fix. An outside claim (a review, a pasted letter) is checked against the code before it changes anything.
+- Check: this is a review rule, not a command. A reviewer confirms that each finding names its commit or hash and the command that measured it. A failure stays in the record beside its fix. An outside claim (a review, a pasted letter) is checked against the code before it changes anything.
 - Today: **mostly kept** in Neural (ledger notes, LIVE-LOG, trains). Times have drifted between clocks: name the clock.
 
 ## Before handing over
