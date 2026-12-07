@@ -13,6 +13,11 @@
    "n": 1,
    "t": "2026-12-07T12:04:56Z",
    "text": "FOR VEH-1, detail rule at height (pkg/FLY-1): fine zoom zFine(h)=15-round(log2(h/450)) as today (z10..z18; z5 floor above 20 km); while moving the requested zoom is at most floor(log2(40075016.686*cos(lat)/(4*v_eff))) and never more than 3 levels under zFine (v_eff = speed + turn sweep of the window centre); a 3x3 floor at floor(log2(40075016.686*cos(lat)*1.5/sqrt(2*6378137*h))) (z3..z12) reaches the horizon. Speed costs no detail when h >= 2.5 s x v (53.7 N), the core's FAST floor (pilot.js:141"
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T12:04:59Z",
+   "text": "VERDICT for V2-INT on pkgs/NEW-0f6a13d frame() dt cap 0.05 -> 0.1 s: TAKE IT, in NEW's own slice with its SHELL-1c record, not in pkg/FLY-1. No interaction with FLY-1's tile/detail rules (motionK uses the wall clock and m/s, not dt); patches touch different lines (merge clean). Helps PF1's governor: its 2 s window and 2 s/4 s timers are counted in dt (pilot-budget.js:559-563), so under 20 fps with the 0.05 cap they ran at half speed. No tunnelling: the core clamps the camera to ground+15 m at ea"
   }
  ],
  "order": "orders/FLY-1.md",
@@ -22,5 +27,5 @@
  "started": "2026-12-07T10:42:59Z",
  "status": "active",
  "title": "Smoother satellite flight in Drone View, no black marks (addendum 77)",
- "updated": "2026-12-07T12:04:56Z"
+ "updated": "2026-12-07T12:04:59Z"
 }
