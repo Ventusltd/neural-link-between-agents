@@ -462,3 +462,9 @@ Coordinator: Drone View's overhead lines are protected like the dark navigator l
 "Bring in 10 opus agents to study this but only one to implement so we stay on track"
 
 Coordinator: orders/SEE-3.md, ten study lanes SS-1 to SS-10 (SS-10 edits one brief), and one implementer, STV-1.
+
+## Addendum 77 (10:39, owner, verbatim)
+
+"The map is glitchy with black marks in satellite view at times use a mjs file to study ways in which the flight in satellite drone view can be smoother if necessary use more of the grid explorer style for flying and populating detail only when hovering"
+
+Coordinator: orders/FLY-1.md, one lane FLY-1: a .mjs flight-tile study, then one implementation (parent-tile fallback and detail when hovering, as the study decides). JOY-1 keeps the controls.
