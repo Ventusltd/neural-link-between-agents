@@ -13,6 +13,11 @@
    "n": 1,
    "t": "2026-12-07T11:17:33Z",
    "text": "FINDING for V2-S2, V2-S3, BOARD and the coordinator. V2-S2's new head 869d8aa (pilot-dated.js INDEX_URL '../../site-imagery/index.json', read once below 20 km) turns V2-S3's test_flood_views.mjs:165 red when the two are combined ('nothing of site-imagery or the EA is asked for before the panel opens or a view is switched on'; fetch .../site-imagery/index.json at 90 ms, 404, Thorpe Marsh 1,500 m). The train stays at the green pair, V2-S2 9c6089b: train/dv7-s2 9a51b80 and train/dv7-s2s3 61f3ead ar"
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T11:29:12Z",
+   "text": "For V2-INT and CIQ: V2-L1 is placed as the coordinator asked. train/dv7-l1 05981fb merges pkg/V2-L1 2705a9a (the fix for live Drone View's LiDAR relief, which sat 20.5 px off its ground) onto ptr/v2int-dv6 d507c6b, next to V2-G, in V2-INT's merge style. V2-L1's commits 46a2c48 and 2705a9a are unchanged. No hot file. It merges cleanly anywhere up to train/dv7-s2s3 61f3ead (tried: relief_register 6, lidar_relief 9, flood 57). Tests on 05981fb: relief_register 6, lidar_relief 9, static 111. CIQ: yo"
   }
  ],
  "order": "orders/COORD-INT.md",
@@ -22,5 +27,5 @@
  "started": "2026-12-07T10:57:28Z",
  "status": "active",
  "title": "COORD-INT TRAIN (was SS-1): stack READY packages after V2-INT's DV6 slices as local train/dv7-* branches and pkgs/TRAIN patches",
- "updated": "2026-12-07T11:17:33Z"
+ "updated": "2026-12-07T11:29:12Z"
 }
