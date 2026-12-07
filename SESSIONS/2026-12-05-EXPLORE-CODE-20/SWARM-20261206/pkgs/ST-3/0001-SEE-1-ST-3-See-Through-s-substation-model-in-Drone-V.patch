@@ -1,0 +1,2599 @@
+From 27289fd8a7912080b83bc66f8c21d17d90283323 Mon Sep 17 00:00:00 2001
+From: ST-3 <st-3@swarm.local>
+Date: Mon, 7 Dec 2026 10:35:42 +0000
+Subject: [PATCH] SEE-1 ST-3: See Through's substation model in Drone View,
+ vendored verbatim and run unchanged (owner addenda 69, 71, 72)
+
+An added layer, "Substation detail (procedural, from See Through)": below 2,000 m, for the
+substations within 2 km of the camera (at most four: nearest where it looks, transmission first),
+See Through's own model.js builds each model and its own see3d.js draws it, on a WebGL canvas of
+its own over #pv (pointer events pass through), with a Mercator-to-clip matrix from Drone View's
+camera and ground heights from PILOT.ground. Where WebGL is missing or lost, the same model from the
+same See Through state is stroked on the 2D canvas inside the phone budget; failing that, nothing.
+
+- vendor/see-through-202611020012/see-through.js: pf.js, model.js and see3d.js of
+  Ventusltd/kuiper-belt@55cd1ee see-through/202611020012/, whole and byte for byte between markers
+  (git blob ids checked), inside one function whose parameters stand in for the page globals;
+  LICENSE.md, NOTICE.md and the CERN-OHL-S-2.0 text kept byte for byte. Generated and checked by
+  seethrough_vendor.py (--check needs no network).
+- pilot-subdetail.js: the adapter. A minimal MapLibre map over Drone View's camera (its camera
+  moves are not obeyed; its keys, joystick and labels stay off the page); a fetch that reads only
+  the outline file Drone View already streams, GridAtlas atlas-v9 through the data door with the
+  release's cable sections left out (towers on overhead lines only), and See Through's saved
+  detail from its frozen edition (Overpass is never contacted); a frame clock (reduced motion:
+  standing at once, see3d's own skip). The words "procedural; sizes estimated by voltage class;
+  not a survey" on screen beside the model from its build on, and in the credit line. Loaded
+  lazily (WP01 hunk: pilot.html meta "below 2000"); See Through's file only near a substation,
+  with its SHA-384 integrity. A watchdog hides the canvas when the cartridge stops drawing.
+- pilot-layers.js: one row "Substation detail (procedural, from See Through)" after LiDAR massing,
+  with on, off, loading, not loaded or could not load; test_layers_panel.mjs expects it there
+  (ENGINE-1's own tables predate it and are unchanged).
+- headless/test_subdetail.mjs: 26 checks (27 with the pilot.html hunk); red on d027a44.
+
+Hunks for WP01 (hot files): /tmp/vk/build/ST-3/HUNKS/{pilot.html,inject.py,LICENSE-MANIFEST.md}.diff
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_layers_panel.mjs      |    6 +-
+ .../explore/theme/headless/test_subdetail.mjs |  227 ++++
+ tools/explore/theme/pilot-layers.js           |   22 +
+ tools/explore/theme/pilot-subdetail.js        |  474 +++++++
+ tools/explore/theme/seethrough_vendor.py      |  183 +++
+ .../see-through-202611020012/LICENSE.md       |   10 +
+ .../vendor/see-through-202611020012/NOTICE.md |   57 +
+ .../globalgrid2050-CERN-OHL-S-2.0.txt         |  336 +++++
+ .../see-through-202611020012/see-through.js   | 1134 +++++++++++++++++
+ 9 files changed, 2448 insertions(+), 1 deletion(-)
+ create mode 100644 tools/explore/theme/headless/test_subdetail.mjs
+ create mode 100644 tools/explore/theme/pilot-subdetail.js
+ create mode 100644 tools/explore/theme/seethrough_vendor.py
+ create mode 100644 tools/explore/theme/vendor/see-through-202611020012/LICENSE.md
+ create mode 100644 tools/explore/theme/vendor/see-through-202611020012/NOTICE.md
+ create mode 100644 tools/explore/theme/vendor/see-through-202611020012/licences/globalgrid2050-CERN-OHL-S-2.0.txt
+ create mode 100644 tools/explore/theme/vendor/see-through-202611020012/see-through.js
+
+diff --git a/tools/explore/theme/headless/test_layers_panel.mjs b/tools/explore/theme/headless/test_layers_panel.mjs
+index 578f8f0..1ef87ba 100644
+--- a/tools/explore/theme/headless/test_layers_panel.mjs
++++ b/tools/explore/theme/headless/test_layers_panel.mjs
+@@ -36,6 +36,10 @@ const OFF = { 'p-grid-on': { 400: false, 275: false, 132: false, 66: false, subs
+ const GA = gaData();
+ const ENGINE_IDS = { grounds: ['sat', 'navigator', 'highway', 'map', 'slate', 'lidar'],
+   layers: ['grid:400', 'grid:275', 'grid:132', 'grid:66', 'pylons', 'grid:subs', 'repd', 'flow', 'labels', 'meshes', 'dated'] };
++// SEE-1 (ST-3, owner addenda 69 and 71): one row added after ENGINE-1 0.1.3's list, after 'meshes', when its module is in the
++// tree; nothing else moves. ENGINE-1's own tables (checked at the end) predate it.
++const PANEL_LAYERS = fs.existsSync(path.join(THEME, 'pilot-subdetail.js'))
++  ? ENGINE_IDS.layers.slice(0, ENGINE_IDS.layers.indexOf('meshes') + 1).concat(['subdetail'], ENGINE_IDS.layers.slice(ENGINE_IDS.layers.indexOf('meshes') + 1)) : ENGINE_IDS.layers;
+ 
+ const tagged = () => { const h = fs.readFileSync(path.join(THEME, 'pilot.html'), 'utf8'); return h.includes('src="pilot-layers.js"') || h.includes('content="pilot-layers.js'); };
+ // what the page shows apart from this module: every other sheet section with its rows' words, GRID's own rows, VIEW's radio
+@@ -67,7 +71,7 @@ if (fs.existsSync(MODULE)) {
+   // ---------------------------------------------------------------- rows, unloaded, kept
+   const { page: a, before } = open();
+   let rows = a.eval(ROWS);
+-  t.ok('one row per layer, in the engine\'s order and ids', () => assert.deepEqual(rows.filter(r => r.layer).map(r => r.layer), ENGINE_IDS.layers));
++  t.ok('one row per layer, in the engine\'s order and ids', () => assert.deepEqual(rows.filter(r => r.layer).map(r => r.layer), PANEL_LAYERS));
+   t.ok('one row per ground view, in the engine\'s order and ids', () => assert.deepEqual(rows.filter(r => r.ground).map(r => r.ground), ENGINE_IDS.grounds));
+   t.ok('every row carries data-p-state from TF20\'s contract (on, loading, off, not-loaded, failed)', () => rows.forEach(r => assert.ok(/^(on|loading|off|not-loaded|failed)$/.test(r.state), JSON.stringify(r))));
+   t.ok('a switched-off file reads off and not loaded, with its size, never 0', () => {
+diff --git a/tools/explore/theme/headless/test_subdetail.mjs b/tools/explore/theme/headless/test_subdetail.mjs
+new file mode 100644
+index 0000000..7729e84
+--- /dev/null
++++ b/tools/explore/theme/headless/test_subdetail.mjs
+@@ -0,0 +1,227 @@
++// ST-3 (order SEE-1; owner addenda 69, 71 and 72: "Adopt the see through code please"): See Through's substation model and
++// its drawing, vendored verbatim and run unchanged in Drone View as the added layer "Substation detail (procedural, from
++// See Through)" (pilot-subdetail.js; vendor/see-through-202611020012/see-through.js). Checks, no browser:
++//   verbatim   pf.js, model.js and see3d.js are byte for byte kuiper-belt@55cd1ee's (git blob ids), the licence files too;
++//   near       at the owner's pose (Thorpe Marsh, 68 m, heading 300) See Through's own code builds a model for each of the
++//              three Thorpe Marsh substations within 2 km, with their mapped outlines; nothing loads 3 km up or over the sea;
++//   webgl      see3d.js's own render() draws GL_LINES on a canvas of its own over #pv (events pass through), and the matrix
++//              this adapter gives it puts every vertex where Drone View's own camera (projectXYZ) puts it, within 1 px;
++//   flat       without WebGL the same model is stroked on the 2D canvas from the same See Through state, and it rises on
++//              model.js's timeline T (nothing before the fence at 1.0 s, the fence first, everything by 12 s); reduced
++//              motion: standing at once;
++//   honest     the words "procedural; sizes estimated by voltage class; not a survey" on screen and in the credit line;
++//              no new host (Overpass, terrain tiles and the old GridAtlas address are never asked; see3d.js's Overpass
++//              query is refused and counted); its keys stay off the page and its camera moves are not obeyed;
++//   switch     the views and layers panel row says on, off or not loaded; off draws nothing and is kept.
++// Run: node tools/explore/theme/headless/test_subdetail.mjs   (PILOT_THEME=<tree>/tools/explore/theme)
++// Lane ST-3. Apache-2.0. Data: OpenStreetMap contributors (ODbL), via GridAtlas atlas-v9 and the simulator's outline file.
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import crypto from 'node:crypto';
++import { execFileSync } from 'node:child_process';
++import { openPage, gaData } from './pilot-headless.mjs';
++import { suite, assert } from './check.mjs';
++
++const THEME = process.env.PILOT_THEME ? path.resolve(process.env.PILOT_THEME) : path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
++const MOD = path.join(THEME, 'pilot-subdetail.js'), VEND = path.join(THEME, 'vendor', 'see-through-202611020012', 'see-through.js');
++const t = suite('substation detail: See Through\'s model, vendored verbatim, run unchanged');
++t.ok('pilot-subdetail.js and the vendored See Through are in this tree', () => { assert.ok(fs.existsSync(MOD), 'no pilot-subdetail.js'); assert.ok(fs.existsSync(VEND), 'no vendor/see-through-202611020012/see-through.js'); });
++
++const COMMIT = '55cd1ee7d457a64040a22a7eb550bd28cf9b8f50', SRC = 'see-through/202611020012/';
++const BLOBS = { 'pf.js': '786a9cafaacbcf51eb6ca7e0298d53aa41e63a83', 'model.js': 'f4f93e963bb6ff1c32550014ae210c9723a8fd50', 'see3d.js': '76d49437f49ca4a579cbbf3f49331865f26f8265',
++  'LICENSE.md': '8b08d72a3732ce5469c70f2ad83c5b9ea4033c83', 'NOTICE.md': '0c1fb675ca4e68abf941e540f6cb8b072fd516f4', 'licences/globalgrid2050-CERN-OHL-S-2.0.txt': 'c0e3c0b9b14468eb87310c0d8b568edc6653bfe6' };
++const blob = b => crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + b.length + '\0'), b])).digest('hex');
++const FP_URL = 'https://raw.githubusercontent.com/Ventusltd/globalgrid2050/9a12d0e24526a90dc1c75ac7d372c95e58d0c8ad/energy-transition-simulator/202609282123/mod/substations-footprints.odbl.json';
++const ST_BASE = 'https://ventusltd.github.io/kuiper-belt/' + SRC;   // the frozen edition (ST-1's fix (a))
++const POSE = { lat: 53.57809, lon: -1.08390, agl: 68, hdg: 300, pitch: -0.32 };   // the owner's link, #at=53.57809,-1.08390,68,300 (#at keeps the core's pitch, -0.32)
++const TM = { 530: 'Thorpe Marsh Substation', 3138: 'Thorpe Marsh 275', 3446: 'Thorpe Marsh', 3458: 'Substation (unnamed in OSM)', 3459: 'Substation (unnamed in OSM)' };   // atlas-v9 rows (OpenStreetMap)
++const LABEL = 'procedural; sizes estimated by voltage class; not a survey';   // on screen; the credit line names the layer
++
++if (fs.existsSync(MOD) && fs.existsSync(VEND)) {
++  // ---------------------------------------------------------------- verbatim
++  const js = fs.readFileSync(VEND);
++  t.ok('pf.js, model.js and see3d.js are whole and byte for byte kuiper-belt@55cd1ee (git blob ids)', () => {
++    for (const f of ['pf.js', 'model.js', 'see3d.js']) {
++      const b = Buffer.from(`// >>> ${SRC}${f} begin`), e = Buffer.from(`// <<< ${SRC}${f} end\n`);
++      let i = js.indexOf(b); assert.ok(i >= 0, f + ': begin line'); i = js.indexOf(10, i) + 1;
++      const j = js.indexOf(e, i); assert.ok(j > i, f + ': end line');
++      assert.equal(blob(js.subarray(i, j)), BLOBS[f], f);
++    }
++  });
++  t.ok('the edition\'s LICENSE.md, NOTICE.md and licence text are kept byte for byte', () => {
++    for (const f of ['LICENSE.md', 'NOTICE.md', 'licences/globalgrid2050-CERN-OHL-S-2.0.txt']) assert.equal(blob(fs.readFileSync(path.join(path.dirname(VEND), f))), BLOBS[f], f);
++  });
++  t.ok('the adapter asks for exactly this file, with its integrity (SHA-384) and its served version (SHA-256)', () => {
++    const a = fs.readFileSync(MOD, 'utf8'), sri = 'sha384-' + crypto.createHash('sha384').update(js).digest('base64'), v = crypto.createHash('sha256').update(js).digest('hex').slice(0, 10);
++    assert.ok(a.includes(`'${sri}'`), 'integrity ' + sri); assert.ok(a.includes(`'see-through-202611020012.js?v=${v}'`), 'version ' + v);
++  });
++  t.ok('the licence is said in the vendored file: CERN-OHL-S-2.0 and Ventus Ltd\'s Apache-2.0 grant', () => {
++    const head = js.subarray(0, 4000).toString('utf8');
++    assert.match(head, /CERN-OHL-S-2\.0/); assert.ok(head.includes('Ventus Ltd additionally licenses this material under Apache-2.0'));
++  });
++  const page0 = fs.readFileSync(path.join(THEME, 'pilot.html'), 'utf8');
++  if (/content="pilot-subdetail\.js/.test(page0)) t.ok('pilot.html names it lazily, below 2,000 m (never in the first load)', () => assert.match(page0, /<meta name="pilot-lazy" content="pilot-subdetail\.js below 2000">/));
++  else t.note('pilot.html does not name pilot-subdetail.js yet (the hunk is WP01\'s): the harness loads it as the page\'s other modules');
++
++  // ---------------------------------------------------------------- data: the release, the outline file, See Through's saved detail
++  const GA = gaData();
++  let fix = null;
++  try {   // from the kuiper-belt clone at the pinned commit (data are streamed in the page, never copied into cosmic)
++    const clone = process.env.KUIPER_BELT || '/home/claude/src/kuiper-belt', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'st3-'));
++    const show = p => execFileSync('git', ['-C', clone, 'show', COMMIT + ':' + SRC + p], { maxBuffer: 1 << 26 });
++    fs.writeFileSync(path.join(dir, 'fp.json'), show('data/substations-footprints.odbl.json')); fs.mkdirSync(path.join(dir, 'osm'));
++    for (const n of JSON.parse(show('data/osm/index.json').toString())) fs.writeFileSync(path.join(dir, 'osm', n + '.json'), show('data/osm/' + n + '.json'));
++    fs.writeFileSync(path.join(dir, 'osm', 'index.json'), show('data/osm/index.json'));
++    fix = dir;
++  } catch (e) { t.note('no kuiper-belt clone at ' + COMMIT + ': the outline file and saved detail are not served (models use estimated fences)'); }
++  if (!GA) { t.skip('no GridAtlas clone (atlas-v9): the substations are not listed'); await t.done(); process.exit(0); }
++  const routes = fix ? [{ url: FP_URL, file: path.join(fix, 'fp.json') }, { url: ST_BASE + 'data/osm/', dir: path.join(fix, 'osm') }] : [];
++  const ALL = { 'p-grid-on': { 400: true, 275: true, 132: true, 66: true, subs: true } };
++  const GLSTUB = `window.__glrec = { draws: [], programs: 0, cleared: 0, size: null };
++    window.__glstub = function (canvas, opts) {
++      var R = window.__glrec, bound = null, uni = {}, att = {};
++      return { VERTEX_SHADER: 35633, FRAGMENT_SHADER: 35632, COMPILE_STATUS: 35713, LINK_STATUS: 35714, ARRAY_BUFFER: 34962, STATIC_DRAW: 35044, DYNAMIC_DRAW: 35048,
++        FLOAT: 5126, BLEND: 3042, ONE: 1, ONE_MINUS_SRC_ALPHA: 771, LINES: 1, COLOR_BUFFER_BIT: 16384, canvas: canvas, opts: opts,
++        createShader: function (k) { return { k: k }; }, shaderSource: function (s, src) { s.src = src; }, compileShader: function () {}, getShaderParameter: function () { return true; }, getShaderInfoLog: function () { return ''; },
++        createProgram: function () { R.programs++; return {}; }, attachShader: function () {}, linkProgram: function () {}, getProgramParameter: function () { return true; }, getProgramInfoLog: function () { return ''; },
++        getUniformLocation: function (p, n) { return n; }, getAttribLocation: function (p, n) { return n === 'p' ? 0 : 1; },
++        createBuffer: function () { return { data: null }; }, bindBuffer: function (k, b) { bound = b; }, bufferData: function (k, d) { bound.data = new Float32Array(d); }, deleteBuffer: function () {},
++        useProgram: function () {}, uniformMatrix4fv: function (l, tr, m) { uni[l] = Array.prototype.slice.call(m); }, uniform1f: function (l, v) { uni[l] = v; }, uniform4f: function (l, a, b, c, d) { uni[l] = [a, b, c, d]; },
++        enableVertexAttribArray: function () {}, vertexAttribPointer: function (i) { att[i] = bound; }, enable: function () {}, blendFunc: function () {},
++        viewport: function (x, y, w, h) { R.size = [w, h]; }, clearColor: function () {}, clear: function () { R.cleared++; },
++        drawArrays: function (mode, first, count) { R.draws.push({ mode: mode, first: first, count: count, u: uni.u.slice(), mz: uni.u_mz, e: uni.u_e, rise: uni.u_rise, rev: uni.u_reveal, c: uni.u_c, pos: att[0], g: att[1] }); },
++        isContextLost: function () { return false; } };
++    };
++    PILOT.subdetail._gl(window.__glstub);
++    PILOT.addLayer({ id: 'st3-probe', order: 99, draw: function (g, v) { window.__v = v; } });`;
++  const open = (o = {}) => {
++    const p = openPage({ storage: ALL, ga: GA, routes, url: '#at=53.60000,0.50000,3000,300', ...o });   // start far from any substation, 3 km up
++    p.until(() => { const a = PILOT.layer('grid')._api; return ['400', '275', '132', '66', 'subs'].every(k => a.state[k].state === 'ready'); }, { idle: 250 });
++    return p;
++  };
++
++  // ---------------------------------------------------------------- far: nothing loads
++  const far = open();
++  const lazy = /content="pilot-subdetail\.js below 2000"/.test(page0);
++  far.pose({ ...POSE, agl: 3000, hold: true }); far.run(1500);
++  t.ok('3 km up over Thorpe Marsh: no site, See Through not asked for' + (lazy ? ' (this module itself not loaded yet)' : ''), () => {
++    const s = far.eval(() => PILOT.subdetail ? PILOT.subdetail.stats() : null);
++    if (lazy) assert.equal(s, null, 'loaded above 2,000 m'); else { assert.deepEqual(s.sites, []); assert.equal(s.vendor.state, 'idle'); }
++    assert.equal(far.requests(/see-through-202611020012/).length, 0); });
++  far.pose({ lat: 53.6, lon: 0.5, agl: 68, hdg: 300, hold: true }); far.run(1500);
++  t.ok('68 m over the North Sea, no substation within 2 km: nothing asked for', () => { const s = far.eval(() => PILOT.subdetail.stats()); assert.deepEqual(s.sites, []); assert.equal(s.vendor.state, 'idle'); assert.equal(s.why, 'no substation within 2 km'); });
++  far.pose({ ...POSE, hold: true }); far.run(1500);
++  t.ok('then at Thorpe Marsh, 68 m: See Through\'s code is asked for, once, only now (a script element with its integrity)', () => {
++    const s = far.eval(() => ({ v: PILOT.subdetail.stats().vendor, el: Array.from(document.querySelectorAll('script[src^="see-through-202611020012.js"]')).map(e => e.getAttribute('integrity')) }));
++    assert.equal(s.v.tries, 1, JSON.stringify(s)); assert.notEqual(s.v.state, 'idle'); assert.ok(s.el.length <= 1 && (!s.el.length || /^sha384-/.test(s.el[0])), JSON.stringify(s)); });
++  t.ok('a module that cannot load says so in its row, and the rest of the page runs', () => { far.run(20000); const row = far.eval(() => PILOT.subdetail.row()); assert.ok(/^(failed|loading)$/.test(row.state), JSON.stringify(row)); });
++  await t.done(far);
++
++  // ---------------------------------------------------------------- webgl: see3d.js's own render(), Drone View's camera
++  const g = open();
++  g.eval(() => { PILOT.need('subdetail'); return 1; }); g.until(() => !!PILOT.subdetail, { idle: 50 });   // lazily named (below 2,000 m): asked for at once here
++  g.script(fs.readFileSync(VEND, 'utf8'));   // as a page that already has the file (the harness serves only pilot-*.js late)
++  g.script(GLSTUB);
++  g.pose({ ...POSE, hold: true }); g.run(2500);
++  const s1 = g.eval(() => PILOT.subdetail.stats());
++  t.ok('at the owner\'s pose: of the seven substations within 2.6 km, the four nearest where the camera looks, transmission first', () => {
++    assert.deepEqual(s1.sites.slice().sort((a, b) => a - b), [530, 3446, 3458, 3459], JSON.stringify(s1.sites));
++  });
++  t.ok('each is built by See Through\'s own model.js (no site-specific code), its fence mapped from the outline file', () => {
++    assert.equal(s1.standing.length, 4);
++    for (const s of s1.standing) { assert.equal(s.name, TM[s.i]); if (fix) assert.equal(s.fence, 'mapped', s.name); assert.ok(s.segs > 100, s.name + ' ' + s.segs); assert.equal(s.err, '', s.name); }
++    // the 400 kV compounds: row 3459 (unnamed in OSM; the overhead 400 kV circuits that reach its fence) and row 530
++    // ('Thorpe Marsh Substation'), each with its mapped fence and See Through's double busbar by rule; 3459 with its bays
++    const big = s1.standing.find(s => s.i === 3459); assert.ok(big.kv.includes(400) && big.bays >= 2 && /2 by rule/.test(big.busbars), JSON.stringify(big));
++    const tm = s1.standing.find(s => s.i === 530); assert.ok(tm && tm.kv.includes(400) && /2 by rule/.test(tm.busbars), JSON.stringify(tm));
++  });
++  t.ok('drawn by see3d.js\'s own render(): GL_LINES on a WebGL canvas of its own, right after #pv, events passing through', () => {
++    const r = g.eval(() => { const c = document.querySelector('canvas.p-subdetail-gl'); return { mode: PILOT.subdetail.stats().mode, n: window.__glrec.draws.length, lines: window.__glrec.draws.every(d => d.mode === 1),
++      prev: c && c.previousElementSibling && c.previousElementSibling.id, pe: c && c.style.pointerEvents, hidden: c && c.getAttribute('aria-hidden'), display: c && c.style.display, programs: window.__glrec.programs }; });
++    assert.equal(r.mode, 'webgl'); assert.ok(r.n > 0 && r.lines, JSON.stringify(r)); assert.equal(r.prev, 'pv'); assert.equal(r.pe, 'none'); assert.equal(r.hidden, 'true'); assert.equal(r.display, 'block'); assert.equal(r.programs, 4);
++  });
++  const proj = g.eval(() => {   // every vertex of the 400 kV model: the shader's arithmetic on the recorded buffers and matrix, against the core's projectXYZ
++    window.__glrec.draws = []; return 1; }) && (g.frames(1), g.eval(() => {
++    const sts = PILOT.subdetail.stats().standing.map(s => s.i), kk = sts.indexOf(3459);
++    const m = PILOT.subdetail.model(kk), pf = PILOT.subdetail.frameOf(kk), v = window.__v, n = m.v.length / 7;
++    const d = window.__glrec.draws.find(x => x.pos && x.pos.data && x.pos.data.length === n * 4); if (!d) return { err: 'no draw of this model' };
++    let worst = 0, cmp = 0, far = 0;
++    for (let j = 0; j < n; j++) {
++      const P4 = d.pos.data, G = d.g.data, z = (G[j] - d.e + P4[4 * j + 2] * d.rise) * d.mz, u = d.u;
++      const cx = u[0] * P4[4 * j] + u[4] * P4[4 * j + 1] + u[8] * z + u[12], cy = u[1] * P4[4 * j] + u[5] * P4[4 * j + 1] + u[9] * z + u[13], cw = u[3] * P4[4 * j] + u[7] * P4[4 * j + 1] + u[11] * z + u[15];
++      const gg = pf.fromLocal(m.anchor, m.v[7 * j], m.v[7 * j + 1], 0), q = PILOT.fromLatLon(gg.lat, gg.lon), p = v.projectXYZ(q[0], q[1], PILOT.ground(gg.lat, gg.lon) + m.v[7 * j + 2]);
++      if (!p || cw <= 2 || p.x < -200 || p.x > v.w + 200 || p.y < -200 || p.y > v.h + 200) continue;
++      const sx = (cx / cw + 1) / 2 * v.w, sy = (1 - cy / cw) / 2 * v.h, e = Math.hypot(sx - p.x, sy - p.y);
++      cmp++; if (e > worst) worst = e; if (Math.hypot(q[0] - PILOT.fromLatLon(m.anchor.lat, m.anchor.lon)[0], q[1] - PILOT.fromLatLon(m.anchor.lat, m.anchor.lon)[1]) > 1500) far++;
++    }
++    return { cmp, worst, far, n };
++  }));
++  t.ok('the matrix puts every vertex of the 400 kV model where Drone View\'s camera puts it (within 1 px)', () => { assert.ok(!proj.err, proj.err); assert.ok(proj.cmp > 200, JSON.stringify(proj)); assert.ok(proj.worst < 1, JSON.stringify(proj)); });
++  t.ok('reduced motion (the harness default): every model standing at once, See Through\'s own skip', () => assert.ok(s1.standing.every(s => s.phase === 'orbit' || s.t >= s.end), JSON.stringify(s1.standing.map(s => [s.phase, s.t, s.end]))));
++  t.ok('no new host: Overpass, See Through\'s own terrain tiles and the old GridAtlas address are never asked; see3d.js\'s Overpass query is refused', () => {
++    const bad = g.requests(/overpass-api|ventusltd\.github\.io\/gridatlas|elevation-tiles-prod\/terrarium\/(?!12\/)/);   // the core's own ground is z12; see3d's DEM would be up to z15
++    assert.equal(bad.length, 0, JSON.stringify(bad));
++    assert.ok(s1.refused.includes('https://overpass-api.de/api/interpreter'), JSON.stringify(s1.refused));
++  });
++  t.ok('its keys, joystick and labels stay off the page; its camera moves are asked and not obeyed (the visitor flies)', () => {
++    for (const s of s1.standing) { assert.equal(s.keysHeld, 3, s.name); assert.ok(s.cameraAsks > 0, s.name); }
++    const c = g.eval(() => PILOT.camLL()); assert.ok(Math.abs(c.lat - POSE.lat) < 1e-4 && Math.abs(c.lon - POSE.lon) < 1e-4, JSON.stringify(c));
++    assert.equal(g.eval(() => document.querySelectorAll('.st-joystick, .st-model-counts, .st-model-note').length), 0);
++  });
++  const shotG = g.frames(2).shot();
++  t.ok('the words on screen beside the model, and in the credit line', () => {
++    const drawn = shotG.labelsDrawn.map(l => l.t); assert.ok(drawn.includes('procedural; sizes estimated') && drawn.includes('by voltage class; not a survey'), JSON.stringify(drawn));
++    assert.equal(LABEL, 'procedural; sizes estimated' + ' ' + 'by voltage class; not a survey');
++    assert.match(g.eval(() => document.getElementById('credit').textContent), /Substation detail \(procedural, from See Through, kuiper-belt 55cd1ee\): sizes estimated by voltage class; not a survey/);
++  });
++  t.ok('the views and layers panel row reads on, with the sites and how each part is placed', () => {
++    const r = g.eval(() => PILOT.layersPanel.catalogue().layers.find(l => l.id === 'subdetail'));
++    assert.equal(r.state, 'on'); assert.match(r.note, /Thorpe Marsh/); assert.match(r.note, /fence (mapped|estimated), busbars/); assert.match(r.title, /Substation detail \(procedural, from See Through\)/);
++  });
++  g.eval(() => PILOT.subdetail.set(false)); g.run(600);
++  t.ok('switched off: nothing drawn, its canvas hidden, the choice kept, the row says off', () => {
++    const r = g.eval(() => ({ st: PILOT.subdetail.stats(), row: PILOT.subdetail.row(), key: localStorage.getItem('p-subdetail-on'), d: document.querySelector('canvas.p-subdetail-gl').style.display }));
++    assert.deepEqual(r.st.sites, []); assert.equal(r.row.state, 'off'); assert.equal(r.key, '0'); assert.equal(r.d, 'none');
++  });
++  g.eval(() => PILOT.subdetail.set(true)); g.run(2500);
++  t.ok('and on again: the models come back', () => assert.equal(g.eval(() => PILOT.subdetail.stats().standing.length), 4));
++  g.pose({ ...POSE, hdg: 232, hold: true }); g.run(2500);
++  t.ok('turned towards Thorpe Marsh Substation (row 530, 400 kV): it stays modelled, the 400 kV compound beside it too', () => {
++    const s = g.eval(() => PILOT.subdetail.stats());
++    assert.ok(s.sites.includes(530) && s.sites.includes(3459), JSON.stringify(s.sites));
++  });
++  t.ok('towers on overhead lines only: the release\'s cable sections are not handed to the model', () => {
++    const c = g.eval(() => PILOT.subdetail.stats().cablesOut); assert.ok(c['400'] > 0 && c['132'] > 0, JSON.stringify(c));
++  });
++  if (fix) {   // a site See Through's edition carries detail for: Cowley (row 201), its mapped busbars and transformers
++    g.pose({ lat: 51.71115, lon: -1.1905, agl: 120, hdg: 0, pitch: -0.5, hold: true }); g.run(3000);
++    t.ok('where the edition saved OpenStreetMap detail (Cowley, row 201) the model uses it: mapped busbars, not by rule', () => {
++      const s = g.eval(() => PILOT.subdetail.stats()), c = s.standing.find(x => x.i === 201);
++      assert.ok(c, JSON.stringify(s.sites)); assert.equal(c.osm, 'saved'); assert.match(c.busbars, /mapped/, JSON.stringify(c));
++    });
++  }
++  await t.done(g);
++
++  // ---------------------------------------------------------------- flat: no WebGL, the same model on the 2D canvas, rising
++  const f = open({ reducedMotion: false });
++  f.eval(() => { PILOT.need('subdetail'); return 1; }); f.until(() => !!PILOT.subdetail, { idle: 50 });
++  f.script(fs.readFileSync(VEND, 'utf8'));
++  f.pose({ ...POSE, hold: true });
++  f.until(() => PILOT.subdetail.stats().standing.some(s => s.phase !== 'loading'), { idle: 50 });
++  const segsAt = () => f.frames(1).shot().segments({ layer: 'subdetail' });
++  const tNow = () => Math.max(...f.eval(() => PILOT.subdetail.stats().standing.map(s => s.t)));
++  const a0 = tNow(), n0 = segsAt();
++  f.run(Math.max(0, (1.6 - a0) * 1000)); const n1 = segsAt();
++  f.run(1200); const n2 = segsAt(), steel = f.frames(1).shot().segments({ layer: 'subdetail', near: ['#9cdbff', 12] });
++  f.run(10000); const n3 = segsAt(), shot3 = f.frames(1).shot();
++  t.ok('no WebGL here: the model is stroked on the 2D canvas from See Through\'s own state', () => assert.equal(f.eval(() => PILOT.subdetail.stats().mode), '2d'));
++  t.ok('it rises on model.js\'s timeline: nothing before the fence (1.0 s), the fence in steel first, everything by 12 s', () => {
++    assert.ok(a0 < 1.0 && n0 === 0, JSON.stringify({ a0, n0 }));
++    assert.ok(n1 > 0 && n1 < n2 && n2 < n3, JSON.stringify({ n1, n2, n3 })); assert.ok(steel > 0, 'steel ' + steel);
++    assert.ok(Object.keys(shot3.byColour({ layer: 'subdetail' })).length >= 3, JSON.stringify(shot3.byColour({ layer: 'subdetail' })));
++  });
++  t.ok('inside the phone budget: never more than it was granted', () => { const fr = f.eval(() => PILOT.subdetail.stats().frame); assert.ok(fr.segs <= fr.granted, JSON.stringify(fr)); });
++  await t.done(f);
++}
++await t.done();
+diff --git a/tools/explore/theme/pilot-layers.js b/tools/explore/theme/pilot-layers.js
+index 05d5ab5..5fe53ee 100644
+--- a/tools/explore/theme/pilot-layers.js
++++ b/tools/explore/theme/pilot-layers.js
+@@ -59,6 +59,9 @@
+     { id: 'flow', title: 'Flow', says: 'Flow: moving dots only on overhead sections seen from above (illustrative, not live)' },
+     { id: 'labels', title: 'Labels', says: 'Labels: names from the mapped data' },
+     { id: 'meshes', title: 'LiDAR substation massing', says: 'LiDAR-derived (EA LiDAR, survey year not stated), metre scale, not a survey' },   // 0.1.3 reads 'survey years from the manifest': no year until built (TF20's rule)
++    // SEE-1 (ST-3, owner addenda 69 and 71): See Through's model, added after ENGINE-1 0.1.3's list, never in place of a row
++    { id: 'subdetail', title: 'Substation detail (procedural, from See Through)',
++      says: 'Substation detail: procedural; sizes estimated by voltage class; not a survey (See Through model, drawn below 2,000 m near a substation)' },
+     { id: 'dated', title: 'Dated views of the site (5 x 5 km)',
+       says: 'Dated views: each picture with its date and source, shown over the satellite inside the box, one at a time; added, never replacing' }
+   ];
+@@ -155,6 +158,12 @@
+       if (!fs.active) return { state: 'off', word: 'off here', note: 'its switch is on; drawn only with the dark grid (VIEW)' };
+       return { state: 'on', note: fs.reduced ? 'reduced motion: the dots stay still' : '' };
+     }
++    if (L.id === 'subdetail') {   // pilot-subdetail.js (ST-3) answers for itself once it has loaded (below 2,000 m)
++      if (P.subdetail && P.subdetail.row) return P.subdetail.row();
++      var sw = layerWantOf('subdetail');
++      return sw === false ? { state: 'off', note: 'stays off when it loads (below 2,000 m near a substation)', intent: false }
++        : { state: 'not loaded', note: 'loads below 2,000 m within 2 km of a substation', intent: true };
++    }
+     if (L.id === 'labels') return { state: 'on', note: 'placed without overlap; no switch of their own yet', fixed: true };
+     return { state: 'not built', note: 'not in this release', fixed: true };
+   }
+@@ -187,6 +196,10 @@
+       return layerToday(L).state;
+     }
+     if (L.id === 'flow') { if (P.darkfx && P.darkfx.set) P.darkfx.set(!!on); return layerToday(L).state; }
++    if (L.id === 'subdetail') {   // its own switch (stored by the module); before it loads, kept for this page and applied on arrival
++      if (P.subdetail && P.subdetail.set) P.subdetail.set(!!on); else { subWant = !!on; holdSub(); }
++      return layerToday(L).state;
++    }
+     if (L.id === 'pylons') {   // one Pylons switch: GRID's own row (ART-1, pilot-grid.js) when it is there, which stores the
+       var orow = gridRowOf('data-p-grid-pylons');   // stores the choice and calls PILOT.setLayerVisible('pylons'); this row is its proxy
+       if (orow) { if ((orow.getAttribute('aria-checked') === 'true') !== !!on) orow.click(); return layerToday(L).state; }
+@@ -199,6 +212,15 @@
+   // a module's own row in GRID, by its attribute (GridAtlas layer-control-found-by-data-layer-id); this module draws nothing
+   function gridRowOf(attr) { return D.querySelector ? D.querySelector('[' + attr + ']') : null; }
+   var layerWant = null, layerWait = null;   // a choice made before a lazily loaded layer exists, for this page only
++  var subWant = null, subWait = null;
++  function layerWantOf(id) { return id === 'subdetail' ? subWant : layerWant; }
++  function holdSub() {
++    if (subWait || !P.on) return;
++    subWait = P.on('frame', function () {
++      if (subWant === null) { if (subWait) subWait(); subWait = null; return; }
++      if (P.subdetail && P.subdetail.set) { P.subdetail.set(subWant); subWant = null; if (subWait) subWait(); subWait = null; }
++    }) || null;
++  }
+   function holdUntilLoaded() {
+     if (layerWait || !P.on) return;
+     layerWait = P.on('frame', function () {
+diff --git a/tools/explore/theme/pilot-subdetail.js b/tools/explore/theme/pilot-subdetail.js
+new file mode 100644
+index 0000000..b23022e
+--- /dev/null
++++ b/tools/explore/theme/pilot-subdetail.js
+@@ -0,0 +1,474 @@
++/* Pilot module "subdetail" (SEE-1 lane ST-3; owner addenda 69, 71 and 72): See Through's substation model and its own
++   drawing, adopted unchanged, as one added layer: "Substation detail (procedural, from See Through)".
++   The owner, 09:38 7 December: "Adopt the see through code please"; 09:39: "I am disappointed when we have working code
++   and we keep getting horrible flat subs". So nothing here models a substation: See Through's model.js builds it and
++   See Through's see3d.js draws it, both verbatim (vendor/see-through-202611020012/see-through.js, kuiper-belt 55cd1ee).
++   This file is the adapter that lets them run inside Drone View:
++   - A minimal MapLibre map: the camera they read is Drone View's camera (the centre on the ground, a zoom at one pixel per
++     metre, pitch from the vertical, bearing), the terrain they ask is Drone View's own ground (PILOT.ground), and the
++     custom layer they add gets a WebGL context of its own and, each frame, a Mercator-to-clip matrix made from Drone View's
++     camera (x east, y north, z up, the core's yaw, pitch and focal length). Their camera moves (easeTo, jumpTo, the orbit)
++     are not obeyed: the visitor flies the drone. Their keys, joystick and labels are kept off the page.
++   - A fetch that reads only data Drone View already streams or links: the simulator's outline file (the same blob See
++     Through carries), GridAtlas atlas-v9's line files through the page's own data door (cable sections left out), and
++     See Through's saved per-site detail from its frozen edition. The live Overpass query of see3d.js is not made: no new
++     host (a coordinator's decision); the model then draws busbars, gantries and bays by its own rule, and says so.
++   - A frame clock: their animation (model.js's timeline T: fence 1.0 s, gantries 2.3 s, plant 3.0 s, bays 3.6 s, towers
++     4.1 to 8.3 s, then the busbars light) runs on Drone View's frames. Reduced motion: all standing at once (see3d.js's
++     own skip). The WebGL canvas follows the core's pixel ratio, so PF1's frame governor scales it with the page.
++   Where: below 2,000 m above the ground, for every substation within 2 km of the camera (at most four at once: the ones
++   nearest to where the camera looks, transmission stations first), loaded only then: this file below 2,000 m
++   (pilot-need.js), See Through's code when the first substation is that near. Never in the first load. Off in a jump,
++   above 2,600 m and when flying fast. Towers only on overhead lines: a cable route is not handed to the model.
++   Isolation (SHELL-1a, owner ruling 09:38 point 2): a cartridge with its own canvas layered over Drone View's (pointer
++   events pass through). Where WebGL is missing or lost, the same model is drawn on Drone View's 2D canvas from the same
++   See Through state (a port of see3d.js's render() colours, rise and reveal), inside the phone budget; failing that,
++   nothing, and the rest of the page runs. A throw here stops only this cartridge; its canvas then hides itself.
++   Words: "procedural; sizes estimated by voltage class; not a survey", on screen beside the nearest model and in the
++   credit line; the views and layers panel (pilot-layers.js) reads row() for its state. Labels honest: a fence or busbar
++   is "mapped" only where OpenStreetMap maps it (the model's own stats).
++   API (PILOT.subdetail): row(), set(on), stats(), sites(), matrix(k), clip(k, lat, lon, h), _gl(factory) (tests).
++   Licence: Apache-2.0 for this file (Ventus Ltd). See Through's files keep their own (CERN-OHL-S-2.0, with Ventus Ltd's
++   Apache-2.0 grant of 2026-12-05; theme/LICENSE-MANIFEST.md). Data: OpenStreetMap (ODbL), streamed, never copied here. */
++(function () {
++  'use strict';
++  if (!window.PILOT) return;
++  var P = window.PILOT, W = window, D = document;
++  if (P.subdetail) return;
++  P.module('subdetail', { version: '1', owner: 'ST-3', title: 'Substation detail' });
++
++  // ---- what is loaded, from where
++  var VENDOR = 'see-through-202611020012.js?v=9f6a425539';   // seethrough_vendor.py --check ties these two to the file
++  var INTEGRITY = 'sha384-wkYVsEtIuLlOFIbtvxLPkKtmspvoDfnvjjRKqQ9NHB/MtjvcOAolUJzz1jJ00DF8';
++  // see3d.js reads its data beside its own script (BASE): here that is the frozen edition on GitHub Pages, so its data/
++  // requests go there unchanged (ST-1's fix (a), school/SEE-1-FOR-ST3.md section 11; a new edition is a new folder),
++  // except the outline file, which goes to the copy Drone View already streams (the same blob, never downloaded twice)
++  var ST_BASE = 'https://ventusltd.github.io/kuiper-belt/see-through/202611020012/';
++  var GA_ST = 'https://ventusltd.github.io/gridatlas/atlas/releases/202608300453-atlas-v9/data/';   // see3d.js line 22
++  // the simulator's outline file, as pilot-pylons.js streams it: the same blob (3ac172cd) as See Through's data/ copy
++  var FP_URL = 'https://raw.githubusercontent.com/Ventusltd/globalgrid2050/9a12d0e24526a90dc1c75ac7d372c95e58d0c8ad/energy-transition-simulator/202609282123/mod/substations-footprints.odbl.json';
++
++  // ---- the numbers
++  var LOAD_AGL = 2000, LEAVE_AGL = 2600, NEAR_M = 2000, LEAVE_M = 2600, MAX_SITES = 4, CHECK_MS = 500, LOOK_M = 800;
++  var VEND_TRIES = 3, VEND_RETRY_MS = 5000, STALE_MS = 300, CAP_2D = { phone: 6000, desk: 12000 };
++  var TITLE = 'Substation detail (procedural, from See Through)';
++  var LABEL = 'Substation detail: procedural; sizes estimated by voltage class; not a survey';
++  var WORDS = 'procedural; sizes estimated by voltage class; not a survey';   // on screen beside the model (the core's label placer)
++  var WORDS2 = ['procedural; sizes estimated', 'by voltage class; not a survey'];
++  var CREDIT = 'Substation detail (procedural, from See Through, kuiper-belt 55cd1ee): sizes estimated by voltage class; not a survey. Outlines, lines and mapped detail © OpenStreetMap contributors (ODbL)';
++  var THIN = 'Substation detail thinned to fit this phone: the farthest towers are left out';
++  var KEY = 'p-subdetail-on', TAG_PRI = 28;
++  var C = 2 * Math.PI * 6371008.8, RAD = Math.PI / 180;
++  var REDUCED = !!(P.reduced || (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches));
++
++  // ---- state
++  var vend = { state: 'idle', tries: 0, next: 0, err: '' };
++  var pool = [], sites = [], lastPick = -1e9, clock = 0, originVer = 0, refused = [], words = { credit: false, thin: false };
++  var glc = null, gl = null, glMode = null, glFactory = null, lastRender = 0, watching = false, dprNow = 1;
++  var shimCam = { lat: 0, lon: 0, zoom: 15, pitch: 60, bearing: 0, dist: 1000, w: 390, h: 844 };
++  var F = { why: 'not started', sites: 0, mode: '', segs: 0, granted: 0, thinned: 0, gl: 0 };
++
++  function now0() { return W.performance ? W.performance.now() : Date.now(); }
++  function gridApi() { var l = P.layer && P.layer('grid'); return l && l._api ? l._api : null; }
++  function ground(lat, lon) { try { return P.ground ? P.ground(lat, lon) || 0 : 0; } catch (e) { return 0; } }
++  function phone() { var w = shimCam.w, h = shimCam.h; return Math.min(w, h) < 600; }
++
++  // ---- data: only what Drone View already reads (see the header); anything else is refused, never fetched
++  function sameOriginParam(name) {   // ?fp= / ?stosm=: same-origin copies for tests, as pilot-pylons.js takes ?fp=
++    var m = new RegExp('[?&]' + name + '=([^&#]+)').exec(location.search); if (!m) return null;
++    try { var u = new URL(decodeURIComponent(m[1]), location.href);
++      if (/^https?:$/.test(u.protocol) && (u.origin === location.origin || /^(localhost|127\.0\.0\.1)$/.test(u.hostname))) return u.href; } catch (e) { /* ignore */ }
++    return null;
++  }
++  function route(url) {
++    if (P.offline) return null;
++    if (url === ST_BASE + 'data/substations-footprints.odbl.json') return { url: sameOriginParam('fp') || FP_URL };
++    if (url.indexOf(GA_ST) === 0) {
++      var m = /^grid_(\d+)kv\.geojson$/.exec(url.slice(GA_ST.length)), a = gridApi(), src = m && a && a.src ? a.src(m[1]) : null;
++      return src ? { url: src, kv: m[1] } : { empty: true };   // 220 kV: Drone View carries no file for it; none is drawn
++    }
++    if (url.indexOf(ST_BASE + 'data/osm/') === 0) {
++      var o = sameOriginParam('stosm'); return { url: o ? o.replace(/\/?$/, '/') + url.slice((ST_BASE + 'data/osm/').length) : url };
++    }
++    return null;
++  }
++  function answer(j) { return { ok: true, status: 200, json: function () { return Promise.resolve(j); } }; }
++  function fetchShim(url) {
++    url = String(url && url.url || url);
++    var r = route(url);
++    if (!r) { if (refused.length < 20) refused.push(url.split('?')[0]); return Promise.reject(new TypeError('Drone View does not fetch ' + url.split('?')[0])); }
++    if (r.empty) return Promise.resolve(answer({ type: 'FeatureCollection', features: [] }));
++    if (!P.data || !P.data.fetchJSON) return Promise.reject(new TypeError('no data door'));
++    var p = P.data.fetchJSON(r.url, { timeout: 30000 });
++    return (r.kv ? p.then(function (j) { return overhead(r.kv, j); }) : p).then(answer);
++  }
++  // Towers stand on overhead lines only (coordinator's ruling 3, SEE-1): a section that is an underground cable (OpenStreetMap
++  // power=cable, by its own tags or the release's cable index, PILOT.lines3d.classify) is not handed to the model, so no
++  // gantry or tower is drawn for it. One filtered copy per voltage, shared by every site.
++  var cablesOut = {}, overheadMemo = {};
++  function overhead(kv, j) {
++    var key = kv + '|' + r0(j); if (overheadMemo[key]) return overheadMemo[key];
++    var fs = (j && j.features) || [], L = P.lines3d, out = [], cut = 0;
++    for (var i = 0; i < fs.length; i++) {
++      var code = L && L.classify ? L.classify(kv, fs[i] && fs[i].properties, i, fs.length, true) : 0;
++      if ((code & 3) === 2) { cut++; continue; }
++      out.push(fs[i]);
++    }
++    cablesOut[kv] = cut;
++    return (overheadMemo[key] = { type: 'FeatureCollection', features: out });
++  }
++  function r0(j) { return (j && j.features ? j.features.length : 0); }
++
++  // ---- See Through's code: one script, asked for once a substation is near; its integrity is checked by the browser
++  function loadVendor(t) {
++    if (P.seeThrough && typeof P.seeThrough.run === 'function') { vend.state = 'ready'; return; }
++    if (vend.state === 'loading' || (vend.state === 'failed' && (vend.tries >= VEND_TRIES || t < vend.next)) || P.offline) return;
++    vend.state = 'loading'; vend.tries++;
++    var s = D.createElement('script');
++    s.setAttribute('integrity', INTEGRITY);
++    s.setAttribute('src', VENDOR);
++    s.addEventListener('load', function () { vend.state = P.seeThrough && typeof P.seeThrough.run === 'function' ? 'ready' : 'failed'; if (vend.state === 'failed') vend.err = 'loaded without See Through'; });
++    s.addEventListener('error', function () { if (s.parentNode) s.parentNode.removeChild(s); vend.state = 'failed'; vend.err = 'could not load'; vend.next = now0() + VEND_RETRY_MS; });
++    D.body.appendChild(s);
++  }
++
++  // ---- one running copy of See Through per site, each with its own stand-ins
++  function LngLat(lng, lat) { this.lng = lng; this.lat = lat; }
++  function makeInstance() {
++    var inst = { q: [], rid: 0, heard: {}, on: {}, sources: {}, lay: null, site: null, asks: 0 };
++    var win = { AbortController: W.AbortController, maplibregl: { LngLat: LngLat },
++      addEventListener: function (n, fn) { (inst.heard[n] = inst.heard[n] || []).push(fn); },   // keys and blur stay off the page
++      removeEventListener: function (n, fn) { var a = inst.heard[n] || [], k = a.indexOf(fn); if (k >= 0) a.splice(k, 1); } };
++    Object.defineProperty(win, 'innerWidth', { get: function () { return shimCam.w; } });
++    Object.defineProperty(win, 'innerHeight', { get: function () { return shimCam.h; } });
++    var doc = { currentScript: { src: ST_BASE + 'see3d.js' }, createElement: function (t) { return D.createElement(t); } };
++    var raf = function (fn) { inst.q.push({ id: ++inst.rid, fn: fn }); return inst.rid; };
++    var caf = function (id) { inst.q = inst.q.filter(function (e) { return e.id !== id; }); };
++    var perf = { now: function () { return clock; } };
++    var terrain = { getElevationForLngLatZoom: function (ll) { return ground(ll.lat, ll.lng); } };
++    var map = inst.map = {
++      getCenter: function () { return new LngLat(shimCam.lon, shimCam.lat); },
++      getZoom: function () { return shimCam.zoom; }, getPitch: function () { return shimCam.pitch; }, getBearing: function () { return shimCam.bearing; },
++      getSource: function (id) { return inst.sources[id]; }, addSource: function (id, s) { inst.sources[id] = s; },   // no tiles are asked for
++      setTerrain: function (t) { inst.terrainSpec = t; }, terrain: terrain, setSky: function () {},
++      getLayer: function (id) { return inst.lay && inst.lay.id === id ? inst.lay : undefined; },
++      addLayer: function (l) { inst.lay = l; inst.glOn = glMode === 'webgl' && !!gl; if (l.onAdd) l.onAdd(map, inst.glOn ? gl : null); },
++      removeLayer: function (id) { var l = inst.lay; if (!l || l.id !== id) return; inst.lay = null; if (l.onRemove && inst.glOn && gl) { try { l.onRemove(map, gl); } catch (e) { /* a lost context */ } } },
++      on: function (n, fn) { (inst.on[n] = inst.on[n] || []).push(fn); },
++      off: function (n, fn) { var a = inst.on[n] || [], k = a.indexOf(fn); if (k >= 0) a.splice(k, 1); },
++      easeTo: function () { inst.asks++; }, jumpTo: function () { inst.asks++; }, stop: function () {}, isEasing: function () { return false; },   // the visitor flies
++      getCanvas: function () { return { clientWidth: shimCam.w, clientHeight: shimCam.h }; },
++      transform: { elevation: 0, cameraToCenterDistance: 1000 },
++      triggerRepaint: function () { inst.repaint = true; },
++      queryTerrainElevation: function (ll) { return ground(ll[1], ll[0]); },
++      _elevationFreeze: false
++    };
++    var out = P.seeThrough.run(win, win, doc, { href: ST_BASE + 'index.html' }, fetchShim, raf, caf, perf, { maxTouchPoints: 0 }, undefined, undefined);
++    inst.api = out.SeeThrough3D; inst.model = out.SeeModel; inst.pf = out.STPF;
++    if (!inst.api || !inst.model || !inst.pf) throw new Error('See Through did not start');
++    return inst;
++  }
++  function enter(inst, rec) {
++    var host = D.createElement('div'), ui = D.createElement('div'), mapEl = D.createElement('div');   // never put on the page
++    host.appendChild(ui);
++    var o = { map: inst.map, rec: rec, host: host, ui: ui, mapEl: mapEl, rx: 0, cx: 0, cy: 0, phone: phone(), port: shimCam.h >= shimCam.w,
++              land: shimCam.w > shimCam.h && phone(), networkStatus: function () {} };
++    inst.site = { i: rec.i, rec: rec, at: clock, skipped: false, loc: null, lv: -1, order: null, mod: null };
++    inst.api.enter(o);
++    sourcedata(inst);
++  }
++  function sourcedata(inst) {   // "a terrain tile arrived": see3d.js reads the ground under the model again
++    (inst.on.sourcedata || []).slice().forEach(function (fn) { try { fn({ sourceId: 'see-dem', tile: { state: 'loaded' } }); } catch (e) { /* its own */ } });
++  }
++  function leave(inst) { try { if (inst.api) inst.api.exit(); } catch (e) { /* stays isolated */ } inst.site = null; inst.q = []; }
++  function runFrame(inst, t) { var q = inst.q; inst.q = []; for (var i = 0; i < q.length; i++) q[i].fn(t); }
++
++  // ---- which substations: every one within 2 km below 2,000 m, the three nearest to where the camera looks
++  function pick(c) {
++    var a = gridApi(), S = a && a.subs ? a.subs() : null; if (!S || !S.n || !S.lat) return [];   // the Substations file is the grid module's: never asked for here (GRID off asks nothing)
++    var on = sites.length > 0; if (!(c.agl < (on ? LEAVE_AGL : LOAD_AGL))) return [];
++    var kx = 111320 * Math.cos(c.lat * RAD), dep = -(c.pitch || 0), ahead = dep > 0.03 ? Math.min(LOOK_M, Math.max(0, c.agl) / Math.tan(dep)) : LOOK_M;
++    var fx = Math.sin(c.hdg * RAD) * ahead, fy = Math.cos(c.hdg * RAD) * ahead, have = {}, out = [];
++    sites.forEach(function (s) { have[s] = 1; });
++    var dl = LEAVE_M / 111320, dn = LEAVE_M / kx;
++    for (var i = 0; i < S.n; i++) {
++      var la = S.lat[i], lo = S.lon[i]; if (la < c.lat - dl || la > c.lat + dl || lo < c.lon - dn || lo > c.lon + dn) continue;
++      var dx = (lo - c.lon) * kx, dy = (la - c.lat) * 111320, d = Math.hypot(dx, dy);
++      if (d > (have[i] ? LEAVE_M : NEAR_M)) continue;
++      // nearest to where the camera looks, transmission first (a 400 kV station weighs four times a 66 kV one), and a
++      // site already standing keeps its place
++      out.push({ i: i, score: Math.hypot(dx - fx, dy - fy) / (1 + topKv(S.volt[i]) / 132) * (have[i] ? 0.8 : 1) });
++    }
++    out.sort(function (x, y) { return x.score - y.score || x.i - y.i; });
++    return out.slice(0, MAX_SITES).map(function (x) { return x.i; });
++  }
++  function topKv(v) { var m = 0; String(v || '').split(/[;:,]/).forEach(function (x) { var k = Math.round(+x / 1000); if (isFinite(k) && k > m) m = k; }); return m; }
++  function record(i) {
++    var S = gridApi().subs();
++    return { i: i, name: S.name[i], lat: S.lat[i], lon: S.lon[i], volt: S.volt[i] };   // one row of the public table (OpenStreetMap)
++  }
++  function busy() { var B = P.budget; return !!(B && B.jumping && B.jumping()); }
++  function manage(t) {
++    var c = P.camLL ? P.camLL() : null;
++    if (!c || !isFinite(c.lat) || layer.visible === false || P.offline || busy() || (c.speed > 300)) { if (sites.length) drop(); F.why = !c ? 'no camera' : layer.visible === false ? 'switched off' : P.offline ? 'offline' : busy() ? 'jump' : 'flying fast'; return; }
++    if (t - lastPick < CHECK_MS && t >= lastPick) return;
++    lastPick = t;
++    var want = pick(c);
++    if (!want.length) { if (sites.length) drop(); F.why = c.agl >= LOAD_AGL ? 'above 2,000 m' : 'no substation within 2 km'; return; }
++    loadVendor(t);
++    if (vend.state !== 'ready') { F.why = vend.state === 'failed' ? 'See Through could not load' : 'loading See Through'; sites = want; return; }
++    initGl();
++    pool.forEach(function (inst) { if (inst.site && want.indexOf(inst.site.i) < 0) leave(inst); });
++    want.forEach(function (i) {
++      for (var k = 0; k < pool.length; k++) if (pool[k].site && pool[k].site.i === i) return;
++      var inst = null; for (k = 0; k < pool.length; k++) if (!pool[k].site) { inst = pool[k]; break; }
++      if (!inst && pool.length < MAX_SITES) { inst = makeInstance(); pool.push(inst); }
++      if (inst) enter(inst, record(i));
++    });
++    sites = want; F.why = '';
++  }
++  function drop() { pool.forEach(function (inst) { if (inst.site) leave(inst); }); sites = []; hideGl(); say(false); }
++
++  // ---- the camera See Through reads: Drone View's, in MapLibre's terms (one pixel per metre, so its fade is in metres)
++  function camera(v) {
++    var c = v.cam, dep = -(c.pitch || 0), agl = Math.max(1, c.agl), dist = dep > 0.035 ? Math.min(30000, agl / Math.sin(dep)) : Math.min(30000, agl / Math.sin(0.035));
++    var cam = P.cam, h = dist * Math.cos(Math.max(dep, 0.035)), ll = P.toLatLon(cam.x + Math.sin(cam.yaw) * h, cam.y + Math.cos(cam.yaw) * h);
++    shimCam.lat = ll[0]; shimCam.lon = ll[1]; shimCam.w = v.w; shimCam.h = v.h; shimCam.dist = dist;
++    shimCam.zoom = Math.log(C * Math.cos(ll[0] * RAD) / 512) / Math.LN2;
++    shimCam.pitch = Math.max(0, Math.min(90, 90 - dep / RAD)); shimCam.bearing = c.hdg;
++    pool.forEach(function (inst) { inst.map.transform.cameraToCenterDistance = dist; });
++  }
++  function mercY(lat) { return (180 - 180 / Math.PI * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))) / 360; }
++  // Mercator (x, y in world units, z = metres x u_mz) to clip space, for one model's anchor: Drone View's own camera,
++  // with Mercator taken to the core's local metres exactly in longitude and to first order in latitude round the anchor
++  // (2 m at 4.5 km). Double precision (see3d.js folds the anchor in before it rounds to 32 bits).
++  function matrix(anchor, v, out) {
++    var cam = P.cam, la = anchor.lat, lo = anchor.lon, a0 = P.fromLatLon(la, lo), a1 = P.fromLatLon(la, lo + 0.01), a2 = P.fromLatLon(la + 0.01, lo);
++    var kx = (a1[0] - a0[0]) / 0.01, ky = (a2[1] - a0[1]) / 0.01, cl = Math.cos(la * RAD);
++    var sx = 360 * kx, sy = -360 * cl * ky, sz = C * cl;
++    var tx = a0[0] - sx * (180 + lo) / 360 - cam.x, ty = a0[1] - sy * mercY(la) - cam.y, tz = -cam.z;
++    var syw = Math.sin(cam.yaw), cyw = Math.cos(cam.yaw), sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
++    var r0 = cyw, r1 = -syw, u0 = -syw * sp, u1 = -cyw * sp, u2 = cp, f0 = syw * cp, f1 = cyw * cp, f2 = sp;   // pilot.js setBasis
++    var fx = 2 * v.f / v.w, fy = 2 * v.f / v.h, n = 1, fr = 1e6, A = (fr + n) / (fr - n), B = -2 * fr * n / (fr - n);
++    var m = out || new Float64Array(16);
++    m[0] = fx * r0 * sx; m[1] = fy * u0 * sx; m[2] = A * f0 * sx; m[3] = f0 * sx;
++    m[4] = fx * r1 * sy; m[5] = fy * u1 * sy; m[6] = A * f1 * sy; m[7] = f1 * sy;
++    m[8] = 0; m[9] = fy * u2 * sz; m[10] = A * f2 * sz; m[11] = f2 * sz;
++    var rt = r0 * tx + r1 * ty, ut = u0 * tx + u1 * ty + u2 * tz, ft = f0 * tx + f1 * ty + f2 * tz;
++    m[12] = fx * rt; m[13] = fy * ut; m[14] = A * ft + B; m[15] = ft;
++    return m;
++  }
++
++  // ---- the WebGL canvas (isolated: its own context, over the page's canvas, events pass through)
++  function initGl() {
++    if (glMode) return glMode;
++    if (/[?&]subgl=0/.test(location.search)) return (glMode = '2d');   // the 2D path by address (tests, comparison)
++    try {
++      var pv = D.getElementById('pv'), cnv = D.createElement('canvas');
++      var opts = { alpha: true, premultipliedAlpha: true, antialias: true, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power' };
++      var ctx = glFactory ? glFactory(cnv, opts) : (cnv.getContext && (cnv.getContext('webgl', opts) || cnv.getContext('experimental-webgl', opts)));
++      if (!ctx || !pv || !pv.parentNode) return (glMode = '2d');
++      cnv.className = 'p-subdetail-gl'; cnv.setAttribute('aria-hidden', 'true');
++      cnv.style.cssText = 'position:fixed;inset:0;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:none;pointer-events:none;';
++      cnv.addEventListener('webglcontextlost', function (e) { if (e && e.preventDefault) e.preventDefault(); toFlat('the WebGL context was lost'); }, false);
++      pv.parentNode.insertBefore(cnv, pv.nextSibling);
++      glc = cnv; gl = ctx; return (glMode = 'webgl');
++    } catch (e) { gl = null; glc = null; return (glMode = '2d'); }
++  }
++  function toFlat(why) { glMode = '2d'; F.glWhy = why; if (glc) { glc.style.display = 'none'; } gl = null; pool.forEach(function (inst) { inst.glOn = false; }); }
++  function hideGl() { if (glc && glc.style.display !== 'none') { glc.style.display = 'none'; } }
++  function watch() {   // outside the bus: if this cartridge stops drawing (stopped, high up, off), its canvas goes too
++    if (!glc || glc.style.display === 'none') { watching = false; return; }
++    if (now0() - lastRender > STALE_MS) { glc.style.display = 'none'; watching = false; return; }
++    W.requestAnimationFrame(watch);
++  }
++  function drawGl(v) {
++    var pv = D.getElementById('pv'), dpr = pv && pv.clientWidth ? pv.width / pv.clientWidth : 1;   // the core's ratio (PF1's governor)
++    if (!(dpr > 0)) dpr = 1; dprNow = dpr;
++    var W2 = Math.max(1, Math.round(v.w * dpr)), H2 = Math.max(1, Math.round(v.h * dpr));
++    if (glc.width !== W2 || glc.height !== H2) { glc.width = W2; glc.height = H2; }   // at the start of a frame, drawn at once
++    gl.viewport(0, 0, W2, H2); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
++    var drew = 0, mm = new Float64Array(16);
++    pool.forEach(function (inst) {
++      var m = inst.site && inst.api.model(); if (!m || !inst.lay || !inst.glOn) return;
++      inst.lay.render(gl, matrix(m.anchor, v, mm));
++      var st = inst.api.state(); if (st && st.err) F.err = st.err; drew += st && st.draws || 0;
++    });
++    if (gl.isContextLost && gl.isContextLost()) { toFlat('the WebGL context was lost'); return 0; }
++    glc.style.display = drew ? 'block' : 'none';
++    lastRender = now0(); if (drew && !watching) { watching = true; W.requestAnimationFrame(watch); }
++    F.gl = drew; return drew;
++  }
++
++  // ---- the same model on the 2D canvas, from the same See Through state (see3d.js render(): colours, alpha, rise,
++  // reveal, the busbars' light, the depth fade), where WebGL is not available
++  function ease(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }   // see3d.js line 94 (morph.js:30)
++  function siteLocal(inst, m) {   // each vertex in the core's local metres, once per model and origin
++    var s = inst.site; if (s.mod === m && s.lv === originVer && s.loc) return s.loc;
++    var v = m.v, n = v.length / 7, loc = new Float64Array(n * 2), memo = new Map(), a = m.anchor;
++    for (var k = 0; k < n; k++) {
++      var x = v[7 * k], y = v[7 * k + 1], key = x.toFixed(3) + ',' + y.toFixed(3), q = memo.get(key);
++      if (!q) { var g = inst.pf.fromLocal(a, x, y, 0); q = P.fromLatLon(g.lat, g.lon); memo.set(key, q); }
++      loc[2 * k] = q[0]; loc[2 * k + 1] = q[1];
++    }
++    if (s.mod !== m) {   // towers and spans by rank, nearest first, after the compound (thinning takes the farthest)
++      var idx = m.groups.map(function (g, i) { return i; });
++      idx.sort(function (x, y) { var gx = m.groups[x], gy = m.groups[y], rx = gx.rank == null ? -1 : gx.rank, ry = gy.rank == null ? -1 : gy.rank; return rx - ry || x - y; });
++      s.order = idx;
++    }
++    s.loc = loc; s.lv = originVer; s.mod = m; return loc;
++  }
++  function draw2d(g, v) {
++    var B = P.budget, total = 0, list = [], STEEL = null, k, i;
++    pool.forEach(function (inst) {
++      var m = inst.site && inst.api.model(), st = m && inst.api.state(); if (!m || !st) return;
++      STEEL = inst.model.STEEL; list.push({ inst: inst, m: m, t: st.t });
++      for (i = 0; i < m.groups.length; i++) if (st.t > m.groups[i].t0) total += m.groups[i].count;
++    });
++    if (!list.length) return 0;
++    var cap = phone() ? CAP_2D.phone : CAP_2D.desk, ask = Math.min(total, cap), left = B && B.take ? B.take('subdetail', ask) : ask;
++    F.granted = left; var paths = {}, drawn = 0, thinned = 0, F2 = shimCam.dist, fadeM = Math.min(4000, 450 + Math.max(0, v.cam.agl) * 2.5);
++    list.forEach(function (it) {
++      var inst = it.inst, m = it.m, t = it.t, loc = siteLocal(inst, m), V = m.v, gs = m.groups, ord = inst.site.order;
++      var tl = m.end - 0.1, glow = t < tl ? 0 : Math.min(1, (t - tl) / 0.5), flash = t < tl ? 0 : Math.max(0, 1 - Math.abs(t - tl - 0.35) / 0.35);   // see3d.js tick
++      var H = m.grounds.map(function (q, j) { var h = inst.api.groundAt(j); return h == null ? 0 : h; });
++      for (var oi = 0; oi < ord.length; oi++) {
++        var G = gs[ord[oi]]; if (!G.count) continue;
++        var x = (t - G.t0) / G.dur; if (x <= 0) continue;
++        if (left < G.count) { thinned += G.count; continue; }
++        var rise = 1, rev = 1.01, col = G.col, a = 0.85;
++        if (G.mode === 'rise') rise = Math.max(0.002, ease(x)); else rev = x >= 1 ? 1.01 : x;
++        if (G.kind === 'busbar' || G.kind === 'bay' || G.kind === 'droppers') a = 0.55 + 0.45 * glow;
++        if (G.kind === 'span') a = 0.9;
++        if (col !== STEEL) col = [col[0] * 0.55 + 0.45 * 0.75, col[1] * 0.55 + 0.45 * 0.9, col[2] * 0.55 + 0.45];
++        var gl2 = G.kind === 'busbar' ? 1 + 0.9 * flash : 1;
++        var rgb = Math.round(Math.min(1, col[0] * gl2) * 255) + ',' + Math.round(Math.min(1, col[1] * gl2) * 255) + ',' + Math.round(Math.min(1, col[2] * gl2) * 255);
++        for (k = G.start; k < G.start + G.count; k++) {
++          var o = 14 * k, s0 = V[o + 6], s1 = V[o + 13]; if (s0 > rev && s1 > rev) continue;
++          var e0 = 2 * k, e1 = 2 * k + 1;
++          var g0 = V[o + 5] ? (1 - V[o + 5]) * H[V[o + 3]] + V[o + 5] * H[V[o + 4]] : H[V[o + 3]], g1 = V[o + 12] ? (1 - V[o + 12]) * H[V[o + 10]] + V[o + 12] * H[V[o + 11]] : H[V[o + 10]];
++          var X0 = loc[2 * e0], Y0 = loc[2 * e0 + 1], Z0 = g0 + V[o + 2] * rise, X1 = loc[2 * e1], Y1 = loc[2 * e1 + 1], Z1 = g1 + V[o + 9] * rise;
++          if (s0 > rev || s1 > rev) {   // the reveal stops inside this segment
++            var u = (rev - s0) / ((s1 - s0) || 1);
++            if (s0 > rev) { X0 = X1 + (X0 - X1) * (1 - u); Y0 = Y1 + (Y0 - Y1) * (1 - u); Z0 = Z1 + (Z0 - Z1) * (1 - u); }
++            else { X1 = X0 + (X1 - X0) * u; Y1 = Y0 + (Y1 - Y0) * u; Z1 = Z0 + (Z1 - Z0) * u; }
++          }
++          var p0 = v.projectXYZ(X0, Y0, Z0), p1 = v.projectXYZ(X1, Y1, Z1); if (!p0 || !p1) continue;
++          var va = Math.max(0, Math.min(1, 1 - Math.max((p0.d + p1.d) / 2 - F2, 0) / fadeM)); if (va <= 0.02) continue;
++          var key = rgb + ',' + (Math.round(a * va * 8) / 8).toFixed(3), path = paths[key] || (paths[key] = new Path2D());
++          path.moveTo(p0.x, p0.y); path.lineTo(p1.x, p1.y); drawn++;
++        }
++        left -= G.count;
++      }
++    });
++    if (drawn) {
++      g.save(); g.lineCap = 'butt'; g.lineWidth = Math.max(0.5, 1 / dprNow);
++      Object.keys(paths).forEach(function (key) { var p = key.split(','); if (+p[3] <= 0) return; g.strokeStyle = 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',' + p[3] + ')'; g.stroke(paths[key]); });
++      g.restore();
++    }
++    F.thinned = thinned; thinWords(thinned > 0 && drawn > 0);
++    return drawn;
++  }
++
++  // ---- words: once, while a model stands
++  function say(on) { if (on !== words.credit && P.credit) { words.credit = on; P.credit('subdetail', on ? CREDIT : ''); } if (!on) thinWords(false); }
++  function thinWords(on) { if (on !== words.thin && P.credit) { words.thin = on; P.credit('subdetail-thin', on ? THIN : ''); } }
++  function tag(v) {   // the words beside the nearest model, through the core's label placer
++    if (!P.label) return;
++    var best = null;
++    pool.forEach(function (inst) {
++      var m = inst.site && inst.api.model(), st = m && inst.api.state(); if (!m || !st) return;
++      var gq = inst.pf.fromLocal(m.anchor, m.frame.cx, m.frame.cy, 0), q = P.fromLatLon(gq.lat, gq.lon), p = v.projectXYZ(q[0], q[1], ground(gq.lat, gq.lon) + 12);
++      if (p && p.x > 0 && p.x < v.w && p.y > 0 && p.y < v.h && (!best || p.d < best.d)) best = p;
++    });
++    if (!best) return;
++    // two lines, so each fits a phone (a label is about 7.6 px a character): "procedural; sizes estimated" over "by voltage
++    // class; not a survey", kept on screen
++    var x = Math.max(6, Math.min(best.x, v.w - WORDS2[1].length * 7.8 - 8)), y = Math.max(40, Math.min(best.y + 34, v.h - 80));   // under the substation's own name
++    P.label(WORDS2[0], x, y, { pri: TAG_PRI, d: best.d, color: 'rgb(156,219,255)', r: 3, max: 40, key: 'subdetail-procedural-1', group: 'subdetail' });
++    P.label(WORDS2[1], x, y + 21, { pri: TAG_PRI - 1, d: best.d, color: 'rgb(156,219,255)', r: 0, max: 40, key: 'subdetail-procedural-2', group: 'subdetail' });
++  }
++
++  function draw(g, v, now) {
++    F.segs = 0; F.sites = 0; F.mode = '';
++    if (!sites.length || vend.state !== 'ready') { hideGl(); say(false); return; }
++    var caps = P.budget && P.budget.caps ? P.budget.caps(v) : null;
++    if ((caps && caps.towers === false) || (v.lod || 0) > 1) { hideGl(); say(false); F.why = 'level of detail'; return; }
++    camera(v);
++    var standing = pool.filter(function (inst) { return inst.site && inst.api.model(); }).length;
++    F.sites = standing;
++    if (!standing) { hideGl(); say(false); return; }
++    var n = 0;
++    if (glMode === 'webgl' && gl) { try { n = drawGl(v); F.mode = 'webgl'; } catch (e) { toFlat('WebGL drawing failed: ' + String(e && e.message || e).slice(0, 80)); } }
++    if (glMode !== 'webgl') { hideGl(); n = draw2d(g, v); F.mode = '2d'; }
++    F.segs = n;
++    say(true); tag(v);   // the words from the moment a model is built, all through its build-up (coordinator's ruling 2)
++  }
++  function frame(dt, now) {
++    clock = isFinite(now) ? now : now0();
++    manage(clock);
++    pool.forEach(function (inst) {
++      if (!inst.site) return;
++      runFrame(inst, clock);
++      var st = inst.api.state();
++      if (REDUCED && st && st.phase === 'arriving' && !inst.site.skipped) { inst.site.skipped = true; inst.api.skip(); }   // reduced motion: standing at once
++      if (st && st.phase !== 'loading' && clock - (inst.site.dem || 0) > 3000) { inst.site.dem = clock; sourcedata(inst); }   // late terrain
++    });
++  }
++
++  // ---- the layer, its switch and its row
++  var layer = { id: 'subdetail', title: TITLE + ': procedural; sizes estimated by voltage class; not a survey; drawn below 2,000 m within 2 km of a substation', order: 37,
++    visible: true, credit: '', draw: draw, onOrigin: function () { originVer++; } };
++  try { if (W.localStorage && W.localStorage.getItem(KEY) === '0') layer.visible = false; } catch (e) { /* private mode: on */ }
++  function set(on) {
++    on = !!on; layer.visible = on; if (P.setLayerVisible) P.setLayerVisible('subdetail', on);
++    try { if (W.localStorage) W.localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { /* private mode */ }
++    if (!on) drop();
++    return row().state;
++  }
++  function stats1(inst) {
++    var m = inst.api.model(), st = inst.api.state(); if (!m || !st) return null;
++    var s = m.stats;
++    return { i: inst.site.i, name: inst.site.rec.name, kv: s.kvs.slice(), voltage: s.voltage, fence: s.fence, busbars: s.busbars, transformers: s.transformers, buildings: s.buildings,
++             bays: s.bays, gantries: s.gantries, towers: s.towers, towersMapped: s.towersMapped, towersInfill: s.towersInfill, osm: st.osm, phase: st.phase, t: st.t, end: st.end,
++             segs: st.segs, groups: st.groups, err: st.err || '', cameraAsks: inst.asks, keysHeld: Object.keys(inst.heard).reduce(function (a, k2) { return a + inst.heard[k2].length; }, 0) };
++  }
++  function row() {
++    if (layer.visible === false) return { state: 'off', note: 'stays off; switch on to see See Through’s model near a substation' };
++    if (P.offline) return { state: 'not loaded', note: 'offline: not loaded' };
++    if (vend.state === 'failed' && vend.tries >= VEND_TRIES) return { state: 'failed', note: 'could not load See Through’s code' };
++    var on = pool.filter(function (inst) { return inst.site && inst.api.model(); }).map(stats1).filter(Boolean);
++    if (on.length) {
++      var s = on[0], how = 'fence ' + s.fence + ', busbars ' + s.busbars + ', transformers ' + s.transformers + (s.towers ? ', ' + s.towers + (s.towers === 1 ? ' tower' : ' towers') + ' (' + s.towersInfill + ' between mapped points)' : '');
++      return { state: 'on', note: on.map(function (x) { return x.name; }).join(', ') + ': ' + how + (glMode === 'webgl' ? '' : ' · drawn on the 2D canvas (no WebGL here)') };
++    }
++    if (sites.length || vend.state === 'loading') return { state: 'loading', note: 'loading See Through’s model' };
++    var ga = gridApi(), sb = ga && ga.subs ? ga.subs() : null;
++    if (!sb || !sb.lat) return { state: 'not loaded', note: 'needs the substation list: switch Substations on in GRID', intent: true };
++    return { state: 'not loaded', note: 'loads below 2,000 m within 2 km of a substation', intent: true };
++  }
++
++  if (P.onFrame) P.onFrame(frame);
++  if (P.on) {
++    P.on('origin', function () { originVer++; });
++    P.on('frame', function () { if (layer.visible === false && sites.length) drop(); });
++  }
++  P.subdetail = {
++    version: '1', row: row, set: set,
++    stats: function () { return { why: F.why, mode: glMode || 'not started', frame: JSON.parse(JSON.stringify(F)), vendor: { state: vend.state, tries: vend.tries, err: vend.err }, sites: sites.slice(),
++      standing: pool.filter(function (inst) { return inst.site; }).map(stats1).filter(Boolean), refused: refused.slice(), cablesOut: JSON.parse(JSON.stringify(cablesOut)), reduced: REDUCED, camera: JSON.parse(JSON.stringify(shimCam)) }; },
++    sites: function () { return sites.slice(); },
++    matrix: function (k, v) { var inst = pool.filter(function (x) { return x.site && x.api.model(); })[k || 0]; return inst ? Array.prototype.slice.call(matrix(inst.api.model().anchor, v)) : null; },
++    clip: function (k, lat, lon, h, v) {   // where the WebGL matrix puts a place, in CSS pixels (tests compare it with the core's projectXYZ)
++      var inst = pool.filter(function (x) { return x.site && x.api.model(); })[k || 0]; if (!inst) return null;
++      var m = inst.api.model(), mm = matrix(m.anchor, v), cl = Math.cos(m.anchor.lat * RAD), X = (180 + lon) / 360, Y = mercY(lat), Z = h / (C * cl);
++      var cx = mm[0] * X + mm[4] * Y + mm[8] * Z + mm[12], cy = mm[1] * X + mm[5] * Y + mm[9] * Z + mm[13], cw = mm[3] * X + mm[7] * Y + mm[11] * Z + mm[15];
++      return cw > 0 ? { x: (cx / cw + 1) / 2 * v.w, y: (1 - cy / cw) / 2 * v.h, d: cw } : null;
++    },
++    model: function (k) { var inst = pool.filter(function (x) { return x.site && x.api.model(); })[k || 0]; return inst ? inst.api.model() : null; },   // read only (tests)
++    frameOf: function (k) { var inst = pool.filter(function (x) { return x.site && x.api.model(); })[k || 0]; return inst ? inst.pf : null; },
++    _gl: function (factory) { glFactory = typeof factory === 'function' ? factory : null; return true; },
++    TITLE: TITLE, LABEL: LABEL, WORDS: WORDS, CREDIT: CREDIT, NUM: { LOAD_AGL: LOAD_AGL, NEAR_M: NEAR_M, MAX_SITES: MAX_SITES, LEAVE_AGL: LEAVE_AGL, LEAVE_M: LEAVE_M }
++  };
++  if (P.addLayer) P.addLayer(layer);
++})();
+diff --git a/tools/explore/theme/seethrough_vendor.py b/tools/explore/theme/seethrough_vendor.py
+new file mode 100644
+index 0000000..f5f2997
+--- /dev/null
++++ b/tools/explore/theme/seethrough_vendor.py
+@@ -0,0 +1,183 @@
++#!/usr/bin/env python3
++"""See Through's substation code, vendored verbatim for Drone View (lane ST-3, order SEE-1, owner addenda 69, 71, 72).
++
++    python3 tools/explore/theme/seethrough_vendor.py --build [--clone /home/claude/src/kuiper-belt]   # write the files
++    python3 tools/explore/theme/seethrough_vendor.py --check                                        # prove them, no network
++
++What it writes, under tools/explore/theme/vendor/see-through-202611020012/ (the edition's own folder name):
++  see-through.js   pf.js, model.js and see3d.js of Ventusltd/kuiper-belt@COMMIT see-through/202611020012/, each whole and
++                   byte for byte between its '// >>> ... begin' and '// <<< ... end' lines, inside one function whose
++                   parameters stand in for the page globals those files read (window, globalThis, document, location,
++                   fetch, requestAnimationFrame, cancelAnimationFrame, performance, navigator, module, require).
++                   pilot-subdetail.js calls it with its own stand-ins, so See Through's code runs unchanged inside
++                   Drone View without touching the page's globals, keys or network. Nothing in the three files is
++                   rewritten; the lines around them are this tool's.
++  LICENSE.md, NOTICE.md, licences/globalgrid2050-CERN-OHL-S-2.0.txt   the edition's own licence files, byte for byte.
++--check needs no clone: it reads each block back, recomputes its git blob id and compares it with the pinned id, checks
++the licence files the same way, and checks that pilot-subdetail.js names this file's SHA-384 (its integrity) and the
++SHA-256 it is served under. Exit 0 and one line per file when all match; exit 1 and the first difference otherwise.
++Standard library only. Deterministic: the same commit always gives the same bytes. Licence of this tool: Apache-2.0.
++"""
++from __future__ import annotations
++
++import argparse
++import base64
++import hashlib
++import re
++import subprocess
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++REPO = 'Ventusltd/kuiper-belt'
++COMMIT = '55cd1ee7d457a64040a22a7eb550bd28cf9b8f50'   # kuiper-belt main, 7 December 2026 (see-through/index.html links 202611020012)
++EDITION = '202611020012'
++SRC = f'see-through/{EDITION}/'
++OUT = HERE / 'vendor' / f'see-through-{EDITION}'
++SERVED = f'see-through-{EDITION}.js'   # the name inject.py serves it under, beside the page (pilot/)
++ADAPTER = HERE / 'pilot-subdetail.js'
++# The order matters: model.js reads root.STPF (pf.js) when it runs; see3d.js reads window.SeeModel and window.STPF.
++CODE = (('pf.js', '786a9cafaacbcf51eb6ca7e0298d53aa41e63a83'),
++        ('model.js', 'f4f93e963bb6ff1c32550014ae210c9723a8fd50'),
++        ('see3d.js', '76d49437f49ca4a579cbbf3f49331865f26f8265'))
++FILES = (('LICENSE.md', '8b08d72a3732ce5469c70f2ad83c5b9ea4033c83'),
++         ('NOTICE.md', '0c1fb675ca4e68abf941e540f6cb8b072fd516f4'),
++         ('licences/globalgrid2050-CERN-OHL-S-2.0.txt', 'c0e3c0b9b14468eb87310c0d8b568edc6653bfe6'))
++PARAMS = 'window, globalThis, document, location, fetch, requestAnimationFrame, cancelAnimationFrame, performance, navigator, module, require'
++
++
++def blob_id(data: bytes) -> str:
++    return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
++
++
++def header() -> str:
++    rows = '\n'.join(f'     {SRC}{n} blob {b}' for n, b in CODE)
++    return f"""/* See Through {EDITION}: its substation model and its drawing, vendored verbatim for Drone View (lane ST-3, order SEE-1,
++   owner addenda 69, 71 and 72: "Adopt the see through code please"). Generated by seethrough_vendor.py; do not edit by hand.
++   Origin, vendored verbatim: {REPO}@{COMMIT} (blob = git object id of the origin file):
++{rows}
++   Each file is whole and byte for byte between its '>>> ... begin' and '<<< ... end' lines (seethrough_vendor.py --check
++   recomputes the blob ids). The lines around them are the generator's: one function whose parameters ({PARAMS}) stand in
++   for the page globals the three files read. pilot-subdetail.js passes its own stand-ins (a minimal MapLibre map over Drone
++   View's camera, a fetch that reads only the data Drone View already streams, a frame clock), so See Through's code draws
++   inside Drone View without touching the page's globals, keys or network.
++   Licence: CERN-OHL-S-2.0, as See Through publishes these files (LICENSE.md and NOTICE.md of the edition, kept byte for byte
++   in vendor/see-through-{EDITION}/ with the licence text, licences/globalgrid2050-CERN-OHL-S-2.0.txt). They reuse
++   Ventusltd/globalgrid2050 simulator code (place-frame.mjs, mod/pylons-real.js, mod/substations.js, the method of overlay.html,
++   mod/wire-look.js, mod/morph.js, mod/perf.js), cited by line in model.js and see3d.js.
++   Ventus Ltd additionally licenses this material under Apache-2.0 to the extent it holds the rights, effective 2026-12-05.
++   Third-party material is excluded from that grant.
++   Data named in these files is never copied here: OpenStreetMap outlines, lines and per-site detail (ODbL 1.0,
++   (c) OpenStreetMap contributors) are streamed at run time by the adapter, from the pinned copies Drone View already reads. */
++"""
++
++
++def wrapper(texts: dict[str, bytes]) -> bytes:
++    out = [header(),
++           "(function () {\n",
++           "  'use strict';\n",
++           "  var R = typeof window !== 'undefined' ? window : globalThis;\n",
++           "  if (!R.PILOT) return;\n",
++           f"  R.PILOT.seeThrough = {{ edition: '{EDITION}', repo: '{REPO}', commit: '{COMMIT}',\n",
++           "    files: { " + ', '.join(f"'{n}': '{b}'" for n, b in CODE) + " },\n",
++           f"    run: function ({PARAMS}) {{\n"]
++    body = ''.join(out).encode('utf-8')
++    for name, blob in CODE:
++        data = texts[name]
++        if not data.endswith(b'\n'):
++            raise SystemExit(f'{name}: does not end with a line break; the markers would join its last line')
++        body += f'// >>> {SRC}{name} begin (blob {blob}, verbatim)\n'.encode('utf-8') + data + f'// <<< {SRC}{name} end\n'.encode('utf-8')
++    body += b"      return window;\n    }\n  };\n})();\n"
++    return body
++
++
++def blocks(js: bytes) -> dict[str, bytes]:
++    got = {}
++    for name, _ in CODE:
++        b = f'// >>> {SRC}{name} begin'.encode('utf-8')
++        e = f'// <<< {SRC}{name} end\n'.encode('utf-8')
++        i = js.find(b)
++        if i < 0:
++            raise ValueError(f'{name}: begin line missing')
++        i = js.index(b'\n', i) + 1
++        j = js.find(e, i)
++        if j < 0:
++            raise ValueError(f'{name}: end line missing')
++        got[name] = js[i:j]
++    return got
++
++
++def sri(data: bytes) -> str:
++    return 'sha384-' + base64.b64encode(hashlib.sha384(data).digest()).decode('ascii')
++
++
++def git_show(clone: Path, path: str) -> bytes:
++    return subprocess.run(['git', '-C', str(clone), 'show', f'{COMMIT}:{path}'], check=True, capture_output=True).stdout
++
++
++def build(clone: Path) -> int:
++    texts = {}
++    for name, blob in CODE + FILES:
++        data = git_show(clone, SRC + name)
++        if blob_id(data) != blob:
++            raise SystemExit(f'{name}: blob {blob_id(data)} at {COMMIT}, expected {blob}')
++        texts[name] = data
++    OUT.mkdir(parents=True, exist_ok=True)
++    js = wrapper(texts)
++    (OUT / 'see-through.js').write_bytes(js)
++    for name, _ in FILES:
++        p = OUT / name
++        p.parent.mkdir(parents=True, exist_ok=True)
++        p.write_bytes(texts[name])
++    print(f'wrote {OUT / "see-through.js"}: {len(js)} bytes, sha256 {hashlib.sha256(js).hexdigest()}, integrity {sri(js)}')
++    return 0
++
++
++def check() -> int:
++    p = OUT / 'see-through.js'
++    if not p.is_file():
++        print(f'FAIL {p} is missing'); return 1
++    js = p.read_bytes()
++    try:
++        got = blocks(js)
++    except ValueError as e:
++        print(f'FAIL see-through.js: {e}'); return 1
++    texts = {}
++    for name, blob in CODE:
++        b = blob_id(got[name])
++        if b != blob:
++            print(f'FAIL {SRC}{name}: block is blob {b}, pinned {blob}'); return 1
++        texts[name] = got[name]
++        print(f'ok   {SRC}{name}: verbatim (blob {blob}, {len(got[name])} bytes)')
++    if js != wrapper(texts):
++        print('FAIL see-through.js: the lines around the blocks differ from what the generator writes'); return 1
++    print('ok   see-through.js: the generator\'s own lines around the blocks, nothing else')
++    for name, blob in FILES:
++        f = OUT / name
++        if not f.is_file() or blob_id(f.read_bytes()) != blob:
++            print(f'FAIL {name}: missing or not blob {blob}'); return 1
++        print(f'ok   {name}: verbatim (blob {blob})')
++    if ADAPTER.is_file():
++        a = ADAPTER.read_text(encoding='utf-8')
++        want_sri, want_v = sri(js), hashlib.sha256(js).hexdigest()[:10]
++        if f"'{want_sri}'" not in a:
++            print(f'FAIL pilot-subdetail.js does not name the integrity {want_sri}'); return 1
++        if f"'{SERVED}?v={want_v}'" not in a:
++            print(f"FAIL pilot-subdetail.js does not ask for '{SERVED}?v={want_v}'"); return 1
++        print(f'ok   pilot-subdetail.js asks for {SERVED}?v={want_v} with integrity {want_sri}')
++    print(f'seethrough_vendor: all match {REPO}@{COMMIT}')
++    return 0
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
++    g = ap.add_mutually_exclusive_group(required=True)
++    g.add_argument('--build', action='store_true')
++    g.add_argument('--check', action='store_true')
++    ap.add_argument('--clone', type=Path, default=Path('/home/claude/src/kuiper-belt'))
++    a = ap.parse_args(argv)
++    return build(a.clone) if a.build else check()
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/tools/explore/theme/vendor/see-through-202611020012/LICENSE.md b/tools/explore/theme/vendor/see-through-202611020012/LICENSE.md
+new file mode 100644
+index 0000000..8b08d72
+--- /dev/null
++++ b/tools/explore/theme/vendor/see-through-202611020012/LICENSE.md
+@@ -0,0 +1,10 @@
++# Licence
++
++See Through reuses simulator code by Ventus Ltd from the globalgrid2050 repository (place-frame.mjs,
++mod/pylons-real.js, mod/substations.js, and the method of overlay.html, mod/wire-look.js, mod/morph.js, mod/perf.js).
++That code is licensed CERN-OHL-S v2 (strongly reciprocal). See Through is a separate app built on that code and is
++offered under the same licence: CERN Open Hardware Licence Version 2, Strongly Reciprocal.
++Full text: `licences/globalgrid2050-CERN-OHL-S-2.0.txt`.
++
++Data and libraries keep their own terms (OpenStreetMap ODbL, CARTO, Esri, AWS Terrain Tiles, MapLibre BSD-3): see
++NOTICE.md.
+diff --git a/tools/explore/theme/vendor/see-through-202611020012/NOTICE.md b/tools/explore/theme/vendor/see-through-202611020012/NOTICE.md
+new file mode 100644
+index 0000000..0c1fb67
+--- /dev/null
++++ b/tools/explore/theme/vendor/see-through-202611020012/NOTICE.md
+@@ -0,0 +1,57 @@
++# NOTICE: See Through
++
++Credits and licences for this folder. See Through is offered under CERN-OHL-S v2 (see `LICENSE.md`).
++All source repositories belong to Ventus Ltd (github.com/Ventusltd).
++
++## Code reused from Ventus Ltd repositories
++
++| File here | Came from | Licence |
++|---|---|---|
++| `descent.js` | the SEE THROUGH module of Learn the Kuiper (`modules/descent.js`), adapted | CERN-OHL-S v2 here |
++| `kuiper-law.js`, `grid-data.js` | Learn the Kuiper (`grid-data.js` carries OpenStreetMap data, see below) | CERN-OHL-S v2 here |
++| `pf.js` | globalgrid2050 `energy-transition-simulator/202609282123/place-frame.mjs` (c5ac5219), only `export` removed | CERN-OHL-S v2 |
++| `model.js` (parts, cited by line in its header) | globalgrid2050 `.../mod/pylons-real.js` and `.../mod/substations.js` | CERN-OHL-S v2 |
++| `see3d.js` (method, cited by line) | globalgrid2050 `.../overlay.html`, `.../mod/wire-look.js`, `.../mod/morph.js`, `.../mod/perf.js` | CERN-OHL-S v2 |
++| `vendor/joystick.js` | globalgrid2050 simulator joystick (verbatim extract) | CERN-OHL-S v2 |
++| `data/substations-footprints.odbl.json` | globalgrid2050 `.../mod/substations-footprints.odbl.json` (OpenStreetMap outlines matched to GridAtlas points) | ODbL 1.0 (data) |
++
++The full CERN-OHL-S v2 text, as carried by globalgrid2050: `licences/globalgrid2050-CERN-OHL-S-2.0.txt`.
++
++## Third-party data and services (their terms apply as written)
++
++- **OpenStreetMap**: substation names, positions, voltages, operators, GridAtlas line files, substation outlines, and
++  the per-site detail in `data/osm/*.json` (fetched with the Overpass API; each file carries its query, endpoint and
++  time). (c) OpenStreetMap contributors, Open Database Licence 1.0, https://opendatacommons.org/licenses/odbl/ .
++  Shown on screen: "Substations and lines © OpenStreetMap contributors, ODbL".
++- **GridAtlas line files** (atlas-v9, `https://ventusltd.github.io/gridatlas/atlas/releases/202608300453-atlas-v9/data/`):
++  OpenStreetMap-derived, ODbL; loaded at run time.
++- **CARTO** dark-matter basemap style: (c) CARTO, map data (c) OpenStreetMap contributors. Shown on screen:
++  "Data © OpenStreetMap contributors | © CARTO".
++- **Esri World Imagery**: shown on screen "Imagery: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community". Used under Esri's terms for
++  the World Imagery service.
++- **AWS Terrain Tiles** (terrarium, `s3.amazonaws.com/elevation-tiles-prod`): shown on screen with the credit the tiles require for the UK: "United Kingdom terrain data (c) Environment Agency
++  copyright and/or database right 2015. All rights reserved". Other sources are listed by the Terrain Tiles project
++  (https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
++
++## Third-party software
++
++- **MapLibre GL JS 4.7.1** (`vendor/maplibre-gl.js`, `vendor/maplibre-gl.css`). BSD-3-Clause, (c) MapLibre
++  contributors and Mapbox; full text `vendor/MAPLIBRE-LICENSE.txt`.
++
++## Network use
++
++No account, key or tracking. The network is used only for map tiles (CARTO, Esri, AWS terrain), the GridAtlas line
++files and, for a site without a saved detail file, one Overpass query.
++
++## Acknowledgements
++
++The stars gather into the grid by the Kuiper placement rule (`kuiper-law.js`). That rule is built on:
++
++- Leonardo of Pisa, known as Fibonacci, "Liber Abaci" (1202): the number sequence behind the golden ratio.
++- L. and A. Bravais (1837), Annales des Sciences Naturelles, Botanique 7: the golden angle in plant spirals.
++- H. Vogel (1979), "A better way to construct the sunflower head", Mathematical Biosciences 44 (3-4), 179-189:
++  distance by the square root of the number, one golden-angle turn per item.
++- D. E. Knuth, "The Art of Computer Programming, Volume 3: Sorting and Searching" (1973), section 6.4: the
++  golden-ratio multiplier, known as Fibonacci hashing.
++
++Any error in how their work is used here is ours.
+diff --git a/tools/explore/theme/vendor/see-through-202611020012/licences/globalgrid2050-CERN-OHL-S-2.0.txt b/tools/explore/theme/vendor/see-through-202611020012/licences/globalgrid2050-CERN-OHL-S-2.0.txt
+new file mode 100644
+index 0000000..c0e3c0b
+--- /dev/null
++++ b/tools/explore/theme/vendor/see-through-202611020012/licences/globalgrid2050-CERN-OHL-S-2.0.txt
+@@ -0,0 +1,336 @@
++This project is licensed under the CERN Open Hardware Licence Version 2 - Strongly Reciprocal (CERN OHL-S v2)
++Author: Vikram (Ventus Ltd)
++Project: GlobalGrid2050 | Ventus Core — Open Infrastructure Intelligence
++Site: globalgrid2050.com
++Date: 2026-04-03
++
++Built on public knowledge. Ventus contribution is the architecture.
++Licensed to the world. Misrepresentation is not permitted.
++
++---
++
++CERN Open Hardware Licence Version 2 - Strongly Reciprocal
++
++
++Preamble
++
++CERN has developed this licence to promote collaboration among
++hardware designers and to provide a legal tool which supports the
++freedom to use, study, modify, share and distribute hardware designs
++and products based on those designs. Version 2 of the CERN Open
++Hardware Licence comes in three variants: CERN-OHL-P (permissive); and
++two reciprocal licences: CERN-OHL-W (weakly reciprocal) and this
++licence, CERN-OHL-S (strongly reciprocal).
++
++The CERN-OHL-S is copyright CERN 2020. Anyone is welcome to use it, in
++unmodified form only.
++
++Use of this Licence does not imply any endorsement by CERN of any
++Licensor or their designs nor does it imply any involvement by CERN in
++their development.
++
++
++1 Definitions
++
++  1.1 'Licence' means this CERN-OHL-S.
++
++  1.2 'Compatible Licence' means
++
++       a) any earlier version of the CERN Open Hardware licence, or
++
++       b) any version of the CERN-OHL-S, or
++
++       c) any licence which permits You to treat the Source to which
++          it applies as licensed under CERN-OHL-S provided that on
++          Conveyance of any such Source, or any associated Product You
++          treat the Source in question as being licensed under
++          CERN-OHL-S.
++
++  1.3 'Source' means information such as design materials or digital
++      code which can be applied to Make or test a Product or to
++      prepare a Product for use, Conveyance or sale, regardless of its
++      medium or how it is expressed. It may include Notices.
++
++  1.4 'Covered Source' means Source that is explicitly made available
++      under this Licence.
++
++  1.5 'Product' means any device, component, work or physical object,
++      whether in finished or intermediate form, arising from the use,
++      application or processing of Covered Source.
++
++  1.6 'Make' means to create or configure something, whether by
++      manufacture, assembly, compiling, loading or applying Covered
++      Source or another Product or otherwise.
++
++  1.7 'Available Component' means any part, sub-assembly, library or
++      code which:
++
++       a) is licensed to You as Complete Source under a Compatible
++          Licence; or
++
++       b) is available, at the time a Product or the Source containing
++          it is first Conveyed, to You and any other prospective
++          licensees
++
++            i) as a physical part with sufficient rights and
++               information (including any configuration and
++               programming files and information about its
++               characteristics and interfaces) to enable it either to
++               be Made itself, or to be sourced and used to Make the
++               Product; or
++           ii) as part of the normal distribution of a tool used to
++               design or Make the Product.
++
++  1.8 'Complete Source' means the set of all Source necessary to Make
++      a Product, in the preferred form for making modifications,
++      including necessary installation and interfacing information
++      both for the Product, and for any included Available Components.
++      If the format is proprietary, it must also be made available in
++      a format (if the proprietary tool can create it) which is
++      viewable with a tool available to potential licensees and
++      licensed under a licence approved by the Free Software
++      Foundation or the Open Source Initiative. Complete Source need
++      not include the Source of any Available Component, provided that
++      You include in the Complete Source sufficient information to
++      enable a recipient to Make or source and use the Available
++      Component to Make the Product.
++
++  1.9 'Source Location' means a location where a Licensor has placed
++      Covered Source, and which that Licensor reasonably believes will
++      remain easily accessible for at least three years for anyone to
++      obtain a digital copy.
++
++ 1.10 'Notice' means copyright, acknowledgement and trademark notices,
++      Source Location references, modification notices (subsection
++      3.3(b)) and all notices that refer to this Licence and to the
++      disclaimer of warranties that are included in the Covered
++      Source.
++
++ 1.11 'Licensee' or 'You' means any person exercising rights under
++      this Licence.
++
++ 1.12 'Licensor' means a natural or legal person who creates or
++      modifies Covered Source. A person may be a Licensee and a
++      Licensor at the same time.
++
++ 1.13 'Convey' means to communicate to the public or distribute.
++
++
++2 Applicability
++
++  2.1 This Licence governs the use, copying, modification, Conveying
++      of Covered Source and Products, and the Making of Products. By
++      exercising any right granted under this Licence, You irrevocably
++      accept these terms and conditions.
++
++  2.2 This Licence is granted by the Licensor directly to You, and
++      shall apply worldwide and without limitation in time.
++
++  2.3 You shall not attempt to restrict by contract or otherwise the
++      rights granted under this Licence to other Licensees.
++
++  2.4 This Licence is not intended to restrict fair use, fair dealing,
++      or any other similar right.
++
++
++3 Copying, Modifying and Conveying Covered Source
++
++  3.1 You may copy and Convey verbatim copies of Covered Source, in
++      any medium, provided You retain all Notices.
++
++  3.2 You may modify Covered Source, other than Notices, provided that
++      You irrevocably undertake to make that modified Covered Source
++      available from a Source Location should You Convey a Product in
++      circumstances where the recipient does not otherwise receive a
++      copy of the modified Covered Source. In each case subsection 3.3
++      shall apply.
++
++      You may only delete Notices if they are no longer applicable to
++      the corresponding Covered Source as modified by You and You may
++      add additional Notices applicable to Your modifications.
++      Including Covered Source in a larger work is modifying the
++      Covered Source, and the larger work becomes modified Covered
++      Source.
++
++  3.3 You may Convey modified Covered Source (with the effect that You
++      shall also become a Licensor) provided that You:
++
++       a) retain Notices as required in subsection 3.2;
++
++       b) add a Notice to the modified Covered Source stating that You
++          have modified it, with the date and brief description of how
++          You have modified it;
++
++       c) add a Source Location Notice for the modified Covered Source
++          if You Convey in circumstances where the recipient does not
++          otherwise receive a copy of the modified Covered Source; and
++
++       d) license the modified Covered Source under the terms and
++          conditions of this Licence (or, as set out in subsection
++          8.3, a later version, if permitted by the licence of the
++          original Covered Source). Such modified Covered Source must
++          be licensed as a whole, but excluding Available Components
++          contained in it, which remain licensed under their own
++          applicable licences.
++
++
++4 Making and Conveying Products
++
++You may Make Products, and/or Convey them, provided that You either
++provide each recipient with a copy of the Complete Source or ensure
++that each recipient is notified of the Source Location of the Complete
++Source. That Complete Source is Covered Source, and You must
++accordingly satisfy Your obligations set out in subsection 3.3. If
++specified in a Notice, the Product must visibly and securely display
++the Source Location on it or its packaging or documentation in the
++manner specified in that Notice.
++
++
++5 Research and Development
++
++You may Convey Covered Source, modified Covered Source or Products to
++a legal entity carrying out development, testing or quality assurance
++work on Your behalf provided that the work is performed on terms which
++prevent the entity from both using the Source or Products for its own
++internal purposes and Conveying the Source or Products or any
++modifications to them to any person other than You. Any modifications
++made by the entity shall be deemed to be made by You pursuant to
++subsection 3.2.
++
++
++6 DISCLAIMER AND LIABILITY
++
++  6.1 DISCLAIMER OF WARRANTY -- The Covered Source and any Products
++      are provided 'as is' and any express or implied warranties,
++      including, but not limited to, implied warranties of
++      merchantability, of satisfactory quality, non-infringement of
++      third party rights, and fitness for a particular purpose or use
++      are disclaimed in respect of any Source or Product to the
++      maximum extent permitted by law. The Licensor makes no
++      representation that any Source or Product does not or will not
++      infringe any patent, copyright, trade secret or other
++      proprietary right. The entire risk as to the use, quality, and
++      performance of any Source or Product shall be with You and not
++      the Licensor. This disclaimer of warranty is an essential part
++      of this Licence and a condition for the grant of any rights
++      granted under this Licence.
++
++  6.2 EXCLUSION AND LIMITATION OF LIABILITY -- The Licensor shall, to
++      the maximum extent permitted by law, have no liability for
++      direct, indirect, special, incidental, consequential, exemplary,
++      punitive or other damages of any character including, without
++      limitation, procurement of substitute goods or services, loss of
++      use, data or profits, or business interruption, however caused
++      and on any theory of contract, warranty, tort (including
++      negligence), product liability or otherwise, arising in any way
++      in relation to the Covered Source, modified Covered Source
++      and/or the Making or Conveyance of a Product, even if advised of
++      the possibility of such damages, and You shall hold the
++      Licensor(s) free and harmless from any liability, costs,
++      damages, fees and expenses, including claims by third parties,
++      in relation to such use.
++
++
++7 Patents
++
++  7.1 Subject to the terms and conditions of this Licence, each
++      Licensor hereby grants to You a perpetual, worldwide,
++      non-exclusive, no-charge, royalty-free, irrevocable (except as
++      stated in subsections 7.2 and 8.4) patent licence to Make, have
++      Made, use, offer to sell, sell, import, and otherwise transfer
++      the Covered Source and Products, where such licence applies only
++      to those patent claims licensable by such Licensor that are
++      necessarily infringed by exercising rights under the Covered
++      Source as Conveyed by that Licensor.
++
++  7.2 If You institute patent litigation against any entity (including
++      a cross-claim or counterfeit in a lawsuit) alleging that the
++      Covered Source or a Product constitutes direct or contributory
++      patent infringement, or You seek any declaration that a patent
++      licensed to You under this Licence is invalid or unenforceable
++      then any rights granted to You under this Licence shall
++      terminate as of the date such process is initiated.
++
++
++8 General
++
++  8.1 If any provisions of this Licence are or subsequently become
++      invalid or unenforceable for any reason, the remaining
++      provisions shall remain effective.
++
++  8.2 You shall not use any of the name (including acronyms and
++      abbreviations), image, or logo by which the Licensor or CERN is
++      known, except where needed to comply with section 3, or where
++      the use is otherwise allowed by law. Any such permitted use
++      shall be factual and shall not be made so as to suggest any kind
++      of endorsement or implication of involvement by the Licensor or
++      its personnel.
++
++  8.3 CERN may publish updated versions and variants of this Licence
++      which it considers to be in the spirit of this version, but may
++      differ in detail to address new problems or concerns. New
++      versions will be published with a unique version number and a
++      variant identifier specifying the variant. If the Licensor has
++      specified that a given variant applies to the Covered Source
++      without specifying a version, You may treat that Covered Source
++      as being released under any version of the CERN-OHL with that
++      variant. If no variant is specified, the Covered Source shall be
++      treated as being released under CERN-OHL-S. The Licensor may
++      also specify that the Covered Source is subject to a specific
++      version of the CERN-OHL or any later version in which case You
++      may apply this or any later version of CERN-OHL with the same
++      variant identifier published by CERN.
++
++  8.4 This Licence shall terminate with immediate effect if You fail
++      to comply with any of its terms and conditions.
++
++  8.5 However, if You cease all breaches of this Licence, then Your
++      Licence from any Licensor is reinstated unless such Licensor has
++      terminated this Licence by giving You, while You remain in
++      breach, a notice specifying the breach and requiring You to cure
++      it within 30 days, and You have failed to come into compliance
++      in all material respects by the end of the 30 day period. Should
++      You repeat the breach after receipt of a cure notice and
++      subsequent reinstatement, this Licence will terminate
++      immediately and permanently. Section 6 shall continue to apply
++      after any termination.
++
++  8.6 This Licence shall not be enforceable except by a Licensor
++      acting as such, and third party beneficiary rights are
++      specifically excluded.
++
++
++---
++
++ADDITIONAL NOTICE — GLOBALGRID2050 | VENTUS CORE
++
++Public Knowledge. Ventus Architecture. Freely Given.
++
++This platform is built entirely on public knowledge — open government
++datasets, public planning registries, OpenStreetMap contributors, and
++publicly available infrastructure data. No proprietary, confidential,
++or commercially sensitive data has been used in its construction.
++
++The Ventus contribution is the architecture — the pipeline design, the
++data ontology, the classification logic, the rendering stack, and the
++decision to give it freely to the world.
++
++All confidential, commercially sensitive, operationally restricted,
++and non-public data is explicitly excluded from this platform by
++design.
++
++If any incidental finding within the source data appears to contain
++information that should not be in the public domain, it is the
++responsibility of the appropriate authorities and developers to
++identify, redact, and correct that data at source. GlobalGrid2050 and
++Ventus accept no liability for incidental disclosures within
++third-party public datasets. Any such findings should be reported to
++the relevant data publisher for correction.
++
++Derivatives must be released under the same licence.
++Notices must be retained.
++Misrepresentation is not permitted.
++
++— Vikram | Ventus Cables & Connectivity®
++globalgrid2050.com
++2026-04-03
+diff --git a/tools/explore/theme/vendor/see-through-202611020012/see-through.js b/tools/explore/theme/vendor/see-through-202611020012/see-through.js
+new file mode 100644
+index 0000000..0966274
+--- /dev/null
++++ b/tools/explore/theme/vendor/see-through-202611020012/see-through.js
+@@ -0,0 +1,1134 @@
++/* See Through 202611020012: its substation model and its drawing, vendored verbatim for Drone View (lane ST-3, order SEE-1,
++   owner addenda 69, 71 and 72: "Adopt the see through code please"). Generated by seethrough_vendor.py; do not edit by hand.
++   Origin, vendored verbatim: Ventusltd/kuiper-belt@55cd1ee7d457a64040a22a7eb550bd28cf9b8f50 (blob = git object id of the origin file):
++     see-through/202611020012/pf.js blob 786a9cafaacbcf51eb6ca7e0298d53aa41e63a83
++     see-through/202611020012/model.js blob f4f93e963bb6ff1c32550014ae210c9723a8fd50
++     see-through/202611020012/see3d.js blob 76d49437f49ca4a579cbbf3f49331865f26f8265
++   Each file is whole and byte for byte between its '>>> ... begin' and '<<< ... end' lines (seethrough_vendor.py --check
++   recomputes the blob ids). The lines around them are the generator's: one function whose parameters (window, globalThis, document, location, fetch, requestAnimationFrame, cancelAnimationFrame, performance, navigator, module, require) stand in
++   for the page globals the three files read. pilot-subdetail.js passes its own stand-ins (a minimal MapLibre map over Drone
++   View's camera, a fetch that reads only the data Drone View already streams, a frame clock), so See Through's code draws
++   inside Drone View without touching the page's globals, keys or network.
++   Licence: CERN-OHL-S-2.0, as See Through publishes these files (LICENSE.md and NOTICE.md of the edition, kept byte for byte
++   in vendor/see-through-202611020012/ with the licence text, licences/globalgrid2050-CERN-OHL-S-2.0.txt). They reuse
++   Ventusltd/globalgrid2050 simulator code (place-frame.mjs, mod/pylons-real.js, mod/substations.js, the method of overlay.html,
++   mod/wire-look.js, mod/morph.js, mod/perf.js), cited by line in model.js and see3d.js.
++   Ventus Ltd additionally licenses this material under Apache-2.0 to the extent it holds the rights, effective 2026-12-05.
++   Third-party material is excluded from that grant.
++   Data named in these files is never copied here: OpenStreetMap outlines, lines and per-site detail (ODbL 1.0,
++   (c) OpenStreetMap contributors) are streamed at run time by the adapter, from the pinned copies Drone View already reads. */
++(function () {
++  'use strict';
++  var R = typeof window !== 'undefined' ? window : globalThis;
++  if (!R.PILOT) return;
++  R.PILOT.seeThrough = { edition: '202611020012', repo: 'Ventusltd/kuiper-belt', commit: '55cd1ee7d457a64040a22a7eb550bd28cf9b8f50',
++    files: { 'pf.js': '786a9cafaacbcf51eb6ca7e0298d53aa41e63a83', 'model.js': 'f4f93e963bb6ff1c32550014ae210c9723a8fd50', 'see3d.js': '76d49437f49ca4a579cbbf3f49331865f26f8265' },
++    run: function (window, globalThis, document, location, fetch, requestAnimationFrame, cancelAnimationFrame, performance, navigator, module, require) {
++// >>> see-through/202611020012/pf.js begin (blob 786a9cafaacbcf51eb6ca7e0298d53aa41e63a83, verbatim)
++// pf.js - classic-script copy of the simulator's place-frame.mjs (globalgrid2050 origin/main c5ac5219,
++// energy-transition-simulator/202609282123/place-frame.mjs), made by tools: every line below the wrapper is the
++// original with only the word 'export' removed. Owner's code, reused under their permission (see NOTICE.md).
++// Exposes window.STPF (browser) or module.exports (node).
++(function (root) {
++'use strict';
++// place-frame.mjs: the one coordinate system between GridAtlas (the MapLibre map) and the 3D wireframe.
++// Dependency-free, pure functions, no DOM. Every wireframe object is authored in metres around an anchor
++// (a place key on a 100 m lattice); this file turns those metres into the Mercator vertices the overlay's
++// custom layer draws, and turns map positions back into metres.
++//
++// WHAT IS EXACT, AND WHAT IS A CONVENTION
++//   - Horizontal: exact WGS84 ellipsoid. A local point (x, y) is a point on the anchor's tangent plane
++//     (x east, y north, through ECEF); its latitude and longitude are the foot of the ellipsoid normal
++//     through it. So nothing is scaled by a sphere: the old overlay path (metres times
++//     meterInMercatorCoordinateUnits) uses MapLibre's sphere of 6,371,008.8 m and ignores the ellipsoid,
++//     which puts the far corner of a 200 m block a few decimetres off (the tests print the figure).
++//   - Vertical: z is height above the ellipsoid at that point (the plane's curvature bump is dropped, so
++//     z = 0 drapes on the map). In Mercator units z follows MapLibre's mercatorZfromAltitude, because the
++//     map's own camera and extrusions use that convention; it is the map's rule, not the earth's.
++//   - enu()/fromEnu() give the pure 3D ENU frame for anyone who needs it (no draping).
++//   - toMercator/fromMercator/mercatorScale/mercatorZ copy MapLibre GL JS 4.7.1 (mercator_coordinate.ts)
++//     term for term, so they match what the map does, not what the earth is.
++// Agreement between these functions proves they are consistent with each other, never that the map
++// imagery or grid layers are right on the ground.
++
++// ---- WGS84 ----
++const WGS84 = { a: 6378137.0, f: 1 / 298.257223563 };
++const A = WGS84.a, F = WGS84.f, E2 = F * (2 - F), RAD = Math.PI / 180;
++
++/** Geodetic (degrees, metres) -> ECEF [X, Y, Z] in metres. */
++function ecef(lat, lon, h = 0) {
++  const p = lat * RAD, l = lon * RAD, s = Math.sin(p), c = Math.cos(p);
++  const N = A / Math.sqrt(1 - E2 * s * s);
++  return [(N + h) * c * Math.cos(l), (N + h) * c * Math.sin(l), (N * (1 - E2) + h) * s];
++}
++
++/** ECEF -> { lat, lon, h } (degrees, metres). Fixed-point iteration, converged to 1e-15 rad. */
++function geodetic(X, Y, Z) {
++  const p = Math.hypot(X, Y);
++  let lat = Math.atan2(Z, p * (1 - E2)), h = 0;
++  for (let k = 0; k < 20; k++) {
++    const s = Math.sin(lat), N = A / Math.sqrt(1 - E2 * s * s);
++    h = Math.abs(Math.cos(lat)) > 1e-9 ? p / Math.cos(lat) - N : Math.abs(Z) - N * (1 - E2);
++    const next = Math.atan2(Z, p * (1 - E2 * N / (N + h)));
++    const done = Math.abs(next - lat) < 1e-15;
++    lat = next;
++    if (done) break;
++  }
++  const s = Math.sin(lat), N = A / Math.sqrt(1 - E2 * s * s);
++  h = Math.abs(Math.cos(lat)) > 1e-9 ? p / Math.cos(lat) - N : Math.abs(Z) - N * (1 - E2);
++  return { lat: lat / RAD, lon: Math.atan2(Y, X) / RAD, h };
++}
++
++// Unit vectors of the local frame at (lat, lon): east, north, up (up is the ellipsoid normal).
++function axes(lat, lon) {
++  const p = lat * RAD, l = lon * RAD, sp = Math.sin(p), cp = Math.cos(p), sl = Math.sin(l), cl = Math.cos(l);
++  return { e: [-sl, cl, 0], n: [-sp * cl, -sp * sl, cp], u: [cp * cl, cp * sl, sp] };
++}
++const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
++
++// An anchor's frame, computed from its lat/lon (never stored in data; cached per object only).
++const FRAMES = new WeakMap();
++function frame(anchor) {
++  let f = FRAMES.get(anchor);
++  if (!f) { f = { o: ecef(anchor.lat, anchor.lon, 0), ...axes(anchor.lat, anchor.lon) }; FRAMES.set(anchor, f); }
++  return f;
++}
++
++// ---- the place key: a 100 m lattice ----
++// Rows: latitude = j * STEP_LAT, with STEP_LAT = 100 / 111320 degrees (the overlay's constant, so row j is
++// the overlay's own rounding). On the ellipsoid a row step is 99.3 m at the equator to 100.1 m at 61 N.
++// Columns: along each row, exactly 100 m of parallel arc on WGS84 at the row's latitude:
++// STEP_LON(j) = 100 / (N(lat_j) cos(lat_j)) radians. So a key is two integers; its anchor is computed.
++const STEP_LAT = 100 / 111320;
++const LAT_LIMIT = 85.0511287798066; // MapLibre's Mercator edge
++function stepLon(latRow) {
++  const s = Math.sin(latRow * RAD), N = A / Math.sqrt(1 - E2 * s * s);
++  return 100 / (N * Math.cos(latRow * RAD)) / RAD;
++}
++
++/** The anchor for key 'pf:j:i' (or { j, i }): { key, j, i, lat, lon }. */
++function anchorFromKey(key) {
++  let j, i;
++  if (typeof key === 'string') {
++    const m = /^pf:(-?\d+):(-?\d+)$/.exec(key);
++    if (!m) throw new Error(`not a place key: ${key}`);
++    j = Number(m[1]); i = Number(m[2]);
++  } else ({ j, i } = key);
++  const lat = j * STEP_LAT, lon = i * stepLon(lat);
++  return { key: `pf:${j}:${i}`, j, i, lat, lon };
++}
++
++/** The anchor nearest (lat, lon) on the 100 m lattice. */
++function placeKey(lat, lon) {
++  if (!(Math.abs(lat) < LAT_LIMIT) || !Number.isFinite(lon)) throw new Error(`no place key at ${lat}, ${lon}`);
++  const w = ((lon + 180) % 360 + 360) % 360 - 180; // longitude in [-180, 180)
++  const j = Math.round(lat / STEP_LAT);
++  return anchorFromKey({ j, i: Math.round(w / stepLon(j * STEP_LAT)) });
++}
++
++// ---- local metres <-> WGS84 ----
++
++/** Pure ENU: WGS84 (lat, lon, h) -> { x, y, z } in the anchor's east-north-up frame, via ECEF. */
++function enu(anchor, lat, lon, h = 0) {
++  const f = frame(anchor), g = ecef(lat, lon, h), d = [g[0] - f.o[0], g[1] - f.o[1], g[2] - f.o[2]];
++  return { x: dot(f.e, d), y: dot(f.n, d), z: dot(f.u, d) };
++}
++
++/** Pure ENU inverse: { lat, lon, h }. */
++function fromEnu(anchor, x, y, z = 0) {
++  const f = frame(anchor), P = [0, 1, 2].map(k => f.o[k] + x * f.e[k] + y * f.n[k] + z * f.u[k]);
++  return geodetic(P[0], P[1], P[2]);
++}
++
++/** Wireframe metres from WGS84: (x, y) where the ellipsoid normal through (lat, lon) meets the anchor's
++ *  tangent plane; z = h, height above the ellipsoid. Exact inverse of fromLocal. */
++function toLocal(anchor, lat, lon, h = 0) {
++  const f = frame(anchor), g = ecef(lat, lon, 0), nrm = axes(lat, lon).u;
++  const d = [g[0] - f.o[0], g[1] - f.o[1], g[2] - f.o[2]];
++  const t = -dot(f.u, d) / dot(f.u, nrm); // along the normal to the plane
++  const P = [d[0] + t * nrm[0], d[1] + t * nrm[1], d[2] + t * nrm[2]];
++  return { x: dot(f.e, P), y: dot(f.n, P), z: h };
++}
++
++/** WGS84 { lat, lon, h } of wireframe metres (x, y on the tangent plane, z above the ellipsoid). */
++function fromLocal(anchor, x, y, z = 0) {
++  const g = fromEnu(anchor, x, y, 0);
++  return { lat: g.lat, lon: g.lon, h: z, planeHeight: g.h };
++}
++
++// ---- MapLibre's Mercator (maplibre-gl 4.7.1, copied term for term) ----
++const MAPLIBRE_EARTH_RADIUS = 6371008.8;
++const CIRC = 2 * Math.PI * MAPLIBRE_EARTH_RADIUS;
++const mercatorX = lng => (180 + lng) / 360;
++const mercatorY = lat => (180 - (180 / Math.PI * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)))) / 360;
++const lngFromMercatorX = x => x * 360 - 180;
++const latFromMercatorY = y => 360 / Math.PI * Math.atan(Math.exp((180 - y * 360) * Math.PI / 180)) - 90;
++const circumferenceAtLatitude = lat => CIRC * Math.cos(lat * Math.PI / 180);
++const mercatorZ = (alt, lat) => alt / circumferenceAtLatitude(lat);
++/** MapLibre's mercatorScale(lat) = 1 / cos(lat). */
++const mercatorScale = lat => 1 / Math.cos(lat * Math.PI / 180);
++/** MapLibre's MercatorCoordinate.meterInMercatorCoordinateUnits() at latitude lat (sphere, 6,371,008.8 m). */
++const meterInMercator = lat => 1 / CIRC * mercatorScale(latFromMercatorY(mercatorY(lat)));
++
++/** = MercatorCoordinate.fromLngLat([lon, lat], alt): { x, y, z }. */
++function toMercator(lat, lon, alt = 0) {
++  return { x: mercatorX(lon), y: mercatorY(lat), z: mercatorZ(alt, lat) };
++}
++/** Inverse: { lat, lon, alt }. */
++function fromMercator(x, y, z = 0) {
++  const lat = latFromMercatorY(y);
++  return { lat, lon: lngFromMercatorX(x), alt: z * circumferenceAtLatitude(lat) };
++}
++
++// ---- wireframe <-> map ----
++
++/** The Mercator vertex for wireframe metres (x, y, z) around anchor: { x, y, z } for the custom layer, plus
++ *  dx, dy, dz relative to the anchor's own Mercator point. Upload dx/dy/dz as float32 and put the anchor in
++ *  the matrix: absolute float32 Mercator near 0.3 has a step of 3e-8, about 1.2 m on the ground. */
++function wireToMap(anchor, x, y, z = 0) {
++  const g = fromLocal(anchor, x, y, z), m = toMercator(g.lat, g.lon, z), o = toMercator(anchor.lat, anchor.lon, 0);
++  return { x: m.x, y: m.y, z: m.z, dx: m.x - o.x, dy: m.y - o.y, dz: m.z };
++}
++
++/** Inverse of wireToMap: Mercator (x, y, z) -> wireframe metres { x, y, z } around anchor. */
++function mapToWire(anchor, mx, my, mz = 0) {
++  const g = fromMercator(mx, my, mz);
++  return toLocal(anchor, g.lat, g.lon, g.alt);
++}
++
++/** A whole line list [[x0,y0,z0,x1,y1,z1], ...] -> Float32Array of anchor-relative Mercator vertices. */
++function wireBuffer(anchor, lines) {
++  const out = new Float32Array(lines.length * 6);
++  lines.forEach((L, k) => {
++    for (let v = 0; v < 2; v++) {
++      const w = wireToMap(anchor, L[3 * v], L[3 * v + 1], L[3 * v + 2]);
++      out.set([w.dx, w.dy, w.dz], 6 * k + 3 * v);
++    }
++  });
++  return out;
++}
++
++// ---- Inside GB: the world's National Grid ----
++// Injected, so this file stays dependency-free and the world's own code is the one that runs:
++//   useWorld(await import('.../world/bng.mjs'), { blocks, etrsToBng, bngToEtrs })   // second argument optional
++// With OSTN15 blocks loaded for the place, toBng/fromBng use OSTN15 (the OS definitive transformation, about
++// 0.1 m) and report the Helmert gap; elsewhere they return the Helmert answer, flagged. GPS/WGS84 is taken as
++// ETRS89 here: the two part by about 0.9 m by 2026 (plate motion), which is a stated, known error.
++let WORLD = null;
++function useWorld(bng, ostn = null) {
++  if (!bng || typeof bng.wgs84ToBng !== 'function' || typeof bng.bngToWgs84 !== 'function') throw new Error('useWorld needs the world bng.mjs');
++  WORLD = { bng, ostn };
++}
++const needWorld = () => { if (!WORLD) throw new Error('call useWorld(bng) first'); return WORLD; };
++
++/** WGS84 -> National Grid { e, n, engine, helmert, gapToOstn15 } (gap in metres, null if no OSTN15 here). */
++function toBng(lat, lon) {
++  const W = needWorld(), h = W.bng.wgs84ToBng(lat, lon);
++  const o = W.ostn ? W.ostn.etrsToBng(W.ostn.blocks, lat, lon) : null;
++  if (o) return { e: o.e, n: o.n, engine: 'OSTN15', helmert: h, gapToOstn15: Math.hypot(h.e - o.e, h.n - o.n) };
++  return { e: h.e, n: h.n, engine: 'Helmert', helmert: h, gapToOstn15: null };
++}
++
++/** National Grid -> WGS84 { lat, lon, engine }. */
++function fromBng(e, n) {
++  const W = needWorld(), o = W.ostn ? W.ostn.bngToEtrs(W.ostn.blocks, e, n) : null;
++  if (o) return { lat: o.lat, lon: o.lon, engine: 'OSTN15' };
++  const h = W.bng.bngToWgs84(e, n);
++  return { lat: h.lat, lon: h.lon, engine: 'Helmert' };
++}
++
++/** Wireframe metres -> National Grid, and back: the two places tied by the same key must agree. */
++const wireToBng = (anchor, x, y) => { const g = fromLocal(anchor, x, y, 0); return toBng(g.lat, g.lon); };
++const bngToWire = (anchor, e, n) => { const g = fromBng(e, n); return toLocal(anchor, g.lat, g.lon, 0); };
++
++var API = { WGS84: WGS84, ecef: ecef, geodetic: geodetic, STEP_LAT: STEP_LAT, LAT_LIMIT: LAT_LIMIT, anchorFromKey: anchorFromKey, placeKey: placeKey, enu: enu, fromEnu: fromEnu, toLocal: toLocal, fromLocal: fromLocal, MAPLIBRE_EARTH_RADIUS: MAPLIBRE_EARTH_RADIUS, mercatorX: mercatorX, mercatorY: mercatorY, lngFromMercatorX: lngFromMercatorX, latFromMercatorY: latFromMercatorY, circumferenceAtLatitude: circumferenceAtLatitude, mercatorZ: mercatorZ, mercatorScale: mercatorScale, meterInMercator: meterInMercator, toMercator: toMercator, fromMercator: fromMercator, wireToMap: wireToMap, mapToWire: mapToWire, wireBuffer: wireBuffer, useWorld: useWorld, toBng: toBng, fromBng: fromBng, wireToBng: wireToBng, bngToWire: bngToWire };
++if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.STPF = API;
++})(typeof window !== 'undefined' ? window : globalThis);
++// <<< see-through/202611020012/pf.js end
++// >>> see-through/202611020012/model.js begin (blob f4f93e963bb6ff1c32550014ae210c9723a8fd50, verbatim)
++// model.js - SEE THROUGH: one substation drawn BY RULE from open data, with its pylons, as a 3D wire model.
++//
++//   SeeModel.substation(record, data) -> model
++//     record: { i, name, lat, lon, volt }   one row of the public substation table (OpenStreetMap, ODbL)
++//     data:   { footprint: [[lon, lat], ...] or null   the OpenStreetMap outline (simulator footprints file or Overpass)
++//               lines: { '400': [{ bbox, coords }], ... }   GridAtlas line files (OpenStreetMap, ODbL)
++//               others: [{ bbox, ring }]                 other substations' outlines, so a line stops where it lands
++//               osm: { busbars, transformers, buildings, portals } or null   mapped features inside the fence }
++//   No site-specific code: the same function runs for all 5,800 rows (tools/run-all.mjs) and in the page (see3d.js).
++//
++// Model: segments in metres on the site's tangent plane (x east, y north, from place-frame toLocal around the
++// substation point), heights above a ground reference. Each vertex carries (x, y, z, ga, gb, gt, s):
++//   ga, gb, gt  the ground under it is (1 - gt) * ground[ga] + gt * ground[gb]   (towers and spans each stand on
++//               their own ground, read from the map's terrain at run time; the compound is one level platform)
++//   s           0..1 along its group, for the "draws itself" reveal.
++// Groups carry the animation: { kind, kv, t0, dur, mode: 'rise' | 'reveal', col, start, count }.
++//
++// REUSED (owner's code, globalgrid2050 origin/main c5ac5219, energy-transition-simulator/202609282123/):
++//   mod/pylons-real.js:19-23   KV table (tower height, base, arms, insulators, span, catenary a, conductor colour)
++//   mod/pylons-real.js:60-91   towers along a line: vertices merged under 60 m, infill at the typical span, bisector
++//   mod/pylons-real.js:94-112  the lattice tower and its conductor attachment points; :124-131 the parabolic sag
++//   mod/substations.js:49-80   seg, box, fence (posts every 8 m, rails), frameOf, EST_HALF (compound size by voltage)
++// ESTIMATED HERE (not surveyed; by voltage class): gantry, busbar and transformer sizes, bay layout where OpenStreetMap
++// has no detail, the 66 kV tower class. Every model says which of its parts are mapped and which are drawn by rule.
++(function (root) {
++  'use strict';
++  var PF = (typeof module !== 'undefined' && module.exports) ? require('./pf.js') : root.STPF;
++
++  // ---- tables ----
++  // pylons-real.js:19-23, verbatim values; '220' uses the 275 kV class and '66' is an estimate added here.
++  var KV = {
++    '400': { H: 50, base: 6.0, armZ: [0.62, 0.77, 0.92], arm: [10.5, 12.0, 9.0], ins: 4.5, span: 360, a: 1500, col: [0.25, 0.5, 1.0] },
++    '275': { H: 46, base: 5.5, armZ: [0.62, 0.77, 0.92], arm: [9.5, 11.0, 8.2], ins: 3.4, span: 340, a: 1400, col: [1.0, 0.3, 0.3] },
++    '132': { H: 27, base: 3.2, armZ: [0.60, 0.76, 0.92], arm: [4.6, 5.3, 4.1], ins: 1.8, span: 280, a: 1100, col: [0.2, 0.9, 0.4] },
++    '66': { H: 20, base: 2.4, armZ: [0.60, 0.76, 0.92], arm: [3.2, 3.8, 3.0], ins: 1.2, span: 220, a: 900, col: [0.75, 0.35, 1.0] }
++  };
++  KV['220'] = Object.assign({}, KV['275'], { col: [1.0, 0.62, 0.15] });
++  // GridAtlas voltage colours (shell index.html:145-151), brightened to read over imagery like pylons-real's.
++  function kvCol(kv) { return kv >= 400 ? KV['400'].col : kv >= 275 ? KV['275'].col : kv >= 220 ? KV['220'].col : kv >= 132 ? KV['132'].col : kv >= 66 ? KV['66'].col : [1.0, 0.75, 0.2]; }
++  var STEEL = [156 / 255, 219 / 255, 1];          // wire-look.js:17, #9cdbff
++  // Substation plant by voltage (estimates, typical GB air-insulated values): gantry height, bay width, phase pitch,
++  // busbar height, insulator length, transformer half-size [length, width, height].
++  function plant(kv) {
++    if (kv >= 400) return { h: 16, bw: 26, ph: 6.5, bb: 10, ins: 3.5, tx: [7, 4.5, 7] };
++    if (kv >= 220) return { h: 14, bw: 21, ph: 5.2, bb: 9, ins: 2.8, tx: [6, 4, 6] };
++    if (kv >= 132) return { h: 10.5, bw: 12, ph: 3.0, bb: 6.5, ins: 1.6, tx: [4, 2.8, 4.5] };
++    if (kv >= 66) return { h: 8, bw: 8, ph: 2.0, bb: 5.5, ins: 1.0, tx: [3, 2, 3.5] };
++    if (kv >= 33) return { h: 6.5, bw: 5.5, ph: 1.3, bb: 4.5, ins: 0.6, tx: [2, 1.5, 2.6] };
++    return { h: 4.5, bw: 3.5, ph: 0.7, bb: 3.2, ins: 0.3, tx: [1.2, 1, 1.8] };
++  }
++  var EST_HALF = function (kv) { return kv >= 275 ? 90 : kv >= 132 ? 40 : kv >= 66 ? 25 : 15; };   // substations.js:80
++  var MERGE_M = 60, SEG = 12, ARM_M = 4500, CAPTURE_M = 40;
++  // Arrival timeline, seconds (the camera tips over first; see3d.js)
++  var T = { fence: 1.0, fenceDur: 1.6, gantry: 2.3, plant: 3.0, bays: 3.6, towers: 4.1, towersEnd: 8.3, rise: 0.7, string: 0.55 };
++
++  function kvList(v) {   // substations.js:32 kvList
++    return String(v || '').split(/[;:,]/).map(function (s) { return Math.round(Number(s) / 1000); })
++      .filter(function (k) { return k >= 1 && isFinite(k); }).sort(function (a, b) { return b - a; })
++      .filter(function (k, i, a) { return i === 0 || a[i - 1] !== k; });
++  }
++  function classOf(kv) { return kv >= 400 ? '400' : kv >= 275 ? '275' : kv >= 220 ? '220' : kv >= 132 ? '132' : kv >= 66 ? '66' : null; }
++
++  // ---- geometry helpers ----
++  function Builder() { this.v = []; this.groups = []; this.g = null; }
++  Builder.prototype.group = function (o) { this.g = Object.assign({ start: this.v.length / 14, count: 0, col: STEEL, mode: 'rise' }, o); this.groups.push(this.g); return this.g; };
++  // one segment: a = [x, y, z], b likewise; grounds ga/gb/gt per end; s per end
++  Builder.prototype.seg = function (a, b, s0, s1, G0, G1) {
++    G0 = G0 || [0, 0, 0]; G1 = G1 || G0;
++    this.v.push(a[0], a[1], a[2], G0[0], G0[1], G0[2], s0 == null ? 0 : s0, b[0], b[1], b[2], G1[0], G1[1], G1[2], s1 == null ? (s0 == null ? 0 : s0) : s1);
++    this.g.count++;
++  };
++  function close(ring) { var r = ring.slice(); var a = r[0], b = r[r.length - 1]; if (a[0] !== b[0] || a[1] !== b[1]) r.push(a); return r; }
++  function frameOf(ring) {   // substations.js:65-72 (centroid of the vertices, longest-edge axis, half extents, area)
++    var cx = 0, cy = 0, n = ring.length - 1, i; for (i = 0; i < n; i++) { cx += ring[i][0]; cy += ring[i][1]; } cx /= n; cy /= n;
++    var best = 0, ux = 1, uy = 0;
++    for (i = 0; i < n; i++) { var dx = ring[i + 1][0] - ring[i][0], dy = ring[i + 1][1] - ring[i][1], l = Math.hypot(dx, dy); if (l > best) { best = l; ux = dx / l; uy = dy / l; } }
++    var w = 0, d = 0; for (i = 0; i < n; i++) { var x = ring[i][0] - cx, y = ring[i][1] - cy; w = Math.max(w, Math.abs(x * ux + y * uy)); d = Math.max(d, Math.abs(-x * uy + y * ux)); }
++    var area = 0; for (i = 0; i < n; i++) area += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
++    if (d > w) { var t = ux; ux = -uy; uy = t; var q = w; w = d; d = q; }     // u along the long side
++    return { cx: cx, cy: cy, ux: ux, uy: uy, vx: -uy, vy: ux, hw: w, hd: d, area: Math.abs(area) / 2 };
++  }
++  function inRing(x, y, R) {   // pylons-real.js:62-64, even-odd
++    var c = false; for (var i = 0, j = R.length - 1; i < R.length; j = i++) { var xi = R[i][0], yi = R[i][1], xj = R[j][0], yj = R[j][1];
++      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c;
++  }
++  function nearestOnSeg(px, py, ax, ay, bx, by) {
++    var dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy, t = L2 ? ((px - ax) * dx + (py - ay) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t));
++    var x = ax + dx * t, y = ay + dy * t; return { x: x, y: y, t: t, d: Math.hypot(px - x, py - y) };
++  }
++  function ringDist(x, y, R) {   // 0 inside, else distance to the outline
++    if (inRing(x, y, R)) return 0; var b = 1e18; for (var i = 0; i + 1 < R.length; i++) b = Math.min(b, nearestOnSeg(x, y, R[i][0], R[i][1], R[i + 1][0], R[i + 1][1]).d); return b;
++  }
++  function ringNearest(x, y, R) { var b = null; for (var i = 0; i + 1 < R.length; i++) { var q = nearestOnSeg(x, y, R[i][0], R[i][1], R[i + 1][0], R[i + 1][1]); if (!b || q.d < b.d) { b = q; b.e = i; } } return b; }
++  function segCross(a, b, c, d) {   // segment ab with cd: param on ab or -1
++    var r0 = b[0] - a[0], r1 = b[1] - a[1], s0 = d[0] - c[0], s1 = d[1] - c[1], den = r0 * s1 - r1 * s0; if (Math.abs(den) < 1e-12) return -1;
++    var t = ((c[0] - a[0]) * s1 - (c[1] - a[1]) * s0) / den, u = ((c[0] - a[0]) * r1 - (c[1] - a[1]) * r0) / den;
++    return (t >= 0 && t <= 1 && u >= 0 && u <= 1) ? t : -1;
++  }
++
++  // ---- pieces ----
++  function fence(B, ring, dashed, G) {   // substations.js:54-64, with the reveal parameter s along the perimeter
++    var per = 0, i; for (i = 0; i + 1 < ring.length; i++) per += Math.hypot(ring[i + 1][0] - ring[i][0], ring[i + 1][1] - ring[i][1]);
++    var run = 0;
++    for (i = 0; i + 1 < ring.length; i++) {
++      var a = ring[i], b = ring[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), n = Math.max(1, Math.round(len / 8));
++      for (var k = 0; k < n; k++) {
++        var p = [a[0] + dx * k / n, a[1] + dy * k / n], q = [a[0] + dx * (k + 1) / n, a[1] + dy * (k + 1) / n];
++        var s0 = (run + len * k / n) / per, s1 = (run + len * (k + 1) / n) / per;
++        B.seg([p[0], p[1], 0], [p[0], p[1], 2.4], s0, s0, G);
++        if (dashed) { var m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; B.seg([p[0], p[1], 2.4], [m[0], m[1], 2.4], s0, (s0 + s1) / 2, G); B.seg([p[0], p[1], 0.1], [m[0], m[1], 0.1], s0, (s0 + s1) / 2, G); }
++        else { B.seg([p[0], p[1], 2.4], [q[0], q[1], 2.4], s0, s1, G); B.seg([p[0], p[1], 0.1], [q[0], q[1], 0.1], s0, s1, G); B.seg([p[0], p[1], 1.2], [q[0], q[1], 1.2], s0, s1, G); }
++      }
++      run += len;
++    }
++  }
++  // An oriented lattice box column from z0 to z1 (a gantry leg): 4 corner posts, square frames and X bracing.
++  function column(B, x, y, ux, uy, w, z0, z1, G) {
++    var vx = -uy, vy = ux, h = w / 2, C = [[-h, -h], [h, -h], [h, h], [-h, h]].map(function (p) { return [x + p[0] * ux + p[1] * vx, y + p[0] * uy + p[1] * vy]; });
++    var n = Math.max(1, Math.round((z1 - z0) / Math.max(1.2, w * 1.4)));
++    for (var k = 0; k <= n; k++) {
++      var z = z0 + (z1 - z0) * k / n, zn = z0 + (z1 - z0) * (k + 1) / n;
++      for (var i = 0; i < 4; i++) { var a = C[i], b = C[(i + 1) % 4];
++        if (k > 0) B.seg([a[0], a[1], z], [b[0], b[1], z]);
++        if (k < n) { B.seg([a[0], a[1], z], [a[0], a[1], zn]); B.seg([a[0], a[1], z], [b[0], b[1], zn]); } }
++    }
++  }
++  // A truss beam between two points at height z: two chords, depth d, zigzag web.
++  function truss(B, a, b, z, d, G) {
++    var len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(len / Math.max(1, d * 1.2)));
++    B.seg([a[0], a[1], z], [b[0], b[1], z]); B.seg([a[0], a[1], z - d], [b[0], b[1], z - d]);
++    for (var k = 0; k <= n; k++) { var t = k / n, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
++      B.seg([x, y, z], [x, y, z - d]);
++      if (k < n) { var t2 = (k + 1) / n, x2 = a[0] + (b[0] - a[0]) * t2, y2 = a[1] + (b[1] - a[1]) * t2; if (k % 2) B.seg([x, y, z], [x2, y2, z - d]); else B.seg([x, y, z - d], [x2, y2, z]); } }
++  }
++  function box(B, cx, cy, ux, uy, hl, hw, z0, h) {   // substations.js:50-53, oriented box with a base level
++    var vx = -uy, vy = ux, P = [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]].map(function (p) { return [cx + p[0] * ux + p[1] * vx, cy + p[0] * uy + p[1] * vy]; });
++    for (var i = 0; i < 4; i++) { var a = P[i], b = P[(i + 1) % 4]; B.seg([a[0], a[1], z0], [b[0], b[1], z0]); B.seg([a[0], a[1], z0 + h], [b[0], b[1], z0 + h]); B.seg([a[0], a[1], z0], [a[0], a[1], z0 + h]); }
++    return P;
++  }
++  function sagLine(B, A, Bp, sag, n, s0, s1, GA, GB) {   // parabola (pylons-real.js:129); grounds blended along the span
++    var prev = A, pg = GA;
++    for (var k = 1; k <= n; k++) {
++      var t = k / n, p = [A[0] + (Bp[0] - A[0]) * t, A[1] + (Bp[1] - A[1]) * t, A[2] + (Bp[2] - A[2]) * t - 4 * sag * t * (1 - t)];
++      var g = GA[0] === GB[0] ? GA : [GA[0], GB[0], t];
++      if (GA[0] === GB[0]) g = GA; else if (k === n) g = GB;
++      B.seg(prev, p, s0 + (s1 - s0) * (k - 1) / n, s0 + (s1 - s0) * t, pg, g); prev = p; pg = g;
++    }
++  }
++  // pylons-real.js:94-111, verbatim, geometry in tower-frame metres (along, left, up)
++  function lattice(g) {
++    var L = [], H = g.H, b = g.base, zw = g.armZ[0] * H - 2, w = b * 0.32, zt = g.armZ[2] * H + 1, wt = w * 0.8;
++    var half = function (z) { return z <= zw ? b + (w - b) * z / zw : w + (wt - w) * (z - zw) / (zt - zw); };
++    var lv = [0, zw * 0.3, zw * 0.58, zw * 0.8, zw].concat(g.armZ.map(function (f) { return f * H; }), [zt]);
++    var sq = function (z) { var h = half(z); return [[-h, -h, z], [h, -h, z], [h, h, z], [-h, h, z]]; };
++    for (var k = 0; k < lv.length; k++) {
++      var A = sq(lv[k]), i, j;
++      for (i = 0; i < 4; i++) { j = (i + 1) % 4; if (k > 0) L.push(A[i].concat(A[j])); }
++      if (k + 1 < lv.length) { var Bq = sq(lv[k + 1]);
++        for (i = 0; i < 4; i++) { j = (i + 1) % 4; L.push(A[i].concat(Bq[i]));
++          if (lv[k] < zw) L.push(A[i].concat(Bq[j]), A[j].concat(Bq[i])); else L.push(A[i].concat(Bq[j])); } }
++    }
++    sq(zt).forEach(function (p) { L.push(p.concat([0, 0, H])); });          // earth-wire peak
++    g.armZ.forEach(function (f, k) { var z = f * H, h = half(z), a = g.arm[k];     // crossarms, both sides
++      [-1, 1].forEach(function (s) { var tip = [0, s * a, z];
++        L.push([-h, s * h, z].concat(tip), [h, s * h, z].concat(tip), [-h, s * h, z - 2.2].concat(tip), [h, s * h, z - 2.2].concat(tip), tip.concat([0, s * a, z - g.ins])); }); });
++    return L;
++  }
++  var attach = function (g) { var P = []; g.armZ.forEach(function (f, k) { [-1, 1].forEach(function (s) { P.push([s * g.arm[k], f * g.H - g.ins]); }); }); P.push([0, g.H]); return P; };   // pylons-real.js:112
++
++  // towers along one arm (an outward polyline in local metres): pylons-real.js:68-91, plus a stop at another substation
++  function towersOn(arm, cls, others, own) {
++    var P = [], i;
++    for (i = 0; i < arm.length; i++) { if (!P.length || Math.hypot(arm[i][0] - P[P.length - 1].p[0], arm[i][1] - P[P.length - 1].p[1]) >= MERGE_M) P.push({ p: arm[i], est: false }); }
++    var last = arm[arm.length - 1]; if (P.length > 1 && Math.hypot(P[P.length - 1].p[0] - last[0], P[P.length - 1].p[1] - last[1]) > 1) P[P.length - 1] = { p: last, est: false };
++    var Tw = [];
++    for (i = 0; i < P.length; i++) {
++      Tw.push(P[i]);
++      if (i + 1 < P.length) { var d = Math.hypot(P[i + 1].p[0] - P[i].p[0], P[i + 1].p[1] - P[i].p[1]), n = Math.round(d / KV[cls].span) - 1;
++        for (var k = 1; k <= n; k++) { var t = k / (n + 1), a = P[i].p, b = P[i + 1].p; Tw.push({ p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], est: true }); } }
++    }
++    var out = [];
++    for (i = 0; i < Tw.length; i++) {
++      var q = Tw[i].p;
++      if (i === 0 && Tw.length > 1) continue;                       // arm[0] is where the line crosses the fence: the gantry takes it
++      if (inRing(q[0], q[1], own)) continue;
++      var hit = false; for (var o = 0; o < others.length; o++) { var R = others[o]; if (q[0] >= R.bb[0] && q[0] <= R.bb[2] && q[1] >= R.bb[1] && q[1] <= R.bb[3] && inRing(q[0], q[1], R.ring)) { hit = true; break; } }
++      if (hit) break;                                                // the line lands at another substation: stop
++      out.push({ p: q, est: Tw[i].est });
++    }
++    for (i = 0; i < out.length; i++) {                              // along-line direction: bisector at angle towers
++      var t0 = out[i], dir = [0, 0];
++      [i - 1, i + 1].forEach(function (j) { var o2 = out[j]; if (!o2) return; var s = j < i ? 1 : -1, dx = (t0.p[0] - o2.p[0]) * s, dy = (t0.p[1] - o2.p[1]) * s, l = Math.hypot(dx, dy) || 1; dir[0] += dx / l; dir[1] += dy / l; });
++      if (out.length === 1) { dir = [arm[arm.length - 1][0] - arm[0][0], arm[arm.length - 1][1] - arm[0][1]]; }
++      var l = Math.hypot(dir[0], dir[1]) || 1; t0.u = [dir[0] / l, dir[1] / l];
++    }
++    return out;
++  }
++
++  // ---- the rule ----
++  function substation(rec, data) {
++    data = data || {};
++    var lat = +rec.lat, lon = +rec.lon;
++    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 85) throw Error('no usable position');
++    var anchor = { lat: lat, lon: lon };
++    var loc = function (la, lo) { var q = PF.toLocal(anchor, la, lo, 0); return [q.x, q.y]; };
++    var kvs = kvList(rec.volt), top = kvs[0] || 0, topEst = !top; if (!top) top = 33;
++    var stats = { i: rec.i, kvs: kvs.slice(), top: top, voltage: topEst ? 'not in the public file: 33 kV class assumed' : 'public file',
++      fence: '', busbars: '', transformers: '', buildings: 0, bays: 0, towers: 0, towersMapped: 0, towersInfill: 0, arms: 0, armKm: 0, gantries: '' };
++    var B = new Builder();
++    var grounds = [{ x: 0, y: 0, lat: lat, lon: lon, kind: 'compound' }];   // ground 0: the compound platform
++    var G0 = [0, 0, 0];
++
++    // fence: the mapped outline, else a square of typical size for the voltage (dashed: an estimate)
++    var ring, dashed = false;
++    if (data.footprint && data.footprint.length >= 4) { ring = close(data.footprint.map(function (p) { return loc(p[1], p[0]); })); stats.fence = 'mapped'; }
++    else { var h = EST_HALF(top); ring = [[-h, -h], [h, -h], [h, h], [-h, h], [-h, -h]]; dashed = true; stats.fence = 'estimated'; }
++    var f = frameOf(ring);
++    grounds[0].x = f.cx; grounds[0].y = f.cy;
++    var g0 = PF.fromLocal(anchor, f.cx, f.cy, 0); grounds[0].lat = g0.lat; grounds[0].lon = g0.lon;
++    B.group({ kind: 'fence', t0: T.fence, dur: T.fenceDur, mode: 'reveal', col: STEEL }); fence(B, ring, dashed, G0);
++
++    // other substations near here (their outlines stop a line's towers)
++    var others = [];
++    (data.others || []).forEach(function (o) {
++      if (o.i === rec.i) return; var r = close(o.ring.map(function (p) { return loc(p[1], p[0]); })), bb = [1e9, 1e9, -1e9, -1e9];
++      r.forEach(function (p) { bb[0] = Math.min(bb[0], p[0]); bb[1] = Math.min(bb[1], p[1]); bb[2] = Math.max(bb[2], p[0]); bb[3] = Math.max(bb[3], p[1]); });
++      others.push({ ring: r, bb: bb });
++    });
++
++    // landings: every GridAtlas line that comes within CAPTURE_M of the fence is split at its nearest point; each part
++    // that runs on outward is one circuit arriving, with its gantry where it crosses the fence
++    var R0 = Math.max(f.hw, f.hd), lonR = (ARM_M + R0) / (111320 * Math.cos(lat * Math.PI / 180)), latR = (ARM_M + R0) / 110574;
++    var landings = [];
++    Object.keys(data.lines || {}).forEach(function (cls) {
++      var kvn = +cls; if (!KV[cls]) return;
++      (data.lines[cls] || []).forEach(function (ln, li) {
++        var bb = ln.bbox; if (bb[2] < lon - lonR || bb[0] > lon + lonR || bb[3] < lat - latR || bb[1] > lat + latR) return;
++        var c = ln.coords, nb = Math.min(lonR, 0.02), quick = false, k;
++        for (k = 0; k < c.length; k++) if (Math.abs(c[k][0] - lon) < nb * 3 && Math.abs(c[k][1] - lat) < latR) { quick = true; break; }
++        if (!quick && c.length > 1) { /* long segments may still pass close: checked below */ }
++        var L = c.map(function (p) { return loc(p[1], p[0]); });
++        var best = null;
++        for (k = 0; k + 1 < L.length; k++) {
++          var q = nearestOnSeg(f.cx, f.cy, L[k][0], L[k][1], L[k + 1][0], L[k + 1][1]);
++          var dq = ringDist(q.x, q.y, ring);
++          if (dq <= CAPTURE_M) { var dc = Math.hypot(q.x - f.cx, q.y - f.cy); if (!best || dc < best.dc) best = { k: k, q: q, dc: dc }; }
++        }
++        if (!best && L.length === 1) return;
++        if (!best) return;
++        var P = [best.q.x, best.q.y];
++        var fwd = [P].concat(L.slice(best.k + 1)), back = [P].concat(L.slice(0, best.k + 1).reverse());
++        [fwd, back].forEach(function (arm) {
++          // trim to ARM_M of length and find where it leaves the fence
++          var out = [arm[0]], len = 0, reach = 0;
++          for (var j = 1; j < arm.length && len < ARM_M; j++) { var d = Math.hypot(arm[j][0] - arm[j - 1][0], arm[j][1] - arm[j - 1][1]); len += d; out.push(arm[j]); reach = Math.max(reach, ringDist(arm[j][0], arm[j][1], ring)); }
++          if (reach < 120) return;                                      // ends inside or just by the fence: not a circuit arriving
++          var cross = null, ci = 0;
++          if (inRing(out[0][0], out[0][1], ring)) {
++            for (j = 0; j + 1 < out.length && !cross; j++) for (var e = 0; e + 1 < ring.length; e++) { var t = segCross(out[j], out[j + 1], ring[e], ring[e + 1]); if (t >= 0) { cross = [out[j][0] + (out[j + 1][0] - out[j][0]) * t, out[j][1] + (out[j + 1][1] - out[j][1]) * t]; ci = j + 1; break; } }
++          }
++          if (!cross) { var rn = ringNearest(out[0][0], out[0][1], ring); cross = [rn.x, rn.y]; ci = 1; }
++          var armOut = [cross].concat(out.slice(ci));
++          var far = armOut[Math.min(armOut.length - 1, 1)], dx = far[0] - cross[0], dy = far[1] - cross[1], dl = Math.hypot(dx, dy) || 1;
++          landings.push({ cls: cls, kv: kvn, cross: cross, dir: [dx / dl, dy / dl], arm: armOut, line: li, len: len });
++        });
++      });
++    });
++
++    // one gantry per landing circuit, just inside the fence on the side the line arrives from; spread when they crowd
++    var gantries = [];
++    landings.sort(function (a, b) { return b.kv - a.kv; });
++    landings.forEach(function (Ld) {
++      var pl = plant(Ld.kv), inx = f.cx - Ld.cross[0], iny = f.cy - Ld.cross[1], il = Math.hypot(inx, iny) || 1;
++      var inset = Math.min(8, Math.max(2, Math.min(f.hw, f.hd) * 0.15));
++      var gx = Ld.cross[0] + inx / il * inset, gy = Ld.cross[1] + iny / il * inset;
++      var ax = -Ld.dir[1], ay = Ld.dir[0];                            // the beam runs across the incoming line
++      for (var tries = 0; tries < 6; tries++) {
++        var clash = gantries.some(function (o) { return Math.hypot(o.x - gx, o.y - gy) < (o.pl.bw + pl.bw) / 2 + 2; });
++        if (!clash) break; var sgn = tries % 2 ? -1 : 1, st = (Math.floor(tries / 2) + 1) * (pl.bw + 3) * sgn; gx += ax * st; gy += ay * st;
++      }
++      // a mapped portal within 50 m takes the gantry to its true place
++      var portal = null;
++      (data.osm && data.osm.portals || []).forEach(function (p) { var q = loc(p.lat, p.lon), d = Math.hypot(q[0] - gx, q[1] - gy); if (d < 50 && (!portal || d < portal.d) && !p.used) portal = { d: d, x: q[0], y: q[1], p: p }; });
++      var bw = pl.bw;
++      if (portal) { gx = portal.x; gy = portal.y; portal.p.used = true;
++        if (portal.p.a) { var pa = loc(portal.p.a[1], portal.p.a[0]), pb = loc(portal.p.b[1], portal.p.b[0]), pdx = pb[0] - pa[0], pdy = pb[1] - pa[1], pll = Math.hypot(pdx, pdy);
++          if (pll > 2) { ax = pdx / pll; ay = pdy / pll; bw = Math.max(pl.ph * 2.6, Math.min(pl.bw * 1.6, pll)); } } }
++      gantries.push({ x: gx, y: gy, ax: ax, ay: ay, ux: Ld.dir[0], uy: Ld.dir[1], pl: Object.assign({}, pl, { bw: bw }), L: Ld, mapped: !!portal });
++    });
++    var spare = [];
++    (data.osm && data.osm.portals || []).forEach(function (p) { if (p.used) return; var q = loc(p.lat, p.lon); if (!inRing(q[0], q[1], ring) && ringDist(q[0], q[1], ring) > 10) return;
++      var kv = kvList(p.voltage)[0] || top, pl = plant(kv), ax = f.ux, ay = f.uy, bw = pl.bw;
++      if (p.a) { var pa = loc(p.a[1], p.a[0]), pb = loc(p.b[1], p.b[0]), dx = pb[0] - pa[0], dy = pb[1] - pa[1], l = Math.hypot(dx, dy); if (l > 2) { ax = dx / l; ay = dy / l; bw = Math.max(pl.ph * 2.6, Math.min(pl.bw * 1.6, l)); } }
++      spare.push({ x: q[0], y: q[1], ax: ax, ay: ay, pl: Object.assign({}, pl, { bw: bw }), L: { kv: kv }, mapped: true, spare: true }); });
++    stats.portals = (data.osm && data.osm.portals || []).length;
++    stats.gantries = gantries.length ? (gantries.filter(function (g) { return g.mapped; }).length + ' at mapped portals, ' + gantries.filter(function (g) { return !g.mapped; }).length + ' by rule') : 'none';
++    stats.bays = gantries.length;
++
++    gantries.concat(spare).forEach(function (g, k) {
++      var pl = g.pl, hb = pl.bw / 2;
++      B.group({ kind: 'gantry', kv: g.L.kv, t0: T.gantry + 0.07 * k, dur: 0.8, mode: 'rise', col: STEEL });
++      var A = [g.x - g.ax * hb, g.y - g.ay * hb], Bq = [g.x + g.ax * hb, g.y + g.ay * hb], w = Math.max(0.5, pl.h * 0.07);
++      column(B, A[0], A[1], g.ax, g.ay, w, 0, pl.h, G0); column(B, Bq[0], Bq[1], g.ax, g.ay, w, 0, pl.h, G0);
++      truss(B, A, Bq, pl.h, Math.max(0.6, pl.h * 0.08), G0);
++      g.phase = [-1, 0, 1].map(function (s) { var x = g.x + g.ax * s * pl.ph, y = g.y + g.ay * s * pl.ph; B.seg([x, y, pl.h - 0.2], [x, y, pl.h - pl.ins]); return [x, y, pl.h - pl.ins]; });
++    });
++
++    // busbars: as mapped, else one per voltage class across the compound's long axis (double for 220 kV and above)
++    var bars = [], classes = kvs.length ? kvs.filter(function (k) { return k >= 11; }).slice(0, 3) : [top];
++    if (!classes.length) classes = [top];
++    var mappedBars = (data.osm && data.osm.busbars || []).filter(function (b) { return b.coords && b.coords.length >= 2; });
++    if (mappedBars.length) {
++      mappedBars.forEach(function (b) { var kv = kvList(b.voltage)[0] || top; var P = b.coords.map(function (p) { return loc(p[1], p[0]); }); bars.push({ kv: kv, pts: P, mapped: true }); });
++      stats.busbars = mappedBars.length + ' mapped';
++    }
++    var bayL = (data.osm && data.osm.bayLines || []).filter(function (b) { return b.coords && b.coords.length >= 2; });
++    if (bayL.length) { bayL.forEach(function (b) { var kv = kvList(b.voltage)[0] || top; bars.push({ kv: kv, pts: b.coords.map(function (p) { return loc(p[1], p[0]); }), mapped: true, bay: true }); }); stats.bayLines = bayL.length; }
++    if (mappedBars.length) {} else {
++      var nC = classes.length, offs = nC === 1 ? [0] : nC === 2 ? [0.32, -0.36] : [0.45, 0, -0.45];
++      classes.forEach(function (kv, ci) {
++        var pl = plant(kv), half = Math.max(8, Math.min(f.hw - 6, f.hw * 0.72)), o = offs[ci] * f.hd;
++        var sets = kv >= 220 ? [-1, 1] : [0];
++        sets.forEach(function (sv) {
++          var oo = o + sv * (pl.ph * 1.6 + 2);
++          bars.push({ kv: kv, pts: [[f.cx - f.ux * half + f.vx * oo, f.cy - f.uy * half + f.vy * oo], [f.cx + f.ux * half + f.vx * oo, f.cy + f.uy * half + f.vy * oo]], mapped: false });
++        });
++      });
++      stats.busbars = bars.length + ' by rule';
++    }
++    var lit = [];
++    bars.forEach(function (bar, k) {
++      var pl = plant(bar.kv), P = bar.pts;
++      B.group({ kind: 'busbar-posts', kv: bar.kv, t0: T.plant + 0.05 * k, dur: 0.7, mode: 'rise', col: STEEL });
++      for (var j = 0; j + 1 < P.length; j++) {
++        var dx = P[j + 1][0] - P[j][0], dy = P[j + 1][1] - P[j][1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, n = Math.max(1, Math.round(l / 20));
++        for (var q = 0; q <= n; q++) { if (j > 0 && q === 0) continue; var x = P[j][0] + dx * q / n, y = P[j][1] + dy * q / n;
++          [-1, 0, 1].forEach(function (s) { var px = x + nx * s * pl.ph, py = y + ny * s * pl.ph; B.seg([px, py, 0], [px, py, pl.bb - pl.ins * 0.6]); B.seg([px, py, pl.bb - pl.ins * 0.6], [px, py, pl.bb]); });
++          B.seg([x - nx * pl.ph, y - ny * pl.ph, pl.bb - pl.ins * 0.6], [x + nx * pl.ph, y + ny * pl.ph, pl.bb - pl.ins * 0.6]);
++        }
++      }
++      B.group({ kind: 'busbar', kv: bar.kv, t0: T.plant + 0.5, dur: 0.6, mode: 'reveal', col: kvCol(bar.kv), lights: true });
++      var tot = 0, acc = 0; for (j = 0; j + 1 < P.length; j++) tot += Math.hypot(P[j + 1][0] - P[j][0], P[j + 1][1] - P[j][1]);
++      for (j = 0; j + 1 < P.length; j++) {
++        var ddx = P[j + 1][0] - P[j][0], ddy = P[j + 1][1] - P[j][1], ll = Math.hypot(ddx, ddy) || 1, mx = -ddy / ll, my = ddx / ll;
++        [-1, 0, 1].forEach(function (s) { B.seg([P[j][0] + mx * s * pl.ph, P[j][1] + my * s * pl.ph, pl.bb], [P[j + 1][0] + mx * s * pl.ph, P[j + 1][1] + my * s * pl.ph, pl.bb], acc / (tot || 1), (acc + ll) / (tot || 1)); });
++        acc += ll;
++      }
++      lit.push(bar);
++    });
++    function nearestBar(x, y, kv) {
++      var best = null; bars.forEach(function (bar) { var pen = Math.abs(bar.kv - kv) > 1 ? 1e5 : 0;
++        for (var j = 0; j + 1 < bar.pts.length; j++) { var q = nearestOnSeg(x, y, bar.pts[j][0], bar.pts[j][1], bar.pts[j + 1][0], bar.pts[j + 1][1]); if (!best || q.d + pen < best.d) best = { d: q.d + pen, x: q.x, y: q.y, bar: bar }; } });
++      return best;
++    }
++
++    // transformers: as mapped, else between voltage classes (count by area), each with tank, conservator and bushings
++    var txs = [], mappedTx = data.osm && data.osm.transformers || [];
++    if (mappedTx.length) {
++      mappedTx.forEach(function (t) {
++        var kv = kvList(t.voltage)[0] || top, q, ux = f.ux, uy = f.uy, hl = plant(kv).tx[0], hw2 = plant(kv).tx[1];
++        if (t.ring && t.ring.length >= 4) { var r = close(t.ring.map(function (p) { return loc(p[1], p[0]); })), fr = frameOf(r); q = [fr.cx, fr.cy]; ux = fr.ux; uy = fr.uy; hl = Math.max(1, fr.hw); hw2 = Math.max(0.8, fr.hd); }
++        else q = loc(t.lat, t.lon);
++        txs.push({ x: q[0], y: q[1], ux: ux, uy: uy, hl: hl, hw: hw2, h: plant(kv).tx[2], kv: kv, mapped: true });
++      });
++      stats.transformers = mappedTx.length + ' mapped';
++    } else if (classes.length >= 2) {
++      var area = f.area, per = top >= 275 ? 14000 : top >= 132 ? 5000 : 2000, n = Math.max(1, Math.min(4, Math.round(area / per)));
++      var pl0 = plant(classes[0]), oT = (classes.length === 2 ? -0.02 : 0.22) * f.hd, span2 = Math.min(f.hw * 0.55, n * pl0.tx[0] * 3);
++      for (var t = 0; t < n; t++) { var a2 = n === 1 ? 0 : (t / (n - 1) - 0.5) * 2 * span2; txs.push({ x: f.cx + f.ux * a2 + f.vx * oT, y: f.cy + f.uy * a2 + f.vy * oT, ux: f.vx, uy: f.vy, hl: pl0.tx[0], hw: pl0.tx[1], h: pl0.tx[2], kv: classes[0], mapped: false }); }
++      stats.transformers = n + ' by rule';
++    } else stats.transformers = 'none';
++    txs.forEach(function (tx, k) {
++      B.group({ kind: 'transformer', kv: tx.kv, t0: T.plant + 0.12 * k, dur: 0.8, mode: 'rise', col: STEEL });
++      box(B, tx.x, tx.y, tx.ux, tx.uy, tx.hl, tx.hw, 0, tx.h);
++      var vx = -tx.uy, vy = tx.ux;
++      for (var r2 = -2; r2 <= 2; r2++) { var rx = tx.x + vx * (tx.hw + 0.8) + tx.ux * r2 * tx.hl * 0.35, ry = tx.y + vy * (tx.hw + 0.8) + tx.uy * r2 * tx.hl * 0.35; B.seg([rx, ry, 0.5], [rx, ry, tx.h * 0.85]); }
++      box(B, tx.x - tx.ux * tx.hl * 0.6, tx.y - tx.uy * tx.hl * 0.6, tx.ux, tx.uy, tx.hl * 0.3, tx.hw * 0.25, tx.h, tx.hw * 0.5);
++      tx.bush = [-1, 0, 1].map(function (s) { var x = tx.x + tx.ux * s * tx.hl * 0.45, y = tx.y + tx.uy * s * tx.hl * 0.45, ht = tx.h + tx.h * 0.5; B.seg([x, y, tx.h], [x, y, ht]); return [x, y, ht]; });
++    });
++    // buildings as mapped (walls and roof outline); nothing is invented where none is mapped
++    var blds = data.osm && data.osm.buildings || [];
++    blds.forEach(function (b) {
++      if (!b.ring || b.ring.length < 4) return; var r = close(b.ring.map(function (p) { return loc(p[1], p[0]); })), c = frameOf(r);
++      if (!inRing(c.cx, c.cy, ring)) return;
++      var hgt = isFinite(+b.levels) && +b.levels > 0 ? +b.levels * 3.5 : (isFinite(parseFloat(b.height)) ? parseFloat(b.height) : 6);
++      B.group({ kind: 'building', t0: T.plant + 0.2, dur: 0.8, mode: 'rise', col: STEEL });
++      for (var j = 0; j + 1 < r.length; j++) { B.seg([r[j][0], r[j][1], 0], [r[j + 1][0], r[j + 1][1], 0]); B.seg([r[j][0], r[j][1], hgt], [r[j + 1][0], r[j + 1][1], hgt]); B.seg([r[j][0], r[j][1], 0], [r[j][0], r[j][1], hgt]); }
++      stats.buildings++;
++    });
++
++    // bays: gantry phases to the nearest busbar of that voltage, through a breaker and an isolator on posts
++    gantries.forEach(function (g) {
++      var pl = g.pl, nb = nearestBar(g.x, g.y, g.L.kv); if (!nb) return;
++      B.group({ kind: 'bay', kv: g.L.kv, t0: T.bays, dur: 0.6, mode: 'reveal', col: kvCol(g.L.kv) });
++      var dx = nb.x - g.x, dy = nb.y - g.y, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, vx = -uy, vy = ux, bpl = plant(nb.bar.kv);
++      var eq = [0.35, 0.65].map(function (t) { return [g.x + dx * t, g.y + dy * t]; });
++      [-1, 0, 1].forEach(function (s, k) {
++        var a = g.phase[k], e1 = [eq[0][0] + vx * s * pl.ph * 0.7, eq[0][1] + vy * s * pl.ph * 0.7, pl.bb * 0.55], e2 = [eq[1][0] + vx * s * pl.ph * 0.7, eq[1][1] + vy * s * pl.ph * 0.7, pl.bb * 0.6];
++        var bt = [nb.x + vx * s * bpl.ph, nb.y + vy * s * bpl.ph, bpl.bb];
++        if (l < 3) { B.seg(a, bt, 0, 1); return; }
++        sagLine(B, a, e1, 0.3, 3, 0, 0.4, G0, G0); B.seg(e1, e2, 0.4, 0.7); sagLine(B, e2, bt, 0.2, 3, 0.7, 1, G0, G0);
++      });
++      B.group({ kind: 'bay-plant', kv: g.L.kv, t0: T.bays - 0.3, dur: 0.6, mode: 'rise', col: STEEL });
++      eq.forEach(function (p, j) { [-1, 0, 1].forEach(function (s) { var x = p[0] + vx * s * pl.ph * 0.7, y = p[1] + vy * s * pl.ph * 0.7, z = pl.bb * (j ? 0.6 : 0.55);
++        B.seg([x, y, 0], [x, y, z]); if (!j) box(B, x, y, ux, uy, Math.max(0.3, pl.ph * 0.12), Math.max(0.3, pl.ph * 0.12), z * 0.55, z * 0.3); }); });
++    });
++    // transformer bushings to the busbars either side
++    if (txs.length) {
++      B.group({ kind: 'droppers', t0: T.bays, dur: 0.6, mode: 'reveal', col: kvCol(top) });
++      txs.forEach(function (tx) { var hi = nearestBar(tx.bush[0][0], tx.bush[0][1], tx.kv), lo = classes.length > 1 ? nearestBar(tx.bush[2][0], tx.bush[2][1], classes[1]) : null;
++        if (hi) [0, 1, 2].forEach(function (k) { var b = tx.bush[k]; sagLine(B, b, [hi.x + (k - 1) * plant(hi.bar.kv).ph * (k === 1 ? 0 : 1), hi.y, plant(hi.bar.kv).bb], 0.4, 3, 0, 1, G0, G0); });
++        if (lo && lo.bar !== (hi && hi.bar)) { var b2 = tx.bush[2]; sagLine(B, [b2[0], b2[1], tx.h * 0.9], [lo.x, lo.y, plant(lo.bar.kv).bb], 0.3, 3, 0, 1, G0, G0); } });
++    }
++
++    // pylons: from each gantry the owner's towers march away along the real line, conductors sagging span by span
++    var maxRank = 1; var armTowers = gantries.map(function (g) { var tw = towersOn(g.L.arm, g.L.cls, others, ring); maxRank = Math.max(maxRank, tw.length); return tw; });
++    var step = Math.min(0.24, (T.towersEnd - T.towers) / maxRank);
++    gantries.forEach(function (g, gi) {
++      var tw = armTowers[gi], cls = g.L.cls, kg = KV[cls]; if (!tw.length) return;
++      stats.arms++; var armLen = 0;
++      var prevPts = g.phase.concat(g.phase), prevG = G0, prevT = null;     // the gantry takes both circuits' phases
++      tw.forEach(function (t, r) {
++        var gi2 = grounds.length; var gg = PF.fromLocal(anchor, t.p[0], t.p[1], 0); grounds.push({ x: t.p[0], y: t.p[1], lat: gg.lat, lon: gg.lon, kind: 'tower' });
++        var G = [gi2, gi2, 0], u = t.u, v = [-u[1], u[0]];
++        var X = function (a, l, z) { return [t.p[0] + u[0] * a + v[0] * l, t.p[1] + u[1] * a + v[1] * l, z]; };
++        var t0 = T.towers + r * step;
++        B.group({ kind: 'tower', kv: +cls, t0: t0, dur: T.rise, mode: 'rise', col: STEEL, est: t.est, rank: r });
++        lattice(kg).forEach(function (s) { B.seg(X(s[0], s[1], s[2]), X(s[3], s[4], s[5]), 0, 0, G, G); });
++        var at = attach(kg).map(function (p) { return X(0, p[0], p[1]); });
++        // conductors from the previous support (gantry or tower) to this one: 3 phases a side + earth wire
++        B.group({ kind: 'span', kv: +cls, t0: t0 + T.rise * 0.7, dur: T.string, mode: 'reveal', col: kg.col, rank: r });
++        var d = prevT ? Math.hypot(t.p[0] - prevT.p[0], t.p[1] - prevT.p[1]) : Math.hypot(t.p[0] - g.x, t.p[1] - g.y);
++        armLen += d;
++        var sag = d * d / (8 * kg.a);
++        // gantry span: tower phases ordered as [left low, right low, left mid, right mid, left top, right top, peak];
++        // the gantry offers three phases, so each side's three land on them (a terminal span); no earth wire to the gantry
++        for (var k = 0; k < 6; k++) {
++          var A = prevT ? prevT.at[k] : prevPts[k % 2 === 0 ? Math.floor(k / 2) : 2 - Math.floor(k / 2)];
++          sagLine(B, A, at[k], prevT ? sag : sag * 0.5, prevT ? SEG : 6, 0, 1, prevG, G);
++        }
++        if (prevT) sagLine(B, prevT.at[6], at[6], sag * 0.7, SEG, 0, 1, prevG, G);
++        t.at = at; prevT = t; prevG = G;
++        stats.towers++; if (t.est) stats.towersInfill++; else stats.towersMapped++;
++      });
++      stats.armKm += armLen / 1000;
++    });
++    stats.armKm = +stats.armKm.toFixed(2);
++    // size of the whole model, for the camera
++    var ext = Math.max(f.hw, f.hd);
++    return { v: B.v, groups: B.groups, grounds: grounds, anchor: anchor, frame: f, ring: ring, stats: stats, extent: ext, timeline: T,
++      end: Math.max(T.towers + maxRank * step + T.rise + T.string, T.bays + 1) };
++  }
++
++
++  // ---- OpenStreetMap detail inside one fence: the Overpass query (one per site) and the parser (page and tools) ----
++  // Query: busbars, bays, transformers, portals and buildings in the outline's box (or 150 m round the point).
++  function osmQuery(rec, footprint) {
++    var w = +rec.lon - 0.0022, e = +rec.lon + 0.0022, s = +rec.lat - 0.00135, n = +rec.lat + 0.00135;
++    if (footprint && footprint.length) { w = 180; e = -180; s = 90; n = -90; footprint.forEach(function (p) { w = Math.min(w, p[0]); e = Math.max(e, p[0]); s = Math.min(s, p[1]); n = Math.max(n, p[1]); }); w -= 0.0003; e += 0.0003; s -= 0.0002; n += 0.0002; }
++    var bb = [s, w, n, e].map(function (x) { return x.toFixed(6); }).join(',');
++    return '[out:json][timeout:25];(way["power"="busbar"](' + bb + ');way["power"="bay"](' + bb + ');way["power"~"^(line|minor_line)$"]["line"~"^(busbar|bay)$"](' + bb + ');node["power"="transformer"](' + bb + ');way["power"="transformer"](' + bb + ');node["power"="portal"](' + bb + ');way["power"="portal"](' + bb + ');way["building"](' + bb + '););out geom;';
++  }
++  function osmParse(json, footprint) {
++    var inside = function (lon, lat) { return !footprint || footprint.length < 4 || inRing(lon, lat, footprint); };
++    var out = { busbars: [], bays: 0, bayLines: [], transformers: [], portals: [], buildings: [] };
++    ((json && json.elements) || []).forEach(function (el) {
++      var t = el.tags || {}, g = el.geometry ? el.geometry.map(function (p) { return [p.lon, p.lat]; }) : null;
++      var mid = g && g.length ? g.reduce(function (a, p) { return [a[0] + p[0] / g.length, a[1] + p[1] / g.length]; }, [0, 0]) : (el.type === 'node' ? [el.lon, el.lat] : null);
++      if (!mid || !inside(mid[0], mid[1])) return;
++      if ((t.power === 'busbar' || t.line === 'busbar') && g) out.busbars.push({ coords: g, voltage: t.voltage || '' });
++      else if (t.power === 'bay' || t.line === 'bay') { out.bays++; if (g && g.length >= 2 && t.power !== 'bay') out.bayLines.push({ coords: g, voltage: t.voltage || '' }); }
++      else if (t.power === 'transformer') out.transformers.push(g && g.length >= 4 ? { ring: g, voltage: t.voltage || t['voltage:primary'] || '' } : { lon: mid[0], lat: mid[1], voltage: t.voltage || t['voltage:primary'] || '' });
++      else if (t.power === 'portal') { if (g && g.length >= 2) { var a = g[0], b = g[g.length - 1]; out.portals.push({ lon: (a[0] + b[0]) / 2, lat: (a[1] + b[1]) / 2, a: a, b: b, voltage: t.voltage || '' }); } else out.portals.push({ lon: mid[0], lat: mid[1], voltage: t.voltage || '' }); }
++      else if (t.building && g && g.length >= 4) out.buildings.push({ ring: g, levels: t['building:levels'], height: t.height });
++    });
++    return out;
++  }
++
++  // Validity of a model: finite numbers, a fence, every group in range.
++  function check(m) {
++    var bad = 0; for (var i = 0; i < m.v.length; i++) if (!isFinite(m.v[i])) { bad++; if (bad > 3) break; }
++    var segs = m.v.length / 14, fenceOK = m.groups.some(function (g) { return g.kind === 'fence' && g.count > 0; });
++    var inRange = m.groups.every(function (g) { return g.start >= 0 && g.start + g.count <= segs; });
++    var gOK = true; for (var j = 0; j < m.v.length; j += 7) { if (m.v[j + 3] >= m.grounds.length || m.v[j + 4] >= m.grounds.length) { gOK = false; break; } }
++    return { ok: !bad && fenceOK && inRange && gOK && segs > 0, nonFinite: bad, segs: segs, fence: fenceOK, groups: inRange, grounds: gOK };
++  }
++
++  var API = { substation: substation, check: check, osmQuery: osmQuery, osmParse: osmParse, KV: KV, plant: plant, kvList: kvList, kvCol: kvCol, STEEL: STEEL, T: T };
++  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SeeModel = API;
++})(typeof window !== 'undefined' ? window : globalThis);
++// <<< see-through/202611020012/model.js end
++// >>> see-through/202611020012/see3d.js begin (blob 76d49437f49ca4a579cbbf3f49331865f26f8265, verbatim)
++// see3d.js - SEE THROUGH stage 4: the porthole's own map tips over and one substation rises on the real satellite
++// ground, drawn by rule (model.js) with the owner's pylons marching away along the real lines.
++//
++// HOW IT IS DRAWN (the simulator overlay's method, reused):
++//   - The map is the porthole's MapLibre GL JS 4.7.1 map (descent.js). Ground: Esri World Imagery draped on AWS Terrain
++//     Tiles (terrarium), exactly the overlay's sources (overlay.html:43, :46, :296).
++//   - The drawing is ONE custom WebGL layer inside the map's own camera (overlay.html:79-101), GL_LINES only. Vertices
++//     are anchor-relative Mercator from place-frame (pf.js = place-frame.mjs), the anchor folded into the matrix
++//     (overlay.html:34-38 withAnchor), each vertex lifted by the terrain height under it (perf.js:106-109 reads it per
++//     block; here per ground reference, re-read when terrain tiles arrive, at most 300 queries a frame as perf.js).
++//   - The look is wire-look.js: #9cdbff hairlines, premultiplied alpha 0.85 over imagery, fading with view depth past
++//     the centre by world/fade.mjs's rule (450 m + 2.5 m per metre of height, to 4 km) (wire-look.js:17-32, :49-57).
++//     Conductors keep pylons-real's colours by voltage (pylons-real.js:20-22).
++//   - The arrival is morph.js's idea per piece: a height scale 0 to 1 with a cubic in-out (morph.js:26-30), started
++//     piece by piece; conductors and busbars "draw themselves" by a reveal parameter along their length.
++// Controls: drag to orbit, wheel or pinch to zoom, the overlay's joystick on touch to fly (overlay.html:124-129,
++// prospect/snippets/joystick.js), keys W A S D, arrows, Q E, R F, + -. Any tap during the arrival skips to the end.
++(function () {
++  'use strict';
++  var SCRIPT = (document.currentScript && document.currentScript.src) || location.href;
++  var BASE = SCRIPT.replace(/[^\/]*$/, '');
++  var GA = 'https://ventusltd.github.io/gridatlas/atlas/releases/202608300453-atlas-v9/data/';
++  var DEM = { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], tileSize: 256, encoding: 'terrarium', maxzoom: 15 };  // overlay.html:46
++  var OVERPASS = 'https://overpass-api.de/api/interpreter';
++  var FONT = '"Segoe UI", Arial, sans-serif';
++  var C = 2 * Math.PI * 6371008.8;
++  var X = null;                 // live state while in 3D
++  var cache = { fp: null, lines: null, osm: {}, linesErr: false };
++
++  // ---------------- data ----------------
++  function getJSON(u, ms) {
++    var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, ms || 20000);
++    return fetch(u, ctl ? { signal: ctl.signal } : {}).then(function (r) { clearTimeout(t); if (!r.ok) throw Error(u + ' ' + r.status); return r.json(); });
++  }
++  function footprints() {
++    if (cache.fp) return cache.fp;
++    cache.fp = getJSON(BASE + 'data/substations-footprints.odbl.json').then(function (j) {
++      var byI = {}, all = [];
++      (j.f || []).forEach(function (r) { var ring = r[2], w = 180, s = 90, e = -180, n = -90; ring.forEach(function (p) { if (p[0] < w) w = p[0]; if (p[0] > e) e = p[0]; if (p[1] < s) s = p[1]; if (p[1] > n) n = p[1]; });
++        var o = { i: r[0], ring: ring, bbox: [w, s, e, n] }; byI[r[0]] = o; all.push(o); });
++      return { byI: byI, all: all };
++    }).catch(function () { return { byI: {}, all: [] }; });
++    return cache.fp;
++  }
++  function lines() {   // GridAtlas's own line files (the ones descent.js draws for GRID), with a box per line (pylons-real.js:47-54)
++    if (cache.lines) return cache.lines;
++    cache.lines = Promise.all(['400', '275', '220', '132', '66'].map(function (kv) {
++      return getJSON(GA + 'grid_' + kv + 'kv.geojson', 30000).then(function (j) {
++        var L = [];
++        (j.features || []).forEach(function (f) { var g = f.geometry; if (!g) return;
++          (g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : []).forEach(function (c) {
++            var w = 180, s = 90, e = -180, n = -90; c.forEach(function (p) { if (p[0] < w) w = p[0]; if (p[0] > e) e = p[0]; if (p[1] < s) s = p[1]; if (p[1] > n) n = p[1]; });
++            L.push({ bbox: [w, s, e, n], coords: c }); }); });   // names are never read
++        return [kv, L];
++      }).catch(function () { cache.linesErr = true; return [kv, []]; });
++    })).then(function (pairs) { var o = {}; pairs.forEach(function (p) { o[p[0]] = p[1]; }); return o; });
++    return cache.lines;
++  }
++  // OpenStreetMap detail: the saved Overpass answer for this site if the app carries one, else one live query
++  function osmDetail(rec, ring) {
++    var k = rec.i; if (cache.osm[k]) return cache.osm[k];
++    if (!cache.osmIndex) cache.osmIndex = getJSON(BASE + 'data/osm/index.json', 8000).catch(function () { return []; });
++    cache.osm[k] = cache.osmIndex.then(function (ix) { if (ix.indexOf(k) < 0) throw Error('not saved'); return getJSON(BASE + 'data/osm/' + k + '.json', 8000); })
++      .then(function (j) { return { json: j, how: 'saved' }; })
++      .catch(function () {
++        var q = window.SeeModel.osmQuery(rec, ring);
++        var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, 15000);
++        return fetch(OVERPASS, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctl ? ctl.signal : undefined })
++          .then(function (r) { clearTimeout(t); if (!r.ok) throw Error('overpass ' + r.status); return r.json(); })
++          .then(function (j) { return { json: j, how: 'live' }; });
++      })
++      .catch(function () { return { json: null, how: 'none' }; });
++    return cache.osm[k];
++  }
++  function others(all, lat, lon, km) {
++    var dl = km / 110.574, dn = km / (111.32 * Math.cos(lat * Math.PI / 180));
++    return all.filter(function (o) { return o.bbox[2] > lon - dn && o.bbox[0] < lon + dn && o.bbox[3] > lat - dl && o.bbox[1] < lat + dl; });
++  }
++
++  // ---------------- the wire layer ----------------
++  var VS = 'uniform mat4 u; uniform float u_mz; uniform float u_e; uniform float u_rise; uniform float u_near; uniform float u_fade;'
++    + 'attribute vec4 p; attribute float g; varying float v_a; varying float v_s;'
++    + 'void main(){ gl_Position = u * vec4(p.xy, (g - u_e + p.z * u_rise) * u_mz, 1.0); v_s = p.w;'
++    + ' v_a = clamp(1.0 - max(gl_Position.w - u_near, 0.0) / u_fade, 0.0, 1.0); }';
++  var FS = 'precision mediump float; uniform vec4 u_c; uniform float u_reveal; varying float v_a; varying float v_s;'
++    + 'void main(){ if (v_s > u_reveal) discard; float a = u_c.a * v_a; gl_FragColor = vec4(u_c.rgb * a, a); }';
++  function program(gl) {
++    var sh = function (t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
++    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
++    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr));
++    var L = {}; ['u', 'u_mz', 'u_e', 'u_rise', 'u_near', 'u_fade', 'u_c', 'u_reveal'].forEach(function (n) { L[n] = gl.getUniformLocation(pr, n); });
++    return { pr: pr, L: L, p: gl.getAttribLocation(pr, 'p'), g: gl.getAttribLocation(pr, 'g') };
++  }
++  function ease(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }   // morph.js:30
++
++  // Pack the model: positions (anchor-relative Mercator x, y; height above ground in metres; reveal s) and grounds.
++  function pack(m) {
++    var PF = window.STPF, a = m.anchor, ax = PF.mercatorX(a.lon), ay = PF.mercatorY(a.lat), v = m.v, n = v.length / 7;
++    var pos = new Float32Array(n * 4), memo = new Map();
++    for (var k = 0; k < n; k++) {
++      var x = v[7 * k], y = v[7 * k + 1], key = x.toFixed(3) + ',' + y.toFixed(3), q = memo.get(key);
++      if (!q) { var gg = PF.fromLocal(a, x, y, 0); q = [PF.mercatorX(gg.lon) - ax, PF.mercatorY(gg.lat) - ay]; memo.set(key, q); }
++      pos[4 * k] = q[0]; pos[4 * k + 1] = q[1]; pos[4 * k + 2] = v[7 * k + 2]; pos[4 * k + 3] = v[7 * k + 6];
++    }
++    return { pos: pos, n: n, ax: ax, ay: ay, mz: 1 / (C * Math.cos(a.lat * Math.PI / 180)) };
++  }
++  function groundArray(m, H) {   // per vertex: (1 - gt) H[ga] + gt H[gb]
++    var v = m.v, n = v.length / 7, out = new Float32Array(n);
++    for (var k = 0; k < n; k++) { var ga = v[7 * k + 3], gb = v[7 * k + 4], gt = v[7 * k + 5]; out[k] = gt ? (1 - gt) * H[ga] + gt * H[gb] : H[ga]; }
++    return out;
++  }
++
++  var layer = {
++    id: 'see-through-3d', type: 'custom', renderingMode: '3d',
++    onAdd: function (map, gl) { this.gl = gl; this.P = null; this.buf = null; this.gbuf = null; this.ver = -1; this.gver = -1; },
++    onRemove: function (map, gl) { if (this.buf) gl.deleteBuffer(this.buf); if (this.gbuf) gl.deleteBuffer(this.gbuf); this.buf = this.gbuf = null; },
++    render: function (gl, args) {
++      if (!X || !X.pk) return;
++      var t0 = performance.now();
++      try {
++        if (!this.P) this.P = program(gl);
++        var P = this.P, pk = X.pk, m = X.model;
++        if (this.ver !== X.ver) { if (!this.buf) this.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferData(gl.ARRAY_BUFFER, pk.pos, gl.STATIC_DRAW); this.ver = X.ver; }
++        if (this.gver !== X.gver) { if (!this.gbuf) this.gbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.gbuf); gl.bufferData(gl.ARRAY_BUFFER, X.garr, gl.DYNAMIC_DRAW); this.gver = X.gver; }
++        var mm = (args && args.defaultProjectionData && args.defaultProjectionData.mainMatrix) || args, u = new Float32Array(16);
++        for (var k = 0; k < 4; k++) { u[k] = mm[k]; u[4 + k] = mm[4 + k]; u[8 + k] = mm[8 + k]; u[12 + k] = mm[k] * pk.ax + mm[4 + k] * pk.ay + mm[12 + k]; }   // withAnchor, overlay.html:34-38
++        gl.useProgram(P.pr);
++        gl.uniformMatrix4fv(P.L.u, false, u); gl.uniform1f(P.L.u_mz, pk.mz);
++        // MapLibre 4.7.1 draws the 3D world relative to the camera centre's ground height (queryTerrainElevation subtracts
++        // transform.elevation too), so heights read absolute from the terrain are taken back by it here
++        var tre = X.map.transform && X.map.transform.elevation; gl.uniform1f(P.L.u_e, isFinite(tre) ? tre : 0);
++        var F = fadeNow(); gl.uniform1f(P.L.u_near, F.near); gl.uniform1f(P.L.u_fade, F.fade);
++        gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.enableVertexAttribArray(P.p); gl.vertexAttribPointer(P.p, 4, gl.FLOAT, false, 0, 0);
++        gl.bindBuffer(gl.ARRAY_BUFFER, this.gbuf); gl.enableVertexAttribArray(P.g); gl.vertexAttribPointer(P.g, 1, gl.FLOAT, false, 0, 0);
++        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);   // premultiplied, wire-look.js:68
++        var t = X.t, draws = 0, gs = m.groups, glow = X.glow;
++        for (var i = 0; i < gs.length; i++) {
++          var G = gs[i]; if (!G.count) continue;
++          var x = (t - G.t0) / G.dur; if (x <= 0) continue;
++          var rise = 1, rev = 1.01, col = G.col, a = 0.85;
++          if (G.mode === 'rise') rise = Math.max(0.002, ease(x)); else rev = x >= 1 ? 1.01 : x;
++          if (G.kind === 'busbar' || G.kind === 'bay' || G.kind === 'droppers') { a = 0.55 + 0.45 * glow; }
++          if (G.kind === 'span') a = 0.9;
++          // conductors: the voltage colour lifted toward the wire-look hairline colour, so it reads over imagery as the overlay's does
++          if (col !== window.SeeModel.STEEL) col = [col[0] * 0.55 + 0.45 * 0.75, col[1] * 0.55 + 0.45 * 0.9, col[2] * 0.55 + 0.45];
++          var gl2 = (G.kind === 'busbar' ? 1 + 0.9 * X.flash : 1);
++          gl.uniform1f(P.L.u_rise, rise); gl.uniform1f(P.L.u_reveal, rev);
++          gl.uniform4f(P.L.u_c, Math.min(1, col[0] * gl2), Math.min(1, col[1] * gl2), Math.min(1, col[2] * gl2), a);
++          gl.drawArrays(gl.LINES, G.start * 2, G.count * 2); draws++;
++        }
++        X.draws = draws;
++      } catch (e) { X.err = String(e && e.message || e); }
++      X.renderMs = performance.now() - t0;
++    }
++  };
++  function fadeNow() {   // wire-look.js:49-57 with world/fade.mjs's aerial rule
++    var map = X.map, tr = map.transform, lat = map.getCenter().lat;
++    var ppm = 512 * Math.pow(2, map.getZoom()) / (C * Math.cos(lat * Math.PI / 180));
++    var camPx = tr && tr.cameraToCenterDistance ? tr.cameraToCenterDistance : 0.5 / Math.tan(0.6435 / 2) * map.getCanvas().clientHeight;
++    var above = camPx / ppm * Math.cos(map.getPitch() * Math.PI / 180), fadeM = Math.min(4000, 450 + Math.max(0, above) * 2.5);
++    return { near: camPx, fade: Math.max(1, fadeM * ppm) };
++  }
++
++  // ---------------- enter, build, animate ----------------
++  function enter(o) {
++    if (X) exit();
++    var map = o.map;
++    X = { map: map, o: o, rec: o.rec, t: 0, tStart: 0, model: null, pk: null, ver: 0, gver: 0, glow: 0, flash: 0, H: null, gDone: false,
++      start: performance.now(), skip: false, orbit: 0, touched: false, keys: {}, joy: { x: 0, y: 0, id: null }, ptr: {}, fiv: [], lastNow: 0, err: '', draws: 0,
++      clip0: o.rx, prevCam: { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() }, phase: 'loading' };
++    // ground: the overlay's terrain under the satellite image
++    try { if (!map.getSource('see-dem')) map.addSource('see-dem', DEM); map.setTerrain({ source: 'see-dem', exaggeration: 1 }); } catch (e) { X.err = 'terrain: ' + e.message; if (o.networkStatus) o.networkStatus('see-dem', true); }
++    // MapLibre 4.7.1 asks the terrain for the camera centre's height at the camera's tile zoom; above the DEM's maxzoom
++    // (15, AWS terrarium) that answers 0, so on high ground the camera was placed below the hill behind it (seen at a
++    // 138 m site: centre elevation 0, camera at 154 m, ground under the camera 163 m). Ask at 15 at most, then coarser
++    // while a tile is missing. Runtime wrap of this map's own terrain object only, as morph.js wraps layers.
++    try { var T = map.terrain; if (T && !T.__seeClamp) { var orig = T.getElevationForLngLatZoom.bind(T);
++      T.getElevationForLngLatZoom = function (ll, z) { var e = 0; for (var q = Math.min(z, 15); q >= 10 && !e; q--) e = orig(ll, q); return e; }; T.__seeClamp = true; } } catch (e) {}
++    try { if (map.setSky) map.setSky({ 'sky-color': '#0b1830', 'horizon-color': '#3a5470', 'fog-color': '#1d2c3c', 'fog-ground-blend': 0.6, 'horizon-fog-blend': 0.7, 'sky-horizon-blend': 0.6, 'atmosphere-blend': 0.6 }); } catch (e) {}
++    try { if (!map.getLayer(layer.id)) map.addLayer(layer); } catch (e) { X.err = 'layer: ' + e.message; }
++    X.onData = function (e) { if (X && e && e.sourceId === 'see-dem' && e.tile && e.tile.state === 'loaded') { X.demDirty = true; X.demOK = true; if (X.o.networkStatus) X.o.networkStatus('see-dem', false); } }; map.on('sourcedata', X.onData);
++    ui(o);
++    // the camera tips over at once, toward the point; the frame follows when the model is built
++    var lat = o.rec.lat, lon = o.rec.lon;
++    tipTo(lon, lat, 60, fitZoom(lat, 140), 2200);
++    phoneLayout(o, true);
++    footprints().then(function (fp) {
++      if (!X || X.rec !== o.rec) return;
++      var f = fp.byI[o.rec.i], ring = f ? f.ring : null;
++      // build at once with what is local (the outline), then again when the lines and the mapped detail arrive
++      Promise.all([lines(), osmDetail(o.rec, ring)]).then(function (res) {
++        if (!X || X.rec !== o.rec) return;
++        var osm = res[1].json ? window.SeeModel.osmParse(res[1].json, ring) : null;
++        build({ footprint: ring, lines: res[0], others: others(fp.all, lat, lon, 6), osm: osm }, res[1].how);
++      });
++    });
++    X.raf = requestAnimationFrame(tick);
++    window.__see3d = api;
++  }
++  function fitZoom(lat, metres) {
++    var W = X.map.getCanvas().clientWidth || innerWidth, H = X.map.getCanvas().clientHeight || innerHeight, minWH = Math.min(W, H);
++    var z = Math.log(40075016.686 * Math.cos(lat * Math.PI / 180) * minWH / (512 * metres)) / Math.LN2;
++    return Math.max(14.2, Math.min(18.6, z));
++  }
++  function tipTo(lon, lat, pitch, zoom, ms, bearing) {
++    try { X.map.easeTo({ center: [lon, lat], pitch: pitch, zoom: zoom, bearing: bearing == null ? -24 : bearing, duration: ms, easing: ease }); } catch (e) {}
++  }
++  function build(data, how) {
++    var t0 = performance.now(), m;
++    try { m = window.SeeModel.substation(X.rec, data); } catch (e) { X.err = 'model: ' + e.message; X.phase = 'failed'; setChips(); return; }
++    X.model = m; X.buildMs = performance.now() - t0; X.osmHow = how;
++    X.pk = pack(m); X.packMs = performance.now() - t0 - X.buildMs;
++    X.H = new Float32Array(m.grounds.length); X.Hok = new Uint8Array(m.grounds.length); X.garr = groundArray(m, X.H); X.ver++; X.gver++;
++    X.phase = 'arriving';
++    // the animation clock starts now (the camera has been tipping since enter)
++    X.tStart = performance.now() - Math.min(1800, performance.now() - X.start) ;
++    var g0 = m.grounds[0], reach = Math.max(140, Math.min(700, m.extent * 2.2 + 80)) * (X.o.port ? 0.75 : 1);
++    if (!X.touched) tipTo(g0.lon, g0.lat, 62, fitZoom(g0.lat, reach), 2000);
++    setChips();
++  }
++  // Terrain height at a place. queryTerrainElevation asks at the camera's tile zoom and answers 0 above the DEM's
++  // maxzoom (15) ("cannot calculate elevation if elevation maxzoom > source.maxzoom"), so the terrain is asked at 15.
++  function elevation(lon, lat) {
++    var map = X.map, tr = map.terrain;
++    try { if (tr && tr.getElevationForLngLatZoom) { var ll = new window.maplibregl.LngLat(lon, lat), e = 0;   // a missing tile reads 0: try coarser
++      for (var z = 15; z >= 11 && !e; z--) e = tr.getElevationForLngLatZoom(ll, z); return e; } } catch (er) {}
++    try { return map.queryTerrainElevation([lon, lat]); } catch (e) { return null; }
++  }
++  // Heights under the compound and every tower (perf.js:106-109 reads them per block, after terrain tiles arrive):
++  // read again every 0.4 s for the first 20 s and whenever a terrain tile lands, at most 300 a frame.
++  function readGrounds(now) {
++    var m = X.model; if (!m) return;
++    if (X.demDirty || (now - (X.gLast || 0) > 400 && (now - X.start) < 20000)) { X.gLast = now; X.demDirty = false; X.gi = 0; }
++    if (X.gi == null || X.gi >= m.grounds.length) return;
++    var changed = false, end = Math.min(m.grounds.length, X.gi + 300);
++    for (var i = X.gi; i < end; i++) {
++      var e = elevation(m.grounds[i].lon, m.grounds[i].lat);
++      if (e != null && isFinite(e) && Math.abs(e - X.H[i]) > 0.02) { X.H[i] = e; changed = true; }
++      if (e != null && isFinite(e)) X.Hok[i] = 1;
++    }
++    X.gi = end;
++    if (changed) { X.garr = groundArray(X.model, X.H); X.gver++; }
++  }
++  function tick(now) {
++    if (!X) return;
++    X.raf = requestAnimationFrame(tick);
++    if (X.lastNow) { X.fiv.push(now - X.lastNow); if (X.fiv.length > 240) X.fiv.shift(); }
++    var dt = Math.min(0.1, X.lastNow ? (now - X.lastNow) / 1000 : 0.016); X.lastNow = now;
++    if (!X.demOK && now - X.start > 9000 && X.o.networkStatus) X.o.networkStatus('see-dem', true);
++    // the clip of the porthole opens to the whole screen while the camera tips
++    var el = X.o.mapEl, k = Math.min(1, (now - X.start) / 1300), Rfull = Math.hypot(window.innerWidth, window.innerHeight);
++    if (k < 1) { var r = X.clip0 + (Rfull - X.clip0) * ease(k), cp = 'circle(' + r.toFixed(1) + 'px at ' + X.o.cx.toFixed(1) + 'px ' + X.o.cy.toFixed(1) + 'px)'; el.style.clipPath = cp; el.style.webkitClipPath = cp; }
++    else if (el.style.clipPath !== 'none') { el.style.clipPath = 'none'; el.style.webkitClipPath = 'none'; }
++    if (X.model) {
++      var m = X.model;
++      if (X.skip) { X.tStart = now - (m.end + 1.2) * 1000; X.skip = false; }
++      X.t = (now - X.tStart) / 1000;
++      // energise: after the last span is strung the busbars light (a flash that settles to full colour)
++      var tl = m.end - 0.1; X.glow = X.t < tl ? 0 : Math.min(1, (X.t - tl) / 0.5); X.flash = X.t < tl ? 0 : Math.max(0, 1 - Math.abs(X.t - tl - 0.35) / 0.35);
++      // the towers march outward: the camera draws back with them (unless the player has taken the camera)
++      if (!X.backed && X.t > m.timeline.towers - 0.2 && !X.touched) { X.backed = true; try { X.map.easeTo({ zoom: X.map.getZoom() - (X.o.phone ? 0.4 : 0.6), pitch: 64, duration: 4200, easing: ease }); } catch (e) {} }
++      if (X.phase === 'arriving' && X.t > m.end + 0.6) { X.phase = 'orbit'; if (X.o.ping) { X.o.ping(12, 0.03); } }
++      readGrounds(now);
++    }
++    // an ease interrupted by another (the frame follows the model, the camera draws back) can leave MapLibre's
++    // elevation freeze on, and the camera then keeps a centre height of 0 under a hill: release it once no ease runs
++    try { if (X.map._elevationFreeze && !X.map.isEasing()) X.map._elevationFreeze = false; } catch (e) {}
++    move(dt);
++    X.map.triggerRepaint();
++  }
++  function move(dt) {   // orbit after the arrival; keys and joystick fly (overlay.html:131-145 drone speed, 60 m/s)
++    var map = X.map, K = X.keys, j = X.joy;
++    var f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0) - j.y;
++    var r = (K.d ? 1 : 0) - (K.a ? 1 : 0);
++    var turn = (K.e || K.arrowright ? 1 : 0) - (K.q || K.arrowleft ? 1 : 0) + j.x;
++    var tilt = (K.r ? 1 : 0) - (K.f ? 1 : 0), zin = (K['+'] || K['='] ? 1 : 0) - (K['-'] || K._ ? 1 : 0);
++    if (f || r || turn || tilt || zin) {
++      X.touched = true; stopEase();
++      var sp = 60 * Math.pow(2, 17 - map.getZoom()) * (K.shift ? 3 : 1), b = map.getBearing() * Math.PI / 180, c = map.getCenter();
++      var dn = (f * Math.cos(b) - r * Math.sin(b)) * sp * dt, de = (f * Math.sin(b) + r * Math.cos(b)) * sp * dt;
++      map.jumpTo({ center: [c.lng + de / (111320 * Math.cos(c.lat * Math.PI / 180)), c.lat + dn / 111320], bearing: map.getBearing() + turn * 60 * dt,
++        pitch: Math.max(0, Math.min(82, map.getPitch() + tilt * 30 * dt)), zoom: Math.max(12, Math.min(19.5, map.getZoom() + zin * dt)) });
++    } else if (X.phase === 'orbit' && !X.touched && !X.drag) {
++      X.orbit = Math.min(1, X.orbit + dt * 0.5);
++      map.jumpTo({ bearing: map.getBearing() + 4.5 * X.orbit * dt });
++    }
++  }
++  function stopEase() { try { if (X.map.isEasing && X.map.isEasing()) X.map.stop(); } catch (e) {} }
++
++  // ---------------- UI: the label, a line of numbers, the joystick, the input pad ----------------
++  function ui(o) {
++    var host = o.host, pad = document.createElement('div');
++    pad.style.cssText = 'position:absolute;inset:0;touch-action:none;background:transparent';
++    host.insertBefore(pad, o.ui); X.pad = pad;
++    var lab = document.createElement('div');
++    lab.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:calc(' + (o.phone ? 76 : 96) + 'px + env(safe-area-inset-bottom));font:bold ' + (o.phone ? 13 : 15) + 'px ' + FONT + ';letter-spacing:1.5px;color:rgba(156,219,255,0.95);background:rgba(0,0,0,0.55);border:1px solid rgba(156,219,255,0.35);border-radius:6px;padding:5px 10px;white-space:nowrap;pointer-events:none;text-align:center';
++    lab.className = 'st-model-note'; lab.textContent = 'MAP + ESTIMATE'; o.ui.appendChild(lab); X.lab = lab;
++    var chips = document.createElement('div');
++    chips.className = 'st-model-counts'; chips.style.cssText = 'position:absolute;left:16px;top:calc(' + (o.phone ? 60 : 64) + 'px + env(safe-area-inset-top));font:bold ' + (o.phone ? 16 : 20) + 'px/1.35 ' + FONT + ';color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;pointer-events:none;white-space:pre';
++    o.ui.appendChild(chips); X.chips = chips; setChips();
++    // the joystick, touch screens only (menu-style.js:37-43: hidden on fine pointers)
++    var coarse = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && (matchMedia('(any-pointer: coarse)').matches || matchMedia('(pointer: coarse)').matches));
++    var joy = document.createElement('div'), knob = document.createElement('div');
++    joy.style.cssText = 'position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(' + (o.phone ? 120 : 150) + 'px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(156,219,255,0.04);border:1px solid rgba(156,219,255,0.35);touch-action:none;pointer-events:auto;display:' + (coarse ? 'block' : 'none');
++    knob.style.cssText = 'position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;border:1px solid rgba(156,219,255,0.6);background:rgba(156,219,255,0.12);pointer-events:none';
++    joy.className = 'st-joystick'; joy.setAttribute('aria-label', 'Fly: push forward or turn');
++    joy.appendChild(knob); o.ui.appendChild(joy); X.joyEl = joy;
++    var joyAt = function (e) { var r = joy.getBoundingClientRect(), h = r.width / 2, x = (e.clientX - r.left - h) / (h - 10), y = (e.clientY - r.top - h) / (h - 10), d = Math.hypot(x, y);
++      if (d > 1) { x /= d; y /= d; } X.joy.x = x; X.joy.y = y; knob.style.left = (36 + x * 40) + 'px'; knob.style.top = (36 + y * 40) + 'px'; };   // walk-fps.js:137-139
++    joy.addEventListener('pointerdown', function (e) { e.stopPropagation(); X.joy.id = e.pointerId; try { joy.setPointerCapture(e.pointerId); } catch (x) {} joyAt(e); X.touched = true; });
++    joy.addEventListener('pointermove', function (e) { if (e.pointerId === X.joy.id) joyAt(e); });
++    var jup = function (e) { if (e.pointerId !== X.joy.id) return; X.joy.id = null; X.joy.x = X.joy.y = 0; knob.style.left = knob.style.top = '36px'; };
++    joy.addEventListener('pointerup', jup); joy.addEventListener('pointercancel', jup); joy.addEventListener('lostpointercapture', jup);
++    X.resetJoy = function () { X.joy.id = null; X.joy.x = X.joy.y = 0; knob.style.left = knob.style.top = '36px'; };
++    // orbit by drag, pinch or wheel to zoom, tap to skip the arrival
++    pad.addEventListener('pointerdown', function (e) { X.ptr[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; try { pad.setPointerCapture(e.pointerId); } catch (x) {}
++      var ids = Object.keys(X.ptr); if (ids.length === 2) { var a = X.ptr[ids[0]], b = X.ptr[ids[1]]; X.pinch = Math.hypot(a.x - b.x, a.y - b.y) || 1; } });
++    pad.addEventListener('pointermove', function (e) {
++      var p = X.ptr[e.pointerId]; if (!p) return; var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
++      var ids = Object.keys(X.ptr), map = X.map;
++      if (ids.length >= 2 && X.pinch) { var a = X.ptr[ids[0]], b = X.ptr[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y) || 1; stopEase(); X.touched = true;
++        map.jumpTo({ zoom: Math.max(12, Math.min(19.5, map.getZoom() + Math.log(d / X.pinch) / Math.LN2)) }); X.pinch = d; return; }
++      if (Math.hypot(p.x - p.x0, p.y - p.y0) > 8) { X.drag = true; X.touched = true; stopEase();
++        map.jumpTo({ bearing: map.getBearing() - dx * 0.35, pitch: Math.max(0, Math.min(82, map.getPitch() + dy * 0.25)) }); }
++    });
++    var up = function (e) { var p = X.ptr[e.pointerId]; delete X.ptr[e.pointerId]; if (Object.keys(X.ptr).length < 2) X.pinch = 0;
++      if (p && e.type === 'pointerup' && Math.hypot(p.x - p.x0, p.y - p.y0) <= 8 && X.model && X.t < X.model.end) X.skip = true;
++      if (!Object.keys(X.ptr).length) X.drag = false; };
++    pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
++    pad.addEventListener('wheel', function (e) { e.preventDefault(); var dy = +e.deltaY || 0; if (e.deltaMode === 1) dy *= 30; if (!isFinite(dy)) return; stopEase(); X.touched = true;
++      var map = X.map; map.jumpTo({ zoom: Math.max(12, Math.min(19.5, map.getZoom() - Math.max(-1, Math.min(1, dy * 0.002)))) }); }, { passive: false });
++    X.kd = function (e) { var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA') return; var k = e.key.toLowerCase(); if (k === ' ') { X.skip = true; e.preventDefault(); return; }
++      if (/^(w|a|s|d|q|e|r|f|arrowup|arrowdown|arrowleft|arrowright|\+|=|-|_|shift)$/.test(k)) { X.keys[k] = true; e.preventDefault(); } };
++    X.ku = function (e) { X.keys[e.key.toLowerCase()] = false; };
++    window.addEventListener('keydown', X.kd); window.addEventListener('keyup', X.ku);
++    X.blur = function () { X.keys = {}; X.resetJoy(); X.ptr = {}; X.pinch = 0; X.drag = false; }; window.addEventListener('blur', X.blur);
++  }
++  function setChips() {
++    if (!X || !X.chips) return;
++    var m = X.model, s = m && m.stats, L = [];
++    if (!m) L.push(X.phase === 'failed' ? 'MODEL FAILED' : 'LOADING');
++    else {
++      L.push(s.kvs.length ? s.kvs.slice(0, 3).join(' / ') + ' KV' : 'KV UNKNOWN');
++      L.push('BY RULE'); L.push('BAYS ' + s.bays + '   TOWERS ' + s.towers);
++      L.push('FENCE ' + (s.fence === 'mapped' ? 'MAPPED' : 'ESTIMATED'));
++      if (cache.linesErr) L.push('LINES OFFLINE');
++    }
++    X.chips.textContent = '';
++    var words = document.createElement('span'); words.className = 'st-words'; words.textContent = L.join(' · '); X.chips.appendChild(words); X.chips.title = words.textContent;
++  }
++  // phones: the attribution goes small along the bottom, the numbers sit under the caption, the joystick clears the label
++  function phoneLayout(o, on) {
++    if (!on) return;
++    // The name is above; facts and credits wrap without full-width black bars.
++    X.lab.style.display = 'none';
++    X.chips.className = 'st-edge st-model-counts st-wrap';
++    X.chips.style.cssText = 'position:absolute;left:8px;right:8px;max-width:720px;bottom:calc(116px + env(safe-area-inset-bottom));font:400 14px/22px ' + FONT;
++    X.joyEl.style.bottom = 'calc(174px + env(safe-area-inset-bottom))';
++    if (o.land) { X.chips.style.right = '132px'; X.chips.style.bottom = 'calc(52px + env(safe-area-inset-bottom))'; X.joyEl.style.bottom = 'calc(104px + env(safe-area-inset-bottom))'; }
++    X.joyEl.style.zIndex = '5';
++  }
++  function exit() {
++    if (!X) return;
++    phoneLayout(X.o, false);
++    var map = X.map;
++    cancelAnimationFrame(X.raf); try { map.off('sourcedata', X.onData); } catch (e) {}
++    window.removeEventListener('keydown', X.kd); window.removeEventListener('keyup', X.ku); window.removeEventListener('blur', X.blur);
++    [X.pad, X.lab, X.chips, X.joyEl].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); });
++    try { if (map.getLayer(layer.id)) map.removeLayer(layer.id); } catch (e) {}
++    try { map.setTerrain(null); } catch (e) {}
++    try { map.stop(); map.jumpTo({ pitch: 0, bearing: 0 }); } catch (e) {}
++    var el = X.o.mapEl; el.style.clipPath = 'circle(' + X.o.rx.toFixed(1) + 'px at ' + X.o.cx.toFixed(1) + 'px ' + X.o.cy.toFixed(1) + 'px)'; el.style.webkitClipPath = el.style.clipPath;
++    X = null; window.__see3d = null;
++  }
++
++  var api = {
++    enter: enter, exit: exit,
++    state: function () { if (!X) return null; var m = X.model; return { phase: X.phase, t: X.t, end: m && m.end, stats: m && m.stats, groups: m && m.groups.length, segs: m && m.v.length / 14,
++      grounds: m && m.grounds.length, groundsRead: X.Hok ? Array.prototype.reduce.call(X.Hok, function (a, b) { return a + b; }, 0) : 0, buildMs: X.buildMs, packMs: X.packMs,
++      osm: X.osmHow, err: X.err, draws: X.draws, renderMs: X.renderMs, zoom: X.map.getZoom(), pitch: X.map.getPitch(), bearing: X.map.getBearing(), linesErr: cache.linesErr }; },
++    frameIntervals: function () { return X ? X.fiv.slice() : []; },
++    skip: function () { if (X) X.skip = true; },
++    _map: function () { return X && X.map; },
++    relayout: function (o) { if (!X) return; Object.assign(X.o, o); X.attCss = null; phoneLayout(X.o, true); },
++    model: function () { return X && X.model; },
++    groundAt: function (i) { return X && X.H ? X.H[i] : null; }
++  };
++  window.SeeThrough3D = api;
++})();
++// <<< see-through/202611020012/see3d.js end
++      return window;
++    }
++  };
++})();
+-- 
+2.43.0
+
