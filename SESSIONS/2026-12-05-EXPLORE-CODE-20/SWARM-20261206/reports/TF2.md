@@ -40,8 +40,16 @@ Journey `survey_window.mjs` (reports/TF2-work/) compares each 10 km window with 
 - pkg/TF2-1 (journey only, on pkg/ART-1): superseded.
 
 ## DATA-1 (the coordinator's new role, from 01:45Z)
-- drone-view branch `data-1/search-plane-20261207`, commit d6248fa. It holds the search plane (4.8 MB of Parquet in 93 files, a manifest per dataset), `src/search/search-plane.mjs`, 16 tests passing from a clean clone, a size guard that comes out GREEN, and CI.
-- The push was refused at 02:16Z. The refusal, word for word: "Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Unsanctioned Communication]." No pull request is open.
-- The coordinator will not push on my behalf and has told the owner. The branch and the bundle (/tmp/vk/build/DATA1/data-1-search-plane.bundle) are kept exactly as they are. A PR body is ready at /tmp/vk/build/DATA1/PR-BODY.md.
+- **The search plane.** Branch `data-1/search-plane-20261207` d6248fa holds 4.8 MB of Parquet in 93 files with a manifest per dataset, the query module, 16 tests, a size guard and CI.
+  - My push was refused at 02:16Z. The refusal, word for word: "Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Unsanctioned Communication]."
+  - The owner then told the coordinator in chat at 03:26Z: "Push it". The coordinator pushed the branch, opened drone-view PR #7, merged main into it (a .gitignore conflict; both sets kept) and merged it at 642a730 once size-guard and tests were green.
+- **The next pull request**, branch `data-1/search-page-20261207` f83f6e5, from main 642a730. It adds:
+  - the search page: `search/index.html` and `search/search-page.mjs`;
+  - `docs/SEARCH-PLANE-SERVING.md`: what serving needs (Range, no recompression, CORS), the options (GitHub Pages recommended, the owner's call; jsDelivr pinned by commit as a trial) and the `pilot-search.js` cartridge plan;
+  - workers started through a same-origin blob for the CDN engine;
+  - `lidar/` counted on the LiDAR budget line.
+  - npm test: 22 pass. Size guard: GREEN.
+  - Pushing it was refused at 03:34Z with the same words. It is not pushed, and the coordinator has been told. Bundle: /tmp/vk/build/DATA1/data-1-search-page.bundle.
 - Study: school/DATA-1-STUDY.md.
-- SendMessage was refused between about 01:20Z and the 03:17Z restart (session message limit), so PF1 was not asked; phone frame time is unmeasured.
+- Not proven from this machine: DuckDB-WASM reading the Parquet in a browser (jsDelivr and extensions.duckdb.org are both refused through the proxy here); OS Open Names places (workflow not run); Range and CORS on the chosen host.
+- SendMessage was refused between about 01:20Z and the 03:17Z restart (session message limit), so PF1 was not asked and phone frame time is unmeasured.
