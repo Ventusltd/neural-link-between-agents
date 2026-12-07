@@ -474,3 +474,9 @@ Coordinator: orders/FLY-1.md, one lane FLY-1: a .mjs flight-tile study, then one
 "I want an ultra fast vehicle that can move around at national scale not be stuck in one tiny area check with fresh chat"
 
 Coordinator: orders/VEH-1.md. The order has a claim line so the two chats never both start it. The old chat is at its 20-agent cap and claims it at its next free slot unless the close-out chat has claimed it first.
+
+## Addendum 79 (10:52, owner, verbatim, via OLD)
+
+"Make sure you are coordinating with fresh chat via neural and use handshake procedures use a fresh opus agent to assist coordination"
+
+Coordinator: ops/HANDSHAKE.md (message ids, ACKs, a three-way opening handshake, claims, a two-step WP01 transfer, heartbeats). A fresh Opus liaison, LIA-1, works it for the old chat and launches at the first free agent slot (the session is at its cap of 20).
