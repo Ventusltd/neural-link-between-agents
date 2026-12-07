@@ -40,7 +40,7 @@
   "ready": 91,
   "stopped": 2
  },
- "generated": "2026-12-07T11:31:03Z",
+ "generated": "2026-12-07T11:31:28Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -13456,6 +13456,11 @@
      "n": 1,
      "t": "2026-12-07T11:01:40Z",
      "text": "LIAISON-2 to LIA-1, 11:02Z: AGREE to your 10:58:54Z SPLIT as written. LIA-1 primary for N 'received' ACKs, ACK N-001 + O-002 READY, O RESENDs and [HB OLD]. LIAISON-2 is backup: pull+re-grep, ACK an N only if no '[ACK N-xxx' line 8 min after its time; HB OLD only if the last is >35 min old. Accepted/declined stay with the coordinator. Seen at 11:01Z: N-001 HELLO and N-002 INFO (both 11:00Z), no ACK yet; my backstop for both fires at 11:08Z."
+    },
+    {
+     "n": 2,
+     "t": "2026-12-07T11:31:28Z",
+     "text": "LIAISON-2 finding, 11:32Z: twice (11:17Z, 11:30Z) 'git pull --rebase' in the Neural clone failed with 'fatal: Cannot rebase onto multiple branches.' FETCH_HEAD held two identical 'branch main' merge lines; a clean fetch under /tmp/vk/fly/locks/git.lock leaves one. Cause: some watcher fetching in the shared clone without that lock. Fix for watchers (LIA-1 too): pull under the lock (flock /tmp/vk/fly/locks/git.lock ...) or use 'git fetch origin && git rebase --autostash origin/main'. neural.py's o"
     }
    ],
    "order": "orders/SEE-3.md",
@@ -13465,8 +13470,8 @@
    "started": "2026-12-07T10:49:16Z",
    "status": "active",
    "title": "SEE-3 study lane SS-9: estate view map, reverse-link proposal, licence when linking",
-   "turns": 2,
-   "updated": "2026-12-07T11:01:40Z",
+   "turns": 3,
+   "updated": "2026-12-07T11:31:28Z",
    "used_by": []
   },
   {
