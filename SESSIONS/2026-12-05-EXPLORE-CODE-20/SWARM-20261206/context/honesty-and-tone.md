@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 02:3xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 02:5xZ by the machine clock.
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -86,7 +86,13 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
 - ART-1 acted on the pylon finding: 4306fdc (in 4c d84fb97) draws "Pylons: estimated positions" through the core label
   placer at the top of the nearest standing frame or lattice tower. Harness on d84fb97 at Thorpe Marsh: placed and drawn at
   233 m (box 85-284 x 523-542 px) and 120 m. At 60 m the placer gives way to the substation's names (ART-1's design), so the
-  words are not drawn there. Browser check at 390x844: run 3 (test_d), result below when in.
+  words are not drawn there. Browser run 3 (ticket 117, 4c d84fb97) could not show it: no pylons stood. All three of TF20's
+  browser runs fed the grid through a ?ga= fixture, and with a fixture pilot-lines3d.js does not trust the release's "seen"
+  index (and pilot-pylons.js turns its points release off), so real-data pylons stay down by design. The harness shows the
+  same: ?ga= gives 0 towers, a mirror of the GridAtlas hosts 41. Lesson for any browser rig: mirror the GridAtlas hosts from
+  the clone (A2's harness does), never ?ga=, when real pylons must stand. TF20's test_d now does
+  (/tmp/vk/build/TF20/browser/test_tf20_labels_browser.py, ga_mirror). Not run in that form: TF20's three runs are used.
+  So ART-1's on-screen words are verified in the harness only, not in a browser.
 
 - Where TF20's work stands at 02:30Z: pkg/TF20-4 (cards "not live; not a connection study", Where am I, the model-label words
   and checks) is FOLDED into Drone View 5 (train/dv5-pre and dv5b-pre 6a0a960, merge b0c98ff). I3's ci.sh on 6a0a960 is
