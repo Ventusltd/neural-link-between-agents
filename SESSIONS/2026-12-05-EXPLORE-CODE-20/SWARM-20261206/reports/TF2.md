@@ -30,17 +30,18 @@ Not proved: terrain (the harness has none), pixels, satellite registration, and 
 Journey `survey_window.mjs` (reports/TF2-work/) compares each 10 km window with the files: substations, lines by voltage, REPD, and TF3's "This spot" card. It was green on live 7fde555 (140 checks), on 4c 52c91b4 (140) and on train/5-pre with pkg/TF3-1h (185). The only finding was the 220 kV in item 5.
 
 ## Packages
-- pkg/TF2-3 2d941b5, on train/4c-pre a3a7650: the whole-network fix (finding 3, pilot-zoomout.js) and the placement journey, whose 2.5 to 8 km ROUTE checks read xfail until the grid copy is in.
-  - Journey before (a3a7650): "18 FAILED". After: "309 checks passed, 60 xfail".
-  - A7's four views: "all checks passed".
-  - ci.sh: /tmp/vk/build/TF2/ci3.log. READY at /tmp/vk/build/TF2/READY once it is green.
-- pkg/TF2-2 09a173c, on train/4c-pre 62f03fb: the grid copy (finding 2), the whole-network fix and the journey. NOT READY.
-  - Its first commit makes A7's four-views K05 parity red at 13 km, in my ci (log ci2.log) and in I3's ci-dv5b (005b6a3 merged it).
-  - It needs a ruling: K05's model (even_harness.js) and A7's numbers measured again on the new copy. The evidence is in /tmp/vk/build/TF2/NOT-READY-TF2-2.txt. No test was changed.
+- **pkg/TF2-4 e7cdaf0**, on train/4c-pre a3a7650. Two commits: 2d941b5, the whole network and the journey; e7cdaf0, the grid copy plus A7's four-view counts re-pinned by the coordinator's ruling after 03:17Z.
+  - It supersedes TF2-2 and TF2-3, and merges cleanly onto train/dv5-pre 6a0a960. There the four views give "all checks passed" and the journey "369 checks passed".
+  - Journey: under HEADLESS_STRICT, 60 FAILED before, then 369 passed.
+  - Re-pinned counts: 13 km over 52.5, -1.5 goes from 496/489/1019/566 to 497/683/1179/775; 13 km over London from 462/209/858/4 to 487/265/812/4.
+  - A tree with the 450 m copy is still held to K05's numbers exactly.
+  - Handed to I5. ci.sh log: /tmp/vk/build/TF2/ci5.log; READY at /tmp/vk/build/TF2/READY.
+- pkg/TF2-2 (not ready: four-views red before the ruling) and pkg/TF2-3 (its queued ci was stopped) are superseded by TF2-4.
 - pkg/TF2-1 (journey only, on pkg/ART-1): superseded.
 
-## DATA-1 (coordinator's new role, from 01:45Z)
-- drone-view branch `data-1/search-plane-20261207`, commit d6248fa: the search plane (4.8 MB Parquet in 93 files, a manifest per dataset), `src/search/search-plane.mjs`, 16 tests passing, a size guard and CI.
-- NOT PUSHED: this session's permission check refused the push ("Unsanctioned Communication"), so no pull request is open.
-- Bundle: /tmp/vk/build/DATA1/data-1-search-plane.bundle. Study: school/DATA-1-STUDY.md.
-- SendMessage was refused for this session (message limit), so the coordinator, I3 and PF1 could not be reached. Files, Neural notes and this report carry everything.
+## DATA-1 (the coordinator's new role, from 01:45Z)
+- drone-view branch `data-1/search-plane-20261207`, commit d6248fa. It holds the search plane (4.8 MB of Parquet in 93 files, a manifest per dataset), `src/search/search-plane.mjs`, 16 tests passing from a clean clone, a size guard that comes out GREEN, and CI.
+- The push was refused at 02:16Z. The refusal, word for word: "Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Unsanctioned Communication]." No pull request is open.
+- The coordinator will not push on my behalf and has told the owner. The branch and the bundle (/tmp/vk/build/DATA1/data-1-search-plane.bundle) are kept exactly as they are. A PR body is ready at /tmp/vk/build/DATA1/PR-BODY.md.
+- Study: school/DATA-1-STUDY.md.
+- SendMessage was refused between about 01:20Z and the 03:17Z restart (session message limit), so PF1 was not asked; phone frame time is unmeasured.
