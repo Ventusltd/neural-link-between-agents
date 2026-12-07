@@ -4,7 +4,8 @@
 // Checks: eye height on a 30 % slope uphill and downhill the same at every frame rate and within 0.15 m of 1.7 m; at
 // rest exactly 1.7 m; let go = still within 1 s and no drift; a thumb lifted while the walk was off does not walk on
 // re-entry; leave and blur drop everything held; a thumb resting at the joystick's rim does not surge; leave and enter
-// in one task keep the pace; a 2 m step crossed at a run never takes the eye under 1 m above the ground.
+// in one task keep the pace; a 2 m step crossed at a run never takes the eye under 1 m above the ground; a cancelled
+// touch stops by the clock at 60 to 1 frames a second; the eye stays at 1.7 m however far down he looks.
 import { openWalk } from './walkharness.mjs';
 const file = process.argv[2], fps = process.argv[3] || '60';
 let pass = 0, fail = 0; const ok = (what, cond, got) => { if (cond) pass++; else fail++; console.log(`${cond ? '  ok  ' : '  FAIL'} ${what}: ${got}`); };
@@ -71,6 +72,32 @@ for (const [name, yaw] of [['uphill', 90], ['downhill', 270]]) {
     }
     ok(`eye at every look pitch on a 390 x ${h} screen: ${bad.length ? bad.join('; ') : said.length ? 'where it is not 1.7 m the words say so (' + said.join(', ') + ')' : 'all 1.70 m'}`, !bad.length, 'the eye is 1.7 m, or the words say the real height');
   }
+}
+{ // GE1's B2 at frame rates down to 1 a second (a software GPU under load draws about one): a touch at the top of the
+  // joystick for 600 ms, then the touch is cancelled by the browser; the walker is still within 1.5 s of the page's clock
+  // and moves nothing from 2 to 3.5 s after the cancel
+  const bad = [], seen = [];
+  for (const rate of ['60', '20', '5', '2', '1']) {
+    const p = openWalk({ file, fps: rate, ground: () => 50 }), J = p.joy, top = [J._rect[0] + 60, J._rect[1] + 120 * 0.08];
+    p.W().enter(); p.run(1000); p.ptr(J, 'pointerdown', top[0], top[1], 23); p.run(600); p.ptr(J, 'pointercancel', top[0], top[1], 23);
+    const t0 = p.now; let prev = p.W().state(), still = null;
+    while (p.now - t0 < 2000) { p.frame(); const s = p.W().state(); if (still == null && s.lon === prev.lon && s.lat === prev.lat) still = (p.now - t0) / 1000; prev = s; }
+    const s0 = p.W().state(); p.run(1500); const s1 = p.W().state(), w = M(s0, s1);
+    seen.push(`${rate} fps ${still == null ? 'over 2' : still.toFixed(1)} s`);
+    if (still == null || still > 1.5 || w >= 0.05) bad.push(`${rate} fps: still ${still == null ? 'after more than 2' : still.toFixed(1)} s, then ${w.toFixed(2)} m`);
+  }
+  ok(`a cancelled touch at a run, at 60 to 1 frames a second: ${bad.length ? bad.join('; ') : 'still in ' + seen.join(', ')}`, !bad.length, 'still within 1.5 s by the clock at every frame rate, then nothing');
+}
+{ // the eye stays at 1.7 m however far down he looks: where the map's zoom limit would lift the camera, the look stops instead
+  const bad = [], held = [];
+  for (const h of [844, 932, 390]) for (const pitch of [55, 60, 62, 65, 82]) {
+    const p = openWalk({ file, fps, h, w: h === 390 ? 844 : 390, ground: () => 50 }); p.W().enter(); p.W().set({ pitch }); p.run(400);
+    const cp = p.map.transform.getCameraPosition(), j = p.jumps[p.jumps.length - 1], eye = cp.altitude - 50;
+    if (Math.abs(eye - 1.7) > 0.05) bad.push(`${h} px ${pitch} deg: eye ${eye.toFixed(2)} m`);
+    else if (Math.abs(j.pitch - pitch) > 0.01) held.push(`${h} px ${pitch} deg held at ${j.pitch.toFixed(1)}`);
+    if (j.pitch > Math.max(pitch, 66)) bad.push(`${h} px ${pitch} deg: the look held at ${j.pitch.toFixed(1)} deg, more than needed`);
+  }
+  ok(`eye at 1.7 m at every look pitch on 390x844, 430x932 and landscape: ${bad.length ? bad.join('; ') : held.length ? 'yes; the look stops where the map keeps the eye (' + held.join(', ') + ')' : 'yes'}`, !bad.length, 'the eye never rises; the look stops instead');
 }
 if (process.argv.includes('--joy')) { // OPTIONAL (a design choice for GE1): a thumb put down off the joystick's centre and held still does not walk
   for (const off of [6, 20]) {
