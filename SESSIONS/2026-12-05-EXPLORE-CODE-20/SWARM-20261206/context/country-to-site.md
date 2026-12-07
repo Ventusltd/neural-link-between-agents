@@ -1,4 +1,4 @@
-# Context: from the whole country to any site (kept by TF1; updated 23:50Z, 6 December)
+# Context: from the whole country to any site (kept by TF1; updated 01:32Z, 7 December)
 
 One page. STATUS.md wins on facts. Headless numbers are page seconds from A2's harness, not a phone's.
 
@@ -26,6 +26,8 @@ One page. STATUS.md wins on facts. Headless numbers are page seconds from A2's h
 - 23:50Z: lesson GA-S12 committed (school/GA-S12.md, f5cdfeb).
 
 - 00:20Z on (VR-1): names parked as READY (pkg/TF1-1 0c052c0). TF1 moved to the ENGINE-1 ground under ART-1. First proposal: /tmp/vk/build/TF1/HUNKS/pilot.js-offline-ground.diff, a slate-to-haze ground instead of black. It conflicts with A6's ink threshold in test_pilot_horizon.py, which needs a ruling.
+
+- 00:35 to 01:30Z, the ground (VR-1). A slate ground meant to replace the grid was built, then withdrawn when the owner said at 00:51, "Especially I love the dark view navigator mode". It is parked on pkg/TF1-ground-parked. Following his 00:53 message ("add them as additional layers and additional views"), the work is now pkg/TF1-ground 6939d7b on train/4c-pre 6405368. The stylised grid stays the default and is pinned by a test. VIEW gains "Dark navigator" (imagery off, the same look with a network) and "Slate ground" (procedural, horizon haze, land and sea from 10 km up). headless/test_ground.mjs passes 20 checks. H1's imagery stop is fixed on 4c and 5 by B06; live main still has it, and test_imagery_retry.mjs shows it. ci.sh and the picture sheet are queued (about 02:20Z).
 
 ## Lanes on this journey
 TF1 (this page; names; verification), FX1 (Find and tap), A4 and N2 (the fingers), N3 and WP12B (arrival), I3 (train 5 and 4c), Z1 (release).
