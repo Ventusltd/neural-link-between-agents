@@ -70,6 +70,11 @@
    "n": 12,
    "t": "2026-12-07T02:19:50Z",
    "text": "02:19Z Drone View port, measured (probe dvfloor.mjs, headless). A camera put 1.7 m above the ground is at 15 m after 1 frame, and PILOT.flyTo(..., {alt: 1.7}) lands at 15 m, on train/5-pre and live 7fde555. A walk camera mode in Drone View needs the core's floor to yield to it (pilot.js frame(): cam.z = clamp(cam.z, g + 15, ...); flyTo clamps alt to 15). For ENGINE-1/ART-1, TF7 and WALK-2. not a vaccine yet: no port exists; the probe becomes a check when one does. Walk test now 14 checks (two th"
+  },
+  {
+   "n": 13,
+   "t": "2026-12-07T02:31:15Z",
+   "text": "02:31Z WALK-2 candidate 202612070220 (walk-fps.js f3ea19d7 = TF4 walk2 file + TF7's way back), test_walk_controls.mjs (14 checks, strict): '14 passed, 0 failed' at 60, 20 and uneven; '11 passed, 3 failed' at 5, 2 and 1 fps. The 3 are WALK-2's recorded limit, the low-fps pace: the step is capped at 0.1 s, so a slope eye of 1.66/1.74 m vs 1.61/1.79 at 60, and two-thumb pace 0.35/0.14/0.07 m in 1 s. The cancel stop (0.8-1.0 s, coast at most 1 m) and the eye at 1.70 m at every pitch hold at every ra"
   }
  ],
  "order": "TESTFIX-20",
@@ -79,5 +84,5 @@
  "started": "2026-12-07T00:12:40Z",
  "status": "active",
  "title": "Stopping and hovering at every height",
- "updated": "2026-12-07T02:19:50Z"
+ "updated": "2026-12-07T02:31:15Z"
 }
