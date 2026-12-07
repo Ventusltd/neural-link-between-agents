@@ -26,6 +26,7 @@ Updated 7 December 2026, 03:1xZ by the machine clock (the server restarted about
 - **Latent (GE1 and B03/TF15):** after Grid Explorer's future "Back to Drone View" link, the top-left link would read "Explore Code" but go back to Grid Explorer. That needs a marker in pilot-walkhere.js's back address. It doesn't happen with today's Grid Explorer build (no back link; the phone's Back keeps the GridAtlas referrer).
 - **train/5-pre only:** N4's pylons note covers SN3's steering strip after a hand-off at 390x844.
 - Browser coverage, Chromium mobile only (WebKit isn't installable here):
+  - LIVE Drone View 5 build (main 5e6c11a), run 6, 390x844: Thorpe Marsh and Cleve Hill landed with the crosshair 0 m from the place, "‹ GridAtlas" correct, "Walk here" loaded with its pose back-link. Headless journey on main: 171 checks.
   - 390x844: Thorpe Marsh on live and train/5-pre; Cleve Hill on train/5-pre and dv5 plus the fix.
   - 360x800, 430x932 and 844x390: Thorpe Marsh on train/5-pre. The "3D" control was hit-testable at every size, and the crosshair landed 0 m from the place.
   - Abham at 390x844 on dv5 plus the fix (run 4): the crosshair landed 0 m from the place, and the top-left link read "‹ GridAtlas".
