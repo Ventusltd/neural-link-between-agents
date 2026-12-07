@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 01:04Z, 7 December (machine clock). Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 01:13Z, 7 December (machine clock). Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View**: version 4 with 4b (132 and 66 kV at every height). The site was rebuilt at 01:00Z for the release protection (05bac4e). I4 read it at 01:02Z: the build note names 05bac4e, the grid file is unchanged from 4b, and the pylon file is not served yet.
@@ -12,7 +12,7 @@ Kept by I4. Updated 01:04Z, 7 December (machine clock). Since 00:17 the owner wa
 ## 2. The three things tonight
 
 ### A. A near-VR model of the grid over the satellite picture (ENGINE-1, led by ART-1)
-- **Ships first: train 4c**, the pylons with their conductors along every mapped overhead line, the sharp ground and a lighter first load. It is ready on train/4c-pre, but the push is held until the new release protection (GV1, with IG6) is pushed. 4c then goes out as a preview generation, and going live becomes a pointer move. The coordinator decides at 02:00Z if the pointer is not live by then.
+- **Ships first: train 4c**, the pylons with their conductors along every mapped overhead line (positions labelled as estimated), the sharp ground, the horizon and a lighter first load (1,096,631 bytes, with the pylon file fetched only below 5,000 m). Its manifest is filed (trains/4c.md); the candidate head is 6405368. The no-browser checks are green. The browser run was not finished at 01:12Z: run 1 timed out, and run 2 is queued. Z2 checked a sealed 4c generation locally and it passed. 4c goes out as a preview generation once the pointer is pinned; going live is then a pointer move. The coordinator decides at 02:00Z if the pointer is not live by then.
 - **The engine**: ART-1 has built the comparison sites (September and October pylon art, Drone View before and now). D7 has filed how the engine animates (only seen overhead sections, one voltage table, nothing in a jump). TF1 has the ground, waiting on a ruling about the offline ground against A6's horizon. FX1 is measuring phone cost. TF2 checks placement of lines, pylons, substations and projects at five 10 km windows.
 
 ### B. LiDAR enhancing the model (LIDAR-1, labels by TF20)
