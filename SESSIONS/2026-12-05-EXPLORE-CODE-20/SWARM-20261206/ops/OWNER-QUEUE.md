@@ -8,12 +8,12 @@ marks the item ANSWERED with his reply word for word, the time and the chat ("vi
 reply as the next addendum in briefs/OWNER-BRIEF-WITH-ADDENDA.md (ops/HANDSHAKE.md). A relayed yes is not consent: only
 the chat that holds the yes acts on it (HANDSHAKE.md, Consent).
 
-State at 11:15Z: 18 open, 0 answered.
+State at 11:21Z: 19 open, 0 answered.
 - With the owner now: Q1 (asked 10:50Z by OLD).
 - Unclear: Q2. ACK N-002 (11:04Z) says OLD asked it at about 10:43Z; the coordinator's 11:12Z message says Q1 is the one
   question with the owner. The coordinator confirms which, so it is neither asked twice nor forgotten.
 - Suggested next, in order: Q5 (prepared, checks done), Q3, Q11 and Q14 (STV-1 aims at READY about 12:30Z), Q9 (quick),
-  Q8, Q7, Q6, Q13, Q17, Q4, Q18, Q10 (a confirmation only).
+  Q8, Q7, Q6, Q13, Q17, Q4, Q18, Q19 (low priority), Q10 (a confirmation only).
 - Ask after the owner has seen STV-1's preview: Q12, Q15, Q16.
 
 ---
@@ -33,9 +33,26 @@ train/dv6-no-tf24 ca69327.
 Source: ops/LIVE-LOG.md (10:51Z coordinator ruling, FLAG 1); trains/6.md lines 75-84; ops/HANDOVER-STATUS.md line 56.
 Pictures for him: V2-QA's satellite sheet of live and DV6 at 5, 12 and 26 km, run 47806996037, 12 of 12 cells ok in
 both engines, 0 page errors; the difference shows only in the contact sheets (artifacts dv-sheet-chromium-mobile and
-dv-sheet-webkit; ledger note V2-QA 11:13Z).
+dv-sheet-webkit; ledger note V2-QA at 11:11Z).
 
 ---
+
+## Q19. See Through's fly-in: fine as it is, or a "skip the flight" link later? (OPEN, LOW PRIORITY; SS-7; coordinator 11:20Z)
+
+Ask: "When Drone View switches to See Through, See Through always flies down from its stars first. On a mid-range phone
+its 3D view arrives after about 16 to 18 seconds, and the substation finishes rising after about 31 to 38. Most of that
+is See Through's own flight (arrival at 10 s) and rise (9.5 s), which Drone View can't shorten without changing See
+Through. Is the fly-in fine as it is, or would you like, later, a new dated See Through edition that accepts a 'skip the
+flight' link? The old editions would stay untouched."
+
+Recommended: fine as it is for now (the coordinator agrees). Fetching See Through ahead of time from Drone View would not
+help: they are different sites, and phones keep a separate cache for each.
+
+Also for the owner to know: if CARTO's map style is blocked, See Through never reaches its 3D view; its first screen
+shows, but the 3D view never opens.
+
+Source: school/SEE-3-SS-7.md "Answer in five lines" items 2 to 4, and section 2 ("Blocked case: one host gates the whole
+3D view", line 84); briefs/OWNER-BRIEF-WITH-ADDENDA.md addendum 74 (do not change See Through).
 
 ## Q18. A future See Through edition with a way back to Drone View (OPEN; SS-9, the STV-1 brief section 7 item 7)
 
