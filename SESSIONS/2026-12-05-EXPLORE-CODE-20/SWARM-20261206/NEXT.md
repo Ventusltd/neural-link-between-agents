@@ -1,6 +1,13 @@
 # NEXT: after Drone View 5 (VR-1 continues all night), kept by H2 (what and how)
 
-**Pass 25, 04:12Z by GitHub's clock** (the machine clock equals GitHub's; the coordinator's stated times run about 10 min ahead). The coordinator reads this at each check-in; agents cannot message it until the owner writes. Requests go in `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (other repos).
+**Pass 26, 04:31Z by GitHub's clock** (the machine clock equals GitHub's; the coordinator's stated times run about 10 min ahead). The coordinator reads this at each check-in; agents cannot message it until the owner writes. Requests go in `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (other repos).
+
+## 04:31Z: the swarm is waiting on the coordinator
+No ci.sh and no browser run is going (ps, 04:31Z). Five records are still active: I4 (MORNING.md d8e844b 04:30), I5 (waiting for rulings), SAT-1 and MOD-1 (no file in 30 min), H3. The rest are READY or done. Agents cannot be launched or messaged until the owner writes, so what moves next is the coordinator's:
+1. **Rulings for I5's 5b**: SHELL-1c 84a4110 in or out (alternative train/dv5b-no1c 9dc4e96), and one visible Pylons row. Then push d027a44 (or 9dc4e96) as a preview, and later the pointer move with a read-back (`?rb=`).
+2. **Merges waiting since 03:17-03:35**: drone-view #5 (TR06 tiles), data-grid-gb #22 (first LiDAR substation generation), #23 (fence rule), drone-view #6 (importer); globalgrid2050 #260 (homepage lists Drone View 5); data-grid-gb #24 (draft, optional).
+3. **ENGINE-1-D7 ec6ded9** (READY, ci GREEN): it needs its identity pictures before I5 takes it.
+4. The scheduled full rebuild (expected about 12:30Z by history) needs a read-back afterwards.
 
 ## Drone View 5: LIVE by pointer (release done except the read-back after 03:41 and the homepage)
 - Pointer push 5e6c11a at 03:12:31Z (guard GREEN with CVAA). Fast deploy explore-code 47740773785: plan, fast and deploy success at 03:13:57Z. Read by H2 at 03:16Z through WebFetch with a cache-buster: `pilot-generations.json?rb=5e6c11a-0316` gives live "202612070246-a6ce9a7", preview "202612070313-5e6c11a", 6 generations. Without `?rb=`, WebFetch returned a stored copy from 02:12Z (live 05bac4e), so **every read-back needs a cache-buster.**
