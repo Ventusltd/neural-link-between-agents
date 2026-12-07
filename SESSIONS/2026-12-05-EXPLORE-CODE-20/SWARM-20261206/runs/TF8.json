@@ -70,6 +70,11 @@
    "n": 12,
    "t": "2026-12-07T01:56:24Z",
    "text": "VR-1 sheets 4 (browser run 4 of 6, ticket 102, 220 s, 105 cells): dv5-pre 1111ac5 at all five poses, and LIDAR-1 03f8b6c at Cleve Hill (the one TF8 site in TR06) as live has it today, without lidar/index.json. FINDING ON THE RIG (TF8's own, fixed in pkg/TF8 124fc4a): pilot-budget.js's governor steps quality and the canvas pixel ratio by measured frame time, so under swiftshader on this loaded machine 11 to 25 % of cells were drawn at another scale than their pair (example: dv5 Abham 100 m read S"
+  },
+  {
+   "n": 13,
+   "t": "2026-12-07T02:11:23Z",
+   "text": "ci.sh on pkg/TF8 124fc4a (CI_PRIORITY=3; queued 01:08Z, ran by 02:10Z): 'ci.sh with cvaa: RED (jobs rc 1, cvaa rc 1)'. No finding names TF8's files (tools/explore/theme/vr_sheet.py, vr_sheet_selftest.py; new files, no served file touched). Broken: sweep 5 failed and 6 errors in test_pilot_height.py, test_pilot_hwy_perf.py and test_pilot_keymap.py; headless:no_tower_coarse ran no check; headless:pylons skipped (LINE_POINTS release not on this machine); cvaa browser-tests-wait-on-condition 525 fin"
   }
  ],
  "order": "TESTFIX-20",
@@ -79,5 +84,5 @@
  "started": "2026-12-07T00:12:42Z",
  "status": "active",
  "title": "Find by name, postcode, project, typo",
- "updated": "2026-12-07T01:56:24Z"
+ "updated": "2026-12-07T02:11:23Z"
 }
