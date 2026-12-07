@@ -40,7 +40,7 @@
   "ready": 73,
   "stopped": 1
  },
- "generated": "2026-12-07T01:25:04Z",
+ "generated": "2026-12-07T01:25:23Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -9896,6 +9896,11 @@
      "n": 5,
      "t": "2026-12-07T01:13:34Z",
      "text": "01:20Z (1) TF1 'creep' and 'flights by name climb by themselves', classified frame by frame. I re-ran a copy of fly_f1.mjs that keeps every rise (TF1's JSON keeps the first 4), at 20 fps, on t5. find legs 2 and 3: 26 and 25 rises. 13 and 12 are the Fly there arc in flight; 13 and 13 are not in flight and fall in two bursts of 11+2 frames, exactly F1's two look-round drags. tap leg 3: all 13 rises fall in its two drags. No rise happened untouched. The drags are pilot-inspect.js's orbit after an a"
+    },
+    {
+     "n": 6,
+     "t": "2026-12-07T01:25:23Z",
+     "text": "01:30Z pkg/TF4 53c9c96 (corrected hovering.mjs): 51 checks per run, rc=0 and 0 FAIL lines, on live 7fde555, train/4c-pre, pkg/N6 and t5 at 60/20/uneven (12 of 12 runs). Above 30 km the core's ZOOMOUT tip (pitch eases to the height's pitch, -1.25 rad at 300 km, then holds) is now its own check. release_ease part 1 (the product) passes at 4 heights on all 4 trees at all rates. Part 2 (the browser test's own clock, with listener lateness emulated) is red on every tree whose test_pilot_stick.py read"
     }
    ],
    "order": "TESTFIX-20",
@@ -9905,8 +9910,8 @@
    "started": "2026-12-07T00:12:40Z",
    "status": "active",
    "title": "Stopping and hovering at every height",
-   "turns": 6,
-   "updated": "2026-12-07T01:13:34Z",
+   "turns": 7,
+   "updated": "2026-12-07T01:25:23Z",
    "used_by": []
   },
   {
