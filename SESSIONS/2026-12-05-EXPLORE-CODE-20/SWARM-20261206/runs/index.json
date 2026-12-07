@@ -40,7 +40,7 @@
   "ready": 77,
   "stopped": 1
  },
- "generated": "2026-12-07T03:19:56Z",
+ "generated": "2026-12-07T03:19:59Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -11750,6 +11750,11 @@
      "n": 2,
      "t": "2026-12-07T02:56:31Z",
      "text": "02:57Z train/dv5b-pre 029a421 = main 9f1d886 (DV5 as pushed) + PF1 6d0c732 (b4975f4) + GE1 Walk here switch to 202612070054 (coordinator confirmed served). ci.sh p2 GREEN on b4975f4 and on 029a421 (0 broken, 16 expected; cvaa GREEN). PUSH-NEXT=029a421, browser gate pending. Manifest draft trains/5b.md. TF15 out (H28; TF15's own ci confirms). TF2-2 re-pin allowed by the coordinator; commit wanted from TF2 (relay asked; A7's numbers are a lane copy outside the repo). ENGINE-1 out (pictures 2 of 4 "
+    },
+    {
+     "n": 3,
+     "t": "2026-12-07T03:19:59Z",
+     "text": "03:19Z resumed after the restart: ci b5 on 32b29fc survived (no rerun). train/dv5b-pre now 6509bf7 = main 5e6c11a (DV5 live pointer) + PF1 6d0c732 + GE1 walk switch + SHELL-1a/b/c (2e08801, 98435e9, 84a4110; 1c needs SHELL-2's 84a4110 because the live pointer has no previous_shell) + the lazy-module contract fix in test_pilot_browser.py (coordinator's ask). Gate run 1 (25f6499): 5 failed 62 passed; 2 named inherited; 3 (V2 G8 x2, dark toggle 390) under control check on 5e6c11a in run 2. TO PF1 ("
     }
    ],
    "role": "integrator",
@@ -11758,8 +11763,8 @@
    "started": "2026-12-07T02:20:39Z",
    "status": "active",
    "title": "I5 integrator: next preview slice train/dv5b-pre from Drone View 5 6a0a960",
-   "turns": 3,
-   "updated": "2026-12-07T02:56:31Z",
+   "turns": 4,
+   "updated": "2026-12-07T03:19:59Z",
    "used_by": []
   }
  ],
