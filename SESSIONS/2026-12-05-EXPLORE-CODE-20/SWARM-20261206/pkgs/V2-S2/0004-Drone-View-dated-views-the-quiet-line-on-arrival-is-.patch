@@ -1,0 +1,28 @@
+From 45507e39e144894dea1913d1f23922f5c528525d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:23:52 +0000
+Subject: [PATCH 4/8] Drone View dated views: the quiet line on arrival is a
+ status for screen readers, as the core's note line is (role="status"; V2-S2)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-dated.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/pilot-dated.js b/tools/explore/theme/pilot-dated.js
+index d543f05..57f803d 100644
+--- a/tools/explore/theme/pilot-dated.js
++++ b/tools/explore/theme/pilot-dated.js
+@@ -278,7 +278,7 @@
+         btn('newer', '›', 'Newer picture', c.i <= 0) + btn('off', '×', 'Back to the basemap') + '</div>';
+     } else if (S.prompt && S.prompt === S.here) {
+       html = '<div class="p-dated" role="group" aria-label="Dated pictures of this site" data-p-dated="prompt">' +
+-        '<span class="p-dated-t">Dated pictures of this site: ' + esc(counts(shown())) + ' (' + WORDS.notLive + ')</span>' +
++        '<span class="p-dated-t" role="status">Dated pictures of this site: ' + esc(counts(shown())) + ' (' + WORDS.notLive + ')</span>' +
+         btn('show', 'Show', 'Show the dated pictures of this site') + btn('dismiss', 'Not now', 'Not now') + '</div>';
+     }
+     if (!html) { if (el) { P.hud('bottom:dated', null); el = null; } return; }
+-- 
+2.43.0
+
