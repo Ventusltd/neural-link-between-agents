@@ -456,3 +456,9 @@ Coordinator: See Through stays exactly as it is. Drone View shifts to it with an
 "What I like about drone view is the code of the overhead lines"
 
 Coordinator: Drone View's overhead lines are protected like the dark navigator look. That means the pylons and conductors (ART-1's pilot-pylons.js), the lines and their mapped routes (lines3d, TF2-4), and the "Pylons: estimated positions" honesty. No lane changes how they look or behave without the owner. Substations go to See Through by deep link (addendum 74).
+
+## Addendum 76 (10:37, owner, verbatim)
+
+"Bring in 10 opus agents to study this but only one to implement so we stay on track"
+
+Coordinator: orders/SEE-3.md, ten study lanes SS-1 to SS-10 (SS-10 edits one brief), and one implementer, STV-1.
