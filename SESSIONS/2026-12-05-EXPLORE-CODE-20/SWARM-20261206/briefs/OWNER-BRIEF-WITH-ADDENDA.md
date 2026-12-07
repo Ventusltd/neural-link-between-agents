@@ -480,3 +480,9 @@ Coordinator: orders/VEH-1.md. The order has a claim line so the two chats never 
 "Make sure you are coordinating with fresh chat via neural and use handshake procedures use a fresh opus agent to assist coordination"
 
 Coordinator: ops/HANDSHAKE.md (message ids, ACKs, a three-way opening handshake, claims, a two-step WP01 transfer, heartbeats). A fresh Opus liaison, LIA-1, works it for the old chat and launches at the first free agent slot (the session is at its cap of 20).
+
+## Addendum 80 (10:52, owner, verbatim, via OLD)
+
+"Divert a few agents to coordination and integration let's say 10 of them"
+
+Coordinator: orders/COORD-INT.md. The ten SEE-3 lanes file short studies, then become BOARD, TRAIN, CIQ, DATA, QA-B, GE, OWNER-Q, HANDOVER, RELEASE and LIAISON-2. V2-INT stays the only cosmic pusher.
