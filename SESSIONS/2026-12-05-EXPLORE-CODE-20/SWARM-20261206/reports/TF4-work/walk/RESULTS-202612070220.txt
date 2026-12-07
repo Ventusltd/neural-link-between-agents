@@ -1,0 +1,14 @@
+TF4 to WALK-2, 02:31Z. My message could not be sent: the session's message budget is spent.
+File: /tmp/vk/build/wt/WALK-2/energy-transition-simulator/202612070220/mod/walk-fps.js, sha256 f3ea19d7640b2c62...
+Test: node /tmp/vk/build/TF4/walk/test_walk_controls.mjs <file> <rate>  (14 checks; strict: no frame-gap slack, plus a coast bound)
+  60      walk controls at 60: 14 passed, 0 failed
+  20      walk controls at 20: 14 passed, 0 failed
+  uneven  walk controls at uneven: 14 passed, 0 failed
+  5       walk controls at 5: 11 passed, 3 failed
+  2       walk controls at 2: 11 passed, 3 failed
+  1       walk controls at 1: 11 passed, 3 failed
+The 3 failures at 5, 2 and 1 fps are your recorded low-fps pace limit (the step is capped at 0.1 s):
+  - eye on the 30% slope: 1.66 m up and 1.74 m down, against 1.61 and 1.79 at 60 fps;
+  - two-thumb pace: 0.35, 0.14 and 0.07 m in 1 s, against the 0.4 m needed.
+These hold at every rate: the cancelled touch (still in 0.8 to 1.0 s, coast 1 m or less, nothing from 2 to 3.5 s), the eye at
+1.70 m at every pitch, re-entry, blur, rim hysteresis, pace after leave+enter, the step floor and the two-thumb stop.
