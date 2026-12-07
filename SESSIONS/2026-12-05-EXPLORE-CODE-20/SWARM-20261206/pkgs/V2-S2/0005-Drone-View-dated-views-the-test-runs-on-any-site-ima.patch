@@ -1,0 +1,67 @@
+From 7ce051f92980a37aba8259cd6f19da5ae6d64963 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:37:55 +0000
+Subject: [PATCH 5/8] Drone View dated views: the test runs on any site-imagery
+ generation (DATED_FIXTURE), and the index address names the merged import
+ (V2-S2)
+
+- headless/test_dated_views.mjs: DATED_FIXTURE=<folder> runs all 47 checks on that generation. On drone-view's
+  imagery/sites/202612070325-47741748570 (V2-S1's import of pilot run 47741748570, pull request 10, commit 30acc521; index
+  and the two manifests, manifest SHA-256 equal to the index's): 47 checks passed, as on the fixture.
+- pilot-dated.js, comments only: INDEX_URL stays null while drone-view's imagery/current.json names no generation; it is
+  set, pinned by commit, in the same reviewed change that names the generation there. Previews use ?dated=.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/headless/test_dated_views.mjs |  4 +++-
+ tools/explore/theme/pilot-dated.js                | 11 +++++++----
+ 2 files changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/tools/explore/theme/headless/test_dated_views.mjs b/tools/explore/theme/headless/test_dated_views.mjs
+index 9c01b0a..a7a6c19 100644
+--- a/tools/explore/theme/headless/test_dated_views.mjs
++++ b/tools/explore/theme/headless/test_dated_views.mjs
+@@ -29,7 +29,9 @@ import { suite, assert } from './check.mjs';
+ const HERE = path.dirname(fileURLToPath(import.meta.url));
+ const THEME = process.env.PILOT_THEME ? path.resolve(process.env.PILOT_THEME) : path.resolve(HERE, '..');
+ const MODULE = path.join(THEME, 'pilot-dated.js');
+-const FX = path.join(HERE, 'site-imagery-fixture');
++// DATED_FIXTURE=<folder of a site-imagery generation> runs every check on that generation (index.json and the two pilot
++// manifests), for example drone-view's imagery/sites/202612070325-47741748570 (V2-S1's import of the same run)
++const FX = process.env.DATED_FIXTURE ? path.resolve(process.env.DATED_FIXTURE) : path.join(HERE, 'site-imagery-fixture');
+ const t = suite('dated views of a site (Sentinel-2 pictures and the change picture over the basemap)');
+ t.ok('pilot-dated.js is in this tree', () => assert.ok(fs.existsSync(MODULE), 'no pilot-dated.js'));
+ 
+diff --git a/tools/explore/theme/pilot-dated.js b/tools/explore/theme/pilot-dated.js
+index 57f803d..63873f6 100644
+--- a/tools/explore/theme/pilot-dated.js
++++ b/tools/explore/theme/pilot-dated.js
+@@ -14,9 +14,9 @@
+      without a capture date or without its licence line is not offered. Every label says "not live".
+    - The data: a data-grid-gb site-imagery generation (siteimg/manifest.py, schema data-grid-gb.site-imagery.v1). Its
+      index.json lists the boxes; each box's manifest.json lists its views with files, dates, sources, licences and
+-     SHA-256. Read from ?dated=<url of index.json>, else from INDEX_URL below. INDEX_URL is null until the drone-view data
+-     pull request (V2-S1) is merged and its address pinned by commit: until then nothing is fetched and the panel says
+-     that no dated pictures are published yet. ?dated=0 and ?offline=1 fetch nothing. ?dated= reads only from this site or
++     SHA-256. Read from ?dated=<url of index.json>, else from INDEX_URL below. INDEX_URL stays null while drone-view's
++     imagery/current.json names no generation (nothing there is live yet): nothing is fetched and the panel says that no
++     dated pictures are published yet. ?dated=0 and ?offline=1 fetch nothing. ?dated= reads only from this site or
+      from Ventus Ltd's own published repositories, so a link cannot dress another host's pictures as dated views.
+    - Lazy. This file loads when the camera first comes below 20 km (a pilot-lazy meta; never in the first load). The
+      index loads once; a box's manifest when the camera is over the box below 6 km; picture files only for the view that
+@@ -35,7 +35,10 @@
+   if (P.module) P.module('dated', { version: '1', owner: 'V2-S2', title: 'Dated views' });
+ 
+   // ---------------------------------------------------------------- where the pictures come from
+-  // The generation's index.json, pinned by commit, once V2-S1's drone-view data pull request is merged. Until then: none.
++  // The generation's index.json, pinned by commit. V2-S1 imported pilot run 47741748570 into drone-view (pull request 10,
++  // commit 30acc521, imagery/sites/202612070325-47741748570), and drone-view's imagery/current.json names it only when it
++  // goes live: this line is set in the same reviewed change, never ahead of it. Previews: ?dated=<that index.json on
++  // GitHub raw at the commit>. Until then: none.
+   var INDEX_URL = null;
+   var INDEX_SCHEMA = 'data-grid-gb.site-imagery-index.v1';   // from siteimg/__init__.py
+   var SITE_SCHEMA = 'data-grid-gb.site-imagery.v1';          // from siteimg/__init__.py
+-- 
+2.43.0
+
