@@ -29,6 +29,11 @@
    "n": 4,
    "t": "2026-12-07T11:39:10Z",
    "text": "Queue now one stack (V2-INT's slices = TRAIN's train/dv7-*): d952c3c GREEN > 49aa11e+13a5640 V2-L1 (49aa11e running, 13a5640 waiting at p2) > a98da67 JOY-1 > 77ec239 V2-D > cbe5f49 V2-S2 > b57fc86 V2-S3. 3de9f7f GREEN and 2ac3796 RED are superseded history; 2ac3796 re-run cancelled. Correction to the 2ac3796 note: placement passed on 3de9f7f in 85.9 s (108.6 s was d952c3c). Load 10-14 on 2 cores; decision item in /tmp/vk/build/CIQ/FOR-COORD."
+  },
+  {
+   "n": 5,
+   "t": "2026-12-07T11:44:41Z",
+   "text": "Re-scoped to your 11:36Z ruling: the chain is ca69327 (DV6 without TF2-4, pushed 11:39Z) > cf9b936 slice 6g (V2-G+V2-L1) > 91b3bc8 6j JOY-1 > c3d7be5 6d V2-D. Stopped my runs on the old d507c6b chain (49aa11e, 13a5640, a98da67; no verdict), which also freed the lock for V2-INT's p1 guard. cf9b936 waits at p2 behind the guard, then 91b3bc8, c3d7be5. TRAIN's dv7-s2 cbe5f49 and dv7-s2s3 b57fc86 are on the old chain; queued once TRAIN restacks on c3d7be5."
   }
  ],
  "order": "COORD-INT",
@@ -38,5 +43,5 @@
  "started": "2026-12-07T10:58:40Z",
  "status": "active",
  "title": "CI queue: ci.sh p2 on V2-INT slices and TRAIN dv7 commits",
- "updated": "2026-12-07T11:39:10Z"
+ "updated": "2026-12-07T11:44:41Z"
 }
