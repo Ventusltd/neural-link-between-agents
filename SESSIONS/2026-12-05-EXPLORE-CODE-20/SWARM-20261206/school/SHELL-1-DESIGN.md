@@ -1,6 +1,6 @@
 # SHELL-1 design: a bulletproof Drone View shell and its cartridges
 
-Lane IG6, for owner addendum 65 ("make the shell bullet proof and heavily modularise so we can build it"). This note was written at 02:10Z on 7 December. It works in cosmic, where the pointer, the sealed generations and the gate already live (the coordinator's ruling after addendum 66). It is the GridAtlas way, applied to Drone View: a small shell that rarely changes, cartridges that change one at a time, a pointer that decides what is live, and a gate in front of every step.
+Lane IG6, for owner addendum 65 ("make the shell bullet proof and heavily modularise so we can build it"). This note was written at about 01:45Z on 7 December. It works in cosmic, where the pointer, the sealed generations and the gate already live (the coordinator's ruling after addendum 66). It is the GridAtlas way, applied to Drone View: a small shell that rarely changes, cartridges that change one at a time, a pointer that decides what is live, and a gate in front of every step.
 
 ## 1. The parts, side by side with GridAtlas
 
