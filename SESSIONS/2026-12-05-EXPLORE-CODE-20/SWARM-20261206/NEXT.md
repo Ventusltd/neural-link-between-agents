@@ -43,12 +43,11 @@ Named: homepage listing Z2; morning summary I4; TF4 works under GE1 on the walk 
 - **Release**: live 7fde555 until the 05bac4e deploy ends. drone-view-browser 47724064266 running (WebKit run 2). WebKit stays unproven until it is green.
 - **A (ENGINE-1)**: ART-1 has the facade, design note 0bd6bbd and its bench. D7's engine merge is 06d7a89. TF1-2 is ground, TF2 is placement (5 sites). FX1 has its pivot order: phone budget on the engine.
 - **B (LiDAR)**: data-grid-gb #16 merged; rerun 47722099392 in progress. Still not written: the interface from LiDAR height to pylon and substation height, with the label. TF20 labels.
-- **C (walk)**: GE1 resumed about 00:14Z on the walk study (dated build 202612062324). TF7 is on walk navigation. TF4 conflicts on 4c (cut on train 5; IG4 noted it) and needs re-cutting or moving to GE1's build. TF20 found "ground 0.0 m" when terrain is unknown in GE1's walk mode, and has a patch ready.
+- **C (walk)**: GE1 resumed about 00:14Z on the walk study (dated build 202612062324). TF7 is on walk navigation. TF4 works under GE1 on the walk build. TF20 found "ground 0.0 m" when terrain is unknown in GE1's walk mode, and has a patch ready.
 
 ## Stuck or at risk
 - ci.lock: 9 runs at 00:45Z (IG5-gate 30 min, ART-1 30 min, TF4, TF8, TF20, TF2, TF15, I3 p2, IG4). Between 02:00 and 03:00 the freeze needs I3 at p1. Testers' ci.sh after 02:00: only for Drone View 5 packages.
-- No one is named for the homepage listing (Z1 had it before finishing). Name Z2.
-- No one is named for the plain-words morning summary (suggest I4).
+- **TR06 ground is the tightest item**: four steps (workflow run, release, unpack step, default-on gate) and a label, all by 02:30. If the lidar-tr06 run has not started by 01:30, it will miss Drone View 5.
 
 ## The next ten moves, in order
 1. I4 reads back the 05bac4e deploy: sealed generation and pointer served, Drone View unchanged.
@@ -58,6 +57,6 @@ Named: homepage listing Z2; morning summary I4; TF4 works under GE1 on the walk 
 5. I3: train/5-vr assembled from 02:15, freeze at 03:00, trains/5.md.
 6. LIDAR-1: when 47722099392 ends, a one-page interface (height in, pylon or substation out, label) for Drone View 6, plus labels for Drone View 5.
 7. GE1: first dated walk build behind PR 253, published in Grid Explorer tonight (stream C ships there).
-8. TF4: re-cut on 4c or move to GE1's walk build.
+8. LIDAR-1: start the lidar-tr06 run for TR06 now (GitHub Actions has the network the sandbox lacks), then the release and the unpack step for Drone View 5.
 9. Z2: homepage listing and LIVE-LOG for Drone View 5. The publish push ends before 03:41Z.
 10. I4: read back after the 03:41Z rebuild, then the morning summary.
