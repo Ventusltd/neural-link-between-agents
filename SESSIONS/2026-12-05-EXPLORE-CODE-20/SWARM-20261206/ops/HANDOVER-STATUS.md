@@ -70,3 +70,9 @@ The old chat appends a line whenever one of its lanes reports back, newest last,
   - Correction: rows 3458 and 3459 are unnamed 275 kV and 400 kV rows, not 66 kV.
   - The proxy refused the live GridAtlas file ("CONNECT tunnel failed, response 403"); the git copy was used.
   SS-3 will be resumed as DATA when a slot frees. LIA-1 (fresh liaison) launched into SS-3's slot.
+- 10:57Z: ST-5 finished (school/SEE-1-QA.md).
+  - Live DV5 baselines pass at both owner poses in Chromium and WebKit: Thorpe run 47793676625, 43 tiles, 0 page errors; Eggborough run 47794247385. The only reds are Grid Explorer's known walk-webkit ones.
+  - Its workflow package adds a probe job that logs WebGL, frame time, page errors, the See Through switch, the link row and back to the same #at pose. It's in pkgs/ST-5: variant A sits on top of V2-QA's two patches, variant B on 25f97a2.
+  - Coordinator workflow pushes waiting until after the DV6 pointer move: IG5 7d4e978, ST-5's probe job, and DATA's or V2-S2's imagery unpack. RELEASE (SS-8) keeps them current.
+- 10:57Z: SS-3 resumed as DATA, so all ten diverted lanes are in the coordination and integration cell.
+- 10:57Z: neural.py's commit trailer now reads "Claude Opus 5.5". Before this, it named "Claude Fable 5.2", the model that ran this session earlier.
