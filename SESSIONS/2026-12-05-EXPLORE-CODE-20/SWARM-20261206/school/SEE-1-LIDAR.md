@@ -1,6 +1,6 @@
 # SEE-1-LIDAR: would newer LiDAR help? (ST-4)
 
-ST-4, the LiDAR lane of SEE-1. 7 December 2026, 09:36Z to about 10:45Z. Order: orders/SEE-1.md.
+ST-4, the LiDAR lane of SEE-1. 7 December 2026, 09:36Z to 10:20Z. Order: orders/SEE-1.md.
 Read only: nothing was changed in any code or data repository, and nothing was dispatched.
 
 The owner, verbatim: "maybe newer lidar images will help?"
