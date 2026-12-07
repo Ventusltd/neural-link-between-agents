@@ -38,5 +38,27 @@ https://github.com/Ventusltd/drone-view/pull/12. Branch `imagery/current-2026120
 - DATA writes the drone-view pointer PR and the workflow patch.
 - V2-S2 changes only pilot-dated.js: `INDEX_URL = '../../site-imagery/index.json'` in its reviewed change, plus the per-view caveats read from `../../site-imagery/current.json` and shown on screen. V2-S2 writes no pointer PR and no workflow patch.
 
-## 4. Still to come in this note
-V2-L3's drone-view PR #11 check, and the budget table against drone-view docs/BUDGET.md.
+## 4. V2-L3's drone-view PR #11 (LiDAR substations, data only): checked, ready to merge from the data side
+https://github.com/Ventusltd/drone-view/pull/11, at 41a1c89 on base 1c6697e. My check is posted on the PR (issuecomment-7480314197).
+- **Same bytes:** all 20 data files and site manifests have the same git blobs as data-grid-gb main ad65a33 (`lidar-substations/202612070303-47738562099/`). The extra top-level `manifest.json` is drone-view's own generation manifest.
+- **Clean merge** of main 8021215 + #11 + #12 locally:
+  - importer verify ok; size guard GREEN; node 7 of 7; Python OK.
+  - #11's own checks are green on 41a1c89.
+- **Merge order:** #11 and #12 touch different files, so either order works. Merge #11 with a merge commit, as V2-L3 asks. lidar/current.json is unchanged and nothing reads the folder.
+- **Holds:** V2-L2's satellite verdict is still due, and the massing layer holds every site until it comes.
+
+## 5. Budget check against drone-view docs/BUDGET.md (main 8021215 + #11 + #12, size guard)
+| area | line | used | sub-allowances (README) |
+|---|---|---|---|
+| Code | 50 MB | 0.20 MB | |
+| Search plane | 300 MB | 4.82 MB | |
+| Drawing tiles | 200 MB | 0.00 MB | |
+| LiDAR | 300 MB | 23.60 MB (TR06 19.14 + substations 4.46) | TR06 terrain 18.97 of 20 MB; **pilot substations 4.46 of 5 MB (89%) for 3 of 5 sites** |
+| Site imagery | 50 MB | 12.46 MB | 6.09 and 6.30 MB of 8 MB a site; 12.45 of 20 MB a generation |
+| Headroom | 100 MB | 0 | |
+| **total** | **1,000 MB** | **41.08 MB in 1,301 files** | largest file 1.81 MB (limit 50 MB) |
+
+- **Meshes:** they are 79% of the substations generation. Without them the three sites average 0.30 MB, inside the README's 150-700 kB estimate. With them: Bicker Fen 2.39 MB, Thorpe Marsh 1.72 MB, Cleve Hill 0.33 MB.
+  - The proposed next run (six more rows, after 00:00Z 8 Dec) would overrun the 5 MB pilot allowance as a second immutable generation, if meshes stay. The 300 MB line still has room.
+  - Decide before that run: revise the allowance in lidar/README.md, or leave the meshes out (the national line already says "no mesh").
+- **The published site** (drone-view AGENTS.md: "any published site stays below 1 GB"): cosmic's latest github-pages artifact is 111,402,166 B compressed (run 47793019478). The patch adds about 12.4 MB of PNG and JSON, which do not compress further.
