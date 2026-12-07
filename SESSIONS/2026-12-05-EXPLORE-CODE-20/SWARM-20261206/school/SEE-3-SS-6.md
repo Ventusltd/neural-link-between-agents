@@ -20,9 +20,9 @@ live generation 202612062355 (git show only); Explore Code's 5 December cut and 
 | A substation | See Through: its 3D model | See Through takes a substation by identity today. No link from Drone View yet: STV-1 builds it |
 | An overhead line | Stay in Drone View: its pylons and wires | GridAtlas cards already open Drone View at a place ("3D", same tab) |
 | A cable (underground) | Stay in Drone View (a still line, no towers); the whole route is GridAtlas | "‹ Map" and "Open this place in GridAtlas (2D map)", same tab, by place |
-| A project or REPD site | Pipeline News for the record; GridAtlas for the place and its nearest substations | GridAtlas by REPD number, from Pipeline News MAP and Drone View's REPD card (new tab). No link into one Pipeline News project yet |
+| A project or REPD site | Pipeline News for the record; GridAtlas for the place and its nearest substations | GridAtlas by REPD number, from Pipeline News MAP (same tab on a phone) and Drone View's REPD card (new tab). Pipeline News opens on a name search (`?q=`), not on one project by its REPD number |
 | A site to walk | Grid Explorer: first person on LiDAR ground | "Walk here in Grid Explorer", same tab. Live Drone View 5 opens it in map view; the walk-and-back version is on main, not live |
-| A data record | The app that holds it: GridAtlas (an asset), Pipeline News (a project), Explore Code (the code and data files) | Explore Code section pages: yes. An asset: by place only. A project: no |
+| A data record | The app that holds it: GridAtlas (an asset), Pipeline News (a project), Explore Code (the code and data files) | Explore Code section pages: yes. An asset: by place only. A project: by name search only |
 
 Never send a line or a cable to See Through. It stands towers on every line it captures, cables included: 20,118 of
 56,085 towers nationwide stood on ways tagged power=cable (ST-1, SEE-1-SEETHROUGH.md section 1.4).
@@ -40,7 +40,7 @@ Never send a line or a cable to See Through. It stands towers on every line it c
 | GridAtlas, a REPD project and its vicinity | `https://ventusltd.github.io/gridatlas/atlas/?repd_ref=<R>&project=..&technology=..&capacity_mw=..&latitude=..&longitude=..&zoom=12&journey=vicinity&origin_type=repd&origin_id=repd:<R>&radius_km=10&name=..` | Pipeline News map-entry.mjs:16; automation/journey_entry_ui/20261118/model.mjs |
 | Grid Explorer, walk here | `https://globalgrid2050.com/energy-transition-simulator/202612070220/overlay.html?lon=..&lat=..&bearing=..&walk=1&back=<Drone View address with #at>` | mod/walk-here.js:1-8 |
 | Explore Code, a section | `https://code.globalgrid2050.com/explore-code/s/<n>.html` | pilot-lightning.js:221 |
-| Pipeline News, the register | `https://globalgrid2050.com/uk_renewables_pipeline/202611280922/` (it reads only `?sort=`) | repd-liquid.mjs:96 |
+| Pipeline News, the register searched | `https://globalgrid2050.com/uk_renewables_pipeline/202611280922/?q=<text>&technology=<t>` (search and filters, not identity) | scripts/plugins/projects-v9-8.js:370-380 (found by SS-1) |
 
 ## What each app does best, and what it hands on
 
@@ -59,7 +59,8 @@ Never send a line or a cable to See Through. It stands towers on every line it c
   3D. It cannot open a substation by identity: its receiver's only identity is the REPD number
   (deep-link-receiver-manifest.json: "EXACT_REPD_REF_ONLY"), and no live module reads `node=`.
 - **Pipeline News.** Best: the project register (REPD gauges and list, news, the A4 report with legal evidence) and MAP,
-  which hands a project to GridAtlas by REPD number. Hands on: maps. Nothing opens one project from its own address.
+  which hands a project to GridAtlas by REPD number. Hands on: maps. Its address opens a search (`?q=`) and filters, but
+  not one project by its REPD number.
 - **Explore Code.** Best: the code and data behind every drawing (1,196,463 lines from 69 repositories in 1,927 section
   pages, each file with a plain-English synopsis and its exact lines). It hosts Drone View, and its See Through mode
   already opens See Through by name, in an overlay or a new tab (SEETHROUGH.md). Hands on: the grid itself.
@@ -86,7 +87,7 @@ Never send a line or a cable to See Through. It stands towers on every line it c
 - Back is the phone's Back. See Through's own X goes to the Kuiper unless the visitor came from its own host
   (descent.js:1005-1011), so from Drone View it does not return. Say "Back returns here" in Drone View.
 - Same tab follows the Drone View and GridAtlas pair (NAVIGATE-CONTRACT.md section 6: "Both open in the same tab
-  (`location.assign`), so Back returns"; "‹ Map"; GridAtlas's "3D"; Walk here).
+  (`location.assign`), so Back returns"; "‹ Map"; GridAtlas's "3D"; Walk here), and Pipeline News's MAP on a phone.
 
 ## The next three links, later
 
@@ -98,9 +99,9 @@ Never send a line or a cable to See Through. It stands towers on every line it c
    lane): "fly the lines here in Drone View" at the same substation. Visitors who start in See Through (homepage, Kuiper,
    Explore Code) reach the overhead lines, and those who came from Drone View get a real way back.
 3. **Pipeline News: open one project from its REPD number**, in a new dated edition under its own release rules. Then
-   Drone View's REPD card and lightning list can send the visitor to the record. Today Drone View's "Open in Pipeline
-   News" goes to the older edition 202611221850 with `?technology=solar&q=<name>` (pilot-lightning.js:243, :445), which
-   no Pipeline News module reads, so by the code it lands on the front page (not browser-checked).
+   Drone View's REPD card and lightning list can send the visitor to the record itself. Today Drone View's "Open in
+   Pipeline News" sends a name search, `?technology=solar&q=<name>`, to the older edition 202611221850
+   (pilot-lightning.js:243, :445); a name can match more than one project.
 
 Not a build, a release step: Walk here's `walk=1` and "‹ Back to Drone View" are on cosmic main (b6b0054, Grid Explorer
 202612070220) but not in live Drone View 5 (a6ce9a7 still names 202612062324, map view only). They go live with the next
@@ -113,9 +114,13 @@ pointer move.
   Eggborough 2057 is one) and 3,356 not recorded (ST-2). See Through raises an open-air compound by rule on every row.
   Addendum 17 says nothing that cannot be seen animates; addenda 71 and 74 say use See Through as it is. Recommendation:
   offer the link on all 5,800 rows with SEE-2's honest label, adding "mapped as indoor or underground" on hidden rows.
-- Tab: Pipeline News's MAP opens a new tab (map-entry.mjs:16, `target='_blank'`); Drone View and GridAtlas open each
-  other in the same tab. SEE-2 chose the same tab. Drone View itself mixes them: "‹ Map" and GO's row in the same tab;
-  substation find, the REPD card and the lightning list in a new tab (pilot-subfind.js:352). SS-1's lane.
+- Tab: Pipeline News's MAP is a new tab on a desktop and the same tab on a phone ("Opens the grid map in this tab. Use
+  Back to return to these results.", automation/mobile_map_ui/20261118-v942/navigation.mjs:1-14, found by SS-1);
+  Drone View and GridAtlas open each other in the same tab. So the same tab matches the estate on phones, as SEE-2 chose.
+  Drone View itself mixes them: "‹ Map" and GO's row in the same tab; substation find, the REPD card and the lightning
+  list in a new tab (pilot-subfind.js:352). SS-1's lane.
+- Correction, 11:10Z: the first filing said Pipeline News's MAP always opens a new tab and that Pipeline News reads only
+  `?sort=`. Both were wrong: my search left out its scripts/ folder. SS-1's section A has the right account.
 - The name link `#sub=Thorpe%20Marsh` lands on row 3446 (66 kV), not the 400 kV station (row 530); 91 names are shared
   by 213 rows. The identity link avoids both.
 - No tool refused anything in this lane.
