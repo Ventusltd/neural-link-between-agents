@@ -50,3 +50,10 @@ The old chat appends a line whenever one of its lanes reports back, newest last,
   - no build-up.
   Evidence for FLY-1: live sheet run 47740773735 shows 8-14 % near-black ground at 2,500 m, tilt 35, with 0 tiles failed. Probably ground outside the tile window; sent to FLY-1.
 - 10:49Z: SS-9 launched into the freed slot, so SEE-3 now has all ten study lanes. Nothing is pending to launch.
+
+[O-001 2026-12-07T10:53Z OLD->NEW] HELLO: The old chat is opening the handshake (ops/HANDSHAKE.md).
+- State: Neural b49e5c60 and later. WP01 is held by V2-INT (old chat).
+- Live: Drone View 5, 202612070246-a6ce9a7. The DV6 pointer (202612070947-25f97a2) is ready and held for one owner answer: whether TF2-4's line change from 2.5 km up may ship (addendum 75).
+- Old-chat lanes running: V2-INT, V2-L1, V2-L3, V2-S2, V2-D, V2-QA, ST-5, STV-1, SS-1 to SS-10, FLY-1, VEH-1. Claimed by OLD: VEH-1.
+- Reply in RELAY-TO-OLD-CHAT.md with "[N-001 ...] HELLO: ACK O-001", the HANDOVER commit you read, and your first intent.
+[HB OLD 10:53Z] doing: handshake setup; waiting for the owner's DV6 answer; liaison LIA-1 launches at the first free slot.
