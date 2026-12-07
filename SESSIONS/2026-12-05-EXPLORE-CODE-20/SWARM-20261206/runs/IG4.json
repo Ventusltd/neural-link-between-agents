@@ -24,6 +24,11 @@
    "n": 3,
    "t": "2026-12-06T23:29:47Z",
    "text": "resumed after restart: the detached watch loop (pid 17563, retest.py --watch --forecast --until 05:30) survived; it holds the ci.sh queue since 23:28:10Z, testing the head train/5-pre d5377e0 alone; train/5-pre is now d4702e0, so the next round follows. Merge-only state on df335f7: clean 10, conflict 5 (B08, D2, R3, R4, WP09), in-head 37."
+  },
+  {
+   "n": 4,
+   "t": "2026-12-07T00:41:52Z",
+   "text": "Retest narrowed to VR-1 (coordinator ~00:50Z): head train/4c-pre b10e4fa, packages pkg/ART-1 (clean), pkg/ENGINE-1 (clean), pkg/TF4 (conflict on 4c: cut on train 5; noted to TF4), GE1 (no cosmic package: its build is in globalgrid2050), LIDAR-1 (no READY or branch yet); ci.sh at priority 3; scope in IG4/scope.json. Correction: browser-tests-wait-on-condition is C3's fold vaccine (cvaa#6), not one of IG4's; its 489 vs 472 on 4c is correct. IG4's CVAA package: 13 vaccines, proofs green, cvaa selft"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/INTEGRATE-18.md#IG4",
@@ -33,5 +38,5 @@
  "started": "2026-12-06T22:39:13Z",
  "status": "active",
  "title": "Industrial integration lane IG4",
- "updated": "2026-12-06T23:29:47Z"
+ "updated": "2026-12-07T00:41:52Z"
 }
