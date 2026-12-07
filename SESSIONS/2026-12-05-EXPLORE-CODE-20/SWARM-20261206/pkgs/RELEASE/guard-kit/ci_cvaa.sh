@@ -19,7 +19,7 @@
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TREE="${1:?usage: ci_cvaa.sh TREE}"
-SHA="${CI_CVAA_SHA:-c9ca48dbec16e5e3f0a3492ca86f084b16402e74}"
+SHA="${CI_CVAA_SHA:-86ba655a4c441867b6e980e892b0d1f1befa82ea}"
 REPO="${CI_CVAA_REPO:-/home/claude/src/cvaa}"
 BASE="${CI_CVAA_BASELINE:-$HERE/ci_cvaa_baseline.tsv}"
 t0=$(date +%s)
