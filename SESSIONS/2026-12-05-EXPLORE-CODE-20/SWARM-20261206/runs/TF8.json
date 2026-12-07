@@ -50,6 +50,11 @@
    "n": 8,
    "t": "2026-12-07T01:16:19Z",
    "text": "FINDING (for Z2, I3, ART-1): train/4c-pre builds pylons at 25 km and hides them at 2.5 km. b10e4fa at 25 km (level of detail 4): towers in 17 of 20 sites, 535 in all (Abham: 44 towers, 39 spans, 630 segments, why ''); at 2.5 km (level 2): none, why 'level of detail'. Cause: pilot-budget.js's district tier allows towers (caps.towers wins over the lod > 1 test in pilot-pylons.js line 503). ART-1 1a87786 sets that tier back to towers: false, towerSeg 0; that change is not in train/4c-pre 6405368 or"
+  },
+  {
+   "n": 9,
+   "t": "2026-12-07T01:16:37Z",
+   "text": "Correction to note 361e0a5's last line: not a vaccine: TF8 has not written one tonight (VR-1 keeps lanes on the model, LiDAR and walk). A data-only check could hold it (pylon segments 0 whenever the level of detail is 2 or more, on A2's headless harness), offered to IG4."
   }
  ],
  "order": "TESTFIX-20",
@@ -59,5 +64,5 @@
  "started": "2026-12-07T00:12:42Z",
  "status": "active",
  "title": "Find by name, postcode, project, typo",
- "updated": "2026-12-07T01:16:19Z"
+ "updated": "2026-12-07T01:16:37Z"
 }
