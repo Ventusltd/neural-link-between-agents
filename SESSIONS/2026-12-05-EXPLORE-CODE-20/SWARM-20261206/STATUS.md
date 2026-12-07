@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 04:11Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 04:47Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View 5 is live since 03:13:57Z** (GitHub clock), by a pointer commit (cosmic 5e6c11a). The live generation is 202612070246-a6ce9a7; the previous one, 202612070045-05bac4e (4b), stays published as the way back. Evidence: deploy run 47740773785's log says "live 202612070246-a6ce9a7". The fast path took 1 min 25 s from push to deploy. **Read back at 03:18 to 03:19Z** by IG5's live check (run 47741365844, GitHub's phone browsers, real network): the served build.json names a6ce9a7 in both Chromium and WebKit; satellite tiles load (76 and 64, none failed); the credit names Esri; the picture is not black (65% and 73% of pixels lit); no page errors. An earlier live job (run 47740773735) read the page 20 seconds before the deploy finished, so it saw 4b. Read back again at 04:02Z (run 47746301105): still a6ce9a7, in both engines. I4's own page reads need an approval that nobody can give tonight.
@@ -37,6 +37,9 @@ Kept by I4. Updated 04:11Z, 7 December (machine clock, which equals GitHub's). I
 - TF4 has stopping journeys green at 60, 20 and uneven frame rates. It reproduced a "creep" upward during the look-round after arrival at Cleve Hill, which comes from the orbit around the nose point.
 - TF7 is testing flying to a target by hand at 2, 20 and 200 km.
 
+### The bulletproof shell (owner, 01:33)
+- SHELL-2: built and tested, not live. A part that fails switches off alone with a note while the rest runs; the shell starts with no parts; a change to the shell itself needs a written reason; the first piece of pilot.js is moved out unchanged. ci.sh and the vaccines are green on 51db00f; drawing identical at 156 of 156 views (his dark view included); MOD-1 144 of 144. It rides the next release (I5's candidate d027a44).
+
 ### Testing across all three
 - TF8 keeps fixed-pose picture sheets at 20 sites, before and after each package.
 - IG5's first GitHub run in phone browsers: Chromium 24 passed and 12 failed; Safari's engine 19 passed, 16 failed and 1 flaky. Most Safari-only reds are tests using a Chrome-only tool, so the test is at fault, not the page. IG5 is sorting the rest.
@@ -50,7 +53,7 @@ Kept by I4. Updated 04:11Z, 7 December (machine clock, which equals GitHub's). I
 1. Accept GridAtlas generation 202612062355 (his V9.216 with the Drone View 3D button), made live by the coordinator under delegated authority, or say "revert" (one commit: revert 1bccceba).
 2. Try live Drone View 5 on the phone, and above all say whether the pylons stand on the iPhone (unproven in Safari's engine). If anything is worse than 4b, one revert of 5e6c11a brings 4b back in about a minute.
 3. Tap the permission prompts waiting on the phone (the agents' page-reading tool is waiting for approval to read the live site).
-4. The owner's morning note is in MORNING.md (I4), to be final before 05:15Z.
+4. The owner's morning note is final in MORNING.md (I4, commit c9d8087, 04:47Z, 400 words, checked line by line by H3 against the run logs).
 5. Older questions still open (licence notices, hidden substations, offshore platforms): INDEX points 1, 8, 9, 11 and 20.
 Done tonight: the CVAA vaccine fold, GridAtlas pull requests 171 and 172, then generation 202612062355.
 
