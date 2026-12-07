@@ -1,4 +1,4 @@
-# CONTEXT: what we are doing tonight, and why (kept by H3 01:41Z to 05:15Z, after H1; last updated 04:56Z, 7 December, machine clock = GitHub's clock)
+# CONTEXT: what we are doing tonight, and why (kept by H3 01:41Z to 05:15Z, after H1; last updated 04:54Z, 7 December, machine clock = GitHub's clock)
 
 One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact; this page is about intent. The owner said good night at 01:40, then wrote at 03:26Z ("Push it", for the drone-view search store), so he may be awake: anything for him in plain words, with the evidence.
 
@@ -33,7 +33,7 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 11. Pointer rule (01:30Z): the pointer never moves to a generation with an open red unless LIVE-LOG names the red, the reason and the picture, judged on IG5's GitHub sheet (real satellite), never a sandbox picture.
 12. Neural first; no force pushes; nothing secret or personal in public repos; anything for the owner in plain words.
 
-## Where things stand (04:56Z)
+## Where things stand (04:54Z)
 - **Live:** Drone View 5 = generation 202612070246-a6ce9a7, by pointer 5e6c11a (pushed 03:12:31Z; deploy 03:13:57Z; ruling LIVE-LOG 03:10Z). Read back on the public page by GitHub runners in both engines (sheet jobs 03:14Z; opening view 03:17Z: Esri tiles, not black, no page errors). The previous version, 4b (202612070045-05bac4e), is kept; going back is one pointer revert. GridAtlas 202612062355 with the "3D" button. Grid Explorer: homepage and latest/ still 202612062324; 202612070054 (walk fixes) published, not linked. The server restarted about 03:14Z (machine clock); lanes resumed from saved work.
 - **Satellite, proven on GitHub at 390x844 in Chrome's and Safari's engines** (IG5's sheets): the published Drone View 5 generation 202612070246-a6ce9a7 passes 12 of 12 places in each (Esri tiles 207 and 188, none failed, no page errors); live 4b passes 12 of 12 in each. The live page in Safari's engine: 55 Esri tiles, credit names Esri, not black. Not checked on a real iPhone.
 - **4c** (a3a7650) is on main as a preview only (202612070149-a3a7650; its phone check passed in Chromium and WebKit). Ruled: never live on its own.
