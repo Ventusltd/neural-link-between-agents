@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 03:27Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 03:17Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View 5 is live since 03:13:57Z** (GitHub clock), by a pointer commit (cosmic 5e6c11a). The live generation is 202612070246-a6ce9a7; the previous one, 202612070045-05bac4e (4b), stays published as the way back. Evidence: deploy run 47740773785's log says "live 202612070246-a6ce9a7". The fast path took 1 min 25 s from push to deploy. GitHub's preview check then read the served generation list at 03:15Z and found the next preview (202612070313-5e6c11a), which is consistent with that deploy being served. IG5's live job in run 47740773735 read build.json at 03:13:37Z, 20 seconds before the deploy finished, so it saw 4b. The next live job will show Drone View 5. I4's own page reads need an approval that nobody can give tonight.
