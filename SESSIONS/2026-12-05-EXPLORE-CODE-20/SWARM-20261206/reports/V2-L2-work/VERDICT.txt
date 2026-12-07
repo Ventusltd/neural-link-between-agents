@@ -1,0 +1,35 @@
+V2-L2 VERDICT for V2-L3 (massing layer). 7 Dec 2026, about 10:10Z.
+Generation: data-grid-gb lidar-substations/202612070303-47738562099 (PR #22), checked at data-grid-gb ad65a33.
+Full evidence: SWARM-20261206/school/V2-L2-SUBSTATION-MODELS.md
+
+thorpe-marsh  SHOW WITH A CAVEAT
+cleve-hill    SHOW WITH A CAVEAT
+bicker-fen    HOLD: draw the procedural blocks, labelled procedural. No LiDAR massing here.
+              Why: the LiDAR has the 132 kV yard but not the 400 kV yard that OSM maps. Along 1,319 m of mapped
+              400 kV busbar and bay, LiDAR support is 14 %, against 17 % for random points. The ground shows
+              spoil-heap-like mounds, and there is no fence on the ring. The survey most likely predates the 400 kV
+              yard. The next run (#23) does not change the survey.
+
+Caveats for both shown sites, and what to do:
+1. Where to draw: inside manifest.footprint.rings_bng only. The raster box (the ring plus 25 m) holds things outside
+   the fence that must not be drawn: towers of 37-47 m classed as trees, and at Cleve Hill London Array's SVC pods and
+   substation.
+2. What to extrude: every cell 1 m or more above ground (height.png minus ground.png, Terrarium). Alpha 0 is no data,
+   never 0 m.
+   - Either treat every such cell inside the ring as built form (#23's fence rule), or do not use classes.png.
+   - In this generation classes.png calls these "vegetation": lattice gantries, switchgear rows, most of each
+     transformer block at Thorpe Marsh, and the 1-cell rim of every building.
+3. Heights you will see (all plausible; thin steel reads low at 1 m):
+   - Thorpe Marsh: buildings 5-9 m; transformer bodies about 5 m with steel to 11 m; switchgear 1-4 m; gantry tops
+     8-11 m.
+   - Cleve Hill: GIS hall 10.2-10.9 m; two landing gantries to 15.5 m.
+4. Label:
+   - "LiDAR-derived (EA composite, survey years vary), not a survey".
+   - "Contains Environment Agency information (c) Environment Agency and/or database right" (OGL v3).
+   - "Footprints (c) OpenStreetMap contributors, ODbL 1.0".
+   - Take the licences from the manifest: index.json lists only OGL-3.0.
+   - Never print a survey year. It is unknown, and the manifests say so.
+5. Checks: compare each file's SHA-256 with the manifest before drawing. All 15 match in this generation. A mismatch
+   means procedural.
+6. Satellite: not compared by eye. Sheet run 47793134039 passed in both engines (Thorpe Marsh and Cleve Hill, 12 of 12
+   cells). Its pictures sit only in the run's artifacts, which this machine cannot download.
