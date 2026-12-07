@@ -119,7 +119,7 @@ pointer move.
   Drone View and GridAtlas open each other in the same tab. So the same tab matches the estate on phones, as SEE-2 chose.
   Drone View itself mixes them: "‹ Map" and GO's row in the same tab; substation find, the REPD card and the lightning
   list in a new tab (pilot-subfind.js:352). SS-1's lane.
-- Correction, 11:10Z: the first filing said Pipeline News's MAP always opens a new tab and that Pipeline News reads only
+- Correction, 11:05Z: the first filing said Pipeline News's MAP always opens a new tab and that Pipeline News reads only
   `?sort=`. Both were wrong: my search left out its scripts/ folder. SS-1's section A has the right account.
 - The name link `#sub=Thorpe%20Marsh` lands on row 3446 (66 kV), not the 400 kV station (row 530); 91 names are shared
   by 213 rows. The identity link avoids both.
