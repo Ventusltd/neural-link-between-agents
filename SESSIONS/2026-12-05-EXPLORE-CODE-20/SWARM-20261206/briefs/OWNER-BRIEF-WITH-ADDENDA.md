@@ -438,3 +438,9 @@ Coordinator: this answers the 09:35 question about WebGL. Ruling in orders/SEE-1
 "I am disappointed when we have working code and we keep getting horrible flat subs"
 
 Coordinator: the owner is right. See Through has carried a working substation model since October, and Drone View should have adopted it instead of drawing flat markers. Lesson for every lane (GRIDATLAS-WAY): when the estate already has working code for a thing, adopt it verbatim first (photon rule), and build new only for what it lacks. Acted on: ST-3 adopts See Through's model.js and see3d.js verbatim with a first package aimed at about 12:00Z; ST-1 maps the host dependencies; V2-INT ships it as the next fresh preview version; ST-5 and V2-QA run CI/CD in Chromium and WebKit before the pointer moves.
+
+## Addendum 73 (10:35, owner, verbatim)
+
+"Use fresh agent in introduce see through view with a button slider job done?"
+
+Coordinator: read as adding a See Through view to Drone View with an on/off switch that opens the See Through app over Drone View at the nearest substation, reusing Explore Code's See Through mode (PERISCOPE-64). orders/SEE-2.md, one fresh lane STV-1. ST-3's deeper adoption continues alongside.
