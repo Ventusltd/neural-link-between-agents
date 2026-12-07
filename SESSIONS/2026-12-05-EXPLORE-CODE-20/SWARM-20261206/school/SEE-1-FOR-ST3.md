@@ -195,7 +195,7 @@ Notes on these files:
 2. "Estimates never animate" (GRIDATLAS-WAY.md:85). see3d animates by-rule plant. The owner's adoption ruling (addendum 71) may cover this; record the ruling in the READY.
 3. The network. On the first entry see3d fetches 1.18 MB of outlines (possibly a second copy), up to 6.0 MB raw or 1.4 MB gzip of line files, and may POST to Overpass. All of this happens after the page has loaded, so it is off the first-load budget, but a phone pays for it on arrival.
 
-## 11. Data next to the scripts, and the photon rule (added 09:58Z)
+## 11. Data next to the scripts, and the photon rule (added 09:53Z)
 
 - see3d reads data/substations-footprints.odbl.json and data/osm/ only from BASE, the folder see3d.js was loaded from (s:20-21, s:37, s:62-63). There is no override.
 - The photon rule says big datasets are never copied into cosmic; they are streamed (CARRY/PILOT-200-BRIEF.md:24; pilot-grid.js:4). Vendoring the scripts beside a copied data/ folder (1.34 MB of OpenStreetMap ODbL data) would break it.
