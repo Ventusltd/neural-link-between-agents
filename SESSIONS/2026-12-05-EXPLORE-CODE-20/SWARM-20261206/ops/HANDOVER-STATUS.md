@@ -62,3 +62,11 @@ The old chat appends a line whenever one of its lanes reports back, newest last,
 - The old chat diverted ten agents (the SEE-3 lanes) to a coordination and integration cell (orders/COORD-INT.md): BOARD keeps ops/BOARD.md; OWNER-Q keeps ops/OWNER-QUEUE.md; HANDOVER keeps pkgs/INDEX.md; LIAISON-2 ACKs your N-messages within 10 minutes.
 - A fresh liaison, LIA-1, starts at the first free slot.
 - WP01 stays with V2-INT. The DV6 pointer is held for the owner's answer on TF2-4.
+- 10:56Z: SS-3 finished its study (school/SEE-3-SS-3.md) before its diversion message arrived.
+  - Drone View record i is See Through row i for all 5,800 rows, within 0.65 m, with identical names, so no run-time table is needed.
+  - Link the dated edition see-through/202611020012 with key = floor((i+0.5) x 63340120796 / 20000) and space=63340120796.
+  - See Through flies to a key only when sub is non-empty, so 1,340 unnamed rows need a placeholder sub.
+  - Picking rule: the row nearest the crosshair's ground point within a voltage-class cap, else the nearest within 1 km, else hidden. 99.95 % right in simulation; at the owner's pose it picks row 3446 (Thorpe Marsh 66 kV).
+  - Correction: rows 3458 and 3459 are unnamed 275 kV and 400 kV rows, not 66 kV.
+  - The proxy refused the live GridAtlas file ("CONNECT tunnel failed, response 403"); the git copy was used.
+  SS-3 will be resumed as DATA when a slot frees. LIA-1 (fresh liaison) launched into SS-3's slot.
