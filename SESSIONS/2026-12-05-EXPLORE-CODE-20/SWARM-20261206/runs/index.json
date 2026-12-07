@@ -33,14 +33,14 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 22,
+  "active": 21,
   "done": 87,
   "paused": 2,
   "queued": 70,
-  "ready": 90,
+  "ready": 91,
   "stopped": 2
  },
- "generated": "2026-12-07T11:23:38Z",
+ "generated": "2026-12-07T11:23:54Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -12237,11 +12237,14 @@
   {
    "c": 28,
    "cj": 19,
-   "ended": null,
+   "ended": "2026-12-07T11:23:54Z",
    "id": "V2-L1",
    "k": 513653131,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/V2-L1.json",
    "lane": "V2-L1",
+   "lessons": [
+    "A layer drawn with affine triangles needs a mesh split by on-screen error, and a cull for quads behind the camera, or it drifts off the satellite and wastes thousands of projections a frame."
+   ],
    "model": "claude-opus-5-5",
    "notes": [
     {
@@ -12256,14 +12259,27 @@
     }
    ],
    "order": "VR-2",
+   "patch": null,
+   "patch_note": "checkpoint patch skipped: 3873542 bytes",
+   "product": {
+    "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+    "base_tag": "base/3b",
+    "branch": "pkg/V2-L1",
+    "commits": 211,
+    "head": "2705a9a091b3bc65ba231c5c4bb61bbe6ebb0fa8",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/V2-L1.md",
    "role": "Q lane",
    "schema": "swarm-run.v1",
    "seq": 243,
    "started": "2026-12-07T09:30:59Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "TR06 LiDAR ground at Cleve Hill: good with caveats (registered to an independent EA DTM to 0.25 m; sea wall, drains, platform where expected; no tile seams; no holes on land; no-data never 0 m; solar park is pre-construction ground). Relief drawing fault (2x2 affine mesh, 20.5 px at 90 % off its ground) fixed in pkg/V2-L1 2705a9a on 5e6c11a, ci.sh with cvaa GREEN; patches and READY.md in pkgs/V2-L1/.",
    "title": "Qualitative check: LiDAR measured ground at Cleve Hill TR06",
    "turns": 2,
-   "updated": "2026-12-07T10:29:55Z",
+   "updated": "2026-12-07T11:23:54Z",
    "used_by": []
   },
   {
