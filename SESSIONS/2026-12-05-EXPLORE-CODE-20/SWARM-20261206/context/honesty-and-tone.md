@@ -50,6 +50,14 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
 - Found: **train/5-pre 42d85f6 lacks 06ccdf2** (4c's "estimated positions" on every pylon text). test_model_labels.mjs fails
   on train 5 and passes on 4c, ART-1 and ENGINE-1. Whoever resumes train 5 merges 4c first, or 5 undoes 4c's labels.
 
+- Browser run 1 (brun.sh ticket 84, 01:02Z; Playwright Chromium 390x844, touch, mobile; log /tmp/vk/build/TF20/runs/
+  20261207T004539Z-22736.log; screenshots /tmp/vk/build/TF20/browser/out/): on pkg/TF20 a tap at Thorpe Marsh opened its card
+  and "Illustrative public-data model; not live." lies inside the card on screen (y 340 to 366 of a box 56 to 412). "Where am
+  I" read "about 400 m above sea level; ground height unknown (terrain not loaded here)." No page errors: 1 passed. On 4c
+  b8c4618 no pylons stood within 30 s (load average 16 on the machine; the harness stands 58 within 2.5 s of the same link),
+  so the credit line was not measured: 1 failed (the test rig and machine load, not the product). Run 2 waits 60 s and
+  measures the line either way.
+
 ## Model labels (VR-1 lane B): where each part stands
 - Pylons, 4c: procedural and labelled ("estimated positions", "drawn by voltage class, not surveyed"). The label sits at the end of the
   credit line (one nowrap 10 px line): the harness puts it at character 651 of 827 at Thorpe Marsh. Whether a phone shows it
