@@ -1,50 +1,48 @@
-# NEXT: VR-1 only (owner addendum 59), kept by H2 (what and how)
+# NEXT: VR-1, and Drone View 5 frozen by 03:00Z, published by 04:00Z (owner addendum 60)
 
-Pass 6, about 00:45Z coordinator time (the machine clock reads 00:34Z), 7 December. Streams: A the near-VR grid model
-(ENGINE-1), B LiDAR into the procedural model, C walk mode, and release. Evidence: branch heads, the ledger, locks, gh.
+Kept by H2 (what and how). Pass 7, 00:50Z by GitHub's clock. The machine clock equals GitHub's Date header (checked 00:45:33Z). The coordinator's stated times run about 10 minutes ahead of it, so **every deadline below is on GitHub's clock**.
 
-## Release (Z2 holds 4c; the coordinator pushes)
-- Live: cosmic main 7fde555 = train 4b + IG5's workflow (explore-code 47719928107 success).
-- 4c (the pylons): train/4c-pre b10e4fa (00:23Z), verified at 390x844 by TF1 and TF3. **On hold** (Z2): GV1's protection 05bac4e (on IG6 554d304) goes first. Then 4c ships as a preview generation, and going live is a pointer move. IG6b is on hold and not needed.
-- 03:41Z cron: main holds only proven trains, and I4 reads live back after 04:00Z.
-- WebKit: unproven. IG5 run 1 (47719928023): Chromium 24/12, WebKit 19/16. The WebKit-only reds are listed by IG5.
+## Addendum 60: the deadline, worked backwards
+Owner (00:35): "publish a designed frozen version in max 3-4 hours".
+Coordinator: freeze 03:00Z; publish by 04:00Z as Drone View 5 (pointer move, read back, picture sheet, manifest, homepage listing).
 
-## A: the near-VR model (ENGINE-1, lead ART-1)
-| lane | job | state (evidence) |
+| by (GitHub clock) | what | who |
 |---|---|---|
-| ART-1 | engine lead | pkg/ENGINE-1 6909ce4 (00:32Z), pkg/ART-1 1a87786; bench run 00:09Z; ledger silent about 60 min; **no preview with a picture sheet yet**; S4 lesson missing |
-| D7 | animation | READY; joined ENGINE-1, input at school/ENGINE-1-D7-input.md |
-| TF1 | ground | names parked READY; the offline-ground hunk conflicts with A6's ink threshold: **ruling needed**; asked ART-1 for ground ownership |
-| FX1 | phone performance | **not pivoted**: last note 63 min ago is the tap/find work (pkg/FX1 52bf0ca) |
-| TF2 | placement accuracy | pivoted 00:35Z: 5 sites at 10 km windows on 4c and ENGINE-1 previews (pkg/TF2-1 = ART-1's head) |
+| 01:00 | GV1 + IG6 deploy (explore-code 47724064287 on 05bac4e) ends; read back the first sealed generation and the pointer | I4, coordinator |
+| 01:20 | 4c pushed as a preview generation (train/4c-pre 62f03fb holds main 05bac4e, ci.sh p2 running) | I3 hands over, coordinator pushes |
+| 01:45 | 4c preview checked at 390x844 (TF1/TF3 did it on the branch), then the pointer moves to 4c = live | Z2, I4 |
+| 02:15 | **cut-off for Drone View 5 packages: READY and ci.sh green.** Anything later waits for Drone View 6 | lanes, I3 |
+| 02:15-02:45 | I3 assembles train/5-vr on 4c: pkg/ENGINE-1 (4 commits over 4c-pre), ENGINE-1-D7, TF1-2 ground, TF20 labels, TF2 placement fixes. ci.sh, browser gate, ART-1's matched-pose sheet: no cell worse than 4c | I3, ART-1, TF8 |
+| 03:00 | **FREEZE**: trains/5.md manifest written; nothing else enters | I3, coordinator |
+| 03:00-03:15 | push Drone View 5 as a preview generation; phone-size check on its own link (rule 8) | coordinator, TF15 |
+| by 03:25 | pointer move to Drone View 5 (fast path), so its deploy ends **before the 03:41Z scheduled rebuild** | coordinator |
+| 03:41-04:00 | the scheduled full rebuild runs. It must keep the pointer on Drone View 5 and its sealed bytes. Read back after it ends, with the picture sheet, LIVE-LOG and the homepage listing | I4, Z2 |
+Way back at every step: pointer to the previous generation (GV1's rollback workflow); a revert as the second line.
 
-## B: LiDAR
-| LIDAR-1 | READY | data-grid-gb run 47721102547 reads "success" but built 0 of 3 English sites (Overpass 502, EA catalogue 404). Fix: data-grid-gb PR #16 (WCS DSM/DTM fallback, retries). **Next: merge #16 and rerun.** Not yet defined: the interface from LiDAR heights to ENGINE-1's pylons and substations |
-| TF20 | labels: measured, LiDAR-derived, procedural | pkg/TF20 7c8c3ea; ci.sh running; no ledger note yet |
+## Which version is frozen: WHAT is in Drone View 5
+- In: 4c (B14 first load, B06 ground, A6, N4/ART-1 pylons) + ENGINE-1 facade v0 (6909ce4, identity test: the same pictures as before) + D7 (only what is seen animates, 220 kV; ci.sh GREEN 00:41Z) + TF1's slate ground with haze and label (ruled) + TF20's "not live" on cards.
+- Only if READY by 02:15: TF2's placement fixes (pkg/TF2-1 a7940bd, TF2-2 943fa04), and LiDAR-derived heights. LIDAR-1's rerun 47722099392 is still running, so LiDAR will probably ride as labels and data only.
+- Not in: walk mode. It is developed in Grid Explorer's dated build (GE1, globalgrid2050 behind PR 253's guard) and published there. The port into Drone View is Drone View 6. Train 5's other slices (A4, N2, R1 to R5, SN1, FX1's find) stay parked, by VR-1's rule.
 
-## C: walk mode (lead GE1)
-| GE1 | lead | ledger status `done`, last note "new task: GE-WALK-STUDY" of energy-transition-simulator/202612062324: **confirm GE1 is running**; the build goes through PR 253's guard |
-| TF4 | walk controls | still measuring Drone View stopping (T02 48 passed on 4 trees): **pivot to walk** |
-| TF7 | walk navigation | compass work filed; switched 00:45Z |
-| TF15 | round trip | GridAtlas 202612062355 card 3D: lands on live (230 m up, 800 m back, zoom ignored) and on 5-pre (A5 crosshair within 2 m) |
-| TF8 | visual regression | pkg/TF8 3d59052; neural.py finish blocked (report file refused by its harness): coordinator to file its report |
+## Streams now
+- **Release**: live 7fde555 until the 05bac4e deploy ends. drone-view-browser 47724064266 running (WebKit run 2). WebKit stays unproven until it is green.
+- **A (ENGINE-1)**: ART-1 has the facade, design note 0bd6bbd and its bench. D7's engine merge is 06d7a89. TF1-2 is ground, TF2 is placement (5 sites). FX1 has its pivot order: phone budget on the engine.
+- **B (LiDAR)**: data-grid-gb #16 merged; rerun 47722099392 in progress. Still not written: the interface from LiDAR height to pylon and substation height, with the label. TF20 labels.
+- **C (walk)**: GE1 resumed about 00:14Z on the walk study (dated build 202612062324). TF7 is on walk navigation. TF4 conflicts on 4c (cut on train 5; IG4 noted it) and needs re-cutting or moving to GE1's build. TF20 found "ground 0.0 m" when terrain is unknown in GE1's walk mode, and has a patch ready.
 
-## Stuck
-- **ci.lock is jammed with off-scope runs.** At 00:33Z the holder was N6 (thumb controls: off VR-1). Also waiting: T10-r3 (55 min), IG4's watcher round on train/5-pre (41 min; off VR-1), D7, IG5-gate, ART-1, TF1, TF4, TF8, TF20. Do: stop the off-scope runs (N6, T10, IG4's 5-pre watch) and point IG4's watcher at ENGINE-1 and 4c.
-- FX1 and TF4 have not pivoted. GE1's record says done.
-- The ground ruling (TF1 vs A6's ink threshold) belongs to ART-1 or the coordinator.
+## Stuck or at risk
+- ci.lock: 9 runs at 00:45Z (IG5-gate 30 min, ART-1 30 min, TF4, TF8, TF20, TF2, TF15, I3 p2, IG4). Between 02:00 and 03:00 the freeze needs I3 at p1. Testers' ci.sh after 02:00: only for Drone View 5 packages.
+- No one is named for the homepage listing (Z1 had it before finishing). Name Z2.
+- No one is named for the plain-words morning summary (suggest I4).
 
 ## The next ten moves, in order
-1. Coordinator: clear ci.lock of off-scope runs; IG4's watcher retargets to ENGINE-1 and 4c.
-2. Push GV1 05bac4e, pin pilot-live.json, then 4c as a preview generation, then the pointer move. I4 reads back.
-3. ART-1: the first ENGINE-1 preview (the facade, nothing changed visibly) with a picture sheet (TF8's 20 poses), through GV1's preview path.
-4. LIDAR-1: data-grid-gb #16 merged and run again; then a one-page interface: LiDAR height in, pylon height or substation massing out, with the label.
-5. GE1: confirm it is running; the walk study is filed, then the first dated Grid Explorer build behind PR 253's guard.
-6. FX1: pivot to the phone budget for ENGINE-1 (frame time, memory, bytes at 390x844), measured on ART-1's preview.
-7. TF4: pivot to walk controls on GE1's dated build.
-8. ART-1 rules on ground ownership (TF1's offline ground vs A6).
-9. TF20: labels in the engine (measured, LiDAR-derived, procedural); unknown is never zero.
-10. IG5: WebKit runs on the engine and walk previews; the WebKit-only reds go to the owning A or C lane.
-
-## Lanes off VR-1: stop after the current step and file READY or notes
-N6, T06, T10, TF3, PO1, SN-, B08/D2 re-cut, and train 5's other slices. Nothing is thrown away.
+1. I4 reads back the 05bac4e deploy: sealed generation and pointer served, Drone View unchanged.
+2. I3 hands 4c over, the coordinator pushes it as a preview, then the pointer move by 01:45.
+3. Coordinator tells every VR-1 lane the 02:15Z cut-off for Drone View 5 (GitHub clock).
+4. ART-1: ENGINE-1 v0 READY on 4c (identity sheet attached) by 02:00.
+5. I3: train/5-vr assembled from 02:15, freeze at 03:00, trains/5.md.
+6. LIDAR-1: when 47722099392 ends, a one-page interface (height in, pylon or substation out, label) for Drone View 6, plus labels for Drone View 5.
+7. GE1: first dated walk build behind PR 253, published in Grid Explorer tonight (stream C ships there).
+8. TF4: re-cut on 4c or move to GE1's walk build.
+9. Z2: homepage listing and LIVE-LOG for Drone View 5. The publish push ends before 03:41Z.
+10. I4: read back after the 03:41Z rebuild, then the morning summary.
