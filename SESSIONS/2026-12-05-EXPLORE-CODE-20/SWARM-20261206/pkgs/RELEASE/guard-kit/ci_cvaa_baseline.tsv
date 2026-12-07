@@ -1,0 +1,24 @@
+# ci_cvaa_baseline.tsv: how many findings each CVAA vaccine may report before ci.sh calls it broken (lane C1, VACCINE-5; L01b).
+# Measured once with CVAA 1278b447a7e6 (fold/20261206-vaccines: main dc04524 plus pull requests 6 to 10), inoculate --no-write
+# --json, on the candidate train/4-pre 62cdb35, 6 December 2026, 22:1xZ (L01b). base/3 0be4eeb gives, for comparison:
+# trillion-loop 33, self-grading-check 37, browser-tests-wait-on-condition 354, unknown-never-zero-in-code 11, nearest-tap 1.
+# This file is the source of "expected", never the run. A count may only fall: ci.sh prints LOWER when it can.
+# A vaccine not listed may report nothing. QA_STRICT=1 (the go or no-go run, the train gate) ignores this file.
+# Re-measure when the pin moves (CI_CVAA_SHA in ci_cvaa.sh), and say so in the commit.
+# vaccine	max	measured on	why it is allowed for now
+trillion-loop	34	train/4-pre 62cdb35 (base/3 0be4eeb: 33)	general CVAA rules, not one of tonight's ten diseases; debt measured, may only fall
+self-grading-check	34	train/4-pre 62cdb35 (base/3 0be4eeb: 37)	A8's rules test; falls to 0 when A8's corrected rules land (RELAY-2042 section 3), then lower this line to 0
+browser-tests-wait-on-condition	472	train/4-pre 62cdb35 (base/3 0be4eeb: 354)	one per fixed sleep in a browser test (C3); each sleep replaced by a condition wait lowers it
+unknown-never-zero-in-code	12	train/4-pre 62cdb35 (base/3 0be4eeb: 11)	a missing value turned into 0 (C4), e.g. the voltage class functions; falls as D6's fixes land
+nearest-tap-wins-across-layers	1	train/4-pre 62cdb35 (base/3 0be4eeb: 1)	the core's tap loop in pilot.js stops at the first layer that answers (C5); 0 once it keeps the nearest
+# 7 December 2026, 11:2xZ (RELEASE, orders/COORD-INT.md; HANDOVER 3.I): the pin moved to CVAA c9ca48dbec16 (cvaa #13: #12's 18
+# Drone View vaccines re-cut as one commit stamped from date -u, plus two historical generation corrections in cvaa.json).
+# Supersedes IG4's ee4c78a pin (pkg/IG4-cvaa 0dccee9). Re-measured with ci_cvaa.sh at this pin on cosmic main 25f97a2 (Drone View 6):
+# the five lines above hold (browser-tests-wait-on-condition 470, unknown-never-zero-in-code 9, nearest-tap 1, trillion-loop 34,
+# self-grading-check 34; the two LOWER chances are left to the coordinator because packages in flight were measured against 472 and 12).
+drone-gate-before-deploy	3	main 25f97a2 (IG4 on train/4c-pre 6405368: 3)	explore-code.yml's fast, build and deploy jobs publish with no ci.sh job in front; 0 once a gate job runs ci.sh (IG5-gate plus IG4's hunk, coordinator's workflow push)
+drone-no-test-weakened	9	main 25f97a2 (IG4 on 6405368: 10)	added skips, dropped assertions, raised bounds in the last 150 test commits (6509bf7, d44b1b5, 05bac4e, 41b86cb, e2fab92, a448d4b, 8014543, f9f1003, 4315227); falls as the window moves; a commit that names the owner's addendum is not counted
+drone-pylon-art-preserved	1	main 25f97a2 (IG4 on 6405368: 1)	018159d (the pylons taken out on 6 December) while it is inside the 200-commit window
+terrain-unknown-never-zero	8	main 25f97a2 (IG4 on 6405368: 7)	PILOT.ground returns 0 for unknown ground (pilot.js:242) and seven callers fall back to 0 (darkfx 370, fuse 75, inspect 215, lines3d 94, modes 147, nav 463, pylons 211); lines3d and pylons are the protected overhead lines (owner addendum 75), so those two wait for the owner
+card-says-not-live	1	main 25f97a2 (IG4 on 6405368: 2)	the core card (pilot.js showCard) lacks "Illustrative public-data model; not live."; a shell change (SHELL-1c record), then 0
+dark-view-look-preserved	2	main 25f97a2 (IG4 on 6405368: 2)	no reference and no guard on main until V2-D (pkgs/V2-D 0002) lands tools/explore/theme/preserve/dark-view-look.json and headless/test_dark_view_look.mjs; then lower it to 0
