@@ -1,0 +1,352 @@
+From 51405234c2d22d2249ccbeab9587abc113ec4fc0 Mon Sep 17 00:00:00 2001
+From: "V2-D (Claude)" <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 09:52:55 +0000
+Subject: [PATCH 1/2] Drone View dark navigator: no straight line joins
+ unrelated line sections (owner addendum 68, item 5: "Don't connected
+ unrelated paths")
+
+pilot-dark.js hands pilot-darkfx.js the segments of its focus as separate pairs of points, one list per voltage in
+cell order, and pilot-darkfx.js drew each list as one polyline: straight lines from one segment to the next where the
+two do not touch, lines the data does not have. At the page's start in the Grid Highway (London 230 m, the owner's
+screenshot) 30 of the 266 edges drawn at quality 2 were such joins (66 kV 6 of 11, 132 kV 12, 275 kV 5, 400 kV 7).
+D7's gap fix only, on train/dv5b-pre d027a44:
+- pilot-dark.js: each focus line says segs: true (its ll is separate segments, two points each).
+- pilot-darkfx.js: a segment that does not start where the last one ended is never joined to it. The core and glow
+  strokes lift the pen there; no decorative dot is drawn on the gap (the dots on the segments keep their places:
+  distances along the list are unchanged); the pulse is not lit across it.
+Nothing else: the colours stay as they are (66 kV keeps its orange [255,171,46]; D7's purple and 220 kV class not
+taken), and so do the wire ground, the horizon, outlines, labels, dots, D7's still/flow split and the rest of pkg/D7.
+Test: headless/test_dark_no_join.mjs (12 checks; the rule is the GridAtlas files' own vertex pairs, not the code):
+start and Thorpe Marsh at the owner's pose (233 m, tilt 12) at qualities 0 to 2, the pulse at Thorpe Marsh, DARK GRID
+with motion over City Road. On d027a44: FAIL, 37 joining lines (quality 1: 7 of 141 edges, quality 2: 30 of 266).
+With the fix: 12 passed; every data segment on screen is still drawn. Each part proven needed on a copy without it:
+no segs flag 30 joins; no pulse guard 14 of 162 pulse edges join; no dot guard 8 of 16 dots on joining lines.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_dark_no_join.mjs      | 233 ++++++++++++++++++
+ tools/explore/theme/pilot-dark.js             |   2 +-
+ tools/explore/theme/pilot-darkfx.js           |  22 +-
+ 3 files changed, 250 insertions(+), 7 deletions(-)
+ create mode 100644 tools/explore/theme/headless/test_dark_no_join.mjs
+
+diff --git a/tools/explore/theme/headless/test_dark_no_join.mjs b/tools/explore/theme/headless/test_dark_no_join.mjs
+new file mode 100644
+index 0000000..81381e6
+--- /dev/null
++++ b/tools/explore/theme/headless/test_dark_no_join.mjs
+@@ -0,0 +1,233 @@
++// The dark navigator joins no unrelated line sections (owner addendum 68, item 5; 09:28, 7 December 2026, verbatim:
++// "Don't connected unrelated paths").
++//
++// pilot-dark.js hands pilot-darkfx.js the line segments of its focus as separate pairs of points, one list per voltage,
++// in cell order. Joined up as one polyline, that drew straight lines from one segment to the next where the two do not
++// touch: lines the data does not have (D7: 7 of the 11 66 kV segments drawn at the page's start). Everything else in the
++// owner's look stays as it is (addendum 61: colours, the wire ground, the horizon, outlines, labels, dots).
++//
++// The rule comes from the data, not from the code under test. A step from one point of the focus list to the next is in
++// the data when the two are the same point or consecutive vertices of one line in the GridAtlas file. A drawn edge
++// between two points of the list must cross only such steps. Every point the dark effects draw (the core and glow
++// strokes and the pulse) is matched to the focus point it was projected from (pilot-darkfx.js's own projection of the
++// last frame), so an edge that crosses any other step is a joining line; a decorative dot on such a step travels on one.
++// Where: the Grid Highway at the page's start (London 230 m, heading 10: the owner's screenshot) and at the owner's pose
++// (233 m, tilt 12) over Thorpe Marsh, with a pulse from a substation there; DARK GRID over City Road with motion
++// allowed, where the dots drift (V2's review: three of the four dots there were on joining lines). Also checked: every
++// data segment on screen is still drawn, and the voltage colours are the look's (66 kV keeps its orange).
++// Data: the pinned GridAtlas release (gaData()); without it the file skips (red under HEADLESS_NOSKIP=1).
++//   node tools/explore/theme/headless/test_dark_no_join.mjs
++import fs from 'node:fs';
++import path from 'node:path';
++import { openPage, gaData, GA_REL } from './pilot-headless.mjs';
++import { suite, assert } from './check.mjs';
++
++const t = suite('the dark navigator joins no unrelated line sections (owner addendum 68, item 5)');
++const GA = gaData();
++if (!GA) { t.skip('no GridAtlas clone (gaData()): the check needs the pinned release'); await t.done(); process.exit(0); }
++const MIRROR = path.resolve(GA).slice(0, -GA_REL.replace(/\/$/, '').length);
++const ALL = { 400: true, 275: true, 132: true, 66: true, subs: true };
++// the dark effects' voltage colours in the owner's look (IG4's preserve/dark-view-look.json): 400, 275, 132, 66 (orange), 33
++const LOOK_RGB = { '64,128,255': 400, '255,77,77': 275, '51,230,102': 132, '255,171,46': 66, '217,217,217': 33 };
++const PULSE_RGB = ['160,240,255', '235,255,255'];
++const DOWN = -1.45, TILT = 12, AGL = 233;
++
++// The data's own steps: consecutive vertices of every line part in the four GridAtlas line files, keyed lat,lon as
++// pilot-dark.js reads them (GeoJSON is lon,lat).
++const EDGES = new Set();
++for (const f of ['grid_400kv.geojson', 'grid_275kv.geojson', 'grid_132kv.geojson', 'grid_66kv.geojson']) {
++  for (const ft of JSON.parse(fs.readFileSync(path.join(GA, f), 'utf8')).features || []) {
++    const g = ft && ft.geometry; if (!g) continue;
++    const parts = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
++    for (const c of parts) for (let i = 1; i < (c || []).length; i++) {
++      const a = c[i - 1][1] + ',' + c[i - 1][0], b = c[i][1] + ',' + c[i][0];
++      EDGES.add(a + '|' + b); EDGES.add(b + '|' + a);
++    }
++  }
++}
++
++const r2 = v => Math.round(v * 100) / 100;   // the recorder keeps path points to 0.01 px
++// The focus list pilot-darkfx.js draws from and its projection in the last frame, with the data's verdict on each step.
++function focusOf(page) {
++  const F = page.eval(() => {
++    const s = PILOT.darkfx && PILOT.darkfx._test && PILOT.darkfx._test.state, f = s && s.focus, pr = s && s.proj, v = window.__headless.view;
++    if (!f || !pr) return null;
++    return { lines: f.lines.map(L => ({ id: L.id, cls: L.cls, n: L.n, v0: L.v0, ll: Array.from(L.ll) })), x: Array.from(pr.x), y: Array.from(pr.y), ok: Array.from(pr.ok), w: v.w, h: v.h };
++  });
++  if (!F) return null;
++  F.at = new Map();      // drawn point -> focus points projected there
++  F.lineOf = [];         // focus point -> its line
++  for (const L of F.lines) {
++    L.gaps = new Int32Array(L.n);   // gaps[k]: steps 1..k that are not in the data
++    for (let k = 0; k < L.n; k++) {
++      const j = L.v0 + k; F.lineOf[j] = L;
++      if (k) {
++        const a = L.ll[2 * k - 2] + ',' + L.ll[2 * k - 1], b = L.ll[2 * k] + ',' + L.ll[2 * k + 1];
++        L.gaps[k] = L.gaps[k - 1] + (a === b || EDGES.has(a + '|' + b) ? 0 : 1);
++      }
++      if (!F.ok[j]) continue;
++      const key = r2(F.x[j]) + ',' + r2(F.y[j]);
++      if (!F.at.has(key)) F.at.set(key, []);
++      F.at.get(key).push(j);
++    }
++  }
++  return F;
++}
++// Every edge of the dark effects' line strokes, judged against the data. pulse: the pulse's strokes, else the voltage lines.
++function edges(shot, F, pulse) {
++  const out = { calls: 0, edges: 0, unmatched: 0, joins: [], byCls: {}, colours: new Set(), covered: new Set() };
++  for (const c of shot.select({ layer: 'darkfx', op: 'stroke' })) {
++    const rgb = c.rgb ? c.rgb.slice(0, 3).join(',') : 'none';
++    if (PULSE_RGB.includes(rgb) !== !!pulse) continue;
++    if (!pulse) out.colours.add(rgb);
++    out.calls++;
++    // a voltage stroke holds the lines of its own class only (a route mapped at two voltages has its points in both)
++    const cls = pulse ? null : LOOK_RGB[rgb];
++    for (const sub of c.pts || []) {
++      for (let i = 2; i < sub.length; i += 2) {
++        const p = F.at.get(sub[i - 2] + ',' + sub[i - 1]), q = F.at.get(sub[i] + ',' + sub[i + 1]);
++        if (!p || !q) { out.unmatched++; continue; }   // the pulse's ring round its substation: not a line point
++        out.edges++;
++        // the edge may stand for any run of the list between a point drawn here and one drawn there (a point can sit at
++        // several places of the list); it is in the data when one such run crosses only steps that are
++        let best = null;
++        for (const a of p) for (const b of q) {
++          const L = F.lineOf[a]; if (L !== F.lineOf[b] || (cls != null && L.cls !== cls)) continue;
++          const lo = Math.min(a, b) - L.v0, hi = Math.max(a, b) - L.v0, g = L.gaps[hi] - L.gaps[lo];
++          if (!g) for (let k = lo + 1; k <= hi; k++) out.covered.add(stepKey(F, L, k));
++          if (!best || g < best.g) best = { g, L, lo, hi };
++        }
++        if (best && best.g === 0) continue;
++        const by = cls != null ? cls : F.lineOf[p[0]].cls;
++        out.byCls[by] = (out.byCls[by] || 0) + 1;
++        out.joins.push(`${best ? best.L.id : F.lineOf[p[0]].id} (${sub[i - 2]},${sub[i - 1]})-(${sub[i]},${sub[i + 1]})`);
++      }
++    }
++  }
++  return out;
++}
++// A step by where it is drawn and its class: the same segment can sit at several places of the list (a route mapped
++// twice, the many lines that meet at a substation), and one drawn edge shows them all.
++function stepKey(F, L, k) {
++  const a = L.v0 + k - 1, b = a + 1, p = r2(F.x[a]) + ',' + r2(F.y[a]), q = r2(F.x[b]) + ',' + r2(F.y[b]);
++  return L.cls + '|' + (p < q ? p + '|' + q : q + '|' + p);
++}
++// Data segments on screen (both ends inside the canvas, longer than 3 px) that no drawn edge covers.
++function uncovered(F, e) {
++  const miss = [];
++  for (const L of F.lines) for (let k = 1; k < L.n; k++) {
++    if (L.gaps[k] !== L.gaps[k - 1]) continue;
++    const a = L.v0 + k - 1, b = a + 1;
++    if (!F.ok[a] || !F.ok[b]) continue;
++    const ax = F.x[a], ay = F.y[a], bx = F.x[b], by = F.y[b];
++    if ([ax, bx].some(x => x < 0 || x > F.w) || [ay, by].some(y => y < 0 || y > F.h) || Math.hypot(bx - ax, by - ay) <= 3) continue;
++    if (!e.covered.has(stepKey(F, L, k))) miss.push(`${L.id} step ${k}`);
++  }
++  return miss;
++}
++function dist(px, py, ax, ay, bx, by) {
++  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, u = l2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
++  return Math.hypot(ax + u * dx - px, ay + u * dy - py);
++}
++// The decorative dots (pilot-darkfx.js's 9 px dot sprite) that sit on a step the data does not have and on no step it has.
++function dotsOnJoins(shot, F) {
++  const dots = shot.select({ layer: 'darkfx', op: 'drawImage' }).filter(c => c.w === 9 && c.h === 9).map(c => [c.x + 4.5, c.y + 4.5]);
++  const real = [], fake = [];
++  for (const L of F.lines) for (let k = 1; k < L.n; k++) {
++    const a = L.v0 + k - 1, b = a + 1; if (!F.ok[a] || !F.ok[b]) continue;
++    (L.gaps[k] === L.gaps[k - 1] ? real : fake).push([F.x[a], F.y[a], F.x[b], F.y[b]]);
++  }
++  const near = (d, S) => S.some(s => dist(d[0], d[1], s[0], s[1], s[2], s[3]) < 0.05);
++  return { dots: dots.length, onJoins: dots.filter(d => near(d, fake) && !near(d, real)).length };
++}
++function settle(page, ms = 2500) { page.run(ms); return page.frames(2).shot(); }
++function ownerPose(page, lat, lon, hdg) {
++  page.eval(a => { PILOT.flyTo(a[0], a[1], { alt: a[2], dist: a[3], hdg: a[4], instant: true, source: 'test', beacon: false }); return 1; }, [lat, lon, AGL, AGL / Math.tan(TILT * Math.PI / 180), hdg]);
++}
++function lines(page, kinds = ['400', '275', '132', '66']) {
++  page.until(() => window.PILOT && PILOT.debug().ready && !PILOT.debug().flight, { what: 'the page ready', timeout: 60000 });
++  const ready = `(function () { var a = PILOT.layer('grid') && PILOT.layer('grid')._api; return !!a && ${JSON.stringify(kinds)}.every(function (k) { return a.state[k].state === 'ready'; }); })()`;
++  page.until(ready, { frames: 3600, idle: 20, what: 'the GRID line files switched on (' + kinds.join(', ') + ' kV)' });
++}
++
++// Lock pilot-darkfx.js's quality as test_pilot_darkfx.py does (it decides how many points are projected: 1,500, 3,000 or
++// 6,000) and judge one frame at each quality the governor can choose.
++function atQualities(page, judge) {
++  const out = {};
++  for (const q of [0, 1, 2]) {
++    page.eval(q => { const s = PILOT.darkfx._test.state; s.lockQ = true; s.quality = q; s.bloomKey = ''; return 1; }, q);
++    const shot = page.frames(2).shot(), F = focusOf(page);
++    out[q] = F ? judge(shot, F) : null;
++  }
++  page.eval(() => { PILOT.darkfx._test.state.lockQ = false; return 1; });
++  return out;
++}
++const sum = (o, f) => Object.values(o).reduce((n, r) => n + (r ? f(r) : 0), 0);
++const perQ = (o, f) => Object.entries(o).map(([q, r]) => `quality ${q}: ${r ? f(r) : 'no focus'}`).join('; ');
++
++// ---- 1. The Grid Highway, reduced motion: the owner's start and his pose over Thorpe Marsh
++const hwy = openPage({ reducedMotion: true, mirror: MIRROR, storage: { 'pilot.view': 'highway', 'p-grid-on': ALL } });
++hwy.keepPoints(true);
++lines(hwy);
++const POSES = [['the page\'s start, London 230 m heading 10 (the owner\'s screenshot)', null], ['Thorpe Marsh at the owner\'s pose (233 m, tilt 12)', [53.5755438, -1.0894264, 240]]];
++for (const [name, p] of POSES) {
++  if (p) ownerPose(hwy, ...p);
++  settle(hwy);
++  const R = atQualities(hwy, (shot, F) => { const e = edges(shot, F, false); return { e, miss: uncovered(F, e), lines: F.lines.length }; });
++  t.ok(`${name}: the voltage lines are drawn and every drawn point is a point of the focus`, () => {
++    for (const r of Object.values(R)) { assert.ok(r && r.lines > 0, 'no focus from pilot-dark.js'); assert.ok(r.e.edges > 0, 'no line edge drawn'); assert.equal(r.e.unmatched, 0, `${r.e.unmatched} drawn points match no focus point`); }
++    return perQ(R, r => `${r.e.edges} edges`);
++  });
++  t.ok(`${name}: no drawn edge joins two segments that are not contiguous in the data`, () => {
++    const n = sum(R, r => r.e.joins.length);
++    assert.equal(n, 0, `${n} joining lines drawn: ${perQ(R, r => `${r.e.joins.length} of ${r.e.edges} edges (by voltage class ${JSON.stringify(r.e.byCls)})`)}; e.g. ${(R[2] || R[1]).e.joins.slice(0, 2).join('; ')}`);
++  });
++  t.ok(`${name}: every data segment on screen is still drawn`, () => { const n = sum(R, r => r.miss.length); assert.equal(n, 0, perQ(R, r => `${r.miss.length} not drawn, e.g. ${r.miss.slice(0, 2).join(', ')}`)); });
++  t.ok(`${name}: the voltage colours are the look's, 66 kV in its orange`, () => {
++    const cols = new Set(); for (const r of Object.values(R)) for (const c of r.e.colours) cols.add(c);
++    assert.deepEqual([...cols].filter(c => !(c in LOOK_RGB)), [], 'colours not in the look');
++    return [...cols].map(c => LOOK_RGB[c] + ' kV').join(', ');
++  });
++}
++// the pulse from the substation in view with the most mapped line ends near it (reduced motion lights each adjacent
++// line whole at once)
++{
++  const subs = hwy.eval(() => PILOT.darkfx._test.state.focus.subs.map(s => ({ lat: s.lat, lon: s.lon, name: s.name })));
++  let best = null;
++  for (const s of subs) {
++    const seq = hwy.eval(s => PILOT.darkfx._test.adjacency(s.lat, s.lon).length, s);
++    if (seq && (!best || seq > best.seq)) best = { ...s, seq };
++  }
++  t.ok('Thorpe Marsh: a substation in view has mapped line ends near it for the pulse', () => { assert.ok(best, `no substation of ${subs.length} has an adjacent line`); return `${best.name || 'unnamed'}: ${best.seq} line(s)`; });
++  hwy.eval(s => { PILOT.darkfx._test.pulse(s); return 1; }, best);
++  const R = atQualities(hwy, (shot, F) => edges(shot, F, true));
++  t.ok('Thorpe Marsh: the pulse draws and lights no joining line', () => {
++    assert.ok(sum(R, e => e.edges) > 0, 'the pulse drew no line edge');
++    const n = sum(R, e => e.joins.length);
++    assert.equal(n, 0, `${n} joining lines lit by the pulse: ${perQ(R, e => `${e.joins.length} of ${e.edges} edges`)}`);
++    return perQ(R, e => `${e.edges} pulse edges`);
++  });
++}
++
++// ---- 2. DARK GRID with motion allowed over City Road (V2's review pose): the decorative dots
++const dark = openPage({ reducedMotion: false, mirror: MIRROR, url: '#at=52.5,-1.5,13000&dark=10&darkg=wire', storage: { 'p-grid-on': { 400: true, 275: true, 132: false, 66: false, subs: true }, 'p-darkfx-on': '1' } });
++dark.keepPoints(true);
++lines(dark, ['400', '275']);
++dark.eval(() => { PILOT.stop && PILOT.stop(); return true; });
++dark.pose({ lat: 51.5304, lon: -0.0958, agl: 1500, pitch: DOWN, hold: true, frames: 30 });
++settle(dark);
++const C = { dots: 0, onJoins: 0, joins: 0, edges: 0 };
++for (let i = 0; i < 4; i++) {   // the dots move: several moments, each at the qualities that draw them
++  dark.run(450);
++  const R = atQualities(dark, (shot, F) => ({ d: dotsOnJoins(shot, F), e: edges(shot, F, false) }));
++  for (const r of Object.values(R)) if (r) { C.dots += r.d.dots; C.onJoins += r.d.onJoins; C.joins += r.e.joins.length; C.edges += r.e.edges; }
++}
++t.ok('City Road, DARK GRID with motion: the lines are drawn and no drawn edge joins unrelated segments', () => {
++  assert.ok(C.edges > 0, 'no line edge drawn'); assert.equal(C.joins, 0, `${C.joins} joining lines drawn in ${C.edges} edges over four moments`);
++  return `${C.edges} edges over four moments`;
++});
++t.ok('City Road, DARK GRID with motion: no decorative dot travels along a joining line', () => {
++  assert.ok(C.dots > 0, 'no dot drawn: motion is off or the flow did not run'); assert.equal(C.onJoins, 0, `${C.onJoins} of ${C.dots} dots on joining lines over four moments`);
++  return `${C.dots} dots over four moments, none on a joining line`;
++});
++await t.done(hwy, dark);
+diff --git a/tools/explore/theme/pilot-dark.js b/tools/explore/theme/pilot-dark.js
+index c105fe1..385d01e 100644
+--- a/tools/explore/theme/pilot-dark.js
++++ b/tools/explore/theme/pilot-dark.js
+@@ -373,7 +373,7 @@ const finite = h => (Number.isFinite(h) ? h : 0);
+       if (!LN[k] || !LN[k].idx || !gridOn(k)) return;
+       var ll = [];
+       eachSeg(k, R, function (a, o) { var m = dxy((a[o] + a[o + 2]) / 2, (a[o + 1] + a[o + 3]) / 2); if (m[0] * m[0] + m[1] * m[1] <= R * R) ll.push(a[o], a[o + 1], a[o + 2], a[o + 3]); });
+-      if (ll.length) lines.push({ id: 'grid-' + k, kv: +k, ll: ll, col: BANDS[k].col });
++      if (ll.length) lines.push({ id: 'grid-' + k, kv: +k, ll: ll, segs: true, col: BANDS[k].col });   // segs: ll holds separate segments, two points each (owner addendum 68, item 5)
+     });
+     var subs = S.halos.subs.filter(function (o) { var m = dxy(o.lat, o.lon); return m[0] * m[0] + m[1] * m[1] <= R * R; })
+       .map(function (o, i) { return { id: 'grid-sub-' + i + '-' + o.lat.toFixed(5) + ',' + o.lon.toFixed(5), name: o.name, kv: o.kv, lat: o.lat, lon: o.lon }; });
+diff --git a/tools/explore/theme/pilot-darkfx.js b/tools/explore/theme/pilot-darkfx.js
+index 4da699a..4cd2c3b 100644
+--- a/tools/explore/theme/pilot-darkfx.js
++++ b/tools/explore/theme/pilot-darkfx.js
+@@ -15,7 +15,9 @@
+    Honesty: no implied power flows, ratings or fault paths. Under prefers-reduced-motion nothing animates.
+    Budget: every draw is timed; quality steps down if the effects cost more than ~3 ms a frame (target < 4 ms
+    on 390x844). Built against /tmp/vk/pilot200/CONTRACT.md v1; talks to other modules only through events:
+-     in : 'dark:state' {on, lat, lon, radiusM, glowByDark}; 'dark:focus' {lat, lon, radiusM, lines:[{id, kv, ll}], subs:[{id, name, kv, lat, lon}]}
++     in : 'dark:state' {on, lat, lon, radiusM, glowByDark}; 'dark:focus' {lat, lon, radiusM, lines:[{id, kv, ll, segs}], subs:[{id, name, kv, lat, lon}]}
++          (segs: ll is separate segments, two points each; one that does not start where the last one ended is never
++          joined to it: no stroke, dot or pulse crosses that gap. Owner addendum 68, item 5: "Don't connected unrelated paths")
+           core 'pick' (item.id 'grid-sub-*') and 'ukpn:select' {id, lat, lon} start the pulse;
+           'lightning:flashes' {on, lat:[], lon:[], t:[], id:[]}; 'darkfx:set' {on}
+      out: 'darkfx:status' {on, active, reduced, ms, budgetMs, quality}; 'dark:query' {reply} once at start
+@@ -70,9 +72,14 @@
+     var lines = [], nv = 0;
+     f.lines.forEach(function (L, i) {
+       var ll = L && L.ll; if (!ll || ll.length < 4) return;
+-      var n = ll.length >> 1, cum = new Float32Array(n), a = new Float64Array(n * 2);
+-      for (var k = 0; k < n; k++) { a[k * 2] = +ll[k * 2]; a[k * 2 + 1] = +ll[k * 2 + 1]; if (k) cum[k] = cum[k - 1] + mApprox(a[k * 2 - 2], a[k * 2 - 1], a[k * 2], a[k * 2 + 1]); }
+-      lines.push({ id: L.id != null ? String(L.id) : 'l' + i, cls: kvCls(L.kv), ll: a, n: n, cum: cum, len: cum[n - 1], v0: nv });
++      var n = ll.length >> 1, cum = new Float32Array(n), a = new Float64Array(n * 2), brk = L.segs ? new Uint8Array(n) : null, gaps = 0;
++      for (var k = 0; k < n; k++) {
++        a[k * 2] = +ll[k * 2]; a[k * 2 + 1] = +ll[k * 2 + 1]; if (!k) continue;
++        cum[k] = cum[k - 1] + mApprox(a[k * 2 - 2], a[k * 2 - 1], a[k * 2], a[k * 2 + 1]);
++        // brk[k]: point k starts a segment that does not start where the last one ended; the step into it is no line
++        if (brk && !(k & 1) && (a[k * 2] !== a[k * 2 - 2] || a[k * 2 + 1] !== a[k * 2 - 1])) { brk[k] = 1; gaps++; }
++      }
++      lines.push({ id: L.id != null ? String(L.id) : 'l' + i, cls: kvCls(L.kv), ll: a, n: n, cum: cum, brk: gaps ? brk : null, len: cum[n - 1], v0: nv });
+       nv += n;
+     });
+     var subs = (Array.isArray(f.subs) ? f.subs : []).filter(function (s) { return s && isFinite(+s.lat) && isFinite(+s.lon); })
+@@ -151,6 +158,7 @@
+     var pr = st.proj, pen = false, segs = 0, lx = 0, ly = 0, m2 = minPx * minPx, last = L.v0 + L.n - 1;
+     for (var k = 0; k < L.n; k++) {
+       var j = L.v0 + k;
++      if (L.brk && L.brk[k]) pen = false;   // a separate segment starts here: lift the pen (owner addendum 68, item 5)
+       if (!pr.ok[j]) { pen = false; continue; }
+       var x = pr.x[j], y = pr.y[j];
+       if (pen) {
+@@ -162,11 +170,12 @@
+     }
+     return segs;
+   }
+-  // a point at distance d (metres) along a line, on screen, or null when that stretch is not projected
++  // a point at distance d (metres) along a line, on screen, or null when that stretch is not projected or is the gap
++  // between two separate segments (no dot travels across a gap; the dots on the segments keep their places)
+   function along(L, d) {
+     var c = L.cum, lo = 0, hi = L.n - 1;
+     while (hi - lo > 1) { var m = (lo + hi) >> 1; if (c[m] <= d) lo = m; else hi = m; }
+-    var pr = st.proj, a = L.v0 + lo, b = L.v0 + hi; if (!pr.ok[a] || !pr.ok[b]) return null;
++    var pr = st.proj, a = L.v0 + lo, b = L.v0 + hi; if (!pr.ok[a] || !pr.ok[b] || (L.brk && L.brk[hi])) return null;
+     var u = (d - c[lo]) / Math.max(1e-6, c[hi] - c[lo]);
+     return [pr.x[a] + (pr.x[b] - pr.x[a]) * u, pr.y[a] + (pr.y[b] - pr.y[a]) * u];
+   }
+@@ -337,6 +346,7 @@
+       for (var q = 0; q < L.n; q++) {
+         var k = s.rev ? L.n - 1 - q : q, j = L.v0 + k, d = s.rev ? L.len - L.cum[k] : L.cum[k];
+         if (!pr.ok[j]) { pen = false; continue; }
++        if (L.brk && L.brk[s.rev ? k + 1 : k]) pen = false;   // the gap between two separate segments is never lit
+         if (d > target && q) {   // interpolate the head inside this segment
+           var kp = s.rev ? k + 1 : k - 1, jp = L.v0 + kp, dp = s.rev ? L.len - L.cum[kp] : L.cum[kp];
+           if (pen && pr.ok[jp]) { var u = (target - dp) / Math.max(1e-6, d - dp); hx = pr.x[jp] + (pr.x[j] - pr.x[jp]) * u; hy = pr.y[jp] + (pr.y[j] - pr.y[jp]) * u; path.lineTo(hx, hy); }
+-- 
+2.43.0
+
