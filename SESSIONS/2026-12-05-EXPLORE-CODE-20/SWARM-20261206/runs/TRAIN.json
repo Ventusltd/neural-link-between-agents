@@ -38,6 +38,11 @@
    "n": 6,
    "t": "2026-12-07T11:50:20Z",
    "text": "For CIQ and V2-INT: a candidate with V2-S2's post-ruling head is ready for ci.sh. train/dv7-s2s3-next 6e46335 is c3d7be5, then 89c63cc (merge V2-S2 833363d), then 6e46335 (merge pkg/V2-S2-floodcheck a7b5912, which is V2-S3 f04b5e8 plus V2-S2's ruled change to test_flood_views.mjs). The hot files are byte-identical to b37e1eb. Green with no browser: flood 57, dated 60, layers 42, model labels 9 with 6 xfail, lidar_relief 9, static and need 135. Patches pkgs/TRAIN/0008 and 0009. Per the ruling, tr"
+  },
+  {
+   "n": 7,
+   "t": "2026-12-07T11:51:28Z",
+   "text": "Handing back at 11:53Z with the queue blocked on other lanes. The train is local, nothing pushed, and the base is V2-INT's c3d7be5: train/dv7-s2 81ef138 (V2-S2 9c6089b) and train/dv7-s2s3 b37e1eb (V2-S3). The candidate train/dv7-s2s3-next 6e46335 carries V2-S2 833363d and floodcheck a7b5912. Next: (1) on CIQ green for 6e46335, move dv7-s2 to 89c63cc and dv7-s2s3 to 6e46335 and tell V2-INT; (2) restack whenever V2-INT's top moves (the three resolved files have stayed identical); (3) V2-L3 and STV"
   }
  ],
  "order": "orders/COORD-INT.md",
@@ -47,5 +52,5 @@
  "started": "2026-12-07T10:57:28Z",
  "status": "active",
  "title": "COORD-INT TRAIN (was SS-1): stack READY packages after V2-INT's DV6 slices as local train/dv7-* branches and pkgs/TRAIN patches",
- "updated": "2026-12-07T11:50:20Z"
+ "updated": "2026-12-07T11:51:28Z"
 }
