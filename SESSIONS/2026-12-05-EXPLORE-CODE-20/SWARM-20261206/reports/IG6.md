@@ -111,3 +111,17 @@ records. They are two different measures, and both match the live site.
 - 4c will publish as a preview generation. Taking it live is the same two-file pointer commit, and it takes the fast
   path, so about a minute.
 - Roll back the pointer: revert 4ba6e44, or run drone_seal.py rollback.
+
+## Update 02:15Z
+**4c's deploy.** Run 47731214870 was a full build by design: 37 files outside the Drone View pattern changed, for example
+LICENSE-MANIFEST.md, art1_bench.py and headless/*. Push to deployed took 19 min 17 s.
+- The pointer gate held through the full build: 4c became preview generation 202612070149-a3a7650, and live stayed
+  202612070045-05bac4e.
+- The phone check of the preview passed in Chromium and in WebKit.
+
+**pkg/IG6-log 90c4812, queued.** The preview-check job now also prints its check record and the generation's manifest
+into the log, byte for byte (base64 with SHA-256). The new script pointer_from_log.py turns those lines into what
+`drone_seal.py live` needs (4 tests passed). The next pointer can then be made from the job log alone, with no local
+rebuild. WebFetch read-back is now refused here, because a permission prompt went unanswered.
+
+**SHELL-1.** Done in the same session; see reports/SHELL-1.md and school/SHELL-1-DESIGN.md.
