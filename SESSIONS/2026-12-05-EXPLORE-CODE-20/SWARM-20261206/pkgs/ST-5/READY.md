@@ -1,16 +1,16 @@
 # ST-5 package: the substation probe in drone-view-browser (SEE-1, owner addenda 69, 71, 72)
 
-READY 10:20Z 7 Dec, revised 10:26Z (it now reads ST-3's own cartridge API) (machine clock = GitHub clock). Workflow file only: the coordinator pushes it. ST-5 pushes nothing.
+READY 10:20Z 7 Dec, revised 10:26Z (it now reads ST-3's own cartridge API) and 10:31Z (later looks at a model still building) (machine clock = GitHub clock). Workflow file only: the coordinator pushes it. ST-5 pushes nothing.
 
 ## Base and how to apply
 
-One commit, `.github/workflows/drone-view-browser.yml` only (+332 / -3). Two variants of the same change:
+One commit, `.github/workflows/drone-view-browser.yml` only (+341 / -3). Two variants of the same change:
 
 - **A (use this if V2-QA's package goes first):** `0001-drone-view-browser-the-substation-probe-every-run-sa.patch`.
-  Base: cosmic main 25f97a2 (Drone View 6) + pkgs/V2-QA/0001 + 0002 (V2-QA's head ced8f5b). Local commit 14dd41b on pkg/ST-5-probe.
+  Base: cosmic main 25f97a2 (Drone View 6) + pkgs/V2-QA/0001 + 0002 (V2-QA's head ced8f5b). Local commit a5729ea on pkg/ST-5-probe.
   `git am pkgs/V2-QA/0001-*.patch pkgs/V2-QA/0002-*.patch pkgs/ST-5/0001-*.patch` on 25f97a2.
 - **B (main as it is now):** `on-main-25f97a2/0001-drone-view-browser-the-substation-probe-every-run-sa.patch`.
-  Base: cosmic main 25f97a2. Local commit 65d4a81 on pkg/ST-5-probe-main. `git am` it on 25f97a2.
+  Base: cosmic main 25f97a2. Local commit 5329eb6 on pkg/ST-5-probe-main. `git am` it on 25f97a2.
   If V2-QA's package then follows, it conflicts only in the dispatch inputs list (both add inputs before `shards:`).
 
 Both were checked with `git am` on a clean 25f97a2 worktree: they apply, and the result is byte-identical to the
@@ -51,7 +51,8 @@ Log lines (grep for `ST5-`):
 - `ST5-PROBE <engine> <target> <site> <window> webgl=yes|no model=webgl|2d|none|error frame_p50= p90= max= n= long=
   work_p95= q= dpr= lit3= lit10= errors= | <why> | draws/t 1s:<groups>/<model clock> 3s:.. 6s:.. 10s:.. | row <id>=<state>`.
   - The window is `arrival` (from the page being ready) or `row_on` (after the substation row is switched on).
-  - Frames are timed from +0.5 to +10 s.
+  - Frames are timed from +0.5 to +10 s, the same window for every target.
+  - A model still loading or building at +10 s gets two more looks, at +16 and +24 s.
   - `long` counts frames over 50 ms.
   - `draws/t` shows the build-up animation: draw groups against See Through's own clock T.
 - `ST5-PROBE <engine> <target> <site> start: ...` (See Through: how long its model took to build, and which substation
@@ -103,6 +104,8 @@ Verdicts:
     - Eggborough: model=none, "no substation within 2 km". At the owner's 09:37 pose the substation is 3.9 km away.
       Frame time as without the cartridge. 0 page errors.
   - Pictures were looked at (`/tmp/vk/build/ST-5/local2/probe/`, `/tmp/vk/build/ST-5/local3/probe/`).
+- A no-browser flow test of the probe passes its 4 cases, on a scripted page (`scripts/test_probe_flow.py` on the build
+  machine): a model still building at +10 s, nothing near, a row that is off and then the 2D fallback, and See Through.
 - Not yet run on GitHub. WebKit cannot run here.
 
 ## Way back
