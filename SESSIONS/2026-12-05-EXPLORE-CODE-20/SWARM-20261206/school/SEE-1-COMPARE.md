@@ -16,7 +16,8 @@ ST-3's package, with the same script and poses. Everything below was measured he
   The camera makes it smaller (Drone View's wide lens shows things 2.4 times smaller at the same distance), but it
   is not the reason it looks flat.
 - Newer LiDAR would not have changed this: See Through uses no LiDAR at all, and Drone View has it only near Cleve Hill.
-- See Through is no better where no mapped line reaches the fence: at Cleve Hill 400 kV both draw a fence and nothing in it.
+- See Through is little better where no mapped line reaches the fence: at Cleve Hill 400 kV it draws the fence and two
+  by-rule busbars, with no gantry, bay or tower.
 
 ## What was compared (pinned)
 
@@ -93,9 +94,10 @@ Counts are the renderers' own: See Through's `SeeThrough3D.state().stats`, Drone
   each line also drawn flat on the ground in its voltage colour to the substation's point.
 
 **Cleve Hill 400kV, row 1810** (sheet-cleve.png)
-- See Through: fence MAPPED and nothing else to see: BAYS 0, TOWERS 0, "2 busbars by rule" not drawn, 220 segments.
-  No GridAtlas line comes within 40 m of the outline (model.js:52 CAPTURE_M, :230-246), so no bay, gantry or tower is made.
-  **As flat as Drone View.**
+- See Through: fence MAPPED and two busbar runs by rule (three phases on posts), nothing else: BAYS 0, TOWERS 0,
+  220 segments. No GridAtlas line comes within 40 m of the outline (model.js:52 CAPTURE_M, :230-246), so no bay,
+  gantry or tower is made; the busbar rows run past the outline's southern edge (crop_cleve_final.png).
+  **Nearly as flat as Drone View.**
 - Drone View 5: the same fence (row 1810 is seen), a marker and column, labels for five neighbours (Cleve Hill Solar
   Park 5653 is "not recorded", so no fence; London Array substation and SVC pods), 7 towers and the 400 kV line passing.
 
@@ -139,6 +141,23 @@ Counts are the renderers' own: See Through's `SeeThrough3D.state().stats`, Drone
   over 4.2 s), then orbits, easing up to 4.5 degrees a second. A picture-by-picture record of this build-up comes
   with run 6, after ST-3's after picture: runs 3 to 5 failed on my clock handling (below), and run 2's real-clock
   frames show only the end state here.
+The build-up per site, from model.js itself run in node with the inputs the page gave it here (outline, GridAtlas
+lines, no Overpass detail; /tmp/vk/build/ST-2/scripts/st_timeline.cjs, output st_timeline.json). It reproduces the
+page's segment counts exactly (17,873, 220, 17,480, 10,707). Times in seconds from the start of the build-up:
+
+| part (motion) | Thorpe Marsh 3446 | Cleve Hill 1810 | Bicker Fen 1326 | Eggborough 2057 |
+|---|---|---|---|---|
+| fence (draws along) | 1.00-2.60 | 1.00-2.60 | 1.00-2.60 | 1.00-2.60 |
+| gantries (rise) | 9: 2.30-3.66 | none | 9: 2.30-3.66 | 3: 2.30-3.24 |
+| busbar posts (rise) | 1 run: 3.00-3.70 | 2: 3.00-3.75 | 3: 3.00-3.80 | 2: 3.00-3.75 |
+| transformers (rise) | none | none | 4: 3.00-4.16 | none |
+| bay plant (rise) | 9: 3.30-3.90 | none | 9: 3.30-3.90 | 3: 3.30-3.90 |
+| busbars (draw along, then flash) | 3.50-4.10 | 3.50-4.10 | 3.50-4.10 | 3.50-4.10 |
+| bays and droppers (draw along) | 3.60-4.20 | none | 3.60-4.20 | 3.60-4.20 |
+| towers (rise, nearest first) | 68: 4.10-8.77 | none | 60: 4.10-7.68 | 40: 4.10-7.92 |
+| spans (strung) | 4.59-9.11 | none | 4.59-8.02 | 4.59-8.26 |
+| end (energise) | 9.55 | 5.59 | 8.47 | 8.71 |
+
 - Drone View 5 with a pose link: no camera motion (the pose is put back at once, hovering: pilot.js 1680-1682); a note
   card about pylons for the first seconds; fences rise to 2.4 m (0.7 s) and draw along (1.6 s) from about 1 s; pylons
   rise nearest first in a wave (0.24 s a span, 0.7 s each). Thorpe Marsh: 0 standing at 0.3 s, 23 at 2.0 s, 325 at
@@ -172,7 +191,8 @@ Kinds: MODEL (what is built), RENDERER (how it is drawn), DATA (LiDAR, OSM, Grid
    3,356 are 'not recorded'. See Through draws every row and labels it (FENCE MAPPED or ESTIMATED, BY RULE). The
    adoption closes this only if the model is not gated on PILOT.seen.
 3. **RENDERER: lines arrive on the ground, not at height.** Drone View strokes each route flat to the substation's
-   point (lines are never lifted, owner addendum 5) and the conductors stop at the last pylon. See Through stops a line
+   point (lines are never lifted, owner addendum 5) and the conductors stop at the last pylon ("the line lands here: no
+   tower, no span", pilot-pylons.js:168). See Through stops a line
    at the outline and strings its conductors from the last tower to a gantry at height, with droppers to the busbar,
    so the lines visibly land. Closed with 1 if the adopted model carries its bays and spans.
 4. **CAMERA: wide lens, low and unframed.** Drone View's lens is 77.8 degrees vertical (f = 0.62 x 844 px,
@@ -192,7 +212,7 @@ Kinds: MODEL (what is built), RENDERER (how it is drawn), DATA (LiDAR, OSM, Grid
 7. **DATA, OSM detail.** See Through asks Overpass live for mapped busbars, transformers, portals and buildings inside
    the outline (nine sites saved in data/osm); Drone View reads none. The adopted cartridge needs the same query, or
    every interior part stays by rule. GridAtlas lines decide the rest: where no line comes within 40 m of the outline
-   (Cleve Hill 1810) See Through builds no bay, so the adoption alone leaves such sites flat.
+   (Cleve Hill 1810) See Through builds no bay, so the adoption alone leaves such sites nearly flat.
 8. **DATA, LiDAR: not the cause.** See Through uses no LiDAR (AWS terrarium to z15). Drone View has EA LiDAR 1 m only
    in TR06 (Cleve Hill). Newer LiDAR (ST-4: Cleve Hill has EA point clouds from October 2020, 2022 and 2024 newer
    than the composite) would improve the ground and could later size and place plant, but it would not have made
@@ -214,6 +234,7 @@ b1a2fafd5bc98b385f6e02f15625398adffdddbbeefc0be201af24b38aafdf9a  sheets/arrival
 d4bc5aaa26b5ad9761a53db50bb070c9cdbcf325c998c96909c0ad3768215072  sheets/arrival-bicker.png  arrival, Bicker Fen
 cdab28ffd983160237f3b7d2615a8fec2353b8308e6f6d977068e9655f3b4777  sheets/arrival-eggborough.png  arrival, Eggborough
 44a5e3b0bcf4f127017ba2bb765bba96b2ab9dbaafcf71f8eb341ace39510d7a  crop_thorpe_final.png  See Through, Thorpe Marsh 3446 enlarged: one by-rule bay outside the mapped fence
+ecdaf53a1edfaae0950fc549430036da5d54371f7e3b3f84d13c42b0d058745c  crop_cleve_final.png  See Through, Cleve Hill 1810 enlarged: fence and two by-rule busbar runs
 1a7da4d15ba35c33b5940bb0fd039cd065eb5c21d04d6180d7d6c459f3897ba2  shots/both/see_thorpe_final.png  See Through, end of arrival, own camera (run 2)
 107ec94eb4e0465c449b453de73a55fd3baa9ac7a2bb7288d7eb29f4f0ad538c  shots/both/see_thorpe_dvcam.png  See Through's model through Drone View's camera and lens (run 2)
 3ea116f3ddf7a0834098c43cb96f2d8ca6217097dabc57cf69c66d0153397205  shots/both/dv5_thorpe_t10.0.png  Drone View 5, 10 s after ready (run 2)
@@ -250,6 +271,9 @@ f0181ce54075ab153fbc1b06b1f764f43b0a9b6749aa3791a0572d91c232cba0  shots/both/dv5
   stopped at once (above). Run 6 passes seconds with a one-second margin. Not a vaccine for the
   products; a lesson for the rig, filed with the run.
 - The Eggborough position is a reconstruction; the owner's screenshot gave heading and height only.
+- `gh release view lidar-tr06` was refused, word for word: "non-200 OK status code: 403 Forbidden body: GitHub GraphQL is
+  not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...)". The REST route it names
+  (`gh api repos/Ventusltd/cosmic/releases/...`) listed and gave the release asset.
 - Rule 1: nothing in either product was changed; nothing committed to cosmic or kuiper-belt; nothing pushed except the
   Neural ledger and this page through neural.py, which pushes the Neural repository by design.
 - Not a vaccine: a comparison of designed behaviour (the BY_RULE flag and the seen gate are deliberate), evidence for
@@ -260,4 +284,4 @@ f0181ce54075ab153fbc1b06b1f764f43b0a9b6749aa3791a0572d91c232cba0  shots/both/dv5
 Run 6, kept for this: the same four poses on ST-3's build with the same script (`st2_bench.py --part dv --dv-site
 <ST-3 site> --label st3`, with See Through's arrival sequence after it), then a sheet per site: See Through | Drone View
 5 | ST-3. The check for ST-3: gaps 1, 2, 3 and 5 should close at Thorpe Marsh, Bicker Fen and Eggborough; Cleve Hill
-should stay a fence in both (gap 7).
+should stay nearly flat in both (gap 7).
