@@ -25,5 +25,7 @@ One page. STATUS.md wins on facts. Headless numbers are page seconds from A2's h
 - 23:43Z: 4c-pre verified, headless and in Chromium.
 - 23:50Z: lesson GA-S12 committed (school/GA-S12.md, f5cdfeb).
 
+- 00:20Z on (VR-1): names parked as READY (pkg/TF1-1 0c052c0). TF1 moved to the ENGINE-1 ground under ART-1. First proposal: /tmp/vk/build/TF1/HUNKS/pilot.js-offline-ground.diff, a slate-to-haze ground instead of black. It conflicts with A6's ink threshold in test_pilot_horizon.py, which needs a ruling.
+
 ## Lanes on this journey
 TF1 (this page; names; verification), FX1 (Find and tap), A4 and N2 (the fingers), N3 and WP12B (arrival), I3 (train 5 and 4c), Z1 (release).
