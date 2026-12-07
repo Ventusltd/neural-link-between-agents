@@ -1,0 +1,524 @@
+From 833363d66cd7181527e9326d628d3f1577c45c79 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 11:31:55 +0000
+Subject: [PATCH 8/8] Drone View dated views: one read before anyone asks (the
+ coordinator's ruling on V2-S3's check, 7 Dec): one same-origin GET of
+ site-imagery/index.json per page, below 20 km, at most 16 KB; the rest after
+ opt-in (V2-S2)
+
+The coordinator's ruling (LIVE-LOG, after TRAIN found test_flood_views.mjs:165 red on train/dv7-s2s3 with 869d8aa's read):
+"Exactly one same-origin GET of site-imagery/index.json is allowed per page, only below 20 km, at most 16 KB, used only to
+offer dated views on arrival at a box. EA hosts and any imagery, flood or radar product or tile stay forbidden until the
+visitor opts in."
+- pilot-dated.js: the index is asked for once per page, never again whatever the answer (no retry on arrival), only
+  while the camera is below 20 km (a read wanted higher waits), refused over 16,384 bytes (Content-Length when given, and
+  the text's UTF-8 length before parsing). The arrival line is written from the index's own view list (counts and dates).
+  The pointer (current.json), the box's manifest and its pictures load only after an opt-in: Show (a "Loading the dated
+  pictures of this site" line until they arrive), the views and layers panel opening at a box, or a switch. A box the
+  pointer does not list is said "not published on this site: its pointer does not list this box", and its list is never
+  fetched. A read that fails says "not published here: ..." (could not be read, or over 16 KB) and raises no error.
+- test_dated_views.mjs, 60 checks: a guard block (30 km: no request; coming below 20 km one GET, same origin, made below
+  20 km; once only after four more flights and 30 s, nothing else before opt-in; a read wanted at 25 km waits and is
+  made on the way down; an index over 16 KB refused; a read that fails, not asked again, no page error); the 404 is not
+  asked again after three more arrivals; before Show only index.json; Show then reads the pointer and this box's list.
+  60 checks on the fixture, and on the site-imagery/ folder the workflow patch builds from drone-view at a60fa102.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_dated_views.mjs       |  92 +++++++++---
+ tools/explore/theme/pilot-dated.js            | 141 ++++++++++++------
+ 2 files changed, 169 insertions(+), 64 deletions(-)
+
+diff --git a/tools/explore/theme/headless/test_dated_views.mjs b/tools/explore/theme/headless/test_dated_views.mjs
+index 8e12f74..042ccd5 100644
+--- a/tools/explore/theme/headless/test_dated_views.mjs
++++ b/tools/explore/theme/headless/test_dated_views.mjs
+@@ -9,8 +9,11 @@
+ //   pointer    drone-view's current.json beside the index: only its sites are offered, and a view it names under a
+ //              site's caveats shows that caveat on screen (V2-S1's six); without one, every site and no caveats; one
+ //              that cannot be read offers nothing;
+-//   arrival    over the box below 6 km the box's manifest loads (no other) and one quiet line offers the pictures:
+-//              nothing switches on by itself, however long the camera stays, and no picture is fetched;
++//   one read   before the visitor opts in, the only request is one same-origin GET of site-imagery/index.json per
++//              page, below 20 km, refused over 16 KB, never repeated; a read that fails says "not published", no error
++//              (the coordinator's ruling on V2-S3's check, 7 December 2026);
++//   arrival    over the box below 6 km one quiet line offers the pictures, written from the index's own view list:
++//              nothing switches on by itself, however long the camera stays, and nothing more is fetched until Show;
+ //   labels     each view carries its capture date in its title, its source, and "Contains modified Copernicus
+ //              Sentinel data <year>"; "newer than the basemap" only where the two dates prove it ("older" likewise);
+ //              "not live" on every label;
+@@ -63,13 +66,18 @@ const NEWEST_LC = 'site:repd-6557:s2:2026-12-03', CHANGE_LC = 'site:repd-6557:ch
+ function open(opts = {}) {
+   const { dated = INDEX, over, url = '', ...rest } = opts;
+   const q = dated == null ? '' : '?dated=' + encodeURIComponent(dated);
+-  const page = openPage({ theme: THEME, routes: routes(over), images: u => u.startsWith(GEN) ? 'ok' : 'fail',
++  const page = openPage({ theme: THEME, routes: routes(over), images: u => u.startsWith(GEN) ? 'ok' : 'fail', init: [WATCH],
+     url: (url.startsWith('?') ? url + (q ? '&' + q.slice(1) : '') : q + url), ...rest });
+   page.until(() => window.PILOT && PILOT.debug().ready, { what: 'the page' });
+   page.run(300);
+   return page;
+ }
+ const at = (page, p, agl, pitch = -1.2) => { page.pose({ lat: p.lat, lon: p.lon, agl, pitch, hold: true }); page.run(900); };
++// every site-imagery request the page makes, with the camera's height when it was made (a wrapper round fetch, set before
++// any page script runs)
++const WATCH = 'window.__dated = []; (function () { var f = window.fetch; window.fetch = function (u) { var s = String(u && u.url || u);' +
++  ' if (/site-imagery/.test(s)) window.__dated.push({ url: s, agl: window.PILOT && PILOT.camLL ? Math.round(PILOT.camLL().agl) : null }); return f.apply(this, arguments); }; })();';
++const watched = page => page.eval(() => window.__dated);
+ const status = page => page.eval(() => PILOT.dated.status());
+ const strip = page => page.eval(() => { const e = document.querySelector('[data-p-dated]'); return e ? { kind: e.getAttribute('data-p-dated'), text: e.textContent.replace(/\s+/g, ' ').trim(),
+   view: e.getAttribute('data-p-dated-view'), older: (e.querySelector('[data-p-dated-act="older"]') || { getAttribute: () => null }).getAttribute('aria-disabled'),
+@@ -94,10 +102,11 @@ if (fs.existsSync(MODULE)) {
+     const page = open({ dated: null, url: '#at=53.5876,-0.5834,30000,0' });
+     t.ok('high up (30 km) the module is not on the page', () => { assert.equal(page.eval(() => !!PILOT.dated), false); assert.equal(page.eval(() => PILOT.need.list().find(m => m.name === 'dated').state), 'waiting'); });
+     at(page, LC, 1200);
+-    t.ok('below 20 km it loads and asks this site for site-imagery/index.json once; none here (404)', () => {
++    t.ok('below 20 km it loads and asks this site for site-imagery/index.json once (same origin); none here (404)', () => {
+       assert.equal(page.eval(() => !!PILOT.dated), true);
+       const s = status(page); assert.equal(s.index, 'missing'); assert.equal(s.url, ORIGIN + '/site-imagery/index.json');
+       assert.deepEqual(page.requests().filter(r => /site-imagery/.test(r.url)).map(r => r.url), [ORIGIN + '/site-imagery/index.json']);
++      assert.equal(new URL(watched(page)[0].url, ORIGIN).origin, ORIGIN);
+     });
+     t.ok('and the panel row says it is not published on this site (not loaded, no switch)', () => {
+       const r = page.eval(() => PILOT.dated.row()); assert.equal(r.state, 'not loaded'); assert.ok(r.fixed);
+@@ -106,31 +115,68 @@ if (fs.existsSync(MODULE)) {
+     t.ok('nothing drawn, nothing offered, no credit line', () => {
+       assert.equal(page.frames(2).shot().count({ layer: 'dated', op: 'ink' }), 0); assert.equal(strip(page), null); assert.doesNotMatch(credit(page), /Copernicus/);
+     });
++    at(page, CH, 1500); at(page, LONDON, 900); at(page, LC, 1200); page.run(5000);
++    t.ok('a 404 is not asked again: after three more arrivals still the one GET', () => assert.equal(page.requests(/site-imagery/).length, 1));
+     await t.done(page);
+   }
+ 
++  // ---------------------------------------------------------------- the one read before opt-in, guarded (the coordinator's ruling)
++  {
++    const g = open({ url: '#at=53.5876,-0.5834,30000,0' });
++    g.run(1500);
++    t.ok('guard: at 30 km no site-imagery request at all', () => assert.deepEqual(watched(g), []));
++    at(g, LC, 19500); g.run(600);
++    t.ok('guard: coming below 20 km, one GET of site-imagery/index.json, same origin, made below 20 km', () => {
++      const w = watched(g); assert.equal(w.length, 1, JSON.stringify(w)); assert.equal(w[0].url, INDEX);
++      assert.equal(new URL(w[0].url).origin, ORIGIN); assert.ok(w[0].agl < 20000, 'asked at ' + w[0].agl + ' m');
++    });
++    at(g, LC, 25000); at(g, CH, 1500); at(g, LONDON, 1200); at(g, LC, 1200); g.run(30000);
++    t.ok('guard: once only, whatever the flights: still one site-imagery request, and nothing else before opt-in', () => {
++      assert.deepEqual(watched(g).map(x => x.url), [INDEX]); assert.equal(status(g).prompt, 'shown'); assert.equal(status(g).optIn, false);
++    });
++    at(g, LC, 25000); g.eval(u => { PILOT.dated.source(u); return 1; }, INDEX); g.run(1200);   // a fresh read asked for while the camera is high
++    t.ok('guard: never above 20 km: a read wanted at 25 km waits, and is made on the way down', () => {
++      assert.equal(watched(g).length, 1); assert.equal(status(g).index, 'idle');
++      at(g, LC, 15000); g.run(600); const w = watched(g); assert.equal(w.length, 2); assert.ok(w[1].agl < 20000, 'asked at ' + w[1].agl + ' m');
++    });
++    await t.done(g);
++    // an index over 16 KB: refused, not parsed, said as not published; nothing else asked for, no page error
++    const fat = JSON.parse(fs.readFileSync(path.join(FX, 'index.json'), 'utf8')); fat.padding = 'x'.repeat(16384);
++    const b = open({ over: { 'index.json': fat } }); at(b, LC, 1200); b.run(2000);
++    t.ok('guard: an index over 16 KB is refused: "not published here", nothing offered, nothing else asked for', () => {
++      assert.equal(status(b).index, 'big'); const r = b.eval(() => PILOT.dated.row()); assert.equal(r.state, 'not loaded'); assert.match(r.note, /^not published here: .*over 16 KB/);
++      assert.equal(strip(b), null); assert.deepEqual(watched(b).map(x => x.url), [INDEX]);
++    });
++    await t.done(b);
++    const f = open({ over: { 'index.json': 'fail' } }); at(f, LC, 1200); f.run(2000);
++    t.ok('guard: a read that fails says "not published here", offers nothing, and is not asked again (no page error)', () => {
++      assert.equal(status(f).index, 'unread'); const r = f.eval(() => PILOT.dated.row()); assert.equal(r.state, 'not loaded'); assert.match(r.note, /^not published here: /);
++      assert.equal(strip(f), null); assert.equal(watched(f).length, 1);
++    });
++    await t.done(f);
++  }
++
+   // ---------------------------------------------------------------- arrival at Little Crow
+   const page = open({ url: '#at=53.5876,-0.5834,30000,0' });
+-  t.ok('the index and the pointer beside it are read once the module is on the page; no manifest yet', () => {
++  t.ok('only the index is read once the module is on the page: no pointer, no manifest', () => {
+     at(page, LC, 8000);
+     const s = status(page); assert.equal(s.index, 'ready'); assert.equal(s.sites, 2);
+-    assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json', 'current.json']);
+-    if (POINTER) { assert.equal(s.pointer, POINTER.generation); assert.equal(s.caveats, Object.values(POINTER.sites).reduce((n, x) => n + Object.keys(x.caveats || {}).length, 0)); }
++    assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json']);
+   });
+   t.ok('over the box but above 6 km: not arrived, no manifest, no line', () => { assert.equal(status(page).site, null); assert.equal(strip(page), null); });
+   at(page, LC, 1200);
+   page.until(() => PILOT.dated.status().prompt === 'shown', { what: 'the line on arrival', idle: 50 });
+-  t.ok('below 6 km over the box: this box\'s manifest loads, and no other', () => {
++  t.ok('below 6 km over the box: arrived, the line offered from the index alone; still only index.json asked for', () => {
+     assert.equal(status(page).site, 'repd-6557');
+-    assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json', 'current.json', 'repd-6557/manifest.json']);
++    assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json']);
+   });
+   t.ok('one quiet line offers the pictures, says what they are and that they are not live', () => {
+     const s = strip(page); assert.equal(s.kind, 'prompt');
+     assert.match(s.text, /^Dated pictures of this site: 4 Sentinel-2 scenes and a change picture, 28 Nov 2025 to 3 Dec 2026 \(not live\)\s*Show\s*Not now$/, s.text);
+   });
+   page.run(30000);
+-  t.ok('never automatic: 30 s later nothing is on, no picture was fetched, nothing is drawn, no Copernicus credit', () => {
+-    assert.equal(status(page).on, null); assert.deepEqual(asked(page), []);
++  t.ok('never automatic: 30 s later nothing is on, nothing more was fetched (no pointer, list or picture), nothing is drawn', () => {
++    assert.equal(status(page).on, null); assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json']);
+     assert.equal(page.frames(2).shot().count({ layer: 'dated', op: 'ink' }), 0); assert.doesNotMatch(credit(page), /Copernicus/);
+   });
+   const offShot = page.frames(3).shot(), credit0 = credit(page);
+@@ -141,6 +187,10 @@ if (fs.existsSync(MODULE)) {
+   page.run(300);
+   const views = page.eval(() => PILOT.dated.views());
+   t.ok('Show puts the newest picture on, one at a time', () => assert.equal(status(page).on, NEWEST_LC));
++  t.ok('Show was the opt-in: then the pointer and this box\'s list were read, and its pictures', () => {
++    const got = page.requests(GEN).map(r => r.url.slice(GEN.length)); assert.deepEqual(got.slice(0, 3), ['index.json', 'current.json', 'repd-6557/manifest.json']);
++    if (POINTER) { const s = status(page); assert.equal(s.pointer, POINTER.generation); assert.equal(s.caveats, Object.values(POINTER.sites).reduce((n, x) => n + Object.keys(x.caveats || {}).length, 0)); }
++  });
+   t.ok('the strip: capture date, source, newer than the basemap (3 Dec 2026 against 13 Jun 2025), licence line, not live, 1 of 5', () => {
+     const s = strip(page); assert.equal(s.kind, 'strip'); assert.equal(s.view, NEWEST_LC);
+     assert.match(s.text, /Sentinel-2, 3 Dec 2026, newer than the basemap/); assert.match(s.text, /Contains modified Copernicus Sentinel data 2026 · not live · 1 of 5/);
+@@ -283,7 +333,7 @@ if (fs.existsSync(MODULE)) {
+     const noLicence = doctored.views.find(v => v.id === 'site:repd-6557:s2:2026-09-22'); noLicence.credit = 'Copernicus';
+     const noDate = doctored.views.find(v => v.id === 'site:repd-6557:s2:2026-08-08'); noDate.date = null;
+     const p = open({ over: { 'repd-6557/manifest.json': doctored } });
+-    at(p, LC, 1200); p.until(() => PILOT.dated.status().manifest === 'ready', { what: 'the doctored manifest', idle: 50 });
++    at(p, LC, 1200); p.eval(() => { PILOT.dated.set(true); return 1; }); p.until(() => PILOT.dated.status().manifest === 'ready', { what: 'the doctored manifest', idle: 50 });
+     const vs = p.eval(() => PILOT.dated.views());
+     t.ok('a picture older than the basemap says "older than the basemap", whatever the producer claimed', () => {
+       const o = vs.find(v => v.id === 'site:repd-6557:s2:2025-11-28'); assert.ok(o.title.endsWith(', older than the basemap'), o.title); assert.ok(!/newer than the basemap/.test(o.title)); assert.equal(o.newer_than_basemap, false);
+@@ -296,7 +346,7 @@ if (fs.existsSync(MODULE)) {
+     const unknownBm = JSON.parse(JSON.stringify(m)); unknownBm.basemap.newest_capture = null;
+     await t.done(p);
+     const p2 = open({ over: { 'repd-6557/manifest.json': unknownBm } });
+-    at(p2, LC, 1200); p2.until(() => PILOT.dated.status().manifest === 'ready', { what: 'the manifest with no basemap date', idle: 50 });
++    at(p2, LC, 1200); p2.eval(() => { PILOT.dated.set(true); return 1; }); p2.until(() => PILOT.dated.status().manifest === 'ready', { what: 'the manifest with no basemap date', idle: 50 });
+     t.ok('with the basemap\'s date unknown neither "newer" nor "older" is said', () => p2.eval(() => PILOT.dated.views()).forEach(v => assert.ok(!/(newer|older) than the basemap/.test(v.title + v.short), v.title)));
+     await t.done(p2);
+   }
+@@ -315,28 +365,30 @@ if (fs.existsSync(MODULE)) {
+     });
+     await t.done(far);
+     const only = open({ over: { 'current.json': { ...(POINTER || { schema: 'drone-view.imagery-current.v1', generation: '202612070325-47741748570' }), sites: { 'repd-6557': { name: 'Little Crow Solar Park', caveats: {} } } } } });
+-    at(only, CH, 1500); only.run(1500);
+-    t.ok('a pointer listing one site: only that site is offered (Cleve Hill is not, and fetches nothing)', () => {
+-      assert.equal(status(only).sites, 1); assert.equal(status(only).site, null); assert.equal(strip(only), null);
++    at(only, CH, 1500); only.run(1500); only.eval(() => { PILOT.dated.set(true); return 1; }); only.run(1500);
++    t.ok('a pointer not listing this box: after Show nothing is shown, the row says so, and its list is not fetched', () => {
++      assert.equal(status(only).on, null); assert.equal(only.eval(() => PILOT.dated.row().note), only.eval(() => PILOT.dated.words.unlisted));
+       assert.ok(!only.requests(GEN).some(r => r.url.includes('repd-6502/')));
+     });
+     await t.done(only);
+     const bare = open({ over: { 'current.json': 404 } }); at(bare, LC, 1200);
+     bare.until(() => PILOT.dated.status().prompt === 'shown', { what: 'the line without a pointer', idle: 50 });
++    bare.click('[data-p-dated-act="show"]'); bare.until(() => PILOT.dated.status().on !== null, { what: 'Show without a pointer', idle: 50 });
+     t.ok('no pointer beside the index (a bare generation): every site, no caveats', () => {
+       const s = status(bare); assert.equal(s.sites, 2); assert.equal(s.pointer, null); assert.equal(s.caveats, 0);
+       const words = bare.eval(() => PILOT.dated.words);
+       assert.ok(bare.eval(() => PILOT.dated.views()).every(v => !v.caveat || v.caveat === words.change));
+     });
+     await t.done(bare);
+-    const ptrBad = open({ over: { 'current.json': 'fail' } }); at(ptrBad, LC, 1200); ptrBad.run(500);
++    const ptrBad = open({ over: { 'current.json': 'fail' } }); at(ptrBad, LC, 1200); ptrBad.run(500); ptrBad.eval(() => { PILOT.dated.set(true); return 1; }); ptrBad.run(800);
+     t.ok('a pointer that cannot be read: nothing offered (its caveats might be missing), "could not load"', () => {
+-      assert.equal(status(ptrBad).index, 'failed'); assert.equal(strip(ptrBad), null); assert.equal(ptrBad.eval(() => PILOT.dated.row().state), 'failed');
++      assert.equal(status(ptrBad).pointerState, 'failed'); assert.equal(status(ptrBad).on, null); assert.equal(strip(ptrBad), null);
++      assert.equal(ptrBad.eval(() => PILOT.dated.row().state), 'failed'); assert.ok(!ptrBad.requests(GEN).some(r => /manifest\.json|\.png/.test(r.url)), 'no list or picture without the pointer');
+     });
+     await t.done(ptrBad);
+     const bad = open({ over: { 'index.json': 'fail' } }); at(bad, LC, 1200); bad.run(500);
+-    t.ok('an index that cannot be read: "could not load", nothing offered or drawn, no page error', () => {
+-      const s = status(bad); assert.equal(s.index, 'failed'); assert.equal(bad.eval(() => PILOT.dated.row().state), 'failed');
++    t.ok('an index that cannot be read: "not published here", nothing offered or drawn, no page error', () => {
++      const s = status(bad); assert.equal(s.index, 'unread'); assert.match(bad.eval(() => PILOT.dated.row().note), /^not published here/);
+       assert.equal(strip(bad), null); assert.equal(bad.frames(2).shot().count({ layer: 'dated', op: 'ink' }), 0);
+     });
+     await t.done(bad);
+diff --git a/tools/explore/theme/pilot-dated.js b/tools/explore/theme/pilot-dated.js
+index 3f1c91a..d7291ab 100644
+--- a/tools/explore/theme/pilot-dated.js
++++ b/tools/explore/theme/pilot-dated.js
+@@ -24,9 +24,13 @@
+      it lists are offered, and a view it names under a site's caveats is shown only with that caveat on screen (V2-S1's
+      six). Without a pointer (a bare generation in a preview) every site of the index is offered, with no caveats; a
+      pointer that cannot be read (other than 404) offers nothing until it can.
+-   - Lazy. This file loads when the camera first comes below 20 km (a pilot-lazy meta; never in the first load). The
+-     index loads once; a box's manifest when the camera is over the box below 6 km; picture files only for the view that
+-     is on, only files that view lists (inside the box), at the zoom the height needs, and only those on screen.
++   - Lazy, and one read before anyone asks (the coordinator's ruling on V2-S3's check, 7 December 2026): this file loads
++     when the camera first comes below 20 km (a pilot-lazy meta; never in the first load). Before the visitor opts in,
++     the only request is one same-origin GET of site-imagery/index.json, once per page, below 20 km, refused over 16 KB
++     and never repeated; it serves only to offer the dated views on arrival at a box (the line is written from the index's
++     own view list). The pointer, the box's manifest and its pictures load only after Show, the views and layers panel
++     opening, or a switch; pictures only for the view that is on, only files it lists (inside the box), at the zoom the
++     height needs, and only those on screen. A read that fails says "not published" and raises no error.
+    - Drawn on the 2D canvas from the view's XYZ tiles (z11 to z14) where it lists them, else from its one picture on the
+      box's grid (500 x 500 at 10 m) laid on the box's four corners. Satellite view only: in the dark view navigator,
+      Grid Highway and Map nothing is drawn or offered, and the panel says why. Radar, the radar water estimate and flood
+@@ -55,7 +59,8 @@
+   var FETCH_MS = 15000;    // per file, from DATA-1's serving plan: each wait has its own 15 s timer (the Lightning lesson)
+   var TILE_CONC = 4;       // pictures in flight at once, per B06's satellite ground (pilot.js tileImg probes 3 to 8)
+   var TILE_KEEP = 120;     // decoded pictures kept, per pilot-lidar.js MAX_TILES (120 blocks)
+-  var RETRY_MS = 60000;    // a list that failed is asked again after a minute, per pilot-lidar.js RETRY_MS
++  var RETRY_MS = 60000;    // a box's list that failed is asked again after a minute (after opt-in only), per pilot-lidar.js RETRY_MS
++  var INDEX_MAX = 16384;   // bytes, from the coordinator's ruling (7 Dec): the one read before opt-in is at most 16 KB
+   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+   var WORDS = {
+     none: 'no dated pictures are published for Drone View yet',
+@@ -63,6 +68,9 @@
+     offline: 'offline: not loaded',
+     refused: '?dated= names a host this page does not read dated pictures from',
+     missing: 'not published on this site (no site-imagery index here)',
++    unread: 'not published here: the site-imagery index could not be read',
++    big: 'not published here: the site-imagery index is over 16 KB, more than this page reads before you ask',
++    unlisted: 'not published on this site: its pointer does not list this box',
+     notLive: 'not live',
+     satOnly: 'drawn in the Satellite view only (VIEW)',
+     // the change picture's caveat, on screen whenever it is shown (V2-S1's check: the Cleve Hill change is the tide)
+@@ -82,7 +90,8 @@
+ 
+   var S = {
+     url: OFF || OFFLINE || REFUSED ? null : asked || (INDEX_URL ? resolve(INDEX_URL) : null),
+-    idx: 'idle', idxErr: '', idxAt: -1e12, idxP: null, sites: [], ptr: null, caveats: {},
++    idx: 'idle', idxErr: '', idxAt: -1e12, idxP: null, idxTried: false, sites: [], ptr: null, ptrState: 'idle', ptrP: null, caveats: {},
++    optIn: false, pending: null,
+     here: null, man: {}, on: null, acted: {}, prompt: null,
+     tiles: {}, inflight: 0, frame: 0, tickAt: -1e12,
+     stat: { asked: 0, loaded: 0, failed: 0, quads: 0, tiles: 0, z: null, from: null }
+@@ -99,41 +108,55 @@
+   function plural(n, one, many) { return n === 1 ? 'one ' + one : n + ' ' + many; }
+ 
+   // ---------------------------------------------------------------- reading the generation
+-  function getJSON(url) {
++  function getJSON(url, max) {
+     var ctl = W.AbortController ? new W.AbortController() : null;
+     var tm = setTimeout(function () { if (ctl) ctl.abort(); }, FETCH_MS);
+     return fetch(url, { mode: 'cors', credentials: 'omit', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+       if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+-      return r.json();
++      var n = r.headers && r.headers.get ? +r.headers.get('content-length') : NaN, big = new Error('over ' + max + ' bytes'); big.big = true;
++      if (max && n > max) { if (ctl) ctl.abort(); throw big; }
++      return r.text().then(function (t) { if (max && unescape(encodeURIComponent(t)).length > max) throw big; return JSON.parse(t); });
+     }).then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e; });
+   }
+   function nameOf(link) { try { return new URL(link).searchParams.get('project') || ''; } catch (e) { return ''; } }
+   function siteOf(s) {
+     var b = s && s.box_bounds_wgs84;
+     if (!s || typeof s.id !== 'string' || typeof s.manifest !== 'string' || !Array.isArray(b) || b.length !== 4 || !b.every(fin)) return null;
+-    return { id: s.id, repd: s.repd_ref == null ? null : String(s.repd_ref), name: nameOf(s.gridatlas_deep_link), b: b,
++    var listed = (Array.isArray(s.views) ? s.views : []).filter(function (v) {
++      return v && (v.kind === 'optical' || v.kind === 'change') && v.state === 'available' && day(v.date); }).map(function (v) {
++      return { id: String(v.id), kind: v.kind, date: day(v.date), earlier: v.kind === 'change' ? day((/:change:(\d{4}-\d\d-\d\d):/.exec(String(v.id)) || [])[1]) : null }; });
++    return { id: s.id, repd: s.repd_ref == null ? null : String(s.repd_ref), name: nameOf(s.gridatlas_deep_link), b: b, listed: listed,
+              manifest: resolve(s.manifest, S.url), msha: typeof s.manifest_sha256 === 'string' ? s.manifest_sha256 : null };
+   }
+-  function loadIndex() {
+-    if (S.idxP) return S.idxP;
++  function loadIndex() {   // the one read before opt-in: once per page, never repeated, whatever its answer
++    if (S.idxTried) return S.idxP || Promise.resolve(S.idx === 'ready');
+     if (!S.url) { S.idx = OFF ? 'off' : OFFLINE ? 'offline' : REFUSED ? 'refused' : 'none'; return Promise.resolve(false); }
+-    S.idx = 'loading'; S.idxAt = now(); changed();
+-    S.idxP = getJSON(S.url).then(function (j) {
++    var c = P.camLL ? P.camLL() : null;
++    if (!c || !fin(c.agl) || !(c.agl < FAR_AGL)) return Promise.resolve(false);   // never above 20 km: asked again from tick()
++    S.idxTried = true; S.idx = 'loading'; S.idxAt = now(); changed();
++    S.idxP = getJSON(S.url, INDEX_MAX).then(function (j) {
+       if (!j || j.schema !== INDEX_SCHEMA) throw new Error('not a site-imagery index (schema ' + (j && j.schema) + ')');
+       if (j.not_live !== true) throw new Error('the index does not say not_live');
+-      var all = (Array.isArray(j.sites) ? j.sites : []).map(siteOf).filter(Boolean);
+-      return pointer().then(function (ptr) {
+-        S.ptr = ptr; S.caveats = {};
+-        if (ptr) Object.keys(ptr.sites).forEach(function (id) { var cv = ptr.sites[id] && ptr.sites[id].caveats;
+-          if (cv && typeof cv === 'object') Object.keys(cv).forEach(function (vid) { if (typeof cv[vid] === 'string' && cv[vid]) S.caveats[vid] = cv[vid]; }); });
+-        S.sites = ptr ? all.filter(function (s) { return Object.prototype.hasOwnProperty.call(ptr.sites, s.id); }) : all;
+-        S.idx = 'ready'; S.idxErr = ''; changed(); tick(true); return true;
+-      });
++      S.sites = (Array.isArray(j.sites) ? j.sites : []).map(siteOf).filter(Boolean);
++      S.idx = 'ready'; S.idxErr = ''; changed(); tick(true); return true;
+     }).catch(function (e) {
+-      S.idx = e && e.status === 404 && !e.pointer ? 'missing' : 'failed'; S.idxErr = String(e && e.message || e); S.idxP = null; changed(); return false;
++      S.idx = e && e.big ? 'big' : e && e.status === 404 ? 'missing' : 'unread'; S.idxErr = String(e && e.message || e); changed(); return false;
+     });
+     return S.idxP;
+   }
++  function loadPointer() {   // after opt-in only: the pointer beside the index, once per page (a failure may be asked again)
++    if (S.ptrState === 'ready' || S.ptrState === 'none') return Promise.resolve(true);
++    if (S.ptrP) return S.ptrP;
++    S.ptrState = 'loading'; changed();
++    S.ptrP = pointer().then(function (ptr) {
++      S.ptr = ptr; S.caveats = {};
++      if (ptr) Object.keys(ptr.sites).forEach(function (id) { var cv = ptr.sites[id] && ptr.sites[id].caveats;
++        if (cv && typeof cv === 'object') Object.keys(cv).forEach(function (vid) { if (typeof cv[vid] === 'string' && cv[vid]) S.caveats[vid] = cv[vid]; }); });
++      S.ptrState = ptr ? 'ready' : 'none'; S.ptrP = null; changed(); return true;
++    }, function (e) { S.ptrState = 'failed'; S.ptrErr = String(e && e.message || e); S.ptrP = null; changed(); return false; });
++    return S.ptrP;
++  }
++  function listed(id) { return !S.ptr || Object.prototype.hasOwnProperty.call(S.ptr.sites, id); }
+   // the pointer beside the index (the site's copy), else two folders up (drone-view's own imagery/ layout); none: null
+   function pointer() {
+     var at = [resolve('current.json', S.url)];
+@@ -206,6 +229,8 @@
+   }
+   function loadManifest(id) {
+     var s = byId(id), e = S.man[id];
++    // the box's list is asked for only after the visitor opts in, once the pointer is settled and lists this box
++    if (!S.optIn || !(S.ptrState === 'ready' || S.ptrState === 'none') || !listed(id)) return e || null;
+     if (e && (e.state !== 'failed' || now() - e.at < RETRY_MS)) return e;
+     e = S.man[id] = { state: 'loading', at: now(), m: null, views: [], poly: null, err: '' };
+     changed();
+@@ -213,10 +238,27 @@
+       if (!m || m.schema !== SITE_SCHEMA) throw new Error('not a site-imagery manifest (schema ' + (m && m.schema) + ')');
+       if (m.not_live !== true) throw new Error('the manifest does not say not_live');
+       e.m = m; e.views = viewsOf(m); e.poly = polyOf(m); e.state = 'ready'; changed(); tick(true);
+-    }).catch(function (err) { e.state = 'failed'; e.err = String(err && err.message || err); changed(); });
++      (e.wait || []).forEach(function (f) { f(true); }); e.wait = null;
++    }).catch(function (err) { e.state = 'failed'; e.err = String(err && err.message || err); changed(); (e.wait || []).forEach(function (f) { f(false); }); e.wait = null; });
+     return e;
+   }
+-  function shown() { var e = S.here && S.man[S.here]; return e && e.state === 'ready' ? e.views.filter(function (v) { return v.offer; }) : []; }
++  function shown() { var e = S.here && S.man[S.here]; return e && e.state === 'ready' && listed(S.here) ? e.views.filter(function (v) { return v.offer; }) : []; }
++  function summary() { var s = S.here ? byId(S.here) : null; return s ? s.listed : []; }   // the index's own list, for the line
++  // opting in: Show, the panel opening, a switch. Then the pointer and this box's list load; a pending Show is honoured
++  function optIn() {
++    S.optIn = true;
++    if (!S.here) return Promise.resolve(false);
++    var id = S.here;
++    return loadPointer().then(function (ok) {
++      if (!ok || S.here !== id) return false;
++      if (!listed(id)) { changed(); return false; }
++      var e = loadManifest(id);
++      return e && e.state === 'loading' ? new Promise(function (res) { e.wait = (e.wait || []).concat(res); }) : !!(e && e.state === 'ready');
++    }).then(function (ok) {
++      if (S.pending && S.pending === id && S.here === id) { S.pending = null; var list = shown(); if (list.length && satView()) show(list[0].id); else ui(); }
++      changed(); return ok;
++    });
++  }
+   function current() {
+     if (!S.on || !S.here) return null;
+     var e = S.man[S.here], list = shown();
+@@ -232,6 +274,7 @@
+   function hovering() { return P.hovering ? P.hovering() : !flying(); }
+   function tick(force) {
+     var t = now(); if (!force && t - S.tickAt < 250) return; S.tickAt = t;
++    if (S.idx === 'idle') loadIndex();   // without an address it only records why (no request)
+     if (S.idx !== 'ready') return;
+     var c = P.camLL ? P.camLL() : null; if (!c || !fin(c.lat) || !fin(c.agl)) return;
+     var cur = S.here ? byId(S.here) : null;
+@@ -240,19 +283,18 @@
+       if (c.agl < HERE_AGL) for (var i = 0; i < S.sites.length && !next; i++) if (inBox(S.sites[i], c.lat, c.lon, ENTER_M)) next = S.sites[i];
+       setHere(next ? next.id : null);
+     }
+-    if (S.here) { loadManifest(S.here); offerIfDue(); }
++    if (S.here) { if (S.optIn) loadManifest(S.here); offerIfDue(); }
+   }
+   function setHere(id) {
+     if (id === S.here) return;
+     if (S.on) show(null);
+-    S.here = id; S.prompt = null; ui();
++    S.here = id; S.prompt = null; S.pending = null; ui();
+     P.emit('dated:here', { site: id });
+     changed();
+   }
+-  function offerIfDue() {
+-    var e = S.man[S.here];
+-    if (!e || e.state !== 'ready' || S.on || S.acted[S.here] || S.prompt === S.here) return;
+-    if (!shown().length || !satView() || flying() || !hovering()) return;
++  function offerIfDue() {   // from the index's own list: nothing more is asked for before the visitor says Show
++    if (S.on || S.pending || S.acted[S.here] || S.prompt === S.here) return;
++    if (!summary().length || !satView() || flying() || !hovering()) return;
+     S.prompt = S.here; ui(); changed();
+   }
+ 
+@@ -271,9 +313,12 @@
+     return S.on;
+   }
+   function set(on) {
+-    if (!on) { show(null); return row().state; }
++    if (!on) { S.pending = null; show(null); ui(); return row().state; }
++    if (!S.here || !satView()) return row().state;
+     var list = shown();
+-    if (list.length && satView()) show(list[0].id);
++    if (list.length) { S.optIn = true; show(list[0].id); return row().state; }
++    S.pending = S.here; S.acted[S.here] = true; S.prompt = null; ui();
++    optIn();
+     return row().state;
+   }
+   function step(d) {
+@@ -313,9 +358,13 @@
+         esc(v.credit) + ' · ' + WORDS.notLive + ' · ' + (c.i + 1) + ' of ' + c.n +
+         (st ? ' · ' + esc(st) : '') + (satView() ? '' : ' · ' + esc(notHere())) + '</small></span>' +
+         btn('newer', '›', 'Newer picture', c.i <= 0) + btn('off', '×', 'Back to the basemap') + '</div>';
++    } else if (S.pending && S.pending === S.here) {
++      html = '<div class="p-dated" role="group" aria-label="Dated pictures of this site" data-p-dated="loading">' +
++        '<span class="p-dated-t" role="status">Loading the dated pictures of this site (' + WORDS.notLive + ')</span>' +
++        btn('off', '\u00d7', 'Back to the basemap') + '</div>';
+     } else if (S.prompt && S.prompt === S.here) {
+       html = '<div class="p-dated" role="group" aria-label="Dated pictures of this site" data-p-dated="prompt">' +
+-        '<span class="p-dated-t" role="status">Dated pictures of this site: ' + esc(counts(shown())) + ' (' + WORDS.notLive + ')</span>' +
++        '<span class="p-dated-t" role="status">Dated pictures of this site: ' + esc(counts(summary())) + ' (' + WORDS.notLive + ')</span>' +
+         btn('show', 'Show', 'Show the dated pictures of this site') + btn('dismiss', 'Not now', 'Not now') + '</div>';
+     }
+     if (!html) { if (el) { P.hud('bottom:dated', null); el = null; } return; }
+@@ -334,7 +383,7 @@
+     else if (a === 'dismiss') { if (S.here) S.acted[S.here] = true; S.prompt = null; ui(); changed(); }
+     else if (a === 'older') step(1);
+     else if (a === 'newer') step(-1);
+-    else if (a === 'off') show(null);
++    else if (a === 'off') { S.pending = null; show(null); ui(); }
+   }
+   function tileState() {
+     var c = current(); if (!c) return '';
+@@ -487,16 +536,21 @@
+     if (S.idx === 'offline') return { state: 'not loaded', note: WORDS.offline, fixed: true };
+     if (S.idx === 'refused') return { state: 'not loaded', note: WORDS.refused, fixed: true };
+     if (S.idx === 'missing') return { state: 'not loaded', note: WORDS.missing, fixed: true };
++    if (S.idx === 'unread') return { state: 'not loaded', note: WORDS.unread, fixed: true };
++    if (S.idx === 'big') return { state: 'not loaded', note: WORDS.big, fixed: true };
+     if (S.idx === 'none' || (!S.url && S.idx === 'idle')) return { state: 'not loaded', note: WORDS.none, fixed: true };
+-    if (S.idx === 'loading' || S.idx === 'idle') return { state: 'loading', note: 'loading the list of sites with dated pictures', fixed: true };
+-    if (S.idx === 'failed') return { state: 'failed', note: 'could not load the list of sites with dated pictures', fixed: true };
++    if (S.idx === 'idle') return { state: 'not loaded', note: 'read when you are below 20 km', fixed: true };
++    if (S.idx === 'loading') return { state: 'loading', note: 'loading the list of sites with dated pictures', fixed: true };
+     if (!S.sites.length) return { state: 'not loaded', note: 'the list names no site', fixed: true };
+     if (!S.here) {
+       var names = S.sites.map(function (s) { return (s.name || s.id) + (s.repd ? ' (REPD ' + s.repd + ')' : ''); });
+       return { state: 'off', note: plural(S.sites.length, 'site has', 'sites have') + ' dated pictures (' + names.join(', ') + '); arrive at one below 6 km to see them', fixed: true };
+     }
++    if (!S.optIn || (S.ptrState === 'idle' && !S.pending)) return satView() ? { state: 'off', note: counts(summary()) + ' here · ' + WORDS.notLive } : { state: 'off', word: 'off here', note: notHere(), fixed: true };
++    if (S.ptrState === 'failed') return { state: 'failed', note: "could not load this site's list of pictures", fixed: true };
++    if (S.ptrState === 'ready' && !listed(S.here)) return { state: 'not loaded', note: WORDS.unlisted, fixed: true };
+     var e = S.man[S.here];
+-    if (!e || e.state === 'loading') return { state: 'loading', note: "loading this site's list of pictures", fixed: true };
++    if (S.ptrState === 'loading' || !e || e.state === 'loading') return { state: 'loading', note: "loading this site's list of pictures", fixed: true };
+     if (e.state === 'failed') return { state: 'failed', note: "could not load this site's list of pictures", fixed: true };
+     var list = shown();
+     if (!list.length) return { state: 'not loaded', note: 'no dated picture of this site can be shown', fixed: true };
+@@ -522,14 +576,12 @@
+   // ---------------------------------------------------------------- when to look
+   if (P.onFrame) P.onFrame(function () { tick(false); });
+   if (P.on) {
+-    P.on('arrive', function () {   // a flight ended: a list that failed may be asked again, and the line may be due
+-      if (S.idx === 'failed' && now() - S.idxAt >= RETRY_MS) loadIndex();
+-      tick(true);
+-    });
++    P.on('arrive', function () { tick(true); });   // a flight ended: the line may be due (the index is never asked twice)
++    P.on('panel', function (d) { if (d && d.name === 'menu' && d.open && S.here) optIn(); });   // the views and layers panel: an opt-in
+     P.on('view:change', function () { if (S.on || S.prompt) { if (!satView()) S.prompt = null; ui(); } changed(); });
+     P.on('ground', function () { ui(); changed(); });
+   }
+-  (P.ready || function (f) { f(); })(function () { loadIndex(); });
++  (P.ready || function (f) { f(); })(function () { tick(true); });
+ 
+   P.dated = {
+     version: '1', words: WORDS,
+@@ -537,13 +589,14 @@
+       if (!arguments.length) return S.url;
+       if (S.on) show(null);
+       var u = url ? resolve(url) : null; REFUSED = !!u && !allowed(u);
+-      S.url = REFUSED ? null : u; S.idxP = null; S.idx = 'idle'; S.sites = []; S.man = {}; S.here = null; S.prompt = null; S.acted = {}; S.ptr = null; S.caveats = {};
+-      ui(); loadIndex(); return S.url;
++      S.url = REFUSED ? null : u; S.idxP = null; S.idxTried = false; S.idx = 'idle'; S.sites = []; S.man = {}; S.here = null; S.prompt = null; S.acted = {};
++      S.ptr = null; S.ptrState = 'idle'; S.ptrP = null; S.caveats = {}; S.optIn = false; S.pending = null;
++      ui(); tick(true); return S.url;
+     },
+     status: function () {
+       var e = S.here ? S.man[S.here] : null;
+       return { index: S.idx, error: S.idxErr || null, url: S.url, sites: S.sites.length, site: S.here, manifest: e ? e.state : null,
+-               pointer: S.ptr ? S.ptr.generation : null, caveats: Object.keys(S.caveats).length,
++               pointer: S.ptr ? S.ptr.generation : null, pointerState: S.ptrState, caveats: Object.keys(S.caveats).length, optIn: S.optIn, pending: S.pending,
+                on: S.on, prompt: S.prompt ? 'shown' : (S.here && S.acted[S.here] ? 'answered' : 'hidden'),
+                pictures: { asked: S.stat.asked, loaded: S.stat.loaded, failed: S.stat.failed, inflight: S.inflight },
+                frame: { from: S.stat.from, z: S.stat.z, wanted: S.stat.want || 0, drawn: S.stat.tiles, quads: S.stat.quads } };
+-- 
+2.43.0
+
