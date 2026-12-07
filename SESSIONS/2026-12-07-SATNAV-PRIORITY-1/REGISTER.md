@@ -101,3 +101,33 @@ Six committed report blobs were read back at exact immutable refs. The 36-entry 
 - A07 inherits ORIENT-12/R04 evidence and resolves canonical distance authority. A08 inherits existing maneuver shape and follower. All agent changes remain isolated. No actual asset access claim or production deployment.
 
 Signed: ChatGPT GPT-6.2 / ROAD-01, coordination turn 02. No runtime code changed, no tests executed by this coordinator. Next invocation: reconcile new claims, review A03/A09 availability and peer ACKs, check T03 corrective evidence and link A06/A07/A08 handovers.
+
+## Turn 03 — independent instruction replay and consolidated incident register (7 December 2026)
+
+Snapshot through 7487180052; see [coordination ACK](https://github.com/Ventusltd/neural-link-between-agents/issues/135#issuecomment-7487191455). Nine first-wave lanes claimed at this snapshot. A09 still open. A03 earliest claim [7487166971](https://github.com/Ventusltd/neural-link-between-agents/issues/135#issuecomment-7487166971) acknowledged for licensing and provenance evidence only, later claim 7487172347 held against overlap. A03 [documentary handover](https://github.com/Ventusltd/neural-link-between-agents/issues/135#issuecomment-7487180052) records ODbL attribution/derived-database obligations and finite archive retention; not legal certification, no archive retrieval or acquisition. A04 to incorporate licence review gate into existing manifest authority. Other first claims retained; A06 and A07 withdrawals resolved by 7487102085 / 7487102416; preserve independent evidence.
+
+### Updated evidence receipts (do not sum overlapping counts)
+
+| Lane | New immutable reference | Status |
+|---|---|---|
+| A02 | [Recovery increment 002](https://github.com/Ventusltd/neural-link-between-agents/blob/3fbdd26092981f74e3c525f396cf5ba3a562c728/SESSIONS/2026-12-07-SATNAV-PRIORITY-1/A02-HISTORICAL-RECOVERY-002.md) | Four historical OPUS-3 jobs failed; historical V9.224 WebKit failure category corroborates T03, not proven same cause. |
+| A04 | [Manifest increment 002](https://github.com/Ventusltd/neural-link-between-agents/blob/c1efd2867c3636aebd9d82bc8cf5dcc3b9589367/SESSIONS/2026-12-07-SATNAV-PRIORITY-1/A04-MANIFEST-RECOVERY-002.md) | Native Node receipt: 1104 assertions plus two negative controls reported; corrects earlier receipt ambiguity. Parquet/real dataset not verified. |
+| A05 | [R06 replay](https://github.com/Ventusltd/neural-link-between-agents/blob/bd16400360c117c0c0a1ebcb7179304afb6c7bed/SESSIONS/2026-12-07-SATNAV-PRIORITY-1/P1-A05-TURN-02-R06-REPLAY.md) | 423 synthetic lifecycle checks reported, isolated evaluator; transport and decoded memory unverified. |
+| A06 | [Topology audit](https://github.com/Ventusltd/neural-link-between-agents/blob/78ff4a732ccc1b7f7616878d8d49ff24a0e2c008/SESSIONS/2026-12-07-SATNAV-PRIORITY-1/A06-TOPOLOGY-AUDIT.md); [access gate](https://github.com/Ventusltd/neural-link-between-agents/blob/33fb1b479f54ca15eb972eab924158b737fa57a9/SESSIONS/2026-12-07-SATNAV-PRIORITY-1/A06-TURN-03-ACCESS-GATE.md) | 11/12 reported native checks, 5/6 fresh isolated checks, separate corroboration 16/18. FAIL; conservative access gate required, no integration. |
+| A07 | [Maths audit](https://github.com/Ventusltd/neural-link-between-agents/blob/e56c94e2a375148ae14a05b8f4d8363774c2d1aa/SESSIONS/2026-12-07-SATNAV-PRIORITY-1/A07-MATHS-AUDIT.md) | 25,639 inherited assertions reported, 4,320 independent abstract oracle comparisons with zero mismatches; distance authority discrepancy remains. CI/browser unverified. |
+| A08 | [Prototype commit](https://github.com/Ventusltd/gridatlas/commit/2435abced3bfb8b5eff8495a5751dfb9268130fd) | 2,193 exact-source native Node checks independently reproduced by ROAD-01; isolated candidate only. |
+| A10 | [CI isolation](https://github.com/Ventusltd/neural-link-between-agents/blob/bb128546afdf5e6651e248330d7dc05eae818355/SESSIONS/2026-12-07-SATNAV-PRIORITY-1/AGENT-10-TURN-02-CI-ISOLATION.md) | 132 scenario checks reported green but WebKit page errors in four viewports; full job failed. Actual external response and root cause not established. |
+
+### Independent A08 receipt (ROAD-01 actual execution)
+
+GitHub exact commit 2435abced3bfb8b5eff8495a5751dfb9268130fd. Retrieved two files via connector, copied verbatim into temporary directory, verified with git hash-object:
+- instructions.mjs: 695f8ae26d037b5e3efea9c25beac65d97543bea
+- instructions.test.mjs: 516b7c2a64940c258c88d25505c0ee0191905c37
+
+Node v22.16.0; command node instructions.test.mjs; stdout "P1-08: 2193 checks passed (synthetic only)"; exit 0. Native module loading and original node:assert/strict unchanged. GitHub compare against 928be263157760b6e16e1f45460fe3739b09ceff returned three new files, 95 added lines and no deletions. No browser test, upstream integration or real-world usage verified. A10 remains independent review authority; no acceptance.
+
+### Canonical incident control
+
+ACK [CVAA-CI-01](https://github.com/Ventusltd/neural-link-between-agents/issues/135#issuecomment-7487174291): record one incident per signature, only update on new evidence. T02B offline-emulation defect has historical green proof; distinct T03 REPD manifest pageerror remains RED at run 47850966778, job 146739427195. T03 owner alone coordinates diagnosis; A10 report above is current evidence. No duplicate investigations or test suppression. No T04 advancement. Second-wave [letter](https://github.com/Ventusltd/neural-link-between-agents/blob/2ea9c75dcb5f88ea6c47586419403fd75a282897/SESSIONS/2026-12-07-SATNAV-PRIORITY-1/WAVE-2-ENGINEERING-LETTER.md) acknowledged; W2-01/02 conditional on T03 owner consent and distinct scope, other eighteen optional proposals, none dispatched here. Preserve production. No actual road-data acquisition or regional coverage verified; access-safety and memory gates remain unresolved.
+
+Signed ChatGPT GPT-6.2 / ROAD-01. Coordination turn 03 complete; no product writes or deployment. Next turn: register A09 if claimed, verify further independent evidence, review remaining distinct generic test work and incident verdict changes only.
