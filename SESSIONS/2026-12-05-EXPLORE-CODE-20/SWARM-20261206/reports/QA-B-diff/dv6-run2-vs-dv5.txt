@@ -1,0 +1,82 @@
+run 47798345840 (workflow_dispatch, 25f97a2): 58 failing tests, 8 flaky
+run 47737099757 (push, 9f1d886): 64 failing tests, 10 flaky
+
+== against run 47737099757 (push, 9f1d886)
+  chromium-mobile: inherited 21, NEW 1, gone 3
+    NEW  Walk: button on, camera tilted to eye level  (suite not in the base run)  | 
+    inherited  test_gridnav_parity::test_handoff_round_trip[DV->GA->DV]  | AssertionError: DV->GA->DV leg 1: GridAtlas (gridnav-core harness) landed 506.035 m from Drone View (http://127.0.0.1:39035/harness/index.html?latitude=51.93659
+    inherited  test_gridnav_parity::test_handoff_round_trip[GA->DV->GA]  | AssertionError: GA->DV->GA leg 1: Drone View landed 1481.328 m from GridAtlas (gridnav-core harness) (http://127.0.0.1:39035/pilot-site/pilot/index.html?ga=http
+    inherited  test_gridnav_parity::test_hyper_flight_arrives  | AssertionError: Drone View: hyper flight took 0 ms (base 1.2 s, cap 3.6 s)
+    inherited  test_gridnav_parity::test_node_id_cross_resolves  | AssertionError: GridAtlas node id 'sub:sundon-substation-400' (DV -> GA): rejected UNKNOWN_TARGET no node with id sub:sundon-substation-400 in the loaded model
+    inherited  test_gridnav_parity::test_same_node_same_place[substation by name, lower case]  | AssertionError: substation by name, lower case 'cottam substation': different node id DV 'sub:cottam-substation-400' vs GA 'sub:cottam-substation'
+    inherited  test_gridnav_parity::test_same_node_same_place[substation by name]  | AssertionError: substation by name 'Sundon Substation': different node id DV 'sub:sundon-substation-400' vs GA 'sub:sundon-substation'
+    inherited  test_highway_rules::test_h13_four_voltages_every_height[390x844]  | Failed: BROKEN: H13 400/275/132/66 kV draw at street, regional and national height; all substations @ 390x844: 275 kV draws at street height (WP15); 66 kV draws
+    inherited  test_pilot_back::test_subs_result_fly_there_is_visible_above_the_dock  | playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 15000ms exceeded.
+    inherited  test_pilot_browser::test_vicinity_query_contract_states  | AssertionError: {'st': 'ok', 'n': 1, 'km': 1.0018754171395001, 'ukpn': 'timeout'}
+    inherited  test_pilot_dark::test_toggle_by_button_hash_readout_and_shots[390-844]  | AssertionError: None
+    inherited  test_pilot_hud::test_text_meets_aa_over_bright_and_dark_imagery[black]  | AssertionError: ['#h-tape: no glyph pixels found']
+    inherited  test_pilot_hud::test_text_meets_aa_over_bright_and_dark_imagery[white]  | AssertionError: ['#h-tape: no glyph pixels found']
+    inherited  test_pilot_hwy_perf::test_cruise_all_layers_lod3  | Failed: cruise phone-equivalent frame time over budget: p50 85.3 > 33 ms, p95 89.0 > 50 ms ({'scenario': 'cruise', 'frames': 69, 'p50': 85.3, 'p95': 89.0, 'max'
+    inherited  test_pilot_hwy_perf::test_star_pose_cruise  | AssertionError: ('PILOT.highway.star', {'lat': 51.4768049883149, 'lon': -0.10421225834661009, 'alt': 1146.745345676221, 'agl': 1146.745345676221, ...})
+    inherited  test_pilot_hwy_perf::test_whole_network_view  | Failed: national phone-equivalent frame time over budget: p50 44.3 > 33 ms, p95 58.5 > 50 ms ({'scenario': 'national', 'frames': 138, 'p50': 44.3, 'p95': 58.5, 
+    inherited  test_pilot_legibility::test_labels_thin_out_when_high_and_widen_on_desktop  | AssertionError: {'n': 4, 'cap': 4, 'queued': 53, 'culled': {'cap': 38, 'overlap': 0, 'chrome': 11, 'edge': 0}, ...}
+    inherited  test_pilot_legibility::test_legible_layer_loads_last_and_core_places_labels  | AssertionError: pilot-legible.css must be the last module stylesheet: ['pilot-arrival.css', 'pilot-compass.css', 'pilot-offline.css']
+    inherited  test_pilot_legibility::test_one_type_scale_and_family_for_all_chrome  | AssertionError: text off the type scale [10.0, 12.0, 13.0, 15.0, 16.0]: ['small.[CARTO] 9px', 'small.[dark wireframe] 9px', 'small.[default] 9px', 'small.[proce
+    inherited  test_pilot_legibility::test_tokens_defined_once_in_core_css  | AssertionError: pilot-highway.css redefines shared tokens (keep them in pilot.css only): ['--ga-glass']
+    inherited  test_pilot_v2_guard::test_g8_after_a_jump_only_listed_exceptions[390x844]  | AssertionError: G8 after a jump only the listed short-lived exceptions @ 390x844: {"jump": {"at": "sub:ga-5728"}, "new_controls": ["a.p-inspect-map \"Back to th
+    inherited  test_pilot_view::test_no_lidar_in_flight  | AssertionError: in flight for 2.75 s of the 10 s window
+    gone  test_pilot_browser::test_contract_surface_and_modules_registered
+    gone  test_pilot_browser::test_module_smoke[ground]
+    gone  test_pilot_browser::test_module_smoke[walkhere]
+    flaky here (failed, then passed alone)  test_pilot_pylons::test_every_browser_check_passed
+  webkit: inherited 35, NEW 1, gone 5
+    NEW  test_pilot_lines3d::test_live_frame_beacons_and_off_switch[390-844]  | AssertionError: {'segs': 3, 'towers': 0, 'towerCap': 80, 'clipped': 2, ...}
+    inherited  no page errors  | 
+    inherited  test_gridnav_parity::test_handoff_round_trip[DV->GA->DV]  | AssertionError: DV->GA->DV leg 1: GridAtlas (gridnav-core harness) landed 506.035 m from Drone View (http://127.0.0.1:47213/harness/index.html?latitude=51.93659
+    inherited  test_gridnav_parity::test_handoff_round_trip[GA->DV->GA]  | AssertionError: GA->DV->GA leg 1: Drone View landed 1481.328 m from GridAtlas (gridnav-core harness) (http://127.0.0.1:47213/pilot-site/pilot/index.html?ga=http
+    inherited  test_gridnav_parity::test_hyper_flight_arrives  | AssertionError: Drone View: hyper flight took 0 ms (base 1.2 s, cap 3.6 s)
+    inherited  test_gridnav_parity::test_node_id_cross_resolves  | AssertionError: GridAtlas node id 'sub:sundon-substation-400' (DV -> GA): rejected UNKNOWN_TARGET no node with id sub:sundon-substation-400 in the loaded model
+    inherited  test_gridnav_parity::test_same_node_same_place[substation by name, lower case]  | AssertionError: substation by name, lower case 'cottam substation': different node id DV 'sub:cottam-substation-400' vs GA 'sub:cottam-substation'
+    inherited  test_gridnav_parity::test_same_node_same_place[substation by name]  | AssertionError: substation by name 'Sundon Substation': different node id DV 'sub:sundon-substation-400' vs GA 'sub:sundon-substation'
+    inherited  test_highway_rules::test_h13_four_voltages_every_height[390x844]  | Failed: BROKEN: H13 400/275/132/66 kV draw at street, regional and national height; all substations @ 390x844: 275 kV draws at street height (WP15); 66 kV draws
+    inherited  test_pilot_back::test_subs_result_fly_there_is_visible_above_the_dock  | playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 15000ms exceeded.
+    inherited  test_pilot_dark::test_toggle_by_button_hash_readout_and_shots[390-844]  | AssertionError: None
+    inherited  test_pilot_darkfx::test_budget_phone_cpu_throttled  | playwright._impl._errors.Error: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+    inherited  test_pilot_fuse_page::test_lands_by_a_gridatlas_form_link_and_back_returns_to_the_map  | playwright._impl._errors.TimeoutError: Locator.tap: Timeout 30000ms exceeded.
+    inherited  test_pilot_hud::test_text_meets_aa_over_bright_and_dark_imagery[black]  | AssertionError: ['#h-tape: no glyph pixels found']
+    inherited  test_pilot_hud::test_text_meets_aa_over_bright_and_dark_imagery[white]  | AssertionError: ['#h-tape: no glyph pixels found']
+    inherited  test_pilot_hwy_perf::test_cruise_all_layers_lod3  | playwright._impl._errors.Error: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+    inherited  test_pilot_hwy_perf::test_hyperjump_london_glasgow  | playwright._impl._errors.Error: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+    inherited  test_pilot_hwy_perf::test_star_pose_cruise  | AssertionError: ('PILOT.highway.star', {'lat': 51.476808179070076, 'lon': -0.10421069608662895, 'alt': 1809.4169008597014, 'agl': 1809.4169008597014, ...})
+    inherited  test_pilot_hwy_perf::test_whole_network_view  | playwright._impl._errors.Error: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+    inherited  test_pilot_inspect::test_browser_recording_b_find_abham  | AssertionError: {'error': "Error('BrowserContext.new_cdp_session: CDP session is only available in Chromium')"}
+    inherited  test_pilot_inspect::test_browser_recording_c_thorpe_marsh_one_label_one_fly_here  | AssertionError: {'error': "Error('BrowserContext.new_cdp_session: CDP session is only available in Chromium')"}
+    inherited  test_pilot_inspect::test_browser_recording_e_tap_fly_here_hover_and_turn_still_work  | AssertionError: {'error': "Error('BrowserContext.new_cdp_session: CDP session is only available in Chromium')"}
+    inherited  test_pilot_inspect::test_browser_recording_f_fly_here_from_390_km_arrives_framed  | AssertionError: {'error': "Error('BrowserContext.new_cdp_session: CDP session is only available in Chromium')"}
+    inherited  test_pilot_legibility::test_labels_thin_out_when_high_and_widen_on_desktop  | AssertionError: {'n': 2, 'cap': 2, 'queued': 53, 'culled': {'cap': 51, 'overlap': 0, 'chrome': 0, 'edge': 0}, ...}
+    inherited  test_pilot_legibility::test_legible_layer_loads_last_and_core_places_labels  | AssertionError: pilot-legible.css must be the last module stylesheet: ['pilot-arrival.css', 'pilot-compass.css', 'pilot-offline.css']
+    inherited  test_pilot_legibility::test_one_type_scale_and_family_for_all_chrome  | AssertionError: text off the type scale [10.0, 12.0, 13.0, 15.0, 16.0]: ['small.[CARTO] 9px', 'small.[dark wireframe] 9px', 'small.[default] 9px', 'small.[proce
+    inherited  test_pilot_legibility::test_tokens_defined_once_in_core_css  | AssertionError: pilot-highway.css redefines shared tokens (keep them in pilot.css only): ['--ga-glass']
+    inherited  test_pilot_lidar::test_slow_4g_ring_time_and_bandwidth_estimate  | playwright._impl._errors.Error: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+    inherited  test_pilot_lines3d::test_tower_rise_only_with_motion_and_only_when_seen  | AssertionError: {'segs': 3, 'towers': 0, 'towerCap': 80, 'clipped': 2, ...}
+    inherited  test_pilot_offline::test_offline_round_trip  | playwright._impl._errors.Error: Page.reload: WebKit encountered an internal error
+    inherited  test_pilot_stick::test_left_thumb_turns_while_right_thumb_speeds_up  | playwright._impl._errors.Error: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+    inherited  test_pilot_stick::test_two_thumbs_fast_and_stick_let_go_together_hover  | playwright._impl._errors.Error: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+    inherited  test_pilot_stick::test_two_thumbs_turn_and_climb_together  | playwright._impl._errors.Error: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+    inherited  test_pilot_v2_guard::test_g8_after_a_jump_only_listed_exceptions[390x844]  | AssertionError: G8 after a jump only the listed short-lived exceptions @ 390x844: {"jump": {"at": "sub:ga-5728"}, "new_controls": ["a.p-inspect-map \"Back to th
+    inherited  test_pilot_view::test_no_lidar_in_flight  | AssertionError: in flight for 2.5 s of the 10 s window
+    inherited  test_pilot_wide_kinds::test_frame_work_before_and_after  | playwright._impl._errors.Error: BrowserContext.new_cdp_session: CDP session is only available in Chromium
+    gone  test_pilot_browser::test_contract_surface_and_modules_registered
+    gone  test_pilot_browser::test_module_smoke[ground]
+    gone  test_pilot_browser::test_module_smoke[walkhere]
+    gone  test_pilot_lines3d::test_one_clean_route_no_visual_claim
+    gone  test_pilot_lines3d::test_phone_cost_and_tower_cap
+    flaky here (failed, then passed alone)  test_pilot_browser::test_vicinity_query_contract_states
+    flaky here (failed, then passed alone)  test_pilot_compass::test_browser_compass_gps_and_target
+    flaky here (failed, then passed alone)  test_pilot_law::test_keys_follow_the_same_law
+    flaky here (failed, then passed alone)  test_pilot_legibility::test_labels_declutter_avoid_chrome_and_cap_on_phone
+    flaky here (failed, then passed alone)  test_pilot_lines3d::test_one_clean_route_no_visual_claim
+    flaky here (failed, then passed alone)  test_pilot_pylons::test_every_browser_check_passed
+    flaky here (failed, then passed alone)  test_pilot_seal_browser::test_live_link_follows_the_pointer_and_rolls_back[webkit]
+  suites only in this run: sheet:preview, test_pilot_isolation.py, test_pilot_shell_boot.py
+  suites only in the base run: sheet:this
