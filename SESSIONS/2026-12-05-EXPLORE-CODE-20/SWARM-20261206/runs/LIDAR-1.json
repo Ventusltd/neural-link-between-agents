@@ -141,6 +141,11 @@
    "n": 26,
    "t": "2026-12-07T03:14:52Z",
    "text": "After the restart: checked before redispatching. lidar-import 47738559854 and lidar-substations 47738562099 both completed (success) before the restart; their outputs are drone-view PR #5 (TR06 data) and data-grid-gb PR #22 (first generation). Nothing redispatched: today's data.source.coop budget (16) is spent, so the next substation run is after 00:00Z on 8 December (R5). New: data-grid-gb PR #23 (fence rule so gantries are built forms, Overpass mirrors, failed connections counted). MERGE-ME up"
+  },
+  {
+   "n": 27,
+   "t": "2026-12-07T03:15:30Z",
+   "text": "ci.sh p3 on pkg/LIDAR-1 2700e82 ran at 03:12:29Z (133.6 s): 'ci.sh RED: 1 broken, 16 expected, 1 not run'; cvaa GREEN (0 broken findings). The broken line is headless:pylons skipping because the LINE_POINTS release is not on this machine (owner A2), the same line as in TF1's, ART-1's, I3's and TF15's ci logs; headless:lidar_relief passed. not a vaccine: machine data missing, not a code fault."
   }
  ],
  "order": "orders/LIDAR-1.md",
@@ -152,5 +157,5 @@
  "status": "ready",
  "summary": "LiDAR substation pipeline in data-grid-gb draft PR #15; offline tests green in CI; real fetch left to the manual workflow",
  "title": "LiDAR 3D models of major substations",
- "updated": "2026-12-07T03:14:52Z"
+ "updated": "2026-12-07T03:15:30Z"
 }
