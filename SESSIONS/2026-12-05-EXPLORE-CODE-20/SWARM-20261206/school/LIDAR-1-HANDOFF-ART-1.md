@@ -24,6 +24,14 @@ Revision: Drone View draws on a 2D canvas, so take the **height rasters, the cla
 - `classes.png`: grey, 0 no data, 1 ground, 2 structure, 3 vegetation (estimates).
 - `preview.png`: a top-down drawing (class colours under a hillshade). It is the cheapest thing a 2D canvas can show.
 
+## First real generation (7 Dec, 03:03Z)
+data-grid-gb `lidar-substations/202612070303-47738562099/` (PR #22; snapshot branch `lidar/snapshot-47738562099`), from the EA
+composite DTM + First Return DSM 1 m (Source Cooperative COGs), survey years not stated. What the 2D engine would load
+per site (height + ground + classes PNG): Cleve Hill 41 kB, Thorpe Marsh 148 kB, Bicker Fen 370 kB; preview.png 22-199 kB;
+mesh.glb (extra) 0.25-1.8 MB. Towers and the OSM cross-check are missing from this generation (Overpass unreachable);
+lattice gantries show as trees in it (data-grid-gb #23 draws them as built forms inside the fence from the next run, after
+00:00Z on 8 December under R5). The same files go to drone-view `lidar/substations/<generation>/` through its importer (#6).
+
 ## Lazy-load size
 - Fixture (160 x 140 m): the mesh is 74 kB (27 kB gzip, 4,980 triangles), the height PNG 26 kB, and the preview PNG 22 kB.
 - Real 400 kV site: estimated at 150-700 kB a site, to be measured by the build job.
