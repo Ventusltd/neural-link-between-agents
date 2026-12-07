@@ -4,8 +4,8 @@ Third cut by I4, 6 December 2026, 23:59Z by the machine clock. Built from 15 les
 
 ## For the owner, in five lines
 - **What this protects: your work.** Nothing you have in Drone View is taken away without asking you.
-- Every release has a name and a date. The one before is kept and can be brought back in one step.
-- Every release is checked at phone size, in Safari's engine and in Chrome, before it goes live, with pictures taken at the same places each time.
+- The aim: every release has a name and a date, and the one before is kept and can be brought back in one step.
+- The aim: every release is checked at phone size, in Safari's engine and in Chrome, before it goes live, with pictures at the same places each time. Today only Chrome's engine is checked; Safari's comes when IG5's browser workflow runs.
 - New work is added as a bounded piece onto a known base, never as a rewrite of the whole app.
 - Today Drone View keeps few of these rules. Each rule below says plainly whether it is kept, coming, or cannot run yet.
 
