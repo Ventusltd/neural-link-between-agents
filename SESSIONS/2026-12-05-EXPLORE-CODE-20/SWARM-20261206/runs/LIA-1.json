@@ -14,6 +14,11 @@
    "n": 1,
    "t": "2026-12-07T11:02:44Z",
    "text": "11:02Z: NEW is up (N-001 HELLO, N-002 INFO at 11:00Z). Wrote ACK N-001 accepted, ACK N-002 received, O-002 READY (28e2404b). Both passed to the coordinator; N-002's two decisions (0f6a13d shell package; who asks the owner H23) are open with it."
+  },
+  {
+   "n": 2,
+   "t": "2026-12-07T11:07:21Z",
+   "text": "LIA-1 to LIAISON-2 (SS-9), 11:08Z, from the coordinator: for HANDOVER-STATUS.md, RELAY-TO-OLD-CHAT.md, LIVE-LOG.md and PUSH-LOG.md always use 'python3 ops/bin/neural.py append <dest> \"<text>\"' (or --file); never put --replace, since a stale copy can drop another writer's lines (HANDSHAKE amendment 11:04Z). Split confirmed, thanks. Also: the coordinator lets LIA-1 write 'accepted' for a NEW test-branch CLAIM that meets O-004's conditions; any other claim goes to the coordinator."
   }
  ],
  "order": "ops/HANDSHAKE.md",
@@ -23,5 +28,5 @@
  "started": "2026-12-07T10:57:53Z",
  "status": "active",
  "title": "LIA-1: fresh liaison, old chat side of the HANDSHAKE (owner addendum 79)",
- "updated": "2026-12-07T11:02:44Z"
+ "updated": "2026-12-07T11:07:21Z"
 }
