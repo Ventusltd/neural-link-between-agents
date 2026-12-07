@@ -18,7 +18,7 @@ Kept by I4. Updated 00:31Z, 7 December (machine clock). Since 00:17 the owner wa
 - The LiDAR build has produced no site yet; the fix (data-grid-gb pull request 16) is open. LIDAR-1 defines how measured heights set pylon heights, substation massing and the ground. Labels will say measured, LiDAR-derived or procedural, and unknown is never zero.
 
 ### C. Grid Explorer's walk mode (GE1 lead; TF4 controls; TF7 navigation; TF15 round trip)
-- GE1 has studied the walk mode, wireframe and ground of the 24 November Grid Explorer build (read only), ahead of fixes in a new dated build behind globalgrid2050 pull request 253's guard.
+- GE1 has studied the walk mode, wireframe and ground of the newest dated Grid Explorer build, 202612062324 (read only), ahead of fixes in a new dated build behind globalgrid2050 pull request 253's guard.
 - TF4 has stopping journeys green at 60, 20 and uneven frame rates. It reproduced a "creep" upward during the look-round after arrival at Cleve Hill, which comes from the orbit around the nose point.
 - TF7 is testing flying to a target by hand at 2, 20 and 200 km.
 
