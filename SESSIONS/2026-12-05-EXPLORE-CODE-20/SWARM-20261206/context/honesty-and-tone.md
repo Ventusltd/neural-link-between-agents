@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:5xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 02:1xZ by the machine clock.
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -82,6 +82,11 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
   unknown ground is unknown (null, and MapLibre's exact 0 while the DEM source loads); TF20's walk test gives 10 of 10 on it
   (the published 202612062324 still fails). Its known-ground words are "ground 12.3 m (open terrain tiles, an estimate)":
   honest; to match the shared words they would read "ground 12.3 m, terrain model (not LiDAR)" (a suggestion, not a fault).
+
+- ART-1 acted on the pylon finding: 4306fdc (in 4c d84fb97) draws "Pylons: estimated positions" through the core label
+  placer at the top of the nearest standing frame or lattice tower. Harness on d84fb97 at Thorpe Marsh: placed and drawn at
+  233 m (box 85-284 x 523-542 px) and 120 m. At 60 m the placer gives way to the substation's names (ART-1's design), so the
+  words are not drawn there. Browser check at 390x844: run 3 (test_d), result below when in.
 
 ## Model labels (VR-1 lane B): where each part stands
 - Pylons, 4c: procedural and labelled ("estimated positions", "drawn by voltage class, not surveyed"). The label sits at the end of the
