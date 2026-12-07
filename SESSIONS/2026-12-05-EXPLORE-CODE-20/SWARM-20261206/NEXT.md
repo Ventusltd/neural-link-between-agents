@@ -1,7 +1,34 @@
 # NEXT: VR-1, and Drone View 5 frozen by 03:00Z, published by 04:00Z (owner addendum 60)
 
-Kept by H2 (what and how). **Pass 15, 02:13Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
+Kept by H2 (what and how). **Pass 16, 02:21Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
 **Convention (01:25Z):** a lane that needs a push or a merge writes `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (another repo): branch, sha, parent, files, proof, way back. H2 lists every request in the "request" column below, at each pass. The coordinator pushes as WP01 (Z2 has stopped).
+
+## Pass 16 (02:21Z): Drone View 5 is FROZEN at train/dv5-pre 6a0a960 (trains/5.md, 02:18Z)
+trains/5.md: "the coordinator accepted 6a0a960 as Drone View 5's preview with the inherited ART-1/N4 browser red named; nothing more goes in." I3 finished at 02:19:30Z (record `done`) after writing PUSH-DV5 = 6a0a960 and PUSH-4C = d84fb97.
+**In Drone View 5:** 4c d84fb97 (B14, B06, N4 + ART-1 lattice), A5, TF20-4 labels, PO1, LIDAR-1 relief 3d7d9ae inside TR06 (**not on by default**; credit with no invented survey year), TF15's back label, TF1's ground views (Dark navigator, Slate), GE1's Walk here (pointing at 202612062324 with its known-faults line), ART-1's Pylons row.
+**Not in (Drone View 6 queue below):** D7 (H2's 02:13Z proposal, declined by the freeze), ENGINE-1 facade, TF2-2, A6, LiDAR default-on, LIDAR-1 10652c2, GE1's switch hunk to 202612070054.
+**Named reds accepted for the preview:** the ART-1/N4 short-pool rule ("masts first, wires last") and test_no_lidar_in_flight (red since train 4).
+The morning note must not claim: ENGINE-1 live, LiDAR substation models, LiDAR on by default, WebKit proven, or walk-mode fixes live.
+
+### Release steps left (GitHub clock)
+| step | by | state at 02:21Z |
+|---|---|---|
+| workflow push 3573627 (IG5 drone-view-browser without a timer, LIDAR-1 unpack, IG6 log pointer; ff from a3a7650; 6bfcb50 refused before it) | done 02:21 | explore-code 47735034056 in progress: full build, about 19 min, ends about 02:40 |
+| push Drone View 5 = 6a0a960 merged onto main 3573627 (theme files vs workflow files: no overlap) | push as soon as the guard (p1) is green. Its deploy queues behind 47735034056 and is never cancelled | not pushed |
+| Drone View 5 preview generation built | about 03:00 if full | - |
+| preview check on its own link: preview-check job (chromium_mobile + webkit) plus TF15's round trip | 03:05 | - |
+| pointer move (pilot-live.json, fast path about 1 min) | **by 03:25** | - |
+| scheduled full rebuild 03:41 keeps the pointer and seal; read back from the run log (Z3's WebFetch is refused, PROVENANCE_REQUIRED, 02:10Z) | 04:00 | - |
+| LIVE-LOG, homepage listing, picture sheet, morning summary (I4) | 04:00+ | - |
+
+### Drone View 6 queue (after the publish; each package needs its own ci.sh then)
+1. D7 06f1b42: READY since 00:41, merges clean on 6a0a960. The owner-rule fix: nothing unseen moves; 220 kV.
+2. LiDAR default-on in TR06 + LIDAR-1 10652c2 (browser test, softer shading); the unpack is live with 3573627.
+3. GE1's switch hunk to Grid Explorer 202612070054, once #258 merges (probe H).
+4. ENGINE-1 facade (da1e09e) + ENGINE-1-D7 (af0e39e): identity sheet first.
+5. TF2-2 (lines on their mapped route): needs a ruling on K05's pinned stroke counts (TF2 evidence 02:16Z; no test changed).
+6. A6b: the horizon seam over B06's cover (0.512 against 0.45), with B06/TF1.
+**No integrator is running** (I3 done). Drone View 6 needs an I3b takeover from I3's record, or I4.
 
 ## Pass 15 changes (02:13Z): the 02:15 cut-off
 - **Push equals preview, proven.** explore-code 47731214870 (a3a7650, full) succeeded at 02:07. WebFetch of pilot-generations.json shows live "202612070045-05bac4e", preview "202612070149-a3a7650", and three generations (05bac4e full, 4ba6e44 drone-view-fast, a3a7650 full). Live did not move, as I3's HOLD requires. (WebFetch reads markers through a small model, not bytes.)
