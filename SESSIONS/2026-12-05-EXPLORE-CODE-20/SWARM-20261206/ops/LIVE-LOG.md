@@ -199,3 +199,8 @@ Ruling: the pointer may move to 202612070246-a6ce9a7. Way back: git revert the p
 - cosmic main a6ce9a7..5e6c11a by Z3 as WP01: pilot-live.json names generation 202612070246-a6ce9a7 (Drone View 5) as live; previous 202612070045-05bac4e (train 4b). Made from the preview-check job log (run 47737402704, job 146366526054) with pointer_from_log.py; drone_seal gate pass; state check matches. Deploy: explore-code run 47740773785.
 - Way back: git revert 5e6c11a (fast deploy, about a minute), or the drone-view-rollback workflow once its App token exists.
 - About 03:17Z the server restarted and stopped every agent; 14 were resumed from their saved work.
+
+## About 03:20Z 7 Dec
+- globalgrid2050 #259 merged (ed931ebb): Grid Explorer candidate 202612070220, walk mode round two (TF4, TF7 and WALK-2 fixes); latest/ and the homepage unchanged. Way back: git revert -m 1 ed931ebb.
+- data-grid-gb #21 merged (309b4c4a): site-imagery views follow-up. Way back: git revert -m 1 309b4c4a.
+- SAT-1 pilot (run 47737902154): Little Crow (repd-6557) newest clear Sentinel-2 scene 3 Dec 2026 (box cloud 0.1%), newer than the Esri basemap (captured 13 Jun 2025); Cleve Hill (repd-6502) newest clear 23 Nov 2026 (box cloud 1.7%), newer than Esri (29 Mar 2025). Change pictures against a year earlier made. Artifact on the Actions page (11.2 MB); digests in Neural evidence/SAT-1/.
