@@ -40,7 +40,7 @@
   "ready": 76,
   "stopped": 1
  },
- "generated": "2026-12-07T02:40:47Z",
+ "generated": "2026-12-07T02:40:49Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -11503,6 +11503,11 @@
      "n": 0,
      "t": "2026-12-07T02:31:26Z",
      "text": "02:31Z SHELL-1a/b/c rebased onto Drone View 5 6a0a960 with identical patch-ids, no conflicts: pkg/SHELL-1a-dv5 (5a2d634, 7a24b46, plus 7329b35: plain names for DV5's five new cartridges, lines3d no longer also called Pylons, and PILOT.module(name,{title}) so a new cartridge never needs a shell change for its name), pkg/SHELL-1b-dv5 bb555a3, pkg/SHELL-1c-dv5 1c17631; test tree pkg/SHELL-2 2b523de merges all three. Headless on DV5+1a: run.mjs 22 files 0 failed (art1 gate 99, pylons 39); isolation "
+    },
+    {
+     "n": 1,
+     "t": "2026-12-07T02:40:49Z",
+     "text": "02:50Z FINDING: SHELL-1c as first cut would stop every deploy once it lands while Drone View 5's pointer is live (that pointer is made on main without the rule, and DV5 changes the shell 8dd0c581b38fc0d7 -> 863dadc67001c95d, so it carries no record), and drone_seal.py rollback from that pointer would be refused with no way to give a reason. Reproduced on IG6's code; fixed on pkg/SHELL-1c-dv5 7b1798c (a pointer with no previous_shell key is read as made; a rollback from it records itself; the fir"
     }
    ],
    "order": "SHELL-1",
@@ -11512,8 +11517,8 @@
    "started": "2026-12-07T02:19:38Z",
    "status": "active",
    "title": "SHELL-1a/b/c to READY on the Drone View 5 slice",
-   "turns": 1,
-   "updated": "2026-12-07T02:31:26Z",
+   "turns": 2,
+   "updated": "2026-12-07T02:40:49Z",
    "used_by": []
   },
   {
