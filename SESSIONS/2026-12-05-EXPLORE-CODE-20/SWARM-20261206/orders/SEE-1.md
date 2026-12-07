@@ -42,3 +42,7 @@ Owner, verbatim: "Adopt the see through code please 🙏 and make the change as 
 3. No towers on underground cable routes (OSM power=cable or the line data's cable flag). Towers go on overhead lines only.
 
 Also: carry the real licence, CERN-OHL-S v2 plus the Ventus Apache-2.0 grant (kuiper-belt LICENSE-MANIFEST.md:25 mislabels model.js as plain Apache-2.0). Use ST-1's data/ folder fix (school/SEE-1-FOR-ST3.md section 11). The owner's Thorpe Marsh pose must show the 400 kV station (row 530) with its full compound. See Through's own link opens the 66 kV compound (row 3446). Drone View 5's BY_RULE=false (pilot-pylons.js:100-101) is left alone.
+
+## Correction, 10:18Z
+
+ST-4 found that the owner's pose (53.57809, -1.08390, 68 m, heading 300) faces rows 3458, 3446 and 3459, the 66 kV compounds, not row 530. Those three must show See Through's model there. Row 530, the 400 kV station, gets exactly what model.js builds, even if that is two gantries: adoption is verbatim, so model.js is not changed and no plant is invented. The earlier line asking for "the 400 kV station's full compound" is withdrawn. A LiDAR-fed See Through edition is ST-4's later proposal.
