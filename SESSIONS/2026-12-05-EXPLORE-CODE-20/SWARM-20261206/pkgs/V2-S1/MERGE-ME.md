@@ -26,4 +26,4 @@ Merge in this order, each with a merge commit. Way back for either: `git revert 
   - The zip's SHA-256 equals the artifact digest (cd4e2413...1c1).
   - Importer `verify` gives "ok" on the runner and locally.
   - PR checks green: checks run 47792969178 (size-guard, tests) and site-imagery-import tests run 47792969030.
-  - By-eye check of every picture: V2-S1, in `school/V2-S1-SATELLITE-CHECK.md`.
+  - By-eye check of every picture: done, see `school/V2-S1-SATELLITE-CHECK.md`. No hold: every view can be shown, 6 with caveats. 3 small data faults are listed for data-grid-gb.
