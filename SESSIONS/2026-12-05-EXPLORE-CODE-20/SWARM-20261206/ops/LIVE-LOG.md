@@ -320,3 +320,12 @@ Why:
 - It also fits the owner's addendum 74: leave See Through as it is.
 
 When a new See Through edition is wanted, Drone View moves its base in a slice of its own, with the build-time fingerprint and identity test proving the rows still match. This is an engineering ruling, so it needs no owner question; OWNER-Q item (a) is closed by it.
+
+## 11:52Z coordinator review: new external host environment.data.gov.uk (V2-S3's flood views, test_pilot_static.py hunk)
+
+Accepted, on these conditions, which CIQ and QA-B check before V2-INT pushes:
+- it is asked only after the visitor switches the EA warnings row on, and never before opt-in (V2-S3's quiet check);
+- each warning shows its own time;
+- when the EA doesn't answer, the row says that none is shown, with no error;
+- no personal data or tracking parameters go in the request.
+It is the only new third-party host in DV7 step 1.
