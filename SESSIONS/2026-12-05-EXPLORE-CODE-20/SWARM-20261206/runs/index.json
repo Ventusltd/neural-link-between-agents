@@ -39,7 +39,7 @@
   "queued": 70,
   "ready": 73
  },
- "generated": "2026-12-07T01:16:16Z",
+ "generated": "2026-12-07T01:16:19Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -10020,6 +10020,11 @@
      "n": 7,
      "t": "2026-12-07T01:16:16Z",
      "text": "VR-1 sheets 2 (browser run 2 of 6, ticket 86, 346 s, all 166 cells; caption on every sheet: 'sandbox: satellite not reachable here, so the ground is the stylised grid'). At the coordinator's four heights (100 m, 500 m, 2.5 km, 25 km), 20 sites: live 7fde555 -> train/4c-pre b10e4fa 'vr_sheet: GREEN (0 worse of 80)', 25 to look at; 4c b10e4fa -> ART-1 1a87786 'vr_sheet: GREEN (0 worse of 80)', 32 to look at: towers 399->444 and lattice 6->104 at 100 m, 535->619 and 0->146 at 500 m, steel pixels up"
+    },
+    {
+     "n": 8,
+     "t": "2026-12-07T01:16:19Z",
+     "text": "FINDING (for Z2, I3, ART-1): train/4c-pre builds pylons at 25 km and hides them at 2.5 km. b10e4fa at 25 km (level of detail 4): towers in 17 of 20 sites, 535 in all (Abham: 44 towers, 39 spans, 630 segments, why ''); at 2.5 km (level 2): none, why 'level of detail'. Cause: pilot-budget.js's district tier allows towers (caps.towers wins over the lod > 1 test in pilot-pylons.js line 503). ART-1 1a87786 sets that tier back to towers: false, towerSeg 0; that change is not in train/4c-pre 6405368 or"
     }
    ],
    "order": "TESTFIX-20",
@@ -10029,8 +10034,8 @@
    "started": "2026-12-07T00:12:42Z",
    "status": "active",
    "title": "Find by name, postcode, project, typo",
-   "turns": 8,
-   "updated": "2026-12-07T01:16:16Z",
+   "turns": 9,
+   "updated": "2026-12-07T01:16:19Z",
    "used_by": []
   },
   {
