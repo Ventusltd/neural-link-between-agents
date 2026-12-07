@@ -42,6 +42,11 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
   and headless/test_model_labels.mjs. The product change is a hunk for WP01, /tmp/vk/build/TF20/HUNKS/pilot.js.ground-words.diff:
   the GROUND readout says which source gave the height (measured, blended at the survey's edge, terrain model, unknown), and
   PILOT.groundWords(lat, lon) gives the same words to Go to, the view in words and, later, the walk.
+- pkg/TF20-3 0a3d01b, on train/4c-pre 62f03fb: REPD capacity 0.0 (GridAtlas registry 202611132345 gives 0.0 for 1,126
+  of 11,329 projects whose capacity is blank) read "Capacity 0 MW" in 4c and live, and those projects vanished from 2,500 m
+  up as if small. The package is D5's a211910 cherry-picked unchanged ("not stated", never 0 MW), plus R3's one condition (a
+  size not stated stays drawn from height). Test: headless/test_repd_zero_not_stated.mjs; on 4c as it is: "Capacity 0 MW",
+  1 of 4 farms drawn from 9 km. With the package, 9 pass; D5's test_pilot_repd_mw.py, 4 passed.
 - Found: **train/5-pre 42d85f6 lacks 06ccdf2** (4c's "estimated positions" on every pylon text). test_model_labels.mjs fails
   on train 5 and passes on 4c, ART-1 and ENGINE-1. Whoever resumes train 5 merges 4c first, or 5 undoes 4c's labels.
 
@@ -94,7 +99,6 @@ Check: a label is red when it has none of the words, a LiDAR word without a surv
 ## Open, with owners
 - Data cards without "not live" beyond the grid's: WP01 (pilot.js hunk above).
 - PO1 f452b16 (Explore Code's reward devices): waiting for an integrator; not in live, 4c or 5.
-- 0 MW for unstated capacity: live and 4c still have D5's old behaviour. Fixed in train 5 (D5, R3). The sweep did not reproduce
-  "0 MW" in live with the REPD layer on (the labels and panel it read showed none), so the count in STATUS.md stands unverified
-  by TF20.
+- 0 MW for unstated capacity: confirmed in 4c and live (the card; 1,126 records with 0.0 in the registry file). My first
+  probe missed it because REPD labels draw only at the lowest level of detail within 4 km. pkg/TF20-3 carries the fix to 4c.
 - 220 kV classed and labelled as 275 kV in the whole-country card (pilot-zoomout.js packNodes): D7.
