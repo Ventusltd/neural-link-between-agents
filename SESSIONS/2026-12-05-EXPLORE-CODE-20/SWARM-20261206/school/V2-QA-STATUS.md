@@ -1,4 +1,4 @@
-V2-QA STATUS (VR-2 check lane)                                   updated 10:12Z 7 Dec (machine clock = GitHub clock)
+V2-QA STATUS (VR-2 check lane)                                   updated 10:26Z 7 Dec (machine clock = GitHub clock)
 
 LIVE: Drone View 5, generation 202612070246-a6ce9a7. Read from GitHub's runners at 10:03-10:07Z (sheet run 47796191236,
   target live = https://code.globalgrid2050.com/explore-code/pilot/): build.json sha a6ce9a7; 12/12 cells ok per engine.
@@ -24,10 +24,14 @@ Generation 202612070947-25f97a2. Link: https://code.globalgrid2050.com/explore-c
    Chromium: RED, 1 NEW. 21 inherited, 3 gone (the lazy-module contract reds, fixed by 6509bf7).
      NEW test_pilot_hwy_perf::test_hyperjump_london_glasgow: "gated loads started during the jump:
          [.../ukpn-secondary/ukpn-secondary-site-transformers.zip]" (failed twice in this run, not flaky). Owners: Grid Highway
-         PERF lane (test_pilot_hwy_perf.py) with W04 (pilot-ukpn.js). Assessment: probably an old intermittent, not DV6's:
-         the same test was red on 4b's run 47724064266 (05bac4e) and 4c's 47731214873, green on 4c fixed-rig 47735034063,
-         DV5 47737099757 and 5e6c11a 47740773735; DV6 does not touch pilot-ukpn.js or the budget's ukpn jump rule (PF1 changes
-         only the quality governor). Unproven until a second run of DV6's tree: the push of FOR-COORD's workflow patch makes one.
+         PERF lane (test_pilot_hwy_perf.py) with W04 (pilot-ukpn.js). Assessment: an OLD INTERMITTENT, not DV6's: on 4c's
+         fixed-rig run 47735034063 the same test failed with the IDENTICAL message (the same ukpn zip) and then passed alone
+         (FLAKY); it was also red on 4b's run 47724064266 and 4c's old-rig 47731214873; green in both DV5 runs. DV6 does not
+         touch pilot-ukpn.js or the budget's allow()/jump rules (PF1 changes endFrame only). Mechanism (pilot-ukpn.js
+         gateOpen): the UKPN load polls the budget gate every 250 ms and its Worker's fetch is outside the window.fetch gate,
+         so a load released just before the jump can start its request just after the jump begins: a race, not a regression.
+         Recommendation: rule it inherited and intermittent, test not loosened; owners close the race. A second run of DV6's
+         tree comes with the push of FOR-COORD's workflow patch.
    WebKit: no new red of DV6's own. 34 inherited (+ walk webkit's known Grid Explorer red), 3 NEW = known timing flippers
      (vicinity_query_contract_states, legibility declutter, lines3d live-frame beacons), 5 gone (3 lazy-module; lines3d
      one_clean_route and phone_cost_and_tower_cap).
@@ -39,9 +43,10 @@ Generation 202612070947-25f97a2. Link: https://code.globalgrid2050.com/explore-c
    lists "LiDAR substation massing" and "Dated views" as rows with state "not built" ("not in this release"), which is honest,
    but today's logs cannot show the panel (FOR-COORD's patch prints it). Dark navigator: unchanged in DV6 (V2-D's gap fix not
    in it). Satellite and credit unchanged from live.
-POINTER ADVICE for DV6: conditions 1 and 3 hold; 2 is V2-INT's guard (ci.sh GREEN on 25f97a2 at push); 4 does NOT hold yet:
-   one new Chromium red (hyperjump) needs a coordinator ruling, or a second run showing it intermittent. Plus the
-   shell-change record. V2-QA sees nothing in the pictures against the move.
+POINTER ADVICE for DV6: conditions 1, 2 (V2-INT: guard ci.sh GREEN + cvaa GREEN on 25f97a2) and 3 hold; 4 needs the
+   coordinator's ruling on the one new Chromium red (hyperjump), which V2-QA judges an old intermittent (identical message,
+   FLAKY on 4c's fixed rig). V2-INT's pointer commit ptr/v2int-dv6 d507c6b carries the SHELL-1a shell-change record.
+   V2-QA sees nothing in the pictures or the logs against the move once that ruling is recorded.
 
 WORKFLOW CHANGE WAITING (FOR-COORD; patch in Neural pkgs/V2-QA/): pkg/V2-QA-sheet-on-dv6 ced8f5b on 25f97a2 = IG5's
   7d4e978 (dispatches stop cancelling each other) + sheet cells log layer states and honesty words, page errors printed,
