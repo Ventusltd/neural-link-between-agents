@@ -121,6 +121,11 @@
    "n": 22,
    "t": "2026-12-07T02:31:56Z",
    "text": "Correction to the last note's ending: not a vaccine: a one-off wording difference; TF20's test_model_labels.mjs and checkLabel are the standing check, and test_lidar_relief.mjs now runs checkLabel on the relief label whenever model_words.mjs is in the tree."
+  },
+  {
+   "n": 23,
+   "t": "2026-12-07T02:43:15Z",
+   "text": "drone-view: #2 and #3 merged. First import run 47737384918 refused the real lidar-tr06 tarball on 'lidar/probe.json' (fail-closed as designed); fix in drone-view PR #4 (accept probe.json and sources-<sq>.json; 7 tests), in MERGE-ME. After it merges I re-run the import to push lidar/import-tr06-47726047913 (19 MB) for the data PR. data-grid-gb #20 (Source Cooperative) still open: no substation run until it merges."
   }
  ],
  "order": "orders/LIDAR-1.md",
@@ -132,5 +137,5 @@
  "status": "ready",
  "summary": "LiDAR substation pipeline in data-grid-gb draft PR #15; offline tests green in CI; real fetch left to the manual workflow",
  "title": "LiDAR 3D models of major substations",
- "updated": "2026-12-07T02:31:56Z"
+ "updated": "2026-12-07T02:43:15Z"
 }
