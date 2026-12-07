@@ -82,3 +82,8 @@ Verdict: Train 4b (132 kV now) is live: cosmic d2988c0. Known and shipped as in 
 - globalgrid2050 #255 merged by the coordinator (dafbee5a), merge commit, checks green, restore point homepage_v179.
 - Way back: revert dafbee5a (domain pin back to cba43d2 = homepage_v179); then revert b02484f8 (homepage) and f8b040f8 (build) if needed.
 - Open: #256 (identity of the new build onto #253's guard branch); #253 itself is the owner's draft, not merged. Not verified: WebKit, served-byte SHA (expected homepage.json 547eaea1...).
+
+## About 00:10Z 7 Dec: cosmic IG5 workflow; GridAtlas owner's version live
+- cosmic main d2988c0..7fde555 by the coordinator as WP01 (owner allowed workflow pushes in chat, addendum 56): .github/workflows/drone-view-browser.yml (IG5). Guard GREEN. Way back: git revert 7fde555.
+- GridAtlas #175 merged with a merge commit (17d6e2df), a preview; #176 rebase-merged (1bccceba). Live pointer atlas/current.json = 202612062355 (owner's V9.216 + base-path + Drone View hand-off + sheet-above-dock), previous 202612061623. Way back: git revert 1bccceba.
+- cosmic pkg/GV1 (on IG6) refused by the push guard: a test collection error and a CVAA chaining-token finding; GV1 is fixing them.
