@@ -36,8 +36,10 @@ Kept by I4. Updated 02:11Z, 7 December (machine clock). Agents cannot message th
 - The nightly rebuild at 03:41 UTC would still change live without a commit (GRIDATLAS-WAY rule 5). Flagged to the coordinator for Z1 and Z2.
 
 ## 4. Only the owner can do
-1. The test on your phone of what is live now, and of the 4c preview link when it comes.
-2. Older questions still open (licence notices, hidden substations, offshore platforms): INDEX points 1, 8, 9, 11 and 20.
+1. Accept GridAtlas generation 202612062355 (his V9.216 with the Drone View 3D button), made live by the coordinator under delegated authority, or say "revert" (one commit: revert 1bccceba).
+2. Look at the 4c preview on the phone: https://code.globalgrid2050.com/explore-code/pilot-202612070149-a3a7650/. Promoting it is a pointer commit.
+3. The owner's morning note is in MORNING.md (I4). It is true as of 02:15Z and will be updated before 05:15Z.
+4. Older questions still open (licence notices, hidden substations, offshore platforms): INDEX points 1, 8, 9, 11 and 20.
 Done tonight: the CVAA vaccine fold, GridAtlas pull requests 171 and 172, then generation 202612062355.
 
 ## 5. Parked by VR-1 (kept, not lost)
