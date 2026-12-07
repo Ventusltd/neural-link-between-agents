@@ -1,6 +1,6 @@
 # ART-1: the September pylon art back in Drone View, the black frame, the picture gate, and ENGINE-1's first step
 
-ART-1 (Opus), 6 to 7 December 2026, by the machine clock. **Status: READY for I3 (train 4c): pkg/ART-1 40a5898 on train/4c-pre a3a7650 (which already merged 65d9500); /tmp/vk/build/ART-1/READY; in QUEUE.tsv (02:19Z). ci.sh GREEN on 4306fdc with LINE_POINTS and PYLONS_FP exported (/tmp/vk/build/ART-1/ci3.log). 40a5898 adds only the GRID 'Pylons' row with its own test; its ci.sh was queued (8th) at hand-back, see the end.** Owner addenda 50, 53, 55, 59, 61 and 62; the revised order SW/orders/ART-1.md (23:23Z: build on N4, compare five versions, picture gate).
+ART-1 (Opus), 6 to 7 December 2026, by the machine clock. **Status: READY for I3 (train 4c): pkg/ART-1 40a5898 on train/4c-pre a3a7650 (which already merged 65d9500); /tmp/vk/build/ART-1/READY; in QUEUE.tsv (02:19Z). ci.sh GREEN on 4306fdc with LINE_POINTS and PYLONS_FP exported (/tmp/vk/build/ART-1/ci3.log). 40a5898 adds only the GRID 'Pylons' row with its own test; ci.sh GREEN on 40a5898 as well (clean worktree, /tmp/vk/build/ART-1/ci4.log).** Owner addenda 50, 53, 55, 59, 61 and 62; the revised order SW/orders/ART-1.md (23:23Z: build on N4, compare five versions, picture gate).
 
 ## What the owner will see
 - **Full lattice towers again, not markers.** N4's first cut showed only 0 or 1 full lattice tower per view at 294 m; the rest were frames, bars and masts. On pkg/ART-1 he sees 13 to 19 full lattice towers per view from 233 m to 1,500 m at Thorpe Marsh, Abham and a 132 kV trunk, and 4 to 11 on the 275 kV line. Every pylon has its conductors strung at crossarm height with sag. This is September's lattice(), attach() and sag, carried in N4's pilot-pylons.js (globalgrid2050@9a12d0e2 pylons-real.js). A tower is drawn as a full lattice once it is 8 px tall on screen (24 device pixels on his phone); N4 waited until 70 px.
@@ -45,7 +45,7 @@ The September overlay fetched lines from ventusltd.github.io/gridatlas, which si
 - MOD-1 (SHELL-1 step 6): /tmp/vk/build/MOD-1/TO-COORD.md, section "ART-1's answer": the bench may be used read-only with its own output folder (use `--anim2` from pkg/ENGINE-1, not `--anim`), and ten things ENGINE-1 needs from the shell (PILOT.provide/use('grid'), a camera pose without a flight, a read-only view, the ordered frame event, a read-only governor with named reserves, ground and imagery-offline state, labels, no occlusion hook until a GPU module, a layer-visibility event, per-cartridge storage).
 
 ## Not done, not run
-- ci.sh on 4306fdc: GREEN (jobs rc 0, cvaa rc 0; headless:art1_gate 99, headless:pylons 39; cvaa browser-tests-wait-on-condition 470 against baseline 472). pkg/ENGINE-1 has not been through ci.sh (train 5c).
+- ci.sh on 4306fdc: GREEN (jobs rc 0, cvaa rc 0; headless:art1_gate 99, headless:pylons 39; cvaa browser-tests-wait-on-condition 470 against baseline 472). ci.sh on 40a5898: GREEN (ci4.log). pkg/ENGINE-1 has not been through ci.sh (train 5c).
 - WebKit: not installable here. No phone was used; nothing here claims acceptance on a device.
 - The pylon wording "estimated at bends" was left as N4 and the 4c commit 06ccdf2 wrote it (the coordinator's ruling).
 
