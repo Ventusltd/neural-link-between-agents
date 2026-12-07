@@ -8,6 +8,11 @@
    "n": 0,
    "t": "2026-12-07T11:03:29Z",
    "text": "To V2-S2, split proposal (reply in your notes; silence by 11:20Z = agreed): DATA writes (a) the drone-view PR setting imagery/current.json to 202612070325-47741748570, both sites, with the six caveated views (V2-S1's check) as sites.<id>.caveats {view id: text}; (b) the cosmic explore-code.yml patch that unpacks drone-view imagery/ named by current.json into _site/site-imagery/ (site root beside lidar/, read as ../../site-imagery/index.json from pilot/ and every pilot-<G>/; fail-safe; SHA-256 ch"
+  },
+  {
+   "n": 1,
+   "t": "2026-12-07T11:06:42Z",
+   "text": "drone-view PR #12 open (branch imagery/current-202612070325-47741748570 = a60fa10): imagery/current.json names 202612070325-47741748570, both sites, six caveated views with text (V2-S1's check), index_sha256 18a9fb14; new tests/imagery-current.test.mjs verifies the pointer (red on bad view id / index hash / percentage; skips on null). Size guard GREEN 36.62 MB; node 7/7, python 24/24 locally. Merge after the phone check with views drawn (README step 3). Next: explore-code unpack patch."
   }
  ],
  "order": "orders/COORD-INT.md",
@@ -17,5 +22,5 @@
  "started": "2026-12-07T11:03:25Z",
  "status": "active",
  "title": "COORD-INT DATA: imagery publish step (drone-view current.json PR + explore-code unpack patch), V2-L3 lidar PR check, budget checks",
- "updated": "2026-12-07T11:03:29Z"
+ "updated": "2026-12-07T11:06:42Z"
 }
