@@ -146,3 +146,6 @@ Verdict: 4c is published as a preview at its own link; live is still 4b.
 - Live does not change: the pointer still names 202612070045-05bac4e (4b). Drone View 5 is published at its own link only, until the four green conditions (ruling above, 02:15Z) hold and the pointer commit is pushed (by about 03:38Z).
 - Way back: while a preview, nothing live to undo. Code: scratch/z3-rollback-dv5 f42310e, one commit whose tree equals 3573627 (guard-green 02:21Z), a fast-forward from 4b7528d, pushed by the holder. After a pointer move: drone_seal.py rollback, then state --write, commit pilot-live.json and pilot-state.md alone (back to 202612070045-05bac4e).
 - Manifest: trains/5.md (I3's candidate; Z3 adds the push, the pointer and the read-back).
+
+## 02:21Z 7 Dec: workflows on main
+- cosmic main a3a7650..3573627 by the coordinator as WP01: IG5's drone-view-browser (failures in the job log, Pillow and numpy, walk previews, live imagery check, satellite-column sheet; no timer trigger), LIDAR-1's explore-code unpack of the lidar-tr06 release into lidar/, IG6-log (preview-check prints the manifest and check record; pointer_from_log.py). Guard GREEN after two refusals on CVAA self-terminating-loops (6c4c307 at 01:55:21Z, 6bfcb50 at 02:14:48Z). Way back: git revert a3a7650..3573627.
