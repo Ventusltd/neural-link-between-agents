@@ -400,3 +400,11 @@ Coordinator: orders/SHELL-1.md; IG6 leads.
 "If you modularise the code you can expand individual drone view functions, leave older versions as they are and build in drone-view if you can"
 
 Coordinator: Ventusltd/drone-view is the new home for the modular Drone View and its heavy data (contract and 1 GB budget merged as PR 1, 73faa42; the owner's README line kept word for word). Cosmic's Drone View stays as it is (tonight's Drone View 5 publish still goes out there as promised); new modular work, the Parquet and DuckDB search plane, and LiDAR products are built in drone-view. Enabling a Pages site for drone-view is a morning question for the owner.
+
+## Addendum 67 (01:39 and 01:40, owner, verbatim)
+
+"Cosmic is also fine use your judgment / I just didn't want to fill up globalgrid2050 repo"
+
+"You are on your own now work hard good night"
+
+Coordinator: code stays in cosmic (one deploy path); drone-view holds heavy data (Parquet and DuckDB, LiDAR). Working through the night on VR-1, the freeze at 03:00Z and Drone View 5 by 04:00Z, with check-ins every 30 minutes and MORNING.md by 05:15Z.
