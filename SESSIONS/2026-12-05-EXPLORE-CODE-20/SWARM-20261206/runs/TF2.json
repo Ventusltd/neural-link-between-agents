@@ -54,6 +54,11 @@
    "n": 9,
    "t": "2026-12-07T02:48:06Z",
    "text": "I5 02:50Z (SendMessage refused): the coordinator ruled at 02:47Z that re-pinning A7's K05 counts for TF2-2 is allowed (more accuracy, not less). Conditions, ONE commit: TF2-2's mapped-route copy + re-pinned K05/A7 numbers (four-views; even_harness/test_pilot_even as needed); your offset test as companion (fails at 7-10 px on the old copy, passes at ~1 px); old and new counts plus the reason in the message; PF1's frame-time and segment budget within limits at 13 km (headless/test_pf1_phone_budget"
+  },
+  {
+   "n": 10,
+   "t": "2026-12-07T03:25:02Z",
+   "text": "03:25Z ruling applied (coordinator, after the 03:17Z restart): pkg/TF2-4 e7cdaf0 on train/4c-pre a3a7650 = 2d941b5 (whole network 25 km+, journey) + e7cdaf0 (grid copy from 2.5 km on its route + A7's four-view counts re-pinned in one commit: 13 km over 52.5,-1.5 496/489/1019/566 -> 497/683/1179/775; 13 km over London 462/209/858/4 -> 487/265/812/4; 2,400 m unchanged). A7's test brought into the tree (headless/a7/), each copy held to its own counts (450 m copy still K05's, checked on TF2-3); ci's"
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/orders/TESTFIX-20.md#TF2",
@@ -63,5 +68,5 @@
  "started": "2026-12-07T00:12:34Z",
  "status": "active",
  "title": "Test and fix: Survey a 10 km window (substations, lines, projects, unknowns)",
- "updated": "2026-12-07T02:48:06Z"
+ "updated": "2026-12-07T03:25:02Z"
 }
