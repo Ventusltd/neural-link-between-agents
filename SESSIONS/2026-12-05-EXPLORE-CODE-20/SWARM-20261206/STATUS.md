@@ -16,7 +16,7 @@ Kept by I4. Updated 03:20Z, 7 December (machine clock, which equals GitHub's). I
 ### A. A near-VR model of the grid over the satellite picture (ENGINE-1, led by ART-1)
 - **Train 4c is served as a preview since 02:06Z** (cosmic a3a7650): generation 202612070149-a3a7650, at /explore-code/pilot-202612070149-a3a7650/. Live is unchanged, still 4b's generation, chosen by the pointer, until a pointer commit promotes 4c. Evidence: the deploy log ("generation 202612070149-a3a7650 published; live 202612070045-05bac4e (preview 202612070149-a3a7650); 3 generations; chain continued"). GitHub's preview check then opened that preview on the served site and passed it in phone Chromium and in WebKit (seal and a tap; not the full journeys). I4's own page reads are blocked from 02:07Z: the fetch tool's permission prompt for the site was not answered.
 - What 4c brings: pylons with full lattice towers from 8 pixels and up to 6 km and at speed (ART-1), with conductors along every mapped overhead line (positions labelled as estimated); the sharp ground (B06); REPD "not stated" instead of 0 MW (D5, TF20); a first load of about 1.1 MB. **The horizon (A6) was taken out**: its own browser check failed over the new ground.
-- **Drone View 5** (frozen at 6a0a960; manifest trains/5.md), now a preview (see below). Nothing more goes into it. On top of 4c it adds:
+- **Drone View 5** (frozen at 6a0a960; manifest trains/5.md), **live since 03:13:57Z** (see Live now). On top of 4c it adds:
   - a Pylons row in GRID, on by default; off gives back the stylised dark navigator exactly. "Pylons: estimated positions" is written on screen;
   - two more views in VIEW (Dark navigator, Slate ground); the default look is unchanged;
   - GridAtlas and back (A5, TF15);
@@ -25,7 +25,7 @@ Kept by I4. Updated 03:20Z, 7 December (machine clock, which equals GitHub's). I
   - a LiDAR relief layer from the Environment Agency's 1 m heights at Cleve Hill (square TR06), with the measured-ground credit. It shades the ground wherever LiDAR tiles are loaded, inside TR06 only; it is not on by default.
   Not in it: the horizon (A6), lines on their exact mapped route (TF2-2), TF15's views panel.
 - At 02:21Z the coordinator pushed workflow changes (3573627): IG5's browser fixes and live imagery check, no browser schedule, the LiDAR TR06 data unpacked into the site as lidar/, and the preview check's record printed in the log. It deployed at 02:42Z as preview generation 202612070224-3573627, which passed the preview check in phone Chromium and WebKit. The site now carries the lidar/ folder (deploy log). Pointer unchanged.
-- **Drone View 5 is served as a preview since 02:59Z**: generation 202612070246-a6ce9a7, at /explore-code/pilot-202612070246-a6ce9a7/. GitHub's preview check opened it on the served site at 03:01Z and passed it in phone Chromium and in WebKit (seal and a tap). Live is still 4b's generation, chosen by the pointer. Evidence: deploy run 47737402704's log; I4's own page reads stay blocked.
+- Drone View 5 was first served as a preview at 02:59Z (generation 202612070246-a6ce9a7; preview check passed in phone Chromium and WebKit), then made live by the pointer at 03:13:57Z.
 - **The engine**: ART-1 has built the comparison sites (September and October pylon art, Drone View before and now). D7 has filed how the engine animates (only seen overhead sections, one voltage table, nothing in a jump). TF1 has the ground, waiting on a ruling about the offline ground against A6's horizon. FX1 is measuring phone cost. TF2 checks placement of lines, pylons, substations and projects at five 10 km windows.
 
 ### B. LiDAR enhancing the model (LIDAR-1, labels by TF20)
@@ -48,9 +48,10 @@ Kept by I4. Updated 03:20Z, 7 December (machine clock, which equals GitHub's). I
 
 ## 4. Only the owner can do
 1. Accept GridAtlas generation 202612062355 (his V9.216 with the Drone View 3D button), made live by the coordinator under delegated authority, or say "revert" (one commit: revert 1bccceba).
-2. Look at the Drone View 5 preview on the phone: https://code.globalgrid2050.com/explore-code/pilot-202612070246-a6ce9a7/ (4c alone: https://code.globalgrid2050.com/explore-code/pilot-202612070149-a3a7650/). Promoting either is one pointer commit.
-3. The owner's morning note is in MORNING.md (I4). It is true as of 02:15Z and will be updated before 05:15Z.
-4. Older questions still open (licence notices, hidden substations, offshore platforms): INDEX points 1, 8, 9, 11 and 20.
+2. Try live Drone View 5 on the phone, and above all say whether the pylons stand on the iPhone (unproven in Safari's engine). If anything is worse than 4b, one revert of 5e6c11a brings 4b back in about a minute.
+3. Tap the permission prompts waiting on the phone (the agents' page-reading tool is waiting for approval to read the live site).
+4. The owner's morning note is in MORNING.md (I4), to be final before 05:15Z.
+5. Older questions still open (licence notices, hidden substations, offshore platforms): INDEX points 1, 8, 9, 11 and 20.
 Done tonight: the CVAA vaccine fold, GridAtlas pull requests 171 and 172, then generation 202612062355.
 
 ## 4b. Waiting for a merge in other repositories (requests in H2's NEXT.md)
@@ -61,7 +62,7 @@ Done tonight: the CVAA vaccine fold, GridAtlas pull requests 171 and 172, then g
 Train 5's other parts (the fingers, finding and search, the compass steering, pins from Pipeline News, the top strip and more) are READY or on train/5-pre and wait. I4's documentation package (pkg/DOCS-GA, three commits, not pushed) can go in later: its ci.sh run was stopped after waiting behind the lock, so it has not run.
 
 ## 6. Open faults, by name
-- No pylons, flat lines, blurred ground on live: 4c.
+- Pylons may not stand in Safari's engine (WebKit test counted 0 towers): unproven on an iPhone; the next slice looks for the cause.
 - LiDAR build: no site produced yet; the second build is running.
 - The upward creep in the look-round after arrival (pilot-inspect.js orbit): TF4 found it; to the walk/controls lanes.
 - The nightly 03:41 UTC rebuild without a commit: Drone View is now safe from it (pointer); the Explore Code estate is not.
