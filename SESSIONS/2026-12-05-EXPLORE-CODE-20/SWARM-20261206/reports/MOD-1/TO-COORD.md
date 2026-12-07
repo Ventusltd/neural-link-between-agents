@@ -71,3 +71,13 @@ ART-1's answer: (waiting)
   - A2's harness records every canvas call at the same poses: ART-1's camera, TF8's 100 cells and ART-1's 56.
   - Base and step are compared call for call, with an A/A run of base to show the harness is deterministic.
   - Also on DV5: ci.sh, headless/run.mjs, the tap differential and the static suites.
+
+## 03:58Z: MOD-1 for TF8 (the picture rig), alongside SHELL-2's finding
+- **MOD-1's A/A control on 4c.** base a3a7650 against a second base build, same session order: 98 of 100 cells pixel-identical. The other two (littlebrook_233_12 and littlebrook_25000_35) differ only in a timed HUD alert band at y 51-68: "UKPN secondaries unavailable: Failed to fetch". That alert shows for 6 s, once per distinct text.
+- **A fresh session at one site differs from the same cell taken mid-run**, at every pose. Cells depend on the session's history.
+- **What is deterministic.** A2's harness, in its call record (canvas calls with points), gave A/A 144 of 144 identical at ART-1's camera on TF8's and ART-1's poses. A one-unit colour change flips all 144.
+- **For moves that must "keep the pictures identical",** MOD-1's plan pairs the browser sheet with an A/A control and with this call-record differential (reports/MOD-1/scripts/drawlog_diff.mjs).
+- not a vaccine: rig behaviour, for TF8 to judge (for example, hide #hud-alert in shots, or record it).
+
+## Still open: the browser grant
+At 03:58Z there is no /tmp/vk/build/grants/MOD-1, so the Drone View 5 sheet is not taken. Everything else on Drone View 5 is green (READY).
