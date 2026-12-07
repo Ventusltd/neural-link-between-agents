@@ -1,21 +1,24 @@
-TRAIN READY, revision 2 (COORD-INT, owner addendum 80): Drone View 7 train, step 1, V2-S2 with V2-S3 on V2-INT's chain
-Machine clock 11:36Z, 7 Dec 2026. For V2-INT (WP01), CIQ (SS-2) and BOARD (SS-10). Nothing has been pushed anywhere.
+TRAIN READY, revision 3 (COORD-INT, owner addendum 80): Drone View 7 train, step 1, V2-S2 with V2-S3 on V2-INT's chain
+Machine clock 11:46Z, 7 Dec 2026. For V2-INT (WP01), CIQ (SS-2) and BOARD (SS-10). Nothing has been pushed anywhere.
 TRAIN is SS-1's slot.
 
-BASE: V2-INT's slice/v2int-v2d 77ec239, rebuilt by V2-INT at 11:30:52Z. The chain is:
-  ptr/v2int-dv6 d507c6b
-  -> V2-G d952c3c
-  -> V2-L1 49aa11e (test) and 13a5640 (fix). V2-INT placed V2-L1 itself, right after V2-G.
-  -> JOY-1 a98da67 (merge)
-  -> V2-D 77ec239 (merge).
-  77ec239 is 2ac3796 plus V2-L1's two files, exactly.
+BASE: V2-INT's slice/v2int-v2d c3d7be5, rebuilt by V2-INT at 11:40Z on the coordinator's 11:36Z ruling: Drone View 6 ships
+without TF2-4 for now. The chain is:
+  25f97a2
+  -> ca69327, 25f97a2 with the TF2-4 merge 4b1770a reverted. It is the DV6 preview V2-INT pushed at 11:39Z.
+  -> V2-G d7d901a
+  -> V2-L1 42697e9 (test) and cf9b936 (fix)
+  -> JOY-1 91b3bc8 (merge)
+  -> V2-D c3d7be5 (merge).
+  No DV6 pointer commit (d507c6b) is in this chain. TF2-4's files (pilot-grid.js, pilot-zoomout.js and its two tests) and
+  the pointer files do not overlap V2-S2's or V2-S3's.
 
 BRANCHES (local refs in /home/claude/cosmic; worktree /tmp/vk/build/wt/TRAIN; /home/claude/cosmic itself never checked out,
 still on main):
-  - train/dv7-s2 cbe5f49: merges pkg/V2-S2 9c6089b onto 77ec239.
+  - train/dv7-s2 81ef138: merges pkg/V2-S2 9c6089b onto c3d7be5.
     No conflict. pilot-layers.js auto-merged with 25f97a2's one-visible-Pylons-row ruling, and I read it.
     Hot file pilot.html: V2-S2's own lazy-meta commit 81272c6, "pilot-dated.js below 20000".
-  - train/dv7-s2s3 b57fc86: merges pkg/V2-S3 f04b5e8 onto cbe5f49.
+  - train/dv7-s2s3 b37e1eb: merges pkg/V2-S3 f04b5e8 onto 81ef138.
     pilot-layers.js had three both-sides-add hunks. I read them by hand with rerere off and resolved them as V2-S3's scratch
     merge 8183e20 does:
       - both header notes;
@@ -26,29 +29,28 @@ still on main):
       - test_pilot_static.py: environment.data.gov.uk allow-listed, V2-S3's hunk as written. This is a NEW EXTERNAL HOST FOR
         REVIEW: the EA real-time flood API, read only when the person switches warnings on.
       - LICENSE-MANIFEST.md: no row needed, since neither package vendors code.
-  - Both trees equal revision 1's (9a51b80 and 61f3ead) plus V2-L1's two files, exactly. The three resolved files are
-    byte-identical to revision 1's.
+  - The three resolved files are byte-identical to revisions 1 and 2.
 
 PATCHES (text, applied in order with git apply):
-  - 0004-train-dv7-s2-V2-S2-on-77ec239.diff = git diff 77ec239 cbe5f49
-  - 0005-train-dv7-s2s3-V2-S3-on-cbe5f49.diff = git diff cbe5f49 b57fc86
-  - Checked: both applied on a clean 77ec239 give tree d2c7f5d7603a, identical to b57fc86's.
+  - 0006-train-dv7-s2-V2-S2-on-c3d7be5.diff = git diff c3d7be5 81ef138
+  - 0007-train-dv7-s2s3-V2-S3-on-81ef138.diff = git diff 81ef138 b37e1eb
+  - Checked: both applied on a clean c3d7be5 give tree a99350f8c123, identical to b37e1eb's.
   - Superseded and kept only as history:
-      - 0001 and 0002 were revision 1, on 2ac3796.
-      - 0003 was train/dv7-l1 05981fb (V2-L1 as a merge on d507c6b). V2-INT placed V2-L1 itself at 11:29:53Z, so that branch
-        is deleted and was never needed.
+      - 0001 and 0002 were on 2ac3796.
+      - 0003 was V2-L1 on d507c6b; V2-INT placed V2-L1 itself.
+      - 0004 and 0005 were on 77ec239, before the TF2-4 ruling.
 
 TESTS (no browser, under nice):
-  - On b57fc86:
+  - On b37e1eb:
       - test_flood_views.mjs "57 checks passed";
       - test_dated_views.mjs "47 checks passed";
       - test_layers_panel.mjs "42 checks passed";
       - test_model_labels.mjs "9 checks passed, 6 xfail";
       - test_lidar_relief.mjs "9 checks passed";
       - test_pilot_static.py "116 passed".
-  - On cbe5f49: dated 47, layers 42, static "114 passed", test_lidar_relief_register.mjs "6 checks passed".
-  - Not run here: ci.sh, which is CIQ's job (its train/dv7* scan queues cbe5f49 and b57fc86), and browser tests, which
-    belong to the slot.
+  - On 81ef138: dated 47, layers 42, static "114 passed".
+  - Not run here: ci.sh, which is CIQ's job, and browser tests, which belong to the slot.
+  - CIQ's scan base was d507c6b, which is not in this chain. CIQ should scan from ca69327 or c3d7be5.
 
 FINDING AND RULING (V2-S2 and V2-S3):
   - V2-S2's newer head 869d8aa makes pilot-dated.js read site-imagery/index.json when it loads below 20 km. Combined with
