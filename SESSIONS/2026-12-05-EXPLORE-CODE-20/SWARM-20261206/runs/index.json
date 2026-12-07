@@ -40,7 +40,7 @@
   "ready": 78,
   "stopped": 1
  },
- "generated": "2026-12-07T03:49:01Z",
+ "generated": "2026-12-07T03:49:27Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -11404,6 +11404,11 @@
      "n": 12,
      "t": "2026-12-07T03:37:58Z",
      "text": "D7 landed E10-E12 on pkg/ENGINE-1-D7 237cac6: first load 1,096,437; pilot-pylons.js 56,229; grid-engine.mjs 18,937; test_pf1_phone_budget 13 passed; test_pf1_governor fails (unfixed); pkg/PF1 merges cleanly onto it (D7's E10 edits pilot-budget.js elsewhere). SendMessage to ART-1 now refused: 'only the main conversation can resume' that agent; the numbers stay in reports/PF1-work/PF1-NUMBERS.md"
+    },
+    {
+     "n": 13,
+     "t": "2026-12-07T03:49:27Z",
+     "text": "D7 E13 (pkg/ENGINE-1-D7 ec6ded9): test_pf1_phone_budget 13 passed; with the Grid Highway layers on, Thorpe 1.5 km strokes 10,540 again (E9's 10,471 undone with the owner's approved look); pkg/PF1 merges cleanly onto it"
     }
    ],
    "order": "orders/VR-1.md",
@@ -11426,8 +11431,8 @@
    "status": "ready",
    "summary": "pkg/PF1 6d0c732 (6 commits on train/4c-pre d84fb97; merges clean onto main 5e6c11a): governor fix 2e79094 (quality rose dpr 1.5->2 at 20 fps / uneven frames with light script; now needs frame-interval p90 <= 22 ms; test_pf1_governor red on every unfixed tree incl. live DV5, green after; Chromium control: a3a7650 rose at 2.8 s, package held) + test_pf1_phone_budget (13 checks at 3 places x 8 heights: pool/reserve, tiers, lazy, heap, pylons time, strokes <= 9,000 / q3 <= 6,300, ground drawImage <= 380; red on 5 mutations). ci.sh GREEN (0 broken, 16 expected), cvaa GREEN; READY, enqueued for I5. ",
    "title": "ENGINE-1 phone performance: frame time, bytes, memory, LOD at 390x844; budgets as gate tests; 2D canvas ceiling",
-   "turns": 13,
-   "updated": "2026-12-07T03:37:58Z",
+   "turns": 14,
+   "updated": "2026-12-07T03:49:27Z",
    "used_by": []
   },
   {
