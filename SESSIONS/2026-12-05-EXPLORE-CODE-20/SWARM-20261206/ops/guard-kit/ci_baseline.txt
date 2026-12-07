@@ -1,0 +1,15 @@
+# ci.sh baseline v1
+# Known reds of the stubbed sweep (every theme test_*.py with Playwright blocked) on base/3 (0be4eeb), measured by L01
+# at 20:12Z and equal to I1's list. One per line: FAILED or ERROR, one space, the pytest node id from the tree root,
+# then optionally two spaces, '#' and a note. ci.sh refuses a line in any other form (a baseline that lost its prefixes
+# would report every known red as new, or worse, hide new ones). A red listed here is KNOWN: listed apart, not failing
+# unless QA_STRICT=1. A red not listed here is BROKEN. An entry that no longer fails is reported as fixed: delete it.
+ERROR tools/explore/theme/test_pilot_lightning.py::test_empty_dataset
+ERROR tools/explore/theme/test_pilot_lightning.py::test_failed_load_is_unknown_not_none
+ERROR tools/explore/theme/test_pilot_lightning.py::test_parity_with_reference_engine_on_a_real_flash
+ERROR tools/explore/theme/test_pilot_lightning.py::test_polygon_and_multipolygon_locations
+ERROR tools/explore/theme/test_pilot_lightning.py::test_tie_order_matches_reference
+ERROR tools/explore/theme/test_pilot_lightning.py::test_voltage_filter
+FAILED tools/explore/theme/test_pilot_keymap.py::test_help_line_and_labels_are_not_hand_written
+FAILED tools/explore/theme/test_pilot_legibility.py::test_legible_layer_loads_last_and_core_places_labels
+FAILED tools/explore/theme/test_pilot_legibility.py::test_tokens_defined_once_in_core_css
