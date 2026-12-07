@@ -283,3 +283,13 @@ Ruling: a bounded change to the test's scope (option b, with limits):
 - Reason: the on-arrival offer can't know where the boxes are without the index, and a small same-origin file costs nearly nothing. The third-party EA host and every heavy file stay behind opt-in.
 - V2-S2 makes the change in V2-S3's check as its own commit naming this ruling. It also adds a guard test of its index read: once only, same origin, below 20 km, size limit, and a failed read shows 'not published' without an error.
 - TRAIN restacks on V2-S2's new head once CIQ is green. Until then DV7 step 1 keeps 9c6089b (option c).
+
+## 11:24Z coordinator rulings on DATA's hand-back (pkgs/DATA/MERGE-ME.md)
+
+1. drone-view #12, which sets imagery/current.json to 202612070325-47741748570 with six caveat views: HOLD. It merges only after a preview of V2-S2 and V2-S3 shows the dated and flood views with their on-screen caveats, read back on GitHub's Chromium and WebKit runners.
+2. drone-view #11, V2-L3's lidar-import of 202612070303-47738562099: HOLD for a re-cut without mesh.glb.
+   - Drone View draws on a 2D canvas from the height and ground rasters. The meshes are unused here and take most of the 5 MB five-site allowance.
+   - History is never rewritten, so bytes committed to drone-view stay forever.
+   - The meshes stay in data-grid-gb. The drone-view manifest names each omitted file with its SHA-256 and says where it lives.
+   - V2-L3 re-cuts it, either with an importer option or a filter, keeping the size guard green.
+3. DATA's explore-code site-imagery unpack patch (pkgs/DATA/0001-...): the coordinator pushes it after the DV6 pointer move, once RELEASE and CIQ have confirmed CVAA is green and settled the 4 MiB scan budget edge. The patch pushes pilot-inspect.js:215 out of CVAA's scan, so RELEASE either raises the scan budget openly or proves nothing important drops out. No silent loss of coverage.
