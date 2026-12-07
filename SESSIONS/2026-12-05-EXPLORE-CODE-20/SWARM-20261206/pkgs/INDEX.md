@@ -1,4 +1,4 @@
-# Package index (kept by the old chat's HANDOVER role, COORD-INT; last checked 11:09Z 7 Dec, machine clock)
+# Package index (kept by the old chat's HANDOVER role, COORD-INT; last checked 11:17Z 7 Dec, machine clock)
 
 One line per package: its state, base, head and source lane. The states are:
 - READY: a READY.md and patches are here.
@@ -28,5 +28,9 @@ Cosmic main is 25f97a2, the Drone View 6 preview, generation 202612070947-25f97a
 | IG5 (pkgs/IG5) | READY (workflow file); also contained in V2-QA's 0001 | a6ce9a7 (applies on 25f97a2) | 7d4e978 | IG5 | Coordinator pushes after the DV6 pointer move (or as part of V2-QA's two) |
 | ST-3 (pkgs/ST-3) | PARKED (owner addendum 74) | d027a44 | 27289fd + 3 hunks (test tree 3565bc6) | ST-3 | Nothing, unless the owner asks |
 | TRAIN (pkgs/TRAIN) | READY 1 at 11:05Z | V2-INT slice 2ac3796 | train/dv7-s2 9a51b80, train/dv7-s2s3 61f3ead (diffs here) | TRAIN (was SS-1) | CIQ runs ci.sh on each; next V2-L3, then STV-1; V2-INT integrates |
+| DATA (pkgs/DATA) | READY: drone-view PR #12 open (imagery pointer); workflow patch here | cosmic 25f97a2; drone-view main 8021215 | 8909996 (local; patch here); #12 at a60fa10 | DATA (was SS-3) | Coordinator merges #12 after the phone check, and pushes the workflow patch |
+| GE (pkgs/GE) | prepared owner action, not done | globalgrid2050 main 0ccf568c, homepage ae1ee75 | latest-to-202612070939.diff | GE (was SS-5) | Owner decides (OWNER-QUEUE Q5) |
+| NEW-0f6a13d (pkgs/NEW-0f6a13d) | READY (from the close-out chat); after JOY-1's preview | d027a44 + JOY-1 | 0f6a13d (pilot.js, a shell change) | NEW chat | FLY-1 reviews the 50 ms cap line; then V2-INT takes it with a SHELL-1c record |
+| RELEASE (no folder yet) | cvaa #13 open (#12 re-cut, c9ca48d stamped 202612071111) | cvaa main | c9ca48d | RELEASE (was SS-8) | Coordinator merges #13; RELEASE files the cosmic pin package |
 | Close-out chat's joystick version (not a package) | evidence only, never pushed | - | cosmic pkg/joy-closeout 92ed64e, 0f6a13d | NEW chat | Coordinator decides on 0f6a13d (N-002) |
 | ENGINE-1-D7, MOD-1 hudfold (not here) | later | - | ec6ded9, e158dd6 | ENGINE-1, MOD-1 | Identity pictures first (HANDOVER 3.K) |
