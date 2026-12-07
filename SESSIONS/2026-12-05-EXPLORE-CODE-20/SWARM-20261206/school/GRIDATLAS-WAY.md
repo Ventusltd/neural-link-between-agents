@@ -1,6 +1,6 @@
 # The GridAtlas way, for Drone View: the contract every lane reads before making anything
 
-Third cut by I4, 6 December 2026, 23:59Z by the machine clock; small corrections at 00:06Z on 7 December. Built from 15 lessons (GA-S1 to S3, S5 to S14, S18, S19) and H1's and H2's reviews. It will be revised as more lessons land.
+Third cut by I4, 6 December 2026, 23:59Z by the machine clock; small corrections at 00:06Z on 7 December; today-lines brought up to date at 01:45Z after the pointer went live. Built from 15 lessons (GA-S1 to S3, S5 to S14, S18, S19) and H1's and H2's reviews. It will be revised as more lessons land.
 
 ## For the owner, in five lines
 - **What this protects: your work.** Nothing you have in Drone View is taken away without asking you.
@@ -27,19 +27,19 @@ Rule 1 is the reason for all the others. Rules 2 to 9 are the means. Rules 10 to
 - For you: you can always tell which release your phone shows.
 - Check tonight: `pilot/build.json`'s sha on the live site must equal cosmic main (`git ls-remote origin main`). That proves the commit, not the bytes. Once IG6 lands: fetch the pointer, then check the SHA-256 of every file in the generation it names.
 - After every change to main, the check runs on its own. A difference raises one alarm that stays open until a later check passes (GA-S6, GridAtlas's verify-live).
-- Today: **commit only, and run by hand** (I4 and L02's read-back after each push). The bytes check and the automatic job come with IG6 and GV1.
+- Today (01:45Z, 7 December): **kept since 01:33Z.** cosmic 4ba6e44 added the pointer, tools/explore/theme/pilot-live.json, which names generation 202612070045-05bac4e with its manifest SHA-256; explore-code/pilot/ serves that generation, and every file must match or the deploy stops (GV1, IG6). A new build becomes a preview, not live. Still to come: the automatic after-deploy comparison of served bytes (I4 checks by hand after each push).
 
 **3. Nothing published is ever edited; a new version is a new folder.** (GA-S3)
 - For you: the release you liked still exists, unchanged.
 - Check: after each deploy, the previous generation is still served and matches its own checksum list (GA-S3 section 5). GridAtlas's file guard on git does not apply as it stands, because IG6's generations live in the deploy artifact, not in git.
-- Today: **cannot be kept.** IG6's generations sit in GitHub artifacts that expire after 7 days. Until they are stored somewhere lasting, this rule cannot hold.
+- Today: **kept while the chain lasts.** Each deploy carries earlier generations forward and refuses one that is missing or changed. But they live only in GitHub artifacts that expire after 7 days, with the nightly build keeping the chain alive. Until generations are stored somewhere lasting, this rule is not safe.
 
 **4. Going back moves only the pointer, onto bytes that already shipped, after the same gates as a release.** (GA-S5)
 - For you: a bad release is undone in a minute, not in an 18-minute rebuild.
 - Precondition: a build must be repeatable. Build the same commit twice and compare the checksums; if they differ, going back cannot be tested. Today `built_utc` reads "unknown" and the build uses fresh clones, so it is not yet repeatable.
 - Before a candidate is promoted, the real release tool and the real rollback are both run on it, and the rollback brings the live pointer back byte for byte (GA-S13).
 - Check: a rollback lands on a generation whose recorded hashes still match. **The bytes must still exist**: a rollback onto expired files is not a rollback (see rule 3).
-- Today: **not kept.** No rollback has been verified.
+- Today: **possible, not yet verified.** Going back is now a pointer commit (drone_seal.py rollback, or the drone-view-rollback workflow), and a pointer commit deploys by the fast path (58 s for 4ba6e44). No rollback has been run on the live site, and the first generation has no previous one to go back to.
 
 **5. Nothing changes live without a commit, and automation is a short, frozen list.** (H2; GA-S8, S9, S11)
 - For you: the site never changes by itself overnight.
@@ -54,17 +54,17 @@ Rule 1 is the reason for all the others. Rules 2 to 9 are the means. Rules 10 to
 **7. A phone change is proven in WebKit and in touch Chromium at phone size, with bounded waits and a control run on the old build.** (GA-S14)
 - For you: it is tested the way your iPhone runs it.
 - Check: probes in both engines at 390x844 (also 360x800, 430x932 and one landscape). Each waits on a condition with a time limit; "not run" is its own result, never green. The previous build must fail the new assertion.
-- Today: **unproven until IG5's workflow has run green on GitHub; never claimed before that.** This machine has Chromium only. IG5's workflow (mobile Chromium and WebKit on the same commit) was pushed as cosmic 7fde555 at 00:04Z.
+- Today: **unproven until IG5's workflow has run green on GitHub; never claimed before that.** This machine has Chromium only. IG5's workflow (mobile Chromium and WebKit on the same commit) was pushed as cosmic 7fde555 at 00:04Z, and its runs so far are red in both engines, many of them because tests use a Chrome-only tool. GV1's smaller preview-check (seal and one tap) passes in both.
 
 **8. A candidate runs from its own link before it is promoted.** (GA-S19)
 - For you: you can look at the next release on your phone before it becomes the live one.
 - Check: every candidate boots from its own address at 390x844 with touch and passes the same journeys as live. In GridAtlas nothing goes live until the owner has passed that exact generation on his phone at its own address and an independent check agrees; going live is one commit that moves the pointer, and one revert undoes it (GA-S12). For Drone View: the owner looks at the candidate's link when he chooses (addendum 26: he is not waited for on what can be undone); an independent lane's read is required.
-- Today: **coming, owner GV1** (IG6b's depth test).
+- Today: **kept in part.** Every build is published at its own address. GV1's preview-check boots it at phone size in Chromium and WebKit and checks the seal and a tap, but not the journeys.
 
 **9. The state an agent reads is generated from the tree, and a check that can fail proves it matches.** (GA-S1)
 - For you: the status you are told is produced from the facts, not typed by hand.
 - Check: a Drone View state command renders the live generation, the previous one, previews, module hashes, first-load bytes and owner-rule counts. Its print-only mode writes nothing and rejects unknown flags, and ci.sh compares the two. Self-test: write "DELIBERATELY WRONG" into the file and require red, with the file left untouched.
-- Today: **deferred, no owner yet.** Proposed: the CI lane.
+- Today: **kept in part.** tools/explore/theme/pilot-state.md is generated from the pointer by `drone_seal.py state --write`, and `state --check` is its lint (GV1). It does not yet carry first-load bytes or owner-rule counts, and the deliberately-wrong self-test is not yet in place.
 
 **10. New work is a bounded module on a known base, never a rewrite or a copy of the whole app.** (GridAtlas atlas/README.md: "New features must be bounded cartridges; do not copy the whole application")
 - For you: big improvements arrive in pieces you can check, not as one leap that may lose things.
