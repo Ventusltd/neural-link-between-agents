@@ -30,3 +30,16 @@ Lane D7, 7 December 2026. This is input for school/ENGINE-1-DESIGN.md (ART-1 lea
 3. Put the animation caps in `caps(v)`, with zero during a jump. I can write the headless budget check (dots, risers and pulses per frame against the caps, at Thorpe Marsh and City Road, in both views) once the API is fixed.
 
 vaccine filed: none yet. I propose "animation-only-on-seen-overhead" and "one-voltage-class-table" for IG4's CVAA package.
+
+## 5. Built on 7 December (pkg/ENGINE-1-D7, on ART-1's pkg/ENGINE-1 a4a32ce)
+
+Each item is one commit. Each has a test that runs without a browser, fails on the commit before it, and passes on its own commit. The list is in /tmp/vk/build/ENGINE-1-D7/READY.
+- **One class table** (`grid-engine.mjs`: `KV_CLASSES`, `KV_COLOURS`, `classOf`, `colourOf`). A test holds every copy of the table in the theme to it. pilot-lines3d.js and pilot-subfind.js have no 220 kV class yet; that check is marked expected-to-fail, and names both files.
+- **Animation limits from the budget.** `caps(v).anim = { dots, rise }` in pilot-budget.js. Dots drop to 0 in a jump and from quality step 2. The budget always said this, but nothing read it. There is now one pool of dots per frame (`takeDots` and `giveDots`), shared by the dark view and the conductors. A remembered switch, `flowOn`, controls every moving dot. The engine's `motion()` reports all of this.
+- **Pylons fall as they rose** when the camera leaves their level of detail: the wires go first, then the towers come down over 0.7 s. This never happens in a jump or under reduced motion.
+- **Flow along seen overhead conductors** in the satellite view. The dots run only on strung spans, so only on seen overhead sections. The credit line says they are decorative.
+- **The dark view's pulse** no longer travels along cables or unrecorded sections; those are lit whole at once.
+- **A reduced-motion guard** across all layers, at Thorpe Marsh, in three views.
+- **Motion strips for ART-1's sheet** (art1_bench.py `--strip`, art1_sheet.py `sheet-motion.png`), taken on Playwright's fake clock.
+
+Lesson: when a budget or a rule exists only as a table, it does nothing. JUMP.flow and QUALITY.flow had said "no flow dots" since v2, and the dots kept moving through every hyperjump. Every cap needs a reader and a test that fails without that reader.
