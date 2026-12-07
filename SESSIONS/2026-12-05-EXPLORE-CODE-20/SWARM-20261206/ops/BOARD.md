@@ -72,7 +72,7 @@ States: running, READY, PARKED, merged, preview, live, done, stopped. "Who" is w
 | LIAISON-2 (SS-9) | LIA-1's backup | running | - | - | ACK N-messages if LIA-1 misses 8 min | LIAISON-2 |
 | LIA-1 | old-chat liaison (HANDSHAKE.md) | running | - | - | ACKs and heartbeat | LIA-1 |
 | BOARD (SS-10) | this page | running | - | - | refresh every 15 min | BOARD |
-| STV-1 | See Through switch (SEE-2) | running; pkg/STV-1 46a532e | 25f97a2 | brief adopted except R1 (kept the stable see-through/ address: **coordinator asked to rule**, 11:5xZ) and R4 (row is an `<a role=switch>`: accepted) | ci.sh p3; file pkgs/STV-1 + READY.md | STV-1; the coordinator on R1 |
+| STV-1 | See Through switch (SEE-2) | running; pkg/STV-1 46a532e | 25f97a2 | R1 RULED by the coordinator (LIVE-LOG): link the dated edition see-through/202611020012/, a one-constant change; R4 (row is an `<a role=switch>`): accepted | apply R1; ci.sh p3; file pkgs/STV-1 + READY.md | STV-1 |
 | FLY-1 | smoother satellite flight (addendum 77) | running, no note yet | ? | flight code overlaps JOY-1 and VEH-1 | .mjs study, then one implementation; also reviews the close-out chat's 0f6a13d lag fixes | FLY-1 |
 | VEH-1 | national vehicle | running | pkg/JOY-1 448f4dd | built on JOY-1: rebase on slice 3de9f7f if JOY-1 changes | new cartridge (plan in its note) | VEH-1 |
 | V2-L1 | Cleve Hill LiDAR ground | READY (11:23Z) | 5e6c11a | caveats: pre-construction ground at the solar park; a 1.9 m survey-block step | TRAIN stacks pkg/V2-L1 2705a9a | TRAIN |
