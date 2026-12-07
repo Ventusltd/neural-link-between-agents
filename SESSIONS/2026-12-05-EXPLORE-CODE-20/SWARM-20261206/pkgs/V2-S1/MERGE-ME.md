@@ -27,3 +27,4 @@ Merge in this order, each with a merge commit. Way back for either: `git revert 
   - Importer `verify` gives "ok" on the runner and locally.
   - PR checks green: checks run 47792969178 (size-guard, tests) and site-imagery-import tests run 47792969030.
   - By-eye check of every picture: done, see `school/V2-S1-SATELLITE-CHECK.md`. No hold: every view can be shown, 6 with caveats. 3 small data faults are listed for data-grid-gb.
+ MERGED: Ventusltd/drone-view #9 merged at 2026-12-07T10:05:13Z as 52fbae78, and #10 at 2026-12-07T10:05:39Z as 80212153 (GitHub merged_at). Not live yet: imagery/current.json names nothing until DATA's drone-view #12 is merged. Recorded by HANDOVER (COORD-INT) on the coordinator's instruction, 11:20Z.
