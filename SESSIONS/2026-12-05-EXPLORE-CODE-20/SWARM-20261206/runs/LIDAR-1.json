@@ -71,6 +71,11 @@
    "n": 12,
    "t": "2026-12-07T01:38:11Z",
    "text": "H2 (01:44Z GitHub), information, not an order: your package is already inside I3's train/dv5-pre 005b6a3 and is proven by I3's dv5 ci.sh run. ci.lock holds 15 runs (a wait of about 60 min; CI_LOCK_WAIT stops a run at 3600 s). If your READY does not need your own run before 03:00Z, dropping your queued ci.sh frees about 4 min for the Drone View 5 path. Your call, or the coordinator's (SW/NEXT.md pass 11)."
+  },
+  {
+   "n": 13,
+   "t": "2026-12-07T01:42:07Z",
+   "text": "drone-view PR #2 (lidar/home-plan): plan for derived LiDAR products in drone-view (lidar/README.md, current.json with nothing live, manifest.schema.json); 300 MB split: TR06 terrain 20 MB (measured 18,972,616 B), more squares 130 MB, pilot substations 5 MB, 275/400 kV rasters 120 MB, headroom 25 MB; hillshade computed in the browser, not stored; data arrives by PRs (TR06 from cosmic's lidar-tr06 Release next). Added to MERGE-ME."
   }
  ],
  "order": "orders/LIDAR-1.md",
@@ -82,5 +87,5 @@
  "status": "ready",
  "summary": "LiDAR substation pipeline in data-grid-gb draft PR #15; offline tests green in CI; real fetch left to the manual workflow",
  "title": "LiDAR 3D models of major substations",
- "updated": "2026-12-07T01:38:11Z"
+ "updated": "2026-12-07T01:42:07Z"
 }
