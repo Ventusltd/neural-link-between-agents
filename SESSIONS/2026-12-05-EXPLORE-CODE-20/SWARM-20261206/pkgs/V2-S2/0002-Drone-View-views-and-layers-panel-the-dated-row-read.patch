@@ -1,0 +1,146 @@
+From 68ee8ea9f5fdef0b63307fdfac18f67f453e60de Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:12:07 +0000
+Subject: [PATCH 2/8] Drone View views and layers panel: the "dated" row reads
+ pilot-dated.js, and each dated view of the site is a row (V2-S2 in TF15's
+ panel)
+
+pilot-layers.js (TF15), additions only:
+- the 'dated' layer row answers from PILOT.dated.row() once the module is on the page (on with the view in words; off with
+  how many views and their dates; not loaded with why: no dated pictures published yet, offline, ?dated=0, a refused
+  host; loading; could not load) and its switch calls PILOT.dated.set(); before the module loads the row says "loads when
+  you first come below 20 km"; without pilot-dated.js in the tree, as before ("not in this release");
+- one more group in the section, "Dated views of this site": one row per view, newest first, with its title (capture date
+  in it), licence line, licence, source scene ids, the SHA-256 its manifest gives for the picture and its state; a tap
+  shows that view (one at a time), a second tap goes back to the basemap. Rows carry data-p-dated-view and TF20's
+  data-p-state. Nothing else in the panel changes.
+test_layers_panel.mjs (TF15): the check "labels, meshes and dated views have no switch here, and say so" keeps meshes and
+labels as they were; with pilot-dated.js in the tree the dated row must say why it has no switch here (not published yet,
+or the module waits for 20 km) and never "not in this release". 40 checks pass, as in TF15's READY.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_layers_panel.mjs      |  7 +++-
+ tools/explore/theme/pilot-layers.js           | 41 ++++++++++++++++++-
+ 2 files changed, 46 insertions(+), 2 deletions(-)
+
+diff --git a/tools/explore/theme/headless/test_layers_panel.mjs b/tools/explore/theme/headless/test_layers_panel.mjs
+index 578f8f0..a01fcc1 100644
+--- a/tools/explore/theme/headless/test_layers_panel.mjs
++++ b/tools/explore/theme/headless/test_layers_panel.mjs
+@@ -95,7 +95,12 @@ if (fs.existsSync(MODULE)) {
+   t.ok('the substations row says mapped points and outlines, procedural columns (TF20)', () => assert.ok(row(rows, 'grid:subs').text.includes('Substations: mapped points and outlines (OpenStreetMap); columns by voltage class (procedural)'), row(rows, 'grid:subs').text));
+   t.ok('labels, meshes and dated views have no switch here, and say so', () => {
+     assert.ok(row(rows, 'labels').disabled && /no switch of their own yet/.test(row(rows, 'labels').text));
+-    for (const id of ['meshes', 'dated']) assert.ok(row(rows, id).disabled && row(rows, id).state === 'not-loaded' && /not loaded · not in this release/.test(row(rows, id).text), id + ': ' + row(rows, id).text);
++    // V2-S2: with pilot-dated.js in the tree the dated row says why it has no switch here (no index published, or the
++    // module waits for 20 km), never "not in this release"; without it, as before
++    const dated = fs.existsSync(path.join(THEME, 'pilot-dated.js'));
++    for (const id of ['meshes', 'dated']) assert.ok(row(rows, id).disabled && row(rows, id).state === 'not-loaded' &&
++      (id === 'dated' && dated ? /not loaded · (no dated pictures are published for Drone View yet|loads when you first come below 20 km)/.test(row(rows, id).text) && !/not in this release/.test(row(rows, id).text)
++        : /not loaded · not in this release/.test(row(rows, id).text)), id + ': ' + row(rows, id).text);
+   });
+   t.ok('flow, switched on but not drawn, says "off here" and why (coordinator\'s words)', () => {
+     const r = row(rows, 'flow');
+diff --git a/tools/explore/theme/pilot-layers.js b/tools/explore/theme/pilot-layers.js
+index 05d5ab5..955636a 100644
+--- a/tools/explore/theme/pilot-layers.js
++++ b/tools/explore/theme/pilot-layers.js
+@@ -23,6 +23,9 @@
+      on", gridatlas 202609030048-pipeline-news-layers.js). The words for each ground are TF20's VIEW_WORDS.
+    - Reads nothing about the visitor, stores nothing of its own, fetches nothing: a row switches its original, and the
+      original loads what it needs, as it does from its own panel.
++   - Dated views (lane V2-S2, pilot-dated.js, loaded below 20 km): the 'dated' row reads PILOT.dated.row() and switches
++     PILOT.dated.set(); one more group lists the dated views of the site the camera is at ([data-p-dated-view]), each a
++     switch to PILOT.dated.show(id), one at a time. Before the module is on the page the row says when it loads.
+    API: PILOT.layersPanel = { catalogue(), set(id, on), render(), source() }. Licence: Apache-2.0 (Ventus Ltd). */
+ (function () {
+   'use strict';
+@@ -156,8 +159,21 @@
+       return { state: 'on', note: fs.reduced ? 'reduced motion: the dots stay still' : '' };
+     }
+     if (L.id === 'labels') return { state: 'on', note: 'placed without overlap; no switch of their own yet', fixed: true };
++    if (L.id === 'dated') {   // V2-S2: pilot-dated.js answers for its own row once it is on the page (it loads below 20 km)
++      var dr = null; try { dr = P.dated && P.dated.row ? P.dated.row() : null; } catch (e) { dr = null; }
++      if (dr) return { state: dr.state, word: dr.word || '', note: dr.note || '', fixed: !!dr.fixed };
++      var lz = lazyOf('dated');
++      if (lz) return { state: 'not loaded', note: 'loads when you first come below ' + lz + ' (the dated pictures of a site you arrive at)', fixed: true };
++    }
+     return { state: 'not built', note: 'not in this release', fixed: true };
+   }
++  function lazyOf(name) {   // the height a lazily loaded module waits for (pilot-need.js list), in words, or null
++    var l = null; try { l = P.need && P.need.list ? P.need.list() : null; } catch (e) { l = null; }
++    for (var i = 0; l && i < l.length; i++) if (l[i].name === name && l[i].state === 'waiting' && /^below \d+$/.test(l[i].when)) {
++      var m = +l[i].when.split(' ')[1]; return m >= 1000 ? (m / 1000).toLocaleString('en-GB') + ' km' : m + ' m';
++    }
++    return null;
++  }
+   function setToday(id, on) {
+     var g = null, L = null, i;
+     for (i = 0; i < GROUNDS.length; i++) if (GROUNDS[i].id === id) g = GROUNDS[i];
+@@ -187,6 +203,7 @@
+       return layerToday(L).state;
+     }
+     if (L.id === 'flow') { if (P.darkfx && P.darkfx.set) P.darkfx.set(!!on); return layerToday(L).state; }
++    if (L.id === 'dated') { if (P.dated && P.dated.set) P.dated.set(!!on); return layerToday(L).state; }
+     if (L.id === 'pylons') {   // one Pylons switch: GRID's own row (ART-1, pilot-grid.js) when it is there, which stores the
+       var orow = gridRowOf('data-p-grid-pylons');   // stores the choice and calls PILOT.setLayerVisible('pylons'); this row is its proxy
+       if (orow) { if ((orow.getAttribute('aria-checked') === 'true') !== !!on) orow.click(); return layerToday(L).state; }
+@@ -238,6 +255,7 @@
+     sec.innerHTML = '<h3 class="p-sheet-h" id="p-sheet-h-catalogue">Layers and ground views</h3>' +
+       '<p class="p-sheet-dim">Each layer loads only when it is switched on; one not loaded says so. Illustrative public data, not live.</p>' +
+       '<div role="group" aria-label="Layers" data-p-layers-group="layers"></div>' +
++      '<div role="group" aria-label="Dated views of this site" data-p-layers-group="dated"></div>' +
+       '<p class="p-sheet-dim">Ground views: what the ground is made of</p>' +
+       '<div role="group" aria-label="Ground views" data-p-layers-group="grounds"></div>';
+     grid.parentNode.insertBefore(sec, grid.nextSibling);
+@@ -245,9 +263,13 @@
+     var home = sec.closest ? sec.closest('.p-sheet-home') : null, cat = home ? home.getAttribute('data-cat') : null;
+     if (cat && cat !== 'grid') sec.style.display = 'none';
+     sec.addEventListener('click', function (ev) {
+-      var b = ev.target && ev.target.closest ? ev.target.closest('[data-p-layer],[data-p-ground-view],[data-p-layers-retry]') : null;
++      var b = ev.target && ev.target.closest ? ev.target.closest('[data-p-layer],[data-p-ground-view],[data-p-layers-retry],[data-p-dated-view]') : null;
+       if (!b || !sec.contains(b)) return;
+       ev.preventDefault(); ev.stopPropagation();
++      if (b.hasAttribute('data-p-dated-view')) {   // one dated view at a time; a second tap goes back to the basemap (V2-S2)
++        if (b.getAttribute('aria-disabled') !== 'true' && P.dated && P.dated.show) { try { P.dated.show(b.getAttribute('aria-checked') === 'true' ? null : b.getAttribute('data-p-dated-view')); } catch (e) { /* the row keeps its state */ } }
++        render(); return;
++      }
+       if (b.hasAttribute('data-p-layers-retry')) { if (P.emit) P.emit('data:retry', {}); setTimeout(render, 0); return; }
+       if (b.getAttribute('aria-disabled') === 'true') return;
+       var id = b.getAttribute('data-p-layer') || b.getAttribute('data-p-ground-view');
+@@ -267,6 +289,21 @@
+       '<i class="p-sheet-sw-k" aria-hidden="true"></i></button>' +
+       (e.retry ? '<button type="button" class="p-sheet-row" data-p-layers-retry="' + esc(e.id) + '"><span class="p-sheet-row-t">Retry ' + esc(e.title) + '</span></button>' : '');
+   }
++  // V2-S2: the dated views of the site the camera is at (pilot-dated.js), newest first, each with its capture date in its
++  // title, its licence line and source, the SHA-256 its manifest gives for the picture, and its state; none while there are none
++  function datedHtml() {
++    var list = []; try { list = P.dated && P.dated.views ? P.dated.views() : []; } catch (e) { list = []; }
++    if (!list || !list.length) return '';
++    return '<p class="p-sheet-dim">Dated views of this site (5 x 5 km): one at a time, over the satellite picture inside the box; not live</p>' +
++      list.map(function (v) {
++        var on = v.state === 'on', fixed = !v.offer, st = v.state === 'not loaded' ? 'not-loaded' : v.state;
++        var sub = (v.credit ? v.credit + ' · ' : '') + (v.licence ? v.licence + ' · ' : '') + (v.source ? v.source + ' · ' : '') +
++          (v.sha256 ? 'SHA-256 ' + v.sha256.slice(0, 12) + ' · ' : '') + (on ? 'on' : v.state === 'not loaded' ? 'not loaded' : 'off') + (v.note ? ' · ' + v.note : '');
++        return '<button type="button" class="p-sheet-row p-sheet-sw" role="switch" aria-checked="' + on + '" data-p-dated-view="' + esc(v.id) + '"' +
++          ' data-p-state="' + esc(st) + '"' + (fixed ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(v.title + ', ' + sub) + '">' +
++          '<span class="p-sheet-row-t">' + esc(v.title) + ' <small>' + esc(sub) + '</small></span><i class="p-sheet-sw-k" aria-hidden="true"></i></button>';
++      }).join('');
++  }
+   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+   function render() {
+     var s = mount(); if (!s) return null;
+@@ -283,6 +320,8 @@
+     }).join('');
+     if (L.innerHTML !== lh) L.innerHTML = lh;
+     if (G.innerHTML !== gh) G.innerHTML = gh;
++    var V = s.querySelector('[data-p-layers-group="dated"]'), vh = datedHtml();
++    if (V && V.innerHTML !== vh) V.innerHTML = vh;
+     return c;
+   }
+ 
+-- 
+2.43.0
+
