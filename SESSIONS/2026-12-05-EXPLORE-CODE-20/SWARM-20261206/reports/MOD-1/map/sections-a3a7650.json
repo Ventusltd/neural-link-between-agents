@@ -1,0 +1,2670 @@
+{
+ "ref": "a3a7650",
+ "lines": 1697,
+ "modules": 33,
+ "sections": [
+  {
+   "id": "prelude",
+   "lines": "1-36",
+   "n": 36,
+   "title": "header, constants (tiles, credits, offline flag), ease/turn",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [],
+   "state": [
+    "CREDIT",
+    "D",
+    "DEM",
+    "Earthstar",
+    "Maxar",
+    "NO_NET",
+    "REDUCED",
+    "SAT",
+    "W",
+    "dem"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "ease",
+     [
+      "flights"
+     ]
+    ],
+    [
+     "turn",
+     [
+      "flights",
+      "steer"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "towers",
+   "lines": "38-64",
+   "n": 27,
+   "title": "KV voltage table, lattice/attach tower geometry",
+   "tier": "cart",
+   "cartridge": "places",
+   "defines": [],
+   "state": [
+    "A",
+    "H",
+    "KV",
+    "L",
+    "MERGE_M",
+    "SEG",
+    "arm",
+    "armZ",
+    "b",
+    "base",
+    "lv",
+    "w",
+    "wt",
+    "zt",
+    "zw"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "attach",
+     [
+      "prelude"
+     ]
+    ],
+    [
+     "lattice",
+     [
+      "prelude"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "contract",
+   "lines": "66-82",
+   "n": 17,
+   "title": "window.PILOT bus: on/off/emit/onFrame/ready/module",
+   "tier": "shell",
+   "cartridge": "loader",
+   "defines": [
+    "emit",
+    "esc",
+    "module",
+    "modules",
+    "off",
+    "offline",
+    "on",
+    "onFrame",
+    "ready",
+    "reduced",
+    "startURL",
+    "version"
+   ],
+   "state": [
+    "PILOT",
+    "bus",
+    "isReady",
+    "mods",
+    "readyQ",
+    "warned"
+   ],
+   "emits": [
+    "ready"
+   ],
+   "listens": [
+    "frame"
+   ],
+   "dom": [],
+   "external_callers": {
+    "emit": [
+     "arrival",
+     "budget",
+     "compass",
+     "dark",
+     "darkfx",
+     "graph",
+     "grid",
+     "highway",
+     "horizon",
+     "hyperjump",
+     "inspect",
+     "lidar",
+     "lightning",
+     "lines3d",
+     "modes",
+     "nav",
+     "need",
+     "offline",
+     "repd",
+     "sheet",
+     "stamp",
+     "stick",
+     "subfind",
+     "ticker",
+     "ukpn",
+     "vicinity",
+     "view",
+     "zoomout"
+    ],
+    "esc": [
+     "dark",
+     "goto",
+     "grid",
+     "highway",
+     "hyperjump",
+     "lightning",
+     "modes",
+     "nav",
+     "offline",
+     "repd",
+     "sheet",
+     "subfind",
+     "ticker",
+     "ukpn",
+     "vicinity",
+     "zoomout"
+    ],
+    "module": [
+     "arrival",
+     "back",
+     "budget",
+     "compass",
+     "dark",
+     "darkfx",
+     "estate",
+     "goto",
+     "graph",
+     "grid",
+     "highway",
+     "horizon",
+     "hyperjump",
+     "inspect",
+     "lidar",
+     "lightning",
+     "lines3d",
+     "modes",
+     "nav",
+     "need",
+     "offline",
+     "opening",
+     "pylons",
+     "repd",
+     "sheet",
+     "stamp",
+     "stick",
+     "subfind",
+     "ticker",
+     "ukpn",
+     "vicinity",
+     "view",
+     "zoomout"
+    ],
+    "modules": [
+     "need",
+     "subfind",
+     "vicinity"
+    ],
+    "offline": [
+     "arrival",
+     "dark",
+     "goto",
+     "grid",
+     "hyperjump",
+     "lidar",
+     "lightning",
+     "modes",
+     "offline",
+     "pylons",
+     "repd",
+     "stamp",
+     "subfind",
+     "ticker",
+     "ukpn",
+     "vicinity",
+     "zoomout"
+    ],
+    "on": [
+     "arrival",
+     "back",
+     "budget",
+     "compass",
+     "dark",
+     "darkfx",
+     "goto",
+     "grid",
+     "highway",
+     "horizon",
+     "hyperjump",
+     "inspect",
+     "lines3d",
+     "modes",
+     "nav",
+     "need",
+     "offline",
+     "opening",
+     "pylons",
+     "repd",
+     "sheet",
+     "stamp",
+     "stick",
+     "subfind",
+     "ticker",
+     "ukpn",
+     "vicinity",
+     "view",
+     "zoomout"
+    ],
+    "onFrame": [
+     "arrival",
+     "compass",
+     "dark",
+     "darkfx",
+     "goto",
+     "grid",
+     "highway",
+     "hyperjump",
+     "lidar",
+     "modes",
+     "nav",
+     "need",
+     "opening",
+     "repd",
+     "stick",
+     "ukpn",
+     "vicinity",
+     "zoomout"
+    ],
+    "ready": [
+     "back",
+     "budget",
+     "dark",
+     "darkfx",
+     "goto",
+     "grid",
+     "inspect",
+     "lidar",
+     "lightning",
+     "modes",
+     "nav",
+     "offline",
+     "opening",
+     "repd",
+     "sheet",
+     "stamp",
+     "stick",
+     "subfind",
+     "ticker",
+     "ukpn",
+     "vicinity",
+     "view",
+     "zoomout"
+    ],
+    "reduced": [
+     "arrival",
+     "compass",
+     "dark",
+     "darkfx",
+     "goto",
+     "highway",
+     "hyperjump",
+     "lines3d",
+     "modes",
+     "nav",
+     "opening",
+     "pylons",
+     "stick",
+     "ticker",
+     "vicinity"
+    ],
+    "startURL": [
+     "opening",
+     "zoomout"
+    ]
+   },
+   "n_external_modules": 33,
+   "core_callers": [
+    [
+     "clamp",
+     [
+      "tiles",
+      "view",
+      "flights",
+      "fast",
+      "pose",
+      "frame",
+      "steer",
+      "pointer",
+      "touchtour",
+      "start"
+     ]
+    ],
+    [
+     "fireReady",
+     [
+      "start"
+     ]
+    ],
+    [
+     "warnOnce",
+     [
+      "origin",
+      "terrain",
+      "hudcard",
+      "hudslots",
+      "registry",
+      "drawlayers",
+      "frame",
+      "steer",
+      "keymap",
+      "corekeys",
+      "pointer",
+      "start",
+      "boot"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "state",
+   "lines": "84-100",
+   "n": 17,
+   "title": "shared state: canvas, camera, flight, tiles, modes, layers",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [],
+   "state": [
+    "DATA",
+    "FASTV",
+    "MAXALT",
+    "P",
+    "built",
+    "cam",
+    "cardMode",
+    "creditReg",
+    "cruise",
+    "cv",
+    "cx",
+    "demFails",
+    "demOK",
+    "demPause",
+    "dems",
+    "fast",
+    "flight",
+    "fovK",
+    "fps",
+    "frameNo",
+    "hiK",
+    "idx",
+    "imgPause",
+    "inflight",
+    "input",
+    "kx",
+    "last",
+    "lat0",
+    "layers",
+    "lon0",
+    "mode",
+    "modes",
+    "nTiles",
+    "originVer",
+    "routes",
+    "satFails",
+    "satOK",
+    "satTried",
+    "settle",
+    "streaks",
+    "subs",
+    "target",
+    "tiles",
+    "timeScale",
+    "towers",
+    "view",
+    "zoomT"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": []
+  },
+  {
+   "id": "origin",
+   "lines": "102-116",
+   "n": 15,
+   "title": "floating origin, toLatLon/fromLatLon",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [
+    "_setOrigin",
+    "fromLatLon",
+    "toLatLon"
+   ],
+   "state": [
+    "c",
+    "q",
+    "t",
+    "tw"
+   ],
+   "emits": [
+    "origin"
+   ],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "fromLatLon": [
+     "dark",
+     "highway",
+     "horizon",
+     "inspect",
+     "opening",
+     "pylons",
+     "zoomout"
+    ],
+    "toLatLon": [
+     "dark",
+     "highway",
+     "horizon",
+     "inspect",
+     "opening",
+     "pylons",
+     "zoomout"
+    ]
+   },
+   "n_external_modules": 7,
+   "core_callers": [
+    [
+     "setOrigin",
+     [
+      "flights",
+      "frame",
+      "start"
+     ]
+    ],
+    [
+     "toLL",
+     [
+      "terrain",
+      "helpers",
+      "view",
+      "drawsat",
+      "frame",
+      "pointer"
+     ]
+    ],
+    [
+     "toLocal",
+     [
+      "tiles",
+      "view",
+      "placebuild",
+      "flights",
+      "hudcard",
+      "places"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "terrain",
+   "lines": "118-179",
+   "n": 62,
+   "title": "AWS terrain tiles, groundSource, ground, groundKnown",
+   "tier": "shell",
+   "cartridge": "core-ground",
+   "defines": [
+    "groundKnown",
+    "groundSource"
+   ],
+   "state": [
+    "DZ",
+    "SRC_PAUSE",
+    "TILE_RETRY",
+    "ax",
+    "ay",
+    "b",
+    "bot",
+    "d",
+    "demBusy",
+    "demFailAt",
+    "fx",
+    "fy",
+    "gsrc",
+    "h",
+    "im",
+    "k",
+    "lastGround",
+    "px",
+    "satFailAt",
+    "t",
+    "top",
+    "tx",
+    "ty",
+    "x0",
+    "xa",
+    "xb",
+    "y0",
+    "ya",
+    "yb"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "groundSource": [
+     "lidar"
+    ]
+   },
+   "n_external_modules": 1,
+   "core_callers": [
+    [
+     "demAt",
+     [
+      "placebuild",
+      "flights",
+      "frame"
+     ]
+    ],
+    [
+     "ground",
+     [
+      "helpers",
+      "view",
+      "placebuild",
+      "drawsat",
+      "places",
+      "frame",
+      "steer",
+      "pointer"
+     ]
+    ],
+    [
+     "groundKnownLL",
+     [
+      "hudcard"
+     ]
+    ],
+    [
+     "groundLL",
+     [
+      "helpers",
+      "flights"
+     ]
+    ],
+    [
+     "retryAt",
+     [
+      "tiles"
+     ]
+    ],
+    [
+     "srcOpen",
+     [
+      "tiles"
+     ]
+    ],
+    [
+     "tileLL",
+     [
+      "tiles"
+     ]
+    ],
+    [
+     "tileXY",
+     [
+      "tiles"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "helpers",
+   "lines": "181-199",
+   "n": 19,
+   "title": "dist, bearing, ground, camLL, dest",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [
+    "bearing",
+    "cam",
+    "camLL",
+    "dist",
+    "ground"
+   ],
+   "state": [
+    "RAD",
+    "a",
+    "b",
+    "d",
+    "h",
+    "p1",
+    "p2",
+    "x",
+    "y"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "bearing": [
+     "back",
+     "compass",
+     "dark",
+     "estate",
+     "grid",
+     "highway",
+     "hyperjump",
+     "repd",
+     "subfind",
+     "ukpn"
+    ],
+    "cam": [
+     "dark",
+     "darkfx",
+     "horizon",
+     "inspect",
+     "opening",
+     "stick"
+    ],
+    "camLL": [
+     "arrival",
+     "back",
+     "budget",
+     "compass",
+     "dark",
+     "goto",
+     "grid",
+     "highway",
+     "hyperjump",
+     "inspect",
+     "lidar",
+     "lightning",
+     "modes",
+     "nav",
+     "need",
+     "offline",
+     "repd",
+     "sheet",
+     "stick",
+     "subfind",
+     "ticker",
+     "ukpn",
+     "vicinity",
+     "zoomout"
+    ],
+    "dist": [
+     "arrival",
+     "back",
+     "budget",
+     "compass",
+     "dark",
+     "estate",
+     "goto",
+     "grid",
+     "highway",
+     "hyperjump",
+     "inspect",
+     "repd",
+     "sheet",
+     "subfind",
+     "ticker",
+     "ukpn"
+    ],
+    "ground": [
+     "dark",
+     "darkfx",
+     "highway",
+     "horizon",
+     "inspect",
+     "lidar",
+     "lines3d",
+     "modes",
+     "nav",
+     "opening",
+     "pylons"
+    ]
+   },
+   "n_external_modules": 30,
+   "core_callers": [
+    [
+     "camLL",
+     [
+      "view",
+      "flights",
+      "fast",
+      "pose",
+      "boot"
+     ]
+    ],
+    [
+     "dest",
+     [
+      "flights"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "tiles",
+   "lines": "201-341",
+   "n": 141,
+   "title": "imagery tile cache, windows, prefetch, sweep, heal",
+   "tier": "cart",
+   "cartridge": "sat",
+   "defines": [],
+   "state": [
+    "300",
+    "GEO",
+    "L",
+    "Math",
+    "R",
+    "TILE_MAX",
+    "ZCOVER",
+    "ZFINE",
+    "a",
+    "ahead",
+    "ancK",
+    "cap",
+    "cok",
+    "cx0",
+    "cy0",
+    "drop",
+    "dx",
+    "dy",
+    "f",
+    "im",
+    "k",
+    "keep",
+    "key",
+    "la",
+    "lim",
+    "list",
+    "lo",
+    "now",
+    "ok",
+    "orderCache",
+    "orderN",
+    "out",
+    "pend",
+    "pre",
+    "preId",
+    "q",
+    "qx",
+    "qy",
+    "sc",
+    "seen",
+    "t",
+    "tx",
+    "ty",
+    "w",
+    "z"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [
+    "online",
+    "visibilitychange"
+   ],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "geoOf",
+     [
+      "drawsat"
+     ]
+    ],
+    [
+     "healTiles",
+     [
+      "debug"
+     ]
+    ],
+    [
+     "preDrop",
+     [
+      "flights"
+     ]
+    ],
+    [
+     "prefetchArrival",
+     [
+      "flights"
+     ]
+    ],
+    [
+     "prefetchStats",
+     [
+      "debug"
+     ]
+    ],
+    [
+     "pruneTiles",
+     [
+      "drawsat"
+     ]
+    ],
+    [
+     "pumpPrefetch",
+     [
+      "drawsat"
+     ]
+    ],
+    [
+     "tileAncestor",
+     [
+      "drawsat"
+     ]
+    ],
+    [
+     "tileGeo",
+     [
+      "drawsat"
+     ]
+    ],
+    [
+     "tileImg",
+     [
+      "drawsat"
+     ]
+    ],
+    [
+     "tileLevels",
+     [
+      "drawsat"
+     ]
+    ],
+    [
+     "tileSweep",
+     [
+      "drawsat"
+     ]
+    ],
+    [
+     "tileWake",
+     [
+      "terrain"
+     ]
+    ],
+    [
+     "tileWindow",
+     [
+      "debug"
+     ]
+    ],
+    [
+     "zFine",
+     [
+      "debug"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "projection",
+   "lines": "343-362",
+   "n": 20,
+   "title": "camera basis, cam3, scr, seg, line3",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [],
+   "state": [
+    "F",
+    "Fbase",
+    "Ht",
+    "NEAR",
+    "Wd",
+    "b",
+    "basis",
+    "cp",
+    "cy",
+    "dx",
+    "dy",
+    "dz",
+    "f",
+    "r",
+    "sp",
+    "sy"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "cam3",
+     [
+      "view",
+      "places"
+     ]
+    ],
+    [
+     "line3",
+     [
+      "view",
+      "ground",
+      "places"
+     ]
+    ],
+    [
+     "scr",
+     [
+      "view",
+      "places"
+     ]
+    ],
+    [
+     "seg",
+     [
+      "places"
+     ]
+    ],
+    [
+     "setBasis",
+     [
+      "frame"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "view",
+   "lines": "364-395",
+   "n": 32,
+   "title": "view handed to layers: project, line, lod, wide box",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [],
+   "state": [
+    "2500",
+    "R",
+    "a",
+    "ah",
+    "b",
+    "c",
+    "cam",
+    "ctr",
+    "dLat",
+    "dLon",
+    "dx",
+    "dy",
+    "dz",
+    "e",
+    "far",
+    "h",
+    "hl",
+    "ll",
+    "n",
+    "p",
+    "pts",
+    "q",
+    "reach",
+    "s",
+    "t",
+    "w",
+    "x",
+    "y"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "makeView",
+     [
+      "frame"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "placebuild",
+   "lines": "397-414",
+   "n": 18,
+   "title": "build the tour place: routes, substations",
+   "tier": "cart",
+   "cartridge": "places",
+   "defines": [],
+   "state": [
+    "pts",
+    "r"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "buildPlace",
+     [
+      "flights"
+     ]
+    ],
+    [
+     "dist",
+     [
+      "flights"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "flights",
+   "lines": "416-520",
+   "n": 105,
+   "title": "flyTo, flyStep, flyToPlace, stop, setSpeed",
+   "tier": "shell",
+   "cartridge": "core-flight",
+   "defines": [
+    "_timeScale",
+    "flyCaps",
+    "flyTo",
+    "flyToPlace",
+    "places",
+    "setSpeed",
+    "stop"
+   ],
+   "state": [
+    "HOVER_MIN_AGL_M",
+    "HOVER_STANDOFF_M",
+    "Math",
+    "a",
+    "agl",
+    "arc",
+    "c",
+    "cxm",
+    "cym",
+    "dir",
+    "dkm",
+    "e",
+    "end",
+    "f",
+    "hdg",
+    "hp",
+    "id",
+    "info",
+    "instant",
+    "keep",
+    "kh",
+    "kp",
+    "la",
+    "lo",
+    "lon",
+    "near",
+    "nn",
+    "p",
+    "pitch",
+    "px",
+    "py",
+    "s0",
+    "sd",
+    "source",
+    "yaw",
+    "z",
+    "z0",
+    "z1"
+   ],
+   "emits": [
+    "arrive",
+    "depart",
+    "steer:cancel"
+   ],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "_timeScale": [
+     "hyperjump"
+    ],
+    "flyCaps": [
+     "hyperjump"
+    ],
+    "flyTo": [
+     "arrival",
+     "back",
+     "compass",
+     "goto",
+     "grid",
+     "highway",
+     "hyperjump",
+     "inspect",
+     "lightning",
+     "nav",
+     "repd",
+     "sheet",
+     "subfind",
+     "ukpn",
+     "vicinity",
+     "zoomout"
+    ],
+    "flyToPlace": [
+     "opening"
+    ],
+    "places": [
+     "opening"
+    ],
+    "setSpeed": [
+     "stick"
+    ],
+    "stop": [
+     "hyperjump",
+     "nav",
+     "stick"
+    ]
+   },
+   "n_external_modules": 18,
+   "core_callers": [
+    [
+     "cancelFlight",
+     [
+      "fast",
+      "steer",
+      "pointer"
+     ]
+    ],
+    [
+     "flyStep",
+     [
+      "frame"
+     ]
+    ],
+    [
+     "flyTo",
+     [
+      "prelude",
+      "hudcard",
+      "places",
+      "start"
+     ]
+    ],
+    [
+     "flyToPlace",
+     [
+      "corekeys",
+      "touchtour",
+      "start"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "fast",
+   "lines": "522-553",
+   "n": 32,
+   "title": "FAST hold button, setFast, boost",
+   "tier": "cart",
+   "cartridge": "fast",
+   "defines": [
+    "boost",
+    "fast",
+    "setFast"
+   ],
+   "state": [
+    "boost",
+    "fb"
+   ],
+   "emits": [
+    "boost",
+    "fast"
+   ],
+   "listens": [],
+   "dom": [
+    "blur",
+    "click",
+    "contextmenu",
+    "keydown",
+    "keyup",
+    "pointerdown"
+   ],
+   "external_callers": {
+    "boost": [
+     "stick"
+    ],
+    "fast": [
+     "stick"
+    ],
+    "setFast": [
+     "stick"
+    ]
+   },
+   "n_external_modules": 1,
+   "core_callers": [
+    [
+     "setBoost",
+     [
+      "corekeys"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "hudcard",
+   "lines": "555-663",
+   "n": 109,
+   "title": "HUD strip readout, credits, place card, module card, note",
+   "tier": "mixed",
+   "cartridge": "core-hud + tour",
+   "defines": [
+    "card",
+    "credit",
+    "fmtHeight",
+    "note",
+    "noteClear"
+   ],
+   "state": [
+    "HDG",
+    "a",
+    "b",
+    "bd",
+    "best",
+    "c",
+    "cap",
+    "cbs",
+    "deg",
+    "el",
+    "gk",
+    "has",
+    "k",
+    "li",
+    "n",
+    "noteKeep",
+    "noteT",
+    "ownFly",
+    "s",
+    "satBad",
+    "satBadShown",
+    "tape",
+    "ul",
+    "x"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [
+    "click"
+   ],
+   "external_callers": {
+    "card": [
+     "goto",
+     "lightning",
+     "repd",
+     "sheet",
+     "subfind",
+     "ticker",
+     "ukpn"
+    ],
+    "credit": [
+     "goto",
+     "lidar",
+     "lightning",
+     "modes",
+     "nav",
+     "pylons",
+     "stamp",
+     "subfind",
+     "ticker",
+     "vicinity"
+    ],
+    "fmtHeight": [
+     "goto"
+    ],
+    "note": [
+     "darkfx",
+     "goto",
+     "grid",
+     "hyperjump",
+     "lightning",
+     "modes",
+     "nav",
+     "offline",
+     "pylons",
+     "repd",
+     "sheet",
+     "stick",
+     "subfind",
+     "ticker",
+     "ukpn",
+     "vicinity",
+     "view",
+     "zoomout"
+    ]
+   },
+   "n_external_modules": 20,
+   "core_callers": [
+    [
+     "credits",
+     [
+      "terrain",
+      "tiles",
+      "flights",
+      "hudslots",
+      "registry",
+      "boot"
+     ]
+    ],
+    [
+     "hud",
+     [
+      "frame"
+     ]
+    ],
+    [
+     "renderCard",
+     [
+      "flights"
+     ]
+    ],
+    [
+     "showCard",
+     [
+      "flights",
+      "corekeys",
+      "pointer"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "hudslots",
+   "lines": "665-729",
+   "n": 65,
+   "title": "HUD slots, details toggle, alerts, hudRoute",
+   "tier": "shell",
+   "cartridge": "core-hud",
+   "defines": [
+    "hud",
+    "hudAlert",
+    "hudDetails",
+    "hudRoute"
+   ],
+   "state": [
+    "ALERT_RX",
+    "a",
+    "al",
+    "alertT",
+    "b",
+    "base",
+    "card",
+    "el",
+    "fl",
+    "from",
+    "hb",
+    "hudRoutes",
+    "key",
+    "parts",
+    "ref",
+    "s",
+    "slots",
+    "sub",
+    "t",
+    "to",
+    "y"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "hud": [
+     "arrival",
+     "dark",
+     "darkfx",
+     "goto",
+     "grid",
+     "highway",
+     "hyperjump",
+     "inspect",
+     "lightning",
+     "modes",
+     "nav",
+     "subfind",
+     "ukpn",
+     "vicinity",
+     "view"
+    ],
+    "hudAlert": [
+     "stamp"
+    ],
+    "hudRoute": [
+     "sheet"
+    ]
+   },
+   "n_external_modules": 17,
+   "core_callers": [
+    [
+     "flipHudX",
+     [
+      "corekeys"
+     ]
+    ],
+    [
+     "hudAlert",
+     [
+      "hudcard"
+     ]
+    ],
+    [
+     "layoutSlots",
+     [
+      "ground",
+      "frame"
+     ]
+    ],
+    [
+     "setHudX",
+     [
+      "dock",
+      "corekeys",
+      "hudfold",
+      "boot"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "dock",
+   "lines": "731-790",
+   "n": 60,
+   "title": "panel dock: panel, tabs, open/close",
+   "tier": "shell",
+   "cartridge": "core-ui",
+   "defines": [
+    "closePanel",
+    "openPanel",
+    "openPanelName",
+    "panel",
+    "panelTabs",
+    "panels"
+   ],
+   "state": [
+    "body",
+    "hd",
+    "openName",
+    "p",
+    "panels",
+    "sheet",
+    "sheetB",
+    "sheetT",
+    "tab",
+    "tabDefault",
+    "tabsEl",
+    "x"
+   ],
+   "emits": [
+    "panel",
+    "panel:add"
+   ],
+   "listens": [],
+   "dom": [
+    "click"
+   ],
+   "external_callers": {
+    "closePanel": [
+     "back",
+     "goto",
+     "inspect",
+     "sheet",
+     "subfind",
+     "ukpn"
+    ],
+    "openPanel": [
+     "goto",
+     "nav",
+     "sheet",
+     "subfind",
+     "ukpn",
+     "vicinity"
+    ],
+    "openPanelName": [
+     "back",
+     "inspect",
+     "sheet"
+    ],
+    "panel": [
+     "goto",
+     "grid",
+     "lightning",
+     "modes",
+     "nav",
+     "offline",
+     "repd",
+     "sheet",
+     "subfind",
+     "ticker",
+     "ukpn",
+     "vicinity"
+    ],
+    "panelTabs": [
+     "sheet"
+    ],
+    "panels": [
+     "offline",
+     "sheet"
+    ]
+   },
+   "n_external_modules": 14,
+   "core_callers": [
+    [
+     "closePanel",
+     [
+      "corekeys"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "data",
+   "lines": "792-910",
+   "n": 119,
+   "title": "fetchAny; GridAtlas host walk, failure box, PILOT.data",
+   "tier": "mixed",
+   "cartridge": "core + gadata",
+   "defines": [
+    "data"
+   ],
+   "state": [
+    "FAIL_TEXT",
+    "GA_FIRST_BYTE",
+    "GA_HOSTS",
+    "GA_NEW",
+    "GA_OLD",
+    "GA_RAW",
+    "GA_SKIP_MS",
+    "all",
+    "b",
+    "base",
+    "ctl",
+    "error",
+    "fb",
+    "gaClock",
+    "gaSkip",
+    "gaSt",
+    "h",
+    "host",
+    "hs",
+    "hud",
+    "k",
+    "memo",
+    "not",
+    "now",
+    "opt",
+    "p",
+    "r",
+    "rest",
+    "tm",
+    "total",
+    "tried",
+    "u",
+    "url",
+    "was",
+    "why"
+   ],
+   "emits": [
+    "data:fail",
+    "data:host",
+    "data:retry"
+   ],
+   "listens": [],
+   "dom": [
+    "click",
+    "resize"
+   ],
+   "external_callers": {
+    "data": [
+     "budget",
+     "dark",
+     "goto",
+     "graph",
+     "grid",
+     "lightning",
+     "offline",
+     "pylons",
+     "repd",
+     "stamp",
+     "subfind",
+     "ticker",
+     "vicinity",
+     "zoomout"
+    ]
+   },
+   "n_external_modules": 14,
+   "core_callers": [
+    [
+     "fetchAny",
+     [
+      "boot"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "hash",
+   "lines": "912-926",
+   "n": 15,
+   "title": "URL hash keys",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [
+    "hash"
+   ],
+   "state": [
+    "i",
+    "o",
+    "ps",
+    "v"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "hash": [
+     "dark",
+     "darkfx",
+     "goto",
+     "lightning",
+     "modes",
+     "nav",
+     "opening",
+     "repd",
+     "subfind",
+     "ukpn",
+     "vicinity",
+     "view"
+    ]
+   },
+   "n_external_modules": 12,
+   "core_callers": [
+    [
+     "setHash",
+     [
+      "flights",
+      "pose"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "pose",
+   "lines": "927-954",
+   "n": 28,
+   "title": "pose in the address (#at=)",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [
+    "pose"
+   ],
+   "state": [
+    "POSE_HIGH",
+    "c",
+    "k",
+    "now",
+    "o",
+    "poseLast",
+    "poseOn",
+    "poseStill",
+    "poseT",
+    "s"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [
+    "pagehide",
+    "visibilitychange"
+   ],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "poseFrame",
+     [
+      "frame"
+     ]
+    ],
+    [
+     "writePose",
+     [
+      "flights"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "registry",
+   "lines": "956-976",
+   "n": 21,
+   "title": "addLayer, layers, registerMode, setMode",
+   "tier": "shell",
+   "cartridge": "loader",
+   "defines": [
+    "addLayer",
+    "layer",
+    "layers",
+    "mode",
+    "registerMode",
+    "removeLayer",
+    "setLayerVisible",
+    "setMode"
+   ],
+   "state": [
+    "old"
+   ],
+   "emits": [
+    "mode"
+   ],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "addLayer": [
+     "budget",
+     "compass",
+     "dark",
+     "darkfx",
+     "goto",
+     "grid",
+     "highway",
+     "horizon",
+     "inspect",
+     "lightning",
+     "lines3d",
+     "modes",
+     "nav",
+     "pylons",
+     "repd",
+     "subfind",
+     "ukpn",
+     "vicinity",
+     "view",
+     "zoomout"
+    ],
+    "layer": [
+     "dark",
+     "darkfx",
+     "highway",
+     "inspect",
+     "lightning",
+     "lines3d",
+     "pylons",
+     "sheet",
+     "zoomout"
+    ],
+    "layers": [
+     "budget",
+     "zoomout"
+    ],
+    "mode": [
+     "modes",
+     "view"
+    ],
+    "registerMode": [
+     "modes"
+    ],
+    "removeLayer": [
+     "goto"
+    ],
+    "setLayerVisible": [
+     "dark",
+     "darkfx",
+     "grid",
+     "highway",
+     "horizon",
+     "lightning",
+     "lines3d",
+     "repd",
+     "sheet",
+     "subfind",
+     "ukpn"
+    ],
+    "setMode": [
+     "modes",
+     "view"
+    ]
+   },
+   "n_external_modules": 21,
+   "core_callers": []
+  },
+  {
+   "id": "ground",
+   "lines": "978-1005",
+   "n": 28,
+   "title": "resize, sky, the navigator grid",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [],
+   "state": [
+    "0",
+    "Math",
+    "PILOT",
+    "RR",
+    "agl",
+    "big",
+    "dpr",
+    "gx",
+    "gy",
+    "hy",
+    "sky",
+    "step"
+   ],
+   "emits": [
+    "resize"
+   ],
+   "listens": [],
+   "dom": [],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "drawGrid",
+     [
+      "drawsat",
+      "frame"
+     ]
+    ],
+    [
+     "drawSky",
+     [
+      "frame"
+     ]
+    ],
+    [
+     "resize",
+     [
+      "boot"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "drawsat",
+   "lines": "1006-1092",
+   "n": 87,
+   "title": "satellite ground: vertex grid, levels, litExtent",
+   "tier": "cart",
+   "cartridge": "sat",
+   "defines": [
+    "litExtent"
+   ],
+   "state": [
+    "G",
+    "L",
+    "M",
+    "N",
+    "NM",
+    "VX",
+    "VY",
+    "VZ",
+    "X",
+    "Y",
+    "a",
+    "agl",
+    "ask",
+    "b",
+    "behind",
+    "bx0",
+    "bx1",
+    "by0",
+    "by1",
+    "c",
+    "cl",
+    "d",
+    "den",
+    "dmax",
+    "dmin",
+    "dpr",
+    "drew",
+    "dx",
+    "dy",
+    "dz",
+    "e",
+    "even",
+    "f",
+    "flat",
+    "got",
+    "gstat",
+    "h0",
+    "im",
+    "k",
+    "lastMissing",
+    "levelGot",
+    "li",
+    "list",
+    "lit",
+    "lv",
+    "mg",
+    "mgy",
+    "missing",
+    "near",
+    "nx",
+    "ny",
+    "o0",
+    "o1",
+    "o2",
+    "o3",
+    "ox",
+    "oy",
+    "qx",
+    "qy",
+    "rects",
+    "rx0",
+    "rx1",
+    "ry0",
+    "ry1",
+    "s",
+    "span",
+    "st",
+    "tl",
+    "ua",
+    "ub",
+    "va",
+    "vb",
+    "w",
+    "w0",
+    "x",
+    "x0",
+    "x1",
+    "x2",
+    "y",
+    "y0",
+    "y1",
+    "y2",
+    "z",
+    "zq"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "litExtent": [
+     "horizon"
+    ]
+   },
+   "n_external_modules": 1,
+   "core_callers": []
+  },
+  {
+   "id": "places",
+   "lines": "1094-1141",
+   "n": 48,
+   "title": "places layer (routes, substations), beacon layer",
+   "tier": "cart",
+   "cartridge": "places + beacon",
+   "defines": [],
+   "state": [
+    "b0",
+    "b1",
+    "bd",
+    "best",
+    "bz",
+    "c",
+    "gz",
+    "hgt",
+    "high",
+    "l",
+    "onK",
+    "ph",
+    "rr",
+    "s",
+    "sg",
+    "sv",
+    "sz",
+    "tp"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": []
+  },
+  {
+   "id": "streaks",
+   "lines": "1143-1150",
+   "n": 8,
+   "title": "FAST speed streaks",
+   "tier": "cart",
+   "cartridge": "streaks",
+   "defines": [],
+   "state": [
+    "Math",
+    "m",
+    "n",
+    "sp"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "drawStreaks",
+     [
+      "frame"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "labels",
+   "lines": "1151-1221",
+   "n": 71,
+   "title": "label placer for every layer",
+   "tier": "shell",
+   "cartridge": "core-labels",
+   "defines": [
+    "label",
+    "labels"
+   ],
+   "state": [
+    "LABEL_AVOID",
+    "av",
+    "b",
+    "base",
+    "box",
+    "cap",
+    "cs",
+    "culled",
+    "drawn",
+    "e",
+    "els",
+    "fs",
+    "gap",
+    "hh",
+    "k",
+    "l",
+    "lavoid",
+    "lavoidAt",
+    "lprev",
+    "lq",
+    "lstat",
+    "lstyle",
+    "next",
+    "off",
+    "phone",
+    "placed",
+    "q",
+    "r",
+    "s",
+    "side",
+    "sides",
+    "st",
+    "tx",
+    "ty",
+    "v",
+    "w",
+    "why",
+    "x0",
+    "y0"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [
+    "resize"
+   ],
+   "external_callers": {
+    "label": [
+     "compass",
+     "grid",
+     "highway",
+     "inspect",
+     "lightning",
+     "nav",
+     "repd",
+     "subfind",
+     "ukpn",
+     "vicinity",
+     "zoomout"
+    ]
+   },
+   "n_external_modules": 11,
+   "core_callers": [
+    [
+     "flushLabels",
+     [
+      "drawlayers"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "drawlayers",
+   "lines": "1223-1234",
+   "n": 12,
+   "title": "layer loop, zoom-out level of detail",
+   "tier": "shell",
+   "cartridge": "loader",
+   "defines": [],
+   "state": [
+    "WIDE_OK",
+    "l",
+    "t"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "drawLayers",
+     [
+      "frame"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "law",
+   "lines": "1236-1291",
+   "n": 56,
+   "title": "speed law (pure), hovering",
+   "tier": "shell",
+   "cartridge": "core-law",
+   "defines": [
+    "hovering",
+    "law"
+   ],
+   "state": [
+    "L",
+    "LAW",
+    "a",
+    "d",
+    "flyI",
+    "flyS",
+    "h",
+    "t",
+    "tau",
+    "top",
+    "v"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "law": [
+     "inspect",
+     "stick"
+    ]
+   },
+   "n_external_modules": 2,
+   "core_callers": [
+    [
+     "hovering",
+     [
+      "hudcard",
+      "start"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "frame",
+   "lines": "1293-1347",
+   "n": 55,
+   "title": "frame loop, climb, settle, floating origin follow",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [],
+   "state": [
+    "CLIMB_HIGH_K",
+    "CLIMB_KNEE",
+    "CLIMB_LOW",
+    "CLIMB_LOW_K",
+    "Math",
+    "agl",
+    "agl0",
+    "aglc",
+    "amax",
+    "df",
+    "dt",
+    "dv",
+    "fk",
+    "g",
+    "m",
+    "paused",
+    "pm",
+    "raw",
+    "za",
+    "zn"
+   ],
+   "emits": [
+    "frame"
+   ],
+   "listens": [],
+   "dom": [
+    "visibilitychange"
+   ],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "frame",
+     [
+      "view",
+      "drawsat"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "steer",
+   "lines": "1349-1361",
+   "n": 13,
+   "title": "steer hook for modules",
+   "tier": "shell",
+   "cartridge": "core-flight",
+   "defines": [
+    "flying",
+    "steer"
+   ],
+   "state": [
+    "r",
+    "steerFn"
+   ],
+   "emits": [
+    "steer:cancel"
+   ],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "flying": [
+     "stamp"
+    ],
+    "steer": [
+     "compass",
+     "hyperjump",
+     "inspect",
+     "nav"
+    ]
+   },
+   "n_external_modules": 5,
+   "core_callers": [
+    [
+     "steerStep",
+     [
+      "frame"
+     ]
+    ],
+    [
+     "userTook",
+     [
+      "corekeys",
+      "pointer",
+      "touchtour"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "keymap",
+   "lines": "1363-1429",
+   "n": 67,
+   "title": "one key registry, keydown/keyup",
+   "tier": "shell",
+   "cartridge": "core-ui",
+   "defines": [
+    "key",
+    "key.strict",
+    "keyHint",
+    "keys",
+    "keys.conflicts",
+    "keys.sync"
+   ],
+   "state": [
+    "KEYARIA",
+    "KEYCAP",
+    "KEYNAME",
+    "b",
+    "caps",
+    "clash",
+    "el",
+    "fn",
+    "had",
+    "held",
+    "help",
+    "hold",
+    "k",
+    "keyConflicts",
+    "keyHints",
+    "keyOf",
+    "keyT",
+    "keymap",
+    "label",
+    "list",
+    "msg",
+    "owner",
+    "r",
+    "seen",
+    "txt",
+    "vals",
+    "when"
+   ],
+   "emits": [],
+   "listens": [
+    "panel",
+    "panel:add"
+   ],
+   "dom": [
+    "blur",
+    "keydown",
+    "keyup"
+   ],
+   "external_callers": {
+    "key": [
+     "arrival",
+     "dark",
+     "goto",
+     "hyperjump",
+     "modes",
+     "sheet",
+     "subfind",
+     "ukpn",
+     "view",
+     "zoomout"
+    ],
+    "key.strict": [
+     "arrival",
+     "dark",
+     "goto",
+     "hyperjump",
+     "modes",
+     "sheet",
+     "subfind",
+     "ukpn",
+     "view",
+     "zoomout"
+    ],
+    "keys": [
+     "sheet"
+    ],
+    "keys.conflicts": [
+     "sheet"
+    ],
+    "keys.sync": [
+     "sheet"
+    ]
+   },
+   "n_external_modules": 10,
+   "core_callers": []
+  },
+  {
+   "id": "corekeys",
+   "lines": "1430-1464",
+   "n": 35,
+   "title": "core keys, Esc back chain",
+   "tier": "mixed",
+   "cartridge": "core + tour (N/P/H)",
+   "defines": [
+    "back",
+    "cardMode",
+    "goBack"
+   ],
+   "state": [
+    "backQ",
+    "kd"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "back": [
+     "sheet"
+    ],
+    "cardMode": [
+     "back"
+    ],
+    "goBack": [
+     "back"
+    ]
+   },
+   "n_external_modules": 2,
+   "core_callers": [
+    [
+     "applyKeys",
+     [
+      "touchtour"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "pointer",
+   "lines": "1466-1538",
+   "n": 73,
+   "title": "tap pick, drag look, wheel, pinch zoom",
+   "tier": "shell",
+   "cartridge": "core",
+   "defines": [
+    "_tap",
+    "maxAlt",
+    "zoomBy"
+   ],
+   "state": [
+    "a",
+    "b",
+    "c",
+    "cam",
+    "d",
+    "dismissT",
+    "down",
+    "gz",
+    "hit",
+    "l",
+    "pinch",
+    "r",
+    "t",
+    "vm",
+    "zoomOver"
+   ],
+   "emits": [
+    "pick",
+    "steer:cancel",
+    "tap",
+    "zoom"
+   ],
+   "listens": [],
+   "dom": [
+    "pointercancel",
+    "pointerdown",
+    "pointermove",
+    "pointerup",
+    "wheel"
+   ],
+   "external_callers": {
+    "maxAlt": [
+     "hyperjump",
+     "zoomout"
+    ],
+    "zoomBy": [
+     "zoomout"
+    ]
+   },
+   "n_external_modules": 2,
+   "core_callers": []
+  },
+  {
+   "id": "touchtour",
+   "lines": "1540-1569",
+   "n": 30,
+   "title": "stick channels, card buttons, card close, tour API, back link",
+   "tier": "mixed",
+   "cartridge": "core + tour",
+   "defines": [
+    "stickInput",
+    "tour"
+   ],
+   "state": [
+    "btnState",
+    "stick",
+    "x"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [
+    "click"
+   ],
+   "external_callers": {
+    "stickInput": [
+     "stick"
+    ],
+    "tour": [
+     "sheet"
+    ]
+   },
+   "n_external_modules": 2,
+   "core_callers": []
+  },
+  {
+   "id": "debug",
+   "lines": "1571-1593",
+   "n": 23,
+   "title": "debug(), tiles helpers",
+   "tier": "shell",
+   "cartridge": "core (+ sat)",
+   "defines": [
+    "debug",
+    "tiles"
+   ],
+   "state": [
+    "failed",
+    "loading",
+    "ok"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [],
+   "external_callers": {
+    "debug": [
+     "budget",
+     "darkfx",
+     "hyperjump",
+     "stick"
+    ]
+   },
+   "n_external_modules": 4,
+   "core_callers": []
+  },
+  {
+   "id": "start",
+   "lines": "1595-1650",
+   "n": 56,
+   "title": "start: #at, hand-off, place pick, begin",
+   "tier": "mixed",
+   "cartridge": "core + tour",
+   "defines": [],
+   "state": [
+    "at",
+    "d",
+    "fo",
+    "h",
+    "ho",
+    "j",
+    "la",
+    "lo",
+    "match",
+    "o",
+    "pl",
+    "r",
+    "st"
+   ],
+   "emits": [],
+   "listens": [],
+   "dom": [
+    "DOMContentLoaded"
+   ],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": [
+    [
+     "atParam",
+     [
+      "boot"
+     ]
+    ],
+    [
+     "begin",
+     [
+      "boot"
+     ]
+    ],
+    [
+     "params",
+     [
+      "boot"
+     ]
+    ],
+    [
+     "pick",
+     [
+      "pointer",
+      "boot"
+     ]
+    ],
+    [
+     "startAt",
+     [
+      "boot"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "hudfold",
+   "lines": "1651-1658",
+   "n": 8,
+   "title": "phone tap folds the flight details",
+   "tier": "cart",
+   "cartridge": "hudfold (moved: MOD-1)",
+   "defines": [],
+   "state": [],
+   "emits": [],
+   "listens": [],
+   "dom": [
+    "click",
+    "pointerdown",
+    "pointerup"
+   ],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": []
+  },
+  {
+   "id": "boot",
+   "lines": "1659-1696",
+   "n": 38,
+   "title": "first resize, places.json fetch, late tour, retry",
+   "tier": "mixed",
+   "cartridge": "core + tour",
+   "defines": [],
+   "state": [
+    "PLACES_START",
+    "at",
+    "bd",
+    "best",
+    "c",
+    "o",
+    "st"
+   ],
+   "emits": [
+    "places"
+   ],
+   "listens": [],
+   "dom": [
+    "resize"
+   ],
+   "external_callers": {},
+   "n_external_modules": 0,
+   "core_callers": []
+  }
+ ]
+}
