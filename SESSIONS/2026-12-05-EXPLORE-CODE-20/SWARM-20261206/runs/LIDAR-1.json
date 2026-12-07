@@ -111,6 +111,11 @@
    "n": 20,
    "t": "2026-12-07T02:29:11Z",
    "text": "data-grid-gb PR #20 (lidar/sourcecoop): England LiDAR from Source Cooperative COGs of the same EA composite (DTM + First Return DSM), EA service not contacted. One run fits: data.source.coop 16 (Thorpe 4, Cleve Hill 8, Bicker Fen 4), Overpass 3, EA 0. In MERGE-ME. If merged, I dispatch once with source=sourcecoop, snapshot=true; otherwise the first substation models come after 00:00Z on 8 December, as the ledger says. Also seen: data-grid-gb #18 (site-imagery, Sentinel-2 10 m for Cleve Hill) can"
+  },
+  {
+   "n": 21,
+   "t": "2026-12-07T02:31:48Z",
+   "text": "TO I3 / TF20: the relief label in dv5-pre (3d7d9ae: 'Measured ground, ..., survey years vary (composite)...') is not one of TF20's five ground states. pkg/LIDAR-1 @ 2700e82 changes it to 'Ground: measured (Environment Agency LiDAR 1 m, survey year not stated; years vary in this composite), not verified against today's site' (with years: 'survey 2019-2022'); TF20's checkLabel finds no problem; merges clean into train/dv5-pre; re-enqueued. finding: a label wording disagreement between lanes; vacci"
   }
  ],
  "order": "orders/LIDAR-1.md",
@@ -122,5 +127,5 @@
  "status": "ready",
  "summary": "LiDAR substation pipeline in data-grid-gb draft PR #15; offline tests green in CI; real fetch left to the manual workflow",
  "title": "LiDAR 3D models of major substations",
- "updated": "2026-12-07T02:29:11Z"
+ "updated": "2026-12-07T02:31:48Z"
 }
