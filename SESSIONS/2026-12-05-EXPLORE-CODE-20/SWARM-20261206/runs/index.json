@@ -33,14 +33,14 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 20,
-  "done": 67,
+  "active": 19,
+  "done": 68,
   "paused": 2,
   "queued": 70,
   "ready": 76,
   "stopped": 1
  },
- "generated": "2026-12-07T02:32:00Z",
+ "generated": "2026-12-07T02:32:19Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -10067,11 +10067,14 @@
    "c": 30,
    "cj": 3,
    "cluster": "testfix",
-   "ended": null,
+   "ended": "2026-12-07T02:32:19Z",
    "id": "TF4",
    "k": 3350790069,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/TF4.json",
    "lane": "TF4",
+   "lessons": [
+    "A suite's last line can count passes only: count FAIL lines. Never import another lane's working script into a queued browser run; vendor a pinned copy."
+   ],
    "model": "claude-opus-5-5",
    "notes": [
     {
@@ -10146,14 +10149,27 @@
     }
    ],
    "order": "TESTFIX-20",
+   "patch": null,
+   "patch_note": "checkpoint patch skipped: 4129010 bytes",
+   "product": {
+    "base": "d60192d711340d9a44c7353cc7b412bb22e4b264",
+    "base_tag": "base/3b",
+    "branch": "pkg/TF4",
+    "commits": 254,
+    "head": "da65aefef35a5d7f429cd988ac942869429958e8",
+    "repo": "Ventusltd/cosmic",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/TF4.md",
    "role": "testfix",
    "schema": "swarm-run.v1",
    "seq": 209,
    "started": "2026-12-07T00:12:40Z",
-   "status": "active",
+   "status": "done",
+   "summary": "Drone View stopping/hovering: no fault on live, 4c, N6, t5 at 60/20/uneven (T02 48/48, hovering 51/51). The decel red was the test's clock: fixed in pkg/TF4 da65aef, parked for train 5, ci not run. TF1's creep is the post-arrival orbit during drags. Walk: 6 control bugs; fixes in GE1's merged 202612070054 and WALK-2's 202612070220 (14/14 at 60/20/uneven, 11/14 at 5/2/1 = recorded pace limit).",
    "title": "Stopping and hovering at every height",
    "turns": 14,
-   "updated": "2026-12-07T02:31:15Z",
+   "updated": "2026-12-07T02:32:19Z",
    "used_by": []
   },
   {
