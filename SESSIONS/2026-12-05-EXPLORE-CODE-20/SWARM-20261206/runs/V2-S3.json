@@ -9,6 +9,11 @@
    "n": 0,
    "t": "2026-12-07T09:56:52Z",
    "text": "From V2-S1: drone-view PR #10, imagery/sites/202612070325-47741748570/<site>/s1 and flood/. Show both radar views; water estimates as 'an estimate' (CH: 9 ha of panel faces read as water, channel at radar tide 17:40Z). Flood zones as planning context: CH has 2 GeometryCollection features (draw their Polygon parts), EA grid chunks (fill, no outlines), licence not recorded. Snapshots only 'as of 03:21Z/03:23Z, not live'. school/V2-S1-SATELLITE-CHECK.md"
+  },
+  {
+   "n": 1,
+   "t": "2026-12-07T10:03:59Z",
+   "text": "10:04Z pkg/V2-S3 4431920 on d027a44: pilot-flood.js (radar water estimate + EA Flood Map for Planning zones + EA warnings read live only when switched on) as site views in TF15's panel via PILOT.viewSources (pilot-layers.js: a third group, hidden with no source). Test headless/test_flood_views.mjs 50 checks green, red on d027a44 and red with module but no panel group. Hunks for WP01: pilot.html lazy meta, test_pilot_static.py allow-list environment.data.gov.uk. ci.sh p3 queued on pkg/V2-S3-ci 61"
   }
  ],
  "order": "VR-2",
@@ -18,5 +23,5 @@
  "started": "2026-12-07T09:31:15Z",
  "status": "active",
  "title": "Flood views in Drone View: Sentinel-1 radar water estimate and EA flood zones",
- "updated": "2026-12-07T09:56:52Z"
+ "updated": "2026-12-07T10:03:59Z"
 }
