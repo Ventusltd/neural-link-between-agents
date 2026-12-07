@@ -1,0 +1,41 @@
+--- walk-fps.202612070054-merged.js	2026-12-07 02:16:51.769858565 +0000
++++ walk2/walk-fps.js	2026-12-07 02:17:27.837467049 +0000
+@@ -93,6 +93,17 @@
+         const gc = ground(cLo, cLa); d = Math.max(0.3, (eyeZ - (gc != null ? gc : g)) / Math.cos(p));
+       }
+       const tr = map.transform, H = canvas.clientHeight || 600, c2c = tr.cameraToCenterDistance || 1.5 * H;
++      // MapLibre stops at zoom 24, where the camera sits d24 from the centre. Looking steeply down on a tall phone the eye
++      // would need it nearer, and the camera rose instead (TF4: 2.08 m at 55 degrees on 390x844, 2.29 m on 430x932). So
++      // the look comes up to the steepest pitch at which the camera is still at the eye: about 62 degrees on 390x844, 65 on
++      // 430x932, and no limit in landscape, where d24 is under 1.7 m.
++      const d24 = c2c * 40075016.686 * Math.cos(cLa * Math.PI / 180) / (512 * Math.pow(2, 24));
++      for (let i = 0; i < 2 && d < d24; i++) {
++        const gc = ground(cLo, cLa), h = eyeZ - (gc != null ? gc : g), pf = Math.acos(Math.max(0, Math.min(1, h / d24))) * 180 / Math.PI;
++        if (pitch < pf) pitch = Math.min(PMAX, pf + 0.05);
++        const q = pitch * Math.PI / 180; d = Math.max(d24, h / Math.cos(q));
++        cLa = lat + Math.cos(b) * d * Math.sin(q) / m.y; cLo = lon + Math.sin(b) * d * Math.sin(q) / m.x;
++      }
+       const mpp = d / c2c, zoom = Math.log2(40075016.686 * Math.cos(cLa * Math.PI / 180) / (512 * mpp));
+       map.jumpTo({ center: [cLo, cLa], zoom: Math.min(24, zoom), bearing: yaw, pitch });
+     }
+@@ -100,7 +111,8 @@
+     let last = performance.now(), loop = 0;             // loop: the one animation loop's number; any other loop stops
+     function tick(t, id) {
+       if (!on || id !== loop) return;
+-      const dt = Math.min(0.1, (t - last) / 1000); last = t;
++      // raw: the real time since the last frame (at most 1 s); dt: the step, at most 0.1 s, so a slow frame never jumps
++      const raw = Math.min(1, Math.max(0, (t - last) / 1000)), dt = Math.min(0.1, raw); last = t;
+       const f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - joy.y;
+       const r = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0) + joy.x;
+       yaw += ((keys.has('e') ? 1 : 0) - (keys.has('q') ? 1 : 0)) * 90 * dt;
+@@ -110,7 +122,9 @@
+       const run = keys.has('shift') || joyRun, sp = run ? RUN : WALK, b = yaw * Math.PI / 180;
+       const n = Math.hypot(f, r) > 1 ? Math.hypot(f, r) : 1;
+       const tx = (f * Math.sin(b) + r * Math.cos(b)) / n * sp, ty = (f * Math.cos(b) - r * Math.sin(b)) / n * sp;
+-      const k = 1 - Math.exp(-dt * 8); vx += (tx - vx) * k; vy += (ty - vy) * k;  // east, north m/s, eased
++      // eased by the real time, so a let-go (or a cancelled touch) is still in about 0.8 s on the clock even when the phone
++      // draws one frame a second; eased by the capped dt it crept on for 8 s at 1 frame a second (GE1's B2: 0.16 m)
++      const k = 1 - Math.exp(-raw * 8); vx += (tx - vx) * k; vy += (ty - vy) * k;  // east, north m/s, eased
+       if (Math.abs(vx) + Math.abs(vy) > 0.01) {
+         const m = mPerDeg(lat), dLo = vx * dt / m.x, dLa = vy * dt / m.y;
+         if (!blocked(lat + dLa, lon + dLo)) { lat += dLa; lon += dLo; }
