@@ -19,3 +19,6 @@ Tonight: the design note (school/SHELL-1-DESIGN.md) and the isolation boundary, 
 
 ## Addition 01:45Z (addendum 66): build it in Ventusltd/drone-view
 The modular shell and cartridges are built in the new repository Ventusltd/drone-view (contract: its AGENTS.md; budget: docs/BUDGET.md, below 1 GB), not by rewriting cosmic. Start from the current Drone View files vendored verbatim with cosmic@sha as the first cartridge set (photon rule), wrap them in the shell, then expand individual functions as separate cartridges. Cosmic's Drone View and its generations stay exactly as they are. Pull requests only in drone-view; the coordinator merges.
+
+## Correction 01:50Z (owner 01:39: "Cosmic is also fine use your judgment / I just didn't want to fill up globalgrid2050 repo")
+Coordinator's judgement: the modular shell and cartridges stay in cosmic, where the live pointer, sealed generations and gate already are (one deploy path, the GridAtlas way). Ventusltd/drone-view holds the heavy data: the Parquet and DuckDB search plane (DATA-1) and LiDAR products (LIDAR-1), within its 1 GB budget. The 01:45Z addition is superseded for code.
