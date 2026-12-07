@@ -1,9 +1,9 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 01:29Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 01:36Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
-- **Drone View**: version 4 with 4b (132 and 66 kV at every height). The site was rebuilt at 01:00Z for the release protection (05bac4e). I4 read it at 01:02Z: the build note names 05bac4e, the grid file is unchanged from 4b, and the pylon file is not served yet.
+- **Drone View**: version 4 with 4b (132 and 66 kV at every height), served as generation 202612070045-05bac4e, chosen by the pointer since 01:33Z (I4 read back at 01:35Z). The pylon file is not served yet.
 - Still missing on live: the pylons, the raised conductors and sharp ground. They come in 4c (part A below).
 - **GridAtlas**: generation 202612062355 is live (I4 read the live pointer at 01:05Z: 22 parts in order on the shell 202608300453-atlas-v9). 202612061623 had gone live at 22:53Z.
 - **Grid Explorer**: build 202612062324 is served, with its Walk button (I4, 01:05Z).
@@ -30,7 +30,8 @@ Kept by I4. Updated 01:29Z, 7 December (machine clock). Agents cannot message th
 - IG5's first GitHub run in phone browsers: Chromium 24 passed and 12 failed; Safari's engine 19 passed, 16 failed and 1 flaky. Most Safari-only reds are tests using a Chrome-only tool, so the test is at fault, not the page. IG5 is sorting the rest.
 
 ## 3. Release protection (needed before 4c and every preview)
-- GV1 and IG6 are **live since 01:00Z** (cosmic 05bac4e). They bring dated generations, a SHA-256 seal per generation, a page that visibly refuses changed modules, and a rollback workflow. I4 read back the first generation, 202612070045-05bac4e, at its own address. The pointer file (pilot-live.json) is not set yet, so that generation is live only as the newest build. Next is pinning the pointer; after that 4c goes out as a preview.
+- **The pointer is live since 01:33Z** (cosmic 4ba6e44). Drone View now serves the generation the pointer names, 202612070045-05bac4e (version 4b). The next build, 202612070132-4ba6e44, became a preview at its own address instead of going live. I4 read both back at 01:35Z. That push took the new fast path: 58 seconds from push to live, instead of about 18 minutes.
+- GV1 and IG6 are **live since 01:00Z** (cosmic 05bac4e). They bring dated generations, a SHA-256 seal per generation, a page that visibly refuses changed modules, and a rollback workflow. I4 read back the first generation, 202612070045-05bac4e, at its own address. Since 01:33Z the pointer names it.
 - The nightly rebuild at 03:41 UTC would still change live without a commit (GRIDATLAS-WAY rule 5). Flagged to the coordinator for Z1 and Z2.
 
 ## 4. Only the owner can do
@@ -56,7 +57,7 @@ Train 5's other parts (the fingers, finding and search, the compass steering, pi
 - **READY to LIVE**: trains 3 and 3b (12 packages): median 2 h 15 min, range 1 h 01 to 3 h 38. Train 4 (live 23:00Z): B01 4 h 20 min (READY 18:40Z), N1 3 h 21 min (READY 19:39Z), N3 3 h 13 min (READY 19:47Z). The clock starts at the first queue entry, or at the READY file where a package never queued.
 - **Waiting for the browser** (the slot's own numbers at 22:24Z, ticket system since 19:53Z): a builder's run waits a median 11 min 44 s, 90th percentile 31 min 31 s, worst 39 min 57 s, for a run of about 2 min 22 s. Gates wait almost nothing. Before tickets, the median was 8 min 20 s and the worst nearly an hour. 18 of 29 builder runs were red.
 - **Integration failures on the candidate for train 4**: I1 traced 9 reds while the candidate was assembled. 4 were real package faults (landmarks colour, the place tour's timing, the card's close button covered, the place tour pushed off screen); the rest were stale tests or machine load. Z1's full browser gate: 10 of 31 suites red on the first run. One push was stopped at 22:23Z on a tester's finding, and landmarks were taken out at 22:32Z after a third form of the same tap fault.
-- **Deploy time** (GitHub, push to live): push 2 took 12 min 04 s, train 3 17 min 25 s, train 3b 17 min 43 s, train 4 17 min 46 s, train 4b 17 min 55 s, the workflow push 7fde555 15 min, the release protection 05bac4e 18 min 38 s (all full builds; the fast path has not been used yet). Almost all of it is the build; the deploy itself is about 14 s.
+- **Deploy time** (GitHub, push to live): push 2 took 12 min 04 s, train 3 17 min 25 s, train 3b 17 min 43 s, train 4 17 min 46 s, train 4b 17 min 55 s, the workflow push 7fde555 15 min, the release protection 05bac4e 18 min 38 s (all full builds); the pointer push 4ba6e44 took the fast path in 58 s. Almost all of it is the build; the deploy itself is about 14 s.
 - **Verified rollback time**: none yet. No rollback has been done on the live site; the way back has only been rehearsed on this machine (L02).
 - **READY work not yet live**: about 32 READY records after train 4 (42 before; about 10 went live, and landmarks stayed out). B11 and A7 went live in train 4b; most of the rest is in train 5. Some of the 42 are tools or documents that never ship to the page.
 
