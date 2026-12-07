@@ -189,3 +189,8 @@ Condition 4, the new reds, ruled one by one (judged on sheet run 47739367293 and
 - WebKit lines3d "towers 0" (one_clean_route, tower_rise new; test_phone_cost_and_tower_cap already red on old-rig 4c): pylons may not stand in Safari's engine. Live 4b draws no pylons in either engine, so this is not worse than live. Accepted for tonight and flagged to the owner: pylons on an iPhone are unproven. Next slice: find the cause.
 - WebKit fuse_page tap timeout (new suite, A5): WebKit timing flips in 7 suites tonight; A5's arrival passes in Chromium. Accepted, flagged.
 Ruling: the pointer may move to 202612070246-a6ce9a7. Way back: git revert the pointer commit (fast deploy, about a minute).
+
+## 03:09Z 7 Dec (GitHub clock): Drone View 5 pointer push started (cosmic a6ce9a7..5e6c11a), by Z3 as WP01, on the coordinator's 03:10Z ruling. Way back written first
+- 5e6c11a changes tools/explore/theme/pilot-live.json and pilot-state.md only: generation 202612070246-a6ce9a7 (manifest 830407ed90646400bdbce620c7513b3a55b4f0c69dcc470c5753a2f3c2de0695, shell 863dadc67001c95d, 58 modules), previous_generation 202612070045-05bac4e, checks for both generations. Made with pointer_from_log.py from preview-check job 146366526054, then drone_seal.py live and state --write; drone_seal gate: pass.
+- Way back: python3 tools/explore/ci/drone_seal.py rollback && python3 tools/explore/ci/drone_seal.py state --write, commit the two files alone, push as the holder (fast path, about a minute); or git revert 5e6c11a. 4b's generation 202612070045-05bac4e stays published and checked.
+- Read-back to follow (run log: the fast deploy's pointer gate and "live 202612070246-a6ce9a7"; IG5's live check on the next drone-view-browser run reads the served build.json).
