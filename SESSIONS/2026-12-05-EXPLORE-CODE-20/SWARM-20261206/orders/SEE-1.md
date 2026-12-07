@@ -34,3 +34,11 @@ Owner, verbatim: "Adopt the see through code please 🙏 and make the change as 
 3. It ships as a fresh new version: its own immutable preview generation through V2-INT, after Drone View 6 (dv5b).
 4. Then CI/CD: ci.sh and the pre-push guard with CVAA; drone-view-browser in Chromium and WebKit at 390x844, which prints whether WebGL is available, the frame time and any errors; the satellite sheet; and ST-5's and V2-QA's review. The pointer moves only when it's green, with a recorded ruling (pointer rule).
 5. The dark navigator look is untouched (IG4's test), the first-load budget holds, and labels stay honest: "procedural; sizes estimated by voltage class; not a survey".
+
+## Coordinator rulings, 10:06Z, on ST-1's three open points (sent to ST-3)
+
+1. Camera: the visitor keeps Drone View's camera. The adapter feeds see3d.js the projection matrix from Drone View's camera and ground heights from PILOT.ground. It ignores see3d's own camera moves (fly-in, slow circling).
+2. Rule 12 ("estimates never animate") against addendum 71: the owner asked for See Through's substation animation by name (addendum 69) and then said to adopt the code (addendum 71). So the arrival build-up is adopted in this layer only. While it plays, the label "procedural; sizes estimated by voltage class; not a survey" is on screen, and prefers-reduced-motion is respected. Rule 12 still applies everywhere else.
+3. No towers on underground cable routes (OSM power=cable or the line data's cable flag). Towers go on overhead lines only.
+
+Also: carry the real licence, CERN-OHL-S v2 plus the Ventus Apache-2.0 grant (kuiper-belt LICENSE-MANIFEST.md:25 mislabels model.js as plain Apache-2.0). Use ST-1's data/ folder fix (school/SEE-1-FOR-ST3.md section 11). The owner's Thorpe Marsh pose must show the 400 kV station (row 530) with its full compound. See Through's own link opens the 66 kV compound (row 3446). Drone View 5's BY_RULE=false (pilot-pylons.js:100-101) is left alone.
