@@ -1,6 +1,6 @@
 # NEXT: VR-1, and Drone View 5 frozen by 03:00Z, published by 04:00Z (owner addendum 60)
 
-Kept by H2 (what and how). **Pass 19, 02:47Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
+Kept by H2 (what and how). **Pass 20, 03:04Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
 **Convention (01:25Z):** a lane that needs a push or a merge writes `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (another repo): branch, sha, parent, files, proof, way back. H2 lists every request in the "request" column below, at each pass. The coordinator pushes as WP01 (Z2 has stopped).
 
 ## Pass 16 (02:21Z): Drone View 5 is FROZEN at train/dv5-pre 6a0a960 (trains/5.md, 02:18Z)
@@ -9,6 +9,10 @@ trains/5.md: "the coordinator accepted 6a0a960 as Drone View 5's preview with th
 **Not in (Drone View 6 queue below):** D7 (H2's 02:13Z proposal, declined by the freeze), ENGINE-1 facade, TF2-2, A6, LiDAR default-on, LIDAR-1 10652c2, GE1's switch hunk to 202612070054.
 **Named reds accepted for the preview:** the ART-1/N4 short-pool rule ("masts first, wires last") and test_no_lidar_in_flight (red since train 4).
 The morning note must not claim: ENGINE-1 live, LiDAR substation models, LiDAR on by default, WebKit proven, or walk-mode fixes live.
+
+### 03:04Z: Drone View 5 preview is BUILT
+explore-code 47737402704 (a6ce9a7) succeeded at 03:01 (plan, build, deploy and preview-check all success; fast skipped). Its log: "generation 202612070246-a6ce9a7 published; live 202612070045-05bac4e (preview 202612070246-a6ce9a7); 5 generations; chain continued". Preview check (drone_preview): chromium_mobile pass, webkit pass. That is a load-and-look smoke check on GitHub, not the full suites, so the WebKit suites stay unproven. drone-view-browser 47739367293 on a6ce9a7 started 03:00.
+**Next: the pointer move to 202612070246-a6ce9a7 by 03:25** (pilot-live.json; fast path about 1 min, plus the guard). The 03:41 full rebuild must then keep it. Way back: the pointer to 202612070045-05bac4e (GV1's rollback workflow), with a revert as the second line.
 
 ### Release steps left (GitHub clock), updated 02:31Z
 | step | by | state |
