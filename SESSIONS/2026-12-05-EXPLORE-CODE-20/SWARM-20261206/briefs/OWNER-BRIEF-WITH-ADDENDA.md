@@ -468,3 +468,9 @@ Coordinator: orders/SEE-3.md, ten study lanes SS-1 to SS-10 (SS-10 edits one bri
 "The map is glitchy with black marks in satellite view at times use a mjs file to study ways in which the flight in satellite drone view can be smoother if necessary use more of the grid explorer style for flying and populating detail only when hovering"
 
 Coordinator: orders/FLY-1.md, one lane FLY-1: a .mjs flight-tile study, then one implementation (parent-tile fallback and detail when hovering, as the study decides). JOY-1 keeps the controls.
+
+## Addendum 78 (10:45, owner, verbatim)
+
+"I want an ultra fast vehicle that can move around at national scale not be stuck in one tiny area check with fresh chat"
+
+Coordinator: orders/VEH-1.md. The order has a claim line so the two chats never both start it. The old chat is at its 20-agent cap and claims it at its next free slot unless the close-out chat has claimed it first.
