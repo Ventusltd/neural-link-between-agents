@@ -1,0 +1,156 @@
+# OWNER-QUEUE: the owner's open decisions, one plain question each
+
+Kept by OWNER-Q (SS-6; orders/COORD-INT.md, owner addendum 80). Newest at the top. Either chat asks one question at a
+time, in plain text, and says which one it asked (ASKED, time, chat) by a ledger note to OWNER-Q or in this file.
+
+When the owner answers: mark the item ANSWERED with his reply word for word, the time and the chat ("via OLD" or "via
+NEW"), and file the reply as the next addendum in briefs/OWNER-BRIEF-WITH-ADDENDA.md (ops/HANDSHAKE.md). A relayed yes is
+not consent: only the chat that holds the yes acts on it (HANDSHAKE.md, Consent).
+
+State at 11:05Z: 10 open (Q1 asked at 10:50Z; Q10 proposed, not yet confirmed as an owner question), 0 answered.
+
+Suggested order to ask, after Q1: Q3 and Q2 (JOY-1's slice is in V2-INT's stack), Q10 if confirmed (STV-1 aims at READY
+about 12:30Z), Q9 (quick), Q5 (once GE's WebKit walk check is green), Q8, Q7, Q6, Q4.
+
+---
+
+## Q10. See Through for substations mapped as indoor or underground (PROPOSED by SS-6, 11:05Z; the coordinator confirms before it is asked)
+
+Ask: "Drone View's new See Through button opens the 3D model of the nearest substation. For about 850 substations the map
+data says indoor or underground, so in Drone View they get no fence and no animation. See Through still raises an
+open-air compound for them by rule. Offer the button on those too, with a line saying 'mapped as indoor or underground'?"
+
+Recommended: yes, on all 5,800, with SEE-2's label ("procedural model, sizes estimated by voltage class, not a survey")
+and that extra line on these. The tags decide this, not a look at the site: Eggborough's 400 kV substation is one of
+them.
+
+On no: the button is hidden for those rows.
+
+Source: school/SEE-3-SS-6.md (flags); school/SEE-1-COMPARE.md gap 2 (853 hidden, 3,356 not recorded, Eggborough 2057);
+briefs/OWNER-BRIEF-WITH-ADDENDA.md addendum 17 (no animation where nothing can be seen) and addenda 71 and 74 (use See
+Through as it is).
+
+## Q9. Close V2-L2's ledger entry after its tool refused (OPEN)
+
+Ask: "One agent, V2-L2, finished its LiDAR substation check at 10:00Z and filed its findings, but its ledger entry is
+still open: its file-writing tool refused to create a report file, and it rightly did not work around it. Our rule is
+that nobody does a refused thing on an agent's behalf without your yes. May the coordinator close its entry, pointing
+at the findings it did file?"
+
+Recommended: yes. It writes nothing new for the agent; it only marks the entry done, with
+school/V2-L2-SUBSTATION-MODELS.md as its report.
+
+Source: runs/V2-L2.json, note 09:56:36Z, verbatim: "Work complete (10:00Z). neural.py finish not run: the agent's Write
+tool refused to create the report file (subagents return findings as text), and I did not work around it. Coordinator
+may finish V2-L2, e.g. with school/V2-L2-SUBSTATION-MODELS.md as the report." HANDOVER.md section 4 (Refusals).
+
+## Q8. The colour for an unknown voltage in your dark view (OPEN; D7, next release)
+
+Ask: "In your dark navigator view, a line or substation whose voltage is not stated is drawn in the teal used for the
+small local substations below 66 kV. D7's next release draws it in its own grey, labelled 'voltage not stated', never
+bigger than a 33 kV one. Nothing else in your look changes. May unknown voltages turn grey?"
+
+Recommended: yes. Today an unknown looks like a known small voltage; grey says "not stated", which is the estate's rule
+that unknown is never shown as a value.
+
+Source: reports/D7-r2.md item 3; school/ENGINE-1-D7-input.md section 3 (grey 'u' is #6f7782); cosmic main
+tools/explore/theme/pilot-dark.js lines 57-67 (anything without a voltage band gets LOW_COL #35e6bb, the below-66 kV
+teal); HANDOVER.md section 3J.
+
+## Q7. When frames come slowly, may Drone View draw a little softer? (OPEN; PF1)
+
+Ask: "On a slow phone Drone View can draw slightly softer to keep the flight smooth. Today it does that only when its own
+work is heavy, not when the phone is slow to paint. Shall it also soften when frames come slowly? The first step only
+softens the picture; the lower steps also thin out the lines and drop the pylons' dark outline."
+
+Recommended: yes, the first step only (pixel ratio 1.5, no glow bloom). The lower steps change how the overhead lines
+look (fewer line pieces, no flow dots, no dark outline under the pylons' steel), so they stay as now: only when Drone
+View's own work is heavy (addendum 75).
+
+Source: reports/PF1.md finding 1 ("Open for you: a step down when frames are slow but the script is light
+(raster-bound) would change pictures on slow phones, so it needs your ruling"); cosmic main pilot-budget.js lines 122-128
+(the four steps) and pilot-pylons.js line 618 (the dark outline only at steps 0 and 1); trains/6.md line 76; HANDOVER.md
+section 3J.
+
+## Q6. PF1's budget count: should the phone test count your dark view too? (OPEN; PF1)
+
+Ask: "Drone View's phone budget test checks only the default satellite view, at up to 9,000 line pieces a frame. In your
+dark navigator view with its layers on, Thorpe Marsh from 1.5 km draws 10,540 a frame (measured on a software canvas,
+not a phone). Should the test also count the dark view, with its own limit set at today's figure, so your look stays
+exactly as it is and cannot quietly get heavier?"
+
+Recommended: yes, at today's figure. Nothing you see changes; it only stops the view growing unnoticed.
+
+Source: reports/PF1.md findings 2 and 6 ("The PF1 gate covers the default view only; the dark view's limit needs your
+ruling"); runs/PF1.json note 02:48:39Z; HANDOVER.md section 3J.
+
+## Q5. Grid Explorer: move latest/ and the homepage to the new build (OPEN)
+
+Ask: "Grid Explorer's latest/ and the homepage still open build 202612062324, whose walk mode has the bugs you mentioned.
+Build 202612070939 has the walk fixes and your name 'Glide' on the bar. Once the WebKit walk check is green and you have
+tried it on your phone, shall latest/ and the homepage open 202612070939?"
+
+Recommended: yes, after your phone check. Every dated build stays as it is, so the old one is still one link away.
+
+Source: reports/V2-G.md (globalgrid2050 #261, merged as 0ccf568c, 10:14Z); reports/WALK-2.md line 74 ("promoting
+202612070220 to latest/ is his call, after a look on a phone"); globalgrid2050 energy-transition-simulator/index.html;
+globalgrid2050-homepage index.html (seven links to 202612062324); orders/COORD-INT.md (GE only prepares it).
+
+## Q4. A website (GitHub Pages) for the drone-view repository (OPEN)
+
+Ask: "The drone-view repository you made for Drone View's heavy data has no website of its own. Turning on GitHub Pages
+would give that data its own web address. The plan now is that Drone View's existing site unpacks the data when it
+deploys, so there is one site and one release pointer. Turn on Pages for drone-view?"
+
+Recommended: not now. One site is simpler to protect; turn it on later only if a lane needs the data at its own address.
+
+Source: briefs/OWNER-BRIEF-WITH-ADDENDA.md addenda 66 and 67 (coordinator: "Enabling a Pages site for drone-view is a
+morning question for the owner"); HANDOVER.md section 3J; orders/COORD-INT.md (DATA: the imagery publish step and the
+explore-code unpack patch).
+
+## Q3. Your 5 December licence grant and the 7 December Grid Explorer lines (OPEN; JOY-1)
+
+Ask: "On 5 December you let Drone View use your CERN-OHL-S code under Apache-2.0 as well. JOY-1 copied a few lines of
+Grid Explorer's joystick (walk-fps.js in build 202612070220) that were published on 7 December, after that date. Does
+your grant cover them?"
+
+Recommended: yes, and say it also covers your later Grid Explorer code, so each copy need not be asked about. If not,
+those lines keep CERN-OHL-S-2.0, with its notice, inside Drone View.
+
+Source: pkgs/JOY-1/READY.md line 90, item 2 ("the walk-fps.js lines were published 7 Dec, after the Apache grant's 5 Dec
+date: the owner to confirm it covers them"); cosmic main tools/explore/theme/LICENSE-MANIFEST.md lines 3-6 (the grant,
+"effective 2026-12-05 (owner decision, 21:06 Europe/London)").
+
+## Q2. The stick: straight speed like Grid Explorer, or keep small pushes slow (rule H23)? (OPEN; JOY-1)
+
+Ask: "JOY-1 gave Drone View Grid Explorer's joystick disc. One thing was not copied: Grid Explorer turns the push
+straight into speed. Your rule H23 says a small push at 100 m stays under 20 km/h. With straight speed that push gives
+32.4 km/h; with today's curve it gives 19.4 km/h. Keep the curve, or go straight like Grid Explorer?"
+
+Recommended: keep the curve (keep H23). Your recordings showed you could not inch or hover; the curve keeps small pushes
+slow, while the disc already reads your thumb the way Grid Explorer's does. VEH-1's national vehicle keeps H23 for low
+flight too.
+
+On "straight": one line in JOY-1's package, and H23's number changes in test_highway_rules.py.
+
+Source: pkgs/JOY-1/READY.md lines 26-33 and line 90, item 1; reports/JOY-1.md; orders/VEH-1.md lines 10 and 24.
+
+## Q1. Drone View 6: lines drawn closer to their mapped route from 2.5 km up (ASKED 10:50Z, OLD; the DV6 pointer waits)
+
+Ask: "Drone View 6 draws the lines more exactly when you are 2.5 km up or higher: they stay within 15 m of their mapped
+route, where today's copy can be up to 154 m off, and from 25 km up they are smoothed far less. Below 2.5 km nothing
+changes: the pylons, the wires and the dark view are untouched. Your overhead lines are protected, so: may Drone View 6
+go live with this change?"
+
+Recommended: yes. It is closer to the map, and everything you see low down stays exactly as it is.
+
+On yes: V2-INT pushes the pointer ptr/v2int-dv6 d507c6b. On no: Drone View 6 without it, prepared as
+train/dv6-no-tf24 ca69327.
+
+Source: ops/LIVE-LOG.md (10:51Z coordinator ruling, FLAG 1); trains/6.md lines 75-84; ops/HANDOVER-STATUS.md line 56.
+
+---
+
+## Answered
+
+None yet.
