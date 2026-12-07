@@ -1,40 +1,42 @@
 # BOARD: every lane and package on one page (orders/COORD-INT.md, owner addendum 80)
 
-Kept by BOARD (was SS-10). Refreshed about every 15 minutes until about 16:00Z. **Last refresh: 11:35Z** (machine clock).
+Kept by BOARD (was SS-10). Refreshed about every 15 minutes until about 16:00Z. **Last refresh: 11:42Z** (machine clock).
 Read from: the runs ledger (runs/*.json), pkgs/INDEX.md (HANDOVER), ops/PUSH-HOLDER.md, ops/LIVE-LOG.md,
 ops/HANDOVER-STATUS.md and ops/OWNER-QUEUE.md. BOARD writes this file only; it pushes nothing and decides nothing.
 Corrections: a ledger note to BOARD.
 
 ## Digest for the owner (plain text)
 
-Live is still Drone View 5. Drone View 6 is ready as a preview and waits for one answer from you, on the
-line-drawing change (TF2-4); that is now the only question with you. Behind it is a queue of finished pieces, each
-checked one at a time. The Glide rename and the new joystick have passed the full local checks; the dark view without
-stray joins and the dated satellite and flood views are next. A fix for the LiDAR ground drawing at Cleve Hill is also
-ready. The new joystick is being tried in Safari's engine on a separate test branch. The See
-Through switch is being built by one agent from a brief all ten study agents fed into, aiming to be ready about
-12:30Z. Nothing new is live yet, and nothing goes live without your ruling. Grid Explorer's Glide build walks
-correctly in Chrome; in Safari's engine one check is still red, so it waits for your iPhone walk before it is
-promoted.
+Live is still Drone View 5. Because the line-drawing change (TF2-4) has waited on you for 45 minutes, the coordinator
+ruled at 11:36Z to put Drone View 6 up as a preview without it. Its overhead lines are byte for byte the ones live
+today, and TF2-4 comes back as its own small piece if you say yes. That preview has been building since 11:39Z. Then,
+one at a time, each with its own checks and ruling: the Glide rename with a fix for the LiDAR ground drawing at Cleve
+Hill, the new joystick, the dark view without stray joins, and the dated satellite and flood views. The See Through
+switch is being built from a brief all ten study agents fed into, aiming at about 12:30Z. Nothing goes live without a
+ruling, and your iPhone is the real test. The scheduled full rebuild holds the site from about 12:15Z to 12:55Z.
 
 ## Live, main and the push token
 
 | item | state | source |
 |---|---|---|
-| Live Drone View | Drone View 5, generation 202612070246-a6ce9a7 | HANDOVER-STATUS 09:50Z; pkgs/INDEX.md |
-| cosmic main | 25f97a2 = Drone View 6 preview, generation 202612070947-25f97a2 (preview check passed in Chromium and WebKit) | HANDOVER-STATUS 10:06Z |
+| Live Drone View | Drone View 5, generation 202612070246-a6ce9a7 | pkgs/INDEX.md; PUSH-LOG 11:39Z (pointer files unchanged) |
+| cosmic main | **push started 11:39Z: 25f97a2..ca69327**, Drone View 6 without TF2-4, as a PREVIEW (coordinator's ruling 11:36Z). A full explore-code build is expected, then the preview check and drone-view-browser on the push | PUSH-LOG 11:39Z; LIVE-LOG 11:36Z, 11:39Z |
+| Way back | while a preview, nothing live to undo; code: scratch/v2int-rollback-notf24 4b4f5fe (tree = 25f97a2), or git revert ca69327 | LIVE-LOG 11:39Z |
+| TF2-4 | held, not withdrawn: returns as its own small slice (a revert of the revert) if the owner says yes (Q1) | LIVE-LOG 11:36Z |
 | WP01 (cosmic push) | V2-INT (old chat); not released | ops/PUSH-HOLDER.md |
-| DV6 pointer | HELD: ptr/v2int-dv6 d507c6b (with the SHELL-1a record) waits for the owner's answer on TF2-4. V2-INT's no-TF2-4 fallback train/dv6-no-tf24 ca69327 is ci.sh GREEN | LIVE-LOG tail; V2-INT 11:03Z |
-| Next scheduled full rebuild | about 12:34Z. No push goes into it; read it back after | HANDOVER s1; SS-8 R4 |
+| DV6 pointer | moves to ca69327's generation on green with a recorded ruling. d507c6b (the pointer for 25f97a2, with TF2-4) is superseded | LIVE-LOG 11:36Z |
+| Scheduled full rebuild | about 12:34Z; holds pages from about 12:15Z to 12:55Z. No push into it; read it back after | LIVE-LOG 11:36Z |
 
 ## The release chain, in order (cosmic; only V2-INT pushes)
 
-Chain changed at 11:31Z (the coordinator brought V2-L1's relief fix forward, beside V2-G). JOY-1 and V2-D got new
-merge commits, so their earlier GREEN results (3de9f7f, 2ac3796) no longer cover the chain, and CIQ re-runs.
+After ca69327 the chain rebases onto it (coordinator, 11:36Z): V2-G with V2-L1, then JOY-1, then V2-D, each its own
+preview, each pointer moving on green with a recorded ruling. The SHAs below are the pre-rebase ones (on 25f97a2).
+CIQ was RED on the superseded 2ac3796: test_pf1_phone_budget.mjs timed out (exit 124), and journey:placement, which
+is TF2-4's own test and leaves with the revert. The rebased commits are re-run.
 
 | # | commit | what | CI (CIQ) | next, who |
 |---|---|---|---|---|
-| 1 | d507c6b ptr/v2int-dv6 | DV6 pointer + SHELL-1a record | V2-QA: DV6 green pending the ruling text; QA-B's draft ruling in /tmp/vk/build/QA-B/FOR-COORD | owner (Q1, TF2-4), then the coordinator's ruling, then V2-INT |
+| 1 | ca69327 (main, pushing) | Drone View 6 without TF2-4, preview; its pointer then moves on green with the SHELL-1a record | GREEN at p2 (V2-INT 10:58Z); the guard re-runs at p1 | build and preview check; V2-QA and QA-B; the coordinator's ruling |
 | 2 | d952c3c slice/v2int-v2g | V2-G: Walk here to Grid Explorer 202612070939 | **GREEN** 11:07Z (cvaa GREEN) | V2-INT, after 1 |
 | 3 | 49aa11e + 13a5640 slice/v2int-v2gl | V2-L1: LiDAR relief at Cleve Hill on its ground (46a2c48 + 2705a9a cherry-picked -x; 20.5 px off before, 1.6 px after) | asked of CIQ | CIQ, then V2-INT |
 | 4 | a98da67 slice/v2int-joy1 | JOY-1 joystick + plain accelerator (new merge; was 3de9f7f, GREEN 11:17Z) | asked of CIQ | CIQ, then V2-INT |
@@ -62,7 +64,7 @@ States: running, READY, PARKED, merged, preview, live, done, stopped. "Who" is w
 
 | lane | job | state | base | conflicts / risks | next step | who |
 |---|---|---|---|---|---|---|
-| V2-INT | integrator, WP01 | running | 25f97a2 | holds 4 local slices not in Neural (HANDOVER gap) | push the chain from #1 once ruled | owner (Q1), then coordinator, then V2-INT |
+| V2-INT | integrator, WP01 | running; pushing ca69327 | 25f97a2 | local slices not in Neural (HANDOVER gap) | read back the build; rebase the chain onto ca69327 | V2-INT |
 | TRAIN (SS-1) | stacks READY packages | running; step 1 READY (keeps V2-S2 9c6089b) | 2ac3796 | V2-S2 869d8aa vs V2-S3's flood test: ruled (LIVE-LOG); hot files as below | restack on V2-S2's new head once green; then V2-L3, then STV-1 | TRAIN |
 | CIQ (SS-2) | ci.sh p2 on each commit | running | - | one CI lock (flock queue) | 3de9f7f, 2ac3796, 9a51b80, 61f3ead | CIQ |
 | DATA (SS-3) | drone-view data side | ledger: ended ready 11:23Z | drone-view main | drone-view below 1 GB (36.62 MB guard GREEN) | #12 open; workflow patch filed (pkgs/DATA, MERGE-ME.md) | coordinator merges #12; pushes the patch after DV6 |
@@ -70,7 +72,7 @@ States: running, READY, PARKED, merged, preview, live, done, stopped. "Who" is w
 | GE (SS-5) | globalgrid2050 | running | 0ccf568c | Glide 202612070939: Chromium 11/11, WebKit 10/11 (all walk steps pass); 202612070220 red in both engines (run 47806023721) | PROMOTE-GRID-EXPLORER.md prepared; owner's iPhone walk first | owner (Q5) |
 | OWNER-Q (SS-6) | owner questions | running | - | 0 answered; Q1 (TF2-4) pinned as the one question with the owner (11:15Z); Q19 added (See Through's fly-in, recommended as it is) | next after Q1: Q11 (chip), Q5 (Grid Explorer latest/) | either chat |
 | HANDOVER (SS-7) | HANDOVER.md s2-3, pkgs/INDEX.md | running | - | gaps listed in /tmp/vk/build/HANDOVER/FOR-COORD | keep INDEX current | HANDOVER |
-| RELEASE (SS-8) | CVAA PR 12 re-cut; trains/7.md | running (CLAIM by OLD); cvaa #13 open | - | the close-out chat must not start a second copy | coordinator merges cvaa #13; pin package pkgs/RELEASE/0001 then goes via V2-INT | coordinator |
+| RELEASE (SS-8) | CVAA PR 12 re-cut; trains/7.md | ledger: ended ready 11:38Z; claim O-005 (OLD) | - | the close-out chat must not start a second copy | coordinator merges cvaa #13, then #14 (scan budget 4 to 16 MiB); pin packages pkgs/RELEASE/0001-0002 go via V2-INT; CIQ trials pin 86ba655 first | coordinator, CIQ |
 | LIAISON-2 (SS-9) | LIA-1's backup | running | - | - | ACK N-messages if LIA-1 misses 8 min | LIAISON-2 |
 | LIA-1 | old-chat liaison (HANDSHAKE.md) | running | - | - | ACKs and heartbeat | LIA-1 |
 | BOARD (SS-10) | this page | running | - | - | refresh every 15 min | BOARD |
@@ -114,7 +116,8 @@ States: running, READY, PARKED, merged, preview, live, done, stopped. "Who" is w
 
 ## Owner decisions holding things up (full list: ops/OWNER-QUEUE.md)
 
-- Q1, TF2-4 line geometry from 2.5 km up: asked 10:50Z. Holds the DV6 pointer and everything after it.
+- Q1, TF2-4 line geometry from 2.5 km up: asked 10:50Z. No longer blocks anything (ruling 11:36Z); TF2-4 waits as
+  its own slice.
 - Q2, linear stick: asked about 10:43Z.
 - Q5, promote Grid Explorer latest/ to Glide 202612070939: after his iPhone walk.
 - Q10 to Q12, See Through: hidden rows (the coordinator's 10:52Z instruction already has STV-1 offer every matched
