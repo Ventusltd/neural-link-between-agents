@@ -32,3 +32,13 @@ The owner delegated all authority: "do the job we can always roll back". The "st
 ## Added after H1 (23:00)
 7. GridAtlas live with the "Open in Drone View (3D)" button: a generation = the live 202612061623 (or the owner's preferred 202612040127 composition) + base-path + the hand-off, checked at phone size, promoted before 05:30; way back = revert. Owner: GA1.
 8. Train 5 puts the fingers (N2, A4) and Find (FX1) first after B14; they matter most for the acid test.
+
+## 00:50Z update: the night's finish list now (addenda 59 and 60)
+Only VR-1 (orders/VR-1.md): the near-VR grid model over satellite (ENGINE-1), LiDAR enhancing it procedurally (data-grid-gb pipeline, LIDAR-1), and Grid Explorer walk mode developed (GE1). Testing of those three.
+1. GV1 + IG6 protection on cosmic main (coordinator pushes; workflow files).
+2. First pointer, pilot-live.json, pinned to 4b's sealed generation (IG6 makes it, Z2 pushes it).
+3. 4c (the pylons, with ART-1's black-frame fix) as a preview, then live by pointer move.
+4. FREEZE 03:00Z, PUBLISH BY 04:00Z: Drone View 5 = the proven VR-1 slice (4c + whatever of ENGINE-1 facade, ground and A5 has passed), with the pointer moved, read back live, a picture sheet, a manifest (inherited, improved, changed, removed) and the homepage listing (Z2; coordinator merges the site PR).
+5. Grid Explorer walk mode: a new dated build with fixes (GE1), merged through PR 253's guard; "Walk here" link from Drone View.
+6. LiDAR: pilot models built on GitHub (run 47722099392 or later), checked against imagery; towers.json.
+7. Morning summary for the owner in plain words.
