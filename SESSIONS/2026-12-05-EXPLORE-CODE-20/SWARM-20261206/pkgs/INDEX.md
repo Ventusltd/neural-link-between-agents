@@ -1,0 +1,32 @@
+# Package index (kept by the old chat's HANDOVER role, COORD-INT; last checked 11:12Z 7 Dec)
+
+One line per package: its state, base, head and source lane. The states are:
+- READY: a READY.md and patches are here.
+- in V2-INT stack: prepared as a slice by V2-INT.
+- in TRAIN: stacked by TRAIN.
+- preview, or live: from cosmic and its pointer.
+- MERGED: merged in another repo.
+- PARKED: kept, ships only if the owner asks.
+
+Cosmic main is 25f97a2, the Drone View 6 preview, generation 202612070947-25f97a2. Live is Drone View 5,
+202612070246-a6ce9a7. Only V2-INT (WP01) pushes cosmic, and only the coordinator pushes workflow files.
+
+| Package (folder) | State | Base | Head (patches here) | Source lane | Next step, who |
+|---|---|---|---|---|---|
+| DV6 pointer (none; V2-INT local ptr/v2int-dv6) | preview on main; pointer held | 25f97a2 | d507c6b (local, not in Neural) | V2-INT | Owner answers TF2-4 (OWNER-QUEUE Q1); then V2-INT pushes with the SHELL-1a record |
+| V2-G (pkgs/V2-G) | MERGED in globalgrid2050 #261 at 10:14:37Z (202612070939); Drone View part in V2-INT stack | 25f97a2 | Walk here patch; V2-INT slice d952c3c | V2-G | GE's WebKit walk run 47806023721; V2-INT ships the slice after DV6 |
+| JOY-1 (pkgs/JOY-1) | READY; in V2-INT stack | d027a44 (merges clean on 25f97a2) | 448f4dd; slice 3de9f7f | JOY-1 | V2-INT, after V2-G; open: the close-out chat's 0f6a13d pilot.js lines need a SHELL-1c record (N-002) |
+| V2-D (pkgs/V2-D) | READY; in V2-INT stack | d027a44 | 5140523, 29edc9e; slice 2ac3796 (75b3be7 superseded) | V2-D | V2-INT, after JOY-1; CIQ runs ci.sh on the slice |
+| V2-S3 (pkgs/V2-S3) | READY | d027a44 (cherry-picks onto 25f97a2) | 4431920, f04b5e8 + hunks for pilot.html and test_pilot_static.py | V2-S3 | TRAIN, with V2-S2 (resolved merge scratch/v2-s3-with-v2-s2 8183e20) |
+| V2-S2 (no folder yet) | building; not in Neural | d027a44 | pkg/V2-S2 45507e3 or 81272c6 (local) | V2-S2 | V2-S2 files patches and READY.md; then TRAIN with V2-S3 |
+| V2-L1 (pkgs/V2-L1) | patches here, READY.md missing | 5e6c11a | 46a2c48, 2705a9a | V2-L1 | V2-L1 adds READY.md once its ci.sh run ends |
+| V2-L3 (pkgs/V2-L3) | data PR open; cosmic package not in Neural | d027a44 | cosmic pkg/V2-L3 e659988 (local); drone-view PR #11 at 41a1c89 | V2-L3 | Coordinator merges drone-view #11; V2-L3 files the cosmic patches and READY.md; then TRAIN |
+| V2-S1 (pkgs/V2-S1) | MERGED: drone-view #9 and #10 at 10:05Z (imagery generation 202612070325-47741748570); data-grid-gb #24 at 09:20Z | drone-view main | - | V2-S1 | DATA: imagery/current.json PR and the explore-code unpack workflow patch (coordinator pushes) |
+| STV-1 (no folder yet) | building | 25f97a2 | pkg/STV-1 (local) | STV-1 | READY about 12:30Z; then TRAIN after V2-L3 |
+| ST-5 (pkgs/ST-5) | READY (workflow file) | A: 25f97a2 + V2-QA 0001-0002; B: 25f97a2 | A ad96626, B 4325a69 | ST-5 | Coordinator pushes, in a quiet window |
+| V2-QA (pkgs/V2-QA) | READY (workflow file) | 25f97a2 | 25c888b (IG5 7d4e978 cherry-picked), ced8f5b | V2-QA | Coordinator pushes after the DV6 pointer move |
+| IG5 (pkgs/IG5) | READY (workflow file); also contained in V2-QA's 0001 | a6ce9a7 (applies on 25f97a2) | 7d4e978 | IG5 | Coordinator pushes after the DV6 pointer move (or as part of V2-QA's two) |
+| ST-3 (pkgs/ST-3) | PARKED (owner addendum 74) | d027a44 | 27289fd + 3 hunks (test tree 3565bc6) | ST-3 | Nothing, unless the owner asks |
+| TRAIN (pkgs/TRAIN, to come) | stacking | after V2-INT's slices | train/dv7-* (local) | TRAIN (was SS-1) | CIQ runs ci.sh on each commit; V2-INT integrates |
+| Close-out chat's joystick version (not a package) | evidence only, never pushed | - | cosmic pkg/joy-closeout 92ed64e, 0f6a13d | NEW chat | Coordinator decides on 0f6a13d (N-002) |
+| ENGINE-1-D7, MOD-1 hudfold (not here) | later | - | ec6ded9, e158dd6 | ENGINE-1, MOD-1 | Identity pictures first (HANDOVER 3.K) |
