@@ -1,0 +1,30 @@
+--- a/tools/explore/theme/pilot.js	2026-12-07 00:50:40.458063518 +0000
++++ b/tools/explore/theme/pilot.js	2026-12-07 00:50:40.486859542 +0000
+@@ -177,6 +177,18 @@
+   }
+   function ground(x, y) { if (!demOK && !gsrc) return 0; var ll = toLL(x, y); return groundLL(ll[0], ll[1]); }
+   PILOT.groundKnown = function (lat, lon) { try { return groundKnownLL(+lat, +lon); } catch (e) { return false; } };
++  // which source gave the ground height here, in TF20's words for the model (Neural context/honesty-and-tone.md; VR-1 lane B):
++  // measured where pilot-lidar.js's survey covers the point in full, blended over its feathered edge, terrain model where only
++  // the AWS tiles answer, unknown where nothing does (never 0 m). EA's survey year is not in Drone View's LiDAR index: said so.
++  function groundWordLL(lat, lon) {
++    if (!groundKnownLL(lat, lon)) return 'unknown (terrain not loaded)';
++    var L = PILOT.lidar, r = null;
++    try { if (gsrc && L && L.height && (!L.gain || L.gain() > 0)) r = L.height(lat, lon); } catch (e) { r = null; }
++    if (r && r.w >= 0.999) return 'measured (EA LiDAR 1 m, survey year not stated)';
++    if (r && r.w > 0) return 'LiDAR and terrain model blended (edge of the survey)';
++    return awsLL(lat, lon) != null ? 'terrain model (not LiDAR)' : 'source not stated';
++  }
++  PILOT.groundWords = function (lat, lon) { try { return groundWordLL(+lat, +lon); } catch (e) { return 'unknown (terrain not loaded)'; } };
+ 
+   // ---- helpers (W01-S03)
+   var RAD = Math.PI / 180;
+@@ -572,7 +584,7 @@
+     $('h-alt-t').textContent = gk ? 'AGL' : 'ALT';
+     $('h-alt').textContent = gk ? fmtH(c.agl) : '~' + fmtH(cam.z);
+     $('h-alt').title = gk ? 'Height above ground' : 'Terrain not loaded: height above sea level, ground unknown';
+-    $('h-gnd').textContent = gk ? Math.round(cam.z - c.agl) + ' m AMSL · you ' + Math.round(cam.z) + ' m AMSL' : 'unknown (terrain not loaded)';
++    $('h-gnd').textContent = gk ? Math.round(cam.z - c.agl) + ' m AMSL, ' + groundWordLL(c.lat, c.lon) + ' · you ' + Math.round(cam.z) + ' m AMSL' : 'unknown (terrain not loaded)';
+     $('h-spd').textContent = Math.round(cam.speed * 3.6) + ' km/h';
+     $('h-spd').setAttribute('data-fast', fast ? String(fast) : '');   // FAST shows as colour here; the level is on #p-fast
+     $('h-pos').textContent = c.lat.toFixed(5) + ', ' + c.lon.toFixed(5);
