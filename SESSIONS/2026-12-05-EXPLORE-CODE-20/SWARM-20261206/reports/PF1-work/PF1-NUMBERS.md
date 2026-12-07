@@ -67,6 +67,20 @@ counts equal ENGINE-1's at all 24 poses (strokes up to 8,374, ground drawImage u
 56.2 MB at 40 m. test_pf1_phone_budget 13 passed; test_pf1_governor fails (the governor fault is live). Main merged with
 pkg/PF1 (clean): headless run.mjs 23 files, 0 failed; both PF1 gates green.
 
+## Browser run 4, on a quiet machine (about 04:00Z; load 0.6 to 4.1; bench 107 to 185 ms against the phone's 160)
+Interleaved, quality pinned, Thorpe Marsh, Chromium 390x844 @3x, raw ms (scale 0.87 to 1.49, so raw is close to the
+reference phone):
+- 294 m, q1 (pixel ratio 1.5, a phone's start): live Drone View 5 work p50 36 to 49, p90 49 to 73; frame interval p50
+  50 ms (20 fps). Drone View 5 with PF1: the same within noise. Old live 4b (no pylons): p50 about 22, p90 27 to 37;
+  interval 33 ms (30 fps). **ART-1's binding number (b), p90 <= 28 ms, fails for live Drone View 5 at q1 in every
+  round** on a software canvas at about the reference phone's speed.
+- 294 m, q3 (pixel ratio 1, the lowest step): Drone View 5 p50 16 to 25, p90 26 to 31; interval p50 17 to 33 ms. At the
+  edge of 28 ms; the governor's lowest step brings it to about 30 fps.
+- 1,500 m, q1: Drone View 5 p50 40 to 64, p90 66 to 100 (old live p90 45 to 58); q3: p50 20 to 27, p90 32 to 38.
+- Canvas alone (same run): 8,000 short segments 19.1 to 25.1 ms at pixel ratio 1.5 (so about 9,000 to 10,000 in 28 ms);
+  12 tilted tiles 12.3 to 14.6 ms (about 1.0 to 1.2 ms a tile).
+A phone's GPU canvas may do better; a real phone was not measured, and WebKit is not installable here.
+
 ## Gates (pkg/PF1, 6 commits on train/4c-pre d84fb97, head 6d0c732, governor fix 2e79094; not pushed)
 - headless/test_pf1_governor.mjs (with the fix): 60 fps / 40 ms steps down at 2 s and 4 s; 20 fps / 40 ms the same;
   60 fps / 10 ms rises after 4 s; 20 fps / 10 ms and uneven / 10 ms never rise; 20 fps / 20 ms holds.
