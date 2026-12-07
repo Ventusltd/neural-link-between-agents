@@ -1,4 +1,4 @@
-V2-QA STATUS (VR-2 check lane)                                   updated 10:26Z 7 Dec (machine clock = GitHub clock)
+V2-QA STATUS (VR-2 check lane)                                   updated 10:40Z 7 Dec (machine clock = GitHub clock)
 
 LIVE: Drone View 5, generation 202612070246-a6ce9a7. Read from GitHub's runners at 10:03-10:07Z (sheet run 47796191236,
   target live = https://code.globalgrid2050.com/explore-code/pilot/): build.json sha a6ce9a7; 12/12 cells ok per engine.
@@ -30,8 +30,15 @@ Generation 202612070947-25f97a2. Link: https://code.globalgrid2050.com/explore-c
          touch pilot-ukpn.js or the budget's allow()/jump rules (PF1 changes endFrame only). Mechanism (pilot-ukpn.js
          gateOpen): the UKPN load polls the budget gate every 250 ms and its Worker's fetch is outside the window.fetch gate,
          so a load released just before the jump can start its request just after the jump begins: a race, not a regression.
-         Recommendation: rule it inherited and intermittent, test not loosened; owners close the race. A second run of DV6's
-         tree comes with the push of FOR-COORD's workflow patch.
+         CONFIRMED INTERMITTENT: in a second full run of the identical DV6 tree (dispatch 47798345840, what=both, 10:15Z, on
+         main 25f97a2) it PASSED. Recommendation: rule it inherited and intermittent, test not loosened; owners close the race.
+   Second run 47798345840 vs DV5 47737099757: Chromium 21 inherited, 0 new Drone View reds, 3 gone; WebKit 35 inherited,
+     1 new = known flipper (lines3d beacons), 5 gone. Its sheet:preview (gen:preview = 202612070947-25f97a2): 12/12 ok in
+     both engines (207 and 198 Esri tiles), 0 page errors.
+   Grid Explorer (not Drone View), seen in 47798345840: walk chromium-mobile FAILED once, "Walk: button on, camera tilted to
+     eye level" (zoom 17.88 < 18, loaded false) on walk build 202612062324 (latest unchanged; globalgrid2050 at 0ccf568,
+     Merge #261 Grid Explorer 202612070939 Glide). It passed 11/11 at 09:48Z and 09:51Z: probably a load-timing flake;
+     for V2-G and GE1 to watch. walk webkit keeps its known red (EA LiDAR request blocked by access control).
    WebKit: no new red of DV6's own. 34 inherited (+ walk webkit's known Grid Explorer red), 3 NEW = known timing flippers
      (vicinity_query_contract_states, legibility declutter, lines3d live-frame beacons), 5 gone (3 lazy-module; lines3d
      one_clean_route and phone_cost_and_tower_cap).
@@ -43,10 +50,10 @@ Generation 202612070947-25f97a2. Link: https://code.globalgrid2050.com/explore-c
    lists "LiDAR substation massing" and "Dated views" as rows with state "not built" ("not in this release"), which is honest,
    but today's logs cannot show the panel (FOR-COORD's patch prints it). Dark navigator: unchanged in DV6 (V2-D's gap fix not
    in it). Satellite and credit unchanged from live.
-POINTER ADVICE for DV6: conditions 1, 2 (V2-INT: guard ci.sh GREEN + cvaa GREEN on 25f97a2) and 3 hold; 4 needs the
-   coordinator's ruling on the one new Chromium red (hyperjump), which V2-QA judges an old intermittent (identical message,
-   FLAKY on 4c's fixed rig). V2-INT's pointer commit ptr/v2int-dv6 d507c6b carries the SHELL-1a shell-change record.
-   V2-QA sees nothing in the pictures or the logs against the move once that ruling is recorded.
+POINTER ADVICE for DV6: GREEN from V2-QA's checks. Conditions 1, 2 (V2-INT: guard ci.sh GREEN + cvaa GREEN on 25f97a2)
+   and 3 hold; for 4, DV6's only new red (Chromium hyperjump) is an old intermittent: identical message FLAKY on 4c's fixed
+   rig, and it passed in the second run of DV6's tree. The pointer rule still needs the coordinator's ruling naming it.
+   V2-INT's pointer commit ptr/v2int-dv6 d507c6b carries the SHELL-1a shell-change record.
 
 WORKFLOW CHANGE WAITING (FOR-COORD; patch in Neural pkgs/V2-QA/): pkg/V2-QA-sheet-on-dv6 ced8f5b on 25f97a2 = IG5's
   7d4e978 (dispatches stop cancelling each other) + sheet cells log layer states and honesty words, page errors printed,
