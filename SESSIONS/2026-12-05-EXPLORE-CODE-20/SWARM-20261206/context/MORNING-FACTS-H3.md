@@ -1,4 +1,4 @@
-# Facts for MORNING.md, checked by H3 against GitHub run logs and the repositories (draft 03:30Z, updated 03:30Z; final at 04:45Z)
+# Facts for MORNING.md, checked by H3 against GitHub run logs and the repositories (draft 03:30Z, updated 04:00Z; final at 04:45Z)
 
 For I4. Each line: the fact in plain words for the owner, then the evidence for you. Machine clock = GitHub clock.
 Nothing here was seen on a real phone: every picture and tap check ran on GitHub in headless phone browsers at 390 x 844
@@ -54,8 +54,8 @@ the owner's approval), so "live" below is read from GitHub runs that opened the 
     runs 47737099757 and 47739367293). Not seen on his iPhone.
 15. **Pylons on an iPhone**: Safari's engine on GitHub draws them. The pylon tests pass there except the known "short pool" order
     rule, whose own record shows 18 towers standing (job 146359670137). Two older marker tests found none in that engine; the
-    cause is not yet known. Not seen on a real iPhone. (The 03:10Z ruling's "may not stand in Safari's engine" is too strong; H3
-    pass 6 asks for the correction.)
+    cause is not yet known. Not seen on a real iPhone. (The 03:10Z ruling's "may not stand in Safari's engine" was corrected in
+    LIVE-LOG at 03:35Z; use the corrected wording.)
 16. **Grid Explorer's walk in Safari's engine**: 10 of 11 checks pass (thumbstick, stops when let go, eye 1.7 m). The one failure:
     page errors when the Environment Agency's LiDAR service refuses its requests. Its Walk button is 38 x 30 px, under the 44 px
     finger size.
@@ -82,8 +82,17 @@ the owner's approval), so "live" below is read from GitHub runs that opened the 
 22. **Release protection**: Drone View now works the GridAtlas way. Each release is a sealed, dated generation; one pointer decides
     what is live; a phone check runs in both engines before a pointer move. Two gaps remain: generations are kept only in GitHub's
     7-day build storage (not yet anywhere lasting), and the way back has not been tried on the live site.
-23. **An outside push** (cosmic a6ce9a7, 02:42Z, from the owner's account: a Kuiper search-console line in the workflow) rode
+23. **Data for later (his 01:37 note on storage)**: a search store for Drone View, 4.8 MB of Parquet files in 93 parts
+    (substations by voltage, lines by voltage, REPD projects, places) with a DuckDB query module and 16 tests, is merged into
+    Ventusltd/drone-view (PR #7, 03:28:59Z). It was pushed on his own "Push it" at 03:26Z, after the session's permission check had
+    refused it earlier. Checked in the repository tree: 93 Parquet files, 4,777,951 bytes; all files together about 4.9 MB (about
+    23 MB with history), well inside the 1 GB budget. The TR06 LiDAR tiles (19 MB, PR #5) and the LiDAR
+    importer (PR #6) wait as pull requests. **Drone View does not use the store yet.**
+24. **The daily automatic rebuild**, set for 03:41Z, has started at about 12:34Z on each of the last two days (GitHub delays it;
+    runs 47650039238 and 47520420375). It rebuilds the rest of Explore Code from fresh copies without a commit (an open GridAtlas-way
+    gap). It cannot change which Drone View is live, because the pointer decides that. Read its result when it runs.
+25. **An outside push** (cosmic a6ce9a7, 02:42Z, from the owner's account: a Kuiper search-console line in the workflow) rode
     into Drone View 5's build. It does not touch Drone View. Cite the sha only, never the author line, which carries personal details.
 
-Still to check before 04:45Z: the 03:41Z scheduled full build keeps live on 202612070246-a6ce9a7; any read-back at Drone View's
-own start pose in Safari's engine after the pointer move; the homepage listing; anything that changes after this draft.
+Still to check before 04:45Z: the homepage listing served (globalgrid2050 #260 merge and deploy); Grid Explorer 202612070220
+(globalgrid2050 #259) served; anything that changes after this draft.
