@@ -1,0 +1,70 @@
+# ENGINE-1 design: one animation engine for the UK grid, gathered from what Drone View already has
+
+ART-1, 7 December 2026, about 00:20Z by the machine clock. Owner addendum 55; orders/ENGINE-1.md; the coordinator's ruling at 00:05Z (H1's advice): tonight a facade only. Read with school/GRIDATLAS-WAY.md (rules 1, 8, 10 and 11 apply here).
+
+## For the owner, in five lines
+- `grid-engine.mjs` is one file that names the parts of Drone View that draw the grid, and drives them through four calls: `init`, `setData`, `frame`, `dispose`.
+- Tonight it wraps the existing parts without changing any of them. Its pictures must match train 4c's exactly, and a test checks that.
+- After the night's release, code moves into it one piece at a time. Each move gets a side-by-side test and is declared as kept, improved, changed or removed.
+- Nothing is taken away without your say-so. The September and October pylon art is the standard each move is judged against.
+- It is not a second engine. Ventusltd/ventus-grid-engine holds the grid's maths; this file holds the drawing. One reuses the other.
+
+## 1. What already exists (read before writing)
+**Ventusltd/ventus-grid-engine@ad566356** (read at that commit). It is the estate's engine for *maths and contracts*, with no DOM, no network and no drawing. engine/geo-core.js (the one haversine), geo-shapes.js, v9-geodesy.js, v9-nearest-search.js, network-topology.js, site-tile.js (wireframe rule R5: 2,048 m BNG LiDAR tiles, receipts, a polite fetch schedule, the survey-year test), and electrical modules (fault level, voltage drop, rating envelope). Drone View already reuses part of it: pilot-vicinity.js and pilot-lightning.js carry its geo-shapes bodies verbatim.
+- **Reusable by ENGINE-1:** geo-core and v9-geodesy for every distance (in place of the 111,320 m-per-degree shortcuts in pilot-pylons.js and pilot-lines3d.js, but only after a side-by-side test, since the pictures would move by centimetres). v9-nearest-search for "nearest substation". **site-tile.js as the contract for LiDAR substation meshes** (see section 5). network-topology for the substation cards.
+- **Not there, so not duplicated:** a renderer, level of detail, animation, a ground. Those exist only in Drone View. ENGINE-1 is their single home.
+
+**Drone View's drawing parts today** (cosmic train/4c-pre 39fcfe3 plus pkg/ART-1 1cb2c87), all plain scripts on the `window.PILOT` bus:
+
+| Part | File (owner lane) | What it draws or decides |
+|---|---|---|
+| Core camera, frame loop, satellite ground | pilot.js (core; B06's tile windows, `drawSat`) | the camera, projection, sky, imagery tiles with fine and cover windows |
+| Ground to the horizon | pilot-horizon.js (A6) | the wire ground past the imagery |
+| Ground modes, credit, picture date | pilot-modes.js, pilot-view.js | Satellite, Grid Highway, Map; attribution |
+| Lines by voltage, substations | pilot-grid.js (W05; A7's correction) | 400/275/132/66 kV and 5,800 substations, find and jump |
+| Lines in 3D, seen sections | pilot-lines3d.js (LINES3D; D6's `cls`) | routes, `seenPoints`, classify, colours, "voltage not stated" |
+| Wide layer at every height | pilot-zoomout.js (B11) and pilot-budget.js (A7's law) | 132 and 66 kV at every height, thin strokes above 25 km |
+| Level of detail and phone budget | pilot-budget.js (PERF, A7, ART-1) | tiers by height, the shared segment pool, the tower reserve, the frame-time governor |
+| Pylons, conductors, fences | pilot-pylons.js (N4, ART-1) | the simulator's lattice, attach and sag at mapped points; the rise; the fence |
+| Flow and glow | pilot-dark.js, pilot-darkfx.js (D7) | moving dots only on seen overhead sections; unknown as its own class |
+| REPD pins | pilot-repd.js (W06) | projects, "not stated" when the size is unknown |
+| Lazy loading | pilot-need.js (B14) | loads a module when first needed; first load at most 1,200,000 bytes |
+
+## 2. The API (facade v0, tonight)
+`grid-engine.mjs` is an ES module. Nothing in the page loads it yet: the first load is 1,198,270 of 1,200,000 bytes. Tests, the bench and later the page (through B14's loader) import it.
+- `init(host = globalThis, opts)` resolves when `host.PILOT` is ready. It returns an engine object and lists which parts are present (`parts()`: name, file, version, owner), read from the bus and never assumed.
+- `setData(sources)` hands over what the parts accept at run time: `{ pylons: fn(kind, box) }` goes to `PILOT.pylons.source`. Sources read only at page load (`?ga=`, `?lp=`, `?fp=`) are reported as `deferred` with the address that would carry them; nothing is silently ignored.
+- `frame(camera, t)` sets the camera `{ lat, lon, agl, hdg, tilt }` with the core's own instant flight (`PILOT.flyTo`, standing off `agl / tan(tilt)`), so the pose is the same as ART-1's bench. It returns what was drawn: pylon stats, budget state, level of detail. `t` is reported back but not imposed: the core owns the clock tonight.
+- `dispose()` removes everything the facade added (sources, listeners) and leaves the page as it found it.
+- `stats()` gives one record per part, for the sheet and the gate.
+
+## 3. Budgets (kept, measured)
+- First load: unchanged; the engine is never in it. LiDAR meshes load below about 2 km, pylons below 6,000 m.
+- Segments per frame on a phone: the shared pool 4,000 / 4,000 / 3,500 by tier, plus the tower reserve 6,000 / 5,000 / 2,500 (ART-1). Thinning is said in words.
+- Frame time: the governor targets 28 ms at the 90th percentile and steps quality down and up. Its resize now comes at the start of a frame (the black-frame fix). ENGINE-1's red line is a drop below 30 fps at Thorpe Marsh on the phone profile. Measured on A2's harness at 300 m, the pylon layer costs 1 to 7 ms of script time per frame on this loaded 2-core machine (N4: 0 to 2.5 ms). Real-phone timing is not measured tonight.
+
+## 4. What it inherits, improves, changes, removes
+- **Inherits:** everything in the table above, unchanged, plus the September and October pylon art (pylons-real.js `lattice`, `attach`, sag, morph's cubic rise, carried in pilot-pylons.js with their licence rows).
+- **Improves (tonight, through ART-1, not through the facade):** the lattice from 8 px; pylons up to 6 km and at speed; a tower reserve; the black frame.
+- **Changes:** nothing in the facade.
+- **Removes:** nothing. Retiring an old file needs a side-by-side test and the owner's say-so (GRIDATLAS-WAY rule 1).
+
+## 5. Room for LiDAR substation meshes (LIDAR-1)
+A slot, `meshes`, takes LIDAR-1's format when it lands. Expected shape: per substation, a receipt in site-tile.js's form (source, product, release, survey year, tile, sha256) and a compact mesh. It draws below about 2 km, lazily, as a cartridge with its own SHA-256, never in the first load. Labels are honest: "massing from open LiDAR, metre scale, not equipment-level". Where the survey predates the build, the mesh is said to be pre-construction ground and is not drawn as the asset (site-tile rule 9). Pylons from LiDAR, if LIDAR-1 finds them, replace "mapped point" with "measured", and the label changes with them.
+
+## 6. Order of moves (after the night's ship)
+1. Facade with its identity test (tonight).
+2. The pylon art: pilot-pylons.js's pure parts (`plan`, `shape`, `lattice`, `attach`) move first, with a test that compares draw records byte for byte.
+3. Level of detail and the budget (A7's law; ART-1's reserve).
+4. Lines (pilot-grid's line layer, pilot-lines3d) and the wide layer (B11).
+5. Flow (D7), ground (B06, A6), REPD.
+6. LiDAR meshes.
+
+Each step ships as a preview generation, carries a cartridge SHA-256 (GV1), and passes the CVAA vaccines and ART-1's sheet. No cell of the sheet may get worse than N4 or ART-1.
+
+## 7. Checks
+- headless/test_grid_engine.mjs: the same page driven directly and through the facade gives the same draw records, call for call. The facade adds no layer and no listener after `dispose()`.
+- headless/test_art1_gate.mjs: lattice counts, conductors at the tower top, pylons only at mapped points, thinning in words, the resize order.
+- art1_bench.py: the matched-pose sheet at four places and eight heights, with animation frames.
+
+vaccine filed: none yet (IG4 turns sections 3 and 7 into vaccines); not a vaccine: section 6 is a plan.
