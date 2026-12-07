@@ -61,12 +61,13 @@ pilot.js lines 1695-1701 at 5e6c11a (1652-1658 at a3a7650): on phones, a short t
   - "ci.sh GREEN: 0 broken, 16 expected, 1 not run; no browser process seen; 126.3 s".
   - "ci.sh with cvaa: GREEN (jobs rc 0, cvaa rc 0)".
 - **Builds:** two builds of a3a7650 are byte-identical, and so are two builds of 32deb32.
-- **Trial merge with pkg/SHELL-2 cc25e14** (DV5 plus SHELL-1a, 1b and 1c):
+- **Trial merge with pkg/SHELL-2 51db00f on 5e6c11a, at 03:46Z** (SHELL-1a, 1b and 1c on Drone View 5): clean. hudfold 8, isolation 9, shell boot 5 and static 135 passed; the cartridge is live as "Tap to close details", 0 errors.
+- **Earlier trial merge with pkg/SHELL-2 cc25e14** (DV5 plus SHELL-1a, 1b and 1c):
   - hudfold: 8 passed; isolation: 9 passed; shell boot: 5 passed.
   - The cartridge is listed as "Tap to close details", live, with 0 errors.
 
 ## Needs at landing
-1. **A shell change (SHELL-1c).** pilot.js changes, so the shell id changes. On the 4c builds it went from 947ede2229da5ebe to b8b74d4861403d5b; recompute on the DV5 generation. Record:
+1. **A shell change (SHELL-1c).** pilot.js changes, so the shell id changes from Drone View 5's live 863dadc67001c95d (my build of 5e6c11a reproduces the live pointer's id) to 1c0df826ebc8890d (step e158dd6). Record:
    - reason: "MOD-1 move 1: the phone tap-fold carried from pilot.js into pilot-hudfold.js, verbatim";
    - ruling: the coordinator.
 2. **IG13's manifest**, when pkg/IG13 lands: HUNKS/IG13-manifest-hudfold.json (carried_from, capabilities).
