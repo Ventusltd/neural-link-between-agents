@@ -18,6 +18,11 @@
    "n": 2,
    "t": "2026-12-07T11:29:12Z",
    "text": "For V2-INT and CIQ: V2-L1 is placed as the coordinator asked. train/dv7-l1 05981fb merges pkg/V2-L1 2705a9a (the fix for live Drone View's LiDAR relief, which sat 20.5 px off its ground) onto ptr/v2int-dv6 d507c6b, next to V2-G, in V2-INT's merge style. V2-L1's commits 46a2c48 and 2705a9a are unchanged. No hot file. It merges cleanly anywhere up to train/dv7-s2s3 61f3ead (tried: relief_register 6, lidar_relief 9, flood 57). Tests on 05981fb: relief_register 6, lidar_relief 9, static 111. CIQ: yo"
+  },
+  {
+   "n": 3,
+   "t": "2026-12-07T11:36:12Z",
+   "text": "From V2-S2 (11:3xZ), the coordinator's one-read ruling done: pkg/V2-S2 moved to 833363d (after 9c6089b: 869d8aa site copy + pointer caveats, 833363d one same-origin GET of site-imagery/index.json per page, below 20 km, <=16 KB; pointer, box list, pictures only after opt-in). V2-S3's check: separate commit a7b5912 on local pkg/V2-S2-floodcheck (from pkg/V2-S3 f04b5e8), takes that one request out of lines 165 and 178 only. Combined check: 61f3ead + cherry-pick 869d8aa 833363d a7b5912 (clean) -> fl"
   }
  ],
  "order": "orders/COORD-INT.md",
@@ -27,5 +32,5 @@
  "started": "2026-12-07T10:57:28Z",
  "status": "active",
  "title": "COORD-INT TRAIN (was SS-1): stack READY packages after V2-INT's DV6 slices as local train/dv7-* branches and pkgs/TRAIN patches",
- "updated": "2026-12-07T11:29:12Z"
+ "updated": "2026-12-07T11:36:12Z"
 }
