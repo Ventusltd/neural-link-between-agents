@@ -1,0 +1,12 @@
+diff --git a/tools/explore/theme/test_pilot_static.py b/tools/explore/theme/test_pilot_static.py
+index 6937222..2ec2459 100644
+--- a/tools/explore/theme/test_pilot_static.py
++++ b/tools/explore/theme/test_pilot_static.py
+@@ -44,6 +44,7 @@ ALLOWED_HOSTS = {
+     'carto.com': 'CARTO attributions link',
+     'www.arcgis.com': 'Esri World Imagery item page (credit link)',
+     'registry.opendata.aws': 'AWS Terrain Tiles registry page (credit link)',
++    'environment.data.gov.uk': 'Environment Agency: the real-time flood-monitoring API, read only when the person switches flood warnings on; the Flood Map for Planning address is only compared with a manifest\'s source, never fetched (pilot-flood.js, V2-S3)',
+ }
+ RELIGIOUS = re.compile(r'\b(god|gods|goddess|holy|divine|sacred|temple|church|prayer|pray|blessed|heaven|hell|deity|worship|scripture)\b', re.I)
+ MAX_FILE_BYTES = 300_000  # photon rule: no bundled datasets in cosmic
