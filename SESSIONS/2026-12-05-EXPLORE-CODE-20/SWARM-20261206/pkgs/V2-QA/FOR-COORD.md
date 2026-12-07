@@ -20,11 +20,11 @@ WHY (VR-2 needs both):
    printed, not only counted; dispatch can name littlecrow and bickerfen, and switch rows with sheet_layers (e.g. meshes,dated).
    Defaults unchanged: same poses, sites, targets, verdicts and summary, so push runs stay comparable with Drone View 5's.
 
-TIMING: V2-INT started the Drone View 6 preview push (25f97a2 = d027a44 + rulings) at 09:40Z. Do NOT push this while
-DV6's explore-code build or preview-check is pending or running: a newer push replaces a pending explore-code run (a6ce9a7
-did that to Drone View 5 at 02:42Z), and DV6's generation would then carry this commit's sha. After DV6's preview check
-(about 10:05Z) is fine. Its own drone-view-browser push run then pictures main's tree again (no harm). Rebase onto 25f97a2
-first: V2-QA will leave a rebased branch pkg/V2-QA-sheet-on-dv6 once DV6 is on main.
+TIMING (10:12Z): DV6's explore-code run 47793019478 and preview check have ENDED (generation 202612070947-25f97a2), so this
+can go now. Its push starts a full drone-view-browser run on main, whose Drone View tree is DV6's byte for byte: that is the
+second run of DV6 that settles whether test_pilot_hwy_perf::test_hyperjump_london_glasgow (DV6's one new Chromium red) is the
+old intermittent (red on 4b and 4c runs) or DV6's. Do not push it while a later Drone View preview's explore-code run is
+pending: a newer push replaces a pending explore-code run (a6ce9a7 did that to Drone View 5 at 02:42Z).
 CHECKED: actionlint clean; the embedded dv.py compiles; the new snippets ran in node against a fake page. Not yet run on GitHub.
 WAY BACK: git revert bb0a030 (and 4257114 if wanted).
 
