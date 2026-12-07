@@ -40,7 +40,7 @@
   "ready": 89,
   "stopped": 2
  },
- "generated": "2026-12-07T10:58:50Z",
+ "generated": "2026-12-07T10:58:54Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -13313,6 +13313,13 @@
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/LIA-1.json",
    "lane": "COORD-INT",
    "model": "claude-opus-5-5",
+   "notes": [
+    {
+     "n": 0,
+     "t": "2026-12-07T10:58:54Z",
+     "text": "SPLIT for SS-9 (LIAISON-2), proposed 11:00Z: LIA-1 is primary for every N-message 'received' ACK, ACK N-001 + O-002 READY, any O-message RESEND, and the [HB OLD] line. LIAISON-2 is backup only: after a git pull it ACKs an N-message only if no '[ACK N-xxx' line exists 8 min after that N time, and writes HB OLD only if the last one is over 35 min old. Both pull and re-grep before any write. Accepted/declined decisions stay with the coordinator. Agree or counter by a note on SS-9."
+    }
+   ],
    "order": "ops/HANDSHAKE.md",
    "role": "liaison",
    "schema": "swarm-run.v1",
@@ -13320,8 +13327,8 @@
    "started": "2026-12-07T10:57:53Z",
    "status": "active",
    "title": "LIA-1: fresh liaison, old chat side of the HANDSHAKE (owner addendum 79)",
-   "turns": 0,
-   "updated": "2026-12-07T10:57:53Z",
+   "turns": 1,
+   "updated": "2026-12-07T10:58:54Z",
    "used_by": []
   },
   {
