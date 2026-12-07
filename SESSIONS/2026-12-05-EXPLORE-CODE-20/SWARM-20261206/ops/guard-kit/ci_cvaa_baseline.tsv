@@ -1,0 +1,13 @@
+# ci_cvaa_baseline.tsv: how many findings each CVAA vaccine may report before ci.sh calls it broken (lane C1, VACCINE-5; L01b).
+# Measured once with CVAA 1278b447a7e6 (fold/20261206-vaccines: main dc04524 plus pull requests 6 to 10), inoculate --no-write
+# --json, on the candidate train/4-pre 62cdb35, 6 December 2026, 22:1xZ (L01b). base/3 0be4eeb gives, for comparison:
+# trillion-loop 33, self-grading-check 37, browser-tests-wait-on-condition 354, unknown-never-zero-in-code 11, nearest-tap 1.
+# This file is the source of "expected", never the run. A count may only fall: ci.sh prints LOWER when it can.
+# A vaccine not listed may report nothing. QA_STRICT=1 (the go or no-go run, the train gate) ignores this file.
+# Re-measure when the pin moves (CI_CVAA_SHA in ci_cvaa.sh), and say so in the commit.
+# vaccine	max	measured on	why it is allowed for now
+trillion-loop	34	train/4-pre 62cdb35 (base/3 0be4eeb: 33)	general CVAA rules, not one of tonight's ten diseases; debt measured, may only fall
+self-grading-check	34	train/4-pre 62cdb35 (base/3 0be4eeb: 37)	A8's rules test; falls to 0 when A8's corrected rules land (RELAY-2042 section 3), then lower this line to 0
+browser-tests-wait-on-condition	472	train/4-pre 62cdb35 (base/3 0be4eeb: 354)	one per fixed sleep in a browser test (C3); each sleep replaced by a condition wait lowers it
+unknown-never-zero-in-code	12	train/4-pre 62cdb35 (base/3 0be4eeb: 11)	a missing value turned into 0 (C4), e.g. the voltage class functions; falls as D6's fixes land
+nearest-tap-wins-across-layers	1	train/4-pre 62cdb35 (base/3 0be4eeb: 1)	the core's tap loop in pilot.js stops at the first layer that answers (C5); 0 once it keeps the nearest
