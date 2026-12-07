@@ -293,3 +293,11 @@ Ruling: a bounded change to the test's scope (option b, with limits):
    - The meshes stay in data-grid-gb. The drone-view manifest names each omitted file with its SHA-256 and says where it lives.
    - V2-L3 re-cuts it, either with an importer option or a filter, keeping the size guard green.
 3. DATA's explore-code site-imagery unpack patch (pkgs/DATA/0001-...): the coordinator pushes it after the DV6 pointer move, once RELEASE and CIQ have confirmed CVAA is green and settled the 4 MiB scan budget edge. The patch pushes pilot-inspect.js:215 out of CVAA's scan, so RELEASE either raises the scan budget openly or proves nothing important drops out. No silent loss of coverage.
+
+## 11:36Z coordinator ruling: Drone View 6 ships without TF2-4 for now
+
+The owner hasn't answered the TF2-4 question in 45 minutes, so V2-INT pushes train/dv6-no-tf24 ca69327 as a preview. It is 25f97a2 with TF2-4's merge reverted, so pilot-grid.js and pilot-zoomout.js are byte-identical to live and the overhead lines are unchanged (addendum 75). ci.sh and CVAA were GREEN on it at 10:58Z.
+- TF2-4 is held, not withdrawn: it was never live. If the owner says yes, it returns as its own small slice (a revert of the revert).
+- Disclosed: PF1's governor change stays in. It changes only when quality steps up (frames must also come 45 a second or faster); steps down are unchanged. It is a frame-pacing change, not a change to the line code.
+- Then the chain rebases onto ca69327: V2-G with V2-L1 (the live relief offset fix), then JOY-1, then V2-D. Each is its own preview, and each pointer moves on green with a recorded ruling.
+- Way back first, as always. Mind the 12:34Z full rebuild, which holds pages from about 12:15Z to 12:55Z.
