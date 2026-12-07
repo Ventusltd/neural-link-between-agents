@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:5xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:4xZ by the machine clock (02:xx by my earlier estimates, which ran ahead).
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -141,6 +141,13 @@ CARTO") name no ground.
 The contract TF20 asks of the panel, so test_model_labels.mjs section 5 can read it: data-p-ground="terrain-model|procedural|
 measured|flat" on each [data-p-view] row; data-p-layer="<id>" with data-p-state="on|loading|off|not-loaded|failed" on each
 layer row. Until then those checks are named xfails; from the first row with the attribute they are strict.
+
+## ENGINE-1's catalogue (facade 0.1.2, pkg/ENGINE-1 43f75e2): what the panel will show
+States on, off, not loaded, not built: right (GridAtlas's rule). Pylons title "Pylons at mapped points (shape by voltage class,
+estimated positions)": right. The six ground titles (Satellite, Dark view navigator (stylised grid), Grid Highway, Map (CARTO
+dark), Slate ground, LiDAR measured ground) name no ground, and the LiDAR one gives no survey year. "Substations" names no
+provenance, and "LiDAR substation meshes" will need "LiDAR-derived (EA, <years>)" when built. Proposed: a `says` line per
+ground from VIEW_WORDS, and model layer titles from LAYER_WORDS. test_model_labels.mjs section 6 checks it (pkg/TF20-4 f77401b).
 
 ## Rulings recorded
 - R1's return line (coordinator, about 00:37Z): a plain resume such as "Resume at <place>" is fine. Anything that counts
