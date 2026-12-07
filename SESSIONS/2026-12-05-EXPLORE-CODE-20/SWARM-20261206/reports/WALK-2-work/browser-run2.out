@@ -1,0 +1,21 @@
+brun: ticket 127 for WALK-2 (run 2 of 6). 4 in front: SHELL-2 (running), SHELL-2, TF15, MOD-1. Expected wait about 14:37 (a start near 03:03Z). A gate that asks meanwhile goes first.
+brun: ticket 127: your turn after 14:16 (told 14:37)
+{"build": "202612070054", "probe": "LEG", "what": "run into a pylon leg, then between the legs", "tower": {"kv": "132", "est": false, "B": 3.2}, "tower_from_walker_m": 0, "leg_gap_m": -3.46, "leg_words": [], "between_along_m": 9.0, "between_words": [], "errors": []}
+{"build": "202612070054", "probe": "FENCE", "what": "run at a substation fence from outside", "compound": {"hw": 21.8, "hd": 14.9, "dashed_estimate": false}, "compound_from_walker_m": 827.0, "walked_in_m": 5.3, "words": [], "errors": []}
+{"build": "202612070220", "probe": "LEG", "what": "run into a pylon leg, then between the legs", "tower": {"kv": "132", "est": false, "B": 3.2}, "tower_from_walker_m": 0, "leg_gap_m": 1.3, "leg_words": ["pylon leg"], "between_along_m": 8.39, "between_words": [], "errors": []}
+{"build": "202612070220", "probe": "FENCE", "what": "run at a substation fence from outside", "compound": {"hw": 21.8, "hd": 14.9, "dashed_estimate": false}, "compound_from_walker_m": 827.0, "walked_in_m": 1.38, "words": ["fence"], "errors": []}
+{"build": "202612070220", "probe": "NEAR", "what": "the nearest line against the nearest drawn tower", "line": "nearest pylon 132 kV, 25 m ahead (assumed at a mapped vertex) \u00b7 straight-line distances", "d": 25.000001786765896, "kv": "132", "est": false, "towers_within_3km": 138, "drawn": 1, "errors": []}
+{"build": "202612070220", "probe": "B2", "what": "a cancelled run, this folder", "window_m": 0, "samples": 6, "last_sample_s": 4.37, "errors": []}
+PASS LEG a pylon leg stops the run short of its footing (more than 0.8 m from the leg centre)
+PASS LEG the word under the cross says "pylon leg"
+PASS LEG between the legs the run passes under the tower
+PASS LEG control: 202612070054 ran through the leg
+PASS FENCE a substation fence stops the run from outside, and says "fence"
+PASS FENCE control: 202612070054 ran on past where the fence stopped 202612070220
+PASS NEAR the line names the nearest drawn tower: voltage, distance within 2 m, ahead
+PASS NEAR labelled straight-line, with how the position is known
+PASS B2 a cancelled run: nothing moves 2 to 3.5 s after the cancel (under 0.01 m)
+PASS no page errors in the candidate
+# 198 s; 10 passed, 0 failed
+# exit=0 seconds=198
+exit=0
