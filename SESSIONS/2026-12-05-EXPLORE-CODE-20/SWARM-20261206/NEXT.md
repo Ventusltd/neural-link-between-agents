@@ -1,6 +1,6 @@
 # NEXT: VR-1, and Drone View 5 frozen by 03:00Z, published by 04:00Z (owner addendum 60)
 
-Kept by H2 (what and how). Pass 7, 00:50Z by GitHub's clock. The machine clock equals GitHub's Date header (checked 00:45:33Z). The coordinator's stated times run about 10 minutes ahead of it, so **every deadline below is on GitHub's clock**.
+Kept by H2 (what and how). Pass 8, 00:59Z by GitHub's clock (pass 7 was 00:50Z). The machine clock equals GitHub's Date header (checked 00:45:33Z). The coordinator's stated times run about 10 minutes ahead of it, so **every deadline below is on GitHub's clock**.
 
 ## Addendum 60: the deadline, worked backwards
 Owner (00:35): "publish a designed frozen version in max 3-4 hours".
@@ -19,10 +19,25 @@ Coordinator: freeze 03:00Z; publish by 04:00Z as Drone View 5 (pointer move, rea
 | 03:41-04:00 | the scheduled full rebuild runs. It must keep the pointer on Drone View 5 and its sealed bytes. Read back after it ends, with the picture sheet, LIVE-LOG and the homepage listing | I4, Z2 |
 Way back at every step: pointer to the previous generation (GV1's rollback workflow); a revert as the second line.
 
-## Which version is frozen: WHAT is in Drone View 5
-- In: 4c (B14 first load, B06 ground, A6, N4/ART-1 pylons) + ENGINE-1 facade v0 (6909ce4, identity test: the same pictures as before) + D7 (only what is seen animates, 220 kV; ci.sh GREEN 00:41Z) + TF1's slate ground with haze and label (ruled) + TF20's "not live" on cards.
-- Only if READY by 02:15: TF2's placement fixes (pkg/TF2-1 a7940bd, TF2-2 943fa04), and LiDAR-derived heights. LIDAR-1's rerun 47722099392 is still running, so LiDAR will probably ride as labels and data only.
-- Not in: walk mode. It is developed in Grid Explorer's dated build (GE1, globalgrid2050 behind PR 253's guard) and published there. The port into Drone View is Drone View 6. Train 5's other slices (A4, N2, R1 to R5, SN1, FX1's find) stay parked, by VR-1's rule.
+## What Drone View 5 freezes at 03:00Z (NIGHT.md 00:55Z list, H1 pass 6, with the coordinator's additions at about 00:58Z)
+| item | stream | owner | state now (00:59Z) | lands by |
+|---|---|---|---|---|
+| 4c pylons with ART-1's lattice and black-frame fix | A | I3, ART-1, coordinator | train/4c-pre 62f03fb holds main 05bac4e; preview push after the 05bac4e deploy | 4c live 01:45 |
+| ENGINE-1 facade, only if its pictures are byte-identical | A | ART-1 | pkg/ENGINE-1 1db60d3 (grid-engine.mjs 0.1.2, TF15's layer hooks, addendum 62); identity test on v0 | READY 02:15 |
+| TF1's offline ground (slate, haze, label), if passed | A | TF1 | pkg/TF1-2 on ART-1; rulings given | READY 02:15 |
+| D7: only what is seen animates; 220 kV | A | D7 | READY, ci.sh GREEN at 00:41Z | in |
+| Cleve Hill TR06 measured ground, on by default inside that 10 km square, labelled | B | LIDAR-1 | **code only, no data**: lidar-tr06 has 0 runs, cosmic has 0 releases, explore-code.yml unpacks no lidar/ (LIDAR-1 00:48Z; gh api 00:50Z). Needs a workflow run, a release, an unpack step and the default-on gate change. Label: see the review section | READY 02:30, if I3 takes it by 02:45 |
+| LiDAR substation models | B | LIDAR-1 | only after a data-grid-gb build passes (rerun 47722099392 in progress). The morning note must not claim them before | not in Drone View 5 |
+| "Walk here" link into Grid Explorer walk mode, same place and heading, with a way back | C | GE1 (TF7, TF4 under GE1) | GE1's fixed dated build if merged by 03:00, else 202612062324 with an honest note | READY 02:30, if I3 takes it by 02:45 |
+| TF20: "not live" line on substation and line cards | owner order | TF20 | pkg/TF20 d760170 + pilot.js hunk | READY 02:15 |
+| PO1: badges, streaks and praise out of Explore Code; chess untouched | owner order | PO1 | pkg/PO1 f452b16, READY | in |
+| A5: GridAtlas arrives at the right height, and the way back | owner order | (A5, READY) | READY; was in-head on train/5-pre, **not on 4c**: I3 re-applies it on train/5-vr | in |
+Named: homepage listing Z2; morning summary I4; TF4 works under GE1 on the walk build, not on 4c.
+
+## ChatGPT's independent reviews (hourly; evidence, never authority)
+| note | checked against code | adopted | declined or unverified |
+|---|---|---|---|
+| reviews/CHATGPT-LIDAR-1-LETTER-20261207.md | s1 DTM vs equipment: true. cosmic TR06 is EA LIDAR Composite DTM 1 m (tools/lidar/fetch_dtm.py:5). s2 five sites: the same five as school/LIDAR-1-STUDY.md item 6. s3 survey year: the composite is a mosaic of surveys and sources.json has no year. s4 receipts: sources.json has sha256 per file (fetch_dtm.py:12), and the credit is OGL v3 (pilot-lidar.js). s5 canvas: true. pilot.js:85 is getContext('2d'), with no WebGL in any pilot*.js, while the study plans a glTF mesh per site | s1: TR06 is labelled as ground, never as structures. s3: the label says the survey years (EA survey index) or "survey years vary (EA composite)", never an invented single year. s5: the engine takes rasters and height polygons, and glTF is an extra (sent to LIDAR-1 by ledger note edfe6cd, and to ART-1). s6: products and manifests in data-grid-gb as versioned releases, not 7-day artifacts (matches GRIDATLAS-WAY rule 3). s8: adopted as LIDAR-1's acceptance test | s4 "Grid Engine site-tile limits (R5)": UNVERIFIED, because ventus-grid-engine is not enabled for this session. Nothing declined. The letter carries no authority to deploy, merge or weaken a test. (H2's note to LIDAR-1 is stamped 01:05Z on the coordinator's clock; it was 00:58Z GitHub) |
 
 ## Streams now
 - **Release**: live 7fde555 until the 05bac4e deploy ends. drone-view-browser 47724064266 running (WebKit run 2). WebKit stays unproven until it is green.
