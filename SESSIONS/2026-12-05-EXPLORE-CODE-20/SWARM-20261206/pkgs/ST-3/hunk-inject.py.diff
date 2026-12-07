@@ -1,0 +1,19 @@
+diff --git a/tools/explore/theme/inject.py b/tools/explore/theme/inject.py
+index 3c24cd5..2b01a86 100644
+--- a/tools/explore/theme/inject.py
++++ b/tools/explore/theme/inject.py
+@@ -37,7 +37,13 @@ PILOT_FILES = (('pilot.css', 'pilot/pilot.css'), ('pilot.js', 'pilot/pilot.js'),
+                ('pilot.webmanifest', 'pilot/manifest.webmanifest'),   # Drone View UI v2: home-screen launches run full screen
+                # home-screen icons (FIRSTSCREEN lane): apple-touch-icon for iOS, 192/512 + maskable for the manifest
+                ('pilot-icon-180.png', 'pilot/apple-touch-icon.png'), ('pilot-icon-192.png', 'pilot/icon-192.png'),
+-               ('pilot-icon-512.png', 'pilot/icon-512.png'), ('pilot-icon-maskable-512.png', 'pilot/icon-maskable-512.png'))
++               ('pilot-icon-512.png', 'pilot/icon-512.png'), ('pilot-icon-maskable-512.png', 'pilot/icon-maskable-512.png'),
++               # SEE-1 (ST-3, owner addendum 71): See Through 202611020012's model.js, see3d.js and pf.js, vendored verbatim
++               # (seethrough_vendor.py), fetched by pilot-subdetail.js near a substation with its integrity; its licence files beside it
++               ('vendor/see-through-202611020012/see-through.js', 'pilot/see-through-202611020012.js'),
++               ('vendor/see-through-202611020012/LICENSE.md', 'pilot/see-through-202611020012/LICENSE.md'),
++               ('vendor/see-through-202611020012/NOTICE.md', 'pilot/see-through-202611020012/NOTICE.md'),
++               ('vendor/see-through-202611020012/licences/globalgrid2050-CERN-OHL-S-2.0.txt', 'pilot/see-through-202611020012/licences/globalgrid2050-CERN-OHL-S-2.0.txt'))
+ PILOT_PAGE = ('pilot.html', 'pilot/index.html')
+ # Pilot-200 modules (W10 CAPSTAN-41): every theme/pilot-<name>.js / .css is copied to pilot/ and tagged into the page
+ # at the markers below, in contract order (CONTRACT.md section 1: plain tags, no defer). Absent modules get no tag.
