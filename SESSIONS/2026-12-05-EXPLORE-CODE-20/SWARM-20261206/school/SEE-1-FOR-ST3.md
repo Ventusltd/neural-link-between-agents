@@ -1,6 +1,6 @@
 # FOR-ST3: what see3d.js and model.js need from their host, so they run unchanged behind an adapter
 
-By ST-1 (SEE-1 study lane), 7 December 2026, about 10:05Z by the machine clock. Read only: nothing was changed, committed in a code repository, or pushed.
+By ST-1 (SEE-1 study lane), 7 December 2026, 09:50Z by the machine clock. Read only: nothing was changed, committed in a code repository, or pushed.
 
 Source: Ventusltd/kuiper-belt@55cd1ee (main), see-through/202611020012/. The folder has not changed since b556e48. Blobs: see3d.js 76d49437, model.js f4f93e96, pf.js 786a9caf, descent.js 5a81bceb, LICENSE.md 8b08d72a, NOTICE.md 0c1fb675, vendor/maplibre-gl.js 2caee97b (MapLibre GL JS 4.7.1, read only to pin down the host contract).
 Keys: s = see3d.js, m = model.js, p = pf.js, d = descent.js, h = index.html, ML = the vendored maplibre-gl.js (minified, so it is cited by function, not by line). pilot*.js are cosmic@5e6c11a tools/explore/theme.
