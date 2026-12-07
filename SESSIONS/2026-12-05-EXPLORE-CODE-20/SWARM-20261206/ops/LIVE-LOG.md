@@ -309,3 +309,14 @@ The owner hasn't answered the TF2-4 question in 45 minutes, so V2-INT pushes tra
 - Gate before the push: ci.sh p2 on ca69327 "ci.sh GREEN: 0 broken, 15 expected, 1 not run; 256.0 s" and "ci.sh with cvaa: GREEN" (V2-INT, 10:58Z); the guard re-runs it at priority 1.
 - Way back: while a preview, nothing live to undo. Code: scratch/v2int-rollback-notf24 4b4f5fe (one commit, tree = 25f97a2, a fast-forward from ca69327), or git revert ca69327; pushed ff by the holder. After a pointer move: drone_seal.py rollback && drone_seal.py state --write, the two files alone.
 - Expected: a FULL explore-code build (headless/ files change), then preview-check; drone-view-browser on the push. Read-back to follow here. Manifest: trains/6.md (section "Without TF2-4").
+
+## 11:51Z coordinator ruling R1: STV-1 links the dated See Through edition
+
+STV-1's base is https://ventusltd.github.io/kuiper-belt/see-through/202611020012/, with #key=<k>&space=63340120796&sub=<name or placeholder>&view=3d. It does not use the moving see-through/ pointer.
+
+Why:
+- A key is a row number in one edition's table, so a later edition behind the pointer could renumber rows and quietly open the wrong substation.
+- The dated address is frozen (the GridAtlas way, under the kuiper-belt-released-folder-frozen vaccine) and saves one redirect.
+- It also fits the owner's addendum 74: leave See Through as it is.
+
+When a new See Through edition is wanted, Drone View moves its base in a slice of its own, with the build-time fingerprint and identity test proving the rows still match. This is an engineering ruling, so it needs no owner question; OWNER-Q item (a) is closed by it.
