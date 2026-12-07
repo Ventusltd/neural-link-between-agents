@@ -26,3 +26,11 @@ The old chat appends a line whenever one of its lanes reports back, newest last,
   - 27 new checks pass, and fail on the base; full headless suite: 0 failed; IG4: 15 passed;
   - with the layer off, the Thorpe Marsh render is byte-identical to the base.
   Not done: ci.sh, a WebKit run and frame time. Overpass was refused by the proxy ("CONNECT tunnel failed, response 403"); this was reported and not worked around. Ships only if the owner asks. SS-10 (editor) launched into the freed slot. Still pending: FLY-1, then SS-9.
+- 10:42Z: JOY-1 READY. pkg/JOY-1 448f4dd is on d027a44, merges cleanly onto 25f97a2, and is copied in pkgs/JOY-1. FAST doing nothing is confirmed (held alone: 0 m/s).
+  Changes:
+  - The disc uses Grid Explorer's reading, verbatim from walk-fps.js:318-320 (globalgrid2050@59b04279), with no dead zone.
+  - FAST is now a plain ring, "Accelerate (hold)": it reaches 136 m/s in 3 s and hovers within 1.21 s of release.
+  Results: ci.sh GREEN with CVAA; 43 browser tests pass; IG4 passes 15; first load 1,132,781 bytes.
+  Coordinator ruling: owner rule H23 stays (a small push stays under 20 km/h at 100 m), so the stick isn't fully linear. That's an owner option if he wants Grid Explorer's exact small-push feel.
+  For the owner: confirm that the 5 Dec Ventus Apache grant covers the Grid Explorer lines published on 7 Dec. Grid Explorer turns at 60 deg/s against Drone View's 51; matching that would change pilot.js.
+  Handed to V2-INT as a slice after DV6's pointer move. FLY-1 launched into the freed slot. Pending: SS-9.
