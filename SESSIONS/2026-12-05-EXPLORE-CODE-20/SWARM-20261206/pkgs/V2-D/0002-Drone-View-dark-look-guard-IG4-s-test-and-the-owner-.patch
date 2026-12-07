@@ -1,0 +1,874 @@
+From 29edc9e3624c47998a38e05c2c01030c02e7c425 Mon Sep 17 00:00:00 2001
+From: "V2-D (Claude)" <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:01:08 +0000
+Subject: [PATCH 2/2] Drone View dark look guard: IG4's test and the
+ owner-approved reference, re-recorded once for owner addendum 68, item 5
+
+IG4's guard of the owner's dark view look (owner addendum 61) and its reference lived only on pkg/IG4-cvaa 0dccee9,
+which no train carries, so nothing in cosmic measured the look. This brings them in with the one ruled change:
+- headless/test_dark_view_look.mjs: byte for byte IG4's (blob 7081285e5fd2467308da53fe85a19910cee72e74). ci.sh runs it
+  with the other headless files.
+- preserve/dark-view-look.json: IG4's record measured on live cosmic 05bac4e, with only poses.*.layers.darkfx
+  re-measured on 5140523 (the gap fix). In it only line segment counts change (the joining lines gone); every colour,
+  call, other layer and label is as approved: recut_look.mjs refuses otherwise, and checks that d027a44's darkfx equals
+  IG4's record and that no other layer or label differs between d027a44 and 5140523. darkfx segments, before -> after:
+  start 400 141->133, 275 35->30, 132 79->65, 66 11->4; thorpe-294 400 37->28, 275 21->14, 132 13->10, 66 148->127;
+  abham-233 400 43->38, 132 43->32. The owner field and a rulings entry name owner addendum 68, item 5, verbatim
+  "Don't connected unrelated paths", with the commit and theme tree it was measured on.
+Tests: the guard on this tree, 15 checks passed. With IG4's unchanged reference this tree fails only "start: layer darkfx
+stroke:255,171,46: 4 segments, the reference 11". With this reference d027a44's dark files fail ("thorpe-294: darkfx
+stroke:255,77,77: 21 segments, the reference 14").
+If pkg/IG4-cvaa is merged later: its test file is the same; keep this preserve/dark-view-look.json.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_dark_view_look.mjs    | 154 ++++
+ .../theme/preserve/dark-view-look.json        | 674 ++++++++++++++++++
+ 2 files changed, 828 insertions(+)
+ create mode 100644 tools/explore/theme/headless/test_dark_view_look.mjs
+ create mode 100644 tools/explore/theme/preserve/dark-view-look.json
+
+diff --git a/tools/explore/theme/headless/test_dark_view_look.mjs b/tools/explore/theme/headless/test_dark_view_look.mjs
+new file mode 100644
+index 0000000..7081285
+--- /dev/null
++++ b/tools/explore/theme/headless/test_dark_view_look.mjs
+@@ -0,0 +1,154 @@
++// The owner's dark view, kept (owner addendum 61, 7 December 2026, screenshot owner-dark-view-0051.png): the Grid Highway
++// with imagery offline, the stylised grid. Cyan wireframe ground, the blue horizon line with its dots, orange substation
++// outlines, cyan and white labels. This file fails when that look changes at fixed poses.
++//
++// What it compares, per pose, with the record the owner approved (tools/explore/theme/preserve/dark-view-look.json),
++// over the layers that make the look (LOOK: the dark ground, the wire to the horizon and the horizon line, the dark
++// effects with the orange substation outline and the voltage halos, the sky, the beacons and node marks):
++//   - every look layer the reference draws is still drawn;
++//   - no colour of a look layer goes (stroke, fill, rectangle, by RGB): the cyan wire, the horizon's blue, the orange
++//     outline. A recolour is a colour gone; a colour added (a grey for an unknown voltage) is listed, not failed;
++//   - each colour's density (line segments drawn) stays within 0.75 to 1.33 of the reference: the grid's spacing;
++//   - every reference label is drawn with the same words, colour and font.
++// Data layers (the lines, substations, REPD, pylons: content the night's work changes) are listed, not compared.
++// The poses: the page's own start in the Grid Highway (London, 230 m, heading 10, the owner's screenshot), and ART-1's
++// benchmark poses at Thorpe Marsh 294 m and Abham 233 m (35 degrees down). Each pose waits until two records in a row
++// are identical (the data arrives in steps), up to 20 s of page time.
++// The record is the page's own drawing calls on A2's harness (no browser; ART-1's bench and TF8's sheets are the
++// picture half). Data: the pinned GridAtlas release (gaData()); without it the file skips (red under HEADLESS_NOSKIP=1).
++//   node tools/explore/theme/headless/test_dark_view_look.mjs            compare with the reference
++//   node tools/explore/theme/headless/test_dark_view_look.mjs --print    print this tree's record
++//   node tools/explore/theme/headless/test_dark_view_look.mjs --write    write the reference (only for a look the owner
++//                                                                        approved; the commit names his addendum)
++import fs from 'node:fs';
++import path from 'node:path';
++import { execFileSync } from 'node:child_process';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++const HERE = path.dirname(fileURLToPath(import.meta.url));
++const HL = process.env.PILOT_HEADLESS || HERE;
++const { openPage, gaData, GA_REL } = await import(pathToFileURL(path.join(HL, 'pilot-headless.mjs')).href);
++const { suite, assert } = await import(pathToFileURL(path.join(HL, 'check.mjs')).href);
++const THEME = process.env.PILOT_THEME || path.resolve(HERE, '..');
++const REF = process.env.DARK_LOOK_REF || path.join(THEME, 'preserve', 'dark-view-look.json');
++const MODE = process.argv.includes('--write') ? 'write' : process.argv.includes('--print') ? 'print' : 'check';
++const t = suite('the owner\'s dark view look (Grid Highway, stylised grid) at fixed poses');
++
++const POSES = {
++  start: null,                                   // the page's own start in the Grid Highway
++  'thorpe-294': [53.5755438, -1.0894264, 294, 240],
++  'abham-233': [50.4716794, -3.7303549, 233, 20],
++};
++const LO = 0.75, HI = 1.33, MIN_SEGS = 8;
++const LOOK = ['core.ground', 'dark-ground', 'horizon', 'darkfx', 'darkfx-sky', 'darkfx-nodes', 'dark-halo', 'dark-mask', 'hwy-beacons', 'beacon'];
++
++function record(shot) {
++  const layers = {};
++  for (const c of shot.select({})) {
++    if (!c.layer || c.layer === 'core.top') continue;
++    let k;
++    if (c.op === 'stroke' || c.op === 'fill' || c.op === 'fillRect' || c.op === 'strokeRect') k = `${c.op}:${c.rgb ? c.rgb.slice(0, 3).join(',') : (c.color || 'none')}`;
++    else if (c.op === 'drawImage') k = 'drawImage';
++    else continue;
++    const L = layers[c.layer] || (layers[c.layer] = {});
++    const e = L[k] || (L[k] = { calls: 0, segs: 0 });
++    e.calls++; e.segs += c.n || 0;
++  }
++  const labels = shot.texts({}).filter(x => x.op === 'fillText').map(x => ({ text: x.text, rgb: (x.rgb || []).slice(0, 3).join(','), font: String(x.font || '').replace(/\d+(\.\d+)?px/, 'Npx') }))
++    .sort((a, b) => a.text < b.text ? -1 : a.text > b.text ? 1 : 0);
++  return { layers, labels };
++}
++
++function compare(ref, cur) {
++  const out = [], notes = [];
++  const look = ref.look_layers || LOOK;
++  for (const [layer, cols] of Object.entries(ref.layers)) {
++    if (!look.includes(layer)) continue;
++    const now = cur.layers[layer];
++    if (!now) { out.push(`layer ${layer} is no longer drawn`); continue; }
++    const a = Object.keys(cols).sort(), b = Object.keys(now).sort();
++    const gone = a.filter(k => !(k in now)), added = b.filter(k => !(k in cols));
++    if (gone.length) out.push(`layer ${layer} colours changed: gone ${gone.join(' ')}${added.length ? '; new ' + added.join(' ') : ''}`);
++    else if (added.length) notes.push(`layer ${layer} adds ${added.join(' ')} (listed, not failed)`);
++    for (const k of a) if (k in now && cols[k].segs >= MIN_SEGS) {
++      const r = now[k].segs / cols[k].segs;
++      if (r < LO || r > HI) out.push(`layer ${layer} ${k}: ${now[k].segs} segments, the reference ${cols[k].segs} (spacing or density changed)`);
++    }
++  }
++  for (const layer of Object.keys(cur.layers)) if (!(layer in ref.layers)) notes.push(`new layer ${layer} (not in the reference; listed, not failed)`);
++  for (const layer of Object.keys(ref.layers)) if (!look.includes(layer) && JSON.stringify(Object.keys(ref.layers[layer]).sort()) !== JSON.stringify(Object.keys(cur.layers[layer] || {}).sort())) notes.push(`data layer ${layer} changed colours (content, not the look; not compared)`);
++  // labels by their words: a name drawn twice in the reference (a focus label and a plain one) is kept when it is drawn
++  // once in one of its reference colours and fonts (one name once is a fix, not a loss)
++  const byText = {};
++  for (const l of ref.labels) (byText[l.text] = byText[l.text] || []).push(l);
++  for (const [text, want] of Object.entries(byText)) {
++    const m = cur.labels.filter(x => x.text === text);
++    if (!m.length) out.push(`label "${text}" is no longer drawn`);
++    else if (!m.some(x => want.some(w => w.rgb === x.rgb))) out.push(`label "${text}" colour ${m[0].rgb}, the reference ${want.map(w => w.rgb).join(' or ')}`);
++    else if (!m.some(x => want.some(w => w.rgb === x.rgb && w.font === x.font))) out.push(`label "${text}" font "${m[0].font}", the reference "${want[0].font}"`);
++  }
++  return { out, notes };
++}
++
++const GA = gaData();
++if (!GA) { t.skip('no GridAtlas clone (gaData()): the look needs the pinned release'); await t.done(); process.exit(0); }
++const GA_ROOT = path.resolve(GA).slice(0, -GA_REL.replace(/\/$/, '').length);
++const page = openPage({ theme: THEME, reducedMotion: true, mirror: GA_ROOT, storage: { 'pilot.view': 'highway' } });
++page.until(() => window.PILOT && PILOT.debug().ready && !PILOT.debug().flight, { what: 'the page ready in the Grid Highway', timeout: 60000 });
++
++function settle() {
++  let last = null, rec = null;
++  for (let i = 0; i < 8; i++) {
++    page.run(2500);
++    rec = record(page.frames(2).shot());
++    const s = JSON.stringify(rec);
++    if (s === last) return { rec, stable: true };
++    last = s;
++  }
++  return { rec, stable: false };
++}
++
++const measured = { poses: {} };
++for (const [name, p] of Object.entries(POSES)) {
++  if (p) page.eval((a) => { PILOT.flyTo(a[0], a[1], { alt: a[2], dist: a[2] / Math.tan(35 * Math.PI / 180), hdg: a[3], instant: true, source: 'test', beacon: false }); return 1; }, p);
++  const { rec, stable } = settle();
++  const cam = page.frames(1).shot().cam;
++  measured.poses[name] = { cam: cam && { lat: +cam.lat.toFixed(5), lon: +cam.lon.toFixed(5), agl: Math.round(cam.agl), hdg: Math.round(cam.hdg) }, stable, ...rec };
++}
++
++const theme = path.relative(path.resolve(THEME, '../../..'), THEME);
++let commit = 'unknown', tree = 'unknown';
++try { commit = execFileSync('git', ['-C', THEME, 'rev-parse', 'HEAD']).toString().trim(); tree = execFileSync('git', ['-C', THEME, 'rev-parse', `HEAD:${theme}`]).toString().trim(); } catch (e) { /* not a git tree */ }
++
++if (MODE === 'print') { console.log(JSON.stringify(measured, null, 1)); process.exit(0); }
++if (MODE === 'write') {
++  const doc = { schema: 'drone-view.dark-view-look.v1', owner: 'owner addendum 61 (7 December 2026): the dark view navigator look he approved; screenshot owner-dark-view-0051.png',
++    measured_on: { commit, theme_tree: tree, ga_release: GA_REL, harness: 'A2 headless (pilot-headless.mjs), 390x844, reduced motion, imagery refused (stylised grid)' },
++    rule: 'Never edited except on the owner\'s ruling: a commit that changes this file names his addendum (CVAA vaccine dark-view-look-preserved).',
++    look_layers: LOOK,
++    compare: { colours: 'no RGB of a look layer gone (an added one is listed)', density: `segments within ${LO} to ${HI} of the reference (at least ${MIN_SEGS})`, labels: 'same words, colour and font', data_layers: 'listed, not compared' },
++    ...measured };
++  fs.mkdirSync(path.dirname(REF), { recursive: true });
++  fs.writeFileSync(REF, JSON.stringify(doc, null, 1) + '\n');
++  console.log(`wrote ${REF} from ${commit.slice(0, 12)} (${Object.keys(measured.poses).length} poses)`);
++  process.exit(0);
++}
++
++if (!fs.existsSync(REF)) {
++  t.ok('the owner-approved reference is in the tree', () => assert.fail(`no ${REF}: the look is not protected`));
++} else {
++  const ref = JSON.parse(fs.readFileSync(REF, 'utf8'));
++  for (const [name, r] of Object.entries(ref.poses || {})) {
++    const cur = measured.poses[name];
++    t.ok(`pose ${name}: the record settled (two identical frames in a row)`, () => assert.ok(cur && cur.stable, 'the drawing kept changing for 20 s of page time'));
++    const { out, notes } = cur ? compare({ ...r, look_layers: ref.look_layers }, cur) : { out: [`pose ${name} was not measured`], notes: [] };
++    for (const n of notes) console.log(`  note ${name}: ${n}`);
++    for (const d of out) console.log(`  DIFF ${name}: ${d}`);
++    const by = k => out.filter(x => k.test(x));
++    t.ok(`pose ${name}: every layer of the look is still drawn`, () => assert.deepEqual(by(/no longer drawn$/).filter(x => x.startsWith('layer')), []));
++    t.ok(`pose ${name}: the colours (cyan wire ground, horizon line, orange substation outline, voltages) are the same`, () => assert.deepEqual(by(/colours changed/), []));
++    t.ok(`pose ${name}: the grid's spacing and density hold (${LO} to ${HI})`, () => assert.deepEqual(by(/spacing or density/), []));
++    t.ok(`pose ${name}: the labels keep their words, colour and font`, () => assert.deepEqual(by(/^label/), []));
++  }
++}
++await t.done();
+diff --git a/tools/explore/theme/preserve/dark-view-look.json b/tools/explore/theme/preserve/dark-view-look.json
+new file mode 100644
+index 0000000..1a96f2d
+--- /dev/null
++++ b/tools/explore/theme/preserve/dark-view-look.json
+@@ -0,0 +1,674 @@
++{
++ "schema": "drone-view.dark-view-look.v1",
++ "owner": "owner addendum 61 (7 December 2026): the dark view navigator look he approved; screenshot owner-dark-view-0051.png. Re-recorded once under owner addendum 68, item 5 (09:28, 7 December 2026, verbatim \"Don't connected unrelated paths\"): the dark effects draw no straight line between line segments that do not touch",
++ "rulings": [
++  {
++   "addendum": 61,
++   "what": "the dark view navigator look the owner approved; the whole record measured on live cosmic 05bac4e (measured_on)"
++  },
++  {
++   "addendum": 68,
++   "item": 5,
++   "words": "Don't connected unrelated paths",
++   "at": "2026-12-07T09:28Z",
++   "what": "pilot-darkfx.js no longer joins separate segments with straight lines (D7's gap fix only; the colours stay, 66 kV keeps stroke:255,171,46). Only poses.*.layers.darkfx was re-measured, and in it only the line segment counts changed (the joining lines gone); every colour, call, other layer and label is as approved under addendum 61.",
++   "measured_on": {
++    "commit": "51405234c2d22d2249ccbeab9587abc113ec4fc0",
++    "theme_tree": "96f02e49f83c67356e74e6b9eea106e3907126f9",
++    "harness": "A2 headless (pilot-headless.mjs), 390x844, reduced motion, imagery refused (stylised grid)",
++    "by": "V2-D, /tmp/vk/build/V2-D/scripts/recut_look.mjs"
++   },
++   "darkfx_segments_before": {
++    "start": {
++     "stroke:64,128,255": 141,
++     "stroke:255,77,77": 35,
++     "stroke:51,230,102": 79,
++     "stroke:255,171,46": 11,
++     "stroke:217,217,217": 0
++    },
++    "thorpe-294": {
++     "stroke:64,128,255": 37,
++     "stroke:255,77,77": 21,
++     "stroke:51,230,102": 13,
++     "stroke:255,171,46": 148,
++     "stroke:217,217,217": 0
++    },
++    "abham-233": {
++     "stroke:64,128,255": 43,
++     "stroke:255,77,77": 0,
++     "stroke:51,230,102": 43,
++     "stroke:255,171,46": 0,
++     "stroke:217,217,217": 0
++    }
++   },
++   "darkfx_segments_after": {
++    "start": {
++     "stroke:64,128,255": 133,
++     "stroke:255,77,77": 30,
++     "stroke:51,230,102": 65,
++     "stroke:255,171,46": 4,
++     "stroke:217,217,217": 0
++    },
++    "thorpe-294": {
++     "stroke:64,128,255": 28,
++     "stroke:255,77,77": 14,
++     "stroke:51,230,102": 10,
++     "stroke:255,171,46": 127,
++     "stroke:217,217,217": 0
++    },
++    "abham-233": {
++     "stroke:64,128,255": 38,
++     "stroke:255,77,77": 0,
++     "stroke:51,230,102": 32,
++     "stroke:255,171,46": 0,
++     "stroke:217,217,217": 0
++    }
++   }
++  }
++ ],
++ "measured_on": {
++  "commit": "05bac4ef0f3ac49b5d1987d63b8e8b8060e93c3d",
++  "theme_tree": "bad1b59805975beec8bd1f44669d8b7bf7a1e7a8",
++  "ga_release": "atlas/releases/202608300453-atlas-v9/data/",
++  "harness": "A2 headless (pilot-headless.mjs), 390x844, reduced motion, imagery refused (stylised grid)"
++ },
++ "rule": "Never edited except on the owner's ruling: a commit that changes this file names his addendum (CVAA vaccine dark-view-look-preserved).",
++ "look_layers": [
++  "core.ground",
++  "dark-ground",
++  "horizon",
++  "darkfx",
++  "darkfx-sky",
++  "darkfx-nodes",
++  "dark-halo",
++  "dark-mask",
++  "hwy-beacons",
++  "beacon"
++ ],
++ "compare": {
++  "colours": "no RGB of a look layer gone (an added one is listed)",
++  "density": "segments within 0.75 to 1.33 of the reference (at least 8)",
++  "labels": "same words, colour and font",
++  "data_layers": "listed, not compared"
++ },
++ "poses": {
++  "start": {
++   "cam": {
++    "lat": 51.50013,
++    "lon": -0.12968,
++    "agl": 230,
++    "hdg": 10
++   },
++   "stable": true,
++   "layers": {
++    "dark-ground": {
++     "fillRect:2,5,7": {
++      "calls": 1,
++      "segs": 4
++     }
++    },
++    "darkfx-sky": {
++     "fillRect:220,230,255": {
++      "calls": 37,
++      "segs": 148
++     },
++     "fillRect:gradient": {
++      "calls": 1,
++      "segs": 4
++     },
++     "drawImage": {
++      "calls": 1,
++      "segs": 0
++     }
++    },
++    "horizon": {
++     "fill:gradient": {
++      "calls": 1,
++      "segs": 66
++     },
++     "stroke:120,210,255": {
++      "calls": 1,
++      "segs": 64
++     },
++     "stroke:150,225,255": {
++      "calls": 1,
++      "segs": 64
++     },
++     "stroke:156,219,255": {
++      "calls": 9,
++      "segs": 259
++     }
++    },
++    "grid": {
++     "stroke:0,0,0": {
++      "calls": 9,
++      "segs": 338
++     },
++     "stroke:0,84,255": {
++      "calls": 2,
++      "segs": 199
++     },
++     "stroke:255,0,0": {
++      "calls": 2,
++      "segs": 52
++     },
++     "stroke:0,204,0": {
++      "calls": 3,
++      "segs": 82
++     },
++     "stroke:178,0,255": {
++      "calls": 2,
++      "segs": 5
++     }
++    },
++    "dark-grid": {
++     "stroke:0,84,255": {
++      "calls": 3,
++      "segs": 564
++     },
++     "stroke:255,0,0": {
++      "calls": 9,
++      "segs": 204
++     },
++     "stroke:0,204,0": {
++      "calls": 9,
++      "segs": 210
++     },
++     "stroke:178,0,255": {
++      "calls": 6,
++      "segs": 15
++     }
++    },
++    "darkfx": {
++     "stroke:64,128,255": {
++      "calls": 1,
++      "segs": 133
++     },
++     "stroke:255,77,77": {
++      "calls": 1,
++      "segs": 30
++     },
++     "stroke:51,230,102": {
++      "calls": 1,
++      "segs": 65
++     },
++     "stroke:255,171,46": {
++      "calls": 1,
++      "segs": 4
++     },
++     "stroke:217,217,217": {
++      "calls": 1,
++      "segs": 0
++     }
++    },
++    "dark-halo": {
++     "drawImage": {
++      "calls": 27,
++      "segs": 0
++     }
++    },
++    "grid-subs": {
++     "fill:217,217,217": {
++      "calls": 1,
++      "segs": 32
++     },
++     "stroke:0,0,0": {
++      "calls": 4,
++      "segs": 88
++     },
++     "fill:178,0,255": {
++      "calls": 1,
++      "segs": 12
++     },
++     "fill:0,204,0": {
++      "calls": 1,
++      "segs": 40
++     },
++     "fill:0,84,255": {
++      "calls": 1,
++      "segs": 4
++     }
++    },
++    "repd": {
++     "fill:0,0,0": {
++      "calls": 3,
++      "segs": 0
++     },
++     "stroke:255,226,122": {
++      "calls": 3,
++      "segs": 0
++     }
++    },
++    "lines3d-beacons": {
++     "stroke:0,204,0": {
++      "calls": 3,
++      "segs": 30
++     },
++     "stroke:0,84,255": {
++      "calls": 3,
++      "segs": 3
++     },
++     "stroke:217,217,217": {
++      "calls": 3,
++      "segs": 24
++     },
++     "stroke:178,0,255": {
++      "calls": 3,
++      "segs": 9
++     }
++    },
++    "hwy-beacons": {
++     "stroke:0,204,0": {
++      "calls": 6,
++      "segs": 6
++     },
++     "drawImage": {
++      "calls": 5,
++      "segs": 0
++     },
++     "stroke:255,255,255": {
++      "calls": 4,
++      "segs": 4
++     },
++     "stroke:0,255,255": {
++      "calls": 3,
++      "segs": 38
++     }
++    },
++    "darkfx-nodes": {
++     "drawImage": {
++      "calls": 19,
++      "segs": 0
++     }
++    },
++    "beacon": {
++     "stroke:0,255,255": {
++      "calls": 2,
++      "segs": 34
++     }
++    }
++   },
++   "labels": [
++    {
++     "text": "Fisher Street Substation",
++     "rgb": "255,255,255",
++     "font": "600 Npx ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
++    },
++    {
++     "text": "Leicester Square Substation",
++     "rgb": "255,255,255",
++     "font": "600 Npx ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
++    },
++    {
++     "text": "London",
++     "rgb": "0,255,255",
++     "font": "700 Npx ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
++    }
++   ]
++  },
++  "thorpe-294": {
++   "cam": {
++    "lat": 53.57743,
++    "lon": -1.08392,
++    "agl": 294,
++    "hdg": 240
++   },
++   "stable": true,
++   "layers": {
++    "dark-ground": {
++     "fillRect:2,5,7": {
++      "calls": 1,
++      "segs": 4
++     }
++    },
++    "darkfx-sky": {
++     "fillRect:220,230,255": {
++      "calls": 6,
++      "segs": 24
++     },
++     "fillRect:gradient": {
++      "calls": 1,
++      "segs": 4
++     },
++     "drawImage": {
++      "calls": 1,
++      "segs": 0
++     }
++    },
++    "horizon": {
++     "fill:gradient": {
++      "calls": 1,
++      "segs": 66
++     },
++     "stroke:120,210,255": {
++      "calls": 1,
++      "segs": 64
++     },
++     "stroke:150,225,255": {
++      "calls": 1,
++      "segs": 64
++     },
++     "stroke:156,219,255": {
++      "calls": 10,
++      "segs": 377
++     }
++    },
++    "grid": {
++     "stroke:0,0,0": {
++      "calls": 7,
++      "segs": 167
++     },
++     "stroke:0,84,255": {
++      "calls": 1,
++      "segs": 31
++     },
++     "stroke:205,215,228": {
++      "calls": 2,
++      "segs": 58
++     },
++     "stroke:255,0,0": {
++      "calls": 2,
++      "segs": 15
++     },
++     "stroke:0,204,0": {
++      "calls": 1,
++      "segs": 13
++     },
++     "stroke:178,0,255": {
++      "calls": 3,
++      "segs": 108
++     }
++    },
++    "dark-grid": {
++     "stroke:0,84,255": {
++      "calls": 3,
++      "segs": 93
++     },
++     "stroke:255,0,0": {
++      "calls": 3,
++      "segs": 42
++     },
++     "stroke:0,204,0": {
++      "calls": 9,
++      "segs": 75
++     },
++     "stroke:178,0,255": {
++      "calls": 9,
++      "segs": 537
++     }
++    },
++    "darkfx": {
++     "stroke:64,128,255": {
++      "calls": 1,
++      "segs": 28
++     },
++     "stroke:255,77,77": {
++      "calls": 1,
++      "segs": 14
++     },
++     "stroke:51,230,102": {
++      "calls": 1,
++      "segs": 10
++     },
++     "stroke:255,171,46": {
++      "calls": 1,
++      "segs": 127
++     },
++     "stroke:217,217,217": {
++      "calls": 1,
++      "segs": 0
++     }
++    },
++    "dark-halo": {
++     "drawImage": {
++      "calls": 12,
++      "segs": 0
++     }
++    },
++    "grid-subs": {
++     "fill:217,217,217": {
++      "calls": 1,
++      "segs": 4
++     },
++     "stroke:0,0,0": {
++      "calls": 3,
++      "segs": 12
++     },
++     "fill:255,0,0": {
++      "calls": 1,
++      "segs": 4
++     },
++     "fill:0,84,255": {
++      "calls": 1,
++      "segs": 4
++     }
++    },
++    "repd": {
++     "fill:0,0,0": {
++      "calls": 3,
++      "segs": 0
++     },
++     "stroke:255,194,26": {
++      "calls": 1,
++      "segs": 0
++     },
++     "stroke:176,108,255": {
++      "calls": 2,
++      "segs": 0
++     }
++    },
++    "lines3d-beacons": {
++     "stroke:217,217,217": {
++      "calls": 3,
++      "segs": 3
++     },
++     "stroke:0,84,255": {
++      "calls": 3,
++      "segs": 3
++     },
++     "stroke:255,0,0": {
++      "calls": 3,
++      "segs": 3
++     }
++    },
++    "hwy-beacons": {
++     "stroke:0,84,255": {
++      "calls": 2,
++      "segs": 2
++     },
++     "drawImage": {
++      "calls": 2,
++      "segs": 0
++     },
++     "stroke:255,0,0": {
++      "calls": 2,
++      "segs": 2
++     },
++     "stroke:0,255,255": {
++      "calls": 3,
++      "segs": 38
++     }
++    },
++    "darkfx-nodes": {
++     "drawImage": {
++      "calls": 3,
++      "segs": 0
++     }
++    }
++   },
++   "labels": [
++    {
++     "text": "Thorpe Marsh 275",
++     "rgb": "255,255,255",
++     "font": "600 Npx ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
++    },
++    {
++     "text": "Thorpe Marsh Substation",
++     "rgb": "255,255,255",
++     "font": "600 Npx ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
++    }
++   ]
++  },
++  "abham-233": {
++   "cam": {
++    "lat": 50.46887,
++    "lon": -3.73196,
++    "agl": 233,
++    "hdg": 20
++   },
++   "stable": true,
++   "layers": {
++    "dark-ground": {
++     "fillRect:2,5,7": {
++      "calls": 1,
++      "segs": 4
++     }
++    },
++    "darkfx-sky": {
++     "fillRect:220,230,255": {
++      "calls": 6,
++      "segs": 24
++     },
++     "fillRect:gradient": {
++      "calls": 1,
++      "segs": 4
++     },
++     "drawImage": {
++      "calls": 1,
++      "segs": 0
++     }
++    },
++    "horizon": {
++     "fill:gradient": {
++      "calls": 1,
++      "segs": 66
++     },
++     "stroke:120,210,255": {
++      "calls": 1,
++      "segs": 64
++     },
++     "stroke:150,225,255": {
++      "calls": 1,
++      "segs": 64
++     },
++     "stroke:156,219,255": {
++      "calls": 9,
++      "segs": 321
++     }
++    },
++    "grid": {
++     "stroke:0,0,0": {
++      "calls": 6,
++      "segs": 112
++     },
++     "stroke:0,84,255": {
++      "calls": 3,
++      "segs": 64
++     },
++     "stroke:205,215,228": {
++      "calls": 2,
++      "segs": 52
++     },
++     "stroke:0,204,0": {
++      "calls": 3,
++      "segs": 48
++     }
++    },
++    "dark-grid": {
++     "stroke:0,84,255": {
++      "calls": 9,
++      "segs": 168
++     },
++     "stroke:0,204,0": {
++      "calls": 9,
++      "segs": 126
++     }
++    },
++    "darkfx": {
++     "stroke:64,128,255": {
++      "calls": 1,
++      "segs": 38
++     },
++     "stroke:255,77,77": {
++      "calls": 1,
++      "segs": 0
++     },
++     "stroke:51,230,102": {
++      "calls": 1,
++      "segs": 32
++     },
++     "stroke:255,171,46": {
++      "calls": 1,
++      "segs": 0
++     },
++     "stroke:217,217,217": {
++      "calls": 1,
++      "segs": 0
++     }
++    },
++    "dark-halo": {
++     "drawImage": {
++      "calls": 6,
++      "segs": 0
++     }
++    },
++    "grid-subs": {
++     "fill:217,217,217": {
++      "calls": 1,
++      "segs": 12
++     },
++     "stroke:0,0,0": {
++      "calls": 2,
++      "segs": 16
++     },
++     "fill:0,84,255": {
++      "calls": 1,
++      "segs": 4
++     }
++    },
++    "lines3d-beacons": {
++     "stroke:0,84,255": {
++      "calls": 3,
++      "segs": 3
++     },
++     "stroke:217,217,217": {
++      "calls": 3,
++      "segs": 9
++     }
++    },
++    "hwy-beacons": {
++     "stroke:0,84,255": {
++      "calls": 2,
++      "segs": 2
++     },
++     "drawImage": {
++      "calls": 1,
++      "segs": 0
++     },
++     "stroke:0,255,255": {
++      "calls": 3,
++      "segs": 38
++     }
++    },
++    "darkfx-nodes": {
++     "drawImage": {
++      "calls": 1,
++      "segs": 0
++     }
++    }
++   },
++   "labels": [
++    {
++     "text": "Abham Substation",
++     "rgb": "0,255,255",
++     "font": "700 Npx ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
++    },
++    {
++     "text": "Abham Substation",
++     "rgb": "255,255,255",
++     "font": "600 Npx ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
++    }
++   ]
++  }
++ }
++}
+-- 
+2.43.0
+
