@@ -40,7 +40,7 @@
   "ready": 81,
   "stopped": 1
  },
- "generated": "2026-12-07T04:34:27Z",
+ "generated": "2026-12-07T04:34:37Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -11475,6 +11475,11 @@
      "n": 14,
      "t": "2026-12-07T04:03:28Z",
      "text": "browser run 4 (quiet machine, load 0.6-4.1, bench 107-185 ms vs phone 160; Chromium 390x844 @3x; interleaved, quality pinned): live DV5 at Thorpe 294 m q1 work p50 36-49 ms, p90 49-73, 20 fps; q3 p90 26-31, 30 fps; old live 4b q1 p90 27-37, 30 fps; DV5+PF1 same as DV5. ART-1's binding (b) p90<=28 ms FAILS for live DV5 at q1 in every round on a software canvas at about the reference phone's speed; borderline at q3. Canvas: 8,000 short segments 19.1-25.1 ms at dpr 1.5; tilted tile 1.0-1.2 ms. not "
+    },
+    {
+     "n": 15,
+     "t": "2026-12-07T04:34:37Z",
+     "text": "handing back at 04:35Z (machine clock): no new engine, D7 or main commits since ec6ded9 / 5e6c11a. pkg/PF1 6d0c732 READY and enqueued for I5; ci.sh GREEN; 4 of 6 browser runs used; no process of mine left running"
     }
    ],
    "order": "orders/VR-1.md",
@@ -11497,8 +11502,8 @@
    "status": "ready",
    "summary": "pkg/PF1 6d0c732 (6 commits on train/4c-pre d84fb97; merges clean onto main 5e6c11a): governor fix 2e79094 (quality rose dpr 1.5->2 at 20 fps / uneven frames with light script; now needs frame-interval p90 <= 22 ms; test_pf1_governor red on every unfixed tree incl. live DV5, green after; Chromium control: a3a7650 rose at 2.8 s, package held) + test_pf1_phone_budget (13 checks at 3 places x 8 heights: pool/reserve, tiers, lazy, heap, pylons time, strokes <= 9,000 / q3 <= 6,300, ground drawImage <= 380; red on 5 mutations). ci.sh GREEN (0 broken, 16 expected), cvaa GREEN; READY, enqueued for I5. ",
    "title": "ENGINE-1 phone performance: frame time, bytes, memory, LOD at 390x844; budgets as gate tests; 2D canvas ceiling",
-   "turns": 15,
-   "updated": "2026-12-07T04:03:28Z",
+   "turns": 16,
+   "updated": "2026-12-07T04:34:37Z",
    "used_by": []
   },
   {
