@@ -1,0 +1,22 @@
+--- walk-fps.202612070054-b030e512.js	2026-12-07 01:37:35.427579002 +0000
++++ fixed-joy/walk-fps.js	2026-12-07 01:38:54.507260088 +0000
+@@ -199,11 +199,16 @@
+ 
+     // Phones: the page's joystick drives the walk; a drag anywhere else on the map looks around.
+     const joyEl = document.getElementById('joy'), knob = document.getElementById('knob');
+-    const joyAt = e => { const r = joyEl.getBoundingClientRect(), h = r.width / 2; let x = (e.clientX - r.left - h) / (h - 10), y = (e.clientY - r.top - h) / (h - 10);
++    // the stick's centre is where the thumb lands (Drone View's floating origin: a first touch never moves anything), so a
++    // thumb put down off the centre, to stop or before a walk, does not creep (it walked 0.32 m in 2 s from 6 px off)
++    const joyAt = (e, down) => { const r = joyEl.getBoundingClientRect(), h = r.width / 2, R = h - 10;
++      if (down) { joy.ox = e.clientX; joy.oy = e.clientY; }
++      let x = (e.clientX - joy.ox) / R, y = (e.clientY - joy.oy) / R;
+       const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } joy.x = x; joy.y = y;
+-      if (knob) { knob.style.left = (40 + x * 40) + 'px'; knob.style.top = (40 + y * 40) + 'px'; } };
++      let kx = (joy.ox - r.left - h) / R + x, ky = (joy.oy - r.top - h) / R + y; const kd = Math.hypot(kx, ky); if (kd > 1) { kx /= kd; ky /= kd; }
++      if (knob) { knob.style.left = (40 + kx * 40) + 'px'; knob.style.top = (40 + ky * 40) + 'px'; } };
+     if (joyEl) {
+-      joyEl.addEventListener('pointerdown', e => { if (!on) return; e.stopImmediatePropagation(); joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); joyAt(e); }, true);
++      joyEl.addEventListener('pointerdown', e => { if (!on) return; e.stopImmediatePropagation(); joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); joyAt(e, true); }, true);
+       joyEl.addEventListener('pointermove', e => { if (!on) return; e.stopImmediatePropagation(); if (e.pointerId === joy.id) joyAt(e); }, true);
+       const up = e => { if (!on) return; e.stopImmediatePropagation(); if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; if (knob) knob.style.left = knob.style.top = '40px'; };
+       joyEl.addEventListener('pointerup', up, true); joyEl.addEventListener('pointercancel', up, true); joyEl.addEventListener('lostpointercapture', up, true);
