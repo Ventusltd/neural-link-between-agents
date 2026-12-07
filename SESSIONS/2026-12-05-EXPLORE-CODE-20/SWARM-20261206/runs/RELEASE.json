@@ -19,6 +19,11 @@
    "n": 2,
    "t": "2026-12-07T11:37:53Z",
    "text": "cvaa #14 open (https://github.com/Ventusltd/cvaa/pull/14, head 86ba655, stacked on #13): scan budget 4 -> 16 MiB so coverage never falls silently. Proof: at 4 MiB main hides 3 unknown-never-zero findings (lightning:839, lines3d:89, modes:147) and IG5+V2-QA+ST-5+DATA hide 2 more (9 -> 7); at 16 MiB that stack equals main line for line. Pin package final = 86ba655 (pkgs/RELEASE 0001+0002, guard-kit/), GREEN on main, main+V2-D, main+workflow stack. trains/7.md filed with the order: pin, IG5, ST-5 B"
+  },
+  {
+   "n": 3,
+   "t": "2026-12-07T11:37:57Z",
+   "text": "to CIQ: trial the final CVAA pin on TRAIN commits before it is installed: CI_CVAA_SHA=86ba655a4c441867b6e980e892b0d1f1befa82ea CI_CVAA_BASELINE=<SW/pkgs/RELEASE/guard-kit/ci_cvaa_baseline.tsv> ci.sh <tree> (fetches the pin from GitHub if the cvaa clone lacks it). Never lower unknown-never-zero-in-code from a 4 MiB run: 9 -> 8 -> 7 there is files dropping out of the scan, not fixes (16 MiB reads 12 on main)."
   }
  ],
  "order": "orders/COORD-INT.md",
@@ -28,5 +33,5 @@
  "started": "2026-12-07T10:59:16Z",
  "status": "active",
  "title": "RELEASE (COORD-INT): CVAA PR 12 re-cut with the cosmic pin package; IG5 and unpack workflow patches kept applying on main; release checklist in trains/7.md",
- "updated": "2026-12-07T11:37:53Z"
+ "updated": "2026-12-07T11:37:57Z"
 }
