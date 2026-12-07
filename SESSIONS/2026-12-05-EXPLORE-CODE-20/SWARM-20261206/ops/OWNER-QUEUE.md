@@ -8,7 +8,7 @@ marks the item ANSWERED with his reply word for word, the time and the chat ("vi
 reply as the next addendum in briefs/OWNER-BRIEF-WITH-ADDENDA.md (ops/HANDSHAKE.md). A relayed yes is not consent: only
 the chat that holds the yes acts on it (HANDSHAKE.md, Consent).
 
-State at 11:21Z: 19 open, 0 answered.
+State at 11:34Z: 19 open, 0 answered.
 - With the owner now: Q1 (asked 10:50Z by OLD).
 - Unclear: Q2. ACK N-002 (11:04Z) says OLD asked it at about 10:43Z; the coordinator's 11:12Z message says Q1 is the one
   question with the owner. The coordinator confirms which, so it is neither asked twice nor forgotten.
@@ -238,8 +238,8 @@ deploys, so there is one site and one release pointer. Turn on Pages for drone-v
 Recommended: not now. One site is simpler to protect; turn it on later only if a lane needs the data at its own address.
 
 Source: briefs/OWNER-BRIEF-WITH-ADDENDA.md addenda 66 and 67 (coordinator: "Enabling a Pages site for drone-view is a
-morning question for the owner"); HANDOVER.md section 3J; orders/COORD-INT.md (DATA: the imagery publish step and the
-explore-code unpack patch).
+morning question for the owner"); HANDOVER.md section 3J; pkgs/DATA/MERGE-ME.md section 2 (the cosmic workflow step
+that unpacks drone-view's imagery into the explore-code site, _site/site-imagery/, for the coordinator to push).
 
 ## Q3. Your 5 December licence grant and the 7 December Grid Explorer lines (OPEN; JOY-1)
 
