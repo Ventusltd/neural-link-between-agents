@@ -1,39 +1,61 @@
 # OWNER-QUEUE: the owner's open decisions, one plain question each
 
-Kept by OWNER-Q (SS-6; orders/COORD-INT.md, owner addendum 80). One question goes to the owner at a time, and the
-coordinator chooses which (11:12Z). Q1, the one with him now, stays at the top; the rest follow, newest first.
+Kept by OWNER-Q (SS-6; orders/COORD-INT.md, owner addendum 80). One question goes to the owner at a time, and only the
+coordinator asks him. The top item is the one to ask next, chosen by what unblocks the most work; below it, the asked
+questions still waiting, then the rest, newest first.
 
 When a chat asks a question, it tells OWNER-Q (a ledger note on SS-6) with the time. When the owner answers, OWNER-Q
 marks the item ANSWERED with his reply word for word, the time and the chat ("via OLD" or "via NEW"); the chat files the
 reply as the next addendum in briefs/OWNER-BRIEF-WITH-ADDENDA.md (ops/HANDSHAKE.md). A relayed yes is not consent: only
 the chat that holds the yes acts on it (HANDSHAKE.md, Consent).
 
-State at 11:34Z: 19 open, 0 answered.
-- With the owner now: Q1 (asked 10:50Z by OLD).
-- Unclear: Q2. ACK N-002 (11:04Z) says OLD asked it at about 10:43Z; the coordinator's 11:12Z message says Q1 is the one
-  question with the owner. The coordinator confirms which, so it is neither asked twice nor forgotten.
-- Suggested next, in order: Q5 (prepared, checks done), Q3, Q11 and Q14 (STV-1 aims at READY about 12:30Z), Q9 (quick),
-  Q8, Q7, Q6, Q13, Q17, Q4, Q18, Q19 (low priority), Q10 (a confirmation only).
+State at 11:42Z: 19 open, 0 answered.
+- Ask next: Q3, the licence grant (it unblocks JOY-1's licence record and every later Grid Explorer copy).
+- Asked and waiting, not blocking: Q1, TF2-4 (asked 10:50Z by OLD; Drone View 6 ships without it, 11:36Z ruling).
+- Then, in order: Q5 (prepared, checks done), Q11 and Q14 (STV-1 aims at READY about 12:30Z), Q9 (quick), Q2 (after he
+  has tried JOY-1 on his iPhone), Q8, Q7, Q6, Q13, Q17, Q4, Q18, Q19 (low priority), Q10 (a confirmation only).
 - Ask after the owner has seen STV-1's preview: Q12, Q15, Q16.
 
 ---
 
-## Q1. Drone View 6: lines drawn closer to their mapped route from 2.5 km up (WITH THE OWNER: asked 10:50Z by OLD; the DV6 pointer waits)
+## Q3. Your 5 December licence grant and the 7 December Grid Explorer lines (ASK NEXT: chosen 11:42Z as the question that unblocks the most; JOY-1)
 
-Ask: "Drone View 6 draws the lines more exactly when you are 2.5 km up or higher: they stay within 15 m of their mapped
-route, where today's copy can be up to 154 m off, and from 25 km up they are smoothed far less. Below 2.5 km nothing
-changes: the pylons, the wires and the dark view are untouched. Your overhead lines are protected, so: may Drone View 6
-go live with this change?"
+Ask: "On 5 December you let Drone View use your CERN-OHL-S code under Apache-2.0 as well. JOY-1 copied a few lines of
+Grid Explorer's joystick (walk-fps.js in build 202612070220) that were published on 7 December, after that date. Does
+your grant cover them?"
 
-Recommended: yes. It is closer to the map, and everything you see low down stays exactly as it is.
+Recommended: yes, and say it also covers your later Grid Explorer code, so each copy need not be asked about. If not,
+those lines keep CERN-OHL-S-2.0, with its notice, inside Drone View.
 
-On yes: V2-INT pushes the pointer ptr/v2int-dv6 d507c6b. On no: Drone View 6 without it, prepared as
-train/dv6-no-tf24 ca69327.
+Source: pkgs/JOY-1/READY.md line 90, item 2 ("the walk-fps.js lines were published 7 Dec, after the Apache grant's 5 Dec
+date: the owner to confirm it covers them"); cosmic main tools/explore/theme/LICENSE-MANIFEST.md lines 3-6 (the grant,
+"effective 2026-12-05 (owner decision, 21:06 Europe/London)").
 
-Source: ops/LIVE-LOG.md (10:51Z coordinator ruling, FLAG 1); trains/6.md lines 75-84; ops/HANDOVER-STATUS.md line 56.
-Pictures for him: V2-QA's satellite sheet of live and DV6 at 5, 12 and 26 km, run 47806996037, 12 of 12 cells ok in
-both engines, 0 page errors; the difference shows only in the contact sheets (artifacts dv-sheet-chromium-mobile and
-dv-sheet-webkit; ledger note V2-QA at 11:11Z).
+Why next: JOY-1's slice has passed full local checks and is queued after Glide; its licence record needs this answer
+(LICENSE-MANIFEST.md rows carry each origin's grant). A standing yes also covers the Grid Explorer code FLY-1 (addendum
+77: "use more of the grid explorer style for flying") and VEH-1 may copy next. H23 (Q2) blocks nothing: JOY-1 ships
+with H23 kept, and the owner can judge the feel once he has tried JOY-1 on his iPhone.
+
+---
+
+## Q1. Shall the lines follow their real routes from 2.5 km up (TF2-4)? (ASKED 10:50Z by OLD, unanswered; NOT BLOCKING since 11:36Z)
+
+Ask (the coordinator's wording, 11:41Z): "Shall the lines follow their real routes from 2.5 km up (TF2-4)? It ships as
+its own small slice if yes."
+
+What it means: from 2.5 km up the lines would stay within 15 m of their mapped route, where today's copy can be up to
+154 m off, and from 25 km up they would be smoothed far less. Below 2.5 km nothing changes: the pylons, the wires and the
+dark view are untouched.
+
+Recommended: yes. It is closer to the map, and everything he sees low down stays exactly as it is.
+
+Now: Drone View 6 ships without it (coordinator ruling 11:36Z, ops/LIVE-LOG.md): train/dv6-no-tf24 ca69327, so the
+overhead lines draw exactly as live. TF2-4 is held, not withdrawn; on yes it returns as its own small slice (a revert of
+the revert).
+
+Source: ops/LIVE-LOG.md (10:51Z ruling FLAG 1; 11:36Z ruling; 11:39Z push); trains/6.md lines 75-84. Pictures: V2-QA's
+satellite sheet of live and DV6 at 5, 12 and 26 km, run 47806996037, 12 of 12 cells ok in both engines, 0 page errors
+(ledger note V2-QA at 11:11Z).
 
 ---
 
@@ -241,24 +263,10 @@ Source: briefs/OWNER-BRIEF-WITH-ADDENDA.md addenda 66 and 67 (coordinator: "Enab
 morning question for the owner"); HANDOVER.md section 3J; pkgs/DATA/MERGE-ME.md section 2 (the cosmic workflow step
 that unpacks drone-view's imagery into the explore-code site, _site/site-imagery/, for the coordinator to push).
 
-## Q3. Your 5 December licence grant and the 7 December Grid Explorer lines (OPEN; JOY-1)
+## Q2. The stick: straight speed like Grid Explorer, or keep small pushes slow (rule H23)? (OPEN; best asked after he has tried JOY-1 on his iPhone; JOY-1)
 
-Ask: "On 5 December you let Drone View use your CERN-OHL-S code under Apache-2.0 as well. JOY-1 copied a few lines of
-Grid Explorer's joystick (walk-fps.js in build 202612070220) that were published on 7 December, after that date. Does
-your grant cover them?"
-
-Recommended: yes, and say it also covers your later Grid Explorer code, so each copy need not be asked about. If not,
-those lines keep CERN-OHL-S-2.0, with its notice, inside Drone View.
-
-Source: pkgs/JOY-1/READY.md line 90, item 2 ("the walk-fps.js lines were published 7 Dec, after the Apache grant's 5 Dec
-date: the owner to confirm it covers them"); cosmic main tools/explore/theme/LICENSE-MANIFEST.md lines 3-6 (the grant,
-"effective 2026-12-05 (owner decision, 21:06 Europe/London)").
-
-## Q2. The stick: straight speed like Grid Explorer, or keep small pushes slow (rule H23)? (UNCLEAR whether asked; JOY-1)
-
-Asked? ACK N-002 at 11:04Z (ops/HANDOVER-STATUS.md) says OLD asked the owner at about 10:43Z, with no answer yet, so NEW
-does not ask again. The coordinator's 11:12Z message names Q1 as the one question with the owner. The coordinator
-confirms.
+Asked? Not with the owner now: the coordinator (11:41Z) lists it as a candidate to ask next. ACK N-002 (11:04Z) had
+said OLD asked it at about 10:43Z; the coordinator's later word stands.
 
 Ask: "JOY-1 gave Drone View Grid Explorer's joystick disc. One thing was not copied: Grid Explorer turns the push
 straight into speed. Your rule H23 says a small push at 100 m stays under 20 km/h. With straight speed that push gives
