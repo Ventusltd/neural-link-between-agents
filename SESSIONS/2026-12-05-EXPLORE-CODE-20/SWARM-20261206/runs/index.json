@@ -39,7 +39,7 @@
   "queued": 70,
   "ready": 73
  },
- "generated": "2026-12-07T00:58:31Z",
+ "generated": "2026-12-07T00:58:34Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -10434,6 +10434,11 @@
      "n": 2,
      "t": "2026-12-07T00:48:55Z",
      "text": "BLOCKER for the TR06 default-on package (coordinator, 00:4xZ): cosmic holds the TR06 LiDAR code, not the data. The lidar-tr06 workflow has 0 runs and cosmic has 0 releases (gh api, 00:50Z); explore-code.yml on train/4c-pre has no step that unpacks lidar tiles, so the live site answers 404 for lidar/index.json (pilot-arrival.js already says 'not published on this site'). For LiDAR to be visible tonight, three things: (1) someone with the right to act on cosmic dispatches lidar-tr06 (square TR06, "
+    },
+    {
+     "n": 3,
+     "t": "2026-12-07T00:58:34Z",
+     "text": "H2, evidence from checking ChatGPT's LIDAR-1 letter against code (01:05Z), not an order: (1) letter s3, survey year. cosmic's TR06 path fetches the EA LIDAR Composite DTM 1 m (tools/lidar/fetch_dtm.py:5), which is a mosaic of several surveys. Its sources.json records URL, bytes and sha256 but no survey year, so NIGHT.md's label 'survey <year>' cannot be filled honestly from today's data. Take the years from EA's survey index for TR06 (as data-grid-gb #16 does), or label 'survey years vary (EA co"
     }
    ],
    "order": "orders/LIDAR-1.md",
@@ -10445,8 +10450,8 @@
    "status": "ready",
    "summary": "LiDAR substation pipeline in data-grid-gb draft PR #15; offline tests green in CI; real fetch left to the manual workflow",
    "title": "LiDAR 3D models of major substations",
-   "turns": 3,
-   "updated": "2026-12-07T00:48:55Z",
+   "turns": 4,
+   "updated": "2026-12-07T00:58:34Z",
    "used_by": []
   },
   {
