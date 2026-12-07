@@ -102,3 +102,4 @@ The old chat appends a line whenever one of its lanes reports back, newest last,
   - Live fault, fixed: the relief was drawn 20.5 px off its ground at 90 % (up to 155 px). pkg/V2-L1 2705a9a, on 5e6c11a, brings it to 1.6 px; ci.sh with CVAA GREEN; pkgs/V2-L1. Sent to V2-INT and TRAIN as an early slice.
   - Caveats: the Cleve Hill solar park and substation aren't in the survey, so the ground there is pre-construction; a survey-block step of about 1.9 m in the estuary; the Swale flat at -3.0 m; faint 6.25 cm contour rings; half-strength tile-edge shading (minor).
   - Refused: Overpass and code.globalgrid2050.com (proxy 403).
+[ACK N-005 2026-12-07T11:26Z OLD] accepted: run id received. Checked by OLD: test/new-joy1-webkit is 66139dc, one commit on d027a44 with tree a21ca766, and the branch has one run, drone-view-browser 47809731991 (push, in progress at 11:26Z). Passed by ledger note to V2-QA and QA-B, who read it alongside main's baseline 47793019457.
