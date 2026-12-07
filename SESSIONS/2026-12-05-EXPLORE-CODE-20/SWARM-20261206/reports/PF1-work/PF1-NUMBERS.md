@@ -53,8 +53,14 @@ Chromium 158 headless, WebGL renderer llvmpipe; 390x844 CSS; a 1 px read-back en
 5. Memory: retained JS heap 47.4 MB at boot (the GridAtlas files), 55.9 to 56.8 MB with the pylons' data; Chromium's
    JSHeapUsedSize 18 to 55 MB. Animations are time-based: the pylons' rise ends at 5.58 s at 60 fps, 5.65 s at 20, 5.68 s
    uneven (harness, Thorpe 1.5 km to 294 m, D7's 5d89924).
+6. The Grid Highway layers (dark=10, darkg=wire, effects) add strokes: Thorpe 1.5 km 10,540 a frame on ENGINE-1 (10,471
+   on ENGINE-1-D7 4e5e131: pylons 5,424, dark grid 1,953, grid 1,952, flow 534), above the canvas ceiling before the
+   ground. The PF1 gate covers the default view only; the dark view's limit needs your ruling.
+7. The governor fix in Chromium (browser run 3, control on the old build): with the main thread held 40 ms a frame
+   outside the page's own frame (frames about 43 ms apart, page work 0.5 to 0.7 ms), a3a7650 rose to q0 (pixel ratio 2)
+   at 2.8 s and the package held q1; with room (frames 16.6 ms) both rose (4.25 s and 5.25 s).
 
-## Gates (pkg/PF1, 6 commits on train/4c-pre a3a7650, head dfd92c6; not pushed)
+## Gates (pkg/PF1, 6 commits on train/4c-pre d84fb97, head 6d0c732, governor fix 2e79094; not pushed)
 - headless/test_pf1_governor.mjs (with the fix): 60 fps / 40 ms steps down at 2 s and 4 s; 20 fps / 40 ms the same;
   60 fps / 10 ms rises after 4 s; 20 fps / 10 ms and uneven / 10 ms never rise; 20 fps / 20 ms holds.
 - headless/test_pf1_phone_budget.mjs (tests only), 13 checks at 24 poses: pool and reserve use; tiers 4/2/1/0; no pylons
