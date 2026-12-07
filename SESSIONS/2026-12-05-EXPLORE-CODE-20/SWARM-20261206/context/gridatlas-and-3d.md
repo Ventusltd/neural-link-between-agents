@@ -1,6 +1,6 @@
 # GridAtlas and Drone View together (kept by TF15; context helper, addendum 49)
 
-Updated 7 December 2026, 01:1xZ by the machine clock. Facts come from the trees and from runs named here. Chat is not a source.
+Updated 7 December 2026, 02:2xZ by the machine clock. Facts come from the trees and from runs named here. Chat is not a source.
 
 ## What is live (read from the trees, not from the hosts: this sandbox's proxy refuses both live hosts)
 - **GridAtlas** generation 202612062355 (gridatlas origin/main 1bccceba; `atlas/current.json`, previous 202612061623). It carries the cartridge `drone-view-handoff` (`atlas/modules/202612061920-drone-view-handoff.js`, sha256 e6e325c9...). That cartridge puts a "3D" control in a card's own bar (or the line "Open in Drone View (3D)" when the card has no bar) and adds "Open this view in Drone View (3D)" to the View menu. `sheet-above-dock` keeps the card above V9.216's compact dock, so the 3D control can be tapped.
@@ -17,17 +17,27 @@ Updated 7 December 2026, 01:1xZ by the machine clock. Facts come from the trees 
 - GridAtlas's own test `tools/drone-view-handoff/handoff.test.mjs`: 0 failed.
 
 ## Broken or open
-- **Fixed, not live: the top-left "‹ Explore Code" after a hand-off.** Opened from a GridAtlas card in the same tab, the link said "Back to Explore Code" but a tap went back to GridAtlas: pilot.js:1656 steps back whenever there is an entry behind and a referrer. In pkg/TF15 7472de2 (on train/dv5-pre, local, not pushed), pilot-back.js names it "‹ GridAtlas" (text, aria-label, title) in exactly that case. The address and the tap are unchanged, and a new tab, Explore Code or another site keep the old words. Test: headless/test_back_gridatlas_label.mjs, red on 4c, green with the fix. It lives in B03's module because A5's tests forbid pilot-fuse.js from reading the referrer or history. Owner of the slice: I3.
-- Browser round trip (real GridAtlas card tap, then 3D, then real Drone View, then Back / A5's way out): run 1 measured nothing. The test rig tapped while GridAtlas's start-up flight was still moving the map, and the Cleve Hill card was still moving with the deep-link flight. That was the rig, not the product. Run 2, with settle waits and a check of the feature under the finger, is queued. WebKit is not installable here: Chromium only.
-- Note for A5 and GridAtlas (no fault on phones): the 3D control sends the map's raw zoom, but GridAtlas's own deep links mean "framed for 393 px". Drone View reads an incoming zoom as raw. On a phone the two agree within 0.1. A Pipeline News link (393-framed) opened in Drone View on a wide screen would show more ground than GridAtlas does.
-- The order's hash for A5 on train/5-pre, a717eca5ec9f7578d, is not a commit in the cosmic clone. A5 is in train/5-pre as ec6be17.
-
-## Who owns what
-- GridAtlas cartridges: GA1 (preview flow) and the owner's merges. Drone View's half: A5 (pilot-fuse.js) and B04 (core reader). Back: B03 (pilot-back.js). Train 5: I3. Push: Z1.
+- **Fixed, in the Drone View 5 slice (train/dv5-pre 8acc1d2), not live: the top-left link after a hand-off.** Opened from a GridAtlas card in the same tab, "‹ Explore Code" went back to GridAtlas. pilot-back.js now names it "‹ GridAtlas" in exactly that case. Seen in the browser before the fix (run 2, train/5-pre, Cleve Hill) and after it (run 3, dv5 plus the fix). Test: headless/test_back_gridatlas_label.mjs. I3's ci.sh on dv5 6a0a960: GREEN.
+- **Open, B04 (pilot.js, WP01):** the `#at` pose has no pitch. After Back from GridAtlas into Drone View, position and heading return but the tilt doesn't (-0.32 instead of -0.28), so the crosshair stands 379 m short of the asset.
+- **Open, GridAtlas (drone-view-handoff cartridge, GA1; nothing pushed by TF15):** with no page cache, Back from Drone View reloads GridAtlas at the UK view with no card, because the map position isn't in GridAtlas's own address. Proposal: replaceState its own deep-link form when 3D is used. A deep-linked card (Cleve Hill) comes back.
+- **Open, unexplained:** the run-3 trip on the dv5 build logged "Failed to execute 'insertBefore'" page errors. The dv5 Drone View page shows none headless, so it is probably GridAtlas's page. Run 4 records the stacks.
+- **Gap, not a fault:** a GridAtlas substation card sends no node, so Drone View lands looking at the place but doesn't name or frame the substation (N3's framing needs node=sub:<slug>-<kv>). Owners: GA1 and A5.
+- **Latent (GE1 and B03/TF15):** after Grid Explorer's future "Back to Drone View" link, the top-left link would read "Explore Code" but go back to Grid Explorer. That needs a marker in pilot-walkhere.js's back address. It doesn't happen with today's Grid Explorer build (no back link; the phone's Back keeps the GridAtlas referrer).
+- **train/5-pre only:** N4's pylons note covers SN3's steering strip after a hand-off at 390x844.
+- Browser coverage, Chromium mobile only (WebKit isn't installable here):
+  - 390x844: Thorpe Marsh on live and train/5-pre; Cleve Hill on train/5-pre and dv5 plus the fix.
+  - 360x800, 430x932 and 844x390: Thorpe Marsh on train/5-pre. The "3D" control was hit-testable at every size, and the crosshair landed 0 m from the place.
+  - Abham: headless only so far (run 4 pending).
 
 ## Views and layers (owner addendum 62)
 - The study is Neural school/GA-LAYERS.md (527 words): how GridAtlas adds views and layers without taking any away (live states, proxies that call the original, unloaded reported as unloaded).
-- The panel is pkg/TF15-layers d291064, for after the 03:00Z freeze as agreed. It adds one GRID section, "Layers and ground views", with ENGINE-1's ids (grid-engine.mjs 0.1.2). Each row's state is in words and never reads 0, and each ground row says what it is made of (TF20). A tap switches the original module. Its pilot.html hunk is a lazy meta. Test: headless/test_layers_panel.mjs, 33 checks.
+- The panel is pkg/TF15-layers d35ddc5 on train/dv5-pre 6a0a960. The coordinator says I3 may take it into Drone View 5 if it's green by the cut, otherwise it goes in the next preview.
+  - It adds one GRID section, "Layers and ground views": 11 layers and 6 ground views in ENGINE-1 0.1.3's ids, titles and words.
+  - Each row gives its state in TF20's five words and never reads 0, and says what it is made of (TF20's words, including LAYER_WORDS for pylons and substations).
+  - A tap switches the original module. The Pylons row is a proxy for ART-1's GRID Pylons row, so there is one switch. Satellite reads on only while photographs show.
+  - Its pilot.html hunk is a lazy meta, "after 3000".
+  - Tests: headless/test_layers_panel.mjs, 40 checks; TF20's test_model_labels.mjs passes its layer check strictly; full headless suite 21 files, 0 failed (slice tip plus hunk).
+  - ci.sh is queued.
 
 ## What changed tonight
 - 22:53Z GridAtlas 202612061623 live. 2305 was promoted, then reverted (ee991b0f). 202612062355 is live at 1bccceba: V9.216, base-path, the Drone View hand-off and sheet-above-dock.
