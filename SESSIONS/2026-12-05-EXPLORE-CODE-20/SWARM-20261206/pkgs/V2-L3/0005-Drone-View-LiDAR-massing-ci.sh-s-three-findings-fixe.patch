@@ -1,0 +1,171 @@
+From 0d29722e207a631292a0feede8b396ac9a8d7af7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:52:28 +0000
+Subject: [PATCH 5/6] Drone View LiDAR massing: ci.sh's three findings fixed:
+ data pinned to drone-view 41a1c894, ?lidar=0 honoured, browser waits on
+ conditions; the switch clears the drawn status (V2-L3)
+
+- test_pilot_stamp (raw URLs pinned to a 40-hex commit): the data address is pinned to drone-view 41a1c894e93b85bfd41288b8a0b27d66fb6497c5,
+  the import commit (PR #11's branch head; kept on main by a merge commit). Same bytes before and after the merge.
+- test_lidar_relief "?lidar=0: no relief, nothing fetched" (red once Cleve Hill was shown): the page's LiDAR switch now turns this
+  LiDAR product off too; the row says "switched off on this page (?lidar=0)". test_massing.mjs checks it at Cleve Hill.
+- CVAA browser-tests-wait-on-condition (477 against the baseline 472, seven lines in test_pilot_massing.py): every wait is now on a
+  condition, except the one absence check, marked "fixed-wait: <reason>".
+- set(false) clears status().drawn (the core stops calling draw, so the last frame's value stayed); test_massing.mjs checks it.
+headless/test_massing.mjs: 34 checks passed; test_lidar_relief.mjs 9; test_layers_panel.mjs 41; test_pilot_stamp raw-URL check passed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/headless/test_massing.mjs | 11 ++++++++---
+ tools/explore/theme/pilot-massing.js          | 15 +++++++++------
+ tools/explore/theme/test_pilot_massing.py     | 17 ++++++++---------
+ 3 files changed, 25 insertions(+), 18 deletions(-)
+
+diff --git a/tools/explore/theme/headless/test_massing.mjs b/tools/explore/theme/headless/test_massing.mjs
+index 1cc7f57..e56100f 100644
+--- a/tools/explore/theme/headless/test_massing.mjs
++++ b/tools/explore/theme/headless/test_massing.mjs
+@@ -35,7 +35,7 @@ const { suite, assert } = await import(pathToFileURL(path.join(HL, 'check.mjs'))
+ const THEME = process.env.PILOT_THEME ? path.resolve(process.env.PILOT_THEME) : path.resolve(HERE, '..');
+ const MODULE = path.join(THEME, 'pilot-massing.js');
+ const GEN = '202612070303-47738562099';
+-const HOME = `https://raw.githubusercontent.com/Ventusltd/drone-view/main/lidar/substations/${GEN}/`;
++const HOME = `https://raw.githubusercontent.com/Ventusltd/drone-view/41a1c894e93b85bfd41288b8a0b27d66fb6497c5/lidar/substations/${GEN}/`;   // the module's pin
+ const LABEL = 'LiDAR-derived (EA composite, survey years vary), not a survey';
+ const SITES = ['thorpe-marsh', 'cleve-hill', 'bicker-fen'];
+ const THORPE = { lat: 53.5755, lon: -1.0894 }, CLEVE = { lat: 51.3382, lon: 0.9405 }, BICKER = { lat: 52.9314, lon: -0.2209 };
+@@ -308,7 +308,7 @@ for (const [view, words] of [['highway', 'Grid Highway'], ['nav', 'dark navigato
+ T2.eval(() => { PILOT.view.set('sat'); return 1; }); T2.run(1300);
+ t.ok('back in Satellite it draws again', () => assert.ok(fills(T2.frames(2).shot()).length > 0));
+ T2.eval(() => PILOT.massing.set(false)); T2.run(300);
+-t.ok('its switch turns it off: nothing drawn, the row says off, loaded', () => { assert.equal(fills(T2.frames(2).shot()).length, 0); const r = rowOf(T2); assert.equal(r.state, 'off'); assert.match(r.note, /loaded, not drawn/); });
++t.ok('its switch turns it off: nothing drawn, the row says off, loaded, and its status says not drawn', () => { assert.equal(fills(T2.frames(2).shot()).length, 0); const r = rowOf(T2); assert.equal(r.state, 'off'); assert.match(r.note, /loaded, not drawn/); assert.equal(T2.eval(() => PILOT.massing.status().drawn.drawn), false); });
+ T2.eval(() => PILOT.massing.set(true)); T2.run(300);
+ t.ok('and on again', () => assert.ok(fills(T2.frames(2).shot()).length > 0));
+ prefill(T2, ['cleve-hill']); poseAt(T2, CLEVE.lat, CLEVE.lon, 300);
+@@ -348,4 +348,9 @@ t.ok('?massing=0: nothing fetched or drawn, and the row says it is switched off
+   if (!T4.eval(() => !!PILOT.layersPanel)) T4.script(fs.readFileSync(path.join(THEME, 'pilot-layers.js'), 'utf8'));
+   const r = rowOf(T4); assert.equal(r.state, 'off'); assert.match(r.note, /switched off on this page/);
+ });
+-await t.done(T0, T1, T2, T3, T4);
++const T5 = open(T2dir, { url: `?lidar=0#at=${CLEVE.lat},${CLEVE.lon},300,0` });
++poseAt(T5, CLEVE.lat, CLEVE.lon, 300); T5.run(1500);
++t.ok('?lidar=0 (the page\'s LiDAR switch) turns it off too: nothing fetched at Cleve Hill', () => {
++  assert.deepEqual(asked(T5), []); assert.equal(T5.eval(() => PILOT.massing.status().off), true);
++});
++await t.done(T0, T1, T2, T3, T4, T5);
+diff --git a/tools/explore/theme/pilot-massing.js b/tools/explore/theme/pilot-massing.js
+index 376dd42..00162d3 100644
+--- a/tools/explore/theme/pilot-massing.js
++++ b/tools/explore/theme/pilot-massing.js
+@@ -6,7 +6,7 @@
+      (in which lattice gantries came out as trees). Cells of one height (0.5 m steps, as the generation's own mesh) are
+      merged into blocks, and each block stands on the ground the camera flies over (the core's terrain), drawn far to near.
+      No-data cells inside the fence stay ground: never a block, never 0 m. Nothing procedural is added on top.
+-   - Source: Ventusltd/drone-view lidar/substations/202612070303-47738562099/ (drone-view PR #11, imported by its
++   - Source: Ventusltd/drone-view @41a1c894 lidar/substations/202612070303-47738562099/ (drone-view PR #11, imported by its
+      lidar-import from data-grid-gb lidar-substations, run 47738562099): Environment Agency composite DTM and First Return
+      DSM, 1 m, survey years not stated. The glTF meshes are not read: Drone View draws on a 2D canvas (ENGINE-1-DESIGN 5).
+    - Label, beside the site and in the credit line while blocks are drawn: "LiDAR-derived (EA composite, survey years vary),
+@@ -16,7 +16,7 @@
+      until V2-L2 says otherwise; a change to VERDICT is a commit that names V2-L2's verdict.
+    - Lazy: this file loads below 2,000 m (B14's pilot-lazy meta, WP01's hunk), never in the first load. A site's files
+      (its manifest, height.png and ground.png: 51 to 371 kB) load only with the camera below 2,000 m above the ground and
+-     within 2,000 m of that site. ?massing=0 turns it off; ?offline=1 fetches nothing.
++     within 2,000 m of that site. ?massing=0 or ?lidar=0 turns it off; ?offline=1 fetches nothing.
+    - Checked: the site manifest's SHA-256 is pinned here, and each raster's SHA-256 is checked against that manifest. A
+      mismatch means no LiDAR here (nothing drawn, the row says why), never a wrong picture.
+    - Drawn over the satellite photographs only. The dark navigator, Grid Highway, Map and slate ground keep the owner's look;
+@@ -145,7 +145,9 @@
+   P.module('massing', { version: '1', owner: 'V2-L3', title: 'LiDAR massing' });
+ 
+   var GEN = '202612070303-47738562099';
+-  var HOME = 'https://raw.githubusercontent.com/Ventusltd/drone-view/main/lidar/substations/' + GEN + '/';
++  // pinned to the import commit (the head of drone-view PR #11's branch, kept on main by its merge commit): immutable, and the
++  // same bytes before and after the merge (each file is checked by SHA-256 in any case)
++  var HOME = 'https://raw.githubusercontent.com/Ventusltd/drone-view/41a1c894e93b85bfd41288b8a0b27d66fb6497c5/lidar/substations/' + GEN + '/';
+   var LABEL = 'LiDAR-derived (EA composite, survey years vary), not a survey';
+   var TAG = ['LiDAR-derived (EA composite,', 'survey years vary), not a survey'];   // LABEL as two lines beside the site (a phone's width)
+   var EA = 'Contains Environment Agency information © Environment Agency and/or database right, OGL v3';
+@@ -181,7 +183,8 @@
+   var BANDS = 6;
+ 
+   var mq = /[?&]massing=([^&#]*)/.exec(location.search), flag = mq ? decodeURIComponent(mq[1]) : '';
+-  var PAGE_OFF = flag === '0', OFFLINE = !!P.offline;
++  var LIDAR_OFF = /[?&]lidar=0(?:[&#]|$)/.test(location.search);   // the page's LiDAR switch (pilot-lidar.js) turns this LiDAR product off too
++  var PAGE_OFF = flag === '0' || LIDAR_OFF, OFFLINE = !!P.offline;
+   // another copy of the same generation (a test server, or a drone-view branch before its merge): the files are still checked
+   var BASE = /^(\/|\.\.?\/|https:\/\/raw\.githubusercontent\.com\/Ventusltd\/drone-view\/)/.test(flag) ? new URL(flag.replace(/\/?$/, '/'), location.href).href : HOME;
+ 
+@@ -448,7 +451,7 @@
+   function row() { var r = rowState(); r.says = LABEL + ' · ' + ASBUILT; return r; }
+   function rowState() {
+     var pass = SITES.filter(shown), held = SITES.filter(function (s) { return !shown(s); });
+-    if (PAGE_OFF) return { state: 'off', note: 'switched off on this page (?massing=0)', fixed: true };
++    if (PAGE_OFF) return { state: 'off', note: 'switched off on this page (' + (flag === '0' ? '?massing=0' : '?lidar=0') + ')', fixed: true };
+     if (!pass.length) return { state: 'not loaded', note: 'held: no site has passed its check against satellite pictures yet (' + names(held) + ')', fixed: true };
+     var heldWords = held.length ? '; held: ' + held.map(function (s) { return s.name + (VERDICT.why[s.id] ? ' (' + VERDICT.why[s.id] + ')' : ''); }).join(', ') : '';
+     if (OFFLINE) return { state: 'not loaded', note: 'offline: not fetched' + heldWords, fixed: true };
+@@ -471,7 +474,7 @@
+   function set(on) {
+     want = !!on; lsSet(KEY, want ? '1' : '0');
+     if (P.setLayerVisible) P.setLayerVisible('massing', want); else if (layer) layer.visible = want;
+-    if (!want) credit(null);
++    if (!want) { credit(null); stat.drawn = false; stat.blocks = stat.faces = 0; }   // the core stops calling draw: say so now
+     return row().state;
+   }
+   P.massing = {
+diff --git a/tools/explore/theme/test_pilot_massing.py b/tools/explore/theme/test_pilot_massing.py
+index 31c1378..65a0d76 100644
+--- a/tools/explore/theme/test_pilot_massing.py
++++ b/tools/explore/theme/test_pilot_massing.py
+@@ -192,29 +192,28 @@ def test_massing_in_the_browser(served, browser):
+             pg.wait_for_function("PILOT.massing.status().drawn.drawn === true", timeout=20000)
+         except Exception:
+             pytest.fail('not drawn in 20 s: ' + json.dumps(pg.evaluate('PILOT.massing.status()')) + ' credit: ' + pg.evaluate("document.getElementById('credit').textContent"))
+-        pg.wait_for_timeout(500)
+         st = pg.evaluate('PILOT.massing.status()')
+         labels = pg.evaluate("PILOT.labels().drawn.filter(l => l.group === 'massing').map(l => l.t)")
+         credit = pg.evaluate("document.getElementById('credit').textContent")
+         on_px = _near(_decode_rgb(pg.screenshot()), TOP)
+-        pg.evaluate('PILOT.massing.set(false)'); pg.wait_for_timeout(600)
++        pg.evaluate('PILOT.massing.set(false)'); pg.wait_for_function("PILOT.massing.status().drawn.drawn === false", timeout=10000)
+         off_px = _near(_decode_rgb(pg.screenshot()), TOP)
+-        pg.evaluate('PILOT.massing.set(true)'); pg.wait_for_timeout(600)
++        pg.evaluate('PILOT.massing.set(true)'); pg.wait_for_function("PILOT.massing.status().drawn.drawn === true", timeout=10000)
+         assert on_px - off_px >= 300, f'massing top colour: {on_px} px on, {off_px} px off'
+         assert LABEL in credit, credit
+         # ART-1's Thorpe Marsh pose: 294 m, 35 degrees down, heading 240; frame time with the layer on, then off
+         _hover(pg, THORPE[0], THORPE[1], 294, dist=294 / math.tan(math.radians(35)), hdg=240)
+-        pg.wait_for_timeout(1500)
++        pg.wait_for_function("Math.abs(PILOT.camLL().agl - 294) < 15 && PILOT.massing.status().drawn.drawn === true", timeout=10000)
+         side = pg.evaluate('PILOT.massing.status().drawn')
+         f_on = _frames(pg)
+         lay_ms = pg.evaluate("(PILOT.debug().layers.find(l => l.id === 'massing') || {}).ms")
+-        pg.evaluate('PILOT.massing.set(false)'); pg.wait_for_timeout(500)
++        pg.evaluate('PILOT.massing.set(false)'); pg.wait_for_function("PILOT.massing.status().drawn.drawn === false", timeout=10000)
+         f_off = _frames(pg)
+         pg.evaluate('PILOT.massing.set(true)')
+         # the dark navigator keeps its look: nothing drawn there
+-        pg.evaluate("PILOT.view.set('nav'); 1"); pg.wait_for_timeout(1500)
+-        nav = pg.evaluate('PILOT.massing.status().drawn.drawn')
+-        assert nav is False
++        pg.wait_for_function("PILOT.massing.status().drawn.drawn === true", timeout=10000)
++        pg.evaluate("PILOT.view.set('nav'); 1")
++        pg.wait_for_function("PILOT.view.get() === 'nav' && PILOT.massing.status().drawn.drawn === false", timeout=10000)   # the dark navigator: nothing drawn
+         rep = {'blocks_top_down': st['drawn'], 'top_colour_px_on_off': [on_px, off_px], 'labels_beside_site': labels, 'side': side, 'layer_ms_avg': lay_ms,
+                'frames_on': {'n': len(f_on), 'p90_ms': _p90(f_on)}, 'frames_off': {'n': len(f_off), 'p90_ms': _p90(f_off)},
+                'bytes': s['bytes'], 'user_agent': pg.evaluate('navigator.userAgent')}
+@@ -231,7 +230,7 @@ def test_massing_off_draws_nothing(served, browser):
+     try:
+         _hover(pg, THORPE[0], THORPE[1], 300)
+         pg.wait_for_function("!!window.PILOT.massing", timeout=20000)
+-        pg.wait_for_timeout(3000)
++        pg.wait_for_timeout(3000)   # fixed-wait: proving that nothing is fetched needs time to pass with the camera there
+         st = pg.evaluate('PILOT.massing.status()')
+         assert asked == [], asked
+         assert st['off'] is True and st['drawn']['drawn'] is False, st
+-- 
+2.43.0
+
