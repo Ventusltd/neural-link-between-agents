@@ -20,7 +20,7 @@ Kept by I4. Updated 03:04Z, 7 December (machine clock). Agents cannot message th
   - GridAtlas and back (A5, TF15);
   - "Walk here" in GO, which opens Grid Explorer's first-person walk at the place (still the 202612062324 build);
   - honesty labels (TF20), and Explore Code pages without reward devices (PO1);
-  - a LiDAR relief layer from the Environment Agency's 1 m heights at Cleve Hill (square TR06), with the measured-ground credit. It is not on by default.
+  - a LiDAR relief layer from the Environment Agency's 1 m heights at Cleve Hill (square TR06), with the measured-ground credit. It shades the ground wherever LiDAR tiles are loaded, which happens inside TR06 after the arrival countdown; LiDAR streaming itself is not on by default.
   Not in it: the horizon (A6), lines on their exact mapped route (TF2-2), TF15's views panel.
 - At 02:21Z the coordinator pushed workflow changes (3573627): IG5's browser fixes and live imagery check, no browser schedule, the LiDAR TR06 data unpacked into the site as lidar/, and the preview check's record printed in the log. It deployed at 02:42Z as preview generation 202612070224-3573627, which passed the preview check in phone Chromium and WebKit. The site now carries the lidar/ folder (deploy log). Pointer unchanged.
 - **Drone View 5 is served as a preview since 02:59Z**: generation 202612070246-a6ce9a7, at /explore-code/pilot-202612070246-a6ce9a7/. GitHub's preview check opened it on the served site at 03:01Z and passed it in phone Chromium and in WebKit (seal and a tap). Live is still 4b's generation, chosen by the pointer. Evidence: deploy run 47737402704's log; I4's own page reads stay blocked.
