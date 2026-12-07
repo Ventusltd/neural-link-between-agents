@@ -40,7 +40,7 @@
   "ready": 91,
   "stopped": 2
  },
- "generated": "2026-12-07T11:37:47Z",
+ "generated": "2026-12-07T11:37:53Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -13664,6 +13664,11 @@
      "n": 1,
      "t": "2026-12-07T11:13:39Z",
      "text": "cvaa #13 opened (https://github.com/Ventusltd/cvaa/pull/13): #12 re-cut as one commit c9ca48d stamped 202612071111 from date -u at 11:11:47Z, plus two cvaa.json historical corrections (ece1a27, 1e9dd7a: main's own monotonic findings). monotonic-utc-generations now immune locally; selftest stays red on two pre-existing main reds (trillion D5 diary x3; workflow expects 5 not-evaluated, now 38). Coordinator merges with a merge commit."
+    },
+    {
+     "n": 2,
+     "t": "2026-12-07T11:37:53Z",
+     "text": "cvaa #14 open (https://github.com/Ventusltd/cvaa/pull/14, head 86ba655, stacked on #13): scan budget 4 -> 16 MiB so coverage never falls silently. Proof: at 4 MiB main hides 3 unknown-never-zero findings (lightning:839, lines3d:89, modes:147) and IG5+V2-QA+ST-5+DATA hide 2 more (9 -> 7); at 16 MiB that stack equals main line for line. Pin package final = 86ba655 (pkgs/RELEASE 0001+0002, guard-kit/), GREEN on main, main+V2-D, main+workflow stack. trains/7.md filed with the order: pin, IG5, ST-5 B"
     }
    ],
    "order": "orders/COORD-INT.md",
@@ -13673,8 +13678,8 @@
    "started": "2026-12-07T10:59:16Z",
    "status": "active",
    "title": "RELEASE (COORD-INT): CVAA PR 12 re-cut with the cosmic pin package; IG5 and unpack workflow patches kept applying on main; release checklist in trains/7.md",
-   "turns": 2,
-   "updated": "2026-12-07T11:13:39Z",
+   "turns": 3,
+   "updated": "2026-12-07T11:37:53Z",
    "used_by": []
   },
   {
