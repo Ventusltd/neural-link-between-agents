@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:1xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:4xZ by the machine clock.
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -38,7 +38,7 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
 - pkg/TF20 d760170 (same branch as 7c8c3ea): Go to's "Where am I" said "230 m above ground" with the ground unknown (it
   took the unknown ground as 0). Now "about 230 m above sea level; ground height unknown (terrain not loaded here)", as the
   core readout does. Test: headless/test_ground_unknown_words.mjs, fails before, 7 pass after.
-- pkg/TF20-2 e416b1d, on train/4c-pre 62f03fb (VR-1 lane B): headless/model_words.mjs (the words below, and checkLabel)
+- pkg/TF20-2 (now stacked on pkg/TF20-4 f559698 on 4c a3a7650 with the card and Where am I fixes; one ci.sh run) (VR-1 lane B): headless/model_words.mjs (the words below, and checkLabel)
   and headless/test_model_labels.mjs. The product change is a hunk for WP01, /tmp/vk/build/TF20/HUNKS/pilot.js.ground-words.diff:
   the GROUND readout says which source gave the height (measured, blended at the survey's edge, terrain model, unknown), and
   PILOT.groundWords(lat, lon) gives the same words to Go to, the view in words and, later, the walk.
@@ -57,6 +57,19 @@ Trees: live 7fde555, train/4c-pre 52c91b4, train/5-pre 42d85f6.
   b8c4618 no pylons stood within 30 s (load average 16 on the machine; the harness stands 58 within 2.5 s of the same link),
   so the credit line was not measured: 1 failed (the test rig and machine load, not the product). Run 2 waits 60 s and
   measures the line either way.
+
+- Browser run 2 (ticket 96, 01:34Z, Chromium 390x844 touch mobile, 4c 6405368; log /tmp/vk/build/TF20/runs/
+  20261207T010550Z-18200.log; screenshots in /tmp/vk/build/TF20/browser/out/):
+  * REPD: Brent Cross Cricklewood (REPD ref 4744, capacity 0.0 in the registry) reads "Capacity not stated", on screen. 1 passed.
+  * Pylons: in the credit line "estimated positions" sits at x 3,927 to 4,042 px of a 390 px line (white-space nowrap, overflow
+    hidden, 10 px font), and no other visible text on screen says "estimated". So on a phone, apart from the 7 s note once per
+    session, the credit line tapped open, or a line card, nothing a person reads says the pylon positions are estimated.
+    1 failed, as a finding. Caveat: pylons did not stand in this rig (want 0; the outline file's host is aborted here, the
+    harness's mirror serves it), so the test registered the label as the module's say() does; the rest of the credit line is
+    the page's own.
+  * The place for the word is the pylons row of the views and layers panel (TF15, addendum 62): LAYER_WORDS in
+    model_words.mjs, and checkLayerRow(text, state, id) asks a model layer's row for a provenance word (pkg/TF20-4 f559698).
+  WebKit: not run (this machine has Chromium only).
 
 ## Model labels (VR-1 lane B): where each part stands
 - Pylons, 4c: procedural and labelled ("estimated positions", "drawn by voltage class, not surveyed"). The label sits at the end of the
