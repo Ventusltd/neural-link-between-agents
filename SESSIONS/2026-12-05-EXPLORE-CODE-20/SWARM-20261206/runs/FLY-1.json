@@ -8,6 +8,11 @@
    "n": 0,
    "t": "2026-12-07T12:04:54Z",
    "text": "STUDY landed 12:04Z: school/FLY-1-STUDY.md + school/FLY-1-work/flight-tiles.mjs. Black marks have 3 causes in 25f97a2 pilot.js: (1) low band under ~80 m (z18 window starts up to 90 m past the screen bottom; drawLevel drops near-plane quads, pilot.js:1150), (2) no coarser level above ~640 m (tileLevels 326-331), (3) bare far ground beyond the windows (ST-2's 8-14 % at 2,500 m confirmed: 12.3 % of the sheet box at Thorpe Marsh with every tile loaded; not failed tiles; DARK focus radius off by defa"
+  },
+  {
+   "n": 1,
+   "t": "2026-12-07T12:04:56Z",
+   "text": "FOR VEH-1, detail rule at height (pkg/FLY-1): fine zoom zFine(h)=15-round(log2(h/450)) as today (z10..z18; z5 floor above 20 km); while moving the requested zoom is at most floor(log2(40075016.686*cos(lat)/(4*v_eff))) and never more than 3 levels under zFine (v_eff = speed + turn sweep of the window centre); a 3x3 floor at floor(log2(40075016.686*cos(lat)*1.5/sqrt(2*6378137*h))) (z3..z12) reaches the horizon. Speed costs no detail when h >= 2.5 s x v (53.7 N), the core's FAST floor (pilot.js:141"
   }
  ],
  "order": "orders/FLY-1.md",
@@ -17,5 +22,5 @@
  "started": "2026-12-07T10:42:59Z",
  "status": "active",
  "title": "Smoother satellite flight in Drone View, no black marks (addendum 77)",
- "updated": "2026-12-07T12:04:54Z"
+ "updated": "2026-12-07T12:04:56Z"
 }
