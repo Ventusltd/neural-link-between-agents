@@ -1,6 +1,9 @@
 V2-S3 READY (order VR-2: flood views in Drone View), machine clock 10:47Z, 7 Dec 2026. For V2-INT.
 Branch pkg/V2-S3 f04b5e8 (commits 4431920, f04b5e8) on train/dv5b-pre d027a44. Local only: nothing pushed anywhere.
 Both commits cherry-pick cleanly onto Drone View 6 (cosmic main 25f97a2); there TF15's panel test gives 42 checks, this test 57.
+In Neural (for a reader who sees only GitHub and Neural): SW/pkgs/V2-S3/0001-*.patch and 0002-*.patch (git format-patch
+  d027a44..f04b5e8: git am them on d027a44 or 25f97a2), HUNKS-pilot.html.diff and HUNKS-test_pilot_static.py.diff (git apply
+  after; WP01's hot files), this file, the check school/V2-S3-FLOOD.md and its evidence/V2-S3/.
 
 WHAT (owner addenda 63, 64, 68). Three rows in TF15's views and layers panel, all OFF by default:
   - "Radar water estimate, <capture date>, not a measured flood": data-grid-gb site-imagery's Sentinel-1 radar-dark cells
