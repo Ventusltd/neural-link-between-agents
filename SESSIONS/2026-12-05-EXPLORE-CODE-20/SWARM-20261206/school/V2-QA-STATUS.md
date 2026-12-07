@@ -1,4 +1,4 @@
-V2-QA STATUS (VR-2 check lane)                                   updated 11:00Z 7 Dec (machine clock = GitHub clock)
+V2-QA STATUS (VR-2 check lane)                                   updated 11:13Z 7 Dec (machine clock = GitHub clock)
 
 LIVE: Drone View 5, generation 202612070246-a6ce9a7. Read from GitHub's runners at 10:03-10:07Z (sheet run 47796191236,
   target live = https://code.globalgrid2050.com/explore-code/pilot/): build.json sha a6ce9a7; 12/12 cells ok per engine.
@@ -50,9 +50,15 @@ Generation 202612070947-25f97a2. Link: https://code.globalgrid2050.com/explore-c
    lists "LiDAR substation massing" and "Dated views" as rows with state "not built" ("not in this release"), which is honest,
    but today's logs cannot show the panel (FOR-COORD's patch prints it). Dark navigator: unchanged in DV6 (V2-D's gap fix not
    in it). Satellite and credit unchanged from live.
+ADDENDUM 75 (overhead lines protected; coordinator's 10:51Z ruling holds the pointer for the owner's answer on TF2-4):
+   pictures above 2.5 km for the owner and the coordinator: run 47806996037 (V2-QA, 11:08Z), satellite sheet of live and DV6
+   at 5 km tilt 35, 12 km tilt 45 and 26 km tilt 60 at the four sites: 12/12 ok per target and engine, 0 page errors, credit
+   Esri. Its logs show the same tiles and dark share for live and DV6 (within 0.001): that metric cannot see thin lines, so
+   the difference TF2-4 makes (lines within 15 m of their route, not up to 154 m off) can only be seen in the contact sheets:
+   artifacts dv-sheet-chromium-mobile and dv-sheet-webkit of run 47806996037, files sheet-live-*.png and sheet-dv6-*.png.
 POINTER ADVICE for DV6: GREEN from V2-QA's checks. Conditions 1, 2 (V2-INT: guard ci.sh GREEN + cvaa GREEN on 25f97a2)
    and 3 hold; for 4, DV6's only new red (Chromium hyperjump) is an old intermittent: identical message FLAKY on 4c's fixed
-   rig, and it passed in the second run of DV6's tree. The pointer rule still needs the coordinator's ruling naming it.
+   rig, and it passed in the second run of DV6's tree. RULED 10:51Z: inherited intermittent, assigned to VEH-1, not blocking.
    V2-INT's pointer commit ptr/v2int-dv6 d507c6b carries the SHELL-1a shell-change record.
 
 === DARK VIEW BASELINES for V2-D's join fix (owner addendum 68 item 5), taken 10:52-10:59Z with today's workflow
