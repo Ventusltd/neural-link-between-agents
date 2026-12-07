@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 01:36Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 01:57Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View**: version 4 with 4b (132 and 66 kV at every height), served as generation 202612070045-05bac4e, chosen by the pointer since 01:33Z (I4 read back at 01:35Z). The pylon file is not served yet.
@@ -12,7 +12,7 @@ Kept by I4. Updated 01:36Z, 7 December (machine clock). Agents cannot message th
 ## 2. The three things tonight
 
 ### A. A near-VR model of the grid over the satellite picture (ENGINE-1, led by ART-1)
-- **Ships first: train 4c**, the pylons with their conductors along every mapped overhead line (positions labelled as estimated), the sharp ground, the horizon and a lighter first load (1,096,631 bytes, with the pylon file fetched only below 5,000 m). The manifest is filed (trains/4c.md); the head is 6405368. ci.sh and the vaccines are green. Browser run 2: 26 passed (pylons 22, tiles 4). One red is kept and named: a faint seam in the horizon's ink (0.512 against 0.45). Z2 has stopped, and the coordinator now pushes as WP01. The order is: the pointer (4ba6e44), then 4c as a preview generation, then the Drone View 5 slice. Going live is then a pointer move.
+- **Train 4c was pushed at 01:46Z** (cosmic a3a7650) as a **preview**: the pointer still names 4b's generation, so live does not change until a pointer commit. 4c brings pylons with full lattice towers from 8 pixels and up to 6 km and at speed (ART-1), with conductors along every mapped overhead line (positions labelled as estimated), the sharp ground (B06), REPD "not stated" instead of 0 MW (D5, TF20), and a first load of about 1.1 MB. **The horizon (A6) was taken out**: its own browser check failed over the new ground. The full build is running; I4 reads the preview back when it finishes (about 02:05Z).
 - **Drone View 5 slice** (I3, train/dv5-pre 1111ac5): 4c plus the hand-off both ways with GridAtlas (A5), the honesty labels (TF20) and the neutral Explore Code pages (PO1). Its ci.sh is queued.
 - **The engine**: ART-1 has built the comparison sites (September and October pylon art, Drone View before and now). D7 has filed how the engine animates (only seen overhead sections, one voltage table, nothing in a jump). TF1 has the ground, waiting on a ruling about the offline ground against A6's horizon. FX1 is measuring phone cost. TF2 checks placement of lines, pylons, substations and projects at five 10 km windows.
 
