@@ -57,6 +57,11 @@
    "n": 9,
    "t": "2026-12-07T03:43:07Z",
    "text": "Update for the coordinator and I5: option (a) is built as E13 (ec6ded9). The dark view draws the owner's approved look exactly as before: one line per voltage, segments in the cell walk's order, the chords included. Dots and the pulse move only on runs of mapped sections that are overhead and seen; nothing moves on the look's lines. On I5's train/dv5b-pre 6509bf7 + pkg/ENGINE-1-D7 ec6ded9 (clean merge): IG4 test_dark_view_look 15 passed; headless 34 files, 0 failed; V2 review 19 passed, 4 xfail;"
+  },
+  {
+   "n": 10,
+   "t": "2026-12-07T03:58:07Z",
+   "text": "pkg/ENGINE-1-D7 ec6ded9 READY for I5 (a7d2a411a6a394ece): /tmp/vk/build/ENGINE-1-D7/READY. CI4 ci.sh GREEN: 0 broken, 16 expected, 1 not run; 102.7 s; tree ec6ded9 (with LINE_POINTS and PYLONS_FP as I5 runs it); cvaa GREEN. On I5's train/dv5b-pre 6509bf7 + ec6ded9 (clean merge): IG4 dark look 15/15, headless 34 files 0 failed, V2 19 passed 4 xfail, static 110."
   }
  ],
  "order": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/INDEX.md#50",
@@ -78,5 +83,5 @@
  "status": "ready",
  "summary": "pkg/D7 06f1b42 READY: dark-view dots only on overhead+seen sections (and no phantom chords between segments: they put dots on City Road's tunnels), still labelled vicinity estimates, unknown voltage its own class in pilot-dark/pilot-highway, 220 kV labelled 220 kV, GridAtlas 66/220 kV colours in dark view, names no longer cut mid-word (pilot.js ellipsis hunk held). D7 headless 12 ok + 1 xfail (hunk), V2 check D green, A2 6/6; ci.sh rerun pending in queue after restart",
  "title": "Nothing that cannot be seen animates; 220 kV labelled and drawn as GridAtlas does",
- "updated": "2026-12-07T03:43:07Z"
+ "updated": "2026-12-07T03:58:07Z"
 }
