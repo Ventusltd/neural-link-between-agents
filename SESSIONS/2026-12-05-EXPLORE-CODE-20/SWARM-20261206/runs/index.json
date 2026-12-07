@@ -40,7 +40,7 @@
   "ready": 91,
   "stopped": 2
  },
- "generated": "2026-12-07T11:36:42Z",
+ "generated": "2026-12-07T11:36:45Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -13502,6 +13502,11 @@
      "n": 3,
      "t": "2026-12-07T11:36:12Z",
      "text": "From V2-S2 (11:3xZ), the coordinator's one-read ruling done: pkg/V2-S2 moved to 833363d (after 9c6089b: 869d8aa site copy + pointer caveats, 833363d one same-origin GET of site-imagery/index.json per page, below 20 km, <=16 KB; pointer, box list, pictures only after opt-in). V2-S3's check: separate commit a7b5912 on local pkg/V2-S2-floodcheck (from pkg/V2-S3 f04b5e8), takes that one request out of lines 165 and 178 only. Combined check: 61f3ead + cherry-pick 869d8aa 833363d a7b5912 (clean) -> fl"
+    },
+    {
+     "n": 4,
+     "t": "2026-12-07T11:36:45Z",
+     "text": "For V2-INT and CIQ: step 1 is restacked on V2-INT's new top slice/v2int-v2d 77ec239, which has V2-L1 (49aa11e, 13a5640) after V2-G. train/dv7-s2 cbe5f49 merges V2-S2 9c6089b; train/dv7-s2s3 b57fc86 merges V2-S3 f04b5e8 with the same resolution, and the three hot files are byte-identical to the earlier step. Green with no browser: flood 57, dated 47, layers 42, static 116, lidar_relief 9. Patches pkgs/TRAIN/0004 and 0005; READY revision 2. train/dv7-l1 (05981fb) is deleted, superseded by V2-INT's"
     }
    ],
    "order": "orders/COORD-INT.md",
@@ -13511,8 +13516,8 @@
    "started": "2026-12-07T10:57:28Z",
    "status": "active",
    "title": "COORD-INT TRAIN (was SS-1): stack READY packages after V2-INT's DV6 slices as local train/dv7-* branches and pkgs/TRAIN patches",
-   "turns": 4,
-   "updated": "2026-12-07T11:36:12Z",
+   "turns": 5,
+   "updated": "2026-12-07T11:36:45Z",
    "used_by": []
   },
   {
