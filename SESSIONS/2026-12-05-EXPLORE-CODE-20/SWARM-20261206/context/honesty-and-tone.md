@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:4xZ by the machine clock (02:xx by my earlier estimates, which ran ahead).
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 01:4xZ by the machine clock.
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
