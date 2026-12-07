@@ -1,0 +1,27 @@
+READY: LIDAR-1 (LiDAR relief layer and measured-ground label; for I3, train 4c / Drone View 5)
+Branch pkg/LIDAR-1 @ 3d7d9ae, on train/4c-pre 62f03fb (as the coordinator asked). Not pushed.
+Files: tools/explore/theme/pilot-lidar.js (+96/-7), tools/explore/theme/headless/test_lidar_relief.mjs (new).
+No hot file touched. Hunks wanted: none in this package. The data comes from the separate workflow branch
+pkg/LIDAR-1-UNPACK @ 3ccc464 (explore-code.yml, for the coordinator to push; /tmp/vk/build/LIDAR-1-UNPACK/READY).
+
+What the owner gets (inside TR06, Cleve Hill, after the arrival countdown turns LiDAR on):
+- layer 'lidar-relief': a hillshade of the same EA 1 m heights laid over the satellite picture, so the sea wall, dykes and
+  drains show; Satellite view only, below 3,000 m; flat ground and no data stay clear; nothing fetched of its own.
+- credit line: "Measured ground, Environment Agency LiDAR 1 m, survey years vary (composite): not verified against today's
+  site · Contains Environment Agency information ..." (TR06's sources.json has no year; never an invented one; with
+  survey_years in an index it says "survey 2019-2022" etc.).
+- fix: a failed LiDAR tile waits 60 s before it is asked again (it was re-queued every 250 ms).
+Inherited and kept: heights draped through the core hook, the arrival countdown, ?lidar=0 and ?lidar=1, every other square.
+Nothing removed or degraded (rule 5). The default-on attempt (pkg/LIDAR-1-defaulton 03f8b6c) is NOT in this package.
+
+Tests:
+- node tools/explore/theme/headless/test_lidar_relief.mjs: "9 checks passed" here; on train/4c-pre 62f03fb it fails
+  ("FAIL the LiDAR relief layer exists and is visible by default").
+- node tools/explore/theme/headless/run.mjs: "12 files, 0 failed, 91.4 s in all".
+- pytest test_pilot_static.py + no-browser tests of test_pilot_lidar.py and test_pilot_arrival.py: "107 passed".
+- ci.sh CI_PRIORITY=3: queued at 01:19Z behind 15 (log /tmp/vk/build/LIDAR-1/runs/ci2.log); result not in yet.
+- Browser: not run (no slot used). Pixels, blending and frame time need the browser: PF1 to measure frame time at
+  390x844 inside TR06 with LiDAR on (the layer draws at most ~11 tiles x 8 textured triangles a frame; each tile shaded
+  once, about 65,000 cells).
+If it cannot pass: Drone View 5's note says only "measured ground heights at Cleve Hill".
+Way back: drop 3d7d9ae (the layer and label go; heights stay as on train/4c-pre).
