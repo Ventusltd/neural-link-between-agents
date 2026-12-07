@@ -1,0 +1,350 @@
+From f04b5e8759a97445928cc191b4c347d6a194a76f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:12:45 +0000
+Subject: [PATCH 2/2] Drone View flood views: GeometryCollection members drawn,
+ zones filled without chunk outlines, the zones licence with its source, and
+ the panel faces in the radar label (V2-S3, the coordinator's findings from
+ V2-S1's check)
+
+- Flood zones: a GeometryCollection's Polygon and MultiPolygon members are drawn and counted (nested ones too; lines and
+  points are not areas). Two such features at Cleve Hill hold 17 ha of zone 3; on the real file the zone 3 count goes
+  from 173 to 175. Fills only: the EA serves its zones in grid chunks, so no outline is drawn round each chunk.
+- Licence: the Environment Agency's own data.gov.uk record "Flood Map for Planning - Flood Zones" names the Open
+  Government Licence and gives the attribution "(c) Environment Agency copyright and/or database right 2025. All rights
+  reserved."; both are said with that source, only for a view whose source is that dataset's OGC API address. Any other
+  source reads "licence unconfirmed", with what the build recorded ("not stated by the service").
+- Radar water estimate: its words name solar panel faces among what shows dark; the Cleve Hill picture of 6 Dec 2026
+  (and only it, by view id) carries what was checked by eye: about 9 ha of its radar-dark cells are specks on the farm's
+  panel blocks, panel faces, not water (V2-S1 about 900 cells, V2-S3 990 within the farm's extent); on screen as a third
+  caption line and in the credit line. The row gives the capture time from the scene id (17:40 UTC: a tidal channel
+  shows the tide of that hour), and zones say "modelled by the EA" where every feature says so.
+Test: headless/test_flood_views.mjs, 56 checks. New checks red before: the GeometryCollection check fails with the
+collection branch taken out ("areas: 1 in zone 3"), and the licence-unconfirmed and one-picture-only caveat checks.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_flood_views.mjs       | 76 +++++++++++++-----
+ tools/explore/theme/pilot-flood.js            | 78 +++++++++++++++----
+ 2 files changed, 118 insertions(+), 36 deletions(-)
+
+diff --git a/tools/explore/theme/headless/test_flood_views.mjs b/tools/explore/theme/headless/test_flood_views.mjs
+index 0975e85..ace5622 100644
+--- a/tools/explore/theme/headless/test_flood_views.mjs
++++ b/tools/explore/theme/headless/test_flood_views.mjs
+@@ -41,27 +41,32 @@ const BOX = { crs: 'EPSG:27700', size_m: 5000, bounds_bng: [600560, 161500, 6055
+ const CENTRE = { lat: BOX.centre_lat, lon: BOX.centre_lon };
+ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');   // 1 x 1 (the harness decodes no picture)
+ const ZONES = { type: 'FeatureCollection', features: [
+-  { type: 'Feature', properties: { collection: 'Flood_Zones_2_3_Rivers_and_Sea', flood_zone: 'FZ3' }, geometry: { type: 'Polygon', coordinates: [[[0.885, 51.348], [0.946, 51.348], [0.946, 51.359], [0.885, 51.359], [0.885, 51.348]]] } },
+-  { type: 'Feature', properties: { collection: 'Flood_Zones_2_3_Rivers_and_Sea', flood_zone: 'FZ2' }, geometry: { type: 'Polygon', coordinates: [[[0.89, 51.33], [0.93, 51.33], [0.93, 51.345], [0.89, 51.345], [0.89, 51.33]]] } }] };
++  { type: 'Feature', properties: { collection: 'Flood_Zones_2_3_Rivers_and_Sea', flood_source: 'sea', flood_zone: 'FZ3', origin: 'modelled' }, geometry: { type: 'Polygon', coordinates: [[[0.885, 51.348], [0.946, 51.348], [0.946, 51.359], [0.885, 51.359], [0.885, 51.348]]] } },
++  { type: 'Feature', properties: { collection: 'Flood_Zones_2_3_Rivers_and_Sea', flood_source: 'river', flood_zone: 'FZ2', origin: 'modelled' }, geometry: { type: 'Polygon', coordinates: [[[0.89, 51.33], [0.93, 51.33], [0.93, 51.345], [0.89, 51.345], [0.89, 51.33]]] } },
++  // as the build's clip to the box leaves two at Cleve Hill (V2-S1): a GeometryCollection, a zone 3 polygon beside a stray line
++  { type: 'Feature', properties: { collection: 'Flood_Zones_2_3_Rivers_and_Sea', flood_source: 'river and sea', flood_zone: 'FZ3', origin: 'modelled' }, geometry: { type: 'GeometryCollection', geometries: [
++    { type: 'LineString', coordinates: [[0.88, 51.32], [0.885, 51.321]] }, { type: 'Polygon', coordinates: [[[0.90, 51.32], [0.92, 51.32], [0.92, 51.328], [0.90, 51.328], [0.90, 51.32]]] }] } }] };
++const EA_FMFP = 'https://environment.data.gov.uk/spatialdata/flood-map-for-planning-flood-zones/ogc/features/v1';
+ const sha = b => crypto.createHash('sha256').update(b).digest('hex');
+-function makeSite({ pngSha = null, flood = true } = {}) {
++function makeSite({ pngSha = null, flood = true, zonesSource = EA_FMFP, waterDate = '2026-12-06' } = {}) {
++  const wd = waterDate.replace(/-/g, ''), wfile = 's1/water-estimate-' + wd + '.png';
+   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flood-views-')), s = path.join(dir, 'repd-6502');
+   fs.mkdirSync(path.join(s, 's1'), { recursive: true }); fs.mkdirSync(path.join(s, 'flood'), { recursive: true });
+   const zb = Buffer.from(JSON.stringify(ZONES));
+-  fs.writeFileSync(path.join(s, 's1', 'water-estimate-20261206.png'), PNG); fs.writeFileSync(path.join(s, 'flood', 'flood-zones.geojson'), zb);
++  fs.writeFileSync(path.join(s, wfile), PNG); fs.writeFileSync(path.join(s, 'flood', 'flood-zones.geojson'), zb);
+   const views = [
+-    { id: 'site:repd-6502:s1water:2026-12-06', kind: 'radar-water', title: 'Possible standing water from radar, 6 Dec 2026 (an estimate)', state: 'available', how: 's1/water-estimate-20261206.png on the box grid',
+-      date: '2026-12-06', date_kind: 'capture', live: false, files: ['s1/water-estimate-20261206.png'], licence: 'CC-BY-4.0', credit: 'Contains modified Copernicus Sentinel data 2026',
+-      source: { collection: 'sentinel-1-rtc', item: 'S1C_IW_GRDH_1SDV_20261206T174028_20261206T174053_010657_015508_rtc', platform: 'sentinel-1c' }, notes: [] },
++    { id: 'site:repd-6502:s1water:' + waterDate, kind: 'radar-water', title: 'Possible standing water from radar (an estimate)', state: 'available', how: wfile + ' on the box grid',
++      date: waterDate, date_kind: 'capture', live: false, files: [wfile], licence: 'CC-BY-4.0', credit: 'Contains modified Copernicus Sentinel data 2026',
++      source: { collection: 'sentinel-1-rtc', item: 'S1C_IW_GRDH_1SDV_' + wd + 'T174028_' + wd + 'T174053_010657_015508_rtc', platform: 'sentinel-1c' }, notes: [] },
+     { id: 'site:repd-6502:floodzones', kind: 'flood-zones', title: 'Environment Agency flood zones (planning context, not an event): 2 areas in the box', state: flood ? 'available' : 'failed', how: 'flood/flood-zones.geojson',
+-      date: '2026-12-07', date_kind: 'retrieved (the dataset\'s own date is as the EA states)', live: false, files: ['flood/flood-zones.geojson'], licence: 'not stated by the service', credit: 'Environment Agency, Flood Map for Planning - Flood Zones', notes: ['England only'] },
++      date: '2026-12-07', date_kind: 'retrieved (the dataset\'s own date is as the EA states)', live: false, files: ['flood/flood-zones.geojson'], licence: 'not stated by the service', credit: 'Environment Agency, Flood Map for Planning - Flood Zones', notes: ['England only'], source: zonesSource },
+     { id: 'site:repd-6502:floodnow', kind: 'flood-snapshot', title: 'Flood warnings and river levels as of 2026-12-07 03:23 UTC (not live): 0 warnings in force, 1 station within 5 km', state: 'available',
+       how: 'flood/flood-snapshot.json', date: '2026-12-07T03:23:10Z', date_kind: 'retrieved', live: false, files: [], licence: 'Open Government Licence v3.0', credit: 'Environment Agency', notes: [] }];
+   const man = { schema: 'data-grid-gb.site-imagery.v1', version: '0.1.0', not_live: true, generated_utc: '2026-12-07T03:23:10Z',
+     label: 'Dated pictures of a 5 x 5 km box; not live; not a survey; patterns at 10 m, not individual panels',
+     site: { id: 'repd-6502', repd_ref: '6502', name: 'Cleve Hill Solar Park' }, box: BOX,
+     sentinel1: { water: { share_radar_dark: 0.1096, valid_cells: 250000, rule: 'VV backscatter < -18 dB, an estimate' } },
+-    files: { 's1/water-estimate-20261206.png': { sha256: pngSha || sha(PNG), bytes: PNG.length }, 'flood/flood-zones.geojson': { sha256: sha(zb), bytes: zb.length } }, views };
++    files: { [wfile]: { sha256: pngSha || sha(PNG), bytes: PNG.length }, 'flood/flood-zones.geojson': { sha256: sha(zb), bytes: zb.length } }, views };
+   fs.writeFileSync(path.join(s, 'manifest.json'), JSON.stringify(man));
+   fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ schema: 'data-grid-gb.site-imagery-index.v1', not_live: true, generated_utc: '2026-12-07T03:25:11Z',
+     sites: [{ id: 'repd-6502', repd_ref: '6502', manifest: 'repd-6502/manifest.json', manifest_sha256: sha(fs.readFileSync(path.join(s, 'manifest.json'))), box_bounds_wgs84: BOX.bounds_wgs84,
+@@ -72,7 +77,7 @@ const EA = /environment\.data\.gov\.uk\/flood-monitoring\/id\/floods/;
+ const siteRoutes = dir => [
+   { url: '/site-imagery/index.json', file: path.join(dir, 'index.json') },
+   { url: '/site-imagery/repd-6502/manifest.json', file: path.join(dir, 'repd-6502', 'manifest.json') },
+-  { url: '/site-imagery/repd-6502/s1/water-estimate-20261206.png', file: path.join(dir, 'repd-6502', 's1', 'water-estimate-20261206.png') },
++  { url: /\/site-imagery\/repd-6502\/s1\/water-estimate-\d{8}\.png$/, file: path.join(dir, 'repd-6502', 's1', fs.readdirSync(path.join(dir, 'repd-6502', 's1'))[0]) },
+   { url: '/site-imagery/repd-6502/flood/flood-zones.geojson', file: path.join(dir, 'repd-6502', 'flood', 'flood-zones.geojson') }];
+ // a 400 kV line and a substation across the box, so the frame has the grid to keep
+ const GA = fixtures({ 'grid_400kv.geojson': [lineFeature('Fixture 400 across the box', 400, [[51.33, 0.86], [51.345, 0.92], [51.36, 0.97]])],
+@@ -183,7 +188,10 @@ if (fs.existsSync(MODULE)) {
+   rows = b.eval(ROWS);
+   t.ok('over the box, the radar row carries its capture date: "Radar water estimate, 6 Dec 2026, not a measured flood"', () => {
+     const r = row(rows, 'flood:water'); assert.match(r.text, /^Radar water estimate, 6 Dec 2026, not a measured flood: Sentinel-1 radar-dark cells \(VV below -18 dB\), estimated/, r.text);
+-    assert.equal(r.state, 'off'); assert.match(r.text, /11 % of the box radar-dark/, r.text); });
++    assert.equal(r.state, 'off'); assert.match(r.text, /11 % of the box radar-dark · captured 17:40 UTC: water that comes and goes, such as a tide, is shown as it was then/, r.text);
++    assert.match(r.text, /solar panel faces and radar shadow all show dark/, r.text); });
++  t.ok('this checked picture says what the check found: about 9 ha of its radar-dark cells are panel faces, not water', () => assert.match(row(rows, 'flood:water').text,
++    /about 9 ha of its radar-dark cells are specks on the farm’s panel blocks: panel faces, not water; most of the rest is the tidal Swale \(checked by eye, V2-S1 and V2-S3, 7 Dec 2026\)/));
+   t.ok('the build\'s "as of" snapshot is never shown as the warnings', () => rows.forEach(r => assert.ok(!/as of|0 warnings|not live\)/.test(r.text), r.text)));
+   t.ok('no picture is fetched until a view is switched on', () => assert.deepEqual(b.requests(/site-imagery\/.*\.(png|geojson)/), []));
+   const base = b.frames(1).shot();
+@@ -206,9 +214,9 @@ if (fs.existsSync(MODULE)) {
+     const clips = s.select({ layer: 'flood-water', op: 'clip' }); assert.ok(clips.length >= 2);
+     clips.forEach(c => (c.pts || []).forEach(p => assert.ok(insideQuad(p, quad), JSON.stringify(p) + ' outside ' + JSON.stringify(quad.map(q => [Math.round(q.x), Math.round(q.y)]))))); });
+   const words = sh => sh.texts({ layer: FLOOD }).map(c => c.text);
+-  t.ok('its label on screen, in two lines a phone can hold: "Radar water estimate, 6 Dec 2026," / "not a measured flood"', () => assert.deepEqual(words(s), ['Radar water estimate, 6 Dec 2026,', 'not a measured flood']));
++  t.ok('its label on screen, in lines a phone can hold: "Radar water estimate, 6 Dec 2026," / "not a measured flood" / the panel faces', () => assert.deepEqual(words(s), ['Radar water estimate, 6 Dec 2026,', 'not a measured flood', 'about 9 ha of panel faces read as water']));
+   t.ok('the label sits on the screen, clear of the top bar and the bottom controls', () => s.texts({ layer: FLOOD }).forEach(c => assert.ok(c.x >= 8 && c.y >= 96 && c.y <= 844 - 140, JSON.stringify([c.text, c.x, c.y]))));
+-  t.ok('the credit line says it too, with "Contains modified Copernicus Sentinel data 2026"', () => assert.match(b.eval(() => document.getElementById('credit').textContent), /Radar water estimate, 6 Dec 2026, not a measured flood · Contains modified Copernicus Sentinel data 2026/));
++  t.ok('the credit line says it too, with the panel faces and "Contains modified Copernicus Sentinel data 2026"', () => assert.match(b.eval(() => document.getElementById('credit').textContent), /Radar water estimate, 6 Dec 2026, not a measured flood · about 9 ha of panel faces read as water · Contains modified Copernicus Sentinel data 2026/));
+   t.ok('the box\'s edge is drawn, still (dashed, never animated)', () => assert.ok(s.select({ layer: 'flood-water', op: 'stroke' }).some(c => c.dash), 'no dashed outline'));
+   t.ok('switched on, every other layer draws exactly as before, its labels included', () => {
+     const keep = c => !FLOOD.test(c.layer) && c.op !== 'clip';
+@@ -217,19 +225,25 @@ if (fs.existsSync(MODULE)) {
+ 
+   // ---------------------------------------------------------------- the zones
+   // an instrument round the context's own fill (as a browser test would wrap it): the colours filled on any canvas but the page's
+-  b.eval(() => { var P2 = CanvasRenderingContext2D.prototype, f = P2.fill; window.__offFills = []; P2.fill = function () { if (this.canvas && this.canvas.id !== 'pv') window.__offFills.push(String(this.fillStyle)); return f.apply(this, arguments); }; return 1; });
++  b.eval(() => { var P2 = CanvasRenderingContext2D.prototype, f = P2.fill, k = P2.stroke; window.__offFills = []; window.__offStrokes = 0;
++    P2.fill = function () { if (this.canvas && this.canvas.id !== 'pv') window.__offFills.push(String(this.fillStyle)); return f.apply(this, arguments); };
++    P2.stroke = function () { if (this.canvas && this.canvas.id !== 'pv') window.__offStrokes++; return k.apply(this, arguments); }; return 1; });
+   b.click('[data-p-site-view="flood:zones"]');
+   settle(b, () => (PILOT.flood.status().pictures['flood-zones'] || {}).state === 'ready', 'the zones');
+-  const made = b.eval(() => window.__offFills.slice());
++  const made = b.eval(() => window.__offFills.slice()), madeStrokes = b.eval(() => window.__offStrokes);
+   rows = b.eval(ROWS); s = b.frames(1).shot();
+   t.ok('zones on: drawn inside the box, counted by zone, with the date they were retrieved', () => {
+-    const r = row(rows, 'flood:zones'); assert.equal(r.state, 'on', r.text); assert.match(r.text, /drawn inside the box · 1 zone 3, 1 zone 2 · retrieved 7 Dec 2026/, r.text); });
++    const r = row(rows, 'flood:zones'); assert.equal(r.state, 'on', r.text); assert.match(r.text, /drawn inside the box · areas: 2 in zone 3, 1 in zone 2 · modelled by the EA · retrieved 7 Dec 2026/, r.text); });
++  t.ok('a GeometryCollection\'s polygon is drawn and counted (its stray line is not an area)', () => assert.deepEqual(made, ['#9cc8f0', '#2f6fd6', '#2f6fd6'], 'zone 2 first, then both zone 3 polygons over it: ' + JSON.stringify(made)));
++  t.ok('fills only: no outline round the EA\'s grid chunks', () => assert.equal(madeStrokes, 0));
++  t.ok('the licence, with its source: the EA\'s own data.gov.uk record names the Open Government Licence; the attribution as the EA gives it', () => {
++    assert.match(row(rows, 'flood:zones').text, /licence: Open Government Licence, as named on the Environment Agency’s data\.gov\.uk record “Flood Map for Planning - Flood Zones” \(read 6 Dec 2026\)/);
++    assert.match(b.eval(() => document.getElementById('credit').textContent), /EA Flood Map for Planning zones, not a live flood · © Environment Agency copyright and\/or database right 2025\. All rights reserved\. · licence: Open Government Licence, as named on/); });
+   t.ok('zone 3 and zone 2 are filled in their own colours on the zones picture, which is then laid on the ground', () => {
+-    assert.deepEqual(made, ['#9cc8f0', '#2f6fd6'], 'zone 2 first, then zone 3 over it');
+     assert.ok(s.select({ layer: 'flood-zones', op: 'drawImage' }).some(c => /^canvas:off:/.test(c.src)), 'no zones picture on the page canvas'); });
+   t.ok('its label on screen and in the credit line: "EA Flood Map for Planning zones, not a live flood"', () => {
+-    assert.deepEqual(words(s), ['EA Flood Map for Planning zones,', 'not a live flood', 'Radar water estimate, 6 Dec 2026,', 'not a measured flood']);
+-    assert.match(b.eval(() => document.getElementById('credit').textContent), /EA Flood Map for Planning zones, not a live flood · Contains Environment Agency information/); });
++    assert.deepEqual(words(s), ['EA Flood Map for Planning zones,', 'not a live flood', 'Radar water estimate, 6 Dec 2026,', 'not a measured flood', 'about 9 ha of panel faces read as water']);
++    assert.match(b.eval(() => document.getElementById('credit').textContent), /EA Flood Map for Planning zones, not a live flood · © Environment Agency copyright and\/or database right 2025\. All rights reserved\./); });
+ 
+   // ---------------------------------------------------------------- above 25 km and away from the box
+   b.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 30000, pitch: -1.45, hold: true }); b.run(1200);
+@@ -274,6 +288,30 @@ if (fs.existsSync(MODULE)) {
+     await t.done(bad);
+   }
+ 
++  // ---------------------------------------------------------------- a zones file from any other source: its licence is said to be unconfirmed
++  {
++    const u = open({ routes: siteRoutes(makeSite({ zonesSource: 'https://example.org/another-zones-service' })) });
++    u.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 1800, pitch: -1.45, hold: true }); u.run(400);
++    openMenu(u); u.click('[data-p-site-view="flood:zones"]');
++    settle(u, () => (PILOT.flood.status().pictures['flood-zones'] || {}).state === 'ready', 'the zones from another source');
++    t.ok('zones from another source: "licence unconfirmed", with what the build recorded, on the row and in the credit line', () => {
++      assert.match(row(u.eval(ROWS), 'flood:zones').text, /licence unconfirmed \(the build recorded: not stated by the service\)/);
++      const cr = u.eval(() => document.getElementById('credit').textContent);
++      assert.match(cr, /not a live flood · Environment Agency, Flood Map for Planning - Flood Zones · licence unconfirmed/); assert.ok(!/Open Government Licence/.test(cr), cr); });
++    await t.done(u);
++  }
++  // ---------------------------------------------------------------- what was checked by eye belongs to that one picture
++  {
++    const o2 = open({ routes: siteRoutes(makeSite({ waterDate: '2026-12-18' })) });
++    o2.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 1800, pitch: -1.45, hold: true }); o2.run(400);
++    openMenu(o2); o2.click('[data-p-site-view="flood:water"]');
++    settle(o2, () => (PILOT.flood.status().pictures['radar-water'] || {}).state === 'ready', 'a later radar picture');
++    t.ok('a later radar picture of the same box carries the general words, not the 9 ha found on the 6 Dec one', () => {
++      const r = row(o2.eval(ROWS), 'flood:water'); assert.match(r.text, /^Radar water estimate, 18 Dec 2026, not a measured flood: /); assert.ok(!/9 ha/.test(r.text), r.text);
++      assert.deepEqual(o2.frames(1).shot().texts({ layer: FLOOD }).map(c => c.text), ['Radar water estimate, 18 Dec 2026,', 'not a measured flood']); });
++    await t.done(o2);
++  }
++
+   // ---------------------------------------------------------------- EA warnings: live only, with their time; not reached says none is shown
+   for (const [what, ea, expect] of [
+     ['the service answers with none in force', { url: EA, json: { items: [{ severity: 'Warning no Longer in Force', severityLevel: 4, description: 'Old area', timeRaised: '2026-12-06T08:00:00' }] } }, /^on$/],
+diff --git a/tools/explore/theme/pilot-flood.js b/tools/explore/theme/pilot-flood.js
+index 529dc71..710e0af 100644
+--- a/tools/explore/theme/pilot-flood.js
++++ b/tools/explore/theme/pilot-flood.js
+@@ -46,13 +46,27 @@
+   var MESH_MAX = 8;         // from pilot-lidar.js RELIEF.mesh (2 a tile): at most 8 x 8 cells over the whole box
+   var CELL_PX = 180;        // one mesh cell per 180 screen pixels of the box's span, so perspective stays close
+   var CREDIT_S1 = 'Contains modified Copernicus Sentinel data';
+-  var CREDIT_EA = 'Contains Environment Agency information © Environment Agency and/or database right';
++  // The flood zones' licence, from the Environment Agency's own published metadata: its data.gov.uk record "Flood Map for
++  // Planning - Flood Zones" (publisher Environment Agency; last updated 22 Oct 2026; read 6 Dec 2026, the copy the fetch tool
++  // keeps) names the licence "Open Government Licence", says "Use of this data is subject to the licence identified", gives
++  // the attribution statement below, and lists this very OGC API address. The Defra Data Services Platform record (the same
++  // dataset id, 04532375-a198-476e-985e-0579a0a11b47) gives the same attribution and names no licence in its text. The build
++  // recorded "not stated by the service". So the licence is said with its source, and only for a view whose source is this
++  // address; any other source reads "licence unconfirmed".
++  var EA_FMFP = 'https://environment.data.gov.uk/spatialdata/flood-map-for-planning-flood-zones/ogc/features/v1';
++  var EA_FMFP_LICENCE = 'Open Government Licence, as named on the Environment Agency\u2019s data.gov.uk record \u201cFlood Map for Planning - Flood Zones\u201d (read 6 Dec 2026)';
++  var EA_FMFP_ATTRIB = '\u00a9 Environment Agency copyright and/or database right 2025. All rights reserved.';
++  // what a person checked by eye on one product (its view id names the box and the capture date, so it never carries over to
++  // another picture): V2-S1 counted about 900 radar-dark cells on Cleve Hill's panel blocks, V2-S3 990 within the farm's
++  // extent on the same picture, against 92 % of all its radar-dark cells in the Swale north of the sea wall
++  var CHECKED = {
++    'site:repd-6502:s1water:2026-12-06': { line: 'about 9 ha of panel faces read as water', note: 'about 9 ha of its radar-dark cells are specks on the farm\u2019s panel blocks: panel faces, not water; most of the rest is the tidal Swale (checked by eye, V2-S1 and V2-S3, 7 Dec 2026)' }
++  };
+   var CREDIT_EA_LIVE = 'this uses Environment Agency flood and river level data from the real-time data API (Beta)';
+   var IDS = ['flood:water', 'flood:zones', 'flood:warnings'];
+   // colours: the radar picture keeps the build's own blue (40,140,255, s1.py water_rgba); the zones follow the EA map's
+   // convention, darker for zone 3; all are laid at part alpha so the ground and the lines stay readable
+   var ZONE_FILL = { '3': '#2f6fd6', '2': '#9cc8f0', unknown: '#a7b4c4' };
+-  var ZONE_EDGE = { '3': '#7fb2ff', '2': '#d6ebff', unknown: '#dfe6ee' };
+   var OUTLINE = 'rgba(214,235,255,0.75)', LABEL_COL = '#d6ebff';
+ 
+   // ---------------------------------------------------------------- small pure helpers (exported for tests)
+@@ -207,34 +221,48 @@
+         if (!fc || !Array.isArray(fc.features)) throw new Error('not GeoJSON');
+         var bnd = b.man.box && b.man.box.bounds_wgs84; if (!bnd || bnd.length !== 4) throw new Error('no box bounds');
+         var made = zonesPicture(fc, bnd, b.man.box.polygon_wgs84);
+-        pic.im = made.cv; pic.w = pic.h = ZONES_PX; pic.count = made.count; pic.sha = r.sha; pic.state = 'ready';
++        pic.im = made.cv; pic.w = pic.h = ZONES_PX; pic.count = made.count; pic.origins = made.origins; pic.collections = made.collections; pic.sha = r.sha; pic.state = 'ready';
+       }).catch(fail);
+     }
+   }
+-  // the zones, drawn once onto a picture over the box's lon/lat bounds, clipped to the box; zone 2, then zone 3 over it
++  // a geometry's polygons, each as its list of rings: Polygon, MultiPolygon, and the Polygon and MultiPolygon members of a
++  // GeometryCollection (the build's clip to the box leaves two at Cleve Hill holding 17 ha of zone 3, beside stray lines:
++  // V2-S1's check), nested collections included; lines and points are not areas and are left out
++  function polygonsOf(gm, depth) {
++    if (!gm || typeof gm !== 'object' || (depth | 0) > 8) return [];
++    if (gm.type === 'Polygon') return Array.isArray(gm.coordinates) ? [gm.coordinates] : [];
++    if (gm.type === 'MultiPolygon') return Array.isArray(gm.coordinates) ? gm.coordinates.slice() : [];
++    if (gm.type === 'GeometryCollection') return (gm.geometries || []).reduce(function (out, x) { return out.concat(polygonsOf(x, (depth | 0) + 1)); }, []);
++    return [];
++  }
++  // the zones, drawn once onto a picture over the box's lon/lat bounds and clipped to the box: zone 2 first, then zone 3
++  // over it. Fills only: the EA serves its zones in grid chunks, and an outline round each chunk would draw a grid that
++  // is not in the data. Each polygon is filled on its own (even-odd within its rings), so a hole never erases another.
+   function zonesPicture(fc, bnd, poly) {
+     var N = ZONES_PX, cv = D.createElement('canvas'); cv.width = cv.height = N;
+     var g = cv.getContext('2d'), w = bnd[0], s = bnd[1], e = bnd[2], n = bnd[3];
+     var X = function (lon) { return (lon - w) / (e - w) * N; }, Y = function (lat) { return (n - lat) / (n - s) * N; };
+-    var count = { '3': 0, '2': 0, unknown: 0 }, by = { '3': [], '2': [], unknown: [] };
++    var count = { '3': 0, '2': 0, unknown: 0 }, by = { '3': [], '2': [], unknown: [] }, origins = {}, collections = 0;
+     fc.features.forEach(function (f) {
+-      var gm = f && f.geometry; if (!gm) return;
+-      var polys = gm.type === 'Polygon' ? [gm.coordinates] : gm.type === 'MultiPolygon' ? gm.coordinates : null; if (!polys) return;
++      var gm = f && f.geometry, polys = polygonsOf(gm, 0); if (!polys.length) return;
++      if (gm.type === 'GeometryCollection') collections++;
+       var z = zoneOf(f.properties) || 'unknown'; count[z]++; by[z].push(polys);
++      var o = f.properties && f.properties.origin; if (o != null) origins[String(o)] = 1;
+     });
+     g.save();
+     if (poly && poly.length >= 4) { g.beginPath(); poly.forEach(function (c, i) { if (i) g.lineTo(X(c[0]), Y(c[1])); else g.moveTo(X(c[0]), Y(c[1])); }); g.closePath(); g.clip(); }
+     ['2', 'unknown', '3'].forEach(function (z) {
++      g.fillStyle = ZONE_FILL[z];
+       by[z].forEach(function (polys) {
+         polys.forEach(function (rings) {
+           g.beginPath();
+           (rings || []).forEach(function (ring) { (ring || []).forEach(function (c, i) { if (i) g.lineTo(X(c[0]), Y(c[1])); else g.moveTo(X(c[0]), Y(c[1])); }); g.closePath(); });
+-          g.fillStyle = ZONE_FILL[z]; g.fill('evenodd'); g.lineWidth = 2; g.strokeStyle = ZONE_EDGE[z]; g.stroke();
++          g.fill('evenodd');
+         });
+       });
+     });
+     g.restore();
+-    return { cv: cv, count: count };
++    return { cv: cv, count: count, origins: Object.keys(origins).sort(), collections: collections };
+   }
+   // the EA's real-time warnings near the box, read by this browser (each with its own time; levels 1 to 3 are in force)
+   function askLive(b) {
+@@ -343,6 +371,11 @@
+ 
+   function waterLabel(v) { var d = humanDate(v && v.date); return 'Radar water estimate, ' + (d || 'capture date not stated') + ', not a measured flood'; }
+   var ZONES_LABEL = 'EA Flood Map for Planning zones, not a live flood';
++  function zonesLicence(v) {   // confirmed only for the EA's Flood Map for Planning address; otherwise said as unconfirmed, with what the build recorded
++    if (v && v.source === EA_FMFP) return 'licence: ' + EA_FMFP_LICENCE;
++    return 'licence unconfirmed' + (v && v.licence ? ' (the build recorded: ' + v.licence + ')' : '');
++  }
++  function zonesCredit(v) { return (v && v.source === EA_FMFP ? EA_FMFP_ATTRIB : (v && v.credit) || 'Environment Agency') + ' · ' + zonesLicence(v); }
+   function yearOf(v) { var m = /^(\d{4})/.exec(String((v && v.date) || '')); return m ? m[1] : null; }
+ 
+   function drawZones(g, v) {   // order 5, the first of the two each frame: the triangle count and the captions start here
+@@ -353,7 +386,7 @@
+       drawn.zones = drawPicture(g, v, pic.im, pic.w, pic.h, boundsCorners(bnd), 0.42);
+       if (drawn.zones && c) { outline(g, v, c); caption(v, c, ['EA Flood Map for Planning zones,', 'not a live flood']); }
+     }
+-    credit('flood-zones', drawn.zones ? ZONES_LABEL + ' · ' + CREDIT_EA : null);
++    credit('flood-zones', drawn.zones ? ZONES_LABEL + ' · ' + zonesCredit(b && viewOf(b, 'flood-zones')) : null);
+   }
+   function drawWater(g, v) {
+     drawn.water = false;
+@@ -362,11 +395,16 @@
+       var c = corners(b.man);
+       if (c) {
+         drawn.water = drawPicture(g, v, pic.im, pic.w, pic.h, c, 0.9);
+-        if (drawn.water) { if (!drawn.zones) outline(g, v, c); caption(v, c, ['Radar water estimate, ' + (humanDate(wv && wv.date) || 'capture date not stated') + ',', 'not a measured flood']); }
++        if (drawn.water) {
++          if (!drawn.zones) outline(g, v, c);
++          var ckl = wv && CHECKED[wv.id];
++          caption(v, c, ['Radar water estimate, ' + (humanDate(wv && wv.date) || 'capture date not stated') + ',', 'not a measured flood'].concat(ckl ? [ckl.line] : []));
++        }
+       }
+     }
+     var yr = yearOf(wv);
+-    credit('flood-water', drawn.water ? waterLabel(wv) + ' · ' + CREDIT_S1 + (yr ? ' ' + yr : '') : null);
++    var ck = wv && CHECKED[wv.id];
++    credit('flood-water', drawn.water ? waterLabel(wv) + (ck ? ' · ' + ck.line : '') + ' · ' + ((wv && wv.credit) || CREDIT_S1 + (yr ? ' ' + yr : '')) : null);
+     // a live warning in force is said where it can be seen, with its time; none in force needs no mark
+     var lb = want['flood:warnings'] ? here() : null;
+     if (lb && live.state === 'ready' && live.box === lb.entry.id && live.items && live.items.length && v.cam && v.cam.agl < MAX_AGL) {
+@@ -402,10 +440,10 @@
+     var title, says, r;
+     if (id === 'flood:water') {
+       title = waterLabel(wv);
+-      says = title + ': Sentinel-1 radar-dark cells (VV below -18 dB), estimated: calm water, smooth ground and radar shadow all show dark; inside a site’s 5 x 5 km box';
++      says = title + ': Sentinel-1 radar-dark cells (VV below -18 dB), estimated: calm water, smooth ground, solar panel faces and radar shadow all show dark; inside a site’s 5 x 5 km box';
+     } else if (id === 'flood:zones') {
+       title = ZONES_LABEL;
+-      says = title + ': zones 2 and 3 as mapped by the Environment Agency (planning context, not an event), inside a site’s 5 x 5 km box; England only';
++      says = title + ': zones 2 and 3 as mapped by the Environment Agency (planning context, not an event; areas behind defences are included), inside a site’s 5 x 5 km box; England only';
+     } else {
+       title = 'EA flood warnings, read live only when switched on';
+       says = title + ': each with its own time; none is shown unless the Environment Agency’s real-time service answers';
+@@ -428,14 +466,20 @@
+       if (kind === 'radar-water') {
+         var sh = b.man.sentinel1 && b.man.sentinel1.water && b.man.sentinel1.water.share_radar_dark;
+         if (fin(sh) && sh > 0) facts.push(Math.round(sh * 1000) / 10 + ' % of the box radar-dark');
++        var tm = v && v.source && /_(\d{8})T(\d{2})(\d{2})\d{2}_/.exec(String(v.source.item || ''));
++        if (tm) facts.push('captured ' + tm[2] + ':' + tm[3] + ' UTC: water that comes and goes, such as a tide, is shown as it was then');
+         if (v && v.source && v.source.platform) facts.push(String(v.source.platform));
++        if (v && CHECKED[v.id]) facts.push(CHECKED[v.id].note);
+       } else if (v) {
+         var zn = pic && pic.count;
+         if (zn) {
+-          var parts = []; if (zn['3']) parts.push(zn['3'] + ' zone 3'); if (zn['2']) parts.push(zn['2'] + ' zone 2'); if (zn.unknown) parts.push(zn.unknown + ' zone not stated in the file');
+-          facts.push(parts.length ? parts.join(', ') + (parts.length === 1 && !zn.unknown ? ' areas' : '') : 'no zone 2 or 3 area listed in the box (England only)');
++          var parts = []; if (zn['3']) parts.push(zn['3'] + ' in zone 3'); if (zn['2']) parts.push(zn['2'] + ' in zone 2'); if (zn.unknown) parts.push(zn.unknown + ' whose zone the file does not state');
++          facts.push(parts.length ? 'areas: ' + parts.join(', ') : 'no zone 2 or 3 area listed in the box (England only)');
+         }
++        if (pic && pic.origins && pic.origins.length === 1) facts.push(pic.origins[0] + ' by the EA');
++        else if (pic && pic.origins && pic.origins.length > 1) facts.push('origin as the EA states it: ' + pic.origins.reduce(function (o, x) { x.split(/\s+and\s+/).forEach(function (w) { if (o.indexOf(w) < 0) o.push(w); }); return o; }, []).join(', '));
+         var rd = humanDate(v.date); if (rd) facts.push('retrieved ' + rd);
++        facts.push(zonesLicence(v));
+       }
+       if (!v) r = { state: 'not loaded', note: 'this box has no ' + (kind === 'radar-water' ? 'radar water view' : 'flood zone view'), fixed: true };
+       else if (v.state === 'not found') r = { state: 'not loaded', note: kind === 'radar-water' ? 'the build found no radar scene for this box' : 'the build found no flood zone data for this box', fixed: true };
+@@ -449,7 +493,7 @@
+         r = { state: 'on', note: (shown ? 'drawn inside the box' : 'the box is not in view') + (facts.length ? ' · ' + facts.join(' · ') : '') + ' · SHA-256 ' + pic.sha };
+       }
+     }
+-    var cr = id === 'flood:water' ? (yearOf(wv) ? CREDIT_S1 + ' ' + yearOf(wv) : CREDIT_S1) : id === 'flood:zones' ? CREDIT_EA : CREDIT_EA_LIVE;
++    var cr = id === 'flood:water' ? ((wv && wv.credit) || (yearOf(wv) ? CREDIT_S1 + ' ' + yearOf(wv) : CREDIT_S1)) : id === 'flood:zones' ? zonesCredit(zv) : CREDIT_EA_LIVE;
+     var vv = id === 'flood:water' ? wv : id === 'flood:zones' ? zv : null;
+     return { id: id, title: title, says: says, state: r.state, word: r.word || '', note: r.note || '', retry: !!r.retry, fixed: !!r.fixed,
+              intent: on, credit: cr, live: id === 'flood:warnings' && r.state === 'on',
+-- 
+2.43.0
+
