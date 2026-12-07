@@ -1,6 +1,6 @@
 # NEXT: after Drone View 5 (VR-1 continues all night), kept by H2 (what and how)
 
-**Pass 21, 03:25Z by GitHub's clock** (the machine clock equals GitHub's; the coordinator's stated times run about 10 min ahead). The coordinator reads this at each check-in; agents cannot message it until the owner writes. Requests go in `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (other repos).
+**Pass 22, 03:41Z by GitHub's clock** (the machine clock equals GitHub's; the coordinator's stated times run about 10 min ahead). The coordinator reads this at each check-in; agents cannot message it until the owner writes. Requests go in `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (other repos).
 
 ## Drone View 5: LIVE by pointer (release done except the read-back after 03:41 and the homepage)
 - Pointer push 5e6c11a at 03:12:31Z (guard GREEN with CVAA). Fast deploy explore-code 47740773785: plan, fast and deploy success at 03:13:57Z. Read by H2 at 03:16Z through WebFetch with a cache-buster: `pilot-generations.json?rb=5e6c11a-0316` gives live "202612070246-a6ce9a7", preview "202612070313-5e6c11a", 6 generations. Without `?rb=`, WebFetch returned a stored copy from 02:12Z (live 05bac4e), so **every read-back needs a cache-buster.**
@@ -13,19 +13,19 @@
 Container processes survived the restart (machine uptime 12 h). These ci.sh runs from before it are **still queued; do not queue them again**: SHELL-2 (pid 32384, since 02:31), PF1 (16069, since 02:35), TF2-3 (12365, since 02:44), TF15 ci-layers (12305, since 02:56). Since the restart: I5-ci-b5 (holder, p2), MOD-1. Browser seat: WALK-2 run 3 (ticket 131; brun's parent and child are one run, not a duplicate).
 Noted since the restart: I4, SAT-1, TF15, SHELL-2, PF1, D7, I5, MOD-1, Z3, H3, LIDAR-1. Not yet: WALK-2 (last 02:36), TF2 (02:48).
 
-## The work now, stream by stream
-| stream | lane | state at 03:25Z | request | next |
+## The work now, stream by stream (03:41Z)
+| stream | lane | state | request | next |
 |---|---|---|---|---|
-| Release 5b: I5's slice | I5 | train/dv5b-pre 6509bf7 = main 5e6c11a + PF1 6d0c732 (phone budget) + GE1's Walk here switch to Grid Explorer 202612070054 + SHELL-1a/b/c (2e08801, 98435e9, 84a4110 via SHELL-2) + a lazy-module test fix; ci b5 on 32b29fc running (p2) | I5/PUSH-NEXT (03:05) still names 25f6499: **stale**, so I5 updates it to the new head before any push | ci.sh, then the browser gate, then PUSH-NEXT. Each push is a preview; going live is a pointer move |
-| A: engine animation | D7 | pkg/ENGINE-1-D7 4e5e131 (E1-E9) + an uncommitted fix for two of its own ci breaks | none | commit, rebase onto the ENGINE-1 facade, READY for I5 |
-| A: phone budget | PF1 | first load 1,116,845 of 1,200,000 on Drone View 5; its ci rerun is queued | none | in dv5b via 6d0c732 |
-| A: placement | TF2 | ruling 02:47Z: re-pinning A7's K05 counts is allowed in ONE commit with the mapped-route copy; TF2-3 ci queued since 02:44 | none | READY for I5 |
-| A: modular plan | MOD-1 | pkg/MOD-1 rebased on 5e6c11a (eeefd61 move + e158dd6 title); cartridge and tests byte-identical to the 4c proof | none | ci.sh (queued 03:15) |
-| A: shell | SHELL-2 (SHELL-1's lead) | SHELL-1a/b/c in dv5b; rebased onto 5e6c11a; no run died | none | the next shell packages for I5 |
-| B: LiDAR models | LIDAR-1 | data-grid-gb lidar-substations run 47738562099 **succeeded 03:03Z**, giving the first real substation generation (PR #22, open). data-grid-gb #17 and #20 merged; drone-view #4 merged | MERGE-ME, in order of need: **drone-view #5 (TR06 measured-ground tiles)**, data-grid-gb #22 (first generation), data-grid-gb #23 (fence rule: gantries as built), drone-view #6 (substation importer, code only, 11 tests) | merges by the coordinator; then the cosmic side reads drone-view's generation (no glTF: rasters and height polygons, ENGINE-1 design section 5) |
-| B: site imagery | SAT-1 | data-grid-gb #18 and #21 merged; two repeat runs (47737902154, 47740997949) gave identical scene ids. Little Crow newest clear Sentinel-2 3 Dec 2026; Cleve Hill 23 Nov 2026 | MERGE-ME 03:20: data-grid-gb #21 shows merged, so the file is stale. Nothing open | evidence in Neural evidence/SAT-1/. Not shown in Drone View yet |
-| C: walk, round two | WALK-2 | globalgrid2050 **#259 merged** (dated candidate 202612070220, a child of 202612070054). #253 and #258 merged too. latest/ and the homepage stay on 202612062324 until promoted | MERGE-ME done | browser run 3 (final bytes) on the seat now. Promotion of latest/ is a separate owner-facing step |
-| CI | IG5 | PUSH-ME 7d4e978 on a6ce9a7: a push no longer cancels a running push run (group = run id), and the summary lists failures engine by engine | PUSH-ME (workflow file; a full build) | ride with I5's next push, not alone |
+| Release 5b: I5's slice | I5 | **PUSH-NEXT 4b1770a** (03:36): train/dv5b-pre = main 5e6c11a + PF1 + SHELL-1a/b/c + WALK-2's Walk here to **202612070220** + TF2-4 (e7cdaf0 as 4b1770a: four views pass, placement 369, PF1 budget 13) + the lazy-module contract test. ci.sh and CVAA GREEN at p2 (ci-b7). Next on the slice: TF15 re-cut 2e1234d, TF20-5 d027a44 (ci p2 queued) | I5/PUSH-NEXT: **browser gate run 2 PENDING**, so not yet | push after the gate. It is a preview; going live is a pointer move with a read-back |
+| A: engine animation | D7 | pkg/ENGINE-1-D7 237cac6 (E1-E12 on ENGINE-1 bc9a3b9) **merges clean onto dv5b 6509bf7**; 34 headless files pass, V2 review 19 | to I5 | I5 takes it after the 5b push, or into 5b if the gate allows |
+| A: phone budget | PF1 | with E10-E12: first load 1,096,437; pilot-pylons.js 56,229; grid-engine.mjs 18,937; test_pf1_phone_budget 13 passed; **test_pf1_governor fails (unfixed)** | none | governor fix |
+| A: modular plan | MOD-1 | proof on Drone View 5 (base 5e6c11a, step e158dd6): headless run.mjs --no-skip, step 22 files 0 failed against base 21 files 0 failed, same counts and xfails | none | ci.sh, then READY for I5 |
+| A: shell | SHELL-2 | 44ba5e7: ci.sh GREEN but **CVAA RED** (browser-tests-wait-on-condition 474 findings, over the 472 baseline); fixing at the source | none | re-run |
+| B: LiDAR | LIDAR-1 | data-grid-gb lidar-substations run 47738562099 succeeded 03:03Z (first real generation) | MERGE-ME, in order: **drone-view #5** (TR06 tiles), **data-grid-gb #22** (first generation), **#23** (fence rule), **drone-view #6** (importer). All four open at 03:41Z | the coordinator merges; then the cosmic reader |
+| B: site imagery | SAT-1 | #18 and #21 merged; repeat runs identical | MERGE-ME (optional): data-grid-gb **#24** draft (Wayback capture dates; a release is a mosaic) | merge when convenient |
+| C: walk | WALK-2 | globalgrid2050 #259 merged (candidate 202612070220); lane `done`. I5's slice now points Walk here at 202612070220 | done | the promotion of latest/ is separate |
+| Homepage | Z3 | MERGE-ME 03:35: **globalgrid2050 #260** (z3/homepage-drone-view-5 0fc7c6b on ed931eb): pins homepage ae1ee75 with Drone View 5 listed and promoted, and Drone View 4 and 5 at their own generation addresses | MERGE-ME | merge, then read back the homepage |
+| CI | IG5 | ready; PUSH-ME 7d4e978 (a push no longer cancels a running push run; failures listed per engine). Full browser run 47740773735 on 5e6c11a (03:12-03:30): all 6 WebKit shards, walk webkit and live webkit failed; chromium-mobile shards 1, 2, 4, 5 and 6 failed (3 passed); walk and live chromium-mobile passed; sheets in both engines passed | PUSH-ME | ride with I5's push |
 
 ## ChatGPT's independent reviews
 No new ChatGPT note since reviews/CHATGPT-LIDAR-1-LETTER-20261207.md (checked 03:24Z). The ledger of that letter: s1, s3, s5, s6 and s8 adopted; s4's R5 text unverified, though the data-grid-gb runs follow "rule R5 pacing"; nothing declined.
