@@ -105,3 +105,9 @@ Verdict: Train 4b (132 kV now) is live: cosmic d2988c0. Known and shipped as in 
 - Served copy of tools/explore/theme/pilot-live.json: generation 202612070045-05bac4e, previous_generation null, manifest_sha256 126dd387b68b..., shell 8dd0c581b38fc0d7, 53 cartridges, checks chromium_mobile pass and webkit pass.
 - Not checked: bytes (the site host is refused to curl here), anything in a real phone.
 Verdict: the pointer is live; Drone View live = generation 202612070045-05bac4e (train 4b content). Way back: git revert 4ba6e44.
+
+## 01:42Z 7 Dec (GitHub clock): train 4c push started as a PREVIEW (cosmic 4ba6e44..a3a7650), by Z3 as WP01. Way back written first
+- Head a3a7650 (I3's PUSH-4C): B14, A2, B06, N4 pylons + ART-1 65d9500 (lattice, black-frame fix), TF20-3, IG6's pointer merged; A6 taken out (seam red 0.512 > 0.45). Manifest trains/4c.md.
+- Live does not change: the pointer still names 202612070045-05bac4e (4b). 4c is published at its own link pilot-<id>/ only.
+- Way back: while 4c is a preview, nothing live to undo. For the code: one commit that restores tree 4ba6e44, pushed as a fast-forward by the holder (rehearsed by Z2 on scratch/z2-rollback-4c 309723a: "ci.sh with cvaa: GREEN"). If the pointer is ever moved to 4c: drone_seal.py rollback, then state --write, commit pilot-live.json and pilot-state.md alone (back to 202612070045-05bac4e).
+- Read-back to follow in this log.
