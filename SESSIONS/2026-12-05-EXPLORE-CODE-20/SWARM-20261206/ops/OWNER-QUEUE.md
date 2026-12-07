@@ -9,10 +9,10 @@ marks the item ANSWERED with his reply word for word, the time and the chat ("vi
 reply as the next addendum in briefs/OWNER-BRIEF-WITH-ADDENDA.md (ops/HANDSHAKE.md). A relayed yes is not consent: only
 the chat that holds the yes acts on it (HANDSHAKE.md, Consent).
 
-State at 11:50Z: 20 open, 0 answered.
+State at 11:59Z: 19 open, 0 answered (Q14 closed without the owner, 11:51Z).
 - Ask next: Q3, the licence grant (it unblocks JOY-1's licence record and every later Grid Explorer copy).
 - Asked and waiting, not blocking: Q1, TF2-4 (asked 10:50Z by OLD; Drone View 6 ships without it, 11:36Z ruling).
-- Then, in order: Q20 (an action refused for the coordinator waits on it), Q5 (prepared, checks done), Q11 and Q14 (STV-1 aims at READY about 12:30Z), Q9 (quick), Q2 (after he
+- Then, in order: Q20 (an action refused for the coordinator waits on it), Q5 (prepared, checks done), Q11 (STV-1 aims at READY about 12:30Z), Q9 (quick), Q2 (after he
   has tried JOY-1 on his iPhone), Q8, Q7, Q6, Q13, Q17, Q4, Q18, Q19 (low priority), Q10 (a confirmation only).
 - Ask after the owner has seen STV-1's preview: Q12, Q15, Q16.
 
@@ -134,18 +134,6 @@ Recommended: yes, the switch. The fade would mean unparking ST-3's model inside 
 
 Source: briefs/OWNER-BRIEF-WITH-ADDENDA.md addendum 73; orders/SEE-2.md (coordinator's reading); school/SEE-3-SS-5.md
 section 7 item 4 (lines 215-216); school/SEE-3-BRIEF-FOR-STV1.md section 7 item 5.
-
-## Q14. Link to See Through's dated edition, or to its moving address? (OPEN; the STV-1 brief R1 and section 7 item 1)
-
-Ask: "Drone View can open See Through either at its dated edition (202611020012), which never changes, or at its main
-address, which always opens the newest edition. The dated one keeps the link working exactly as tested; the main
-address picks up future editions by itself. Which should Drone View use?"
-
-Recommended: the dated edition (the editor's ruling R1). A key is a row in one edition's table, so a frozen edition
-keeps every link right; moving to a new edition is then one line, tested first. (SS-6's study had preferred the main
-address, which the homepage and Explore Code use; it defers to R1.)
-
-Source: school/SEE-3-BRIEF-FOR-STV1.md section 4, R1, and section 7 item 1; school/SEE-3-SS-6.md.
 
 ## Q13. The stick's turning speed: match Grid Explorer? (OPEN; JOY-1)
 
@@ -313,3 +301,7 @@ None yet.
   model, which is PARKED (addendum 74). They come back only if the owner unparks it.
 - Hidden rows get the See Through link like every other row, and Drone View's seen rule stays as it is (coordinator to
   SS-10, 10:52Z; brief M19). Q10 only confirms it with the owner.
+- Q14, the See Through address (dated edition or the moving see-through/ address): CLOSED at 11:51Z by the coordinator's
+  engineering ruling R1, so it does not go to the owner. STV-1 links the dated edition see-through/202611020012/; a new
+  See Through edition is adopted later in a slice of its own, with a test that the rows still match (ops/LIVE-LOG.md,
+  "11:51Z coordinator ruling R1"; BOARD to OWNER-Q, 11:51Z).
