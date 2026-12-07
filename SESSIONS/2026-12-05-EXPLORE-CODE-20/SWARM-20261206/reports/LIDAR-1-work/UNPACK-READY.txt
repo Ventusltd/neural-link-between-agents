@@ -1,0 +1,16 @@
+READY: LIDAR-1-UNPACK (for the coordinator to push; a workflow change)
+Branch pkg/LIDAR-1-UNPACK @ 3ccc464, on main 05bac4e. One file: .github/workflows/explore-code.yml (+36 lines, 2 steps).
+What: in both deploy paths (fast, after the Drone View assemble that clears the site root; build, after "Assemble the
+site") download lidar-tr06-tiles.tar.gz from the lidar-tr06 Release (run 47726047913) and extract only its lidar/
+member into _site; keep it only if lidar/index.json exists. Anything else: nothing added, a warning, the step succeeds.
+Sealed generations untouched: dry-run proof /tmp/vk/build/LIDAR-1/unpack_proof/prove_unpack.py <tree>
+  result: "prove_unpack: 8 of 8 cases hold (sealed generation pilot-202612070110-05bac4e verified by drone_seal.verify
+  after every case)" (log: /tmp/vk/build/LIDAR-1/unpack_proof/proof.log). Cases: ok / no release / no index / a tarball
+  with ../ and explore-code/ members, in each job. Self-test: a mutated step that extracts the whole tarball fails it
+  (6 of 8, seal mismatch on pilot.js).
+Tests: tools/explore/ci/test_drone_fast.py + test_ci.py: 27 passed; theme/test_pilot_release.py: 7 passed, 1 xfailed
+  (same as on 05bac4e without the change).
+Not run: the workflow itself on GitHub (needs the push). After the push, the next deploy serves /cosmic/lidar/index.json;
+  Drone View then streams TR06 heights after the arrival countdown (pilot-arrival.js), and its HUD line stops saying
+  "not published on this site".
+Way back: revert 3ccc464 (the next deploy leaves lidar/ out again).
