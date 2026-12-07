@@ -1,0 +1,13 @@
+--- a/tools/explore/theme/pilot.js	2026-12-07 01:38:52.906663165 +0000
++++ b/tools/explore/theme/pilot.js	2026-12-07 01:38:52.922586277 +0000
+@@ -630,6 +630,10 @@
+     $('c-ll').textContent = has ? (+o.lat).toFixed(5) + ', ' + (+o.lon).toFixed(5) : '';
+     $('c-n').textContent = ''; $('c-files').textContent = ''; $('c-ctx').textContent = '';
+     var x = cardExtra(); x.innerHTML = o.html || '';
++    // a card that states facts says what the facts are (the owner's two honesty labels: "illustrative public data, not live" and
++    // "not a connection study"; TF20): once, and only where the module's own words do not already say it; a card with no html
++    // (a place being flown to) states nothing
++    if (o.html && !/not live/i.test(x.textContent)) { var hn = D.createElement('p'); hn.className = 'dim p-card-honest'; hn.textContent = 'Illustrative public-data model; not live; not a connection study.'; x.appendChild(hn); }
+     // one Fly here on a card (T1 item 4, RELAY-1803): a card whose own html brings a Fly here control keeps that one and the
+     // core adds none; the coordinates are written once, in #c-ll above
+     var ownFly = false, cbs = x.querySelectorAll('button');
