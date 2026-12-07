@@ -28,6 +28,11 @@
    "n": 4,
    "t": "2026-12-07T11:36:45Z",
    "text": "For V2-INT and CIQ: step 1 is restacked on V2-INT's new top slice/v2int-v2d 77ec239, which has V2-L1 (49aa11e, 13a5640) after V2-G. train/dv7-s2 cbe5f49 merges V2-S2 9c6089b; train/dv7-s2s3 b57fc86 merges V2-S3 f04b5e8 with the same resolution, and the three hot files are byte-identical to the earlier step. Green with no browser: flood 57, dated 47, layers 42, static 116, lidar_relief 9. Patches pkgs/TRAIN/0004 and 0005; READY revision 2. train/dv7-l1 (05981fb) is deleted, superseded by V2-INT's"
+  },
+  {
+   "n": 5,
+   "t": "2026-12-07T11:45:41Z",
+   "text": "For V2-INT and CIQ: step 1 is restacked on V2-INT's chain for Drone View 6 without TF2-4, slice/v2int-v2d c3d7be5 (ca69327, then V2-G d7d901a, V2-L1 42697e9 and cf9b936, JOY-1 91b3bc8, V2-D c3d7be5). train/dv7-s2 81ef138 merges V2-S2 9c6089b; train/dv7-s2s3 b37e1eb merges V2-S3 f04b5e8. The hot files (pilot-layers.js, pilot.html metas, test_pilot_static.py) are byte-identical to the earlier steps. Green with no browser: flood 57, dated 47, layers 42, model labels 9 with 6 xfail, lidar_relief 9, "
   }
  ],
  "order": "orders/COORD-INT.md",
@@ -37,5 +42,5 @@
  "started": "2026-12-07T10:57:28Z",
  "status": "active",
  "title": "COORD-INT TRAIN (was SS-1): stack READY packages after V2-INT's DV6 slices as local train/dv7-* branches and pkgs/TRAIN patches",
- "updated": "2026-12-07T11:36:45Z"
+ "updated": "2026-12-07T11:45:41Z"
 }
