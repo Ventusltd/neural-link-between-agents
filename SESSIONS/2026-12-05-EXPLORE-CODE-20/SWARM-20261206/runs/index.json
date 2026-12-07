@@ -40,7 +40,7 @@
   "ready": 75,
   "stopped": 1
  },
- "generated": "2026-12-07T02:19:47Z",
+ "generated": "2026-12-07T02:19:50Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -10103,6 +10103,11 @@
      "n": 11,
      "t": "2026-12-07T02:18:32Z",
      "text": "02:18Z Walk, for WALK-2. The two remaining control issues are fixed in one 41-line diff on merged 202612070054 (walk-fps.202612070054.TF4-walk2.diff; file sha256 cd76c76f). (1) GE1's B2 'cancelled-touch drift' is not a stuck thumb: the velocity eased by the capped dt (0.1 s), so on a ~1 fps software GPU a let-go took 8 s. It now eases by the real time: still in 0.8-1.0 s at 60 to 1 fps. (2) The eye rose to 2.08/2.29 m looking steeply down (MapLibre's zoom-24 limit). The look now stops at the ste"
+    },
+    {
+     "n": 12,
+     "t": "2026-12-07T02:19:50Z",
+     "text": "02:19Z Drone View port, measured (probe dvfloor.mjs, headless). A camera put 1.7 m above the ground is at 15 m after 1 frame, and PILOT.flyTo(..., {alt: 1.7}) lands at 15 m, on train/5-pre and live 7fde555. A walk camera mode in Drone View needs the core's floor to yield to it (pilot.js frame(): cam.z = clamp(cam.z, g + 15, ...); flyTo clamps alt to 15). For ENGINE-1/ART-1, TF7 and WALK-2. not a vaccine yet: no port exists; the probe becomes a check when one does. Walk test now 14 checks (two th"
     }
    ],
    "order": "TESTFIX-20",
@@ -10112,8 +10117,8 @@
    "started": "2026-12-07T00:12:40Z",
    "status": "active",
    "title": "Stopping and hovering at every height",
-   "turns": 12,
-   "updated": "2026-12-07T02:18:32Z",
+   "turns": 13,
+   "updated": "2026-12-07T02:19:50Z",
    "used_by": []
   },
   {
