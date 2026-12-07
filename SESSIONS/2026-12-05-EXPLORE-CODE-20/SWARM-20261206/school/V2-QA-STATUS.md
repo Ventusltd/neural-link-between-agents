@@ -1,4 +1,4 @@
-V2-QA STATUS (VR-2 check lane)                                   updated 10:40Z 7 Dec (machine clock = GitHub clock)
+V2-QA STATUS (VR-2 check lane)                                   updated 11:00Z 7 Dec (machine clock = GitHub clock)
 
 LIVE: Drone View 5, generation 202612070246-a6ce9a7. Read from GitHub's runners at 10:03-10:07Z (sheet run 47796191236,
   target live = https://code.globalgrid2050.com/explore-code/pilot/): build.json sha a6ce9a7; 12/12 cells ok per engine.
@@ -54,6 +54,19 @@ POINTER ADVICE for DV6: GREEN from V2-QA's checks. Conditions 1, 2 (V2-INT: guar
    and 3 hold; for 4, DV6's only new red (Chromium hyperjump) is an old intermittent: identical message FLAKY on 4c's fixed
    rig, and it passed in the second run of DV6's tree. The pointer rule still needs the coordinator's ruling naming it.
    V2-INT's pointer commit ptr/v2int-dv6 d507c6b carries the SHELL-1a shell-change record.
+
+=== DARK VIEW BASELINES for V2-D's join fix (owner addendum 68 item 5), taken 10:52-10:59Z with today's workflow
+The sheet can open a page URL with a query, and runs with reduced motion, so the dark views give a repeatable dark share per
+cell (share of the box under grey 12): fewer drawn joins = a higher dark share where a join crossed the frame. Same 4 sites
+x 3 poses as the satellite sheet; no cell black, 0 page errors, every target 12/12 in both engines.
+- Dark navigator (?view=nav, "stylised grid, no imagery", the look of the owner's 00:51 picture), run 47804348883:
+  live (a6ce9a7) and DV6 identical in every cell. Chromium: thorpe .484/.745/.838, abham .514/.827/.874,
+  clevehill .498/.857/.890, l275 .516/.877/.876 (233/500/2500 m). WebKit within 0.002 of these.
+- Grid Highway (?mode=highway), run 47804971201: live and DV6 identical in every Chromium cell: thorpe .432/.621/.720,
+  abham .566/.765/.773, clevehill .542/.818/.860, l275 .566/.830/.761. WebKit the same except thorpe 2.5 km
+  (live .693, DV6 .717; Chromium .720 for both): a WebKit timing difference, not DV6's.
+When V2-D's preview is published, V2-QA runs the same two sheets on it: joins removed should show as higher dark shares
+in some cells and nothing else changed; a cell going darker everywhere or black would mean lines lost, not joins.
 
 WORKFLOW CHANGE WAITING (FOR-COORD; patch in Neural pkgs/V2-QA/): pkg/V2-QA-sheet-on-dv6 ced8f5b on 25f97a2 = IG5's
   7d4e978 (dispatches stop cancelling each other) + sheet cells log layer states and honesty words, page errors printed,
