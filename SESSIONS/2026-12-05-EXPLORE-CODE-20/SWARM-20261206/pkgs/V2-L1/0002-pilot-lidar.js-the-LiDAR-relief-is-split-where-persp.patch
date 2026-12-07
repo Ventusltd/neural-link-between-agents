@@ -1,0 +1,107 @@
+From 2705a9a091b3bc65ba231c5c4bb61bbe6ebb0fa8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:28:31 +0000
+Subject: [PATCH 2/2] pilot-lidar.js: the LiDAR relief is split where
+ perspective needs it, so it lies on its ground and on the satellite (V2-L1,
+ VR-2)
+
+drawRelief drew every z16 tile as a fixed 2x2 mesh of affine triangles. At the satellite sheet's Cleve Hill pose
+(150 m, tilt 45) that put the shading 4.6 px (median), 20.5 px (90 %) and up to 154.8 px off its ground point on a
+390x844 phone (about 7 m median, 13 to 15 m 90 % on the ground at the sheet poses), while the satellite picture under it
+is drawn with up to 4x4 quads per smaller tile: the shading of the sea wall and the drains did not lie on the sea wall
+and drains seen. Now each quad is split (reliefQuad: up to 4 times, within 640 triangles a frame, the camera's tile
+first) while its projected centre lies more than 2.5 px from the middle of its triangles' shared diagonal, or a corner
+is behind the camera; quads off the screen or wholly behind the camera are dropped at once. relief.stat() gains proj
+(ground points projected in the frame). test_lidar_relief_register.mjs, median / 90 % / worst, triangles, projections:
+150 m tilt 45 0.75 / 1.61 / 4.29 px, 198, 948; 233 m tilt 12 0.72 / 1.62 / 4.28 px, 132, 859; 100 m tilt 20
+0.70 / 1.43 / 4.01 px, 234, 972 (before: 36, 28 and 28 triangles, 90 projections). test_lidar_relief.mjs unchanged and
+green. Shading, label, fetching and the arrival gate are unchanged. RELIEF.tol, depth and maxTris go through
+relief.config().
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/pilot-lidar.js | 53 ++++++++++++++++++++++--------
+ 1 file changed, 40 insertions(+), 13 deletions(-)
+
+diff --git a/tools/explore/theme/pilot-lidar.js b/tools/explore/theme/pilot-lidar.js
+index 2511b29..42584bf 100644
+--- a/tools/explore/theme/pilot-lidar.js
++++ b/tools/explore/theme/pilot-lidar.js
+@@ -303,8 +303,9 @@
+   }
+ 
+   // ---------- LiDAR relief layer (LIDAR-1) ----------
+-  var RELIEF = { az: 315, alt: 45, zf: 3, k: 6, alpha: 0.85, mesh: 2 };
+-  var reliefStat = { tiles: 0, tris: 0, shaded: 0 };
++  // mesh: quads per tile side to start with; tol, depth, maxTris: the split rule of reliefQuad (V2-L1)
++  var RELIEF = { az: 315, alt: 45, zf: 3, k: 6, alpha: 0.85, mesh: 2, tol: 2.5, depth: 4, maxTris: 640 };
++  var reliefStat = { tiles: 0, tris: 0, shaded: 0, proj: 0 };
+   // pure: Float32Array 256x256 heights (row 0 north, NaN = no data), cell size in metres -> Uint8ClampedArray RGBA.
+   // Slopes facing the sun are lightened, slopes facing away darkened; flat ground and no data stay transparent.
+   function shadeRGBA(h, cellM, o) {
+@@ -347,24 +348,50 @@
+     g.save(); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x2, y2); g.closePath(); g.clip();
+     g.setTransform(a * dpr, b * dpr, c * dpr, d * dpr, e * dpr, f * dpr); g.drawImage(im, 0, 0); g.restore(); reliefStat.tris++;
+   }
++  // One quad of a tile's shading, texture rectangle (ua, va)-(ub, vb); at(u, w) is the screen point of a texture point on
++  // the ground (null behind the camera). A perspective view is not affine: a fixed 2x2 mesh per z16 tile put the shading
++  // 5 px (median), 20 px (90 %) and up to 155 px off its ground at the satellite sheet's Cleve Hill pose, 150 m at tilt 45
++  // (V2-L1; the satellite under it is drawn with up to 4x4 quads per smaller tile). So a quad is split, up to RELIEF.depth
++  // times and while the frame has triangles left (RELIEF.maxTris), whenever its projected centre lies more than
++  // RELIEF.tol px from the middle of the diagonal its two triangles share, or a corner is behind the camera. Leaves are
++  // drawn as two triangles where wholly in front and on the screen; quads wholly behind or off the screen are dropped
++  // at once (reliefStat.proj counts the ground points projected in a frame).
++  function reliefQuad(g, im, dpr, v, at, ua, va, ub, vb, d) {
++    var a0 = at(ua, va), a1 = at(ub, va), a2 = at(ub, vb), a3 = at(ua, vb), whole = !!(a0 && a1 && a2 && a3), mg = 2;
++    if (!a0 && !a1 && !a2 && !a3) return;                // wholly behind the camera (the ring's tiles behind you)
++    if (whole && (Math.max(a0.x, a1.x, a2.x, a3.x) < -mg || Math.min(a0.x, a1.x, a2.x, a3.x) > v.w + mg ||
++                  Math.max(a0.y, a1.y, a2.y, a3.y) < -mg || Math.min(a0.y, a1.y, a2.y, a3.y) > v.h + mg)) return;   // off the screen
++    if (d < RELIEF.depth && reliefStat.tris + 8 <= RELIEF.maxTris) {
++      var um = (ua + ub) / 2, vm = (va + vb) / 2, c = whole ? at(um, vm) : null;
++      if (!whole || !c || Math.sqrt(Math.pow(c.x - (a0.x + a2.x) / 2, 2) + Math.pow(c.y - (a0.y + a2.y) / 2, 2)) > RELIEF.tol) {
++        reliefQuad(g, im, dpr, v, at, ua, va, um, vm, d + 1); reliefQuad(g, im, dpr, v, at, um, va, ub, vm, d + 1);
++        reliefQuad(g, im, dpr, v, at, um, vm, ub, vb, d + 1); reliefQuad(g, im, dpr, v, at, ua, vm, um, vb, d + 1);
++        return;
++      }
++    }
++    if (!whole) return;                                   // still crossing the near plane at the finest split
++    reliefTri(g, im, dpr, a0, a1, a2, ua, va, ub, va, ub, vb); reliefTri(g, im, dpr, a0, a2, a3, ua, va, ub, vb, ua, vb);
++  }
+   function drawRelief(g, v) {
+-    reliefStat.tiles = reliefStat.tris = 0;
++    reliefStat.tiles = reliefStat.tris = reliefStat.proj = 0;
+     if (!(gain > 0) || !enabled || !index || v.mode !== 'sat' || !(v.cam.agl < MAX_AGL)) return;
+     var z = lastZ; if (!z) return;
+-    var dpr = g.canvas && v.w ? g.canvas.width / v.w : 1, N = RELIEF.mesh, keys = want.filter(function (k) { return +k.split('/')[0] === z; });
++    var dpr = g.canvas && v.w ? g.canvas.width / v.w : 1, N = Math.max(1, Math.round(RELIEF.mesh)), keys = want.filter(function (k) { return +k.split('/')[0] === z; });
+     g.globalAlpha = gain * RELIEF.alpha;
+-    for (var t = 0; t < keys.length; t++) {
++    for (var t = 0; t < keys.length; t++) {             // the camera's tile first (ringFor's order), so it gets the triangles first
+       var ent = cache.get(keys[t]); if (!ent || !ent.h) continue;
+       var im = shadeOf(keys[t], ent); if (!im) continue;
+-      var p = keys[t].split('/'), tx = +p[1], ty = +p[2], pts = [], s = 256 / N;
+-      for (var j = 0; j <= N; j++) for (var i = 0; i <= N; i++) { var ll = tileLL(tx + i / N, ty + j / N, z); pts.push(v.project(ll[0], ll[1])); }
++      var p = keys[t].split('/'), s = 256 / N;
+       reliefStat.tiles++;
+-      for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+-        var a0 = pts[j * (N + 1) + i], a1 = pts[j * (N + 1) + i + 1], a3 = pts[(j + 1) * (N + 1) + i], a2 = pts[(j + 1) * (N + 1) + i + 1];
+-        if (!a0 || !a1 || !a2 || !a3) continue;
+-        var ua = i * s, ub = (i + 1) * s, va = j * s, vb = (j + 1) * s;
+-        reliefTri(g, im, dpr, a0, a1, a2, ua, va, ub, va, ub, vb); reliefTri(g, im, dpr, a0, a2, a3, ua, va, ub, vb, ua, vb);
+-      }
++      var at = (function (tx, ty) {
++        var memo = {};
++        return function (u, w) {
++          var k = u + ',' + w;
++          if (!(k in memo)) { reliefStat.proj++; var ll = tileLL(tx + u / 256, ty + w / 256, z); memo[k] = v.project(ll[0], ll[1]); }
++          return memo[k];
++        };
++      })(+p[1], +p[2]);
++      for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) reliefQuad(g, im, dpr, v, at, i * s, j * s, (i + 1) * s, (j + 1) * s, 0);
+     }
+   }
+   if (P.addLayer) P.addLayer({ id: 'lidar-relief', title: 'LiDAR relief (measured ground, Environment Agency 1 m; shading only)',
+-- 
+2.43.0
+
