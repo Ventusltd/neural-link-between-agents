@@ -1,4 +1,4 @@
-From d037090cb769890a404c0d7ddca8cdc769202579 Mon Sep 17 00:00:00 2001
+From 65d4a816332f8ec06cbe0b09d983440228d82739 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 7 Dec 2026 10:19:34 +0000
 Subject: [PATCH] drone-view-browser: the substation probe: every run says, in
@@ -23,10 +23,10 @@ share and page errors.
   share at +3 and +10 s, page errors, the model's draw groups and clock at +1, +3, +6 and +10 s, the substation row);
   ST5-ERRORS (page errors, console errors, failed requests by host). results/probe-<label>.json joins the summary table;
   pictures at +3 and +10 s go in the dv-probe-<engine> artifact.
-- Model or fallback is read from See Through's own SeeThrough3D.state() (draws > 0: the WebGL model drew), the cartridge's
-  PILOT.budget.stats().subdetail {mode: webgl|2d|off|error, drew, why} (the only way a run can see the 2D fallback; asked of
-  ST-3 in the ledger), its layers-panel row (switched on when off, then timed again), and pilot-lazy metas or
-  PILOT.modules() naming it.
+- Model or fallback is read from ST-3's cartridge PILOT.subdetail.stats() (frame.mode webgl or 2d when it drew, segments,
+  the standing models with See Through's own phase and clock, the vendor file's state, why nothing drew), then
+  PILOT.budget.stats().subdetail, See Through's own SeeThrough3D.state() (its page), the layers-panel row (switched on when
+  off, then timed again), and pilot-lazy metas or PILOT.modules() naming it.
 - A Drone View target fails on: its page not starting, a page error, a model error. Frame time and WebGL are printed, not
   judged (the runner has no GPU: compare targets within one job, never with a phone). See Through is printed and never
   fails a run.
@@ -35,18 +35,21 @@ Checked here: actionlint 1.7.9 clean; the embedded dv.py compiles; the same dv.p
 Chromium 158, offline bench answering GridAtlas from the local clone, no imagery or terrain) on Drone View 5 (5e6c11a),
 Drone View 6 (25f97a2) and See Through (kuiper-belt 55cd1ee): WebGL yes (llvmpipe); Drone View model=none ("no substation
 model in this build"), frame p50 33 ms; See Through model=webgl (166 draw groups, 17,873 segments at Thorpe Marsh), 0 page
-errors. Not yet run on GitHub; WebKit not runnable here.
+errors; and ST-3's cartridge (cosmic 1473ddc with its three hunks, not yet published): Thorpe model=webgl (4 models
+standing, segments 0 -> 4 -> 46 at +1/+3/+6 s, the build-up; row "Substation detail: procedural; sizes estimated by voltage
+class; not a survey"), Eggborough model=none ("no substation within 2 km"), 0 page errors. Not yet run on GitHub; WebKit
+not runnable here.
 
 Way back: git revert this commit (or delete the probe job and the two inputs; nothing else depends on them).
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
 ---
- .github/workflows/drone-view-browser.yml | 309 ++++++++++++++++++++++-
- 1 file changed, 306 insertions(+), 3 deletions(-)
+ .github/workflows/drone-view-browser.yml | 335 ++++++++++++++++++++++-
+ 1 file changed, 332 insertions(+), 3 deletions(-)
 
 diff --git a/.github/workflows/drone-view-browser.yml b/.github/workflows/drone-view-browser.yml
-index e384fcc..9af4e4f 100644
+index e384fcc..2bed44a 100644
 --- a/.github/workflows/drone-view-browser.yml
 +++ b/.github/workflows/drone-view-browser.yml
 @@ -37,6 +37,15 @@
@@ -56,8 +59,8 @@ index e384fcc..9af4e4f 100644
 +# Probe (SEE-1, owner addenda 69, 71 and 72; ST-5): on every run, whatever `what` says, both engines at 390x844 (3x, touch)
 +# stand at the owner's two poses (Thorpe Marsh #at=53.57809,-1.08390,68,300; the Drax to Eggborough line at 320 m,
 +# heading 242) and print, per target: is WebGL available (ST5-GL), did the substation model draw in WebGL, did the 2D
-+# fallback draw, or neither (ST5-PROBE model=webgl|2d|none|error, from See Through's own SeeThrough3D.state(), the
-+# cartridge's PILOT.budget.stats().subdetail, and its layers-panel row, switched on when it is off), the frame time
++# fallback draw, or neither (ST5-PROBE model=webgl|2d|none|error, from the cartridge's PILOT.subdetail.stats(), See
++# Through's own SeeThrough3D.state(), and the layers-panel row, switched on when it is off), the frame time
 +# (requestAnimationFrame intervals p50/p90/max on a runner with no GPU: compare targets within one job, not with a phone)
 +# and every page error (ST5-ERRORS). See Through itself (st:<url>, its own #sub=<name>&view=3d link) is the reference.
 +# Run workflow with what = probe runs only this. Pictures at +3 and +10 s are uploaded as dv-probe-<engine>.
@@ -99,7 +102,7 @@ index e384fcc..9af4e4f 100644
              pytest -p dv ...                          (plugin: DV_ENGINE=webkit puts WebKit behind p.chromium; DV_MOBILE=1 keeps
                                                         the phone-sized cases, 390x844 with touch for contexts that name no size,
                                                         and leaves out cases parametrised wider than 900 px; a screenshot of every
-@@ -777,6 +794,246 @@ jobs:
+@@ -777,6 +794,272 @@ jobs:
                return 1 if bad_total else 0
  
  
@@ -135,9 +138,10 @@ index e384fcc..9af4e4f 100644
 +                  o.renderer = String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)).slice(0, 90); o.version = String(g.getParameter(g.VERSION)).slice(0, 50); }
 +                const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } catch (e) { o.err = String(e).slice(0, 90); } }
 +            return o; })()"""
-+          # What drew: See Through's own API (see3d.js, kept verbatim in the cartridge), the cartridge's word through Drone View's
-+          # stats extension point (PILOT.budget.statsExtra('subdetail', fn), fn() -> {mode: 'webgl'|'2d'|'off', drew, why, ...}),
-+          # and the layers panel row (TF15's catalogue) whose id or title names the substation detail or See Through.
++          # What drew, in this order: ST-3's cartridge PILOT.subdetail.stats() (frame.mode 'webgl' or '2d' when it drew, segments,
++          # the standing models with See Through's own phase and clock, the vendor file's state, why nothing drew); the stats
++          # extension point (PILOT.budget.statsExtra('subdetail', fn), fn() -> {mode, drew, why}); See Through's own page API
++          # (window.SeeThrough3D.state()); and the layers panel row (TF15's catalogue) whose id or title names the substation detail.
 +          PROBE_STATE = r"""(() => { const o = {}, num = (v, k) => (v == null || !isFinite(+v)) ? null : +(+v).toFixed(k);
 +            try { const s = window.SeeThrough3D && SeeThrough3D.state && SeeThrough3D.state();
 +              if (s) { const st = s.stats || {};
@@ -145,6 +149,14 @@ index e384fcc..9af4e4f 100644
 +                          renderMs: num(s.renderMs, 2), zoom: num(s.zoom, 2), pitch: num(s.pitch, 1),
 +                          stats: { top: st.top, fence: st.fence, gantries: st.gantries, busbars: st.busbars, transformers: st.transformers, towers: st.towers } }; }
 +            } catch (e) { o.seeErr = String(e).slice(0, 120); }
++            try { const sd = window.PILOT && PILOT.subdetail;
++              if (sd && sd.stats) { const s = sd.stats() || {}, f = s.frame || {}, a = (s.standing || [])[0] || null, v = s.vendor || {};
++                o.sd = { path: s.mode, mode: f.mode || '', segs: f.segs, sites: f.sites, why: String(f.why || s.why || '').slice(0, 120), glWhy: String(f.glWhy || '').slice(0, 100),
++                         vendor: v.state ? String(v.state) + (v.err ? ': ' + String(v.err).slice(0, 80) : '') : null, standing: (s.standing || []).length,
++                         first: a ? { name: a.name, kv: a.kv, phase: a.phase, t: num(a.t, 2), end: num(a.end, 2), groups: a.groups, segs: a.segs, err: String(a.err || '').slice(0, 120),
++                                      fence: a.fence, busbars: a.busbars, transformers: a.transformers, towers: a.towers } : null };
++                if (sd.row) { const r = sd.row() || {}; o.sdRow = { state: String(r.state), note: String(r.note || '').slice(0, 160) }; } }
++            } catch (e) { o.sdErr = String(e).slice(0, 120); }
 +            try { if (window.PILOT) { o.dv = true; const b = PILOT.budget && PILOT.budget.stats ? PILOT.budget.stats() : null;
 +                if (b) { o.budget = { workP50: b.workP50, workP95: b.workP95, q: b.q, dpr: b.dpr, seg: b.seg }; if (b.subdetail !== undefined) o.sub = b.subdetail; } } } catch (e) { o.budgetErr = String(e).slice(0, 120); }
 +            try { const re = /sub\w*[ _-]?detail|see.?through|substation model/i, lp = window.PILOT && PILOT.layersPanel;
@@ -168,7 +180,19 @@ index e384fcc..9af4e4f 100644
 +
 +          def _model(st):
 +              """webgl | 2d | error | none, and the evidence in words."""
-+              sub, see = st.get('sub'), st.get('see')
++              sub, see, sd = st.get('sub'), st.get('see'), st.get('sd')
++              if sd:   # ST-3's cartridge (pilot-subdetail.js): PILOT.subdetail.stats()
++                  first = sd.get('first') or {}
++                  where = ' (path %s; %s standing; nearest %s %s kV, phase %s, t %s of %s s)' % (sd.get('path'), sd.get('standing'), first.get('name'), first.get('kv'),
++                                                                                              first.get('phase'), first.get('t'), first.get('end'))
++                  if str(sd.get('vendor') or '').startswith('failed'):
++                      return 'error', "subdetail could not load See Through's code: %s" % sd['vendor']
++                  if first.get('err'):
++                      return 'error', 'subdetail model error: %s%s' % (first['err'], where)
++                  if sd.get('mode') in ('webgl', '2d'):
++                      return sd['mode'], 'subdetail drew %s segments%s%s' % (sd.get('segs'), where, (' | WebGL refused: ' + sd['glWhy']) if sd.get('glWhy') else '')
++                  return 'none', 'subdetail drew nothing: %s (path %s, vendor %s, row %s)' % (sd.get('why') or '-', sd.get('path'), sd.get('vendor'),
++                                                                                          (st.get('sdRow') or {}).get('state'))
 +              if isinstance(sub, dict) and sub.get('mode'):
 +                  m = str(sub['mode']).lower()
 +                  kind = 'webgl' if m == 'webgl' else '2d' if m in ('2d', 'canvas', 'fallback') else 'error' if m == 'error' else 'none'
@@ -235,12 +259,17 @@ index e384fcc..9af4e4f 100644
 +                          pics[s] = shot('%s_%ds' % (name, s))
 +                  fr = pg.evaluate(PROBE_FRAMES, {'from': t0 + 500, 'to': t0 + 10000})
 +                  last = tl[-1]['state']; model, why = _model(last)
-+                  anim = ' '.join('%ds:%s/%s' % (x['s'], (x['state'].get('see') or {}).get('draws', '-'), (x['state'].get('see') or {}).get('t', '-')) for x in tl)
++                  def step(x):
++                      sd, see = x['state'].get('sd'), x['state'].get('see') or {}
++                      if sd:
++                          return '%ds:%s/%s' % (x['s'], sd.get('segs', '-'), (sd.get('first') or {}).get('t', '-'))
++                      return '%ds:%s/%s' % (x['s'], see.get('draws', '-'), see.get('t', '-'))
++                  anim = ' '.join(step(x) for x in tl)
 +                  w = {'window': name, 'frames': fr, 'model': model, 'why': why, 'timeline': tl, 'pictures': pics,
 +                       'budget': last.get('budget'), 'row': last.get('row')}
 +                  c['windows'].append(w)
 +                  b = last.get('budget') or {}
-+                  print('ST5-PROBE %s %s %-10s %-8s webgl=%s model=%s %s work_p95=%s q=%s dpr=%s lit3=%s lit10=%s errors=%d | %s | draws/t %s%s' % (
++                  print('ST5-PROBE %s %s %-10s %-8s webgl=%s model=%s %s work_p95=%s q=%s dpr=%s lit3=%s lit10=%s errors=%d | %s | drawn/t %s%s' % (
 +                      leg, label, site, name, c.get('webgl', '?'), model, _fr(fr), b.get('workP95', '-'), b.get('q', '-'), b.get('dpr', '-'),
 +                      (pics.get(3) or {}).get('lit'), (pics.get(10) or {}).get('lit'), len(errs), why[:150], anim,
 +                      (' | row %s=%s "%s"' % (last['row']['id'], last['row']['state'], last['row'].get('says', '')[:80])) if last.get('row') else ''), flush=True)
@@ -275,7 +304,7 @@ index e384fcc..9af4e4f 100644
 +                      c['start'] = 'Drone View ready'
 +                      w = window('arrival', now())
 +                      row = w.get('row')
-+                      if row and row.get('state') not in ('on', 'loading'):
++                      if row and row.get('state') == 'off':
 +                          said = pg.evaluate(PROBE_ON, row); c['switched'] = said
 +                          print('ST5-PROBE %s %s %-10s switch %s (%s) on: %s' % (leg, label, site, row['id'], row.get('via'), said), flush=True)
 +                          window('row_on', now())
@@ -346,7 +375,7 @@ index e384fcc..9af4e4f 100644
            # ---------------------------------------------------------------- pytest plugin (loaded with -p dv)
            _launched = []
            _CHROMIUM_ONLY = ('executable_path', 'channel', 'args', 'ignore_default_args', 'chromium_sandbox')
-@@ -909,6 +1166,8 @@ jobs:
+@@ -909,6 +1192,8 @@ jobs:
                    sys.exit(live(args[0], args[1], args[2]))
                elif cmd == 'sheet':
                    sys.exit(sheet(args[0], args[1], args[2], *(args[3:])))
@@ -355,7 +384,7 @@ index e384fcc..9af4e4f 100644
                elif cmd == 'summary':
                    sys.stdout.write(summary(args[0]))
                else:
-@@ -1155,8 +1414,52 @@ jobs:
+@@ -1155,8 +1440,52 @@ jobs:
            if-no-files-found: ignore
            retention-days: 30
  
