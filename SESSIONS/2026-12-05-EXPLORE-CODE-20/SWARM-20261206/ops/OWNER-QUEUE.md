@@ -7,12 +7,49 @@ When the owner answers: mark the item ANSWERED with his reply word for word, the
 NEW"), and file the reply as the next addendum in briefs/OWNER-BRIEF-WITH-ADDENDA.md (ops/HANDSHAKE.md). A relayed yes is
 not consent: only the chat that holds the yes acts on it (HANDSHAKE.md, Consent).
 
-State at 11:05Z: 10 open (Q1 asked at 10:50Z; Q10 proposed, not yet confirmed as an owner question), 0 answered.
+State at 11:12Z: 13 open, 0 answered. Asked and waiting: Q1 (10:50Z, OLD) and Q2 (about 10:43Z, OLD). Proposed, the
+coordinator confirms before they are asked: Q10, Q12.
 
-Suggested order to ask, after Q1: Q3 and Q2 (JOY-1's slice is in V2-INT's stack), Q10 if confirmed (STV-1 aims at READY
-about 12:30Z), Q9 (quick), Q5 (once GE's WebKit walk check is green), Q8, Q7, Q6, Q4.
+Suggested order to ask next: Q3 (JOY-1's slice is in V2-INT's stack), Q11 and Q10 (STV-1 aims at READY about 12:30Z),
+Q9 (quick), Q5 (once GE's WebKit walk check is green), Q8, Q7, Q6, Q13, Q4. Q12 goes with STV-1's preview.
 
 ---
+
+## Q13. The stick's turning speed: match Grid Explorer? (OPEN; JOY-1)
+
+Ask: "Grid Explorer turns you at up to 60 degrees a second at full stick; Drone View turns at 51.6. Matching Grid
+Explorer changes Drone View's core. Shall it turn as fast as Grid Explorer?"
+
+Recommended: yes, in the same core slice as the two lag fixes the close-out chat offered (one shell-change record), after
+JOY-1's preview has been on your phone.
+
+Source: pkgs/JOY-1/READY.md line 90, item 3 ("Grid Explorer turns 60 deg/s at full, Drone View's core 51.6 (a core
+change, not made)"); ops/HANDOVER-STATUS.md, 10:42Z entry ("For the owner: ..."); ops/HANDOVER-STATUS.md, ACK N-002 at
+11:04Z (the lag fixes, package 0f6a13d: LATER, FLY-1 reviews).
+
+## Q12. Which Thorpe Marsh opens from your pose? (PROPOSED by OWNER-Q from SS-3, 11:12Z; ask with STV-1's preview)
+
+Ask: "From your Thorpe Marsh view (the link ending 68,300), the See Through button will open the named 66 kV compound
+'Thorpe Marsh', the one your own Thorpe Marsh link opens. An unnamed 275 kV compound stands nearer, 141 m ahead on the
+same line. Is the named 66 kV one the one you mean?"
+
+Recommended: yes. It is the row the button aims at, and the same place your See Through link opens.
+
+Source: school/SEE-3-SS-3.md (the aim rule picks row 3446; nearest picks 3458; "Only a person can judge"); school/SEE-1-
+SEETHROUGH.md (row 3446 at 243 m, bearing 300.8).
+
+## Q11. The See Through button near a substation: brief, or always on screen? (OPEN; SS-5)
+
+Ask: "When you come near a substation, a small 'See Through' button can appear. Your rules for a clear screen allow only
+five things at rest, so the button can only show briefly as a short-lived hint, while the See Through switch stays in the
+panel all the time. Do you want it shown briefly, or always while you are near a substation?"
+
+Recommended: briefly, with the switch always in the panel. That keeps your clear screen; "always" needs a new entry in
+the exceptions list of your screen rules.
+
+Source: school/SEE-3-SS-5.md section 7, item 1 ("That is an owner rule, not STV-1's call. Goes to OWNER-Q"); cosmic
+tools/explore/theme/V2-RULES.md rules 2, 3, 7 and 8 (TRANSIENT); orders/SEE-2.md ("a small 'See Through' button that
+appears when a substation is near").
 
 ## Q10. See Through for substations mapped as indoor or underground (PROPOSED by SS-6, 11:05Z; the coordinator confirms before it is asked)
 
@@ -121,7 +158,10 @@ Source: pkgs/JOY-1/READY.md line 90, item 2 ("the walk-fps.js lines were publish
 date: the owner to confirm it covers them"); cosmic main tools/explore/theme/LICENSE-MANIFEST.md lines 3-6 (the grant,
 "effective 2026-12-05 (owner decision, 21:06 Europe/London)").
 
-## Q2. The stick: straight speed like Grid Explorer, or keep small pushes slow (rule H23)? (OPEN; JOY-1)
+## Q2. The stick: straight speed like Grid Explorer, or keep small pushes slow (rule H23)? (ASKED about 10:43Z, OLD; JOY-1)
+
+Asked: OLD asked the owner at about 10:43Z; no answer yet, so NEW does not ask again (ops/HANDOVER-STATUS.md, ACK N-002
+at 11:04Z). The close-out chat measured 29.4 km/h for a straight push (school/CLOSEOUT-JOY-BUGTEST.md).
 
 Ask: "JOY-1 gave Drone View Grid Explorer's joystick disc. One thing was not copied: Grid Explorer turns the push
 straight into speed. Your rule H23 says a small push at 100 m stays under 20 km/h. With straight speed that push gives
@@ -154,3 +194,12 @@ Source: ops/LIVE-LOG.md (10:51Z coordinator ruling, FLAG 1); trains/6.md lines 7
 ## Answered
 
 None yet.
+
+## Decided without the owner (kept here so nobody asks him)
+
+- The close-out chat's two core lines for stick lag (package 0f6a13d: LAW.TAU_UP and frame()'s 50 ms cap): LATER, after
+  JOY-1's preview; FLY-1 reviews the cap; then one slice with a shell-change record (OLD, ACK N-002, 11:04Z).
+- DATA-1's search plane push, refused at 02:16Z: the owner said "Push it" at 03:26Z; merged as drone-view PR 7
+  (ops/LIVE-LOG.md, about 03:30Z).
+- SEE-1-QA's two look questions (widen the model's radius; dim the beacon while a model stands) belong to ST-3's in-scene
+  model, which is PARKED (addendum 74). They come back only if the owner unparks it.
