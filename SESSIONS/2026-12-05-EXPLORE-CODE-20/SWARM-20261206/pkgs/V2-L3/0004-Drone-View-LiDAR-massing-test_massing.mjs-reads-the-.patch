@@ -1,0 +1,33 @@
+From ba3026e65ff7400546b3cbd6c35227e9ce7e1d31 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:26:23 +0000
+Subject: [PATCH 4/6] Drone View LiDAR massing: test_massing.mjs reads the
+ verdicts after posing below 2,000 m, so it holds whether the module is tagged
+ or lazy (the merge tree with WP01's meta: 33 checks passed) (V2-L3)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ tools/explore/theme/headless/test_massing.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/explore/theme/headless/test_massing.mjs b/tools/explore/theme/headless/test_massing.mjs
+index 8928756..1cc7f57 100644
+--- a/tools/explore/theme/headless/test_massing.mjs
++++ b/tools/explore/theme/headless/test_massing.mjs
+@@ -212,11 +212,11 @@ const T0 = open(THEME);
+ if (!T0.eval(() => !!PILOT.layersPanel)) T0.script(fs.readFileSync(path.join(THEME, 'pilot-layers.js'), 'utf8'));   // its pilot.html meta is WP01's
+ const lazyInTree = HTML.includes('content="pilot-massing.js');
+ if (!lazyInTree) t.note('pilot-massing.js is not named in this tree\'s pilot.html (the hunk is for WP01): it loads as a plain script here; the lazy checks use a copy of the tree with the meta');
++poseAt(T0, BICKER.lat, BICKER.lon, 300); T0.run(1500);   // below 2,000 m: loaded here whether tagged or lazy
+ t.ok('V2-L2\'s verdicts: Thorpe Marsh and Cleve Hill shown with a caveat, Bicker Fen held', () => {
+   const v = T0.eval(() => PILOT.massing ? PILOT.massing.sites().map(s => s.id + ':' + s.verdict) : null);
+   assert.deepEqual(v, ['thorpe-marsh:caveat', 'cleve-hill:caveat', 'bicker-fen:hold']); return v.join(', ');
+ });
+-poseAt(T0, BICKER.lat, BICKER.lon, 300); T0.run(1500);
+ t.ok('Bicker Fen, held: below 2,000 m over it, nothing fetched for it', () => {
+   const s = T0.eval(() => PILOT.massing.sites()[2]); assert.equal(s.state, 'idle'); assert.deepEqual(asked(T0).filter(u => u.includes('bicker-fen')), []);
+ });
+-- 
+2.43.0
+
