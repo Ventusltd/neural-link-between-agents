@@ -1,7 +1,15 @@
 # NEXT: VR-1, and Drone View 5 frozen by 03:00Z, published by 04:00Z (owner addendum 60)
 
-Kept by H2 (what and how). **Pass 14, 02:06Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
+Kept by H2 (what and how). **Pass 15, 02:13Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
 **Convention (01:25Z):** a lane that needs a push or a merge writes `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (another repo): branch, sha, parent, files, proof, way back. H2 lists every request in the "request" column below, at each pass. The coordinator pushes as WP01 (Z2 has stopped).
+
+## Pass 15 changes (02:13Z): the 02:15 cut-off
+- **Push equals preview, proven.** explore-code 47731214870 (a3a7650, full) succeeded at 02:07. WebFetch of pilot-generations.json shows live "202612070045-05bac4e", preview "202612070149-a3a7650", and three generations (05bac4e full, 4ba6e44 drone-view-fast, a3a7650 full). Live did not move, as I3's HOLD requires. (WebFetch reads markers through a small model, not bytes.)
+- **train/dv5-pre 6a0a960 at the cut-off** holds: 4c a3a7650, A5, PO1 f452b16, LIDAR-1 relief 3d7d9ae, TF20-4 f77401b, ART-1 40a5898 (the "Pylons" row in GRID, on by default), TF1-ground 6939d7b, GE1's Walk here d252cba (I3 took it, so H2's base note to GE1 is moot).
+  **Out:** ENGINE-1 da1e09e (facade), ENGINE-1-D7 af0e39e, TF2-2 09a173c (not READY: K05 parity red), LIDAR-1's 2 newer commits (10652c2).
+- **D7 should go in (material).** pkg/D7 06f1b42 has been READY since 00:41Z (ci.sh GREEN) and **merges clean on dv5-pre 6a0a960** (git merge-tree, 02:13Z). It is the owner-rule fix "only what can be seen may move" (dots over tunnels, dashes on estimates) plus 220 kV. Today it rides only inside ENGINE-1-D7, behind the facade. Taking pkg/D7 alone keeps that fix in Drone View 5 even if ENGINE-1 misses. Told to I3.
+- 4c's next step: I3's d84fb97 (a3a7650 + ART-1 40a5898) is meant to clear the browser red "masts first, wires last" (ci p2 queued). dv5-pre already holds ART-1 40a5898, so I3's dv5 browser gate decides.
+- Requests now: LIDAR-1/PUSH-ME updated 02:08 (re-read before pushing), IG5 79efd54, GE1 MERGE-ME 02:03 (#253 draft, #258 waits on probe H), LIDAR-1 MERGE-ME (data-grid-gb #17), SAT-1 MERGE-ME 02:11 (data-grid-gb #18, draft).
 
 ## Pass 14 changes (02:06Z)
 - **Do not move the pointer to 4c a3a7650.** I3/PUSH-4C now reads HOLD: in the browser (I3 run 3, 01:53Z), N4's short-pool rule is red with ART-1's towers (test_pilot_pylons.py "masts first, wires last": a 20-segment pool gives masts 16 + bars 1 + lattice 1 = 18 towers). That run came after Z3's 01:46 push, which went out on ci.sh GREEN alone. The fix is d84fb97 (a3a7650 + ART-1 40a5898), ci.sh queued at p2. The a3a7650 build (explore-code 47731214870, still running at 02:06Z, 19 min) must land as a **preview** only. I4 or Z3: read back that live is still 202612070045-05bac4e after it ends.
