@@ -3,11 +3,11 @@
 Lane ST-5, QA for SEE-1 (owner addenda 69, 71, 72). It works with V2-QA. Clock: the machine clock, which matches GitHub's.
 Evidence lives in GitHub run logs (ids below) and in /tmp/vk/build/ST-5/ on the build machine. Nothing pushed by ST-5.
 
-## STATUS (updated 10:36Z 7 Dec)
+## STATUS (updated 10:27Z 7 Dec)
 
 - Live Drone View 5 baseline: done in both engines at both of the owner's poses (check 1).
 - CI/CD check package: READY in pkgs/ST-5/ (READY.md, two format-patch variants), also in /tmp/vk/build/ST-5/FOR-COORD.
-  - Revised at 10:32Z to read ST-3's own cartridge API, `PILOT.subdetail.stats()`.
+  - Revised at 10:26Z to read ST-3's own cartridge API, `PILOT.subdetail.stats()`.
   - Waiting for the coordinator to push it (workflow file).
   - Once it is on main, every drone-view-browser run prints, in Chromium and WebKit at 390x844: WebGL yes or no;
     model=webgl|2d|none|error; frame time at Thorpe Marsh and Eggborough; page errors.
