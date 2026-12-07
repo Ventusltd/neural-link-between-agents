@@ -99,6 +99,20 @@ for (const [name, yaw] of [['uphill', 90], ['downhill', 270]]) {
   }
   ok(`eye at 1.7 m at every look pitch on 390x844, 430x932 and landscape: ${bad.length ? bad.join('; ') : held.length ? 'yes; the look stops where the map keeps the eye (' + held.join(', ') + ')' : 'yes'}`, !bad.length, 'the eye never rises; the look stops instead');
 }
+{ // two thumbs: one on the joystick walking, the other dragging on the view to look round. The look turns the heading and the
+  // walk goes on along it; lifting the look thumb keeps the walk; lifting the joystick thumb stops it within 1 s
+  const p = openWalk({ file, fps, ground: () => 50 }), J = p.joy, c = [J._rect[0] + 60, J._rect[1] + 60], C = p.canvas;
+  p.W().enter(); p.run(300); p.W().set({ yaw: 0 }); push(p, J, c, 0, -25, 31); p.run(1000);
+  const y0 = p.W().state().yaw; p.ptr(C, 'pointerdown', 100, 400, 32);
+  for (let i = 1; i <= 10; i++) { p.ptr(C, 'pointermove', 100 - 18 * i, 400, 32); p.frame(); }
+  const y1 = p.W().state().yaw; p.ptr(C, 'pointerup', 100 - 180, 400, 32); p.run(500);
+  const a = p.W().state(); p.run(1000); const b = p.W().state(), walked = M(a, b);
+  const dirOk = Math.abs(((Math.atan2((b.lon - a.lon) * 68250, (b.lat - a.lat) * 111200) * 180 / Math.PI - b.yaw) % 360 + 540) % 360 - 180) < 5;
+  p.ptr(J, 'pointerup', c[0], c[1] - 25, 31); const t0 = p.now; let prev = p.W().state(), still = null;
+  while (p.now - t0 < 3000) { p.frame(); const s = p.W().state(); if (still == null && s.lon === prev.lon && s.lat === prev.lat) still = (p.now - t0) / 1000; prev = s; }
+  ok(`two thumbs at ${fps}: the look turned the heading ${(y1 - y0).toFixed(0)} deg while walking; after the look thumb lifted, ${walked.toFixed(2)} m in 1 s along the new heading; joystick lifted: still in ${still == null ? 'more than 3' : still.toFixed(1)} s`,
+    Math.abs(y1 - y0) > 20 && walked > 0.4 && dirOk && still != null && still <= 1.0, 'look and walk together; each thumb does its own');
+}
 if (process.argv.includes('--joy')) { // OPTIONAL (a design choice for GE1): a thumb put down off the joystick's centre and held still does not walk
   for (const off of [6, 20]) {
     const p = openWalk({ file, fps, ground: () => 50 }), J = p.joy, c = [J._rect[0] + 60, J._rect[1] + 60];
