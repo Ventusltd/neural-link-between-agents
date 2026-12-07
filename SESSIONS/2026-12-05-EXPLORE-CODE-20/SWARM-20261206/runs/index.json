@@ -40,7 +40,7 @@
   "ready": 76,
   "stopped": 1
  },
- "generated": "2026-12-07T02:31:48Z",
+ "generated": "2026-12-07T02:31:56Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -11050,6 +11050,11 @@
      "n": 21,
      "t": "2026-12-07T02:31:48Z",
      "text": "TO I3 / TF20: the relief label in dv5-pre (3d7d9ae: 'Measured ground, ..., survey years vary (composite)...') is not one of TF20's five ground states. pkg/LIDAR-1 @ 2700e82 changes it to 'Ground: measured (Environment Agency LiDAR 1 m, survey year not stated; years vary in this composite), not verified against today's site' (with years: 'survey 2019-2022'); TF20's checkLabel finds no problem; merges clean into train/dv5-pre; re-enqueued. finding: a label wording disagreement between lanes; vacci"
+    },
+    {
+     "n": 22,
+     "t": "2026-12-07T02:31:56Z",
+     "text": "Correction to the last note's ending: not a vaccine: a one-off wording difference; TF20's test_model_labels.mjs and checkLabel are the standing check, and test_lidar_relief.mjs now runs checkLabel on the relief label whenever model_words.mjs is in the tree."
     }
    ],
    "order": "orders/LIDAR-1.md",
@@ -11061,8 +11066,8 @@
    "status": "ready",
    "summary": "LiDAR substation pipeline in data-grid-gb draft PR #15; offline tests green in CI; real fetch left to the manual workflow",
    "title": "LiDAR 3D models of major substations",
-   "turns": 22,
-   "updated": "2026-12-07T02:31:48Z",
+   "turns": 23,
+   "updated": "2026-12-07T02:31:56Z",
    "used_by": []
   },
   {
