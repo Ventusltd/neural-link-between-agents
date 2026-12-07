@@ -3,17 +3,22 @@
 Lane ST-5, QA for SEE-1 (owner addenda 69, 71, 72). It works with V2-QA. Clock: the machine clock, which matches GitHub's.
 Evidence lives in GitHub run logs (ids below) and in /tmp/vk/build/ST-5/ on the build machine. Nothing pushed by ST-5.
 
-## STATUS (updated 10:27Z 7 Dec)
+## STATUS (final, 10:58Z 7 Dec; handed to V2-QA and SS-8)
 
-- Live Drone View 5 baseline: done in both engines at both of the owner's poses (check 1).
-- CI/CD check package: READY in pkgs/ST-5/ (READY.md, two format-patch variants), also in /tmp/vk/build/ST-5/FOR-COORD.
-  - Revised at 10:26Z to read ST-3's own cartridge API, `PILOT.subdetail.stats()`.
-  - Waiting for the coordinator to push it (workflow file).
-  - Once it is on main, every drone-view-browser run prints, in Chromium and WebKit at 390x844: WebGL yes or no;
-    model=webgl|2d|none|error; frame time at Thorpe Marsh and Eggborough; page errors.
-- ST-3's cartridge: checked locally in Chromium before publication, on cosmic 1473ddc plus its hunks (check 3). Not yet
-  published by V2-INT, so no GitHub check of it yet. WebKit is not checked yet: it waits for the package and the preview.
-- Local headless runs used: 3 of the 4 granted. One is left for the published preview.
+- Live Drone View 5 baselines: done in both engines at both of the owner's poses (check 1). Kept.
+- CI/CD package: FINAL in pkgs/ST-5/ (READY.md; variant A on 25f97a2 + V2-QA 0001/0002, variant B on 25f97a2).
+  - It was re-aimed at STV-1's See Through shift (owner addendum 74). Every drone-view-browser run will log (STV1 lines),
+    in Chromium and WebKit at 390x844:
+    - the switch row and the near-substation button;
+    - the link (in place, new tab or overlay; key, space, sub, view=3d) and the row See Through stands at (Thorpe:
+      3446, 3458 or 3459);
+    - See Through's 3D view, with WebGL and errors there;
+    - back to the same #at pose, saying whether the back-forward cache restored the page.
+  - The ST5 lines (WebGL, in-scene model, frame time, page errors) stay.
+  - Waiting for the coordinator to push it (workflow file). The STV1 part has run only in no-browser flow tests.
+- ST-3's in-scene cartridge was checked locally before it was parked (check 3).
+- STV-1's preview: not built yet. V2-QA checks it on GitHub's runners once the package is on main (ledger note to V2-QA).
+- Local headless runs used: 3 of the 4 granted.
 
 ## Checks
 
