@@ -1,0 +1,152 @@
+From ced8f5b06bcca56ec2ccc1b5be1af1a11d56a35d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 09:39:40 +0000
+Subject: [PATCH 2/2] drone-view-browser: the picture sheet says what each cell
+ shows besides the imagery, and can stand at Little Crow and Bicker Fen
+ (V2-QA, VR-2)
+
+VR-2 adds layers (LiDAR substation massing, dated satellite views, flood views) that this sandbox can only judge from GitHub's
+job logs: the sheet's PNGs are artifacts it cannot download. Today a sheet cell logs tiles, dark share, verdict and the credit only.
+
+1. Each sheet cell also logs, after its picture: IG5-LAYERS, every row of the layers panel (TF15's PILOT.layersPanel.catalogue(),
+   or the engine's catalogue) grouped by state, plus the words of any massing, dated, flood, water, zone, radar or LiDAR row that
+   is on, loading or failed; IG5-WORDS, up to 8 visible page texts that name LiDAR, Sentinel, Copernicus, flood, radar, a survey,
+   a capture date, an estimate or a planning zone (the honesty labels). Page errors are printed into the log (IG5-SHEET-ERRORS),
+   not only counted.
+2. Two sites that callers can name, not in the default list: littlecrow (centre of Little Crow's 5 x 5 km imagery box,
+   data-grid-gb site-imagery/sites.pilot.json repd-6557) and bickerfen (data-grid-gb lidar-substations bicker-fen point).
+3. A dispatch input, sheet_layers (id or id=off, comma separated), switches layers panel rows before the cells
+   (IG5-SHEET-SET logs what each switch answered). Empty, the default, leaves the page as it opens.
+Nothing else changes: same poses, same default sites and targets, same verdicts (BLACK, NO IMAGERY, ERROR), same summary.
+
+On top of IG5's 7d4e978 (a push or dispatch never cancels another run), which VR-2 needs as much: several lanes will dispatch
+sheet runs on main, and with today's per-event-and-ref group each new dispatch cancels the one running.
+Checked: actionlint clean; the embedded dv.py compiles; the new page snippets run in node against a fake page (catalogue rows,
+a hidden text left out, a promise from set). Not yet run on GitHub.
+The way back: git revert this commit.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .github/workflows/drone-view-browser.yml | 69 +++++++++++++++++++++++-
+ 1 file changed, 68 insertions(+), 1 deletion(-)
+
+diff --git a/.github/workflows/drone-view-browser.yml b/.github/workflows/drone-view-browser.yml
+index cc43709..f902c49 100644
+--- a/.github/workflows/drone-view-browser.yml
++++ b/.github/workflows/drone-view-browser.yml
+@@ -94,8 +94,11 @@ on:
+         description: 'Poses, height:tilt separated by commas (ART-1 and TF8: the dark view 233:12, then 500:35 and 2500:35)'
+         default: '233:12,500:35,2500:35'
+       sheet_sites:
+-        description: 'Sites: thorpe, abham, clevehill, l275'
++        description: 'Sites: thorpe, abham, clevehill, l275, littlecrow (Little Crow 5 x 5 km box), bickerfen (Bicker Fen 400/132 kV)'
+         default: 'thorpe,abham,clevehill,l275'
++      sheet_layers:
++        description: 'Layers panel rows to switch before the cells, id or id=off separated by commas (e.g. meshes,dated); empty = as the page opens'
++        default: ''
+       shards:
+         description: 'Parallel jobs per engine'
+         default: '6'
+@@ -586,6 +589,11 @@ jobs:
+               'abham': (50.4716794, -3.7303549, 20, 'Abham 400/132 kV'),
+               'clevehill': (51.3397411, 0.9387812, 30, 'Cleve Hill Solar Park 400 kV'),
+               'l275': (53.5832693, -1.2828074, 212, '275 kV line W of Thorpe Marsh (GridAtlas 275 kV row 365)'),
++              # VR-2 (V2-QA): the site-imagery box of Little Crow (data-grid-gb site-imagery/sites.pilot.json repd-6557: centre of the
++              # anchors' extent, BNG 493520 410510, converted here to within about 50 m) and the LiDAR substation Bicker Fen
++              # (data-grid-gb lidar-substations/sites.pilot.json bicker-fen, the GridAtlas OSM point). Not in the default list.
++              'littlecrow': (53.5828, -0.5888, 0, 'Little Crow Solar Park (REPD 6557), centre of its 5 x 5 km imagery box'),
++              'bickerfen': (52.9314045, -0.2209349, 300, 'Bicker Fen 400/132 kV'),
+           }
+           SHEET_POSES = '233:12,500:35,2500:35'
+           GRID_ON = "try { localStorage.setItem('p-grid-on', JSON.stringify({'400': true, '275': true, '132': true, '66': true, subs: true})); } catch (e) {}"
+@@ -595,6 +603,41 @@ jobs:
+             try { o.lod = PILOT.debug().lod; } catch (e) {} try { o.cam = PILOT.camLL(); } catch (e) {}
+             try { if (PILOT.pylons && PILOT.pylons.stats) { const s = PILOT.pylons.stats().frame || {}; o.pylons = { towers: s.towers, lattice: s.lattice, spans: s.spans, why: s.why }; } } catch (e) {}
+             const c = document.getElementById('credit'); o.credit = c ? c.textContent : ''; return o; })()"""
++          # VR-2 (V2-QA): what each cell shows besides the imagery, in words, so a run can be judged from its log: every row of
++          # the layers panel (TF15's PILOT.layersPanel.catalogue(), or the engine's catalogue) with its state, and the visible page
++          # text that names a LiDAR, Sentinel, Copernicus, flood, radar, survey, capture or estimate (the honesty labels).
++          DV_LAYERS = r"""(() => { const o = { src: null, rows: [], words: [] };
++            try { const lp = window.PILOT && PILOT.layersPanel, e = window.PILOT && PILOT.engine; let c = null;
++              if (lp && lp.catalogue) { o.src = 'layersPanel'; c = lp.catalogue(); } else if (e && e.catalogue) { o.src = 'engine'; c = e.catalogue(); }
++              if (c) for (const r of [].concat(c.grounds || [], c.layers || [])) o.rows.push({ id: String(r.id), title: String(r.title || ''), state: String(r.state), says: String(r.says || r.title || ''), note: String(r.note || '') });
++            } catch (err) { o.err = String(err).slice(0, 120); }
++            try { const re = /LiDAR|Sentinel|Copernicus|[Ff]lood|[Rr]adar|[Cc]aptured|[Ss]urvey|[Ee]stimat|[Dd]ated|[Pp]lanning zone/, seen = new Set();
++              const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
++              while ((n = w.nextNode()) && o.words.length < 8) { const t = (n.textContent || '').replace(/\s+/g, ' ').trim(), el = n.parentElement;
++                if (!el || t.length < 4 || !re.test(t)) continue; const b = el.getBoundingClientRect(), cs = getComputedStyle(el);
++                if (b.width < 1 || b.height < 1 || b.bottom < 0 || b.top > innerHeight || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
++                const s = t.slice(0, 160); if (!seen.has(s)) { seen.add(s); o.words.push(s); } }
++            } catch (err) {}
++            return o; })()"""
++          DV_SET = """(a) => new Promise((ok) => { const t0 = Date.now(); (function go() {
++              const lp = window.PILOT && PILOT.layersPanel;
++              if (!lp || !lp.set) { if (Date.now() - t0 < 12000) return setTimeout(go, 250); return ok('no layers panel on this page'); }
++              try { Promise.resolve(lp.set(a.id, a.on)).then((r) => ok(JSON.stringify(r === undefined ? null : r).slice(0, 160)), (e) => ok('refused: ' + String(e).slice(0, 120))); }
++              catch (e) { ok('threw: ' + String(e).slice(0, 120)); } })(); })"""
++          NEW_KINDS = re.compile(r'mesh|massing|dated|flood|water|zone|radar|sentinel|lidar|change', re.I)
++
++
++          def _layers_words(lay):
++              """One line of layer states (grouped by state, panel order kept) and the words of the new kinds when on or loading."""
++              if not lay or not lay.get('rows'):
++                  return 'no layers panel (%s)' % ((lay or {}).get('err') or 'not on the page yet'), []
++              by = {}
++              for r in lay['rows']:
++                  by.setdefault(r['state'], []).append(r['id'])
++              line = 'src=%s | ' % lay.get('src') + ' | '.join('%s: %s' % (s, ','.join(ids)) for s, ids in by.items())
++              said = ['%s=%s: %s%s' % (r['id'], r['state'], r['says'][:150], (' (' + r['note'][:80] + ')') if r['note'] else '')
++                      for r in lay['rows'] if NEW_KINDS.search(r['id'] + ' ' + r.get('title', '')) and r['state'] in ('on', 'loading', 'failed')]
++              return line, said
+ 
+ 
+           def _black(png):
+@@ -733,6 +776,15 @@ jobs:
+                           pg.wait_for_timeout(1500)
+                       except Exception as e:
+                           notes.append('page did not start: %s' % str(e)[:200])
++                      for item in [x.strip() for x in (os.environ.get('SHEET_LAYERS') or '').split(',') if x.strip()]:
++                          if notes:
++                              break
++                          lid, _, val = item.partition('=')
++                          try:
++                              said = pg.evaluate(DV_SET, {'id': lid, 'on': val.strip().lower() not in ('off', 'false', '0')})
++                          except Exception as e:
++                              said = 'error: %s' % str(e)[:120]
++                          print('IG5-SHEET-SET %s %s %s -> %s' % (leg, label, item, said), flush=True)
+                       d = out / 'sheet' / label; d.mkdir(parents=True, exist_ok=True)
+                       for site in sites:
+                           la, lo, hdg, _ = SHEET_SITES[site]
+@@ -763,6 +815,20 @@ jobs:
+                               print('IG5-SHEET %s %s %-9s %-15s tiles=%-3s failed=%-2s dark=%-5s %s | %s' % (
+                                   leg, label, site, c['pose'], c.get('tiles', '-'), c.get('tiles_failed', '-'), c.get('dark_share', '-'),
+                                   c['verdict'], (c.get('credit') or c.get('error') or '')[:110]), flush=True)
++                              if c['verdict'] != 'ERROR':
++                                  try:
++                                      lay = pg.evaluate(DV_LAYERS)
++                                  except Exception as e:
++                                      lay = {'err': str(e)[:120]}
++                                  line, said = _layers_words(lay)
++                                  c['layers'] = lay
++                                  print('IG5-LAYERS %s %s %-10s %-15s %s' % (leg, label, site, c['pose'], line[:400]), flush=True)
++                                  for w in said:
++                                      print('IG5-LAYERS %s %s %-10s %-15s   %s' % (leg, label, site, c['pose'], w), flush=True)
++                                  if lay.get('words'):
++                                      print('IG5-WORDS %s %s %-10s %-15s %s' % (leg, label, site, c['pose'], ' || '.join(lay['words'])[:600]), flush=True)
++                      if errs:
++                          print('IG5-SHEET-ERRORS %s %s: %d page errors: %s' % (leg, label, len(errs), ' || '.join(errs[:5])), flush=True)
+                       ctx.close()
+                       title = 'IG5 satellite column, %s: %s, %s, 390x844 2x touch; ART-1/TF8 poses; real Esri imagery' % (label, words, leg)
+                       _contact(cells, out / 'sheet' / ('sheet-%s-%s.png' % (label, leg)), title)
+@@ -1149,6 +1215,7 @@ jobs:
+           TARGETS: ${{ inputs.sheet_targets || format('this=ref:{0} live=https://code.globalgrid2050.com/explore-code/pilot/', github.sha) }}
+           POSES: ${{ inputs.sheet_poses || '233:12,500:35,2500:35' }}
+           SITES: ${{ inputs.sheet_sites || 'thorpe,abham,clevehill,l275' }}
++          SHEET_LAYERS: ${{ inputs.sheet_layers || '' }}
+           LEG: ${{ matrix.leg.name }}
+         run: python "$RUNNER_TEMP/dv/dv.py" sheet "$TARGETS" dv-out "$LEG" "$POSES" "$SITES" .
+       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+-- 
+2.43.0
+
