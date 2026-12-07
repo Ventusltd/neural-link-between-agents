@@ -40,7 +40,7 @@
   "ready": 76,
   "stopped": 1
  },
- "generated": "2026-12-07T02:20:50Z",
+ "generated": "2026-12-07T02:21:25Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -11136,6 +11136,11 @@
      "n": 3,
      "t": "2026-12-07T02:17:57Z",
      "text": "PR #18 merged by the coordinator 02:17:16Z (main e9a1c6f, head 78b193f). Pilot dispatched on main 02:17:33Z: data-grid-gb run 47734599681 (repd-6557, repd-6502; lookback 120 d; box cloud <= 0.10)."
+    },
+    {
+     "n": 4,
+     "t": "2026-12-07T02:21:25Z",
+     "text": "Pilot run 47734599681 failed in its offline tests on the runner: PROJ_NETWORK=ON made PROJ choose the OSTN15 grid, the fetch failed, the fixture transform gave infinity. Fix in data-grid-gb PR #19 (draft, sat/site-imagery-fix-1 60448c2): PROJ_NETWORK OFF (Helmert ~5 m, recorded), finite-checked transformer. 33 tests pass with it on and off. MERGE-ME rewritten for #19. vaccine filed: none (pinned as a test: fixture passes with PROJ_NETWORK=ON)."
     }
    ],
    "order": "orders/SAT-1.md",
@@ -11145,8 +11150,8 @@
    "started": "2026-12-07T01:29:13Z",
    "status": "active",
    "title": "Construction view from newer satellite pictures (Little Crow, Cleve Hill)",
-   "turns": 4,
-   "updated": "2026-12-07T02:17:57Z",
+   "turns": 5,
+   "updated": "2026-12-07T02:21:25Z",
    "used_by": []
   },
   {
