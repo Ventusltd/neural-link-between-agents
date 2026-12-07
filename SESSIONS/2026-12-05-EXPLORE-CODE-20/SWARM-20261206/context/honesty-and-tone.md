@@ -1,4 +1,4 @@
-# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 02:5xZ by the machine clock.
+# Honesty and tone (kept by TF20; context helper, addendum 49). Updated 7 December 02:5xZ by the machine clock (TF20 handed back at about 03:00Z).
 
 The owner's rules: unknown is never shown as zero; "illustrative public data, not live" and "not a connection study"; estimated
 geometry is labelled; a neutral, government-level tone with no badges, streaks, points, praise or anything built to pull a
@@ -174,6 +174,24 @@ estimated positions)": right. The six ground titles (Satellite, Dark view naviga
 dark), Slate ground, LiDAR measured ground) name no ground, and the LiDAR one gives no survey year. "Substations" names no
 provenance, and "LiDAR substation meshes" will need "LiDAR-derived (EA, <years>)" when built. Proposed: a `says` line per
 ground from VIEW_WORDS, and model layer titles from LAYER_WORDS. test_model_labels.mjs section 6 checks it (pkg/TF20-4 f77401b).
+
+## Last check, and where TF20's tools are (02:5xZ)
+- Newest Drone View 5 head train/dv5b-pre 9f1d886: the sweep finds no 0 for unknown, no praise, "not live" and "not a
+  connection study" present; TF20's four tests pass there (cards 23 + 1 xfail, Where am I 7, model labels 6 + 9 xfail, REPD 9).
+  The only "0 m" text is "Walk here" honestly saying the walk "can read 0 m before the terrain loads".
+- Tools in Neural, reports/TF20-work/: sweep.mjs (the harness sweep: every card, panel, label and attribute text at Thorpe Marsh,
+  Cleve Hill, Abham and the whole country), test_tf20_labels_browser.py (Playwright 390x844; test_d mirrors the GridAtlas
+  hosts), ge1/ (walk patch and test), HUNKS/ (the two pilot.js hunks for WP01).
+- Findings, each with its vaccine line:
+  card without "not live" -> vaccine filed: card-says-not-live (IG4, cvaa branch ig4/drone-view-vaccines, pending commit)
+  walk "ground 0.0 m" with unknown terrain -> vaccine filed: terrain-unknown-never-zero (same branch); MapLibre's runtime 0 is
+    held by the walk test only
+  train 5 drops "estimated positions" -> vaccine filed: pylon-positions-said-estimated (same branch)
+  REPD "Capacity 0 MW" -> not a vaccine: whether a 0 in the data means "not stated" is a fact about the data (IG4); the
+    headless test holds it
+  "Where am I" "above ground" with the ground unknown -> not a vaccine: a sentence built at run time; the headless test holds it
+  pylon label off screen on phones -> not a vaccine: layout, seen only in a browser (fixed by ART-1 4306fdc)
+  views and layers words -> vaccine filed: model-provenance-tag (IG4) for tags in model code; rows held by test_model_labels.mjs
 
 ## Rulings recorded
 - R1's return line (coordinator, about 00:37Z): a plain resume such as "Resume at <place>" is fine. Anything that counts
