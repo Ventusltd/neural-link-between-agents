@@ -1,0 +1,66 @@
+--- walk-fps.202612062324.js	2026-12-07 00:38:54.731640621 +0000
++++ fixed/walk-fps.js	2026-12-07 00:39:51.350159628 +0000
+@@ -50,9 +50,11 @@
+     // Absolute metres. MapLibre 4 returns queryTerrainElevation relative to the centre's elevation (transform.elevation),
+     // so add that back; measured 27 Sept at the farm: camera altitude minus this ground = 1.70 m.
+     const ground = (lo, la) => { const g = map.queryTerrainElevation ? map.queryTerrainElevation([lo, la]) : 0; return (g == null ? 0 : g) + (map.transform.elevation || 0); };
+-    function place() {
++    function place(dt) {
+       const g = ground(lon, lat), want = g + EYE;
+-      eyeZ = eyeZ == null ? want : eyeZ + (want - eyeZ) * 0.25;                  // smooth the step over rough terrain
++      // smooth the step over rough terrain: a quarter of the way each 1/60 s, by the clock, so the eye stays at the same
++      // height on a slope at 60, 20 or uneven frames (it was a quarter per frame: 1.43 m running uphill at 20 a second)
++      eyeZ = eyeZ == null ? want : eyeZ + (want - eyeZ) * (1 - Math.pow(0.75, (dt || 1 / 60) * 60));
+       const p = pitch * Math.PI / 180, b = yaw * Math.PI / 180, m = mPerDeg(lat);
+       let d = EYE / Math.cos(p), cLo = lon, cLa = lat;
+       for (let i = 0; i < 2; i++) {                                               // centre ground height differs from the eye's
+@@ -72,7 +74,10 @@
+       const f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - joy.y;
+       const r = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0) + joy.x;
+       yaw += ((keys.has('e') ? 1 : 0) - (keys.has('q') ? 1 : 0)) * 90 * dt;
+-      const run = keys.has('shift') || Math.hypot(joy.x, joy.y) > 0.95, sp = run ? RUN : WALK, b = yaw * Math.PI / 180;
++      // run from the rim of the joystick (0.95) until the thumb comes back inside 0.85, so a thumb resting at the rim
++      // does not flick between 1.4 and 6 m/s
++      const jd = Math.hypot(joy.x, joy.y); joyRun = jd > 0.95 || (joyRun && jd > 0.85);
++      const run = keys.has('shift') || joyRun, sp = run ? RUN : WALK, b = yaw * Math.PI / 180;
+       const n = Math.hypot(f, r) > 1 ? Math.hypot(f, r) : 1;
+       const tx = (f * Math.sin(b) + r * Math.cos(b)) / n * sp, ty = (f * Math.cos(b) - r * Math.sin(b)) / n * sp;
+       const k = 1 - Math.exp(-dt * 8); vx += (tx - vx) * k; vy += (ty - vy) * k;  // east, north m/s, eased
+@@ -83,10 +88,12 @@
+         else if (!blocked(lat + dLa, lon)) { lat += dLa; vx = 0; }
+         else { vx = vy = 0; stopped = t; }
+       }
+-      place(); hud(t);
++      place(dt); hud(t);
+       requestAnimationFrame(tick);
+     }
+-    let stopped = -1e9;
++    let stopped = -1e9, joyRun = false;
++    // nothing held carries over a leave, an enter or a lost window: a thumb lifted while the walk was off is not still pushing
++    function letGo() { keys.clear(); joy.id = null; joy.x = joy.y = 0; joyRun = false; look.id = null; if (knob) knob.style.left = knob.style.top = '40px'; }
+     const hudEl = document.createElement('div');
+     hudEl.style.cssText = 'position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);pointer-events:none;font:12px monospace;color:#dfe;text-align:center;display:none;text-shadow:0 0 3px #000';
+     document.body.appendChild(hudEl);
+@@ -103,11 +110,11 @@
+       const c = map.getCenter(); lon = c.lng; lat = c.lat; yaw = map.getBearing(); pitch = 82; eyeZ = null; vx = vy = 0;
+       saved = { maxZoom: map.getMaxZoom(), dragPan: map.dragPan.isEnabled(), dragRotate: map.dragRotate.isEnabled(), scroll: map.scrollZoom.isEnabled(), kb: map.keyboard.isEnabled() };
+       map.setMaxZoom(24); map.dragPan.disable(); map.dragRotate.disable(); map.scrollZoom.disable(); map.keyboard.disable(); map.touchZoomRotate.disable();
+-      hudEl.style.display = 'block'; btn.classList.add('on'); keys.clear();
++      hudEl.style.display = 'block'; btn.classList.add('on'); letGo();
+       last = performance.now(); requestAnimationFrame(tick);
+     }
+     function leave() {
+-      if (!on) return; on = false; if (document.pointerLockElement) document.exitPointerLock();
++      if (!on) return; on = false; letGo(); vx = vy = 0; if (document.pointerLockElement) document.exitPointerLock();
+       hudEl.style.display = 'none'; btn.classList.remove('on');
+       if (saved) { if (saved.dragPan) map.dragPan.enable(); if (saved.dragRotate) map.dragRotate.enable(); if (saved.scroll) map.scrollZoom.enable(); if (saved.kb) map.keyboard.enable(); map.touchZoomRotate.enable(); }
+       map.easeTo({ center: [lon, lat], zoom: 18.5, pitch: 70, duration: 700 });
+@@ -125,7 +132,7 @@
+       if (own.has(k)) { keys.add(k); e.stopPropagation(); e.preventDefault(); }
+     }, true);
+     document.addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys.delete(k); if (on && own.has(k)) e.stopPropagation(); }, true);
+-    addEventListener('blur', () => keys.clear());
++    addEventListener('blur', () => { if (on) letGo(); else keys.clear(); });
+ 
+     // Mouse look (pointer lock) on desktop.
+     canvas.addEventListener('click', () => { if (on && !document.pointerLockElement && canvas.requestPointerLock) canvas.requestPointerLock(); });
