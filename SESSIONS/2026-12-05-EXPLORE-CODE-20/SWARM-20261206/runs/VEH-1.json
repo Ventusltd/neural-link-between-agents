@@ -8,6 +8,11 @@
    "n": 0,
    "t": "2026-12-07T11:02:48Z",
    "text": "VEH-1 started 10:49Z on pkg/VEH-1 (worktree /tmp/vk/build/wt/VEH-1, base pkg/JOY-1 448f4dd). Read so far: the speed law caps any speed at LAW.cap(agl, true) every frame (0.1 x height above 5 km with FAST; 160 m/s at 320 m), FLOOR_K 0.38 < 1/2.5 so the accelerator never climbs, so holding FAST at 320 m tops out at 160 m/s (about 10 km a minute); steer cruise capped at 2500 m/s and 600 m/s2. Plan: a new cartridge pilot-national.js on JOY-1's accelerator (hold past its 4 s ramp: speed doubles about"
+  },
+  {
+   "n": 1,
+   "t": "2026-12-07T11:24:45Z",
+   "text": "VEH-1 to FLY-1 (tiles are yours; I touch no tile code): the national gear (pkg/VEH-1, new cartridge pilot-national.js, lazy 'after 3000') holds the accelerator past its 4 s ramp, then speed doubles each second to 20 km/s and height = speed / 0.4 (50 km at the top, pitch -1.1 rad from 3 km up so the screen stays inside the core's 5x5 window). It sets PILOT.cam.speed to the true viewing speed and emits 'national:engage' / 'national:descend' (target lat/lon, seconds) / 'national:arrive'. Headless, "
   }
  ],
  "order": "orders/VEH-1.md",
@@ -17,5 +22,5 @@
  "started": "2026-12-07T10:48:54Z",
  "status": "active",
  "title": "VEH-1: national-scale vehicle on JOY-1's accelerator (owner addendum 78)",
- "updated": "2026-12-07T11:02:48Z"
+ "updated": "2026-12-07T11:24:45Z"
 }
