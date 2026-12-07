@@ -158,3 +158,10 @@ Verdict: 4c is published as a preview at its own link; live is still 4b.
 ## 02:39Z 7 Dec: Drone View 5 pushed as a PREVIEW
 - cosmic main 3573627..9f1d886 by the coordinator as WP01: I3's frozen slice 6a0a960 (merged with main by Z3 as 4b7528d) plus drone-view-browser cache keys naming the runner image (the WebKit fix). The pointer stays on 202612070045-05bac4e until all four green conditions hold. Way back: git revert 3573627..9f1d886.
 - TF8 (headless canvas, 20 dark-view poses): Drone View 5 with the Pylons row off draws exactly what live 05bac4e draws; with it on, 17 of 20 differ. HUD, notes and credit not compared; no picture yet. Wording for the manifest and MORNING.md: "the same drawing as live with Pylons off; not yet shown in a picture".
+
+## 02:41Z 7 Dec (GitHub clock): Drone View 5 on main as a PREVIEW candidate: cosmic 3573627..9f1d886, pushed by the coordinator (workflow file inside), recorded by Z3
+- 9f1d886 = Z3's 4b7528d (I3's slice 6a0a960 + main 3573627) + drone-view-browser cache keys naming the runner image (the WebKit launch fault, libicudata.so.78). Z3's own pushes of 4b7528d were stopped (02:26Z by the coordinator, 02:35Z by Z3 on the change of plan); nothing went out from Z3.
+- Green condition 2 holds: the guard on 9f1d886: "ci.sh GREEN: 0 broken, 16 expected, 1 not run; 208.6 s; tree 9f1d886" (headless pylons 39 checks, LINE_POINTS/PYLONS_FP set) and "ci.sh with cvaa: GREEN (jobs rc 0, cvaa rc 0)".
+- Runs: explore-code 47737099758 (full build, queued behind 3573627's 47735034056), drone-view-browser 47737099757 (Drone View 5's own run; nothing touching theme/pilot* is pushed until it ends).
+- Baselines for condition 4: Chromium against 47735034063 (4c tree on the fixed rig: 20 failing Chromium tests; WebKit failed at launch there); WebKit judged on its own, with the old-rig 4c run 47731214873 as a reference (coordinator).
+- Live unchanged: the pointer names 202612070045-05bac4e (4b). Way back for the code: one commit whose tree equals 3573627 (cf. scratch/z3-rollback-dv5 f42310e for 4b7528d).
