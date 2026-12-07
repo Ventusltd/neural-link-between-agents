@@ -1,6 +1,6 @@
 # ENGINE-1 design: one animation engine for the UK grid, gathered from what Drone View already has
 
-ART-1, 7 December 2026, about 00:20Z by the machine clock. Owner addendum 55; orders/ENGINE-1.md; the coordinator's ruling at 00:05Z (H1's advice): tonight a facade only. Read with school/GRIDATLAS-WAY.md (rules 1, 8, 10 and 11 apply here).
+ART-1, 7 December 2026, about 00:20Z by the machine clock; revised about 01:05Z (H1's renderer-neutral advice, walk by link, owner addendum 61 on the stylised-grid view). Owner addendum 55; orders/ENGINE-1.md; the coordinator's ruling at 00:05Z (H1's advice): tonight a facade only. Read with school/GRIDATLAS-WAY.md (rules 1, 8, 10 and 11 apply here).
 
 ## For the owner, in five lines
 - `grid-engine.mjs` is one file that names the parts of Drone View that draw the grid, and drives them through four calls: `init`, `setData`, `frame`, `dispose`.
@@ -42,9 +42,36 @@ LIDAR-1's visitor's-eye substation meshes sit on that same ground: the walk came
 `grid-engine.mjs` is an ES module. Nothing in the page loads it yet: the first load is 1,198,270 of 1,200,000 bytes. Tests, the bench and later the page (through B14's loader) import it.
 - `init(host = globalThis, opts)` resolves when `host.PILOT` is ready. It returns an engine object and lists which parts are present (`parts()`: name, file, version, owner), read from the bus and never assumed.
 - `setData(sources)` hands over what the parts accept at run time: `{ pylons: fn(kind, box) }` goes to `PILOT.pylons.source`. Sources read only at page load (`?ga=`, `?lp=`, `?fp=`) are reported as `deferred` with the address that would carry them; nothing is silently ignored.
-- `frame(camera, t)` sets the camera `{ lat, lon, agl, hdg, tilt }` with the core's own instant flight (`PILOT.flyTo`, standing off `agl / tan(tilt)`), so the pose is the same as ART-1's bench. It returns what was drawn: pylon stats, budget state, level of detail. `t` is reported back but not imposed: the core owns the clock tonight.
+- `frame(camera, t)` sets the camera `{ lat, lon, agl, hdg, tilt, view? }` with the core's own instant flight (`PILOT.flyTo`, standing off `agl / tan(tilt)`), so the pose is the same as ART-1's bench. It returns what was drawn: pylon stats, budget state, level of detail. `t` is reported back but not imposed: the core owns the clock tonight.
 - `dispose()` removes everything the facade added (sources, listeners) and leaves the page as it found it.
 - `stats()` gives one record per part, for the sheet and the gate.
+
+## 2b. Renderer-neutral (H1's advice, adopted 00:4xZ)
+The four calls name no renderer. `frame(camera, t)` takes a camera in metres and degrees and returns counts, never canvas
+calls, so a GPU back end can come later as one bounded module behind the same calls, not as a rewrite.
+The 2D-canvas ceiling, measured so far, beside MapLibre GL (which GridAtlas and Grid Explorer already use, with setTerrain):
+
+| | Drone View today: Canvas 2D (pilot.js) | MapLibre GL 4.7.1 custom layer (Grid Explorer overlay) |
+|---|---|---|
+| Line work per frame | budgeted: shared pool 4,000 / 4,000 / 3,500 segments by tier, plus the tower reserve 6,000 / 5,000 (ART-1); every vertex projected in script | not budgeted: one draw call per block. September at Thorpe Marsh, 294 m: 20 lattice towers = 2,920 tower segments + 672 conductor segments (bench run 1) |
+| Projection | script, per vertex or per tower (affine below 220 px) | vertex shader |
+| Occlusion | none: no depth buffer, so lines show through towers and ground. Ordering is by layer and by distance only | depth buffer shared with the terrain (renderingMode '3d'): terrain hides what is behind it |
+| Terrain | heights read in script (PILOT.ground, bilinear), a few towers re-read each frame | DEM in the GPU (setTerrain), draped imagery, queryTerrainElevation |
+| Resize | setting the canvas size clears it: the black frame (fixed: resize at a frame start) | the map handles it inside its own render loop |
+| Measured cost | pylon layer 1 to 7 ms of script a frame at 300 m on A2's harness (loaded 2-core host; N4's cut 0 to 2.5 ms) | not measured tonight |
+
+Still to measure (PF1, one browser run): segments per frame until the 90th-percentile frame passes 28 ms with CPU
+throttling, the ground's drawImage cost, and overdraw. Until then, a GPU decision would be a guess. If it comes, it
+will be a bounded module (a MapLibre custom layer, or a WebGL context of our own) behind the same four calls, with
+the same picture sheet as its acceptance test.
+
+## 2c. Views are first-class, and the stylised grid stays (owner addendum 61)
+The owner: "Especially I love the dark view navigator mode". That is the stylised-grid look: the cyan wire ground, the blue line at the horizon with moving dots, orange substation outlines and the HUD. Today it is the 'sat' view when imagery is offline: pilot.js mode 'grid', credit "Imagery offline: stylised grid". It sits beside 'highway' (Grid Highway: pilot-dark's opaque wire ground and the glow) and 'map'.
+The engine treats the view as a parameter of `frame` and `init`, never as a hidden default: `{ view: 'sat' | 'highway' | 'map' | 'grid' }` goes through PILOT.view.set, and 'grid' is TF1's selectable mode once it lands. At the same pose, each view must give the same pixels before and after any engine step. That is a column of ART-1's sheet and a cell of TF8's.
+Note for the sheet: imagery hosts are refused on this machine, so every Drone View picture ART-1 takes is the stylised grid, which is the look the owner likes. A satellite column cannot be pictured from here.
+
+## 2d. Walk stays in Grid Explorer tonight (H1)
+No port of walk-fps.js into the canvas tonight. Drone View gets a "Walk here" link that opens Grid Explorer (202612062324 or its successor) at the same place and heading. Section 1's reuse list stands for later, verbatim with repo@sha.
 
 ## 3. Budgets (kept, measured)
 - First load: unchanged; the engine is never in it. LiDAR meshes load below about 2 km, pylons below 6,000 m.
