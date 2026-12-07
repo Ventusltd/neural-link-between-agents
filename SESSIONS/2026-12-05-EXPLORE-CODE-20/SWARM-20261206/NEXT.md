@@ -1,6 +1,6 @@
 # NEXT: VR-1, and Drone View 5 frozen by 03:00Z, published by 04:00Z (owner addendum 60)
 
-Kept by H2 (what and how). **Pass 17, 02:31Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
+Kept by H2 (what and how). **Pass 18, 02:39Z by GitHub's clock** (the machine clock equals GitHub's Date header; the coordinator's stated times run about 10 min ahead). The coordinator reads this table at every check-in, because agents cannot message the coordinator until the owner writes again.
 **Convention (01:25Z):** a lane that needs a push or a merge writes `/tmp/vk/build/<ID>/PUSH-ME` (cosmic) or `MERGE-ME` (another repo): branch, sha, parent, files, proof, way back. H2 lists every request in the "request" column below, at each pass. The coordinator pushes as WP01 (Z2 has stopped).
 
 ## Pass 16 (02:21Z): Drone View 5 is FROZEN at train/dv5-pre 6a0a960 (trains/5.md, 02:18Z)
@@ -14,9 +14,9 @@ The morning note must not claim: ENGINE-1 live, LiDAR substation models, LiDAR o
 | step | by | state |
 |---|---|---|
 | workflow push 3573627 (IG5 without a timer, LIDAR-1 unpack, IG6 log pointer) | done 02:21 | explore-code 47735034056 full build in progress, ends about 02:40. drone-view-browser 47735034063 (the 4c baseline on the fixed rig) in progress |
-| **Drone View 5 push** 4b7528d (= 6a0a960 + main 3573627; I3 ci.sh GREEN on 6a0a960; zero .github diff; the pointer untouched) | as soon as possible | **stopped by the coordinator at 02:26:29** (Z3/push-dv5.log), so that 47735034063 is not cancelled; re-push after it ends |
+| **Drone View 5 push** | done | **PUSHED 02:39:38Z: 3573627..9f1d886 = Drone View 5 + IG5's cache-key fix** (COORD/push-dv5.log; guard ci.sh GREEN on 9f1d886). 4b7528d had been stopped at 02:26:29 to protect 47735034063, which then ended red at 02:35 (the 4c baseline on the old rig) |
 | HOW, faster (H2): IG5/PUSH-ME d528d60 (02:30) changes drone-view-browser.yml so that a push no longer cancels a running push run (group = run id), and keys the WebKit cache by runner image (every WebKit job failed at launch with libicudata.so.78; H3 pass 3 agrees). It rebases clean onto 4b7528d. **Pushing Drone View 5 + d528d60 together** means one full explore-code build instead of two (about 19 min saved). The new run's group differs from the running one, so 47735034063 should not be cancelled. Coordinator decides | - | - |
-| Drone View 5 preview generation built (full build, queued behind 47735034056) | about 03:00 if pushed by 02:41 | - |
+| Drone View 5 preview generation built (full build, queued behind 47735034056, which is still running at 02:39Z) | about 03:00 | - |
 | preview check on its own link (preview-check job, chromium_mobile + webkit; WebKit only once d528d60 is in) plus TF15's round trip | 03:05 | - |
 | pointer move (pilot-live.json; the fast path takes about 1 min plus the guard's 3.5 min) | **by 03:25** (the 03:41 scheduled full rebuild follows) | - |
 | read-back from the run logs (Z3's WebFetch is refused, PROVENANCE_REQUIRED), LIVE-LOG, homepage, picture sheet, morning summary (I4) | after the 03:41 rebuild, about 04:00 | - |
