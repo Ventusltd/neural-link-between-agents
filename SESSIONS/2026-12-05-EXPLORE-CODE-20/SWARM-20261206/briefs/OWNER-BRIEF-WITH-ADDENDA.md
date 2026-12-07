@@ -363,6 +363,6 @@ Coordinator: freeze at 03:00Z, publish by 04:00Z as Drone View 5 (pointer move, 
 
 "Especially I love the dark view navigator mode"
 
-Screenshot: evidence/owner-loves-dark-view-navigator-20261207-0051.png (Drone View at 390x844, ~231 m, "Imagery offline: stylised grid": cyan wireframe ground grid, blue line along the horizon with moving dots, orange substation outlines with names, HUD heading tape, joystick, FAST, height rail, GO VIEW SUBS GRID MORE).
+Screenshot (kept outside the public repo, which takes text only): /tmp/vk/build/owner-dark-view-0051.png (Drone View at 390x844, ~231 m, "Imagery offline: stylised grid": cyan wireframe ground grid, blue line along the horizon with moving dots, orange substation outlines with names, HUD heading tape, joystick, FAST, height rail, GO VIEW SUBS GRID MORE).
 
 Coordinator: this look is now protected under the preservation rule. It stays exactly as it is, as a first-class mode (not only the offline fallback). The 00:4x ruling that let TF1 replace the offline ground with a dark slate is withdrawn. ENGINE-1 keeps it as a selectable mode; TF8 and IG4 add it to the picture baseline and a vaccine.
