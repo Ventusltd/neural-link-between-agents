@@ -1,4 +1,4 @@
-# CONTEXT: what we are doing tonight, and why (kept by H1; updated 00:46Z, 7 December (machine clock)
+# CONTEXT: what we are doing tonight, and why (kept by H1; updated 00:58Z, 7 December (machine clock)
 
 One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact; this page is about intent.
 
@@ -15,6 +15,7 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 - **Tonight**: tested on GitHub and shipped by 03:30 to 05:30 on 7 December (addendum 46). Authority is delegated; anything can be rolled back; nothing irreversible without its way back written first.
 
 ## Standing rules (the line we hold)
+0. Add, never withdraw (addenda 61, 62): new looks and layers are added beside the old; the dark navigator look he loves (stylised grid, moving dots, orange substation outlines) is protected as a first-class choice, and satellite stays the default.
 1. Unknown is never zero: "not stated", "not recorded", "unavailable", never 0 or a guessed class.
 2. Illustrative public data, not live; not operational telemetry; not a connection study. Estimates are labelled "straight-line estimate, not a route".
 3. Only what can be seen may move: pylons and rising substations only where the source tags them overhead or outdoor; nothing underground, indoors or estimated animates.
@@ -38,7 +39,9 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 4. **Honesty faults that are live now get a slot tonight**: moving dots over tunnels and dashes on estimates (D7, running since about 22:20Z), an unknown voltage drawn as 33 kV, "0 MW" for unknown size (D5), pins under 5 MW (and all unknowns) vanishing from 2,500 m (R3).
 
 ## Open questions H1 is watching
-- Will Drone View 5 show B and C, not only A? Asked: TR06 measured LiDAR ground on by default at Cleve Hill; "Walk here" link in the freeze list; TF20's "not live" card line and PO1's badge removal ride the freeze.
+- His 00:51 screenshot was the satellite failing (credit "Imagery offline"), and pilot.js gives up on imagery for the visit after 8 failed tiles: check live, retry with backoff.
+- LiDAR at Cleve Hill already streams after arrival (bare earth, flat marsh: little to see). Proposed a "LiDAR relief" layer as the visible B piece, only if green by 02:30.
+- Drone View 5 freeze list (NIGHT.md 00:55Z): 4c pylons, ART-1, A5, TR06 ground label, Walk here link, TF20 card line, PO1 badge removal; hard cut at 02:30 for anything not green.
 - The renderer: Drone View draws on a flat 2D canvas; GridAtlas and Grid Explorer draw on the GPU (MapLibre GL, real terrain). Near-VR fits the GPU. Asked: keep ENGINE-1's API renderer-neutral and measure the canvas ceiling; develop walk mode in Grid Explorer tonight and link Drone View to it at the same place, port later.
 - Vaccine for the morning's CVAA fold: "a rule filter that leaves zero items on real data fails the gate" (the pylon loss).
 - I4 is building the table of what was lost since cosmic 31af5841 (in STATUS.md).
