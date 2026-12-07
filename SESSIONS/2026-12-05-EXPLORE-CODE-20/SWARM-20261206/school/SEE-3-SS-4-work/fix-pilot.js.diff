@@ -1,0 +1,39 @@
+--- tree/tools/explore/theme/pilot.js	2026-12-07 09:37:59.000000000 +0000
++++ fixtree/tools/explore/theme/pilot.js	2026-12-07 10:51:44.422733582 +0000
+@@ -986,7 +986,7 @@
+   function poseStr() {
+     var c = camLL(); if (!isFinite(c.lat) || !isFinite(c.lon)) return null;
+     if (c.agl > POSE_HIGH) return { view: 'network', at: null };
+-    return { view: null, at: c.lat.toFixed(5) + ',' + c.lon.toFixed(5) + ',' + Math.round(clamp(c.agl, 40, MAXALT)) + ',' + (Math.round(c.hdg) % 360) };
++    return { view: null, at: c.lat.toFixed(5) + ',' + c.lon.toFixed(5) + ',' + Math.round(clamp(c.agl, 40, MAXALT)) + ',' + (Math.round(c.hdg) % 360) + ',' + Math.round(c.pitch / RAD) };
+   }
+   function writePose(force) {
+     if (!poseOn) return false;
+@@ -999,7 +999,7 @@
+   }
+   function poseFrame(raw) {   // called from the frame loop: 1 s without movement writes the pose
+     if (!poseOn || flight) { poseStill = 0; return; }
+-    var k = Math.round(cam.x) + ',' + Math.round(cam.y) + ',' + Math.round(cam.z) + ',' + Math.round(cam.yaw / RAD);
++    var k = Math.round(cam.x) + ',' + Math.round(cam.y) + ',' + Math.round(cam.z) + ',' + Math.round(cam.yaw / RAD) + ',' + Math.round(cam.pitch / RAD);
+     if (k !== poseLast) { poseLast = k; poseStill = 0; return; }
+     poseStill += raw; if (poseStill >= 1 && poseStill - raw < 1) writePose(false);
+   }
+@@ -1693,7 +1693,8 @@
+     if (o.at == null) return null; var a = String(o.at).split(','), la = Number(a[0]), lo = Number(a[1]);
+     if (a.length < 2 || !isFinite(la) || !isFinite(lo) || a[0] === '' || a[1] === '' || Math.abs(la) > 85 || Math.abs(lo) > 180) return null;
+     var r = [la, lo], h = a.length > 2 && a[2] !== '' ? Number(a[2]) : NaN, d = a.length > 3 && a[3] !== '' ? Number(a[3]) : NaN;
+-    if (isFinite(h)) { r[2] = clamp(h, 40, MAXALT); if (isFinite(d)) r[3] = ((d % 360) + 360) % 360; }
++    var pt = a.length > 4 && a[4] !== '' ? Number(a[4]) : NaN;
++    if (isFinite(h)) { r[2] = clamp(h, 40, MAXALT); if (isFinite(d)) { r[3] = ((d % 360) + 360) % 360; if (isFinite(pt)) r[4] = clamp(pt, -83, 17); } }
+     return r;
+   }
+   // GridAtlas hand-off (PILOTFUSE reader, R7 item 1): ?latitude=&longitude= with zoom/alt/node/layers/source_app or mode=highway is
+@@ -1729,7 +1730,7 @@
+     poseOn = true;
+     if (s.at && s.at.length >= 4) {   // a pose: back where the camera was, hovering (no swoop, no beacon)
+       setOrigin(s.at[0], s.at[1]);
+-      flyTo(s.at[0], s.at[1], { alt: s.at[2], hdg: s.at[3], dist: 0, pitch: s.at[2] > 30000 ? -1.2 : cam.pitch, instant: true, beacon: false, source: 'url' });
++      flyTo(s.at[0], s.at[1], { alt: s.at[2], hdg: s.at[3], dist: 0, pitch: s.at.length > 4 ? s.at[4] * RAD : s.at[2] > 30000 ? -1.2 : cam.pitch, instant: true, beacon: false, source: 'url' });
+     } else if (s.at) {
+       var fo = { alt: s.at[2], source: 'url', _swoop: true };
+       if (s.handoff && PILOT.fuse && PILOT.fuse.flyOpts) { try { fo = PILOT.fuse.flyOpts(fo); } catch (e) { warnOnce('fuse', e); } }
