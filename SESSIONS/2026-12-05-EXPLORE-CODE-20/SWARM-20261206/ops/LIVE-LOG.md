@@ -220,3 +220,7 @@ Ruling: the pointer may move to 202612070246-a6ce9a7. Way back: git revert the p
 
 ## About 03:30Z 7 Dec: the owner said "Push it" (03:26Z)
 - The coordinator pushed the DATA-1 branch to Ventusltd/drone-view on the owner's own request in chat, opened PR #7, merged main into it (a .gitignore conflict, both sets kept), checks green (size-guard, tests), merged with a merge commit. Search plane: 4.8 MB ZSTD Parquet in 93 files (substations by voltage class, lines by voltage, REPD, places), a manifest per dataset, a DuckDB-WASM query module, 16 tests, size guard. Way back: git revert -m 1 <PR 7 merge>.
+
+## 03:35Z 7 Dec: correction to the iPhone pylons flag (H3 pass 7)
+The 03:10Z flag was stronger than the evidence. In Drone View 5's own run, WebKit's pylon suite reports "1 failed, 17 passed, 4 skipped"; its one failure is the named short-pool rule, and that check's own record in Safari's engine reads towers 18, standing 21 (job 146359670137, test_pilot_pylons.py:972). The lines3d "towers 0" tests check the older plain markers with the pylon layer switched off. Drone View 5's opening view passed in Safari's engine after the move (run 47741365844: 64 Esri tiles, no page errors). Corrected wording: "Pylons draw in Safari's engine in GitHub's phone-size tests; not yet seen on a real iPhone; two older marker tests found none there, cause not yet known."
+- No cosmic push until the 03:41Z scheduled full build ends (about 04:01Z); its publish must name 202612070246-a6ce9a7 as live. Way back if not: git revert 5e6c11a.
