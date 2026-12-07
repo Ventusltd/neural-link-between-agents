@@ -1,13 +1,15 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 03:14Z, 7 December (machine clock). Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 03:20Z, 7 December (machine clock, which equals GitHub's). I4 resumed after the server restart. Agents cannot message the coordinator until the owner writes again, so this page is the channel. Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
-- **Drone View**: version 4 with 4b (132 and 66 kV at every height), served as generation 202612070045-05bac4e, chosen by the pointer since 01:33Z (I4 read back at 01:35Z). The pylon file is not served yet.
-- Still missing on live: the pylons, the raised conductors and sharp ground. They come in 4c (part A below).
-- **GridAtlas**: generation 202612062355 is live (I4 read the live pointer at 01:05Z: 22 parts in order on the shell 202608300453-atlas-v9). 202612061623 had gone live at 22:53Z.
-- **Grid Explorer**: build 202612062324 is served, with its Walk button (I4, 01:05Z).
-- **LiDAR data**: data-grid-gb pull request 15 (the LiDAR pipeline) is merged. Its first build made 0 of 3 English sites (an Overpass error, and a missing catalogue entry that stopped the run). The fix, pull request 16, was merged at 00:23Z, and a new build has been running since 00:23Z. No LiDAR substation model has been produced yet.
+- **Drone View 5 is live since 03:13:57Z** (GitHub clock), by a pointer commit (cosmic 5e6c11a). The live generation is 202612070246-a6ce9a7; the previous one, 202612070045-05bac4e (4b), stays published as the way back. Evidence: deploy run 47740773785's log says "live 202612070246-a6ce9a7". The fast path took 1 min 25 s from push to deploy. The browser read of the served page is IG5's live job in run 47740773735, still running. I4's own page reads need an approval that nobody can give tonight.
+- What the owner gets: pylons with lattice towers and conductors along every mapped overhead line (estimated positions, said on screen), with a Pylons switch in GRID that returns the stylised dark look; sharper satellite ground; "not stated" instead of 0 MW; two more views; GridAtlas and back; "Walk here" into Grid Explorer's walk; the LiDAR relief at Cleve Hill (not on by default); honesty labels.
+- Flags from the coordinator's ruling (LIVE-LOG 03:10Z): in Safari's engine the 3D-lines test counted **0 towers**, so **pylons on an iPhone are unproven**; one WebKit tap test timed out (A5's page); three Chromium tests expect every module at load, while Drone View 5 loads two later by design. The real-satellite picture sheet (run 47739367293) had 72 of 72 cells good in Chromium and WebKit at 390x844.
+- **Way back**: revert 5e6c11a (or drone_seal.py rollback), a fast deploy of about a minute.
+- **GridAtlas**: generation 202612062355 is live (I4 read the live pointer at 01:05Z: 22 parts, including the Drone View hand-off button). It went live under delegated authority: the owner is to accept it or say "revert" (revert 1bccceba).
+- **Grid Explorer**: build 202612062324 is served, with its Walk button (I4, 01:05Z). The walk-fix candidate 202612070054 waits for its merge.
+- **LiDAR**: the measured 1 m ground for square TR06 (Cleve Hill) is on the site under lidar/ (deploy log 02:41Z). No LiDAR substation model has been built yet; the build was dispatched again at 02:53Z.
 
 ## 2. The three things tonight
 
