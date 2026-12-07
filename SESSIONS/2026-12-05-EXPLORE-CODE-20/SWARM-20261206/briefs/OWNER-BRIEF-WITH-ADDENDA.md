@@ -420,3 +420,9 @@ Coordinator, what each answers: (1) the owner ACCEPTS GridAtlas generation 20261
 "And use another 5 agents to compare substation animation code from see through vs https://code.globalgrid2050.com/explore-code/pilot/#at=53.57809,-1.08390,68,300 it just doesn't seem as good as see through maybe newer lidar images will help?"
 
 Coordinator: orders/SEE-1.md, five lanes ST-1 to ST-5.
+
+## Addendum 70 (09:37, owner, verbatim, with an iPhone screenshot of live Drone View 5)
+
+"The pylons are good but the joystick is horrible and fast button does noting, reliable fast button info just a circular button with no make and make it work like an acceptor - the grid explorer joystick code is a lot better it was called solar design studio before compare with fresh agent"
+
+Coordinator: read as replacing FAST with a plain unlabelled circular accelerator (hold to go forward and speed up, release to slow to hover), with the joystick brought over from Grid Explorer (ancestor: Solar Design Studio site world). orders/JOY-1.md, one fresh lane JOY-1. Owner feedback recorded: the pylons are good.
