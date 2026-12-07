@@ -1,6 +1,6 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 00:31Z, 7 December (machine clock). Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
+Kept by I4. Updated 00:43Z, 7 December (machine clock). Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
 - **Drone View**: version 4 with 4b (132 and 66 kV at every height). The site was last rebuilt at 00:19Z by a workflow-only push (7fde555). I4 read it at 00:20Z: the build note names 7fde555, and the grid file is unchanged from 4b.
@@ -27,7 +27,7 @@ Kept by I4. Updated 00:31Z, 7 December (machine clock). Since 00:17 the owner wa
 - IG5's first GitHub run in phone browsers: Chromium 24 passed and 12 failed; Safari's engine 19 passed, 16 failed and 1 flaky. Most Safari-only reds are tests using a Chrome-only tool, so the test is at fault, not the page. IG5 is sorting the rest.
 
 ## 3. Release protection (needed before 4c and every preview)
-- GV1 and IG6: dated generations, a pointer (pilot-live.json) and a rollback workflow, all green on their branch (pkg/GV1 05bac4e). The coordinator is pushing them now.
+- GV1 and IG6 were **pushed at 00:41Z** (cosmic 05bac4e). They bring dated generations, a SHA-256 seal per generation, a page that visibly refuses changed modules, and a rollback workflow. The pointer file (pilot-live.json) is not set yet, so the newest build stays live as before. The deploy is building; I4 reads it back when it finishes.
 - The nightly rebuild at 03:41 UTC would still change live without a commit (GRIDATLAS-WAY rule 5). Flagged to the coordinator for Z1 and Z2.
 
 ## 4. Only the owner can do
