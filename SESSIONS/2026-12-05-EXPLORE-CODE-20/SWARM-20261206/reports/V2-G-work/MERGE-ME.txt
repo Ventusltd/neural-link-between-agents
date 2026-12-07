@@ -1,0 +1,15 @@
+globalgrid2050 PR #261 (branch v2g/ets-glide-rename, head eedc63e9): merge with a merge commit. Way back: git revert -m 1 <merge>.
+V2-G MERGE-ME (Grid Explorer, owner's "4. Glide")   written 2026-12-07T10:15Z (machine clock)
+  New dated folder energy-transition-simulator/202612070939 (tree d354fd5f), child of 202612070220 (unchanged). latest/ and homepage still 202612062324.
+  Words only: the bar's Walk reads "Glide" (+ View "Glide (1)", Controls help, "glide · 10 m/s", rows hint, first person's help, LiDAR "Arrived (Glide)").
+  Files vs 202612070220: overlay.html, mod/menu-bar.js, mod/walk-fps.js, mod/lidar-stream.js. Ids, mode key, MODES, key 1, joystick unchanged.
+  #253 guard: "Protected release trees verified: 16" (locally on eedc63e9 and in GitHub job 146544397668); PR step: 15 dated trees unchanged.
+  GitHub checks on eedc63e9: preserve-grid-explorer, gate, size-guard all success. Mergeable, clean.
+  Walk here still lands in first person, not the glide: node (walk-here.js on both builds) and browser run 2 (walk=1: first person, facing 90,
+    eye 1.698 m, Glide not lit, page still in map view "map ·", back link; parent identical).
+  Browser run 2 (ticket 143, Chromium 390x844 touch): "17 passed, 1 failed"; the FAIL is the same in the parent (eye 2.92 m vs parent 2.81 m when
+    first person is entered from the glide on GE1's synthetic slope; walk-fps says "nearest the map allows"). Run 1: "12 passed, 6 failed", harness.
+  Words-only check PASSED; node twin 17/17 at 60, 20, 2 fps; WALK-2/TF4/TF7 node tests identical on both builds.
+For V2-INT (after #261 is merged AND served): HUNKS/pilot-walkhere.js.to-202612070939.diff, one line in cosmic tools/explore/theme/pilot-walkhere.js
+  (BUILD '202612070220' -> '202612070939'). git apply --check ok on cosmic main 25f97a28 and train/dv5b-pre; test_pilot_walkhere.py 6 passed.
+  Also in Neural: pkgs/V2-G/pilot-walkhere.js.to-202612070939.patch and pkgs/V2-G/MERGE-ME.md.
