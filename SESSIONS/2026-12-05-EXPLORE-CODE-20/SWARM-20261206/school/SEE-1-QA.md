@@ -3,7 +3,7 @@
 Lane ST-5, QA for SEE-1 (owner addenda 69, 71, 72). It works with V2-QA. Clock: the machine clock, which matches GitHub's.
 Evidence lives in GitHub run logs (ids below) and in /tmp/vk/build/ST-5/ on the build machine. Nothing pushed by ST-5.
 
-## STATUS (final, 10:58Z 7 Dec; handed to V2-QA and SS-8)
+## STATUS (final, 10:56Z 7 Dec; handed to V2-QA and SS-8)
 
 - Live Drone View 5 baselines: done in both engines at both of the owner's poses (check 1). Kept.
 - CI/CD package: FINAL in pkgs/ST-5/ (READY.md; variant A on 25f97a2 + V2-QA 0001/0002, variant B on 25f97a2).
