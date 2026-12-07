@@ -1,0 +1,3367 @@
+From ee682065360a729c00b66067d58f03911e641418 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:12:07 +0000
+Subject: [PATCH 1/8] Drone View dated views of a site: Sentinel-2 pictures and
+ the change picture over the basemap inside a 5 x 5 km box (V2-S2, order VR-2;
+ owner addenda 63, 64, 68)
+
+pilot-dated.js (module 'dated', PILOT.dated; loaded below 20 km, never in the first load) reads a data-grid-gb
+site-imagery generation (schema data-grid-gb.site-imagery.v1, siteimg/manifest.py): index.json lists the boxes, each
+box's manifest.json its views with files, dates, sources, licences and SHA-256. It draws two kinds: optical (dated
+Copernicus Sentinel-2 true colour) and change (the NDVI difference between two of them). Radar, the radar water estimate
+and flood context are V2-S3's (PILOT.dated.site() hands the manifest over).
+- Added, never swapped: nothing is fetched, drawn or shown until a person asks; a view is drawn over the basemap inside
+  the box only (layer 'dated', order 3.5, under the LiDAR relief), one at a time; off leaves exactly what was there.
+- Offered, never automatic: arriving at a box below 6 km in the Satellite view, once the camera hovers, one quiet line
+  (HUD bottom row): "Dated pictures of this site: 4 Sentinel-2 scenes and a change picture, 28 Nov 2025 to 3 Dec 2026
+  (not live)" with Show and Not now. No timer, sound, motion or badge. Then a strip: older, newer, back to the basemap.
+- Labels: the capture date always in the title; source; "Contains modified Copernicus Sentinel data <year>" in the strip,
+  the credit line and the panel; "newer than the basemap" only where both capture dates are known and the picture's is
+  later (the producer's words are taken out and said again only where the dates prove them), "older" likewise; "not
+  live" on every label. A view with no capture date or no licence line is not offered, and says why.
+- Pictures: only the files the view that is on lists (inside the box), at the zoom the height needs (z14 below 2.5 km,
+  z13, z12, z11), only those on screen, at most 4 in flight, 120 kept; XYZ tiles where the view lists them, else its one
+  picture on the box's grid laid on the box's four corners (affine triangles, as pilot-lidar.js and pilot.js draw).
+- Satellite view only: nothing drawn or offered in Grid Highway, Map or the dark view navigator; the row says why.
+- Data address: INDEX_URL is null until V2-S1's drone-view data pull request is merged and pinned: then nothing is
+  fetched and the panel says no dated pictures are published yet. ?dated=<index.json> for previews, read only from this
+  site or Ventus Ltd's own repositories (raw.githubusercontent.com/Ventusltd, ventusltd.github.io); ?dated=0 and
+  ?offline=1 fetch nothing.
+Fixture: headless/site-imagery-fixture (index and two manifests, Little Crow repd-6557 and Cleve Hill repd-6502), made
+by make_fixture.py with data-grid-gb site-imagery's own code from pilot run 47741748570's DIGEST lines (boxes checked
+equal to the run's; scene ids, dates, cloud, change statistics, basemap dates, Wayback releases real; file SHA-256 are
+placeholders and bytes null; no pictures stored). Passes siteimg verify apart from the absent placeholder files.
+Test: headless/test_dated_views.mjs, 47 checks; red on train/dv5b-pre d027a44 ("FAIL pilot-dated.js is in this tree").
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../headless/site-imagery-fixture/index.json  |  304 +++++
+ .../site-imagery-fixture/make_fixture.py      |  175 +++
+ .../repd-6502/manifest.json                   | 1007 +++++++++++++++++
+ .../repd-6557/manifest.json                   |  946 ++++++++++++++++
+ .../theme/headless/test_dated_views.mjs       |  308 +++++
+ tools/explore/theme/pilot-dated.css           |   10 +
+ tools/explore/theme/pilot-dated.js            |  518 +++++++++
+ 7 files changed, 3268 insertions(+)
+ create mode 100644 tools/explore/theme/headless/site-imagery-fixture/index.json
+ create mode 100644 tools/explore/theme/headless/site-imagery-fixture/make_fixture.py
+ create mode 100644 tools/explore/theme/headless/site-imagery-fixture/repd-6502/manifest.json
+ create mode 100644 tools/explore/theme/headless/site-imagery-fixture/repd-6557/manifest.json
+ create mode 100644 tools/explore/theme/headless/test_dated_views.mjs
+ create mode 100644 tools/explore/theme/pilot-dated.css
+ create mode 100644 tools/explore/theme/pilot-dated.js
+
+diff --git a/tools/explore/theme/headless/site-imagery-fixture/index.json b/tools/explore/theme/headless/site-imagery-fixture/index.json
+new file mode 100644
+index 0000000..f7c4177
+--- /dev/null
++++ b/tools/explore/theme/headless/site-imagery-fixture/index.json
+@@ -0,0 +1,304 @@
++{
++ "fixture": "Test fixture for Drone View dated views (lane V2-S2), made by make_fixture.py with data-grid-gb site-imagery's own code. Real, from data-grid-gb run 47741748570 (main, 7 December 2026 03:21 to 03:25Z): boxes, scene ids, capture dates, cloud, change statistics, basemap dates, Wayback releases. Placeholders: file SHA-256 (of the text \"fixture placeholder: <path>\"), bytes null; no pictures are stored.",
++ "generated_utc": "2026-12-07T03:25:11Z",
++ "not_live": true,
++ "schema": "data-grid-gb.site-imagery-index.v1",
++ "sites": [
++  {
++   "box_bounds_wgs84": [
++    0.8766814375229598,
++    51.315463570477924,
++    0.9512153844756974,
++    51.362148412033655
++   ],
++   "generated_utc": "2026-12-07T03:23:10Z",
++   "gridatlas_deep_link": "https://gridatlas.globalgrid2050.com/atlas/?repd_ref=6502&project=Cleve+Hill+Solar+Project&technology=solar&capacity_mw=373.0&latitude=51.338767&longitude=0.913885&zoom=13",
++   "id": "repd-6502",
++   "manifest": "repd-6502/manifest.json",
++   "manifest_sha256": "26d81f589e124f847071a438c2639c05a28148979f1c437ece6ca6d48fdc3dfd",
++   "repd_ref": "6502",
++   "views": [
++    {
++     "date": "2025-03-29",
++     "id": "site:repd-6502:basemap",
++     "kind": "basemap",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri World Imagery basemap, captured 29 Mar 2025"
++    },
++    {
++     "date": "2025-03-29",
++     "id": "site:repd-6502:wayback:22869",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 29 Mar 2025 (Vantor), published 26 Mar 2026"
++    },
++    {
++     "date": "2024-08-13",
++     "id": "site:repd-6502:wayback:22252",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 13 Aug 2024 (Vantor), published 29 Jan 2026"
++    },
++    {
++     "date": "2023-06-10",
++     "id": "site:repd-6502:wayback:60013",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 10 Jun 2023 (Maxar), published 7 Mar 2024"
++    },
++    {
++     "date": "2022-10-08",
++     "id": "site:repd-6502:wayback:25982",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 8 Oct 2022 (Maxar), published 13 Jun 2023"
++    },
++    {
++     "date": "2021-09-12",
++     "id": "site:repd-6502:wayback:45134",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 12 Sep 2021 (Maxar), published 14 Dec 2022"
++    },
++    {
++     "date": "2018-05-08",
++     "id": "site:repd-6502:wayback:48376",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 8 May 2018 (Maxar), published 9 Jun 2021"
++    },
++    {
++     "date": "2014-07-04",
++     "id": "site:repd-6502:wayback:15212",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 4 Jul 2014 (DigitalGlobe), published 4 Oct 2017"
++    },
++    {
++     "date": "2011-07-03",
++     "id": "site:repd-6502:wayback:6678",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 3 Jul 2011 (Microsoft), published 7 Dec 2016"
++    },
++    {
++     "date": "2026-11-23",
++     "id": "site:repd-6502:s2:2026-11-23",
++     "kind": "optical",
++     "newer_than_basemap": true,
++     "state": "available",
++     "title": "Sentinel-2 true colour, captured 23 Nov 2026 (10 m), newer than the basemap"
++    },
++    {
++     "date": "2025-11-23",
++     "id": "site:repd-6502:s2:2025-11-23",
++     "kind": "optical",
++     "newer_than_basemap": true,
++     "state": "available",
++     "title": "Sentinel-2 true colour, captured 23 Nov 2025 (10 m), newer than the basemap"
++    },
++    {
++     "date": "2026-08-25",
++     "id": "site:repd-6502:s2:2026-08-25",
++     "kind": "optical",
++     "newer_than_basemap": true,
++     "state": "available",
++     "title": "Sentinel-2 true colour, captured 25 Aug 2026 (10 m), newer than the basemap"
++    },
++    {
++     "date": "2026-07-09",
++     "id": "site:repd-6502:s2:2026-07-09",
++     "kind": "optical",
++     "newer_than_basemap": true,
++     "state": "available",
++     "title": "Sentinel-2 true colour, captured 9 Jul 2026 (10 m), newer than the basemap"
++    },
++    {
++     "date": "2026-11-23",
++     "id": "site:repd-6502:change:2025-11-23:2026-11-23",
++     "kind": "change",
++     "newer_than_basemap": true,
++     "state": "available",
++     "title": "Change in vegetation index, 23 Nov 2025 to 23 Nov 2026 (simple NDVI difference, not a classification)"
++    },
++    {
++     "date": "2026-12-06",
++     "id": "site:repd-6502:s1:2026-12-06",
++     "kind": "radar",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Sentinel-1 radar (VV), captured 6 Dec 2026; sees through cloud"
++    },
++    {
++     "date": "2026-12-06",
++     "id": "site:repd-6502:s1water:2026-12-06",
++     "kind": "radar-water",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Possible standing water from radar, 6 Dec 2026 (an estimate)"
++    },
++    {
++     "date": "2026-12-07",
++     "id": "site:repd-6502:floodzones",
++     "kind": "flood-zones",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Environment Agency flood zones (planning context, not an event): 222 areas in the box"
++    }
++   ]
++  },
++  {
++   "box_bounds_wgs84": [
++    -0.6273282050277714,
++    53.55993555484627,
++    -0.5503318127532909,
++    53.60575376600152
++   ],
++   "generated_utc": "2026-12-07T03:21:13Z",
++   "gridatlas_deep_link": "https://gridatlas.globalgrid2050.com/atlas/?repd_ref=6557&project=Little+Crow+Solar+Park&technology=solar&capacity_mw=150.0&latitude=53.576502&longitude=-0.618755&zoom=13",
++   "id": "repd-6557",
++   "manifest": "repd-6557/manifest.json",
++   "manifest_sha256": "d9c143f5dc26c429ba73dd9b6f39b06cb298ae465a8d94ec13441103ac03276e",
++   "repd_ref": "6557",
++   "views": [
++    {
++     "date": "2025-06-13",
++     "id": "site:repd-6557:basemap",
++     "kind": "basemap",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri World Imagery basemap, captured 13 Jun 2025"
++    },
++    {
++     "date": "2025-06-13",
++     "id": "site:repd-6557:wayback:3692",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 13 Jun 2025 (Vantor), published 18 Nov 2026"
++    },
++    {
++     "date": "2021-05-13",
++     "id": "site:repd-6557:wayback:49999",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 13 May 2021 (Maxar), published 31 Jul 2025"
++    },
++    {
++     "date": "2020-08-08",
++     "id": "site:repd-6557:wayback:47568",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 8 Aug 2020 (Maxar), published 1 Sep 2021"
++    },
++    {
++     "date": "2018-09-29",
++     "id": "site:repd-6557:wayback:29260",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 29 Sep 2018 (Maxar), published 16 Dec 2020"
++    },
++    {
++     "date": "2016-02-23",
++     "id": "site:repd-6557:wayback:15212",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 23 Feb 2016 (DigitalGlobe), published 4 Oct 2017"
++    },
++    {
++     "date": "2015-04-22",
++     "id": "site:repd-6557:wayback:4222",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 22 Apr 2015 (DigitalGlobe), published 25 Oct 2016"
++    },
++    {
++     "date": "2011-09-29",
++     "id": "site:repd-6557:wayback:6678",
++     "kind": "wayback",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Esri Wayback picture captured 29 Sep 2011 (Microsoft), published 7 Dec 2016"
++    },
++    {
++     "date": "2026-12-03",
++     "id": "site:repd-6557:s2:2026-12-03",
++     "kind": "optical",
++     "newer_than_basemap": true,
++     "state": "available",
++     "title": "Sentinel-2 true colour, captured 3 Dec 2026 (10 m), newer than the basemap"
++    },
++    {
++     "date": "2025-11-28",
++     "id": "site:repd-6557:s2:2025-11-28",
++     "kind": "optical",
++     "newer_than_basemap": true,
++     "state": "available",
++     "title": "Sentinel-2 true colour, captured 28 Nov 2025 (10 m), newer than the basemap"
++    },
++    {
++     "date": "2026-09-22",
++     "id": "site:repd-6557:s2:2026-09-22",
++     "kind": "optical",
++     "newer_than_basemap": true,
++     "state": "available",
++     "title": "Sentinel-2 true colour, captured 22 Sep 2026 (10 m), newer than the basemap"
++    },
++    {
++     "date": "2026-08-08",
++     "id": "site:repd-6557:s2:2026-08-08",
++     "kind": "optical",
++     "newer_than_basemap": true,
++     "state": "available",
++     "title": "Sentinel-2 true colour, captured 8 Aug 2026 (10 m), newer than the basemap"
++    },
++    {
++     "date": "2026-12-03",
++     "id": "site:repd-6557:change:2025-11-28:2026-12-03",
++     "kind": "change",
++     "newer_than_basemap": true,
++     "state": "available",
++     "title": "Change in vegetation index, 28 Nov 2025 to 3 Dec 2026 (simple NDVI difference, not a classification)"
++    },
++    {
++     "date": "2026-12-06",
++     "id": "site:repd-6557:s1:2026-12-06",
++     "kind": "radar",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Sentinel-1 radar (VV), captured 6 Dec 2026; sees through cloud"
++    },
++    {
++     "date": "2026-12-06",
++     "id": "site:repd-6557:s1water:2026-12-06",
++     "kind": "radar-water",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Possible standing water from radar, 6 Dec 2026 (an estimate)"
++    },
++    {
++     "date": "2026-12-07",
++     "id": "site:repd-6557:floodzones",
++     "kind": "flood-zones",
++     "newer_than_basemap": null,
++     "state": "available",
++     "title": "Environment Agency flood zones (planning context, not an event): 10 areas in the box"
++    }
++   ]
++  }
++ ]
++}
+diff --git a/tools/explore/theme/headless/site-imagery-fixture/make_fixture.py b/tools/explore/theme/headless/site-imagery-fixture/make_fixture.py
+new file mode 100644
+index 0000000..2db6d9a
+--- /dev/null
++++ b/tools/explore/theme/headless/site-imagery-fixture/make_fixture.py
+@@ -0,0 +1,175 @@
++"""Write the dated-views test fixture: a site-imagery index and two site manifests in data-grid-gb's own shape.
++
++    python make_fixture.py <data-grid-gb site-imagery folder> [<out folder, default: this folder>]
++
++Lane V2-S2 (order VR-2). Drone View's dated views (pilot-dated.js) read a data-grid-gb site-imagery generation
++(schema data-grid-gb.site-imagery.v1, siteimg/manifest.py). Until the drone-view data pull request (V2-S1) is merged,
++headless/test_dated_views.mjs runs on this fixture. It is made with the pipeline's own code (siteimg geo.site_box,
++manifest.view, copernicus_credit, human_date, newer_than; pipeline.deep_link; the index as build_index writes it), so
++the shape cannot drift from what the pipeline writes.
++
++What is real and what is not:
++  - real (data-grid-gb run 47741748570 on main, 7 December 2026 03:21 to 03:25Z, its DIGEST lines): the two pilot boxes
++    (bounds checked against the run's), the chosen Sentinel-2 scene ids, capture dates, scene and box cloud, the
++    change statistics, the Sentinel-1 items, the basemap capture dates and the Wayback releases;
++  - placeholders: every file's SHA-256 is of the text "fixture placeholder: <path>" and its bytes are null (unknown,
++    never 0). No picture is stored here: the headless harness never decodes an image.
++  - the tile lists are the z11 to z14 tiles over the box's WGS84 bounds (siteimg geo.tiles_for_bounds); the pipeline
++    skips a tile with no picture in it, so the real lists can be a little shorter.
++Needs pyproj (the pipeline's requirements). Apache-2.0 (Ventus Ltd).
++"""
++import hashlib
++import json
++import os
++import sys
++
++SRC = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
++OUT = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.dirname(os.path.abspath(__file__))
++if not SRC or not os.path.isdir(os.path.join(SRC, 'siteimg')):
++    sys.exit('usage: make_fixture.py <data-grid-gb site-imagery folder> [<out folder>]')
++sys.path.insert(0, SRC)
++from siteimg import INDEX_SCHEMA, LABEL, SCHEMA, VERSION, geo, manifest, pipeline, wayback  # noqa: E402
++
++RUN = 'data-grid-gb run 47741748570 (main, 7 December 2026 03:21 to 03:25Z)'
++NOTE = ('Test fixture for Drone View dated views (lane V2-S2), made by make_fixture.py with data-grid-gb site-imagery\'s own code. '
++        'Real, from ' + RUN + ': boxes, scene ids, capture dates, cloud, change statistics, basemap dates, Wayback releases. '
++        'Placeholders: file SHA-256 (of the text "fixture placeholder: <path>"), bytes null; no pictures are stored.')
++EARTH_SEARCH, PLANETARY = 'https://earth-search.aws.element84.com/v1', 'https://planetarycomputer.microsoft.com/api/stac/v1'
++S2_LICENCE = 'Copernicus Sentinel data terms (free, full and open)'
++
++with open(os.path.join(SRC, 'sites.pilot.json'), encoding='utf-8') as f:
++    PILOT = {s['id']: s for s in json.load(f)['sites']}
++
++# From the run's DIGEST lines (one per site). Scenes: (role, item id, date, scene cloud %, box cloud).
++SITES = {
++    'repd-6557': {
++        'generated': '2026-12-07T03:21:13Z', 'bounds_bng': [491020.0, 408010.0, 496020.0, 413010.0], 'basemap': '2025-06-13',
++        'scenes': [('newest', 'S2A_T30UXE_20261203T111341_L2A', '2026-12-03', 2.792175, 0.0008),
++                   ('earlier', 'S2A_T30UXE_20251128T111434_L2A', '2025-11-28', 2.581657, 0.0031),
++                   ('extra', 'S2C_T30UXE_20260922T111302_L2A', '2026-09-22', 7.028922, 0.0),
++                   ('extra', 'S2A_T30UXE_20260808T112130_L2A', '2026-08-08', 22.048497, 0.0063)],
++        'change': {'cell_m': 10, 'median_dndvi': 0.0853, 'share_fell_strongly': 0.037, 'share_rose_strongly': 0.1294,
++                   'share_valid_of_box': 0.9906, 'valid_cells': 247649},
++        's1': ('S1C_IW_GRDH_1SDV_20261206T174118_20261206T174143_010657_015508_rtc', '2026-12-06', 0.0018),
++        'flood_zones': 10,
++        'wayback': [(3692, '2026-11-18', '2025-06-13', 'Vantor'), (49999, '2025-07-31', '2021-05-13', 'Maxar'),
++                    (47568, '2021-09-01', '2020-08-08', 'Maxar'), (29260, '2020-12-16', '2018-09-29', 'Maxar'),
++                    (15212, '2017-10-04', '2016-02-23', 'DigitalGlobe'), (4222, '2016-10-25', '2015-04-22', 'DigitalGlobe'),
++                    (6678, '2016-12-07', '2011-09-29', 'Microsoft')],
++    },
++    'repd-6502': {
++        'generated': '2026-12-07T03:23:10Z', 'bounds_bng': [600560.0, 161500.0, 605560.0, 166500.0], 'basemap': '2025-03-29',
++        'scenes': [('newest', 'S2A_T30UYB_20261123T111415_L2A', '2026-11-23', 69.82125, 0.0168),
++                   ('earlier', 'S2C_T30UYB_20251123T110652_L2A', '2025-11-23', 69.006634, 0.0639),
++                   ('extra', 'S2A_T30UYB_20260825T110817_L2A', '2026-08-25', 0.622336, 0.0137),
++                   ('extra', 'S2B_T30UYB_20260709T111608_L2A', '2026-07-09', 10.143837, 0.0)],
++        'change': {'cell_m': 10, 'median_dndvi': -0.05, 'share_fell_strongly': 0.3106, 'share_rose_strongly': 0.0456,
++                   'share_valid_of_box': 0.9205, 'valid_cells': 230126},
++        's1': ('S1C_IW_GRDH_1SDV_20261206T174028_20261206T174053_010657_015508_rtc', '2026-12-06', 0.1096),
++        'flood_zones': 222,
++        'wayback': [(22869, '2026-03-26', '2025-03-29', 'Vantor'), (22252, '2026-01-29', '2024-08-13', 'Vantor'),
++                    (60013, '2024-03-07', '2023-06-10', 'Maxar'), (25982, '2023-06-13', '2022-10-08', 'Maxar'),
++                    (45134, '2022-12-14', '2021-09-12', 'Maxar'), (48376, '2021-06-09', '2018-05-08', 'Maxar'),
++                    (15212, '2017-10-04', '2014-07-04', 'DigitalGlobe'), (6678, '2016-12-07', '2011-07-03', 'Microsoft')],
++    },
++}
++ZOOMS = (11, 12, 13, 14)   # the pilot run's zooms (siteimg pipeline.Options default)
++
++
++def site_manifest(sid, d):
++    site = PILOT[sid]
++    box = geo.site_box(site)
++    assert box['bounds_bng'] == d['bounds_bng'], (sid, box['bounds_bng'], d['bounds_bng'])   # the run's box, exactly
++    nb = d['basemap']
++    views, files = [], []
++    views.append(manifest.view('site:%s:basemap' % sid, 'basemap', 'Esri World Imagery basemap, captured %s' % manifest.human_date(nb),
++                               how="Drone View's existing satellite ground (pilot.js World_Imagery tiles)", date=nb,
++                               date_kind='capture (newest in box)', source=wayback.WORLD_IMAGERY, licence='Esri terms of use',
++                               credit='Esri, Maxar, Earthstar Geographics, and the GIS User Community'))
++    for r, pub, cap, prov in d['wayback']:
++        views.append(manifest.view('site:%s:wayback:%d' % (sid, r), 'wayback',
++                                   'Esri Wayback picture %s (%s), published %s' % (wayback.capture_phrase([cap]), prov, manifest.human_date(pub)),
++                                   how='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/%d/{z}/{y}/{x}' % r,
++                                   date=cap, date_kind='capture (newest of 1 in the box); publish %s' % pub, source=wayback.CONFIG_URL,
++                                   licence='Esri terms of use (displayed from Esri, never copied)', credit=wayback.ATTRIBUTION,
++                                   notes=['tiles are shown from Esri at view time; none are stored here'],
++                                   extra={'release': r, 'publish_date': pub, 'same_capture_releases': []}))
++    for role, item, day, scene_cloud, box_cloud in d['scenes']:
++        tag = day.replace('-', '')
++        png = 's2/s2-%s.png' % tag
++        fl = [png]
++        if role != 'extra':
++            for z in ZOOMS:
++                fl += ['tiles/s2-%s/%d/%d/%d.png' % (tag, z, x, y) for x, y in geo.tiles_for_bounds(box['bounds_wgs84'], z)]
++        files += fl
++        newer = manifest.newer_than(day, nb)
++        rel = ' newer than the basemap' if newer is True else ' older than the basemap' if newer is False else ''
++        views.append(manifest.view(
++            'site:%s:s2:%s' % (sid, day), 'optical',
++            'Sentinel-2 true colour, captured %s (10 m)%s' % (manifest.human_date(day), (',' + rel) if rel else ''),
++            how=('tiles/s2-%s/{z}/{x}/{y}.png (z%d-%d); ' % (tag, ZOOMS[0], ZOOMS[-1]) if role != 'extra' else '') + png + ' on the box grid',
++            date=day, date_kind='capture', source={'catalogue': EARTH_SEARCH, 'collection': 'sentinel-2-c1-l2a', 'item': item},
++            licence=S2_LICENCE, credit=manifest.copernicus_credit(day), files=fl, newer_than_basemap=newer,
++            notes=['scene cloud %s %%, box cloud %s %%' % (scene_cloud, round(box_cloud * 100, 1)), 'role: %s' % role],
++            extra={'bounds_bng': box['bounds_bng'], 'bounds_wgs84': box['bounds_wgs84']}))
++    (_, itn, dn, _, _), (_, ito, do, _, _) = d['scenes'][0], d['scenes'][1]
++    png = 's2/change-%s-%s.png' % (do.replace('-', ''), dn.replace('-', ''))
++    files.append(png)
++    stats = dict(d['change'], rule='dNDVI = NDVI(newer) - NDVI(earlier); |dNDVI| < 0.1 transparent; strong = |dNDVI| >= 0.2')
++    views.append(manifest.view(
++        'site:%s:change:%s:%s' % (sid, do, dn), 'change',
++        'Change in vegetation index, %s to %s (simple NDVI difference, not a classification)' % (manifest.human_date(do), manifest.human_date(dn)),
++        how=png + ' on the box grid; orange = index fell, green = index rose', date=dn, date_kind='capture pair; earlier %s' % do,
++        source={'newer': itn, 'earlier': ito}, licence=S2_LICENCE, credit=manifest.copernicus_credit(do, dn), files=[png],
++        newer_than_basemap=manifest.newer_than(dn, nb),
++        notes=['seasons, harvests, tides (in coastal boxes), cloud edges and thin haze the scene classification misses also change the index; a fall is not proof of construction'],
++        extra={'bounds_bng': box['bounds_bng'], 'stats': stats}))
++    s1item, s1day, dark = d['s1']
++    tag = s1day.replace('-', '')
++    p1, p2 = 's1/radar-%s.png' % tag, 's1/water-estimate-%s.png' % tag
++    files += [p1, p2]
++    src = {'catalogue': PLANETARY, 'collection': 'sentinel-1-rtc', 'item': s1item, 'orbit_state': 'ascending', 'relative_orbit': 59, 'platform': 'sentinel-1c'}
++    common = dict(date=s1day, date_kind='capture', source=src, licence='CC-BY-4.0', credit=manifest.copernicus_credit(s1day),
++                  extra={'bounds_bng': box['bounds_bng'], 'bounds_wgs84': box['bounds_wgs84']})
++    views.append(manifest.view('site:%s:s1:%s' % (sid, s1day), 'radar', 'Sentinel-1 radar (VV), captured %s; sees through cloud' % manifest.human_date(s1day),
++                               how=p1 + ' on the box grid; grey = -25 to 0 dB', files=[p1],
++                               notes=['radiometrically terrain-corrected backscatter (Planetary Computer sentinel-1-rtc)'], **common))
++    views.append(manifest.view('site:%s:s1water:%s' % (sid, s1day), 'radar-water', 'Possible standing water from radar, %s (an estimate)' % manifest.human_date(s1day),
++                               how=p2 + ' on the box grid', files=[p2],
++                               notes=['VV backscatter < -18 dB, an estimate: water, smooth surfaces and radar shadow all show dark; share radar-dark %s' % dark], **common))
++    fz = 'flood/flood-zones.geojson'
++    files.append(fz)
++    views.append(manifest.view('site:%s:floodzones' % sid, 'flood-zones',
++                               'Environment Agency flood zones (planning context, not an event): %d areas in the box' % d['flood_zones'],
++                               how=fz, date=d['generated'][:10], date_kind="retrieved (the dataset's own date is as the EA states)",
++                               source='https://environment.data.gov.uk/spatialdata/flood-map-for-planning-flood-zones/ogc/features/v1',
++                               licence='not stated by the service', credit='Environment Agency, Flood Map for Planning - Flood Zones',
++                               files=[fz], notes=['England only']))
++    return {
++        'schema': SCHEMA, 'version': VERSION, 'generated_utc': d['generated'], 'not_live': True, 'label': LABEL, 'fixture': NOTE,
++        'site': {k: site.get(k) for k in ('id', 'repd_ref', 'related_repd_refs', 'name', 'technology', 'capacity_mw', 'status', 'planning_ref', 'source')},
++        'gridatlas_deep_link': pipeline.deep_link(site), 'box': box,
++        'basemap': {'name': "Esri World Imagery (Drone View's satellite ground)", 'records': [], 'capture_dates': [nb], 'newest_capture': nb,
++                    'oldest_capture': nb, 'rule': 'newer than the basemap = a capture date later than the newest Esri capture found at five points in the box'},
++        'sentinel2': {'change': stats}, 'views': views, 'errors': [],
++        'files': {rel: {'sha256': hashlib.sha256(('fixture placeholder: ' + rel).encode()).hexdigest(), 'bytes': None} for rel in sorted(set(files))},
++    }
++
++
++def write(path, obj):
++    os.makedirs(os.path.dirname(path), exist_ok=True)
++    with open(path, 'w', encoding='utf-8') as f:
++        json.dump(obj, f, indent=1, sort_keys=True, ensure_ascii=False)
++        f.write('\n')
++
++
++sites = []
++for sid in sorted(SITES):
++    m = site_manifest(sid, SITES[sid])
++    mp = os.path.join(OUT, sid, 'manifest.json')
++    write(mp, m)
++    sites.append({'id': sid, 'repd_ref': m['site']['repd_ref'], 'manifest': sid + '/manifest.json', 'manifest_sha256': manifest.sha256_file(mp),
++                  'generated_utc': m['generated_utc'], 'gridatlas_deep_link': m['gridatlas_deep_link'], 'box_bounds_wgs84': m['box']['bounds_wgs84'],
++                  'views': [{k: v.get(k) for k in ('id', 'kind', 'title', 'state', 'date', 'newer_than_basemap')} for v in m['views']]})
++write(os.path.join(OUT, 'index.json'), {'schema': INDEX_SCHEMA, 'generated_utc': '2026-12-07T03:25:11Z', 'not_live': True, 'fixture': NOTE, 'sites': sites})
++print('fixture written: %d sites, %s' % (len(sites), ', '.join('%s %d views' % (s['id'], len(s['views'])) for s in sites)))
+diff --git a/tools/explore/theme/headless/site-imagery-fixture/repd-6502/manifest.json b/tools/explore/theme/headless/site-imagery-fixture/repd-6502/manifest.json
+new file mode 100644
+index 0000000..cfc3871
+--- /dev/null
++++ b/tools/explore/theme/headless/site-imagery-fixture/repd-6502/manifest.json
+@@ -0,0 +1,1007 @@
++{
++ "basemap": {
++  "capture_dates": [
++   "2025-03-29"
++  ],
++  "name": "Esri World Imagery (Drone View's satellite ground)",
++  "newest_capture": "2025-03-29",
++  "oldest_capture": "2025-03-29",
++  "records": [],
++  "rule": "newer than the basemap = a capture date later than the newest Esri capture found at five points in the box"
++ },
++ "box": {
++  "anchors": [
++   {
++    "easting": 603057.0,
++    "inside_box": true,
++    "lat": 51.338767,
++    "lon": 0.913885,
++    "northing": 163995.0,
++    "role": "REPD 6502, primary point (7856 shares it)"
++   }
++  ],
++  "bounds_bng": [
++   600560.0,
++   161500.0,
++   605560.0,
++   166500.0
++  ],
++  "bounds_wgs84": [
++   0.8766814375229598,
++   51.315463570477924,
++   0.9512153844756974,
++   51.362148412033655
++  ],
++  "centre_e": 603060.0,
++  "centre_lat": 51.3388108,
++  "centre_lon": 0.9139309,
++  "centre_n": 164000.0,
++  "centre_rule": "centre of the extent of the development anchors (REPD points and any supplied boundary)",
++  "crs": "EPSG:27700",
++  "polygon_wgs84": [
++   [
++    0.8766814,
++    51.3172466
++   ],
++   [
++    0.9483315,
++    51.3154636
++   ],
++   [
++    0.9512154,
++    51.3603625
++   ],
++   [
++    0.8794955,
++    51.3621484
++   ],
++   [
++    0.8766814,
++    51.3172466
++   ]
++  ],
++  "size_m": 5000,
++  "transform": {
++   "grid_operations_unavailable": [
++    "Inverse of British National Grid + OSGB36 to WGS 84 (9)"
++   ],
++   "operation": "Inverse of British National Grid + OSGB36 to WGS 84 (6) + axis order change (2D)"
++  }
++ },
++ "errors": [],
++ "files": {
++  "flood/flood-zones.geojson": {
++   "bytes": null,
++   "sha256": "2c1bd10fd1d77ec59aef26bd0b549811288412beb8099c2de8236a09f2b4255b"
++  },
++  "s1/radar-20261206.png": {
++   "bytes": null,
++   "sha256": "312496ead1bc55cb57bc743dae9a9d6c09a0425b6caca97f5c4356a9b5887a7a"
++  },
++  "s1/water-estimate-20261206.png": {
++   "bytes": null,
++   "sha256": "c24f7ec010935735247700966ac7e11f89943de06cad7d63399633796c2a185f"
++  },
++  "s2/change-20251123-20261123.png": {
++   "bytes": null,
++   "sha256": "507d0d07ca9bd697325adbb003ecf57a167983efb0708937f0a9a4ea61b00a31"
++  },
++  "s2/s2-20251123.png": {
++   "bytes": null,
++   "sha256": "1e6d2b9345ddfe1ee0deb02220976de23ce726f011dee0eedf4717cd10e558a6"
++  },
++  "s2/s2-20260709.png": {
++   "bytes": null,
++   "sha256": "293af08b15e37c9e57edb1d0fc2303f6b58abdf17e8becc60990228eb8ec60e0"
++  },
++  "s2/s2-20260825.png": {
++   "bytes": null,
++   "sha256": "b2d7597df2d99f2e8561ae4614fc9c1bb9234f05f45405e023e7b67fe514cd32"
++  },
++  "s2/s2-20261123.png": {
++   "bytes": null,
++   "sha256": "b12e1773c430bb164f6a48533f0253f5d6b9b629f14a9156cf59ee129d8f1695"
++  },
++  "tiles/s2-20251123/11/1028/682.png": {
++   "bytes": null,
++   "sha256": "1b6db35e0d12522f1401a42d5aaf7520488b509f2e518091663cfb52df79221e"
++  },
++  "tiles/s2-20251123/11/1029/682.png": {
++   "bytes": null,
++   "sha256": "debb093eac9a66201fe9b204c190909aac1573698848adf3980eb8c0d98ca590"
++  },
++  "tiles/s2-20251123/12/2057/1364.png": {
++   "bytes": null,
++   "sha256": "41c884a662890f7686ad0a2fe73e9932f1bb1110cccd005328b16dd4ac2a03b0"
++  },
++  "tiles/s2-20251123/12/2057/1365.png": {
++   "bytes": null,
++   "sha256": "bcf4bd2463889b8421e9897dd8a72cd12b16d36abf6cacea75f71da54bcf2b8f"
++  },
++  "tiles/s2-20251123/12/2058/1364.png": {
++   "bytes": null,
++   "sha256": "7812885914e81aea151924dcab9663ce198dafd5598a54698f957e07e1fab81f"
++  },
++  "tiles/s2-20251123/12/2058/1365.png": {
++   "bytes": null,
++   "sha256": "5775be1b5edff1ae1308b3b1c3f6a2d19fee62fe436390d17bf0549c05554504"
++  },
++  "tiles/s2-20251123/13/4115/2729.png": {
++   "bytes": null,
++   "sha256": "3745f8e6a4b6a1982e834ee052daedf68dda4567b54ccff4aef0a168ce8440d2"
++  },
++  "tiles/s2-20251123/13/4115/2730.png": {
++   "bytes": null,
++   "sha256": "d3fa4a3a8bf406b2a2e01e8c1a05228ff3f5b294dd6eea22d81392c95bb93936"
++  },
++  "tiles/s2-20251123/13/4115/2731.png": {
++   "bytes": null,
++   "sha256": "12f853e6c792bfc83688656f80633c9f3f5e6e114d86e43abacc10897727237b"
++  },
++  "tiles/s2-20251123/13/4116/2729.png": {
++   "bytes": null,
++   "sha256": "274941843925a8c6e62f78e13e05f9b9cc103af9646d9bfeec58a82c5a3ee989"
++  },
++  "tiles/s2-20251123/13/4116/2730.png": {
++   "bytes": null,
++   "sha256": "dd69a957db9b513082068a8facbd02807dab9731ad61a9f88808df185a8c8b07"
++  },
++  "tiles/s2-20251123/13/4116/2731.png": {
++   "bytes": null,
++   "sha256": "0cb8f162300ef132df0a53ecbd41433359c9c243256de5fdecc46a028abb0dcb"
++  },
++  "tiles/s2-20251123/13/4117/2729.png": {
++   "bytes": null,
++   "sha256": "7fe585bdc4265e2a3848ea3c93324f0e4d117557fbb43bce76e8a931c1d955d9"
++  },
++  "tiles/s2-20251123/13/4117/2730.png": {
++   "bytes": null,
++   "sha256": "4153b36ae784eee812805e66e5925c0816767343415c5219f195b0c485759200"
++  },
++  "tiles/s2-20251123/13/4117/2731.png": {
++   "bytes": null,
++   "sha256": "58c3660409805b4788f23ae840dbe4813ff644953f6e05f7fcd69f94ccebeff9"
++  },
++  "tiles/s2-20251123/14/8231/5458.png": {
++   "bytes": null,
++   "sha256": "d42c1ea9875bb5f91abb04fbc4b7d42608edd6baaaadaee944b2c2cc948abcdb"
++  },
++  "tiles/s2-20251123/14/8231/5459.png": {
++   "bytes": null,
++   "sha256": "e9eeb770b778b8b41247c000a89bbb96d50f985b21b1eba2004379b380fb6301"
++  },
++  "tiles/s2-20251123/14/8231/5460.png": {
++   "bytes": null,
++   "sha256": "0c7c6f26cf445a53fd819924e48c8a2f3d5c8b2036949079092fa0766e66ffbb"
++  },
++  "tiles/s2-20251123/14/8231/5461.png": {
++   "bytes": null,
++   "sha256": "639edfac88c7449199dc7fde140746d379c74d843b6268201cdf7f582bef53b4"
++  },
++  "tiles/s2-20251123/14/8231/5462.png": {
++   "bytes": null,
++   "sha256": "5d2cd5ad0c97b9a43ce42b68ab371e1886e339d053015d2a06b913b8840515d6"
++  },
++  "tiles/s2-20251123/14/8232/5458.png": {
++   "bytes": null,
++   "sha256": "a7808dfa4a5611ddc0f30aa0745bad398125f5656a4e258d9179639ebb22c950"
++  },
++  "tiles/s2-20251123/14/8232/5459.png": {
++   "bytes": null,
++   "sha256": "52d9403283de577f5e8132e5c2ece841b01a0b1022796420f88a48fd551610b5"
++  },
++  "tiles/s2-20251123/14/8232/5460.png": {
++   "bytes": null,
++   "sha256": "af7b414837847d5f093fdda0a5df9b736e7e7bbca6c1f29ceb24ffcfa0bd9f1e"
++  },
++  "tiles/s2-20251123/14/8232/5461.png": {
++   "bytes": null,
++   "sha256": "cd41c4c59a4796d0dd744338f97c29b558f1713577dbc6f5d730ca637a7c4671"
++  },
++  "tiles/s2-20251123/14/8232/5462.png": {
++   "bytes": null,
++   "sha256": "798598a468a568e2364a676beabe2f3100f903006eecacdbfa7968b60a462ed1"
++  },
++  "tiles/s2-20251123/14/8233/5458.png": {
++   "bytes": null,
++   "sha256": "0354455b662a3747ec924bd5a49b3333f22f4a2215bfcf2e8ea2efbf01aa2592"
++  },
++  "tiles/s2-20251123/14/8233/5459.png": {
++   "bytes": null,
++   "sha256": "d20f05a3b884fb6f53d78a471049c04c3d9b1b377fc1254e0ecd5f7cbdf81f87"
++  },
++  "tiles/s2-20251123/14/8233/5460.png": {
++   "bytes": null,
++   "sha256": "c673180c21aa99ec5427c67770eb03b7de0526f28043f2a6a8f782469123cd5c"
++  },
++  "tiles/s2-20251123/14/8233/5461.png": {
++   "bytes": null,
++   "sha256": "9724c748abbfe9c2fc6c4bc38d5c047b79b652600841afc8c6dc11dd4938cfef"
++  },
++  "tiles/s2-20251123/14/8233/5462.png": {
++   "bytes": null,
++   "sha256": "48532548bd1c8e59b56316247a3b95d26626d5e3d35d3a774c91d98991e1475a"
++  },
++  "tiles/s2-20251123/14/8234/5458.png": {
++   "bytes": null,
++   "sha256": "a972e1cbfcd3578ab881d54254af29d68dfca8ca2007a1e9e766c48feba1be8d"
++  },
++  "tiles/s2-20251123/14/8234/5459.png": {
++   "bytes": null,
++   "sha256": "40fffbb77c617683861426b8bd81d779e7501fcf5462d1485c4fc7913f9cbf88"
++  },
++  "tiles/s2-20251123/14/8234/5460.png": {
++   "bytes": null,
++   "sha256": "8121540eeed0bf2b55838b124c7ebcb7328fe91c95e62ee79cf9f883dd03f73d"
++  },
++  "tiles/s2-20251123/14/8234/5461.png": {
++   "bytes": null,
++   "sha256": "ef25110287c74eb44e977e680a12ab8bcc8042e915a745df8b91da77f7d2c536"
++  },
++  "tiles/s2-20251123/14/8234/5462.png": {
++   "bytes": null,
++   "sha256": "595df85dce30e7384816326592ed53d6780d43023591a2b93127d8f0f8ac7ef5"
++  },
++  "tiles/s2-20251123/14/8235/5458.png": {
++   "bytes": null,
++   "sha256": "3ee92f86dffda462f3407dfeee0ababfa2bc0885fc422df7a028e40e4ec626b9"
++  },
++  "tiles/s2-20251123/14/8235/5459.png": {
++   "bytes": null,
++   "sha256": "0839d78f36a9791b4ad3bef92cf3bf9469545368a477ce8393ba68230ced8b4d"
++  },
++  "tiles/s2-20251123/14/8235/5460.png": {
++   "bytes": null,
++   "sha256": "67db498f3478e968217fe19c01d0d41ff9d3667a04997d07a228303e91735df2"
++  },
++  "tiles/s2-20251123/14/8235/5461.png": {
++   "bytes": null,
++   "sha256": "f00b22519502bd8aa1cc99c1bdbc75201997682bb347f18da794d8e43b641ab4"
++  },
++  "tiles/s2-20251123/14/8235/5462.png": {
++   "bytes": null,
++   "sha256": "73ab39e8bde500875e9a97ce19fbef95579f65e410fff6a8808c7df2a5a46192"
++  },
++  "tiles/s2-20261123/11/1028/682.png": {
++   "bytes": null,
++   "sha256": "c9177c772085d6c95b9b792e9e9f496de0ce365b019cd172ca2903fb44534a4a"
++  },
++  "tiles/s2-20261123/11/1029/682.png": {
++   "bytes": null,
++   "sha256": "3c1be4c1256553ee822e1ad415bb107079c7cbc4744b906e6afaeb19dcefd99e"
++  },
++  "tiles/s2-20261123/12/2057/1364.png": {
++   "bytes": null,
++   "sha256": "5e8952eb05c6e651ad5b1aeead469c4e4978be3c1fbc736bda81d751ddc48780"
++  },
++  "tiles/s2-20261123/12/2057/1365.png": {
++   "bytes": null,
++   "sha256": "bc23e6add709493abe9a33ba1fdbcfc86d69f8480148341bd66a5381580954bc"
++  },
++  "tiles/s2-20261123/12/2058/1364.png": {
++   "bytes": null,
++   "sha256": "e082899f315c54fe5e1ffa79363129dfee25a220c8bb28b658f277658cde105c"
++  },
++  "tiles/s2-20261123/12/2058/1365.png": {
++   "bytes": null,
++   "sha256": "2c8f36eb11c01ee98de63425e0da9003364ed231ee8c81b4435fa3da4c3747b3"
++  },
++  "tiles/s2-20261123/13/4115/2729.png": {
++   "bytes": null,
++   "sha256": "aa99b7ddc0642eb76b4c884a1715cf680f95c9bc94090ff989314ef36eb8f7f5"
++  },
++  "tiles/s2-20261123/13/4115/2730.png": {
++   "bytes": null,
++   "sha256": "7aa0a069a730da2b7f954135f65802d75c72583578c053a0ecaed4decdf4a99b"
++  },
++  "tiles/s2-20261123/13/4115/2731.png": {
++   "bytes": null,
++   "sha256": "e3ecb980d6e03be58d175cf7ccaaae27c4ae12d5b632a4c272fdf65ca2e044a2"
++  },
++  "tiles/s2-20261123/13/4116/2729.png": {
++   "bytes": null,
++   "sha256": "3a7abd1cba9c3c82eb10d2fb684897bbad0f23a18ce086f0ca8b1e522a994b32"
++  },
++  "tiles/s2-20261123/13/4116/2730.png": {
++   "bytes": null,
++   "sha256": "318dd9ca3fbd31848a32eff6334797883b6f65e8e2f149b3da879d363c7f4606"
++  },
++  "tiles/s2-20261123/13/4116/2731.png": {
++   "bytes": null,
++   "sha256": "493be49a880b0491e697d1b5eae78032da8d165b7f0f4fa5016b847b42538f6d"
++  },
++  "tiles/s2-20261123/13/4117/2729.png": {
++   "bytes": null,
++   "sha256": "81c06df2dcfc8f2c20adc14f5e1c70c530f0493fdd91f522e57e55d224f59401"
++  },
++  "tiles/s2-20261123/13/4117/2730.png": {
++   "bytes": null,
++   "sha256": "b086d15b1a034316e78168f21503aa580c9255cef69a41430366c72db136e9c8"
++  },
++  "tiles/s2-20261123/13/4117/2731.png": {
++   "bytes": null,
++   "sha256": "fb4dfc7106aee3921366b0954def098524fc9db85e9816f4c9d977ebb4cea0a4"
++  },
++  "tiles/s2-20261123/14/8231/5458.png": {
++   "bytes": null,
++   "sha256": "5eae323c90ae0e4821431da89f168d2214c3cd1680a10cf6beefa44b3d9ee889"
++  },
++  "tiles/s2-20261123/14/8231/5459.png": {
++   "bytes": null,
++   "sha256": "cdd312550be7a29be8e0dcfb83ce70c9284b946fe435250e07a21d1b90092b21"
++  },
++  "tiles/s2-20261123/14/8231/5460.png": {
++   "bytes": null,
++   "sha256": "5951dff47714b113d25c807749c634737c762030caf572350e10d8bf627559b4"
++  },
++  "tiles/s2-20261123/14/8231/5461.png": {
++   "bytes": null,
++   "sha256": "d6b292a24f6cc79bd05f16f8db962dca55c23f0b3add105bc59dbfba0de312f4"
++  },
++  "tiles/s2-20261123/14/8231/5462.png": {
++   "bytes": null,
++   "sha256": "93bcdf2af74299484c7f2fdf5f14d3c14b6acb1ceb7a83d8f88f918a453c51c7"
++  },
++  "tiles/s2-20261123/14/8232/5458.png": {
++   "bytes": null,
++   "sha256": "1eb39af7e8108214b10d13c2477dcf7e4ff9350821832432fc5428176b945e7b"
++  },
++  "tiles/s2-20261123/14/8232/5459.png": {
++   "bytes": null,
++   "sha256": "f71036c02672ded914dbfd764f03e838c6ec978f52c99f8556110ca6a90f9059"
++  },
++  "tiles/s2-20261123/14/8232/5460.png": {
++   "bytes": null,
++   "sha256": "45972026f8ac11116827375beb4653349ca62daa8c6bafe405c8d1b80bcf2c81"
++  },
++  "tiles/s2-20261123/14/8232/5461.png": {
++   "bytes": null,
++   "sha256": "4b636da659e71133a63d3d25062a02ec2276cd8aadc18a1f4f0e714b13b7b987"
++  },
++  "tiles/s2-20261123/14/8232/5462.png": {
++   "bytes": null,
++   "sha256": "644b26e970e114c6bcab29f3af1c88d90ffa7c4e6603bbe4eb1a93e5d15371ac"
++  },
++  "tiles/s2-20261123/14/8233/5458.png": {
++   "bytes": null,
++   "sha256": "c87547f587491d293398427bfbcb336b0a96aa4e5c7510880113ac36fb51116a"
++  },
++  "tiles/s2-20261123/14/8233/5459.png": {
++   "bytes": null,
++   "sha256": "1b1cd99ff8f5afe76be4be39c7688e3927b22d33893b7859afcc8d64071b4cf6"
++  },
++  "tiles/s2-20261123/14/8233/5460.png": {
++   "bytes": null,
++   "sha256": "222edb3d449f71175f45c99bb0af9cd789fa0e156235cf887de619348cea5bb9"
++  },
++  "tiles/s2-20261123/14/8233/5461.png": {
++   "bytes": null,
++   "sha256": "e451e77184193978a438fcb0af67b0743b31b722cf044ea7854af4e3a710f3b9"
++  },
++  "tiles/s2-20261123/14/8233/5462.png": {
++   "bytes": null,
++   "sha256": "1f641856ea7be3fa0fc0e0a195ec992940bc51c3e7e47546ba1b33d3b4f44b66"
++  },
++  "tiles/s2-20261123/14/8234/5458.png": {
++   "bytes": null,
++   "sha256": "dba51de36925c3d6068827ba3ff6a0c8b09cde8ab1d768f36777b889f7ee6aa0"
++  },
++  "tiles/s2-20261123/14/8234/5459.png": {
++   "bytes": null,
++   "sha256": "b889d803ea128abc6a2f1e635f891f58b0ffb6bc1e1a9c119f41732560c28b8b"
++  },
++  "tiles/s2-20261123/14/8234/5460.png": {
++   "bytes": null,
++   "sha256": "18dfbc5699cb19c628af8ae7d9494c8eee513a90ec66e5386d05f6c5d83f0416"
++  },
++  "tiles/s2-20261123/14/8234/5461.png": {
++   "bytes": null,
++   "sha256": "3cfa7d01530e301bbeea4d6cc288756196dc1254aabfafe49ad77310784bbc51"
++  },
++  "tiles/s2-20261123/14/8234/5462.png": {
++   "bytes": null,
++   "sha256": "d4352d3a50e9211d250644101936df9cc580aefc79d036ac2ac9d3406c24a718"
++  },
++  "tiles/s2-20261123/14/8235/5458.png": {
++   "bytes": null,
++   "sha256": "cdd779832d98e77863a510089b0dcc312ae0ab105f7b318b615fdb1698d7f8f4"
++  },
++  "tiles/s2-20261123/14/8235/5459.png": {
++   "bytes": null,
++   "sha256": "5f56f344aefbc608616147c805e4207521c405284bb81c191bc0d17a9bb83435"
++  },
++  "tiles/s2-20261123/14/8235/5460.png": {
++   "bytes": null,
++   "sha256": "5733a1d1f163ec0149b50b34d72cee403172571182827cfa7fc154af964fbeca"
++  },
++  "tiles/s2-20261123/14/8235/5461.png": {
++   "bytes": null,
++   "sha256": "40a674f9ea5f0c71f3e16953390ea17817e0c0a0740cb39a8713f15021f595ff"
++  },
++  "tiles/s2-20261123/14/8235/5462.png": {
++   "bytes": null,
++   "sha256": "34f4f4ffc953fb202643e7379f90a2a8c435d7dd135ae580b028482209107ba1"
++  }
++ },
++ "fixture": "Test fixture for Drone View dated views (lane V2-S2), made by make_fixture.py with data-grid-gb site-imagery's own code. Real, from data-grid-gb run 47741748570 (main, 7 December 2026 03:21 to 03:25Z): boxes, scene ids, capture dates, cloud, change statistics, basemap dates, Wayback releases. Placeholders: file SHA-256 (of the text \"fixture placeholder: <path>\"), bytes null; no pictures are stored.",
++ "generated_utc": "2026-12-07T03:23:10Z",
++ "gridatlas_deep_link": "https://gridatlas.globalgrid2050.com/atlas/?repd_ref=6502&project=Cleve+Hill+Solar+Project&technology=solar&capacity_mw=373.0&latitude=51.338767&longitude=0.913885&zoom=13",
++ "label": "Dated pictures of a 5 x 5 km box; not live; not a survey; patterns at 10 m, not individual panels",
++ "not_live": true,
++ "schema": "data-grid-gb.site-imagery.v1",
++ "sentinel2": {
++  "change": {
++   "cell_m": 10,
++   "median_dndvi": -0.05,
++   "rule": "dNDVI = NDVI(newer) - NDVI(earlier); |dNDVI| < 0.1 transparent; strong = |dNDVI| >= 0.2",
++   "share_fell_strongly": 0.3106,
++   "share_rose_strongly": 0.0456,
++   "share_valid_of_box": 0.9205,
++   "valid_cells": 230126
++  }
++ },
++ "site": {
++  "capacity_mw": 373.0,
++  "id": "repd-6502",
++  "name": "Cleve Hill Solar Project",
++  "planning_ref": "EN010085",
++  "related_repd_refs": [
++   "7856"
++  ],
++  "repd_ref": "6502",
++  "source": "DESNZ REPD Q3 2026 via Pipeline News V9.56 part-001.json (6502 and 7856 share the point)",
++  "status": "Operational (REPD Q3 2026; operational July 2025)",
++  "technology": "solar"
++ },
++ "version": "0.1.0",
++ "views": [
++  {
++   "credit": "Esri, Maxar, Earthstar Geographics, and the GIS User Community",
++   "date": "2025-03-29",
++   "date_kind": "capture (newest in box)",
++   "files": [],
++   "how": "Drone View's existing satellite ground (pilot.js World_Imagery tiles)",
++   "id": "site:repd-6502:basemap",
++   "kind": "basemap",
++   "licence": "Esri terms of use",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [],
++   "source": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
++   "state": "available",
++   "title": "Esri World Imagery basemap, captured 29 Mar 2025"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2025-03-29",
++   "date_kind": "capture (newest of 1 in the box); publish 2026-03-26",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/{z}/{y}/{x}",
++   "id": "site:repd-6502:wayback:22869",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2026-03-26",
++   "release": 22869,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 29 Mar 2025 (Vantor), published 26 Mar 2026"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2024-08-13",
++   "date_kind": "capture (newest of 1 in the box); publish 2026-01-29",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22252/{z}/{y}/{x}",
++   "id": "site:repd-6502:wayback:22252",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2026-01-29",
++   "release": 22252,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 13 Aug 2024 (Vantor), published 29 Jan 2026"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2023-06-10",
++   "date_kind": "capture (newest of 1 in the box); publish 2024-03-07",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/60013/{z}/{y}/{x}",
++   "id": "site:repd-6502:wayback:60013",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2024-03-07",
++   "release": 60013,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 10 Jun 2023 (Maxar), published 7 Mar 2024"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2022-10-08",
++   "date_kind": "capture (newest of 1 in the box); publish 2023-06-13",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/25982/{z}/{y}/{x}",
++   "id": "site:repd-6502:wayback:25982",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2023-06-13",
++   "release": 25982,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 8 Oct 2022 (Maxar), published 13 Jun 2023"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2021-09-12",
++   "date_kind": "capture (newest of 1 in the box); publish 2022-12-14",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/{z}/{y}/{x}",
++   "id": "site:repd-6502:wayback:45134",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2022-12-14",
++   "release": 45134,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 12 Sep 2021 (Maxar), published 14 Dec 2022"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2018-05-08",
++   "date_kind": "capture (newest of 1 in the box); publish 2021-06-09",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/48376/{z}/{y}/{x}",
++   "id": "site:repd-6502:wayback:48376",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2021-06-09",
++   "release": 48376,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 8 May 2018 (Maxar), published 9 Jun 2021"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2014-07-04",
++   "date_kind": "capture (newest of 1 in the box); publish 2017-10-04",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/15212/{z}/{y}/{x}",
++   "id": "site:repd-6502:wayback:15212",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2017-10-04",
++   "release": 15212,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 4 Jul 2014 (DigitalGlobe), published 4 Oct 2017"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2011-07-03",
++   "date_kind": "capture (newest of 1 in the box); publish 2016-12-07",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/6678/{z}/{y}/{x}",
++   "id": "site:repd-6502:wayback:6678",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2016-12-07",
++   "release": 6678,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 3 Jul 2011 (Microsoft), published 7 Dec 2016"
++  },
++  {
++   "bounds_bng": [
++    600560.0,
++    161500.0,
++    605560.0,
++    166500.0
++   ],
++   "bounds_wgs84": [
++    0.8766814375229598,
++    51.315463570477924,
++    0.9512153844756974,
++    51.362148412033655
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2026",
++   "date": "2026-11-23",
++   "date_kind": "capture",
++   "files": [
++    "s2/s2-20261123.png",
++    "tiles/s2-20261123/11/1028/682.png",
++    "tiles/s2-20261123/11/1029/682.png",
++    "tiles/s2-20261123/12/2057/1364.png",
++    "tiles/s2-20261123/12/2057/1365.png",
++    "tiles/s2-20261123/12/2058/1364.png",
++    "tiles/s2-20261123/12/2058/1365.png",
++    "tiles/s2-20261123/13/4115/2729.png",
++    "tiles/s2-20261123/13/4115/2730.png",
++    "tiles/s2-20261123/13/4115/2731.png",
++    "tiles/s2-20261123/13/4116/2729.png",
++    "tiles/s2-20261123/13/4116/2730.png",
++    "tiles/s2-20261123/13/4116/2731.png",
++    "tiles/s2-20261123/13/4117/2729.png",
++    "tiles/s2-20261123/13/4117/2730.png",
++    "tiles/s2-20261123/13/4117/2731.png",
++    "tiles/s2-20261123/14/8231/5458.png",
++    "tiles/s2-20261123/14/8231/5459.png",
++    "tiles/s2-20261123/14/8231/5460.png",
++    "tiles/s2-20261123/14/8231/5461.png",
++    "tiles/s2-20261123/14/8231/5462.png",
++    "tiles/s2-20261123/14/8232/5458.png",
++    "tiles/s2-20261123/14/8232/5459.png",
++    "tiles/s2-20261123/14/8232/5460.png",
++    "tiles/s2-20261123/14/8232/5461.png",
++    "tiles/s2-20261123/14/8232/5462.png",
++    "tiles/s2-20261123/14/8233/5458.png",
++    "tiles/s2-20261123/14/8233/5459.png",
++    "tiles/s2-20261123/14/8233/5460.png",
++    "tiles/s2-20261123/14/8233/5461.png",
++    "tiles/s2-20261123/14/8233/5462.png",
++    "tiles/s2-20261123/14/8234/5458.png",
++    "tiles/s2-20261123/14/8234/5459.png",
++    "tiles/s2-20261123/14/8234/5460.png",
++    "tiles/s2-20261123/14/8234/5461.png",
++    "tiles/s2-20261123/14/8234/5462.png",
++    "tiles/s2-20261123/14/8235/5458.png",
++    "tiles/s2-20261123/14/8235/5459.png",
++    "tiles/s2-20261123/14/8235/5460.png",
++    "tiles/s2-20261123/14/8235/5461.png",
++    "tiles/s2-20261123/14/8235/5462.png"
++   ],
++   "how": "tiles/s2-20261123/{z}/{x}/{y}.png (z11-14); s2/s2-20261123.png on the box grid",
++   "id": "site:repd-6502:s2:2026-11-23",
++   "kind": "optical",
++   "licence": "Copernicus Sentinel data terms (free, full and open)",
++   "live": false,
++   "newer_than_basemap": true,
++   "notes": [
++    "scene cloud 69.82125 %, box cloud 1.7 %",
++    "role: newest"
++   ],
++   "source": {
++    "catalogue": "https://earth-search.aws.element84.com/v1",
++    "collection": "sentinel-2-c1-l2a",
++    "item": "S2A_T30UYB_20261123T111415_L2A"
++   },
++   "state": "available",
++   "title": "Sentinel-2 true colour, captured 23 Nov 2026 (10 m), newer than the basemap"
++  },
++  {
++   "bounds_bng": [
++    600560.0,
++    161500.0,
++    605560.0,
++    166500.0
++   ],
++   "bounds_wgs84": [
++    0.8766814375229598,
++    51.315463570477924,
++    0.9512153844756974,
++    51.362148412033655
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2025",
++   "date": "2025-11-23",
++   "date_kind": "capture",
++   "files": [
++    "s2/s2-20251123.png",
++    "tiles/s2-20251123/11/1028/682.png",
++    "tiles/s2-20251123/11/1029/682.png",
++    "tiles/s2-20251123/12/2057/1364.png",
++    "tiles/s2-20251123/12/2057/1365.png",
++    "tiles/s2-20251123/12/2058/1364.png",
++    "tiles/s2-20251123/12/2058/1365.png",
++    "tiles/s2-20251123/13/4115/2729.png",
++    "tiles/s2-20251123/13/4115/2730.png",
++    "tiles/s2-20251123/13/4115/2731.png",
++    "tiles/s2-20251123/13/4116/2729.png",
++    "tiles/s2-20251123/13/4116/2730.png",
++    "tiles/s2-20251123/13/4116/2731.png",
++    "tiles/s2-20251123/13/4117/2729.png",
++    "tiles/s2-20251123/13/4117/2730.png",
++    "tiles/s2-20251123/13/4117/2731.png",
++    "tiles/s2-20251123/14/8231/5458.png",
++    "tiles/s2-20251123/14/8231/5459.png",
++    "tiles/s2-20251123/14/8231/5460.png",
++    "tiles/s2-20251123/14/8231/5461.png",
++    "tiles/s2-20251123/14/8231/5462.png",
++    "tiles/s2-20251123/14/8232/5458.png",
++    "tiles/s2-20251123/14/8232/5459.png",
++    "tiles/s2-20251123/14/8232/5460.png",
++    "tiles/s2-20251123/14/8232/5461.png",
++    "tiles/s2-20251123/14/8232/5462.png",
++    "tiles/s2-20251123/14/8233/5458.png",
++    "tiles/s2-20251123/14/8233/5459.png",
++    "tiles/s2-20251123/14/8233/5460.png",
++    "tiles/s2-20251123/14/8233/5461.png",
++    "tiles/s2-20251123/14/8233/5462.png",
++    "tiles/s2-20251123/14/8234/5458.png",
++    "tiles/s2-20251123/14/8234/5459.png",
++    "tiles/s2-20251123/14/8234/5460.png",
++    "tiles/s2-20251123/14/8234/5461.png",
++    "tiles/s2-20251123/14/8234/5462.png",
++    "tiles/s2-20251123/14/8235/5458.png",
++    "tiles/s2-20251123/14/8235/5459.png",
++    "tiles/s2-20251123/14/8235/5460.png",
++    "tiles/s2-20251123/14/8235/5461.png",
++    "tiles/s2-20251123/14/8235/5462.png"
++   ],
++   "how": "tiles/s2-20251123/{z}/{x}/{y}.png (z11-14); s2/s2-20251123.png on the box grid",
++   "id": "site:repd-6502:s2:2025-11-23",
++   "kind": "optical",
++   "licence": "Copernicus Sentinel data terms (free, full and open)",
++   "live": false,
++   "newer_than_basemap": true,
++   "notes": [
++    "scene cloud 69.006634 %, box cloud 6.4 %",
++    "role: earlier"
++   ],
++   "source": {
++    "catalogue": "https://earth-search.aws.element84.com/v1",
++    "collection": "sentinel-2-c1-l2a",
++    "item": "S2C_T30UYB_20251123T110652_L2A"
++   },
++   "state": "available",
++   "title": "Sentinel-2 true colour, captured 23 Nov 2025 (10 m), newer than the basemap"
++  },
++  {
++   "bounds_bng": [
++    600560.0,
++    161500.0,
++    605560.0,
++    166500.0
++   ],
++   "bounds_wgs84": [
++    0.8766814375229598,
++    51.315463570477924,
++    0.9512153844756974,
++    51.362148412033655
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2026",
++   "date": "2026-08-25",
++   "date_kind": "capture",
++   "files": [
++    "s2/s2-20260825.png"
++   ],
++   "how": "s2/s2-20260825.png on the box grid",
++   "id": "site:repd-6502:s2:2026-08-25",
++   "kind": "optical",
++   "licence": "Copernicus Sentinel data terms (free, full and open)",
++   "live": false,
++   "newer_than_basemap": true,
++   "notes": [
++    "scene cloud 0.622336 %, box cloud 1.4 %",
++    "role: extra"
++   ],
++   "source": {
++    "catalogue": "https://earth-search.aws.element84.com/v1",
++    "collection": "sentinel-2-c1-l2a",
++    "item": "S2A_T30UYB_20260825T110817_L2A"
++   },
++   "state": "available",
++   "title": "Sentinel-2 true colour, captured 25 Aug 2026 (10 m), newer than the basemap"
++  },
++  {
++   "bounds_bng": [
++    600560.0,
++    161500.0,
++    605560.0,
++    166500.0
++   ],
++   "bounds_wgs84": [
++    0.8766814375229598,
++    51.315463570477924,
++    0.9512153844756974,
++    51.362148412033655
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2026",
++   "date": "2026-07-09",
++   "date_kind": "capture",
++   "files": [
++    "s2/s2-20260709.png"
++   ],
++   "how": "s2/s2-20260709.png on the box grid",
++   "id": "site:repd-6502:s2:2026-07-09",
++   "kind": "optical",
++   "licence": "Copernicus Sentinel data terms (free, full and open)",
++   "live": false,
++   "newer_than_basemap": true,
++   "notes": [
++    "scene cloud 10.143837 %, box cloud 0.0 %",
++    "role: extra"
++   ],
++   "source": {
++    "catalogue": "https://earth-search.aws.element84.com/v1",
++    "collection": "sentinel-2-c1-l2a",
++    "item": "S2B_T30UYB_20260709T111608_L2A"
++   },
++   "state": "available",
++   "title": "Sentinel-2 true colour, captured 9 Jul 2026 (10 m), newer than the basemap"
++  },
++  {
++   "bounds_bng": [
++    600560.0,
++    161500.0,
++    605560.0,
++    166500.0
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2025-2026",
++   "date": "2026-11-23",
++   "date_kind": "capture pair; earlier 2025-11-23",
++   "files": [
++    "s2/change-20251123-20261123.png"
++   ],
++   "how": "s2/change-20251123-20261123.png on the box grid; orange = index fell, green = index rose",
++   "id": "site:repd-6502:change:2025-11-23:2026-11-23",
++   "kind": "change",
++   "licence": "Copernicus Sentinel data terms (free, full and open)",
++   "live": false,
++   "newer_than_basemap": true,
++   "notes": [
++    "seasons, harvests, tides (in coastal boxes), cloud edges and thin haze the scene classification misses also change the index; a fall is not proof of construction"
++   ],
++   "source": {
++    "earlier": "S2C_T30UYB_20251123T110652_L2A",
++    "newer": "S2A_T30UYB_20261123T111415_L2A"
++   },
++   "state": "available",
++   "stats": {
++    "cell_m": 10,
++    "median_dndvi": -0.05,
++    "rule": "dNDVI = NDVI(newer) - NDVI(earlier); |dNDVI| < 0.1 transparent; strong = |dNDVI| >= 0.2",
++    "share_fell_strongly": 0.3106,
++    "share_rose_strongly": 0.0456,
++    "share_valid_of_box": 0.9205,
++    "valid_cells": 230126
++   },
++   "title": "Change in vegetation index, 23 Nov 2025 to 23 Nov 2026 (simple NDVI difference, not a classification)"
++  },
++  {
++   "bounds_bng": [
++    600560.0,
++    161500.0,
++    605560.0,
++    166500.0
++   ],
++   "bounds_wgs84": [
++    0.8766814375229598,
++    51.315463570477924,
++    0.9512153844756974,
++    51.362148412033655
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2026",
++   "date": "2026-12-06",
++   "date_kind": "capture",
++   "files": [
++    "s1/radar-20261206.png"
++   ],
++   "how": "s1/radar-20261206.png on the box grid; grey = -25 to 0 dB",
++   "id": "site:repd-6502:s1:2026-12-06",
++   "kind": "radar",
++   "licence": "CC-BY-4.0",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "radiometrically terrain-corrected backscatter (Planetary Computer sentinel-1-rtc)"
++   ],
++   "source": {
++    "catalogue": "https://planetarycomputer.microsoft.com/api/stac/v1",
++    "collection": "sentinel-1-rtc",
++    "item": "S1C_IW_GRDH_1SDV_20261206T174028_20261206T174053_010657_015508_rtc",
++    "orbit_state": "ascending",
++    "platform": "sentinel-1c",
++    "relative_orbit": 59
++   },
++   "state": "available",
++   "title": "Sentinel-1 radar (VV), captured 6 Dec 2026; sees through cloud"
++  },
++  {
++   "bounds_bng": [
++    600560.0,
++    161500.0,
++    605560.0,
++    166500.0
++   ],
++   "bounds_wgs84": [
++    0.8766814375229598,
++    51.315463570477924,
++    0.9512153844756974,
++    51.362148412033655
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2026",
++   "date": "2026-12-06",
++   "date_kind": "capture",
++   "files": [
++    "s1/water-estimate-20261206.png"
++   ],
++   "how": "s1/water-estimate-20261206.png on the box grid",
++   "id": "site:repd-6502:s1water:2026-12-06",
++   "kind": "radar-water",
++   "licence": "CC-BY-4.0",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "VV backscatter < -18 dB, an estimate: water, smooth surfaces and radar shadow all show dark; share radar-dark 0.1096"
++   ],
++   "source": {
++    "catalogue": "https://planetarycomputer.microsoft.com/api/stac/v1",
++    "collection": "sentinel-1-rtc",
++    "item": "S1C_IW_GRDH_1SDV_20261206T174028_20261206T174053_010657_015508_rtc",
++    "orbit_state": "ascending",
++    "platform": "sentinel-1c",
++    "relative_orbit": 59
++   },
++   "state": "available",
++   "title": "Possible standing water from radar, 6 Dec 2026 (an estimate)"
++  },
++  {
++   "credit": "Environment Agency, Flood Map for Planning - Flood Zones",
++   "date": "2026-12-07",
++   "date_kind": "retrieved (the dataset's own date is as the EA states)",
++   "files": [
++    "flood/flood-zones.geojson"
++   ],
++   "how": "flood/flood-zones.geojson",
++   "id": "site:repd-6502:floodzones",
++   "kind": "flood-zones",
++   "licence": "not stated by the service",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "England only"
++   ],
++   "source": "https://environment.data.gov.uk/spatialdata/flood-map-for-planning-flood-zones/ogc/features/v1",
++   "state": "available",
++   "title": "Environment Agency flood zones (planning context, not an event): 222 areas in the box"
++  }
++ ]
++}
+diff --git a/tools/explore/theme/headless/site-imagery-fixture/repd-6557/manifest.json b/tools/explore/theme/headless/site-imagery-fixture/repd-6557/manifest.json
+new file mode 100644
+index 0000000..43e831a
+--- /dev/null
++++ b/tools/explore/theme/headless/site-imagery-fixture/repd-6557/manifest.json
+@@ -0,0 +1,946 @@
++{
++ "basemap": {
++  "capture_dates": [
++   "2025-06-13"
++  ],
++  "name": "Esri World Imagery (Drone View's satellite ground)",
++  "newest_capture": "2025-06-13",
++  "oldest_capture": "2025-06-13",
++  "records": [],
++  "rule": "newer than the basemap = a capture date later than the newest Esri capture found at five points in the box"
++ },
++ "box": {
++  "anchors": [
++   {
++    "easting": 491554.0,
++    "inside_box": true,
++    "lat": 53.5765024,
++    "lon": -0.6187552,
++    "northing": 409765.0,
++    "role": "REPD 6557, primary point"
++   },
++   {
++    "easting": 493116.0,
++    "inside_box": true,
++    "lat": 53.5969396,
++    "lon": -0.5944854,
++    "northing": 412070.0,
++    "role": "REPD 7175, same development"
++   },
++   {
++    "easting": 493247.0,
++    "inside_box": true,
++    "northing": 408949.0,
++    "role": "September 2026 survey box, south-west corner (gridatlas e7f9425a)"
++   },
++   {
++    "easting": 495481.0,
++    "inside_box": true,
++    "northing": 410899.0,
++    "role": "September 2026 survey box, north-east corner (gridatlas e7f9425a)"
++   }
++  ],
++  "bounds_bng": [
++   491020.0,
++   408010.0,
++   496020.0,
++   413010.0
++  ],
++  "bounds_wgs84": [
++   -0.6273282050277714,
++   53.55993555484627,
++   -0.5503318127532909,
++   53.60575376600152
++  ],
++  "centre_e": 493520.0,
++  "centre_lat": 53.5828503,
++  "centre_lon": -0.58885,
++  "centre_n": 410510.0,
++  "centre_rule": "centre of the extent of the development anchors (REPD points and any supplied boundary)",
++  "crs": "EPSG:27700",
++  "polygon_wgs84": [
++   [
++    -0.6273282,
++    53.5608253
++   ],
++   [
++    -0.5518682,
++    53.5599356
++   ],
++   [
++    -0.5503318,
++    53.6048626
++   ],
++   [
++    -0.6258718,
++    53.6057538
++   ],
++   [
++    -0.6273282,
++    53.5608253
++   ]
++  ],
++  "size_m": 5000,
++  "transform": {
++   "grid_operations_unavailable": [
++    "Inverse of British National Grid + OSGB36 to WGS 84 (9)"
++   ],
++   "operation": "Inverse of British National Grid + OSGB36 to WGS 84 (6) + axis order change (2D)"
++  }
++ },
++ "errors": [],
++ "files": {
++  "flood/flood-zones.geojson": {
++   "bytes": null,
++   "sha256": "2c1bd10fd1d77ec59aef26bd0b549811288412beb8099c2de8236a09f2b4255b"
++  },
++  "s1/radar-20261206.png": {
++   "bytes": null,
++   "sha256": "312496ead1bc55cb57bc743dae9a9d6c09a0425b6caca97f5c4356a9b5887a7a"
++  },
++  "s1/water-estimate-20261206.png": {
++   "bytes": null,
++   "sha256": "c24f7ec010935735247700966ac7e11f89943de06cad7d63399633796c2a185f"
++  },
++  "s2/change-20251128-20261203.png": {
++   "bytes": null,
++   "sha256": "832f5bf4efa3ae3676d0ce50b36646b6ececc5700a66085004212e15c14b3bfe"
++  },
++  "s2/s2-20251128.png": {
++   "bytes": null,
++   "sha256": "b5203e960d89cb7f9727e4dbd890863789adac1c48ee37e57918ec03faa9e486"
++  },
++  "s2/s2-20260808.png": {
++   "bytes": null,
++   "sha256": "ecd4f6f2eb40d0a2fa8cdadb52019d3d1dc20955e0effcf3b031aa010bc166e9"
++  },
++  "s2/s2-20260922.png": {
++   "bytes": null,
++   "sha256": "d493e199e59fbbb972b64bd7f948b34902101bc11b8485770df9ed89478ea8be"
++  },
++  "s2/s2-20261203.png": {
++   "bytes": null,
++   "sha256": "86676a495595766aa10df049f66314723f98275ee7b6eb27575ffe84777eece7"
++  },
++  "tiles/s2-20251128/11/1020/661.png": {
++   "bytes": null,
++   "sha256": "1d40ac3039abc2296f09698b21762d448855707799b513a7e4a3fc7aa8135dc1"
++  },
++  "tiles/s2-20251128/12/2040/1322.png": {
++   "bytes": null,
++   "sha256": "f01b964524e9da9f3a2de8b0b537c086f975f2d0e49fbd6238bc897f376832c1"
++  },
++  "tiles/s2-20251128/12/2040/1323.png": {
++   "bytes": null,
++   "sha256": "27c9784209d4d46688cf3b10b42be2559abcd4b88623e2f5fc0d8efb88b0c98f"
++  },
++  "tiles/s2-20251128/12/2041/1322.png": {
++   "bytes": null,
++   "sha256": "9fead7ce08b76f6d9fdc078270e0955fec93957875894a2a6078801ee3c4963d"
++  },
++  "tiles/s2-20251128/12/2041/1323.png": {
++   "bytes": null,
++   "sha256": "e0163b2ac52c7bf590f3fa07076a2a008ee5fced9ef8a0114d7ba5a2a9e9c105"
++  },
++  "tiles/s2-20251128/13/4081/2645.png": {
++   "bytes": null,
++   "sha256": "12d74f376bd0dba946b5e20f7f31e77b11daf92687f8115a38fc929e87f72c1d"
++  },
++  "tiles/s2-20251128/13/4081/2646.png": {
++   "bytes": null,
++   "sha256": "1a3da51dbea194e6a28dc4393a643779898771f1e8482929ab0fc641b44ad2eb"
++  },
++  "tiles/s2-20251128/13/4081/2647.png": {
++   "bytes": null,
++   "sha256": "6319a52a845f179e7c03448ecf3117162398cb6ccc278e1f121f964fc3e03274"
++  },
++  "tiles/s2-20251128/13/4082/2645.png": {
++   "bytes": null,
++   "sha256": "875accc28b6075101372c1cef46c0ad9c070ad5673dbe77e86cdc1c1f4c8d443"
++  },
++  "tiles/s2-20251128/13/4082/2646.png": {
++   "bytes": null,
++   "sha256": "c3bfa60f8c05ffdbcd76768c2d334dc0f1ab5e222c5d617ad24a420a410e5bed"
++  },
++  "tiles/s2-20251128/13/4082/2647.png": {
++   "bytes": null,
++   "sha256": "902e6822d2948ca896f28e9937b03a8f34f080d467fd610b7de5e20799751b8d"
++  },
++  "tiles/s2-20251128/13/4083/2645.png": {
++   "bytes": null,
++   "sha256": "14bd10ead3a41c21ff51cef72f3e19c760f8f1c8ec08694ded0670c20c26b145"
++  },
++  "tiles/s2-20251128/13/4083/2646.png": {
++   "bytes": null,
++   "sha256": "9a51afa83988af0c4bf0c50d14d3a7dcc5d2067ed0fca2729d0f5ad06c249241"
++  },
++  "tiles/s2-20251128/13/4083/2647.png": {
++   "bytes": null,
++   "sha256": "b4776de757a0f9c08cf5a4a10e96110c68c172689bfef5d758b43bc76c3a5975"
++  },
++  "tiles/s2-20251128/14/8163/5290.png": {
++   "bytes": null,
++   "sha256": "d38035a87b801a24a74fa909a96215c4b8f1c540026de1389dae5dc18fc396b1"
++  },
++  "tiles/s2-20251128/14/8163/5291.png": {
++   "bytes": null,
++   "sha256": "430adcf0f24f0962e5401ff6bc6217d730bd34680fe5fc5f4ab455fcf17f6a0f"
++  },
++  "tiles/s2-20251128/14/8163/5292.png": {
++   "bytes": null,
++   "sha256": "abe096e4274e7b72ba296768b82effa6c0a7c7d080c703358278e53948b3cad4"
++  },
++  "tiles/s2-20251128/14/8163/5293.png": {
++   "bytes": null,
++   "sha256": "3aca017c1faf6097c9fe45c5f5f99e741627f2f3d443cf1d419d0c600b41fef4"
++  },
++  "tiles/s2-20251128/14/8163/5294.png": {
++   "bytes": null,
++   "sha256": "b20d3856614f9e3454691ab0a6dd6ae432882d1eed3bd76b40cf466dd5df5df5"
++  },
++  "tiles/s2-20251128/14/8164/5290.png": {
++   "bytes": null,
++   "sha256": "fc638b388cc400eda61edfaeb9a84e3d96e2eedfd37a79dd106458394ea128ca"
++  },
++  "tiles/s2-20251128/14/8164/5291.png": {
++   "bytes": null,
++   "sha256": "eff01dcc5fa27d4bd0a1dab937184513efd32cfe75a4e01edb799f1ff74ea5a5"
++  },
++  "tiles/s2-20251128/14/8164/5292.png": {
++   "bytes": null,
++   "sha256": "6ba182a2ec4372e97060d2f5b656d32857b28520259975e17e13df94f1372cbc"
++  },
++  "tiles/s2-20251128/14/8164/5293.png": {
++   "bytes": null,
++   "sha256": "511516640aa86f5b1475db6d8e22e816af3c9df41f70cd616ab85def8e309884"
++  },
++  "tiles/s2-20251128/14/8164/5294.png": {
++   "bytes": null,
++   "sha256": "7b8a88c63ea8881804829c1efab2b6d7745653db825801f67cfc8d53c84da7cd"
++  },
++  "tiles/s2-20251128/14/8165/5290.png": {
++   "bytes": null,
++   "sha256": "5a8da604480629d30d221c9dac3736fd7387584ead29f5d4a1250294f68f646a"
++  },
++  "tiles/s2-20251128/14/8165/5291.png": {
++   "bytes": null,
++   "sha256": "c7a96cba109d032a0ef093156c5ce125487e7028fde974b8e5536dabb7aeee56"
++  },
++  "tiles/s2-20251128/14/8165/5292.png": {
++   "bytes": null,
++   "sha256": "0131e4635f0dd4f266a6b010450135b93b592a6f85c37ee3a862a80afb85d9f8"
++  },
++  "tiles/s2-20251128/14/8165/5293.png": {
++   "bytes": null,
++   "sha256": "4b5a328b714486d7605dea3a48aeeda31f2532f5210b300c8ccc5eb33bfbf0b4"
++  },
++  "tiles/s2-20251128/14/8165/5294.png": {
++   "bytes": null,
++   "sha256": "20b1448e7ce6060869b8cdb170ee2a4f8c0e75ee039708912b03f9f89f88a516"
++  },
++  "tiles/s2-20251128/14/8166/5290.png": {
++   "bytes": null,
++   "sha256": "19850738136d046ae0b0f513f3f9e01d51abc059b4fbf51c9afa1e1f3e9a8f7d"
++  },
++  "tiles/s2-20251128/14/8166/5291.png": {
++   "bytes": null,
++   "sha256": "b168336c842aea1583dae9586e4d41aa7c246c1b74d4db4a211b311c5adccf59"
++  },
++  "tiles/s2-20251128/14/8166/5292.png": {
++   "bytes": null,
++   "sha256": "0b37aef24d03771a12195a6e7d4b9f002cbb55920394e0f7f0b43c1a77f95c78"
++  },
++  "tiles/s2-20251128/14/8166/5293.png": {
++   "bytes": null,
++   "sha256": "0aed5e8dbc3aeb6a50f8abde24a3ef2ee0e45930d5a85ad3e74ec323961add57"
++  },
++  "tiles/s2-20251128/14/8166/5294.png": {
++   "bytes": null,
++   "sha256": "a34eb8c8b16c21de5838c281bd0864cd5d8fa1d36b1312b3fc7c3be30a4f57e7"
++  },
++  "tiles/s2-20261203/11/1020/661.png": {
++   "bytes": null,
++   "sha256": "2102e1df966e2aa3700a2609a8384698ae3b5560998dd8bc531a730d7d7aa2a7"
++  },
++  "tiles/s2-20261203/12/2040/1322.png": {
++   "bytes": null,
++   "sha256": "0a83fea1a41185a6da5cacb12991fc30ff327ff54a74578bd88b9098004c8467"
++  },
++  "tiles/s2-20261203/12/2040/1323.png": {
++   "bytes": null,
++   "sha256": "05223d52d9b9fdeffbc00e71be4eb39812fc6a2baf056057aa02667e56ce33e6"
++  },
++  "tiles/s2-20261203/12/2041/1322.png": {
++   "bytes": null,
++   "sha256": "8f590f49548568065546db2c74f4f0edc478b9e280f20556b8aa1a5d77e35d2e"
++  },
++  "tiles/s2-20261203/12/2041/1323.png": {
++   "bytes": null,
++   "sha256": "653b7d7454bb4399218044780b4a977262fd6cccc6ed103d4a7e2f846b9f5c94"
++  },
++  "tiles/s2-20261203/13/4081/2645.png": {
++   "bytes": null,
++   "sha256": "c0b96aa3d85ce096b9636c65d637a4139717384ffa12d1fcd8d89e2715f20b2e"
++  },
++  "tiles/s2-20261203/13/4081/2646.png": {
++   "bytes": null,
++   "sha256": "21c0ed1305c49322d3f36a384bf25a6c2f13df7a6d2a5306d42d29ae1fce3729"
++  },
++  "tiles/s2-20261203/13/4081/2647.png": {
++   "bytes": null,
++   "sha256": "ac08230c51c53ff1e50ea67346248e9afa2004dfbeacf900baac1db785454a4d"
++  },
++  "tiles/s2-20261203/13/4082/2645.png": {
++   "bytes": null,
++   "sha256": "f8ac9311c41296d49a9555e21ad279f55a574fcf92a2855d0f66f4fadbe129d9"
++  },
++  "tiles/s2-20261203/13/4082/2646.png": {
++   "bytes": null,
++   "sha256": "28a23d3514baa4ce5b728ff5f23f6b8b1ba0c46ecbc386eb8560300730f0df4b"
++  },
++  "tiles/s2-20261203/13/4082/2647.png": {
++   "bytes": null,
++   "sha256": "addd940572bc4b6026f3aa5c6bbd7947bb9eacc98c73b7924400c0daeb335439"
++  },
++  "tiles/s2-20261203/13/4083/2645.png": {
++   "bytes": null,
++   "sha256": "d7725a6dfb13220e07ab9d699a005481f3a65650729567327b1ba980a0d486bf"
++  },
++  "tiles/s2-20261203/13/4083/2646.png": {
++   "bytes": null,
++   "sha256": "f5749ce840184797302f19d2aebd7f2ae53db5689171e831aea0e230aefdc68d"
++  },
++  "tiles/s2-20261203/13/4083/2647.png": {
++   "bytes": null,
++   "sha256": "1c0c224b013f8c547a49b64ad370c78d910bb1677b3b085bbc9953cc375d57b4"
++  },
++  "tiles/s2-20261203/14/8163/5290.png": {
++   "bytes": null,
++   "sha256": "430cdb99066636a5b0190dcd5ffa684a4241995ba0726f3cee530bec8a594602"
++  },
++  "tiles/s2-20261203/14/8163/5291.png": {
++   "bytes": null,
++   "sha256": "364f7326439f671e9fa91dc66aaf00e3fad03bda6c50a331253241cd73e06a08"
++  },
++  "tiles/s2-20261203/14/8163/5292.png": {
++   "bytes": null,
++   "sha256": "ddbdd4e8bec6ed69f097a7a34eeb75e7636247c075d1daeffea92579b6047d77"
++  },
++  "tiles/s2-20261203/14/8163/5293.png": {
++   "bytes": null,
++   "sha256": "0a686201aceb43c4cecc039327971955a55e3450fc0ca7b169ccadd42d2307c5"
++  },
++  "tiles/s2-20261203/14/8163/5294.png": {
++   "bytes": null,
++   "sha256": "f2685679cbc8ea5c9423e12b6321cd54ce2e70e834baff0a6b18c3e5f9fe6a44"
++  },
++  "tiles/s2-20261203/14/8164/5290.png": {
++   "bytes": null,
++   "sha256": "b522d027e133c2375a87ddf22c4b7ea6e97417f4f5d53c5c8583d24cb77179eb"
++  },
++  "tiles/s2-20261203/14/8164/5291.png": {
++   "bytes": null,
++   "sha256": "126fc955d0e16d1d5df179af2367e9f7f790846c53ee9c0cbfea1abf51a036b4"
++  },
++  "tiles/s2-20261203/14/8164/5292.png": {
++   "bytes": null,
++   "sha256": "7fbad5b40c78074c2669d6ed3710dc14f661d6bc0f68dda700a7a1b32f0495fe"
++  },
++  "tiles/s2-20261203/14/8164/5293.png": {
++   "bytes": null,
++   "sha256": "f0e9cfc1da3373b3789f8eab39a07af73f8ad9677f18472d2d02a7fa33a23773"
++  },
++  "tiles/s2-20261203/14/8164/5294.png": {
++   "bytes": null,
++   "sha256": "02d35d15cf6cab829ebd486a04b04a2b5ab6ab95a4f1680db7a28af7ced92f3c"
++  },
++  "tiles/s2-20261203/14/8165/5290.png": {
++   "bytes": null,
++   "sha256": "90871d4a77687f0b1b45680eee29138e0b2cdadc77d0120bf117399edeceaa96"
++  },
++  "tiles/s2-20261203/14/8165/5291.png": {
++   "bytes": null,
++   "sha256": "c0cb4203210f2dbcacb9b400fd24a1af5fe72f727ba9d3eaf2575b8c5f25bcf9"
++  },
++  "tiles/s2-20261203/14/8165/5292.png": {
++   "bytes": null,
++   "sha256": "6cb0aaa4b2a37319d17ecfde4fff64c017ac180824cae890492066895ec6d206"
++  },
++  "tiles/s2-20261203/14/8165/5293.png": {
++   "bytes": null,
++   "sha256": "a68d5556115e2a5a5c705ce8f2c0242d7ce467809170af9ca8ea1dc6d2900a09"
++  },
++  "tiles/s2-20261203/14/8165/5294.png": {
++   "bytes": null,
++   "sha256": "d8573826a02652fd5e73073c651f28662c00c4cc4b7ab8e9a297d09ed730b041"
++  },
++  "tiles/s2-20261203/14/8166/5290.png": {
++   "bytes": null,
++   "sha256": "c479e057f62e0d52494b0206a41c2904c99d1a00f8a6549c9f08dad7cd7ca7c6"
++  },
++  "tiles/s2-20261203/14/8166/5291.png": {
++   "bytes": null,
++   "sha256": "88fe5b7fa5b9f668d548dc32c7e952e1cc5ebc8dfa036c266990c8e5935e311d"
++  },
++  "tiles/s2-20261203/14/8166/5292.png": {
++   "bytes": null,
++   "sha256": "b80ec2ef40d4589b998ef3dbeab327833df8f9c66aab04100483eb7f09327f31"
++  },
++  "tiles/s2-20261203/14/8166/5293.png": {
++   "bytes": null,
++   "sha256": "ada2c623d92c7699add2c58c219364d7c5b315dd40c60efea223973a3dfb012d"
++  },
++  "tiles/s2-20261203/14/8166/5294.png": {
++   "bytes": null,
++   "sha256": "8635a9878bc8be950914ee2a48ad67f2d1eb174ea814811534da036ddfbf56df"
++  }
++ },
++ "fixture": "Test fixture for Drone View dated views (lane V2-S2), made by make_fixture.py with data-grid-gb site-imagery's own code. Real, from data-grid-gb run 47741748570 (main, 7 December 2026 03:21 to 03:25Z): boxes, scene ids, capture dates, cloud, change statistics, basemap dates, Wayback releases. Placeholders: file SHA-256 (of the text \"fixture placeholder: <path>\"), bytes null; no pictures are stored.",
++ "generated_utc": "2026-12-07T03:21:13Z",
++ "gridatlas_deep_link": "https://gridatlas.globalgrid2050.com/atlas/?repd_ref=6557&project=Little+Crow+Solar+Park&technology=solar&capacity_mw=150.0&latitude=53.576502&longitude=-0.618755&zoom=13",
++ "label": "Dated pictures of a 5 x 5 km box; not live; not a survey; patterns at 10 m, not individual panels",
++ "not_live": true,
++ "schema": "data-grid-gb.site-imagery.v1",
++ "sentinel2": {
++  "change": {
++   "cell_m": 10,
++   "median_dndvi": 0.0853,
++   "rule": "dNDVI = NDVI(newer) - NDVI(earlier); |dNDVI| < 0.1 transparent; strong = |dNDVI| >= 0.2",
++   "share_fell_strongly": 0.037,
++   "share_rose_strongly": 0.1294,
++   "share_valid_of_box": 0.9906,
++   "valid_cells": 247649
++  }
++ },
++ "site": {
++  "capacity_mw": 150.0,
++  "id": "repd-6557",
++  "name": "Little Crow Solar Park",
++  "planning_ref": "EN010101",
++  "related_repd_refs": [
++   "7175"
++  ],
++  "repd_ref": "6557",
++  "source": "DESNZ REPD Q3 2026 via Pipeline News V9.56 part-001.json and part-002.json; survey box from gridatlas test/dated-imagery-202609110959 (e7f9425a)",
++  "status": "Awaiting Construction (REPD Q3 2026)",
++  "technology": "solar"
++ },
++ "version": "0.1.0",
++ "views": [
++  {
++   "credit": "Esri, Maxar, Earthstar Geographics, and the GIS User Community",
++   "date": "2025-06-13",
++   "date_kind": "capture (newest in box)",
++   "files": [],
++   "how": "Drone View's existing satellite ground (pilot.js World_Imagery tiles)",
++   "id": "site:repd-6557:basemap",
++   "kind": "basemap",
++   "licence": "Esri terms of use",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [],
++   "source": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
++   "state": "available",
++   "title": "Esri World Imagery basemap, captured 13 Jun 2025"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2025-06-13",
++   "date_kind": "capture (newest of 1 in the box); publish 2026-11-18",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/3692/{z}/{y}/{x}",
++   "id": "site:repd-6557:wayback:3692",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2026-11-18",
++   "release": 3692,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 13 Jun 2025 (Vantor), published 18 Nov 2026"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2021-05-13",
++   "date_kind": "capture (newest of 1 in the box); publish 2025-07-31",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/49999/{z}/{y}/{x}",
++   "id": "site:repd-6557:wayback:49999",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2025-07-31",
++   "release": 49999,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 13 May 2021 (Maxar), published 31 Jul 2025"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2020-08-08",
++   "date_kind": "capture (newest of 1 in the box); publish 2021-09-01",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/{z}/{y}/{x}",
++   "id": "site:repd-6557:wayback:47568",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2021-09-01",
++   "release": 47568,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 8 Aug 2020 (Maxar), published 1 Sep 2021"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2018-09-29",
++   "date_kind": "capture (newest of 1 in the box); publish 2020-12-16",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/{z}/{y}/{x}",
++   "id": "site:repd-6557:wayback:29260",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2020-12-16",
++   "release": 29260,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 29 Sep 2018 (Maxar), published 16 Dec 2020"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2016-02-23",
++   "date_kind": "capture (newest of 1 in the box); publish 2017-10-04",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/15212/{z}/{y}/{x}",
++   "id": "site:repd-6557:wayback:15212",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2017-10-04",
++   "release": 15212,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 23 Feb 2016 (DigitalGlobe), published 4 Oct 2017"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2015-04-22",
++   "date_kind": "capture (newest of 1 in the box); publish 2016-10-25",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4222/{z}/{y}/{x}",
++   "id": "site:repd-6557:wayback:4222",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2016-10-25",
++   "release": 4222,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 22 Apr 2015 (DigitalGlobe), published 25 Oct 2016"
++  },
++  {
++   "credit": "Esri World Imagery Wayback: Esri, Maxar, Earthstar Geographics, and the GIS User Community (provider per capture below)",
++   "date": "2011-09-29",
++   "date_kind": "capture (newest of 1 in the box); publish 2016-12-07",
++   "files": [],
++   "how": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/6678/{z}/{y}/{x}",
++   "id": "site:repd-6557:wayback:6678",
++   "kind": "wayback",
++   "licence": "Esri terms of use (displayed from Esri, never copied)",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "tiles are shown from Esri at view time; none are stored here"
++   ],
++   "publish_date": "2016-12-07",
++   "release": 6678,
++   "same_capture_releases": [],
++   "source": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
++   "state": "available",
++   "title": "Esri Wayback picture captured 29 Sep 2011 (Microsoft), published 7 Dec 2016"
++  },
++  {
++   "bounds_bng": [
++    491020.0,
++    408010.0,
++    496020.0,
++    413010.0
++   ],
++   "bounds_wgs84": [
++    -0.6273282050277714,
++    53.55993555484627,
++    -0.5503318127532909,
++    53.60575376600152
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2026",
++   "date": "2026-12-03",
++   "date_kind": "capture",
++   "files": [
++    "s2/s2-20261203.png",
++    "tiles/s2-20261203/11/1020/661.png",
++    "tiles/s2-20261203/12/2040/1322.png",
++    "tiles/s2-20261203/12/2040/1323.png",
++    "tiles/s2-20261203/12/2041/1322.png",
++    "tiles/s2-20261203/12/2041/1323.png",
++    "tiles/s2-20261203/13/4081/2645.png",
++    "tiles/s2-20261203/13/4081/2646.png",
++    "tiles/s2-20261203/13/4081/2647.png",
++    "tiles/s2-20261203/13/4082/2645.png",
++    "tiles/s2-20261203/13/4082/2646.png",
++    "tiles/s2-20261203/13/4082/2647.png",
++    "tiles/s2-20261203/13/4083/2645.png",
++    "tiles/s2-20261203/13/4083/2646.png",
++    "tiles/s2-20261203/13/4083/2647.png",
++    "tiles/s2-20261203/14/8163/5290.png",
++    "tiles/s2-20261203/14/8163/5291.png",
++    "tiles/s2-20261203/14/8163/5292.png",
++    "tiles/s2-20261203/14/8163/5293.png",
++    "tiles/s2-20261203/14/8163/5294.png",
++    "tiles/s2-20261203/14/8164/5290.png",
++    "tiles/s2-20261203/14/8164/5291.png",
++    "tiles/s2-20261203/14/8164/5292.png",
++    "tiles/s2-20261203/14/8164/5293.png",
++    "tiles/s2-20261203/14/8164/5294.png",
++    "tiles/s2-20261203/14/8165/5290.png",
++    "tiles/s2-20261203/14/8165/5291.png",
++    "tiles/s2-20261203/14/8165/5292.png",
++    "tiles/s2-20261203/14/8165/5293.png",
++    "tiles/s2-20261203/14/8165/5294.png",
++    "tiles/s2-20261203/14/8166/5290.png",
++    "tiles/s2-20261203/14/8166/5291.png",
++    "tiles/s2-20261203/14/8166/5292.png",
++    "tiles/s2-20261203/14/8166/5293.png",
++    "tiles/s2-20261203/14/8166/5294.png"
++   ],
++   "how": "tiles/s2-20261203/{z}/{x}/{y}.png (z11-14); s2/s2-20261203.png on the box grid",
++   "id": "site:repd-6557:s2:2026-12-03",
++   "kind": "optical",
++   "licence": "Copernicus Sentinel data terms (free, full and open)",
++   "live": false,
++   "newer_than_basemap": true,
++   "notes": [
++    "scene cloud 2.792175 %, box cloud 0.1 %",
++    "role: newest"
++   ],
++   "source": {
++    "catalogue": "https://earth-search.aws.element84.com/v1",
++    "collection": "sentinel-2-c1-l2a",
++    "item": "S2A_T30UXE_20261203T111341_L2A"
++   },
++   "state": "available",
++   "title": "Sentinel-2 true colour, captured 3 Dec 2026 (10 m), newer than the basemap"
++  },
++  {
++   "bounds_bng": [
++    491020.0,
++    408010.0,
++    496020.0,
++    413010.0
++   ],
++   "bounds_wgs84": [
++    -0.6273282050277714,
++    53.55993555484627,
++    -0.5503318127532909,
++    53.60575376600152
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2025",
++   "date": "2025-11-28",
++   "date_kind": "capture",
++   "files": [
++    "s2/s2-20251128.png",
++    "tiles/s2-20251128/11/1020/661.png",
++    "tiles/s2-20251128/12/2040/1322.png",
++    "tiles/s2-20251128/12/2040/1323.png",
++    "tiles/s2-20251128/12/2041/1322.png",
++    "tiles/s2-20251128/12/2041/1323.png",
++    "tiles/s2-20251128/13/4081/2645.png",
++    "tiles/s2-20251128/13/4081/2646.png",
++    "tiles/s2-20251128/13/4081/2647.png",
++    "tiles/s2-20251128/13/4082/2645.png",
++    "tiles/s2-20251128/13/4082/2646.png",
++    "tiles/s2-20251128/13/4082/2647.png",
++    "tiles/s2-20251128/13/4083/2645.png",
++    "tiles/s2-20251128/13/4083/2646.png",
++    "tiles/s2-20251128/13/4083/2647.png",
++    "tiles/s2-20251128/14/8163/5290.png",
++    "tiles/s2-20251128/14/8163/5291.png",
++    "tiles/s2-20251128/14/8163/5292.png",
++    "tiles/s2-20251128/14/8163/5293.png",
++    "tiles/s2-20251128/14/8163/5294.png",
++    "tiles/s2-20251128/14/8164/5290.png",
++    "tiles/s2-20251128/14/8164/5291.png",
++    "tiles/s2-20251128/14/8164/5292.png",
++    "tiles/s2-20251128/14/8164/5293.png",
++    "tiles/s2-20251128/14/8164/5294.png",
++    "tiles/s2-20251128/14/8165/5290.png",
++    "tiles/s2-20251128/14/8165/5291.png",
++    "tiles/s2-20251128/14/8165/5292.png",
++    "tiles/s2-20251128/14/8165/5293.png",
++    "tiles/s2-20251128/14/8165/5294.png",
++    "tiles/s2-20251128/14/8166/5290.png",
++    "tiles/s2-20251128/14/8166/5291.png",
++    "tiles/s2-20251128/14/8166/5292.png",
++    "tiles/s2-20251128/14/8166/5293.png",
++    "tiles/s2-20251128/14/8166/5294.png"
++   ],
++   "how": "tiles/s2-20251128/{z}/{x}/{y}.png (z11-14); s2/s2-20251128.png on the box grid",
++   "id": "site:repd-6557:s2:2025-11-28",
++   "kind": "optical",
++   "licence": "Copernicus Sentinel data terms (free, full and open)",
++   "live": false,
++   "newer_than_basemap": true,
++   "notes": [
++    "scene cloud 2.581657 %, box cloud 0.3 %",
++    "role: earlier"
++   ],
++   "source": {
++    "catalogue": "https://earth-search.aws.element84.com/v1",
++    "collection": "sentinel-2-c1-l2a",
++    "item": "S2A_T30UXE_20251128T111434_L2A"
++   },
++   "state": "available",
++   "title": "Sentinel-2 true colour, captured 28 Nov 2025 (10 m), newer than the basemap"
++  },
++  {
++   "bounds_bng": [
++    491020.0,
++    408010.0,
++    496020.0,
++    413010.0
++   ],
++   "bounds_wgs84": [
++    -0.6273282050277714,
++    53.55993555484627,
++    -0.5503318127532909,
++    53.60575376600152
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2026",
++   "date": "2026-09-22",
++   "date_kind": "capture",
++   "files": [
++    "s2/s2-20260922.png"
++   ],
++   "how": "s2/s2-20260922.png on the box grid",
++   "id": "site:repd-6557:s2:2026-09-22",
++   "kind": "optical",
++   "licence": "Copernicus Sentinel data terms (free, full and open)",
++   "live": false,
++   "newer_than_basemap": true,
++   "notes": [
++    "scene cloud 7.028922 %, box cloud 0.0 %",
++    "role: extra"
++   ],
++   "source": {
++    "catalogue": "https://earth-search.aws.element84.com/v1",
++    "collection": "sentinel-2-c1-l2a",
++    "item": "S2C_T30UXE_20260922T111302_L2A"
++   },
++   "state": "available",
++   "title": "Sentinel-2 true colour, captured 22 Sep 2026 (10 m), newer than the basemap"
++  },
++  {
++   "bounds_bng": [
++    491020.0,
++    408010.0,
++    496020.0,
++    413010.0
++   ],
++   "bounds_wgs84": [
++    -0.6273282050277714,
++    53.55993555484627,
++    -0.5503318127532909,
++    53.60575376600152
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2026",
++   "date": "2026-08-08",
++   "date_kind": "capture",
++   "files": [
++    "s2/s2-20260808.png"
++   ],
++   "how": "s2/s2-20260808.png on the box grid",
++   "id": "site:repd-6557:s2:2026-08-08",
++   "kind": "optical",
++   "licence": "Copernicus Sentinel data terms (free, full and open)",
++   "live": false,
++   "newer_than_basemap": true,
++   "notes": [
++    "scene cloud 22.048497 %, box cloud 0.6 %",
++    "role: extra"
++   ],
++   "source": {
++    "catalogue": "https://earth-search.aws.element84.com/v1",
++    "collection": "sentinel-2-c1-l2a",
++    "item": "S2A_T30UXE_20260808T112130_L2A"
++   },
++   "state": "available",
++   "title": "Sentinel-2 true colour, captured 8 Aug 2026 (10 m), newer than the basemap"
++  },
++  {
++   "bounds_bng": [
++    491020.0,
++    408010.0,
++    496020.0,
++    413010.0
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2025-2026",
++   "date": "2026-12-03",
++   "date_kind": "capture pair; earlier 2025-11-28",
++   "files": [
++    "s2/change-20251128-20261203.png"
++   ],
++   "how": "s2/change-20251128-20261203.png on the box grid; orange = index fell, green = index rose",
++   "id": "site:repd-6557:change:2025-11-28:2026-12-03",
++   "kind": "change",
++   "licence": "Copernicus Sentinel data terms (free, full and open)",
++   "live": false,
++   "newer_than_basemap": true,
++   "notes": [
++    "seasons, harvests, tides (in coastal boxes), cloud edges and thin haze the scene classification misses also change the index; a fall is not proof of construction"
++   ],
++   "source": {
++    "earlier": "S2A_T30UXE_20251128T111434_L2A",
++    "newer": "S2A_T30UXE_20261203T111341_L2A"
++   },
++   "state": "available",
++   "stats": {
++    "cell_m": 10,
++    "median_dndvi": 0.0853,
++    "rule": "dNDVI = NDVI(newer) - NDVI(earlier); |dNDVI| < 0.1 transparent; strong = |dNDVI| >= 0.2",
++    "share_fell_strongly": 0.037,
++    "share_rose_strongly": 0.1294,
++    "share_valid_of_box": 0.9906,
++    "valid_cells": 247649
++   },
++   "title": "Change in vegetation index, 28 Nov 2025 to 3 Dec 2026 (simple NDVI difference, not a classification)"
++  },
++  {
++   "bounds_bng": [
++    491020.0,
++    408010.0,
++    496020.0,
++    413010.0
++   ],
++   "bounds_wgs84": [
++    -0.6273282050277714,
++    53.55993555484627,
++    -0.5503318127532909,
++    53.60575376600152
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2026",
++   "date": "2026-12-06",
++   "date_kind": "capture",
++   "files": [
++    "s1/radar-20261206.png"
++   ],
++   "how": "s1/radar-20261206.png on the box grid; grey = -25 to 0 dB",
++   "id": "site:repd-6557:s1:2026-12-06",
++   "kind": "radar",
++   "licence": "CC-BY-4.0",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "radiometrically terrain-corrected backscatter (Planetary Computer sentinel-1-rtc)"
++   ],
++   "source": {
++    "catalogue": "https://planetarycomputer.microsoft.com/api/stac/v1",
++    "collection": "sentinel-1-rtc",
++    "item": "S1C_IW_GRDH_1SDV_20261206T174118_20261206T174143_010657_015508_rtc",
++    "orbit_state": "ascending",
++    "platform": "sentinel-1c",
++    "relative_orbit": 59
++   },
++   "state": "available",
++   "title": "Sentinel-1 radar (VV), captured 6 Dec 2026; sees through cloud"
++  },
++  {
++   "bounds_bng": [
++    491020.0,
++    408010.0,
++    496020.0,
++    413010.0
++   ],
++   "bounds_wgs84": [
++    -0.6273282050277714,
++    53.55993555484627,
++    -0.5503318127532909,
++    53.60575376600152
++   ],
++   "credit": "Contains modified Copernicus Sentinel data 2026",
++   "date": "2026-12-06",
++   "date_kind": "capture",
++   "files": [
++    "s1/water-estimate-20261206.png"
++   ],
++   "how": "s1/water-estimate-20261206.png on the box grid",
++   "id": "site:repd-6557:s1water:2026-12-06",
++   "kind": "radar-water",
++   "licence": "CC-BY-4.0",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "VV backscatter < -18 dB, an estimate: water, smooth surfaces and radar shadow all show dark; share radar-dark 0.0018"
++   ],
++   "source": {
++    "catalogue": "https://planetarycomputer.microsoft.com/api/stac/v1",
++    "collection": "sentinel-1-rtc",
++    "item": "S1C_IW_GRDH_1SDV_20261206T174118_20261206T174143_010657_015508_rtc",
++    "orbit_state": "ascending",
++    "platform": "sentinel-1c",
++    "relative_orbit": 59
++   },
++   "state": "available",
++   "title": "Possible standing water from radar, 6 Dec 2026 (an estimate)"
++  },
++  {
++   "credit": "Environment Agency, Flood Map for Planning - Flood Zones",
++   "date": "2026-12-07",
++   "date_kind": "retrieved (the dataset's own date is as the EA states)",
++   "files": [
++    "flood/flood-zones.geojson"
++   ],
++   "how": "flood/flood-zones.geojson",
++   "id": "site:repd-6557:floodzones",
++   "kind": "flood-zones",
++   "licence": "not stated by the service",
++   "live": false,
++   "newer_than_basemap": null,
++   "notes": [
++    "England only"
++   ],
++   "source": "https://environment.data.gov.uk/spatialdata/flood-map-for-planning-flood-zones/ogc/features/v1",
++   "state": "available",
++   "title": "Environment Agency flood zones (planning context, not an event): 10 areas in the box"
++  }
++ ]
++}
+diff --git a/tools/explore/theme/headless/test_dated_views.mjs b/tools/explore/theme/headless/test_dated_views.mjs
+new file mode 100644
+index 0000000..9c01b0a
+--- /dev/null
++++ b/tools/explore/theme/headless/test_dated_views.mjs
+@@ -0,0 +1,308 @@
++// Dated views of a site (lane V2-S2, order VR-2; owner addenda 63, 64 and 68; Neural school/SAT-1-DESIGN.md section 3).
++// Inside a site's 5 x 5 km box, dated Copernicus Sentinel-2 pictures and the change picture are drawn over the basemap,
++// one at a time, flicked through, offered on arrival and from the views and layers panel. Checks, on the page's own
++// scripts in node (A2's harness), with data-grid-gb site-imagery's shape (headless/site-imagery-fixture, made by its own
++// code from pilot run 47741748570: Little Crow repd-6557 and Cleve Hill repd-6502; file hashes are placeholders):
++//   lazy       pilot-dated.js is named once in a pilot-lazy meta, loads below 20 km and never in the first load;
++//   no data    with no published index (the default until V2-S1's data lands) nothing is fetched, drawn or offered,
++//              and the panel says no dated pictures are published yet;
++//   arrival    over the box below 6 km the box's manifest loads (no other) and one quiet line offers the pictures:
++//              nothing switches on by itself, however long the camera stays, and no picture is fetched;
++//   labels     each view carries its capture date in its title, its source, and "Contains modified Copernicus
++//              Sentinel data <year>"; "newer than the basemap" only where the two dates prove it ("older" likewise);
++//              "not live" on every label;
++//   pictures   only the files the view that is on lists (inside the box), at the zoom the height needs, only on
++//              screen: XYZ tiles where the view has them, else its one picture on the box's corners;
++//   added      the basemap and every other layer draw exactly the same with a view on, and the same again after it
++//              is switched off; the credit line comes back as it was;
++//   panel      TF15's 'dated' row reads the module, and each dated view of the site is a row and a switch;
++//   views      nothing is drawn or offered in Grid Highway, Map or the dark view navigator, and the panel says why;
++//   refusals   offline, ?dated=0, an index that fails, a view with no licence line or no date.
++// Run: node tools/explore/theme/headless/test_dated_views.mjs   (PILOT_THEME=<tree>/tools/explore/theme)
++// Lane V2-S2. Apache-2.0. Data in the fixture: Copernicus Sentinel-2 scene ids and dates (free, full and open).
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { openPage, ORIGIN } from './pilot-headless.mjs';
++import { suite, assert } from './check.mjs';
++
++const HERE = path.dirname(fileURLToPath(import.meta.url));
++const THEME = process.env.PILOT_THEME ? path.resolve(process.env.PILOT_THEME) : path.resolve(HERE, '..');
++const MODULE = path.join(THEME, 'pilot-dated.js');
++const FX = path.join(HERE, 'site-imagery-fixture');
++const t = suite('dated views of a site (Sentinel-2 pictures and the change picture over the basemap)');
++t.ok('pilot-dated.js is in this tree', () => assert.ok(fs.existsSync(MODULE), 'no pilot-dated.js'));
++
++// TF20's words for a layer row (headless/model_words.mjs) when that file is in the tree; else the same rule, copied
++let checkLayerRow;
++try { ({ checkLayerRow } = await import('./model_words.mjs')); } catch (e) {
++  const ST = { loading: /\bloading\b/i, off: /\boff\b/i, notLoaded: /\bnot loaded\b/i, failed: /could not load/i };
++  checkLayerRow = (s, st) => (st && st !== 'on' && ST[st] && !ST[st].test(s) ? [`${st} not said`] : []).concat(/(^|[^\d.,])0 (sections?|sites?|lines?|projects?|pylons?)\b/i.test(s) ? ['a count of 0'] : []);
++}
++const DS = { on: 'on', loading: 'loading', off: 'off', 'not-loaded': 'notLoaded', failed: 'failed' };
++
++// the fixture served from the page's own origin (?dated= reads only from this site or Ventus Ltd's own repositories)
++const GEN = ORIGIN + '/site-imagery/202612070321-47741748570/';
++const INDEX = GEN + 'index.json';
++const MAN = id => JSON.parse(fs.readFileSync(path.join(FX, id, 'manifest.json'), 'utf8'));
++const routes = (over = {}) => ['index.json', 'repd-6557/manifest.json', 'repd-6502/manifest.json'].map(f =>
++  over[f] === 'fail' ? { url: GEN + f, fail: true } : over[f] ? { url: GEN + f, json: over[f] } : { url: GEN + f, file: path.join(FX, f) });
++const LC = { lat: 53.5876, lon: -0.5834 };     // Little Crow's box centre (repd-6557, the run's box 491020-496020 E, 408010-413010 N)
++const CH = { lat: 51.3415, lon: 0.9171 };      // Cleve Hill's (repd-6502)
++const LONDON = { lat: 51.5074, lon: -0.1278 };
++const NEWEST_LC = 'site:repd-6557:s2:2026-12-03', CHANGE_LC = 'site:repd-6557:change:2025-11-28:2026-12-03';
++
++function open(opts = {}) {
++  const { dated = INDEX, over, url = '', ...rest } = opts;
++  const q = dated == null ? '' : '?dated=' + encodeURIComponent(dated);
++  const page = openPage({ theme: THEME, routes: routes(over), images: u => u.startsWith(GEN) ? 'ok' : 'fail',
++    url: (url.startsWith('?') ? url + (q ? '&' + q.slice(1) : '') : q + url), ...rest });
++  page.until(() => window.PILOT && PILOT.debug().ready, { what: 'the page' });
++  page.run(300);
++  return page;
++}
++const at = (page, p, agl, pitch = -1.2) => { page.pose({ lat: p.lat, lon: p.lon, agl, pitch, hold: true }); page.run(900); };
++const status = page => page.eval(() => PILOT.dated.status());
++const strip = page => page.eval(() => { const e = document.querySelector('[data-p-dated]'); return e ? { kind: e.getAttribute('data-p-dated'), text: e.textContent.replace(/\s+/g, ' ').trim(),
++  view: e.getAttribute('data-p-dated-view'), older: (e.querySelector('[data-p-dated-act="older"]') || { getAttribute: () => null }).getAttribute('aria-disabled'),
++  newer: (e.querySelector('[data-p-dated-act="newer"]') || { getAttribute: () => null }).getAttribute('aria-disabled') } : null; });
++const credit = page => page.eval(() => document.getElementById('credit').textContent);
++const asked = (page, rx = /\.png(\?|$)/) => page.requests(GEN).filter(r => rx.test(r.url)).map(r => r.url.slice(GEN.length));
++// every drawing call but the dated layer's and the label text, as a multiset: what the page drew apart from this module
++const others = shot => { const o = {}; for (const c of shot.select({})) { if (!c.layer || c.layer === 'dated' || /Text$/.test(c.op)) continue; const k = `${c.layer}|${c.op}|${c.color || ''}|${c.n || 0}`; o[k] = (o[k] || 0) + 1; } return o; };
++
++if (fs.existsSync(MODULE)) {
++  // ---------------------------------------------------------------- lazy, and named for WP01's loader
++  const html = fs.readFileSync(path.join(THEME, 'pilot.html'), 'utf8');
++  t.ok('pilot.html names pilot-dated.js once, in a pilot-lazy meta, below 20 km, and never as a script tag', () => {
++    assert.equal((html.match(/content="pilot-dated\.js below 20000"/g) || []).length, 1);
++    assert.ok(!/src="pilot-dated\.js/.test(html));
++  });
++
++  // ---------------------------------------------------------------- no published index: nothing fetched, drawn or offered
++  // (the module's INDEX_URL is null until V2-S1's data is merged and pinned; once it is set this block checks that instead)
++  const DEFAULT = (/\bvar INDEX_URL = (null|'[^']*');/.exec(fs.readFileSync(MODULE, 'utf8')) || [, 'missing'])[1];
++  t.ok('the module names its default index address in one line (null until the data is pinned)', () => assert.notEqual(DEFAULT, 'missing'));
++  if (DEFAULT !== 'null') t.note('INDEX_URL is set (' + DEFAULT + '): the no-data block is left to that address\'s own checks');
++  else {
++    const page = open({ dated: null, url: '#at=53.5876,-0.5834,30000,0' });
++    t.ok('high up (30 km) the module is not on the page', () => { assert.equal(page.eval(() => !!PILOT.dated), false); assert.equal(page.eval(() => PILOT.need.list().find(m => m.name === 'dated').state), 'waiting'); });
++    at(page, LC, 1200);
++    t.ok('below 20 km it loads, with no index address: nothing is fetched', () => {
++      assert.equal(page.eval(() => !!PILOT.dated), true);
++      const s = status(page); assert.equal(s.index, 'none'); assert.equal(s.url, null);
++      assert.deepEqual(page.requests().filter(r => /site-imagery/.test(r.url)), []);
++    });
++    t.ok('and the panel row says no dated pictures are published yet (not loaded, no switch)', () => {
++      const r = page.eval(() => PILOT.dated.row()); assert.equal(r.state, 'not loaded'); assert.ok(r.fixed);
++      assert.equal(r.note, page.eval(() => PILOT.dated.words.none));
++    });
++    t.ok('nothing drawn, nothing offered, no credit line', () => {
++      assert.equal(page.frames(2).shot().count({ layer: 'dated', op: 'ink' }), 0); assert.equal(strip(page), null); assert.doesNotMatch(credit(page), /Copernicus/);
++    });
++    await t.done(page);
++  }
++
++  // ---------------------------------------------------------------- arrival at Little Crow
++  const page = open({ url: '#at=53.5876,-0.5834,30000,0' });
++  t.ok('the index is read once the module is on the page; no manifest yet', () => {
++    at(page, LC, 8000);
++    const s = status(page); assert.equal(s.index, 'ready'); assert.equal(s.sites, 2);
++    assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json']);
++  });
++  t.ok('over the box but above 6 km: not arrived, no manifest, no line', () => { assert.equal(status(page).site, null); assert.equal(strip(page), null); });
++  at(page, LC, 1200);
++  page.until(() => PILOT.dated.status().prompt === 'shown', { what: 'the line on arrival', idle: 50 });
++  t.ok('below 6 km over the box: this box\'s manifest loads, and no other', () => {
++    assert.equal(status(page).site, 'repd-6557');
++    assert.deepEqual(page.requests(GEN).map(r => r.url.slice(GEN.length)), ['index.json', 'repd-6557/manifest.json']);
++  });
++  t.ok('one quiet line offers the pictures, says what they are and that they are not live', () => {
++    const s = strip(page); assert.equal(s.kind, 'prompt');
++    assert.match(s.text, /^Dated pictures of this site: 4 Sentinel-2 scenes and a change picture, 28 Nov 2025 to 3 Dec 2026 \(not live\)\s*Show\s*Not now$/, s.text);
++  });
++  page.run(30000);
++  t.ok('never automatic: 30 s later nothing is on, no picture was fetched, nothing is drawn, no Copernicus credit', () => {
++    assert.equal(status(page).on, null); assert.deepEqual(asked(page), []);
++    assert.equal(page.frames(2).shot().count({ layer: 'dated', op: 'ink' }), 0); assert.doesNotMatch(credit(page), /Copernicus/);
++  });
++  const offShot = page.frames(3).shot(), credit0 = credit(page);
++
++  // ---------------------------------------------------------------- Show: the newest picture, labelled
++  page.click('[data-p-dated-act="show"]');
++  page.until(() => PILOT.dated.status().frame.drawn > 0, { what: 'the newest picture drawn', idle: 20 });
++  page.run(300);
++  const views = page.eval(() => PILOT.dated.views());
++  t.ok('Show puts the newest picture on, one at a time', () => assert.equal(status(page).on, NEWEST_LC));
++  t.ok('the strip: capture date, source, newer than the basemap (3 Dec 2026 against 13 Jun 2025), licence line, not live, 1 of 5', () => {
++    const s = strip(page); assert.equal(s.kind, 'strip'); assert.equal(s.view, NEWEST_LC);
++    assert.match(s.text, /Sentinel-2, 3 Dec 2026, newer than the basemap/); assert.match(s.text, /Contains modified Copernicus Sentinel data 2026 · not live · 1 of 5/);
++    assert.equal(s.newer, 'true', 'nothing is newer than the newest'); assert.equal(s.older, null);
++  });
++  t.ok('the credit line carries the licence line, the date and "not live" while the view is on', () => assert.match(credit(page), /Contains modified Copernicus Sentinel data 2026 \(Sentinel-2, 3 Dec 2026, newer than the basemap; not live\)/));
++  t.ok('every offered view: its capture date in its title, its licence line, its source scene, not live', () => {
++    const offered = views.filter(v => v.offer); assert.equal(offered.length, 5);
++    for (const v of offered) {
++      assert.ok(v.title.includes(v.kind === 'change' ? '28 Nov 2025 to 3 Dec 2026' : 'captured '), v.title);
++      assert.match(v.credit, /^Contains modified Copernicus Sentinel data \d{4}(-\d{4})?$/, v.credit);
++      assert.match(v.source, /Copernicus Sentinel-2 L2A scenes? S2[ABC]_T30UXE_/, v.source); assert.match(v.licence, /Copernicus Sentinel data terms/);
++    }
++    assert.deepEqual(offered.map(v => v.date), ['2026-12-03', '2026-12-03', '2026-09-22', '2026-08-08', '2025-11-28']);
++  });
++  t.ok('newer than the basemap only where the dates prove it: all five here (basemap captured 13 Jun 2025)', () =>
++    views.filter(v => v.offer).forEach(v => { assert.equal(v.basemap, '2025-06-13'); assert.equal(v.newer_than_basemap, v.date > '2025-06-13'); assert.ok(v.title.endsWith(', newer than the basemap'), v.title); }));
++  const lcMan = MAN('repd-6557'), lcFiles = id => lcMan.views.find(v => v.id === id).files;
++  t.ok('pictures: only files the view lists (inside the box), z14 tiles at 1.2 km, only those on screen', () => {
++    const got = asked(page), listed = lcFiles(NEWEST_LC).map(f => 'repd-6557/' + f);
++    assert.ok(got.length > 0); got.forEach(u => assert.ok(listed.includes(u), u));
++    got.forEach(u => assert.match(u, /^repd-6557\/tiles\/s2-20261203\/14\//, u));
++    assert.ok(got.length < listed.filter(u => /\/14\//.test(u)).length, `${got.length} of the box's z14 tiles: not all of them are on screen`);
++  });
++  t.ok('drawn on the canvas from those tiles, with the box outline', () => {
++    const sh = page.frames(2).shot(), st = status(page);
++    assert.equal(st.frame.from, 'tiles'); assert.equal(st.frame.z, 14);
++    assert.ok(sh.count({ layer: 'dated', op: 'drawImage' }) > 0); assert.ok(sh.segments({ layer: 'dated' }) > 0, 'the outline');
++  });
++  t.ok('added, never swapped: the basemap and every other layer draw exactly what they drew with the view off', () => assert.deepEqual(others(page.frames(3).shot()), others(offShot)));
++
++  // ---------------------------------------------------------------- flick: older and newer
++  const before = asked(page).length;
++  page.click('[data-p-dated-act="older"]');
++  page.until(() => PILOT.dated.status().frame.drawn > 0, { what: 'the change picture drawn', idle: 20 }); page.run(200);
++  t.ok('older: the change picture, both dates, "not a classification", 2 of 5', () => {
++    const s = strip(page); assert.equal(s.view, CHANGE_LC); assert.match(s.text, /Change, 28 Nov 2025 to 3 Dec 2026 \(not a classification\)/);
++    assert.match(s.text, /Contains modified Copernicus Sentinel data 2025-2026 · not live · 2 of 5/);
++  });
++  t.ok('drawn from its one picture on the box\'s corners: one file, the one it lists', () => {
++    assert.deepEqual(asked(page).slice(before), ['repd-6557/s2/change-20251128-20261203.png']); assert.equal(status(page).frame.from, 'box');
++    assert.ok(page.frames(2).shot().count({ layer: 'dated', op: 'drawImage' }) > 0);
++  });
++  page.click('[data-p-dated-act="older"]'); page.click('[data-p-dated-act="older"]'); page.click('[data-p-dated-act="older"]'); page.run(300);
++  t.ok('the oldest (28 Nov 2025, still newer than the basemap): 5 of 5, nothing older', () => {
++    const s = strip(page); assert.equal(s.view, 'site:repd-6557:s2:2025-11-28'); assert.match(s.text, /5 of 5/); assert.equal(s.older, 'true');
++  });
++  page.click('[data-p-dated-act="older"]'); page.run(100);
++  t.ok('a tap past the end changes nothing', () => assert.equal(status(page).on, 'site:repd-6557:s2:2025-11-28'));
++  page.click('[data-p-dated-act="newer"]'); page.run(200);
++  t.ok('newer goes back one (8 Aug 2026)', () => assert.equal(status(page).on, 'site:repd-6557:s2:2026-08-08'));
++  page.eval(() => { PILOT.dated.show('site:repd-6557:s2:2026-12-03'); return 1; });
++  at(page, LC, 4000);
++  page.until(() => PILOT.dated.status().frame.z === 13 && PILOT.dated.status().frame.drawn > 0, { what: 'z13 at 4 km', idle: 20 });
++  t.ok('higher (4 km): z13 tiles of the same view, still only listed ones', () => {
++    const listed = lcFiles(NEWEST_LC).map(f => 'repd-6557/' + f), z13 = asked(page).filter(u => /\/13\//.test(u));
++    assert.ok(z13.length > 0); z13.forEach(u => assert.ok(listed.includes(u), u));
++  });
++
++  // ---------------------------------------------------------------- the views and layers panel (TF15)
++  at(page, LC, 1200);
++  if (!page.eval(() => !!PILOT.layersPanel)) page.script(fs.readFileSync(path.join(THEME, 'pilot-layers.js'), 'utf8'));   // it loads after 3 s
++  page.eval(() => { PILOT.openPanel('menu'); return 1; }); page.run(1200);
++  const rows = () => page.eval(() => Array.from(document.querySelectorAll('[data-p-layers] [data-p-layer="dated"], [data-p-layers] [data-p-dated-view]')).map(b => ({
++    id: b.getAttribute('data-p-layer') || b.getAttribute('data-p-dated-view'), state: b.getAttribute('data-p-state'), checked: b.getAttribute('aria-checked'),
++    disabled: b.getAttribute('aria-disabled') === 'true', text: (b.textContent || '').replace(/\s+/g, ' ').trim() })));
++  let r = rows();
++  t.ok('the panel\'s "dated" row reads the module: on, with the view in words, a switch', () => {
++    const d = r.find(x => x.id === 'dated'); assert.equal(d.state, 'on'); assert.equal(d.checked, 'true'); assert.ok(!d.disabled);
++    assert.match(d.text, /Sentinel-2, 3 Dec 2026, newer than the basemap · Contains modified Copernicus Sentinel data 2026 · not live/, d.text);
++  });
++  t.ok('each dated view of this site is a row: title with its date, licence line, source, SHA-256, state', () => {
++    const v = r.filter(x => x.id !== 'dated'); assert.equal(v.length, 5);
++    assert.deepEqual(v.map(x => x.state), ['on', 'off', 'off', 'off', 'off']);
++    v.forEach(x => { assert.match(x.text, /Contains modified Copernicus Sentinel data/); assert.match(x.text, /SHA-256 [0-9a-f]{12}/); assert.deepEqual(checkLayerRow(x.text, DS[x.state]), [], x.text); });
++    assert.match(v[2].text, /^Sentinel-2 true colour, captured 22 Sep 2026 \(10 m\), newer than the basemap /, v[2].text);
++  });
++  page.click(`[data-p-dated-view="${CHANGE_LC}"]`); page.run(400); r = rows();
++  t.ok('a tap on a view\'s row shows that view (one at a time)', () => { assert.equal(status(page).on, CHANGE_LC); assert.equal(r.find(x => x.id === CHANGE_LC).checked, 'true'); assert.equal(r.filter(x => x.checked === 'true' && x.id !== 'dated').length, 1); });
++  page.click(`[data-p-dated-view="${CHANGE_LC}"]`); page.run(400); r = rows();
++  t.ok('a second tap goes back to the basemap', () => { assert.equal(status(page).on, null); assert.equal(r.find(x => x.id === 'dated').state, 'off'); });
++  page.click('[data-p-layer="dated"]'); page.run(400);
++  t.ok('the "dated" row\'s own switch shows the newest', () => assert.equal(status(page).on, NEWEST_LC));
++  page.eval(() => { PILOT.closePanel(); return 1; });
++
++  // ---------------------------------------------------------------- other views: nothing drawn, nothing offered, said why
++  page.eval(() => { PILOT.view.set('highway', { persist: false }); return 1; }); page.run(600);
++  t.ok('Grid Highway: nothing drawn, and the row says it is drawn in the Satellite view only', () => {
++    assert.equal(page.frames(2).shot().count({ layer: 'dated', op: 'ink' }), 0);
++    const rw = page.eval(() => PILOT.dated.row()); assert.equal(rw.state, 'off'); assert.equal(rw.note, page.eval(() => PILOT.dated.words.satOnly));
++  });
++  page.eval(() => { PILOT.view.set('nav', { persist: false }); return 1; }); page.run(600);
++  const navOn = page.frames(3).shot();
++  t.ok('the dark view navigator: nothing drawn over it, and the row says so', () => {
++    assert.equal(navOn.count({ layer: 'dated', op: 'ink' }), 0); assert.equal(page.eval(() => PILOT.dated.row().note), page.eval(() => PILOT.dated.words.navigator));
++  });
++  page.eval(() => { PILOT.dated.show(null); return 1; }); page.run(300);
++  t.ok('the navigator draws exactly the same with a dated view on as with none', () => assert.deepEqual(others(page.frames(3).shot()), others(navOn)));
++  page.eval(() => { PILOT.view.set('sat', { persist: false }); PILOT.dated.show('site:repd-6557:s2:2026-12-03'); return 1; }); page.run(600);
++
++  // ---------------------------------------------------------------- off restores exactly what was there
++  page.click('[data-p-dated-act="off"]'); page.run(300);
++  t.ok('off: nothing drawn, the strip goes, the line is not offered again for this site', () => {
++    assert.equal(status(page).on, null); assert.equal(page.frames(2).shot().count({ layer: 'dated', op: 'ink' }), 0); assert.equal(strip(page), null); assert.equal(status(page).prompt, 'answered');
++  });
++  t.ok('and the page draws, and credits, exactly what it did before the view was on', () => { assert.deepEqual(others(page.frames(3).shot()), others(offShot)); assert.equal(credit(page), credit0); });
++
++  // ---------------------------------------------------------------- leaving, and Cleve Hill
++  page.eval(() => { PILOT.dated.show('site:repd-6557:s2:2026-12-03'); return 1; }); page.run(200);
++  at(page, LONDON, 1200);
++  t.ok('leaving the box: the view goes off and nothing is drawn', () => { const s = status(page); assert.equal(s.site, null); assert.equal(s.on, null); assert.equal(strip(page), null); });
++  at(page, CH, 1500);
++  page.until(() => PILOT.dated.status().prompt === 'shown', { what: 'the line at Cleve Hill', idle: 50 });
++  t.ok('Cleve Hill: its own manifest, its own line (newest 23 Nov 2026, earliest 23 Nov 2025)', () => {
++    assert.ok(page.requests(GEN).some(r => r.url.endsWith('repd-6502/manifest.json')));
++    assert.match(strip(page).text, /4 Sentinel-2 scenes and a change picture, 23 Nov 2025 to 23 Nov 2026 \(not live\)/);
++  });
++  page.click('[data-p-dated-act="dismiss"]'); page.run(300);
++  t.ok('Not now: the line goes, nothing is on, no picture fetched for Cleve Hill', () => {
++    assert.equal(strip(page), null); assert.equal(status(page).on, null); assert.deepEqual(asked(page).filter(u => u.startsWith('repd-6502/')), []);
++  });
++  await t.done(page);
++
++  // ---------------------------------------------------------------- the dates must prove "newer"; a view that cannot be labelled is not offered
++  {
++    const m = MAN('repd-6557');
++    const doctored = JSON.parse(JSON.stringify(m));
++    doctored.basemap.newest_capture = '2026-10-01';                   // a basemap newer than three of the pictures
++    doctored.views.forEach(v => { if (v.kind === 'optical') v.newer_than_basemap = true; });   // a producer claiming newer for all
++    const noLicence = doctored.views.find(v => v.id === 'site:repd-6557:s2:2026-09-22'); noLicence.credit = 'Copernicus';
++    const noDate = doctored.views.find(v => v.id === 'site:repd-6557:s2:2026-08-08'); noDate.date = null;
++    const p = open({ over: { 'repd-6557/manifest.json': doctored } });
++    at(p, LC, 1200); p.until(() => PILOT.dated.status().manifest === 'ready', { what: 'the doctored manifest', idle: 50 });
++    const vs = p.eval(() => PILOT.dated.views());
++    t.ok('a picture older than the basemap says "older than the basemap", whatever the producer claimed', () => {
++      const o = vs.find(v => v.id === 'site:repd-6557:s2:2025-11-28'); assert.ok(o.title.endsWith(', older than the basemap'), o.title); assert.ok(!/newer than the basemap/.test(o.title)); assert.equal(o.newer_than_basemap, false);
++    });
++    t.ok('the newest (3 Dec 2026, after 1 Oct 2026) is still newer', () => assert.ok(vs.find(v => v.id === NEWEST_LC).title.endsWith(', newer than the basemap')));
++    t.ok('a view without its licence line, or without a capture date, is not offered, and says why', () => {
++      const a = vs.find(v => v.id === noLicence.id), b = vs.find(v => v.id === noDate.id);
++      assert.equal(a.offer, false); assert.match(a.note, /no licence line/); assert.equal(b.offer, false); assert.match(b.note, /no capture date/);
++    });
++    const unknownBm = JSON.parse(JSON.stringify(m)); unknownBm.basemap.newest_capture = null;
++    await t.done(p);
++    const p2 = open({ over: { 'repd-6557/manifest.json': unknownBm } });
++    at(p2, LC, 1200); p2.until(() => PILOT.dated.status().manifest === 'ready', { what: 'the manifest with no basemap date', idle: 50 });
++    t.ok('with the basemap\'s date unknown neither "newer" nor "older" is said', () => p2.eval(() => PILOT.dated.views()).forEach(v => assert.ok(!/(newer|older) than the basemap/.test(v.title + v.short), v.title)));
++    await t.done(p2);
++  }
++
++  // ---------------------------------------------------------------- refusals: offline, ?dated=0, an index that fails
++  {
++    const off = open({ url: '?offline=1' }); at(off, LC, 1200);
++    t.ok('?offline=1: nothing fetched; the row says offline', () => { assert.deepEqual(off.requests(GEN), []); assert.equal(status(off).index, 'offline'); assert.equal(off.eval(() => PILOT.dated.row().note), 'offline: not loaded'); });
++    await t.done(off);
++    const zero = open({ dated: '0' }); at(zero, LC, 1200);
++    t.ok('?dated=0: nothing fetched; the row says it is switched off on this page', () => { assert.deepEqual(zero.requests(GEN), []); assert.equal(status(zero).index, 'off'); });
++    await t.done(zero);
++    const far = open({ dated: 'https://elsewhere.example/site-imagery/index.json' }); at(far, LC, 1200);
++    t.ok('?dated= naming another host: refused, nothing fetched from it, and the row says so', () => {
++      assert.deepEqual(far.requests('elsewhere.example'), []); assert.equal(status(far).index, 'refused'); assert.equal(far.eval(() => PILOT.dated.row().note), far.eval(() => PILOT.dated.words.refused));
++    });
++    await t.done(far);
++    const bad = open({ over: { 'index.json': 'fail' } }); at(bad, LC, 1200); bad.run(500);
++    t.ok('an index that cannot be read: "could not load", nothing offered or drawn, no page error', () => {
++      const s = status(bad); assert.equal(s.index, 'failed'); assert.equal(bad.eval(() => PILOT.dated.row().state), 'failed');
++      assert.equal(strip(bad), null); assert.equal(bad.frames(2).shot().count({ layer: 'dated', op: 'ink' }), 0);
++    });
++    await t.done(bad);
++  }
++}
++await t.done();
+diff --git a/tools/explore/theme/pilot-dated.css b/tools/explore/theme/pilot-dated.css
+new file mode 100644
+index 0000000..5357c00
+--- /dev/null
++++ b/tools/explore/theme/pilot-dated.css
+@@ -0,0 +1,10 @@
++/* Drone View dated views (lane V2-S2, pilot-dated.js): the one quiet line on arrival and the strip of the view that is on,
++   in the HUD's bottom row (PILOT.hud 'bottom:dated', above the stick). Glass like the arrival pill (pilot-arrival.css):
++   the HUD's own type, 44 px tap targets, no motion of any kind. Loaded with the module, never in the first load. */
++.p-dated { display: flex; align-items: center; gap: 4px; max-width: min(100%, 520px); margin: 0 auto;
++  color: #e4f7f7; text-shadow: var(--ga-halo, 0 0 3px #000, 0 1px 2px #000); font: 600 var(--ga-fs-chrome, 12px)/1.25 var(--ga-mono, ui-monospace, monospace); }
++.p-dated-t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
++.p-dated-t b { display: block; font-weight: 700; }
++.p-dated-t small { display: block; margin-top: 2px; font-weight: 400; font-size: 11px; color: var(--dim, #9fb7bd); }
++.p-dated-b { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 8px; box-sizing: border-box; }
++.p-dated-b[aria-disabled="true"] { opacity: .35; cursor: default; }
+diff --git a/tools/explore/theme/pilot-dated.js b/tools/explore/theme/pilot-dated.js
+new file mode 100644
+index 0000000..d543f05
+--- /dev/null
++++ b/tools/explore/theme/pilot-dated.js
+@@ -0,0 +1,518 @@
++/* Drone View module "dated" (lane V2-S2, order VR-2; owner addenda 63, 64 and 68; Neural school/SAT-1-DESIGN.md section 3,
++   school/ENGINE-1-DESIGN.md section 2e). Dated views of a site: inside a site's 5 x 5 km box, dated Copernicus Sentinel-2
++   pictures and the change picture between two of them, drawn over the basemap one at a time and flicked through,
++   older and newer.
++   - Added, never swapped. Nothing is fetched, drawn or shown until a person asks. The basemap stays the ground: a view is
++     drawn over it inside the box only, and switching the view off leaves exactly what was there. No existing row,
++     layer, view or switch is moved, hidden or reworded.
++   - Offered, never automatic. Arriving at a site that has dated pictures, in the Satellite view, brings one quiet line
++     with Show and Not now, once the camera hovers; nothing switches on by itself, and there is no timer, sound, motion
++     or badge. The views and layers panel (TF15, pilot-layers.js) lists the same views, each a switch.
++   - Labelled. Every view carries its capture date (always in its title), its source and its licence line, "Contains
++     modified Copernicus Sentinel data <year>". "newer than the basemap" is said only when both capture dates are known
++     and the picture's is the later; "older than the basemap" only when it is the earlier; otherwise neither. A view
++     without a capture date or without its licence line is not offered. Every label says "not live".
++   - The data: a data-grid-gb site-imagery generation (siteimg/manifest.py, schema data-grid-gb.site-imagery.v1). Its
++     index.json lists the boxes; each box's manifest.json lists its views with files, dates, sources, licences and
++     SHA-256. Read from ?dated=<url of index.json>, else from INDEX_URL below. INDEX_URL is null until the drone-view data
++     pull request (V2-S1) is merged and its address pinned by commit: until then nothing is fetched and the panel says
++     that no dated pictures are published yet. ?dated=0 and ?offline=1 fetch nothing. ?dated= reads only from this site or
++     from Ventus Ltd's own published repositories, so a link cannot dress another host's pictures as dated views.
++   - Lazy. This file loads when the camera first comes below 20 km (a pilot-lazy meta; never in the first load). The
++     index loads once; a box's manifest when the camera is over the box below 6 km; picture files only for the view that
++     is on, only files that view lists (inside the box), at the zoom the height needs, and only those on screen.
++   - Drawn on the 2D canvas from the view's XYZ tiles (z11 to z14) where it lists them, else from its one picture on the
++     box's grid (500 x 500 at 10 m) laid on the box's four corners. Satellite view only: in the dark view navigator,
++     Grid Highway and Map nothing is drawn or offered, and the panel says why. Radar, the radar water estimate and flood
++     context are lane V2-S3's: they are left to it here (PILOT.dated.site() hands the manifest over).
++   API: PILOT.dated = { version, source(url), status(), sites(), here(), site(), views(), row(), set(on), show(id),
++   older(), newer(), offer(), words }. Licence: Apache-2.0 (Ventus Ltd). Pictures: Copernicus Sentinel-2 data, free, full
++   and open, as each view states. */
++(function () {
++  'use strict';
++  if (typeof window === 'undefined' || !window.PILOT) return;
++  var W = window, D = W.document, P = W.PILOT;
++  if (P.module) P.module('dated', { version: '1', owner: 'V2-S2', title: 'Dated views' });
++
++  // ---------------------------------------------------------------- where the pictures come from
++  // The generation's index.json, pinned by commit, once V2-S1's drone-view data pull request is merged. Until then: none.
++  var INDEX_URL = null;
++  var INDEX_SCHEMA = 'data-grid-gb.site-imagery-index.v1';   // from siteimg/__init__.py
++  var SITE_SCHEMA = 'data-grid-gb.site-imagery.v1';          // from siteimg/__init__.py
++  var COPERNICUS = /^Contains modified Copernicus Sentinel data \d{4}(-\d{4})?$/;   // from siteimg/manifest.py COPERNICUS_RE
++  var HERE_AGL = 6000;     // from SAT-1-DESIGN section 3: a box's manifest and pictures load over the box below about 6 km
++  var FAR_AGL = 20000;     // from SAT-1-DESIGN section 3: near a box below about 20 km; above it nothing is drawn or kept
++  var ENTER_M = 1000;      // from the site-imagery box rule (siteimg geo.py): the REPD point is not the site, so a margin
++  var LEAVE_M = 3000;      // per the same rule, wider on the way out, so a view does not blink off at the box's edge
++  var FETCH_MS = 15000;    // per file, from DATA-1's serving plan: each wait has its own 15 s timer (the Lightning lesson)
++  var TILE_CONC = 4;       // pictures in flight at once, per B06's satellite ground (pilot.js tileImg probes 3 to 8)
++  var TILE_KEEP = 120;     // decoded pictures kept, per pilot-lidar.js MAX_TILES (120 blocks)
++  var RETRY_MS = 60000;    // a list that failed is asked again after a minute, per pilot-lidar.js RETRY_MS
++  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
++  var WORDS = {
++    none: 'no dated pictures are published for Drone View yet',
++    off: 'switched off on this page (?dated=0)',
++    offline: 'offline: not loaded',
++    refused: '?dated= names a host this page does not read dated pictures from',
++    notLive: 'not live',
++    satOnly: 'drawn in the Satellite view only (VIEW)',
++    navigator: 'not drawn over the dark view navigator: choose Satellite in VIEW'
++  };
++
++  var q = (W.location && W.location.search) || '', mq = /[?&]dated=([^&#]*)/.exec(q), flag = '';
++  if (mq) { try { flag = decodeURIComponent(mq[1]); } catch (e) { flag = mq[1]; } }
++  var OFF = flag === '0', OFFLINE = !!P.offline;
++  function resolve(u, base) { try { return new URL(String(u), base || W.location.href).href; } catch (e) { return null; } }
++  function allowed(u) {   // this site, or Ventus Ltd's own published repositories (GitHub raw and Pages)
++    var o = null; try { o = new URL(u).origin; } catch (e) { return false; }
++    return o === W.location.origin || /^https:\/\/raw\.githubusercontent\.com\/Ventusltd\//.test(u) || /^https:\/\/ventusltd\.github\.io\//.test(u);
++  }
++  var asked = /^(https?:|\.|\/)/.test(flag) ? resolve(flag) : null, REFUSED = !!asked && !allowed(asked);
++
++  var S = {
++    url: OFF || OFFLINE || REFUSED ? null : asked || (INDEX_URL ? resolve(INDEX_URL) : null),
++    idx: 'idle', idxErr: '', idxAt: -1e12, idxP: null, sites: [],
++    here: null, man: {}, on: null, acted: {}, prompt: null,
++    tiles: {}, inflight: 0, frame: 0, tickAt: -1e12,
++    stat: { asked: 0, loaded: 0, failed: 0, quads: 0, tiles: 0, z: null, from: null }
++  };
++
++  function now() { return W.performance ? W.performance.now() : Date.now(); }
++  function fin(v) { return typeof v === 'number' && isFinite(v); }
++  function esc(s) { return P.esc ? P.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
++  function day(v) { var s = v == null ? '' : String(v).slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(s) ? s : null; }
++  function human(d) {   // as siteimg manifest.human_date: '3 Dec 2026'
++    if (!d) return 'date unknown';
++    return (+d.slice(8, 10)) + ' ' + MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4);
++  }
++  function plural(n, one, many) { return n === 1 ? 'one ' + one : n + ' ' + many; }
++
++  // ---------------------------------------------------------------- reading the generation
++  function getJSON(url) {
++    var ctl = W.AbortController ? new W.AbortController() : null;
++    var tm = setTimeout(function () { if (ctl) ctl.abort(); }, FETCH_MS);
++    return fetch(url, { mode: 'cors', credentials: 'omit', signal: ctl ? ctl.signal : undefined }).then(function (r) {
++      if (!r.ok) throw new Error('HTTP ' + r.status);
++      return r.json();
++    }).then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e; });
++  }
++  function nameOf(link) { try { return new URL(link).searchParams.get('project') || ''; } catch (e) { return ''; } }
++  function siteOf(s) {
++    var b = s && s.box_bounds_wgs84;
++    if (!s || typeof s.id !== 'string' || typeof s.manifest !== 'string' || !Array.isArray(b) || b.length !== 4 || !b.every(fin)) return null;
++    return { id: s.id, repd: s.repd_ref == null ? null : String(s.repd_ref), name: nameOf(s.gridatlas_deep_link), b: b,
++             manifest: resolve(s.manifest, S.url), msha: typeof s.manifest_sha256 === 'string' ? s.manifest_sha256 : null };
++  }
++  function loadIndex() {
++    if (S.idxP) return S.idxP;
++    if (!S.url) { S.idx = OFF ? 'off' : OFFLINE ? 'offline' : REFUSED ? 'refused' : 'none'; return Promise.resolve(false); }
++    S.idx = 'loading'; S.idxAt = now(); changed();
++    S.idxP = getJSON(S.url).then(function (j) {
++      if (!j || j.schema !== INDEX_SCHEMA) throw new Error('not a site-imagery index (schema ' + (j && j.schema) + ')');
++      if (j.not_live !== true) throw new Error('the index does not say not_live');
++      S.sites = (Array.isArray(j.sites) ? j.sites : []).map(siteOf).filter(Boolean);
++      S.idx = 'ready'; S.idxErr = ''; changed(); tick(true); return true;
++    }).catch(function (e) { S.idx = 'failed'; S.idxErr = String(e && e.message || e); S.idxP = null; changed(); return false; });
++    return S.idxP;
++  }
++  function byId(id) { for (var i = 0; i < S.sites.length; i++) if (S.sites[i].id === id) return S.sites[i]; return null; }
++  function inBox(s, lat, lon, m) {
++    var b = s.b, dLat = m / 111320, dLon = m / (111320 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
++    return lon >= b[0] - dLon && lon <= b[2] + dLon && lat >= b[1] - dLat && lat <= b[3] + dLat;
++  }
++
++  // A view this module draws: optical (a Sentinel-2 picture) or change (the picture between two of them)
++  function planOf(v) {
++    var tiles = {}, zs = {}, name = null, box = null;
++    (Array.isArray(v.files) ? v.files : []).forEach(function (f) {
++      f = String(f);
++      var m = /^tiles\/([^/]+)\/(\d+)\/(\d+)\/(\d+)\.png$/.exec(f);
++      if (m) { if (name === null) name = m[1]; if (m[1] === name) { zs[m[2]] = 1; tiles[m[2] + '/' + m[3] + '/' + m[4]] = f; } return; }
++      if (!box && /^[\w-]+\/[\w.-]+\.png$/.test(f)) box = f;
++    });
++    return { tiles: tiles, zooms: Object.keys(zs).map(Number).sort(function (a, b) { return a - b; }), box: box };
++  }
++  function polyOf(m) {   // the box's corners [lon, lat]: SW, SE, NE, NW (siteimg geo.site_box polygon_wgs84)
++    var p = m && m.box && m.box.polygon_wgs84;
++    if (Array.isArray(p) && p.length >= 4 && p.slice(0, 4).every(function (c) { return Array.isArray(c) && fin(c[0]) && fin(c[1]); })) return p.slice(0, 4);
++    return null;
++  }
++  function relation(d, bm) { return !d || !bm ? null : d > bm ? 'newer' : d < bm ? 'older' : 'same'; }
++  function viewsOf(m) {
++    var bm = day(m.basemap && m.basemap.newest_capture), out = [];
++    (Array.isArray(m.views) ? m.views : []).forEach(function (v) {
++      if (!v || (v.kind !== 'optical' && v.kind !== 'change')) return;
++      var d = day(v.date), rel = relation(d, bm), why = '';
++      var earlier = v.kind !== 'change' ? null : day((/earlier (\d{4}-\d\d-\d\d)/.exec(String(v.date_kind || '')) || [])[1]) ||
++        day((/:change:(\d{4}-\d\d-\d\d):/.exec(String(v.id)) || [])[1]);
++      var plan = planOf(v), credit = String(v.credit || '');
++      if (v.state !== 'available') why = String(v.title || v.state || 'not available');
++      else if (!d || (v.kind === 'change' && !earlier)) why = 'no capture date: not shown';
++      else if (!COPERNICUS.test(credit)) why = 'no licence line: not shown';
++      else if (v.live !== false) why = 'not marked as not live: not shown';
++      else if (!plan.zooms.length && !(plan.box && polyOf(m))) why = 'no picture listed for the box: not shown';
++      // the producer's words about the basemap are taken out, and said again only where the two dates prove them
++      var t = String(v.title || '').replace(/,?\s*(newer|older) than the basemap\s*$/i, '');
++      if (d && t.indexOf(human(d)) < 0) t += ', captured ' + human(d);
++      if (rel === 'newer' && v.newer_than_basemap !== false) t += ', newer than the basemap'; else if (rel === 'older') t += ', older than the basemap';
++      var src = v.source && typeof v.source === 'object' ? v.source : {}, file = plan.box || (plan.zooms.length ? plan.tiles[Object.keys(plan.tiles)[0]] : null);
++      var fm = m.files && file && m.files[file] ? m.files[file] : null;
++      out.push({ id: String(v.id), kind: v.kind, date: d, earlier: earlier, rel: rel, basemap: bm, title: t, credit: credit,
++                 licence: String(v.licence || ''), item: src.item || src.newer || '', earlierItem: src.earlier || '',
++                 catalogue: src.catalogue || '', plan: plan, offer: !why, why: why,
++                 file: file, sha256: fm && typeof fm.sha256 === 'string' ? fm.sha256 : null,
++                 short: v.kind === 'change' ? 'Change, ' + human(earlier) + ' to ' + human(d) + ' (not a classification)'
++                   : 'Sentinel-2, ' + human(d) + (rel === 'newer' && v.newer_than_basemap !== false ? ', newer than the basemap' : rel === 'older' ? ', older than the basemap' : '') });
++    });
++    // newest first; on the same date the picture before the change it shows; what cannot be shown last
++    out.sort(function (a, b) { return (b.offer - a.offer) || ((b.date || '') < (a.date || '') ? -1 : (b.date || '') > (a.date || '') ? 1 : 0) || (a.kind === b.kind ? 0 : a.kind === 'optical' ? -1 : 1); });
++    return out;
++  }
++  function loadManifest(id) {
++    var s = byId(id), e = S.man[id];
++    if (e && (e.state !== 'failed' || now() - e.at < RETRY_MS)) return e;
++    e = S.man[id] = { state: 'loading', at: now(), m: null, views: [], poly: null, err: '' };
++    changed();
++    getJSON(s.manifest).then(function (m) {
++      if (!m || m.schema !== SITE_SCHEMA) throw new Error('not a site-imagery manifest (schema ' + (m && m.schema) + ')');
++      if (m.not_live !== true) throw new Error('the manifest does not say not_live');
++      e.m = m; e.views = viewsOf(m); e.poly = polyOf(m); e.state = 'ready'; changed(); tick(true);
++    }).catch(function (err) { e.state = 'failed'; e.err = String(err && err.message || err); changed(); });
++    return e;
++  }
++  function shown() { var e = S.here && S.man[S.here]; return e && e.state === 'ready' ? e.views.filter(function (v) { return v.offer; }) : []; }
++  function current() {
++    if (!S.on || !S.here) return null;
++    var e = S.man[S.here], list = shown();
++    for (var i = 0; i < list.length; i++) if (list[i].id === S.on) return { e: e, view: list[i], i: i, n: list.length };
++    return null;
++  }
++
++  // ---------------------------------------------------------------- where the camera is: arriving, leaving
++  // the Satellite view with its photographs: not the dark view navigator or the slate ground (imagery off), Grid Highway or Map
++  function satView() { return !!(P.view && P.view.get ? P.view.get() === 'sat' : (P.mode ? P.mode() === 'sat' : true)) && !(P.imagery && P.imagery() === false); }
++  function notHere() { return P.view && P.view.get && P.view.get() === 'nav' ? WORDS.navigator : WORDS.satOnly; }
++  function flying() { var d = P.debug ? P.debug() : null; return !!(d && d.flight); }
++  function hovering() { return P.hovering ? P.hovering() : !flying(); }
++  function tick(force) {
++    var t = now(); if (!force && t - S.tickAt < 250) return; S.tickAt = t;
++    if (S.idx !== 'ready') return;
++    var c = P.camLL ? P.camLL() : null; if (!c || !fin(c.lat) || !fin(c.agl)) return;
++    var cur = S.here ? byId(S.here) : null;
++    if (!(cur && c.agl < FAR_AGL && inBox(cur, c.lat, c.lon, LEAVE_M))) {
++      var next = null;
++      if (c.agl < HERE_AGL) for (var i = 0; i < S.sites.length && !next; i++) if (inBox(S.sites[i], c.lat, c.lon, ENTER_M)) next = S.sites[i];
++      setHere(next ? next.id : null);
++    }
++    if (S.here) { loadManifest(S.here); offerIfDue(); }
++  }
++  function setHere(id) {
++    if (id === S.here) return;
++    if (S.on) show(null);
++    S.here = id; S.prompt = null; ui();
++    P.emit('dated:here', { site: id });
++    changed();
++  }
++  function offerIfDue() {
++    var e = S.man[S.here];
++    if (!e || e.state !== 'ready' || S.on || S.acted[S.here] || S.prompt === S.here) return;
++    if (!shown().length || !satView() || flying() || !hovering()) return;
++    S.prompt = S.here; ui(); changed();
++  }
++
++  // ---------------------------------------------------------------- switching: one view at a time
++  function show(id) {
++    var before = S.on;
++    if (id == null) S.on = null;
++    else {
++      var list = shown(), ok = false;
++      for (var i = 0; i < list.length; i++) if (list[i].id === id) ok = true;
++      if (!ok) return S.on;
++      S.on = id; if (S.here) S.acted[S.here] = true; S.prompt = null;
++      for (var k in S.tiles) if (S.tiles[k].err) delete S.tiles[k];   // a picture that failed is asked again when chosen again
++    }
++    if (before !== S.on) { credit(); ui(); P.emit('dated:view', { site: S.here, view: S.on }); changed(); }
++    return S.on;
++  }
++  function set(on) {
++    if (!on) { show(null); return row().state; }
++    var list = shown();
++    if (list.length && satView()) show(list[0].id);
++    return row().state;
++  }
++  function step(d) {
++    var c = current(); if (!c) return S.on;
++    var list = shown(), j = c.i + d;
++    if (j >= 0 && j < list.length) show(list[j].id);
++    return S.on;
++  }
++  function credit() {
++    var c = current();
++    if (P.credit) P.credit('dated', c ? c.view.credit + ' (' + c.view.short + '; ' + WORDS.notLive + ')' : null);
++  }
++
++  // ---------------------------------------------------------------- the quiet line and the strip (one HUD row, bottom)
++  var el = null;
++  function counts(list) {
++    var o = 0, ch = 0, ds = [];
++    list.forEach(function (v) { if (v.kind === 'optical') o++; else ch++; if (v.date) ds.push(v.date); if (v.earlier) ds.push(v.earlier); });
++    ds.sort();
++    var parts = [];
++    if (o) parts.push(plural(o, 'Sentinel-2 scene', 'Sentinel-2 scenes'));
++    if (ch) parts.push(ch === 1 ? 'a change picture' : ch + ' change pictures');
++    return parts.join(' and ') + (ds.length ? ', ' + (ds[0] === ds[ds.length - 1] ? human(ds[0]) : human(ds[0]) + ' to ' + human(ds[ds.length - 1])) : '');
++  }
++  function btn(act, label, aria, disabled) {
++    return '<button type="button" class="pbtn p-dated-b" data-p-dated-act="' + act + '"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') +
++      (disabled ? ' aria-disabled="true"' : '') + '>' + esc(label) + '</button>';
++  }
++  function ui() {
++    if (!P.hud) return;
++    var c = current(), html = '';
++    if (c) {
++      var v = c.view, st = tileState();
++      html = '<div class="p-dated" role="group" aria-label="Dated view of this site" data-p-dated="strip" data-p-dated-view="' + esc(v.id) + '">' +
++        btn('older', '‹', 'Older picture', c.i >= c.n - 1) +
++        '<span class="p-dated-t" title="' + esc(v.title) + '"><b>' + esc(v.short) + '</b><small>' + esc(v.credit) + ' · ' + WORDS.notLive + ' · ' + (c.i + 1) + ' of ' + c.n +
++        (st ? ' · ' + esc(st) : '') + (satView() ? '' : ' · ' + esc(notHere())) + '</small></span>' +
++        btn('newer', '›', 'Newer picture', c.i <= 0) + btn('off', '×', 'Back to the basemap') + '</div>';
++    } else if (S.prompt && S.prompt === S.here) {
++      html = '<div class="p-dated" role="group" aria-label="Dated pictures of this site" data-p-dated="prompt">' +
++        '<span class="p-dated-t">Dated pictures of this site: ' + esc(counts(shown())) + ' (' + WORDS.notLive + ')</span>' +
++        btn('show', 'Show', 'Show the dated pictures of this site') + btn('dismiss', 'Not now', 'Not now') + '</div>';
++    }
++    if (!html) { if (el) { P.hud('bottom:dated', null); el = null; } return; }
++    if (el && el.getAttribute('data-html') === html) return;
++    var box = D.createElement('div'); box.innerHTML = html; var n = box.firstChild;
++    n.setAttribute('data-html', html);
++    n.addEventListener('click', onClick);
++    el = n; P.hud('bottom:dated', n);
++  }
++  function onClick(ev) {
++    var b = ev.target && ev.target.closest ? ev.target.closest('[data-p-dated-act]') : null; if (!b) return;
++    ev.preventDefault(); ev.stopPropagation();
++    if (b.getAttribute('aria-disabled') === 'true') return;
++    var a = b.getAttribute('data-p-dated-act');
++    if (a === 'show') set(true);
++    else if (a === 'dismiss') { if (S.here) S.acted[S.here] = true; S.prompt = null; ui(); changed(); }
++    else if (a === 'older') step(1);
++    else if (a === 'newer') step(-1);
++    else if (a === 'off') show(null);
++  }
++  function tileState() {
++    var c = current(); if (!c) return '';
++    var want = S.stat.want || 0, have = S.stat.have || 0;
++    if (S.stat.bad && !have) return 'could not load the picture; the basemap shows';
++    if (want && have < want) return 'loading the picture';
++    return '';
++  }
++  var panelT = 0;
++  function changed() {
++    // the views and layers panel reads row() and views() itself; while the sheet is open it is asked to look again
++    if (P.layersPanel && P.layersPanel.render && P.openPanelName && P.openPanelName() === 'menu' && !panelT)
++      panelT = setTimeout(function () { panelT = 0; try { P.layersPanel.render(); } catch (e) { /* the panel keeps its last rows */ } }, 0);
++  }
++
++  // ---------------------------------------------------------------- pictures: asked for lazily, kept a while
++  function img(url) {
++    var t = S.tiles[url];
++    if (t) { t.used = S.frame; return t; }
++    if (S.inflight >= TILE_CONC) return null;
++    t = S.tiles[url] = { im: new Image(), ok: false, err: false, used: S.frame };
++    S.inflight++; S.stat.asked++;
++    t.im.crossOrigin = 'anonymous';
++    t.im.onload = function () { if (S.tiles[url] !== t) return; S.inflight--; t.ok = true; S.stat.loaded++; ui(); };
++    t.im.onerror = function () { if (S.tiles[url] !== t) return; S.inflight--; t.err = true; S.stat.failed++; ui(); };
++    t.im.src = url;
++    return t;
++  }
++  function prune() {
++    var keys = Object.keys(S.tiles); if (keys.length <= TILE_KEEP) return;
++    keys.filter(function (k) { return S.tiles[k].ok && S.tiles[k].used < S.frame; })
++      .sort(function (a, b) { return S.tiles[a].used - S.tiles[b].used; })
++      .slice(0, keys.length - TILE_KEEP).forEach(function (k) { delete S.tiles[k]; });
++  }
++
++  // ---------------------------------------------------------------- drawing (the 2D canvas; an affine triangle per half quad)
++  function tri(g, im, dpr, p0, p1, p2, u0, v0, u1, v1, u2, v2) {   // as pilot-lidar.js reliefTri and pilot.js drawTriV
++    var den = u0 * (v1 - v2) + u1 * (v2 - v0) + u2 * (v0 - v1); if (!den) return;
++    var x0 = p0.x, y0 = p0.y, x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
++    var a = (x0 * (v1 - v2) + x1 * (v2 - v0) + x2 * (v0 - v1)) / den, b = (y0 * (v1 - v2) + y1 * (v2 - v0) + y2 * (v0 - v1)) / den,
++        c = (x0 * (u2 - u1) + x1 * (u0 - u2) + x2 * (u1 - u0)) / den, d = (y0 * (u2 - u1) + y1 * (u0 - u2) + y2 * (u1 - u0)) / den,
++        e = (x0 * (u1 * v2 - u2 * v1) + x1 * (u2 * v0 - u0 * v2) + x2 * (u0 * v1 - u1 * v0)) / den,
++        f = (y0 * (u1 * v2 - u2 * v1) + y1 * (u2 * v0 - u0 * v2) + y2 * (u0 * v1 - u1 * v0)) / den;
++    g.save(); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x2, y2); g.closePath(); g.clip();
++    g.setTransform(a * dpr, b * dpr, c * dpr, d * dpr, e * dpr, f * dpr); g.drawImage(im, 0, 0); g.restore();
++  }
++  function grid(v, corner, n) {   // projected (n+1)^2 points of corner(u, v), u east and v south, both 0..1
++    var pts = [];
++    for (var j = 0; j <= n; j++) for (var i = 0; i <= n; i++) { var ll = corner(i / n, j / n); pts.push(v.project(ll[0], ll[1])); }
++    return pts;
++  }
++  function visible(v, pts) {
++    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, k = 0;
++    for (var i = 0; i < pts.length; i++) { var p = pts[i]; if (!p) continue; k++; if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
++    return k > 0 && x1 >= -8 && x0 <= v.w + 8 && y1 >= -8 && y0 <= v.h + 8;
++  }
++  function mesh(g, v, im, pts, n, sx, sy, sw, sh, dpr) {
++    var drew = 0;
++    for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
++      var a = pts[j * (n + 1) + i], b = pts[j * (n + 1) + i + 1], c = pts[(j + 1) * (n + 1) + i + 1], d = pts[(j + 1) * (n + 1) + i];
++      if (!a || !b || !c || !d) continue;
++      if (Math.max(a.x, b.x, c.x, d.x) < 0 || Math.min(a.x, b.x, c.x, d.x) > v.w || Math.max(a.y, b.y, c.y, d.y) < 0 || Math.min(a.y, b.y, c.y, d.y) > v.h) continue;
++      var u0 = sx + sw * i / n, u1 = sx + sw * (i + 1) / n, w0 = sy + sh * j / n, w1 = sy + sh * (j + 1) / n;
++      tri(g, im, dpr, a, b, c, u0, w0, u1, w0, u1, w1); tri(g, im, dpr, a, c, d, u0, w0, u1, w1, u0, w1);
++      drew++;
++    }
++    S.stat.quads += drew;
++    return drew;
++  }
++  function tileLL(x, y, z) { var n = Math.pow(2, z); return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180]; }
++  function zoomFor(agl, zooms) {   // the tile zoom a height needs: z14 is about 1.5 km a tile at 53 N (5.7 m a pixel), z11 about 12 km
++    var want = agl < 2500 ? 14 : agl < 5000 ? 13 : agl < 10000 ? 12 : 11, best = zooms[0];
++    for (var i = 0; i < zooms.length; i++) if (zooms[i] <= want) best = zooms[i];
++    return best;
++  }
++  function drawTiles(g, v, c, base, dpr) {
++    var plan = c.view.plan, z = zoomFor(v.cam.agl, plan.zooms), n = v.cam.agl < 1500 ? 4 : 2;
++    S.stat.z = z; S.stat.from = 'tiles';
++    Object.keys(plan.tiles).forEach(function (key) {
++      var p = key.split('/'); if (+p[0] !== z) return;
++      var x = +p[1], y = +p[2], pts = grid(v, function (u, w) { return tileLL(x + u, y + w, z); }, n);
++      if (!visible(v, pts)) return;
++      S.stat.want++;
++      var t = img(resolve(plan.tiles[key], base)), sx = 0, sy = 0, s = 256, im = null;
++      if (t && t.ok) { im = t.im; s = t.im.naturalWidth || 256; S.stat.have++; }
++      else {
++        if (t && t.err) S.stat.bad++;
++        for (var k = 1; k <= 3 && !im; k++) {   // never a hole where a coarser picture of the same view is loaded (B06's rule)
++          var f = plan.tiles[(z - k) + '/' + (x >> k) + '/' + (y >> k)], a = f ? S.tiles[resolve(f, base)] : null;
++          if (a && a.ok) { im = a.im; var w0 = (a.im.naturalWidth || 256) / (1 << k); sx = (x - ((x >> k) << k)) * w0; sy = (y - ((y >> k) << k)) * w0; s = w0; }
++        }
++      }
++      if (im) { S.stat.tiles++; mesh(g, v, im, pts, n, sx, sy, s, s, dpr); }
++    });
++  }
++  function boxCorner(poly) {   // bilinear over the box's corners; image row 0 is north (siteimg raster.grid: from_origin)
++    var sw = poly[0], se = poly[1], ne = poly[2], nw = poly[3];
++    return function (u, w) {
++      var nx = nw[0] + (ne[0] - nw[0]) * u, ny = nw[1] + (ne[1] - nw[1]) * u, sx = sw[0] + (se[0] - sw[0]) * u, sy = sw[1] + (se[1] - sw[1]) * u;
++      return [ny + (sy - ny) * w, nx + (sx - nx) * w];
++    };
++  }
++  function drawBox(g, v, c, base, dpr) {
++    var poly = c.e.poly; if (!poly || !c.view.plan.box) return;
++    var n = v.cam.agl < 1500 ? 16 : 8, pts = grid(v, boxCorner(poly), n);
++    S.stat.from = 'box'; S.stat.z = null;
++    if (!visible(v, pts)) return;
++    S.stat.want++;
++    var t = img(resolve(c.view.plan.box, base));
++    if (t && t.err) S.stat.bad++;
++    if (!t || !t.ok) return;
++    S.stat.have++; S.stat.tiles++;
++    mesh(g, v, t.im, pts, n, 0, 0, t.im.naturalWidth || 500, t.im.naturalHeight || 500, dpr);
++  }
++  function outline(g, v, poly, view) {   // the box, so the picture's edge is never taken for the site's
++    if (!poly) return;
++    var corner = boxCorner(poly), ring = [], k;
++    for (k = 0; k <= 8; k++) ring.push(corner(k / 8, 0));
++    for (k = 1; k <= 8; k++) ring.push(corner(1, k / 8));
++    for (k = 1; k <= 8; k++) ring.push(corner(1 - k / 8, 1));
++    for (k = 1; k <= 8; k++) ring.push(corner(0, 1 - k / 8));
++    g.save(); g.strokeStyle = 'rgba(228,247,247,0.8)'; g.lineWidth = 1.5; if (g.setLineDash) g.setLineDash([6, 4]);
++    g.beginPath(); var up = false, at = null;
++    ring.forEach(function (ll) {
++      var p = v.project(ll[0], ll[1]); if (!p) { up = false; return; }
++      if (up) g.lineTo(p.x, p.y); else { g.moveTo(p.x, p.y); up = true; }
++      if (p.x >= 8 && p.x <= v.w - 8 && p.y >= 8 && p.y <= v.h - 8 && (!at || p.y < at.y)) at = p;   // the far edge, on screen
++    });
++    g.stroke(); g.restore();
++    if (at && P.label)   // the picture's date on the map itself, where the box's far edge is in view
++      P.label(view.kind === 'change' ? 'Change ' + human(view.earlier) + ' to ' + human(view.date) : 'Sentinel-2 ' + human(view.date),
++              at.x, at.y, { pri: 55, d: at.d, color: '#e4f7f7', r: 2, max: 40, group: 'dated', key: 'dated', at: 'above' });
++  }
++  function draw(g, v) {
++    S.frame++;
++    var st = S.stat; st.quads = st.tiles = st.want = st.have = st.bad = 0; st.from = null; st.z = null;
++    var c = current(); if (!c) return;
++    if (v.mode !== 'sat' || !satView() || !(v.cam.agl < FAR_AGL)) return;
++    var dpr = g.canvas && v.w ? g.canvas.width / v.w : 1, base = byId(S.here).manifest;
++    if (c.view.plan.zooms.length) drawTiles(g, v, c, base, dpr); else drawBox(g, v, c, base, dpr);
++    outline(g, v, c.e.poly, c.view);
++    if (S.frame % 30 === 0) prune();
++    var ts = tileState(); if (ts !== S.lastTs) { S.lastTs = ts; ui(); }
++  }
++  if (P.addLayer) P.addLayer({ id: 'dated', title: 'Dated views of the site (5 x 5 km; Copernicus Sentinel-2, not live)', order: 3.5, visible: true, draw: draw });
++
++  // ---------------------------------------------------------------- the views and layers panel (TF15's 'dated' row)
++  function row() {
++    if (S.idx === 'off') return { state: 'not loaded', note: WORDS.off, fixed: true };
++    if (S.idx === 'offline') return { state: 'not loaded', note: WORDS.offline, fixed: true };
++    if (S.idx === 'refused') return { state: 'not loaded', note: WORDS.refused, fixed: true };
++    if (S.idx === 'none' || (!S.url && S.idx === 'idle')) return { state: 'not loaded', note: WORDS.none, fixed: true };
++    if (S.idx === 'loading' || S.idx === 'idle') return { state: 'loading', note: 'loading the list of sites with dated pictures', fixed: true };
++    if (S.idx === 'failed') return { state: 'failed', note: 'could not load the list of sites with dated pictures', fixed: true };
++    if (!S.sites.length) return { state: 'not loaded', note: 'the list names no site', fixed: true };
++    if (!S.here) {
++      var names = S.sites.map(function (s) { return (s.name || s.id) + (s.repd ? ' (REPD ' + s.repd + ')' : ''); });
++      return { state: 'off', note: plural(S.sites.length, 'site has', 'sites have') + ' dated pictures (' + names.join(', ') + '); arrive at one below 6 km to see them', fixed: true };
++    }
++    var e = S.man[S.here];
++    if (!e || e.state === 'loading') return { state: 'loading', note: "loading this site's list of pictures", fixed: true };
++    if (e.state === 'failed') return { state: 'failed', note: "could not load this site's list of pictures", fixed: true };
++    var list = shown();
++    if (!list.length) return { state: 'not loaded', note: 'no dated picture of this site can be shown', fixed: true };
++    if (!satView()) return { state: 'off', word: 'off here', note: notHere(), fixed: true };
++    var c = current();
++    if (c) return { state: 'on', note: c.view.short + ' · ' + c.view.credit + ' · ' + WORDS.notLive };
++    return { state: 'off', note: counts(list) + ' here · ' + WORDS.notLive };
++  }
++  function views() {   // this site's dated views, newest first, for the panel's rows
++    var e = S.here && S.man[S.here];
++    if (!e || e.state !== 'ready') return [];
++    return e.views.map(function (v) {
++      var on = v.id === S.on;
++      return { id: v.id, kind: v.kind, title: v.title, short: v.short, date: v.date, earlier: v.earlier, credit: v.credit, licence: v.licence,
++               source: v.kind === 'change' ? 'Copernicus Sentinel-2 L2A scenes ' + v.earlierItem + ' and ' + v.item : 'Copernicus Sentinel-2 L2A scene ' + v.item,
++               newer_than_basemap: v.rel === 'newer' && v.title.indexOf('newer than the basemap') >= 0, basemap: v.basemap,
++               sha256: v.sha256, file: v.file, offer: v.offer,
++               state: !v.offer ? 'not loaded' : on ? 'on' : 'off', note: !v.offer ? v.why : on ? (tileState() || 'drawn over the basemap inside the box') : '' };
++    });
++  }
++
++  // ---------------------------------------------------------------- when to look
++  if (P.onFrame) P.onFrame(function () { tick(false); });
++  if (P.on) {
++    P.on('arrive', function () {   // a flight ended: a list that failed may be asked again, and the line may be due
++      if (S.idx === 'failed' && now() - S.idxAt >= RETRY_MS) loadIndex();
++      tick(true);
++    });
++    P.on('view:change', function () { if (S.on || S.prompt) { if (!satView()) S.prompt = null; ui(); } changed(); });
++    P.on('ground', function () { ui(); changed(); });
++  }
++  (P.ready || function (f) { f(); })(function () { loadIndex(); });
++
++  P.dated = {
++    version: '1', words: WORDS,
++    source: function (url) {   // read (no argument) or point at another index (tests, previews): forgets what was read
++      if (!arguments.length) return S.url;
++      if (S.on) show(null);
++      var u = url ? resolve(url) : null; REFUSED = !!u && !allowed(u);
++      S.url = REFUSED ? null : u; S.idxP = null; S.idx = 'idle'; S.sites = []; S.man = {}; S.here = null; S.prompt = null; S.acted = {};
++      ui(); loadIndex(); return S.url;
++    },
++    status: function () {
++      var e = S.here ? S.man[S.here] : null;
++      return { index: S.idx, error: S.idxErr || null, url: S.url, sites: S.sites.length, site: S.here, manifest: e ? e.state : null,
++               on: S.on, prompt: S.prompt ? 'shown' : (S.here && S.acted[S.here] ? 'answered' : 'hidden'),
++               pictures: { asked: S.stat.asked, loaded: S.stat.loaded, failed: S.stat.failed, inflight: S.inflight },
++               frame: { from: S.stat.from, z: S.stat.z, wanted: S.stat.want || 0, drawn: S.stat.tiles, quads: S.stat.quads } };
++    },
++    sites: function () { return S.sites.map(function (s) { return { id: s.id, repd_ref: s.repd, name: s.name, bounds_wgs84: s.b.slice() }; }); },
++    here: function () { return S.here; },
++    site: function () { var e = S.here && S.man[S.here]; return e && e.state === 'ready' ? JSON.parse(JSON.stringify(e.m)) : null; },
++    views: views, row: row, set: set, show: show,
++    older: function () { return step(1); }, newer: function () { return step(-1); },
++    offer: function () { tick(true); return !!S.prompt; }
++  };
++})();
+-- 
+2.43.0
+
