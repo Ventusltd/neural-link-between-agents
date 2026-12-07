@@ -1,6 +1,6 @@
 # ENGINE-1 design: one animation engine for the UK grid, gathered from what Drone View already has
 
-ART-1, 7 December 2026, about 00:20Z by the machine clock; revised about 01:05Z (H1's renderer-neutral advice, walk by link, owner addendum 61 on the stylised-grid view). Owner addendum 55; orders/ENGINE-1.md; the coordinator's ruling at 00:05Z (H1's advice): tonight a facade only. Read with school/GRIDATLAS-WAY.md (rules 1, 8, 10 and 11 apply here).
+ART-1, 7 December 2026, about 00:20Z by the machine clock; revised about 01:05Z (H1's renderer-neutral advice, walk by link, owner addendum 61 on the stylised-grid view) and about 01:55Z (addenda 62 to 66: the catalogue, dated views, the shell cartridge, TF20's words, LIDAR-1's handoff). Owner addendum 55; orders/ENGINE-1.md; the coordinator's ruling at 00:05Z (H1's advice): tonight a facade only. Read with school/GRIDATLAS-WAY.md (rules 1, 8, 10 and 11 apply here).
 
 ## For the owner, in five lines
 - `grid-engine.mjs` is one file that names the parts of Drone View that draw the grid, and drives them through four calls: `init`, `setData`, `frame`, `dispose`.
@@ -73,6 +73,15 @@ Note for the sheet: imagery hosts are refused on this machine, so every Drone Vi
 ## 2d. Walk stays in Grid Explorer tonight (H1)
 No port of walk-fps.js into the canvas tonight. Drone View gets a "Walk here" link that opens Grid Explorer (202612062324 or its successor) at the same place and heading. Section 1's reuse list stands for later, verbatim with repo@sha.
 
+## 2e. Dated views of a site (owner addenda 63 and 64; SAT-1 builds the data)
+Arriving at a site, the person can flick through extra dated pictures of a 5 x 5 km box: construction progress or flood conditions. They are always added and never replace anything. In the catalogue this is a layer slot, `dated`: a list of entries `{ date, source, label, box }`, shown over the satellite inside the box, one at a time or as a quick flick. Each entry shows its date and source on screen. It is not built; the facade lists it as 'not built'.
+
+## 2f. A cartridge in the shell (SHELL-1, owner addendum 65; IG6 leads)
+ENGINE-1 registers as a cartridge through the PILOT API. A throw inside it stops only the engine, with one plain line on screen ("Grid engine stopped; the rest is running"), and the shell carries on. Facade 0.1.3 does that inside `frame()`, with a test, until IG6's register/hook shape lands; then it moves to that shape. One known breach of "no reaching into other cartridges' state" is said in the file: pilot-grid.js has no public switch API, so the catalogue uses the GRID panel's `_api` (on, state, setOn). The fix is a public hook on the grid cartridge in IG6's shape, not a deeper reach. Where it lives: cosmic, with the live pointer, sealed generations and gate (the coordinator's correction at 01:50Z). Ventusltd/drone-view holds heavy data only.
+
+## 2g. Every row says what it is made of (TF20)
+Each ground and layer in `catalogue()` carries a `says` line in TF20's words (VIEW_WORDS, LAYER_WORDS in pkg/TF20-4 headless/model_words.mjs). For example, Satellite reads "photographs (picture date not recorded) on the terrain model (not LiDAR)", and Pylons read "estimated positions (mapped points of the line); shape and sag procedural (by voltage class); drawn below 2,500 m". In train 4c the pylons' words are also drawn on screen beside the nearest standing pylon (pkg/ART-1 4306fdc), because the credit line keeps them out of a phone's sight.
+
 ## 3. Budgets (kept, measured)
 - First load: unchanged; the engine is never in it. LiDAR meshes load below about 2 km, pylons below 6,000 m.
 - Segments per frame on a phone: the shared pool 4,000 / 4,000 / 3,500 by tier, plus the tower reserve 6,000 / 5,000 / 2,500 (ART-1). Thinning is said in words.
@@ -87,6 +96,8 @@ No port of walk-fps.js into the canvas tonight. Drone View gets a "Walk here" li
 ## 5. Room for LiDAR substation meshes (LIDAR-1)
 **What a 2D canvas can take (H2, checked against the code, 7 December):** Drone View draws on a 2D canvas (pilot.js:85, `cv.getContext('2d')`), and no pilot*.js on train/4c-pre uses WebGL. So until a GPU back end exists (section 2b), `setData({ meshes })` takes what the canvas can draw. Two things: (a) a Terrarium height raster, where alpha 0 means no data, never 0 m; (b) footprint polygons with heights (massing). A binary glTF mesh per substation (LIDAR-1-STUDY item 5) waits for the GPU module. Every element carries exactly one label: measured, LiDAR-derived or procedural. TR06's ground for Drone View 5 is a DTM (bare earth) only. It is drawn and labelled as ground, never as structures.
 A slot, `meshes`, takes LIDAR-1's format when it lands. Expected shape: per substation, a receipt in site-tile.js's form (source, product, release, survey year, tile, sha256) and a compact mesh. It draws below about 2 km, lazily, as a cartridge with its own SHA-256, never in the first load. Labels are honest: "massing from open LiDAR, metre scale, not equipment-level". Where the survey predates the build, the mesh is said to be pre-construction ground and is not drawn as the asset (site-tile rule 9). Pylons from LiDAR, if LIDAR-1 finds them, replace "mapped point" with "measured", and the label changes with them.
+
+**LIDAR-1's handoff (school/LIDAR-1-HANDOFF-ART-1.md), mapped onto the engine:** read `index.json` first (a few kB: bbox, files with bytes and sha256, lazy_bytes, as_built_check, licences), and only below about 2 km of a site. Draw in this order, because each is what a 2D canvas can show: `preview.png` as a ground overlay (cheapest); then `height.png` / `ground.png` (Terrarium, 1 m cells, row 0 north, alpha 0 = no data) with `classes.png` (1 ground, 2 structure, 3 vegetation, estimates) for massing; then the footprint polygons and `towers.json`. `mesh.glb` waits for a GPU module. On screen: "estimated from LiDAR, not a survey"; each input's attribution from `manifest.inputs` (EA, OGL v3); "(c) OpenStreetMap contributors" wherever a footprint is drawn; and, unless `as_built_check` says the survey postdates the build, that the current equipment has not been verified. No procedural equipment is drawn on top as if measured. Phone measurements (bytes, draw calls, memory, frame rate at 390x844, red below 30 fps at Thorpe Marsh) are ENGINE-1's to make, and are not made yet.
 
 ## 6. Order of moves (after the night's ship)
 1. Facade with its identity test (tonight).
