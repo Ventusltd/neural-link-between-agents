@@ -9,8 +9,9 @@ for (const h of [844, 932, 390]) {
     p.W().enter(); p.W().set({ pitch }); p.run(500);
     const j = p.jumps[p.jumps.length - 1], c2c = 1.5 * h, lat = j.center[1];
     const mpp = 40075016.686 * Math.cos(lat * Math.PI / 180) / (512 * Math.pow(2, j.zoom));
-    const alt = Math.cos(pitch * Math.PI / 180) * c2c * mpp + 50;
-    row.push(`${pitch} deg: eye ${(alt - 50).toFixed(2)} m${j.zoom >= 24 ? ' (zoom held at 24)' : ''}`);
+    const z = Math.min(24, j.zoom), mpp2 = 40075016.686 * Math.cos(lat * Math.PI / 180) / (512 * Math.pow(2, z));
+    const alt = Math.cos(j.pitch * Math.PI / 180) * c2c * mpp2 + 50;
+    row.push(`${pitch} deg asked: ${Math.abs(j.pitch - pitch) > 0.01 ? 'looks at ' + j.pitch.toFixed(1) + ' deg, ' : ''}eye ${(alt - 50).toFixed(2)} m${j.zoom >= 24 ? ' (zoom held at 24)' : ''}`);
   }
   console.log(`screen height ${h} px: ` + row.join('; '));
 }
