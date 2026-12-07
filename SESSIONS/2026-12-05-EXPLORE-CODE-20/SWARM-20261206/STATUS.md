@@ -1,66 +1,53 @@
 # Drone View: where things stand
 
-Kept by I4. Updated 00:21Z, 7 December (machine clock).
+Kept by I4. Updated 00:31Z, 7 December (machine clock). Since 00:17 the owner wants three things only, and their testing (addendum 59, orders/VR-1.md). This page follows those three, plus what is live.
 
 ## 1. Live now
-- At 00:19Z a workflow-only push (7fde555, IG5's browser workflow) rebuilt the site. I4 read build.json naming 7fde555 and the grid file unchanged, so Drone View is still 4 with 4b.
-- The live Drone View is **version 4 with 4b**: 132 and 66 kV at every height, live 23:41Z (build d2988c0, read by I4 at 23:43Z). Version 4 itself went live at 23:00Z.
-- Checked by I4 at 23:02Z: the page head names build ac0be44, the build note says the same, the new inspection and stamp files are served, the core file carries the speed law, and the landmarks file is not served (taken out on purpose). The page shows no badges, streaks or play text.
-- New for the owner: FAST no longer flies off and a held stick no longer climbs by itself; letting go stops in about a second; Fly here in about three seconds; arrival frames the asset with the sheet folded away; Next and Previous along the network; names found as typed; Back never loses you; MORE then About shows the build.
-- Not live yet: landmarks (out until the tap is fixed), the satellite ground, height and pinch, and the rest of train 5.
-- Times tonight: Drone View version 4 live 23:00Z; GridAtlas generation 202612061623 (pull request 172) live 22:53Z; CVAA vaccine fold merged 23:16 to 23:22Z.
-- **Live GridAtlas changed tonight.** Pull request 171 was merged by the owner at 22:42Z (a preview). Pull request 172 was merged by the coordinator at 22:53Z on the owner's word, so the live generation is now 202612061623. One revert undoes it.
+- **Drone View**: version 4 with 4b (132 and 66 kV at every height). The site was last rebuilt at 00:19Z by a workflow-only push (7fde555). I4 read it at 00:20Z: the build note names 7fde555, and the grid file is unchanged from 4b.
+- Still missing on live: the pylons, the raised conductors and sharp ground. They come in 4c (part A below).
+- **GridAtlas**: generation 202612062355 is live (coordinator, 00:2xZ). 202612061623 went live at 22:53Z.
+- **LiDAR data**: data-grid-gb pull request 15 (the LiDAR pipeline) is merged. Its first build made 0 of 3 English sites (an Overpass error, and a missing catalogue entry that stopped the run). The fix is pull request 16.
 
-## 2. Ships next
-- **Landmarks were taken out of train 4** (coordinator's ruling, 22:32Z): testers kept finding new ways for a landmark to take a tap meant for a substation (F4, then F2). They ride a later train once fixed.
-- **Train 4b is LIVE** (23:41Z; I4 read build d2988c0 and the new one-share rule in the grid file at 23:43Z): 132 and 66 kV drawn at every height (the lines the owner asked for in addendum 37), alone, with the first-load limit raised for this one push to 1,250,000 bytes.
-- How I4 will know train 4b is live: the new one-share-for-every-voltage rule in the grid file.
+## 2. The three things tonight
 
-## 2b. Train 4c, being assembled by I3 (branch train/4c-pre, on top of live 4b)
-- What it brings: the satellite ground sharp near the surface and to the horizon (B06, A6), the pylons back along every mapped overhead line with their conductors (N4), and a lighter first load that makes room for them (B14: 1,096,586 bytes, pylons loaded only when first needed). It answers the owner's 23:17 recording (blurred ground, lines flat, no pylons).
-- Where it is: the no-browser checks are green, ci.sh is queued, then the browser gate, then Z1 pushes. No push time yet.
+### A. A near-VR model of the grid over the satellite picture (ENGINE-1, led by ART-1)
+- **Ships first: train 4c**, the pylons with their conductors along every mapped overhead line, the sharp ground and a lighter first load. It is ready on train/4c-pre, but the push is held until the new release protection (GV1, with IG6) is pushed. 4c then goes out as a preview generation, and going live becomes a pointer move. The coordinator decides at 02:00Z if the pointer is not live by then.
+- **The engine**: ART-1 has built the comparison sites (September and October pylon art, Drone View before and now). D7 has filed how the engine animates (only seen overhead sections, one voltage table, nothing in a jump). TF1 has the ground, waiting on a ruling about the offline ground against A6's horizon. FX1 is measuring phone cost. TF2 checks placement of lines, pylons, substations and projects at five 10 km windows.
 
-## 3. Ready and waiting: train 5, assembled by I3 (branch train/5-pre, not pushed)
-Already merged into train 5, on top of version 4 as it went live:
-- first load made lighter, so the page stays under 1.2 MB (B14); 132 and 66 kV at every height (the 4b content); the headless checks in the tree (A2)
-- sharp satellite ground near the surface (B06); ground to the horizon on arrival (A6); the ground follows the eye in a fall and an orbit (V3)
-- height and the pinch (N2); the hand and the frame, a lighter stick (N5); inspection speed held to the law near an asset (V1)
-- pylons along every mapped overhead line and substations that rise (N4)
-- project pins as Pipeline News shows them, with "not stated" where the size is unknown, never 0 and never hidden as small (R3, D5); the unknown-voltage class (D6) with the corrected owner-rules test (A8b)
-- GridAtlas and Drone View joined both ways at the same place (A5); a plain-words top strip at rest (R4); a route that sets the compass's target (SN1); the picture date on the credit line (R2); the learner's private visit record (R1); the pattern register (R5)
-- the UKPN back-off (D1); Nearest grid answers at once (D2); the overview map on CARTO dark (D3); G1's four fixes from the outside reviews; the journey and review tests (T01, T02, V1 to V3)
-Still to come into train 5: the map's hand from high (A4, not READY), A7's secondaries step, D7 (nothing unseen animates, the 220 kV label), core hygiene last (B08).
-Then I3's checks on the whole tree and a browser gate before Z1 can push it.
+### B. LiDAR enhancing the model (LIDAR-1, labels by TF20)
+- The LiDAR build has produced no site yet; the fix (data-grid-gb pull request 16) is open. LIDAR-1 defines how measured heights set pylon heights, substation massing and the ground. Labels will say measured, LiDAR-derived or procedural, and unknown is never zero.
 
-## 4. Being built now
-- A4b (double tap from high), D7 (unseen things that animate, 220 kV), N6 (one-hand flying), L01b (ci.sh fixes; its vaccine fold is merged), GA1 (browser run queued).
-- Testers flying Drone View: F2 to F5 (own substation, Thorpe Marsh, Cleve Hill), T06 (finding by name), T10 (planning in a 10 km window).
-- SatNav study and steering compass: SN1 merged into train 5; the others at work or waiting.
+### C. Grid Explorer's walk mode (GE1 lead; TF4 controls; TF7 navigation; TF15 round trip)
+- GE1 has studied the walk mode, wireframe and ground of the 24 November Grid Explorer build (read only), ahead of fixes in a new dated build behind globalgrid2050 pull request 253's guard.
+- TF4 has stopping journeys green at 60, 20 and uneven frame rates. It reproduced a "creep" upward during the look-round after arrival at Cleve Hill, which comes from the orbit around the nose point.
+- TF7 is testing flying to a target by hand at 2, 20 and 200 km.
 
-## 5. Only the owner can do
-1. CVAA vaccine pull requests 6 to 10: done. The fold (pull request 11) is merged; GitHub records 23:16Z and the coordinator 23:22Z. Pull requests 6 to 10 are closed into it.
-2. **GridAtlas draft pull request 174**: the "Open in Drone View (3D)" button on map cards, as a preview only; production unchanged. Recommended: look at the preview on the phone, then merge.
-3. GridAtlas pull requests 171 and 172: done tonight (see Live now).
-4. **The test on your phone, now that version 4 is live**: from the whole country to a site, letting go, FAST.
-5. Older questions still open (INDEX points 1, 8, 9, 11, 20): licence notices (d3 port, See Through's licence label, two NESO terms, Elexon), the ten well-known substations shown as hidden, and whether offshore platforms count as seen.
-Not yours any more: the held workflow files (addendum 34 lets Z1 commit them after train 4 is live and proven).
+### Testing across all three
+- TF8 keeps fixed-pose picture sheets at 20 sites, before and after each package.
+- IG5's first GitHub run in phone browsers: Chromium 24 passed and 12 failed; Safari's engine 19 passed, 16 failed and 1 flaky. Most Safari-only reds are tests using a Chrome-only tool, so the test is at fault, not the page. IG5 is sorting the rest.
+
+## 3. Release protection (needed before 4c and every preview)
+- GV1 and IG6: dated generations, a pointer (pilot-live.json) and a rollback workflow, all green on their branch (pkg/GV1 05bac4e). The coordinator is pushing them now.
+- The nightly rebuild at 03:41 UTC would still change live without a commit (GRIDATLAS-WAY rule 5). Flagged to the coordinator for Z1 and Z2.
+
+## 4. Only the owner can do
+1. The test on your phone of what is live now, and of the 4c preview link when it comes.
+2. Older questions still open (licence notices, hidden substations, offshore platforms): INDEX points 1, 8, 9, 11 and 20.
+Done tonight: the CVAA vaccine fold, GridAtlas pull requests 171 and 172, then generation 202612062355.
+
+## 5. Parked by VR-1 (kept, not lost)
+Train 5's other parts (the fingers, finding and search, the compass steering, pins from Pipeline News, the top strip and more) are READY or on train/5-pre and wait. I4's documentation package (pkg/DOCS-GA, three commits, not pushed) can go in later: its ci.sh run was stopped after waiting behind the lock, so it has not run.
 
 ## 6. Open faults, by name
-- The new GitHub browser checks (IG5, mobile Chromium and Safari's engine) ran for the first time at 00:04Z and came out red in most groups. IG5 is to sort the real faults from set-up faults; until then, phone-engine testing is not proven.
-- The site rebuilds itself from main every night at 03:41 UTC with no commit (GRIDATLAS-WAY rule 5). Flagged to the coordinator for Z1.
-- A landmark can take a tap meant for a substation: landmarks taken out of train 4; open for a later train (WP16's owner).
-- A project with no stated size reads "0 MW" (1,126 pins): fixed in train 5 (D5).
-- Projects under 5 MW vanish from 2,500 m up, which hides those of unknown size: fixed in train 5 (R3, D5).
-- An unknown voltage drawn as 33 kV in two functions (3D lines and dark effects in some files): D6 fixed two, D7 has the rest; D7 not started.
-- Things that cannot be seen still animate (dots on City Road's tunnels, dashes on straight-line estimates), a 220 kV site labelled 275 kV, no 220 kV row: D7, not started.
-- The first-load size was at its limit: B14 in train 5 makes room.
-- The owner-rules test in version 4 still has a stale 66 kV probe (H13): A8b has the fix on its branch, not in train 4; named in the manifest.
-- Two machine-timing reds in the gate (stick deceleration, zoom-out frame time) traced to load, not code; reruns pending.
+- No pylons, flat lines, blurred ground on live: 4c.
+- LiDAR build failing: data-grid-gb pull request 16.
+- The upward creep in the look-round after arrival (pilot-inspect.js orbit): TF4 found it; to the walk/controls lanes.
+- The nightly 03:41 UTC rebuild without a commit.
+- IG5's red phone-browser groups, being sorted.
+- Unknown voltage drawn as 33 kV, and unseen things animating: fixed in D7 (READY), not live.
 
-## 7. Gaps between lanes
-- GridAtlas school: 15 of 19 lessons in. GRIDATLAS-WAY.md is at its third cut (13 rules), checked by H1 and H2. GRIDATLAS-WAY.md second cut is filed after H1 and H2 checked the first: twelve rules, each with a line for the owner, its check and whether Drone View keeps it today. Rule 1: nothing he has is lost without his say-so. The way in for future agents is school/README.md.
-- None open at 23:20Z. D2, D3 and A7's secondaries step, missing from train 5's plan earlier, are now in it (D2 and D3 merged). Train 4's manifest is filed and matches the live site. I2's items for A8 (the probe layer's group; H36 finding the fold in the inspection module) are in train 5 with A8b's corrected rules test. Its item for A2 (reading the module order the new way) came in with A2's harness. R5's ruling (no play layer on Drone View) is live in version 4.
-- To watch: I3's written plan lags its branch (the branch has about 30 merges; the table still says "planned" for most). The branch is the truth.
+## 7. GridAtlas school
+- 15 of 19 lessons are in. GRIDATLAS-WAY.md is at its third cut (13 rules; rule 1: nothing the owner has is lost without his say-so), checked by H1 and H2. The way in for future agents is school/README.md, and ops/RULES.md binds every lane to it.
 
 ## 8. Measures (asked for in INDEX 61; I4 updates them after every push)
 - **READY to LIVE**: trains 3 and 3b (12 packages): median 2 h 15 min, range 1 h 01 to 3 h 38. Train 4 (live 23:00Z): B01 4 h 20 min (READY 18:40Z), N1 3 h 21 min (READY 19:39Z), N3 3 h 13 min (READY 19:47Z). The clock starts at the first queue entry, or at the READY file where a package never queued.
