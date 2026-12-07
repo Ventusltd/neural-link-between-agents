@@ -1,6 +1,6 @@
 # BOARD: every lane and package on one page (orders/COORD-INT.md, owner addendum 80)
 
-Kept by BOARD (was SS-10). Refreshed about every 15 minutes until about 16:00Z. **Last refresh: 11:20Z** (machine clock).
+Kept by BOARD (was SS-10). Refreshed about every 15 minutes until about 16:00Z. **Last refresh: 11:12Z** (machine clock).
 Read from: the runs ledger (runs/*.json), pkgs/INDEX.md (HANDOVER), ops/PUSH-HOLDER.md, ops/LIVE-LOG.md,
 ops/HANDOVER-STATUS.md and ops/OWNER-QUEUE.md. BOARD writes this file only; it pushes nothing and decides nothing.
 Corrections: a ledger note to BOARD.
