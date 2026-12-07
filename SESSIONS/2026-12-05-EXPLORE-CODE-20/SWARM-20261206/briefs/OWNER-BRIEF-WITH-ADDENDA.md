@@ -486,3 +486,23 @@ Coordinator: ops/HANDSHAKE.md (message ids, ACKs, a three-way opening handshake,
 "Divert a few agents to coordination and integration let's say 10 of them"
 
 Coordinator: orders/COORD-INT.md. The ten SEE-3 lanes file short studies, then become BOARD, TRAIN, CIQ, DATA, QA-B, GE, OWNER-Q, HANDOVER, RELEASE and LIAISON-2. V2-INT stays the only cosmic pusher.
+
+## Addendum 81 (09:53, owner, verbatim, via NEW)
+
+"Please assess why the joystick and accelerator controls are so slow and horrible and why acceleration button doesn't work and bug test please"
+
+Close-out coordinator (NEW): his message went on with the old chat's handover text, pasted. Bug test done: school/CLOSEOUT-JOY-BUGTEST.md. FAST only raised the stick's top speed, so held alone it moved nothing; the disc stacked three response curves, two smoothing stages and a floating centre.
+
+## Addendum 82 (10:15, owner, verbatim, via NEW)
+
+"WebKit is in my GitHub if you check
+Please fix
+Read agents neural repo"
+
+Close-out coordinator (NEW): read as: test in WebKit on GitHub's runner (drone-view-browser), fix the joystick and the accelerator, and read the agents' work in Neural. JOY-1 (OLD) holds the order and its package is READY, so NEW offers a WebKit run of it and a two-line shell follow-up through the handshake (N-001, N-002) instead of a second package.
+
+## Addendum 83 (10:52, owner, verbatim, via NEW)
+
+"Make sure you are coordinating with older chat via neural and use handshake procedures use a fresh opus agent to assist coordination"
+
+Close-out coordinator (NEW): the same instruction OLD filed as addendum 79 (sent to each chat). NEW's liaison is a fresh Opus agent, LIA-N, working ops/HANDSHAKE.md for NEW.
