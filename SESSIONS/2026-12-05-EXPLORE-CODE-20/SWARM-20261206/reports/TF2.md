@@ -35,7 +35,8 @@ Journey `survey_window.mjs` (reports/TF2-work/) compares each 10 km window with 
   - Journey: under HEADLESS_STRICT, 60 FAILED before, then 369 passed.
   - Re-pinned counts: 13 km over 52.5, -1.5 goes from 496/489/1019/566 to 497/683/1179/775; 13 km over London from 462/209/858/4 to 487/265/812/4.
   - A tree with the 450 m copy is still held to K05's numbers exactly.
-  - Handed to I5. ci.sh log: /tmp/vk/build/TF2/ci5.log; READY at /tmp/vk/build/TF2/READY.
+  - ci.sh at 03:47:56Z: "ci.sh GREEN: 0 broken, 16 expected, 1 not run" and "ci.sh with cvaa: GREEN (jobs rc 0, cvaa rc 0)" (log /tmp/vk/build/TF2/ci5.log).
+  - READY at /tmp/vk/build/TF2/READY, handed to I5.
 - pkg/TF2-2 (not ready: four-views red before the ruling) and pkg/TF2-3 (its queued ci was stopped) are superseded by TF2-4.
 - pkg/TF2-1 (journey only, on pkg/ART-1): superseded.
 
