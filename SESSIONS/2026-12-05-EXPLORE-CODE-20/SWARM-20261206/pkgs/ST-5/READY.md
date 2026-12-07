@@ -1,16 +1,16 @@
 # ST-5 package: the substation probe in drone-view-browser (SEE-1, owner addenda 69, 71, 72)
 
-READY 10:20Z 7 Dec (machine clock = GitHub clock). Workflow file only: the coordinator pushes it. ST-5 pushes nothing.
+READY 10:20Z 7 Dec, revised 10:32Z (it now reads ST-3's own cartridge API) (machine clock = GitHub clock). Workflow file only: the coordinator pushes it. ST-5 pushes nothing.
 
 ## Base and how to apply
 
-One commit, `.github/workflows/drone-view-browser.yml` only (+306 / -3). Two variants of the same change:
+One commit, `.github/workflows/drone-view-browser.yml` only (+332 / -3). Two variants of the same change:
 
 - **A (use this if V2-QA's package goes first):** `0001-drone-view-browser-the-substation-probe-every-run-sa.patch`.
-  Base: cosmic main 25f97a2 (Drone View 6) + pkgs/V2-QA/0001 + 0002 (V2-QA's head ced8f5b). Local commit de616ef on pkg/ST-5-probe.
+  Base: cosmic main 25f97a2 (Drone View 6) + pkgs/V2-QA/0001 + 0002 (V2-QA's head ced8f5b). Local commit 14dd41b on pkg/ST-5-probe.
   `git am pkgs/V2-QA/0001-*.patch pkgs/V2-QA/0002-*.patch pkgs/ST-5/0001-*.patch` on 25f97a2.
 - **B (main as it is now):** `on-main-25f97a2/0001-drone-view-browser-the-substation-probe-every-run-sa.patch`.
-  Base: cosmic main 25f97a2. Local commit d037090 on pkg/ST-5-probe-main. `git am` it on 25f97a2.
+  Base: cosmic main 25f97a2. Local commit 65d4a81 on pkg/ST-5-probe-main. `git am` it on 25f97a2.
   If V2-QA's package then follows, it conflicts only in the dispatch inputs list (both add inputs before `shards:`).
 
 Both were checked with `git am` on a clean 25f97a2 worktree: they apply, and the result is byte-identical to the
@@ -60,15 +60,18 @@ Log lines (grep for `ST5-`):
 - `IG5-DV <engine> probe:<target> PASSED|FAILED cells= failed= sha=<build.json sha>`. `results/probe-<target>.json` joins
   the summary table. Pictures at +3 and +10 s go in the `dv-probe-<engine>` artifact.
 
-How "model or fallback" is told (any one is enough):
-1. See Through's own `window.SeeThrough3D.state()`, which comes with see3d.js kept verbatim. `draws > 0` means the WebGL
-   model drew; `err` means a model error.
-2. `PILOT.budget.stats().subdetail`, set by the cartridge through `PILOT.budget.statsExtra('subdetail', fn)`, with
-   `fn() -> {mode: 'webgl'|'2d'|'off'|'error', drew, why}`. **This is the only way a run can see the 2D fallback.** It
-   was asked of ST-3 in the ledger at 10:11Z.
-3. The layers-panel row (TF15's catalogue) whose id or title names the substation detail or See Through. If it is off,
-   it is switched on and timed again.
-4. A `pilot-lazy` meta, or a `PILOT.modules()` name, that names the cartridge. Then "none" reads "declared but not drawn
+How "model or fallback" is told, in this order:
+1. **ST-3's cartridge, `PILOT.subdetail.stats()`** (pilot-subdetail.js, read from ST-3's worktree at 1473ddc).
+   - `frame.mode` is `webgl` or `2d` when it drew; the 2D path is the fallback.
+   - It also gives the segments drawn, the standing models with See Through's own phase and clock, and the vendor
+     file's state.
+   - When nothing drew it says why, for example "no substation within 2 km". `frame.glWhy` says why WebGL was refused.
+   - `PILOT.subdetail.row()` gives the row's state.
+2. `PILOT.budget.stats().subdetail`, if a cartridge reports through the stats extension point.
+3. `window.SeeThrough3D.state()`, which is See Through's own page API.
+4. The layers-panel row (TF15's catalogue) whose id or title names the substation detail. If it is off, it is switched
+   on and timed again.
+5. A `pilot-lazy` meta, or a `PILOT.modules()` name, that names the cartridge. Then "none" reads "declared but not drawn
    here" instead of "not in this build".
 
 Verdicts:
@@ -92,7 +95,14 @@ Verdicts:
       the 66 kV site.
     - Eggborough Substation: model built 15.6 s after load, 94 groups, 10,707 segments.
     - Software-WebGL frames took 600 to 1,050 ms. 0 page errors.
-  - Pictures were looked at (`/tmp/vk/build/ST-5/local2/probe/`).
+  - ST-3's cartridge (cosmic 1473ddc with its three hunks applied in a scratch copy; not yet published), brun run 3:
+    - Thorpe Marsh: model=webgl. 4 models standing, the nearest an unnamed 275 kV site in OSM. Segments go 0, 4, 46,
+      46 at +1, +3, +6 and +10 s: the build-up. The row says "Substation detail: procedural; sizes estimated by voltage
+      class; not a survey". Frame p50 83 ms and p90 167 ms against 33 and 67 without it; Drone View's work p95 is 34 ms
+      against 7. 0 page errors.
+    - Eggborough: model=none, "no substation within 2 km". At the owner's 09:37 pose the substation is 3.9 km away.
+      Frame time as without the cartridge. 0 page errors.
+  - Pictures were looked at (`/tmp/vk/build/ST-5/local2/probe/`, `/tmp/vk/build/ST-5/local3/probe/`).
 - Not yet run on GitHub. WebKit cannot run here.
 
 ## Way back
