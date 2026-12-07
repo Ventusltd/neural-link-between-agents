@@ -1,7 +1,12 @@
 {
- "ended": null,
+ "ended": "2026-12-07T10:58:00Z",
  "id": "SS-4",
  "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/SS-4.json",
+ "lessons": [
+  "Playwright starts Chromium with --disable-back-forward-cache: a go_back test covers only the reload path unless ignore_default_args removes it; a bfcache restore fires no load event (use wait_until='commit').",
+  "replaceState in pagehide changes the page's own URL but not the history entry Back returns to (Chromium 158): write state before navigating.",
+  "A pushState back-trap entry outlives its document: after a reload adopt it through history.state, or it becomes a dead Back press."
+ ],
  "model": "claude-opus-5-5",
  "notes": [
   {
@@ -11,11 +16,13 @@
   }
  ],
  "order": "orders/SEE-3.md",
+ "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/SS-4.md",
  "role": "study",
  "schema": "swarm-run.v1",
  "seq": 258,
  "started": "2026-12-07T10:40:20Z",
- "status": "active",
+ "status": "done",
+ "summary": "Back from See Through: bfcache restores everything (Chromium); the reload path loses pitch, TF15 ground rows, REPD, position history and leaves a dead Back press; the pagehide pose write misses the history entry. Fixes ranked for STV-1 via SS-10; WebKit not installed.",
  "title": "SEE-3 study: the way back (#at pose, bfcache, iOS)",
- "updated": "2026-12-07T10:57:39Z"
+ "updated": "2026-12-07T10:58:00Z"
 }
