@@ -1,0 +1,2223 @@
+# V2-L2 evidence (text outputs), 7 Dec 2026. Generation data-grid-gb lidar-substations/202612070303-47738562099 at data-grid-gb ad65a33.
+
+## SHA-256 of the snapshot (all match manifest and index.json)
+2050a773220bcb50f9b96681ac9c6c31441fa2faa0507687afbd3ebb1071418e  bicker-fen/classes.png
+76ee0116d5835cc7e1570b5993764c1648e0f8cc9b16c5902899d23b266c64c1  bicker-fen/ground.png
+15d1afbcc4d498e774c83654155cf662a7719054b7fcda9f2acfe4f3682f7e26  bicker-fen/height.png
+257d93429e8abbd06be91ab7bd1c09ba03e0a5ff9d1868771068035b47311fa5  bicker-fen/preview.png
+3d9eee78b6248d7a16b73b825ad2497157c8435ad1548e01c892e39f7b219be2  cleve-hill/classes.png
+51242818940ad7326055f71c06dd13ef0fcc6fb5068e6bbab3530a15e78604e1  cleve-hill/ground.png
+ab519e76555e706833ab5708b83c845d34144b9dc9756412d91e8286cb724b46  cleve-hill/height.png
+6edd3e61dde3cb9b59c2262d208f81f42f0ad7cb5dbe925e51829753f7818b67  cleve-hill/preview.png
+3dfa51fd032b0634b166066acdb1ef06048d52b533b739506dbd0fb894d54dd1  thorpe-marsh/classes.png
+73f1e03249a82145496aefa7871d80e2c88c05396e6a8cd5742496f844956565  thorpe-marsh/ground.png
+8d7cdc8980e778160bbc84b0932d561ebad5a43915b47453ca28335819cbaff2  thorpe-marsh/height.png
+514dec17958ce4808c6eb8b5ff075cdc7e96e15e92cead42181670d210abe8ce  thorpe-marsh/preview.png
+48a71e66e7f5c3caee064ac2f0a0ea98c0db6bca007ece10767b0535737300fe  bicker-fen/mesh.glb
+c66ceb51985e5a3787e911f0ee8ab2341ad63d88ba1a35c306b7a1323d20ca68  cleve-hill/mesh.glb
+218618b04afefade9627757d793a1fdc169b6a3a3a9d400801dbed82e8eaa590  thorpe-marsh/mesh.glb
+987824b4799430e520724d7987e9f21b3804c91e960c2fe6c856f86b09958d64  bicker-fen/manifest.json
+f841b523500190edab5e3d31abdc1e7b55307c2cb9351bd891c979b1ce38412b  cleve-hill/manifest.json
+6e29cdd80b8848e90c89dc23500dbb47591a6d25063c63c921150db4fff3b0ca  thorpe-marsh/manifest.json
+90fd26e32cf8c42eaf50fddabf4e9e3852d91c1d16fa58eb55f106d145cc9dc5  index.json
+92be83e58e475df74613f5e5d5139022a35e20cbf4f75f7792b01c5eb029fbb0  run-report.json
+
+## GridAtlas substation points near each site (data-gridatlas 202608291237 grid_substations.parquet sha256 1e2d2b6123d9070e866de66d0490c27f3a812f8e2536a1b6b86c792215e9c423)
+== thorpe-marsh  pilot point feature_index 530
+  fi=530        0 m  inside_fp=True  sha=ccea22bbf26d {"name": "Thorpe Marsh Substation", "operator": "National Grid", "voltage": "400000"}
+     pilot match: lon/lat -1.0894264,53.5755438 vs sites file -1.0894264,53.5755438; sha matches: True
+  fi=1973    1300 m  inside_fp=False sha=6acb46253bb7 {"name": "Trumfleet Generation", "voltage": "66000"}
+  fi=3138     473 m  inside_fp=False sha=50288c6b7bbe {"name": "Thorpe Marsh 275", "operator": "National Grid", "voltage": "275000"}
+  fi=3446     437 m  inside_fp=False sha=febd292fdca3 {"name": "Thorpe Marsh", "voltage": "66000"}
+  fi=3458     431 m  inside_fp=False sha=c9e920f59c7b {"voltage": "275000"}
+  fi=3459     343 m  inside_fp=False sha=594f6cd72ad8 {"voltage": "400000"}
+== cleve-hill  pilot point feature_index 1810
+  fi=1810       0 m  inside_fp=True  sha=11e70735c529 {"name": "Cleve Hill 400kV Substation", "operator": "National Grid", "voltage": "400000"}
+     pilot match: lon/lat 0.9404896,51.3381981 vs sites file 0.9404896,51.3381981; sha matches: True
+  fi=5558     129 m  inside_fp=False sha=415714b74a87 {"name": "London Array OWF SVC pods", "voltage": "132000"}
+  fi=5559     133 m  inside_fp=False sha=72a5b143c68f {"name": "London Array OWF SVC pods", "voltage": "132000"}
+  fi=5560      86 m  inside_fp=False sha=ce8662a81fd2 {"name": "London Array OWF SVC pods", "voltage": "132000"}
+  fi=5561      54 m  inside_fp=False sha=55437f7090fb {"name": "London Array OWF SVC pods", "voltage": "132000"}
+  fi=5562     110 m  inside_fp=False sha=9d5aa88d95d4 {"name": "London Array OWF substation", "voltage": "150000;400000"}
+  fi=5653     209 m  inside_fp=False sha=c2780baf016f {"name": "Cleve Hill Solar Park Substation", "voltage": "400000"}
+== bicker-fen  pilot point feature_index 1326
+  fi=1326       0 m  inside_fp=True  sha=3058704edb5f {"name": "Bicker Fen Substation", "operator": "National Grid Electricity Transmission", "voltage": "400000;132000"}
+     pilot match: lon/lat -0.2209349,52.9314045 vs sites file -0.2209349,52.9314045; sha matches: True
+  fi=4609     641 m  inside_fp=False sha=7a58f8603bc8 {"name": "Bicker Fen Wind Generation Substation", "operator": "National Grid Electricity Distribution Plc", "voltage": "33000"}
+
+## Footprint ring against the fence the LiDAR sees (register.py)
+thorpe-marsh  ring 688 m; on-fence share at (0,0) 0.55; best 0.67 at dx +1.5 dy +1.0 m; at 20-30 m shifts mean 0.36 (max 0.51)
+cleve-hill    ring 274 m; on-fence share at (0,0) 0.76; best 0.91 at dx +1.0 dy -0.5 m; at 20-30 m shifts mean 0.31 (max 0.53)
+bicker-fen    ring 1274 m; on-fence share at (0,0) 0.08; best 0.24 at dx +6.0 dy +0.5 m; at 20-30 m shifts mean 0.18 (max 0.34)
+
+## LiDAR support along GridAtlas-mapped lines, busbars and bays inside the ring (line_support.py: first 2 m window, then 1 m window)
+thorpe-marsh  400 kV: 503 m of mapped line inside, 85% of it has LiDAR >= 1 m within 2 m; 275 kV: 156 m of mapped line inside, 37% of it has LiDAR >= 1 m within 2 m; random points inside: 55%
+cleve-hill    400 kV: 260 m of mapped line inside, 97% of it has LiDAR >= 1 m within 2 m; random points inside: 70%
+bicker-fen    400 kV: 1319 m of mapped line inside, 25% of it has LiDAR >= 1 m within 2 m; 132 kV: 872 m of mapped line inside, 49% of it has LiDAR >= 1 m within 2 m; random points inside: 25%
+thorpe-marsh  400 kV: 503 m of mapped line inside, 71% of it has LiDAR >= 1 m within 1 m; 275 kV: 156 m of mapped line inside, 24% of it has LiDAR >= 1 m within 1 m; random points inside: 41%
+cleve-hill    400 kV: 260 m of mapped line inside, 88% of it has LiDAR >= 1 m within 1 m; random points inside: 52%
+bicker-fen    400 kV: 1319 m of mapped line inside, 14% of it has LiDAR >= 1 m within 1 m; 132 kV: 872 m of mapped line inside, 45% of it has LiDAR >= 1 m within 1 m; random points inside: 17%
+
+## Above-ground blobs inside the ring (blobs.py)
+== thorpe-marsh: above-ground cells in footprint 6127 (structure 3129, vegetation 2991, ground-class 7); vegetation cells touching structure (building rims) 1088 of 2991 in fp
+   blobs >= 6 cells: 86; {'building-like (>=150 m2, fill>=0.6)': 3, 'compact block 15-150 m2, fill>=0.5, p95 3.5-9 m (transformer-like)': 11, 'tall thin (p95>=8 m, fill<0.5)': 11}
+      m2    w    h  fill    h50    h95   hmax   veg%  centre BNG
+     829   23   63  0.57   8.00   8.57   8.70    34%  460304 409174
+     639   29   43  0.51   5.30   8.04   8.21    38%  460336 409088
+     601   23   45  0.58   7.80   8.58   8.74    39%  460350 409118
+     456   21   32  0.68   8.02   8.67   8.79    38%  460328 409162
+     438   21   31  0.67   4.99   6.63   6.81    21%  460322 409196
+     243   24   24  0.42   5.65   8.28  10.54    78%  460453 409190
+     227   26   22  0.40   4.89   8.73  11.30    83%  460398 409132
+     212   13   25  0.65   4.80   5.49   5.58    51%  460358 409082
+     201   30   33  0.20   3.27   9.06  11.30    84%  460393 409098
+     200   29   19  0.36   4.38   8.35  10.31    82%  460462 409138
+     141   16   13  0.68   5.78   7.26   7.33    59%  460332 409142
+      71   14   26  0.20   2.07   8.42  10.79    77%  460448 409109
+      67   14   13  0.37   4.56   9.96  11.34    97%  460434 409114
+      58   14   12  0.35   2.02   5.12   6.72    71%  460379 409138
+   tall thin: 243 m2, 24x24 m, h95 8.3, max 10.5, 78% classed vegetation, at 460453 409190
+   tall thin: 227 m2, 26x22 m, h95 8.7, max 11.3, 83% classed vegetation, at 460398 409132
+   tall thin: 201 m2, 30x33 m, h95 9.1, max 11.3, 84% classed vegetation, at 460393 409098
+   tall thin: 200 m2, 29x19 m, h95 8.3, max 10.3, 82% classed vegetation, at 460462 409138
+   tall thin: 71 m2, 14x26 m, h95 8.4, max 10.8, 77% classed vegetation, at 460448 409109
+   tall thin: 67 m2, 14x13 m, h95 10.0, max 11.3, 97% classed vegetation, at 460434 409114
+   tallest cell in raster: 47.4 m at 460426 409042, class 3, inside fp False
+== cleve-hill: above-ground cells in footprint 1297 (structure 717, vegetation 578, ground-class 2); vegetation cells touching structure (building rims) 154 of 578 in fp
+   blobs >= 6 cells: 10; {'building-like (>=150 m2, fill>=0.6)': 0, 'compact block 15-150 m2, fill>=0.5, p95 3.5-9 m (transformer-like)': 1, 'tall thin (p95>=8 m, fill<0.5)': 3}
+      m2    w    h  fill    h50    h95   hmax   veg%  centre BNG
+     846   32   55  0.48  10.47  10.93  11.27    34%  604913 164000
+     107   15   23  0.31   6.74  14.92  15.55    99%  604924 164030
+      82   11   22  0.34   5.30  15.39  15.54    98%  604892 164019
+      55   10   18  0.31   3.05   4.30   6.89    89%  604904 164019
+      21    4    7  0.75   3.26   4.15   4.17    95%  604897 163984
+      11    4   11  0.25   1.80   2.23   2.26     0%  604885 163990
+       7    7    3  0.33   1.37   2.16   2.26     0%  604898 164038
+       6    6    2  0.50   1.27   1.65   1.71     0%  604914 164044
+       6    4    3  0.50   4.53   8.58   9.04    83%  604876 164022
+       6    6    1  1.00   1.48   2.21   2.31     0%  604897 163968
+   tall thin: 846 m2, 32x55 m, h95 10.9, max 11.3, 34% classed vegetation, at 604913 164000
+   tall thin: 107 m2, 15x23 m, h95 14.9, max 15.6, 99% classed vegetation, at 604924 164030
+   tall thin: 82 m2, 11x22 m, h95 15.4, max 15.5, 98% classed vegetation, at 604892 164019
+   tallest cell in raster: 37.1 m at 604930 164054, class 3, inside fp False
+== bicker-fen: above-ground cells in footprint 5547 (structure 3025, vegetation 2511, ground-class 11); vegetation cells touching structure (building rims) 698 of 2511 in fp
+   blobs >= 6 cells: 78; {'building-like (>=150 m2, fill>=0.6)': 0, 'compact block 15-150 m2, fill>=0.5, p95 3.5-9 m (transformer-like)': 9, 'tall thin (p95>=8 m, fill<0.5)': 4}
+      m2    w    h  fill    h50    h95   hmax   veg%  centre BNG
+    1430   77   93  0.20   3.03   6.66   7.32    92%  519690 338710
+     368   23   41  0.39   2.49   2.59   3.46     4%  519770 338672
+     360   26   28  0.49   4.99   6.04   6.16    35%  519619 338673
+     327   27   26  0.47   4.19   5.59   5.81    35%  519564 338544
+     287   33   32  0.27   1.11   2.09   2.67     1%  519568 338483
+     141   17   17  0.49   3.65   4.68   4.72    44%  519554 338556
+     125   18   18  0.39   1.45   2.15   2.28     0%  519594 338435
+     118   15   25  0.31   4.15   8.01   8.67    93%  519576 338510
+     113   14   14  0.58   2.50   2.59   2.61     4%  519747 338659
+     112   19   14  0.42   1.23   2.57   2.62     4%  519570 338452
+     108   12   18  0.50   1.46   2.19   2.24     0%  519545 338467
+     101   15   16  0.42   4.09   8.31   8.70    99%  519764 338555
+      92   13   12  0.59   2.91   4.33   4.45    63%  519700 338520
+      88   13   14  0.48   3.18   3.46   3.58    24%  519656 338558
+   tall thin: 118 m2, 15x25 m, h95 8.0, max 8.7, 93% classed vegetation, at 519576 338510
+   tall thin: 101 m2, 15x16 m, h95 8.3, max 8.7, 99% classed vegetation, at 519764 338555
+   tall thin: 20 m2, 6x10 m, h95 9.9, max 10.9, 100% classed vegetation, at 519663 338543
+   tall thin: 8 m2, 5x5 m, h95 10.5, max 10.6, 88% classed vegetation, at 519716 338568
+   tallest cell in raster: 69.0 m at 519568 338820, class 3, inside fp False
+
+## Sheet run 47793134039 (cosmic drone-view-browser, workflow_dispatch 09:45:04Z), job log lines
+  TARGETS: live=https://code.globalgrid2050.com/explore-code/pilot/
+  POSES: 350:70,900:70,500:35
+  SITES: thorpe,clevehill
+IG5-SHEET chromium-mobile live: public page -> https://code.globalgrid2050.com/explore-code/pilot/index.html
+IG5-SHEET chromium-mobile live thorpe    350 m tilt 70   tiles=34  failed=0  dark=0.056 ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-SHEET chromium-mobile live thorpe    900 m tilt 70   tiles=25  failed=0  dark=0.058 ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-SHEET chromium-mobile live thorpe    500 m tilt 35   tiles=3   failed=0  dark=0.01  ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-SHEET chromium-mobile live clevehill 350 m tilt 70   tiles=34  failed=0  dark=0.004 ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-SHEET chromium-mobile live clevehill 900 m tilt 70   tiles=25  failed=0  dark=0.01  ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-SHEET chromium-mobile live clevehill 500 m tilt 35   tiles=9   failed=0  dark=0.007 ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-DV chromium-mobile sheet:live PASSED cells=6 ok=6 esri_tiles=155 failed=0 page_errors=0 sha=a6ce9a739a184d70d378fa8ceec50c76c4462a72
+IG5-SHEET webkit live: public page -> https://code.globalgrid2050.com/explore-code/pilot/index.html
+IG5-SHEET webkit live thorpe    350 m tilt 70   tiles=34  failed=0  dark=0.055 ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-SHEET webkit live thorpe    900 m tilt 70   tiles=25  failed=0  dark=0.057 ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-SHEET webkit live thorpe    500 m tilt 35   tiles=3   failed=0  dark=0.009 ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-SHEET webkit live clevehill 350 m tilt 70   tiles=34  failed=0  dark=0.003 ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-SHEET webkit live clevehill 900 m tilt 70   tiles=25  failed=0  dark=0.009 ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-SHEET webkit live clevehill 500 m tilt 35   tiles=0   failed=0  dark=0.006 ok | Imagery: Esri, Maxar, Earthstar Geographics · Terrain: AWS Terrain Tiles (open) · Grid lines and substations: 
+IG5-DV webkit sheet:live PASSED cells=6 ok=6 esri_tiles=146 failed=0 page_errors=0 sha=a6ce9a739a184d70d378fa8ceec50c76c4462a72
+
+## Artifact download (tried once): gh run download 47793134039 -n dv-sheet-chromium-mobile -> Forbidden (agent proxy: no rule or network setting allows this host) for productionresultssa8.blob.core.windows.net
+
+## Esri capture date at the Cleve Hill solar project REPD point (data-grid-gb site-imagery run 47741748570 log): Basemap newest capture: 2025-03-29
+
+## Per-site numbers (render.py numbers.json)
+{
+ "bicker-fen": {
+  "raster_wh": [
+   381,
+   486
+  ],
+  "footprint_cells": 68496,
+  "point_bng": [
+   519677.8,
+   338589.8
+  ],
+  "helmert_minus_manifest_m": [
+   0.52,
+   2.53
+  ],
+  "point_inside_footprint": true,
+  "class_counts_in_fp": {
+   "nodata": 0,
+   "ground": 62960,
+   "structure": 3025,
+   "vegetation": 2511
+  },
+  "class_counts_all": {
+   "nodata": 0,
+   "ground": 170314,
+   "structure": 5751,
+   "vegetation": 9101
+  },
+  "ndsm_range": [
+   -0.34,
+   69.01
+  ],
+  "ground_range_odn": [
+   0.1,
+   4.56
+  ],
+  "nan_dsm": 0,
+  "nan_dtm": 0,
+  "structure_in_fp_h": {
+   "5": 1.06,
+   "25": 1.34,
+   "50": 2.02,
+   "75": 2.94,
+   "95": 5.38,
+   "99": 6.01,
+   "max": 10.21
+  },
+  "structure_in_fp_bins": {
+   "1-3": 2280,
+   "3-4": 207,
+   "4-8": 537,
+   "8-10": 0,
+   "10-15": 1,
+   "15-25": 0,
+   "25+": 0
+  },
+  "structure_outside_fp_h50_p95": [
+   1.93,
+   3.87
+  ],
+  "vegetation_in_fp_h": {
+   "5": 1.18,
+   "25": 2.1,
+   "50": 3.22,
+   "75": 4.24,
+   "95": 6.61,
+   "99": 7.41,
+   "max": 10.86
+  },
+  "vegetation_in_fp_bins": {
+   "1-3": 1118,
+   "3-4": 633,
+   "4-8": 742,
+   "8-10": 16,
+   "10-15": 2,
+   "15-25": 0,
+   "25+": 0
+  },
+  "vegetation_outside_fp_h50_p95": [
+   3.32,
+   10.7
+  ],
+  "above_1m_in_fp_cells": 5547,
+  "structure_blobs_in_fp": 95,
+  "structure_blobs_top": [
+   {
+    "cells": 314,
+    "h50": 2.5,
+    "h95": 2.59,
+    "hmax": 3.46,
+    "rows": [
+     143,
+     181
+    ],
+    "cols": [
+     269,
+     289
+    ],
+    "w_m": 20,
+    "h_m": 38
+   },
+   {
+    "cells": 283,
+    "h50": 1.11,
+    "h95": 2.09,
+    "hmax": 2.67,
+    "rows": [
+     334,
+     366
+    ],
+    "cols": [
+     63,
+     96
+    ],
+    "w_m": 33,
+    "h_m": 32
+   },
+   {
+    "cells": 232,
+    "h50": 5.35,
+    "h95": 6.06,
+    "hmax": 6.16,
+    "rows": [
+     148,
+     171
+    ],
+    "cols": [
+     117,
+     140
+    ],
+    "w_m": 23,
+    "h_m": 23
+   },
+   {
+    "cells": 203,
+    "h50": 4.65,
+    "h95": 5.67,
+    "hmax": 5.81,
+    "rows": [
+     276,
+     300
+    ],
+    "cols": [
+     67,
+     87
+    ],
+    "w_m": 20,
+    "h_m": 24
+   },
+   {
+    "cells": 124,
+    "h50": 1.45,
+    "h95": 2.15,
+    "hmax": 2.28,
+    "rows": [
+     389,
+     406
+    ],
+    "cols": [
+     96,
+     114
+    ],
+    "w_m": 18,
+    "h_m": 17
+   },
+   {
+    "cells": 108,
+    "h50": 2.5,
+    "h95": 2.58,
+    "hmax": 2.61,
+    "rows": [
+     167,
+     181
+    ],
+    "cols": [
+     251,
+     265
+    ],
+    "w_m": 14,
+    "h_m": 14
+   },
+   {
+    "cells": 108,
+    "h50": 1.46,
+    "h95": 2.19,
+    "hmax": 2.24,
+    "rows": [
+     357,
+     375
+    ],
+    "cols": [
+     50,
+     62
+    ],
+    "w_m": 12,
+    "h_m": 18
+   },
+   {
+    "cells": 100,
+    "h50": 1.23,
+    "h95": 2.57,
+    "hmax": 2.62,
+    "rows": [
+     374,
+     388
+    ],
+    "cols": [
+     75,
+     90
+    ],
+    "w_m": 15,
+    "h_m": 14
+   },
+   {
+    "cells": 78,
+    "h50": 1.43,
+    "h95": 1.77,
+    "hmax": 1.97,
+    "rows": [
+     384,
+     397
+    ],
+    "cols": [
+     68,
+     81
+    ],
+    "w_m": 13,
+    "h_m": 13
+   },
+   {
+    "cells": 77,
+    "h50": 4.13,
+    "h95": 4.7,
+    "hmax": 4.72,
+    "rows": [
+     268,
+     282
+    ],
+    "cols": [
+     57,
+     74
+    ],
+    "w_m": 17,
+    "h_m": 14
+   },
+   {
+    "cells": 74,
+    "h50": 1.64,
+    "h95": 1.76,
+    "hmax": 1.86,
+    "rows": [
+     188,
+     199
+    ],
+    "cols": [
+     242,
+     253
+    ],
+    "w_m": 11,
+    "h_m": 11
+   },
+   {
+    "cells": 66,
+    "h50": 3.19,
+    "h95": 3.47,
+    "hmax": 3.58,
+    "rows": [
+     270,
+     281
+    ],
+    "cols": [
+     161,
+     173
+    ],
+    "w_m": 12,
+    "h_m": 11
+   },
+   {
+    "cells": 38,
+    "h50": 1.41,
+    "h95": 1.82,
+    "hmax": 1.84,
+    "rows": [
+     184,
+     193
+    ],
+    "cols": [
+     332,
+     345
+    ],
+    "w_m": 13,
+    "h_m": 9
+   },
+   {
+    "cells": 37,
+    "h50": 2.41,
+    "h95": 2.57,
+    "hmax": 2.58,
+    "rows": [
+     140,
+     149
+    ],
+    "cols": [
+     284,
+     292
+    ],
+    "w_m": 8,
+    "h_m": 9
+   },
+   {
+    "cells": 37,
+    "h50": 3.95,
+    "h95": 4.5,
+    "hmax": 4.55,
+    "rows": [
+     343,
+     353
+    ],
+    "cols": [
+     172,
+     183
+    ],
+    "w_m": 11,
+    "h_m": 10
+   }
+  ],
+  "vegetation_blobs_in_fp": 58,
+  "vegetation_blobs_top": [
+   {
+    "cells": 1197,
+    "h50": 3.17,
+    "h95": 6.76,
+    "hmax": 7.32,
+    "rows": [
+     85,
+     169
+    ],
+    "cols": [
+     162,
+     239
+    ],
+    "w_m": 77,
+    "h_m": 84
+   },
+   {
+    "cells": 126,
+    "h50": 4.29,
+    "h95": 5.74,
+    "hmax": 6.15,
+    "rows": [
+     146,
+     174
+    ],
+    "cols": [
+     118,
+     143
+    ],
+    "w_m": 25,
+    "h_m": 28
+   },
+   {
+    "cells": 100,
+    "h50": 4.1,
+    "h95": 8.32,
+    "hmax": 8.7,
+    "rows": [
+     270,
+     286
+    ],
+    "cols": [
+     267,
+     282
+    ],
+    "w_m": 15,
+    "h_m": 16
+   },
+   {
+    "cells": 99,
+    "h50": 4.18,
+    "h95": 8.2,
+    "hmax": 8.67,
+    "rows": [
+     319,
+     336
+    ],
+    "cols": [
+     80,
+     95
+    ],
+    "w_m": 15,
+    "h_m": 17
+   },
+   {
+    "cells": 64,
+    "h50": 2.78,
+    "h95": 6.62,
+    "hmax": 6.89,
+    "rows": [
+     223,
+     236
+    ],
+    "cols": [
+     193,
+     208
+    ],
+    "w_m": 15,
+    "h_m": 13
+   },
+   {
+    "cells": 57,
+    "h50": 2.87,
+    "h95": 4.14,
+    "hmax": 4.24,
+    "rows": [
+     308,
+     318
+    ],
+    "cols": [
+     206,
+     218
+    ],
+    "w_m": 12,
+    "h_m": 10
+   },
+   {
+    "cells": 56,
+    "h50": 3.49,
+    "h95": 3.93,
+    "hmax": 4.19,
+    "rows": [
+     285,
+     302
+    ],
+    "cols": [
+     63,
+     79
+    ],
+    "w_m": 16,
+    "h_m": 17
+   },
+   {
+    "cells": 50,
+    "h50": 2.75,
+    "h95": 4.59,
+    "hmax": 4.61,
+    "rows": [
+     113,
+     124
+    ],
+    "cols": [
+     172,
+     184
+    ],
+    "w_m": 12,
+    "h_m": 11
+   },
+   {
+    "cells": 49,
+    "h50": 2.73,
+    "h95": 4.55,
+    "hmax": 4.59,
+    "rows": [
+     125,
+     137
+    ],
+    "cols": [
+     157,
+     169
+    ],
+    "w_m": 12,
+    "h_m": 12
+   },
+   {
+    "cells": 39,
+    "h50": 3.35,
+    "h95": 3.82,
+    "hmax": 3.87,
+    "rows": [
+     274,
+     284
+    ],
+    "cols": [
+     58,
+     72
+    ],
+    "w_m": 14,
+    "h_m": 10
+   },
+   {
+    "cells": 35,
+    "h50": 3.17,
+    "h95": 3.52,
+    "hmax": 3.79,
+    "rows": [
+     344,
+     355
+    ],
+    "cols": [
+     171,
+     183
+    ],
+    "w_m": 12,
+    "h_m": 11
+   },
+   {
+    "cells": 34,
+    "h50": 2.67,
+    "h95": 4.32,
+    "hmax": 4.59,
+    "rows": [
+     79,
+     87
+    ],
+    "cols": [
+     207,
+     217
+    ],
+    "w_m": 10,
+    "h_m": 8
+   },
+   {
+    "cells": 33,
+    "h50": 3.44,
+    "h95": 4.24,
+    "hmax": 4.31,
+    "rows": [
+     367,
+     375
+    ],
+    "cols": [
+     143,
+     151
+    ],
+    "w_m": 8,
+    "h_m": 8
+   },
+   {
+    "cells": 32,
+    "h50": 3.34,
+    "h95": 4.18,
+    "hmax": 4.45,
+    "rows": [
+     262,
+     270
+    ],
+    "cols": [
+     245,
+     253
+    ],
+    "w_m": 8,
+    "h_m": 8
+   },
+   {
+    "cells": 31,
+    "h50": 3.65,
+    "h95": 4.21,
+    "hmax": 4.31,
+    "rows": [
+     320,
+     328
+    ],
+    "cols": [
+     126,
+     134
+    ],
+    "w_m": 8,
+    "h_m": 8
+   }
+  ],
+  "transformer_sized_blobs": [
+   {
+    "cells": 232,
+    "h50": 5.35,
+    "h95": 6.06,
+    "hmax": 6.16,
+    "rows": [
+     148,
+     171
+    ],
+    "cols": [
+     117,
+     140
+    ],
+    "w_m": 23,
+    "h_m": 23
+   },
+   {
+    "cells": 203,
+    "h50": 4.65,
+    "h95": 5.67,
+    "hmax": 5.81,
+    "rows": [
+     276,
+     300
+    ],
+    "cols": [
+     67,
+     87
+    ],
+    "w_m": 20,
+    "h_m": 24
+   },
+   {
+    "cells": 77,
+    "h50": 4.13,
+    "h95": 4.7,
+    "hmax": 4.72,
+    "rows": [
+     268,
+     282
+    ],
+    "cols": [
+     57,
+     74
+    ],
+    "w_m": 17,
+    "h_m": 14
+   },
+   {
+    "cells": 66,
+    "h50": 3.19,
+    "h95": 3.47,
+    "hmax": 3.58,
+    "rows": [
+     270,
+     281
+    ],
+    "cols": [
+     161,
+     173
+    ],
+    "w_m": 12,
+    "h_m": 11
+   },
+   {
+    "cells": 37,
+    "h50": 3.95,
+    "h95": 4.5,
+    "hmax": 4.55,
+    "rows": [
+     343,
+     353
+    ],
+    "cols": [
+     172,
+     183
+    ],
+    "w_m": 11,
+    "h_m": 10
+   },
+   {
+    "cells": 21,
+    "h50": 3.75,
+    "h95": 4.45,
+    "hmax": 4.45,
+    "rows": [
+     309,
+     316
+    ],
+    "cols": [
+     208,
+     216
+    ],
+    "w_m": 8,
+    "h_m": 7
+   },
+   {
+    "cells": 20,
+    "h50": 3.56,
+    "h95": 3.58,
+    "hmax": 3.59,
+    "rows": [
+     314,
+     318
+    ],
+    "cols": [
+     58,
+     66
+    ],
+    "w_m": 8,
+    "h_m": 4
+   }
+  ],
+  "building_sized_blobs": [
+   {
+    "cells": 314,
+    "h50": 2.5,
+    "h95": 2.59,
+    "hmax": 3.46,
+    "rows": [
+     143,
+     181
+    ],
+    "cols": [
+     269,
+     289
+    ],
+    "w_m": 20,
+    "h_m": 38
+   },
+   {
+    "cells": 283,
+    "h50": 1.11,
+    "h95": 2.09,
+    "hmax": 2.67,
+    "rows": [
+     334,
+     366
+    ],
+    "cols": [
+     63,
+     96
+    ],
+    "w_m": 33,
+    "h_m": 32
+   }
+  ]
+ },
+ "cleve-hill": {
+  "raster_wh": [
+   130,
+   139
+  ],
+  "footprint_cells": 4783,
+  "point_bng": [
+   604910.1,
+   164005.2
+  ],
+  "helmert_minus_manifest_m": [
+   2.14,
+   0.49
+  ],
+  "point_inside_footprint": true,
+  "class_counts_in_fp": {
+   "nodata": 0,
+   "ground": 3488,
+   "structure": 717,
+   "vegetation": 578
+  },
+  "class_counts_all": {
+   "nodata": 0,
+   "ground": 15288,
+   "structure": 1454,
+   "vegetation": 1328
+  },
+  "ndsm_range": [
+   -0.69,
+   37.14
+  ],
+  "ground_range_odn": [
+   0.8,
+   9.59
+  ],
+  "nan_dsm": 0,
+  "nan_dtm": 0,
+  "structure_in_fp_h": {
+   "5": 1.27,
+   "25": 10.22,
+   "50": 10.47,
+   "75": 10.71,
+   "95": 10.9,
+   "99": 10.97,
+   "max": 13.77
+  },
+  "structure_in_fp_bins": {
+   "1-3": 155,
+   "3-4": 5,
+   "4-8": 7,
+   "8-10": 0,
+   "10-15": 550,
+   "15-25": 0,
+   "25+": 0
+  },
+  "structure_outside_fp_h50_p95": [
+   2.67,
+   8.33
+  ],
+  "vegetation_in_fp_h": {
+   "5": 1.33,
+   "25": 3.13,
+   "50": 5.5,
+   "75": 10.2,
+   "95": 12.48,
+   "99": 15.4,
+   "max": 15.55
+  },
+  "vegetation_in_fp_bins": {
+   "1-3": 136,
+   "3-4": 76,
+   "4-8": 147,
+   "8-10": 49,
+   "10-15": 158,
+   "15-25": 12,
+   "25+": 0
+  },
+  "vegetation_outside_fp_h50_p95": [
+   4.03,
+   8.58
+  ],
+  "above_1m_in_fp_cells": 1297,
+  "structure_blobs_in_fp": 14,
+  "structure_blobs_top": [
+   {
+    "cells": 547,
+    "h50": 10.58,
+    "h95": 10.92,
+    "hmax": 11.25,
+    "rows": [
+     66,
+     102
+    ],
+    "cols": [
+     55,
+     81
+    ],
+    "w_m": 26,
+    "h_m": 36
+   },
+   {
+    "cells": 11,
+    "h50": 1.8,
+    "h95": 2.23,
+    "hmax": 2.26,
+    "rows": [
+     80,
+     91
+    ],
+    "cols": [
+     38,
+     42
+    ],
+    "w_m": 4,
+    "h_m": 11
+   },
+   {
+    "cells": 7,
+    "h50": 1.37,
+    "h95": 2.16,
+    "hmax": 2.26,
+    "rows": [
+     36,
+     39
+    ],
+    "cols": [
+     49,
+     56
+    ],
+    "w_m": 7,
+    "h_m": 3
+   },
+   {
+    "cells": 6,
+    "h50": 1.27,
+    "h95": 1.65,
+    "hmax": 1.71,
+    "rows": [
+     31,
+     33
+    ],
+    "cols": [
+     66,
+     72
+    ],
+    "w_m": 6,
+    "h_m": 2
+   },
+   {
+    "cells": 6,
+    "h50": 1.48,
+    "h95": 2.21,
+    "hmax": 2.31,
+    "rows": [
+     107,
+     108
+    ],
+    "cols": [
+     49,
+     55
+    ],
+    "w_m": 6,
+    "h_m": 1
+   },
+   {
+    "cells": 5,
+    "h50": 1.54,
+    "h95": 1.89,
+    "hmax": 1.92,
+    "rows": [
+     27,
+     30
+    ],
+    "cols": [
+     78,
+     83
+    ],
+    "w_m": 5,
+    "h_m": 3
+   },
+   {
+    "cells": 5,
+    "h50": 1.3,
+    "h95": 1.89,
+    "hmax": 1.97,
+    "rows": [
+     29,
+     31
+    ],
+    "cols": [
+     73,
+     77
+    ],
+    "w_m": 4,
+    "h_m": 2
+   },
+   {
+    "cells": 5,
+    "h50": 1.16,
+    "h95": 1.79,
+    "hmax": 1.87,
+    "rows": [
+     34,
+     36
+    ],
+    "cols": [
+     57,
+     62
+    ],
+    "w_m": 5,
+    "h_m": 2
+   },
+   {
+    "cells": 5,
+    "h50": 1.66,
+    "h95": 2.03,
+    "hmax": 2.05,
+    "rows": [
+     90,
+     93
+    ],
+    "cols": [
+     94,
+     99
+    ],
+    "w_m": 5,
+    "h_m": 3
+   },
+   {
+    "cells": 5,
+    "h50": 1.11,
+    "h95": 1.66,
+    "hmax": 1.7,
+    "rows": [
+     102,
+     105
+    ],
+    "cols": [
+     97,
+     99
+    ],
+    "w_m": 2,
+    "h_m": 3
+   },
+   {
+    "cells": 5,
+    "h50": 1.98,
+    "h95": 2.03,
+    "hmax": 2.05,
+    "rows": [
+     111,
+     112
+    ],
+    "cols": [
+     83,
+     88
+    ],
+    "w_m": 5,
+    "h_m": 1
+   },
+   {
+    "cells": 4,
+    "h50": 2.12,
+    "h95": 2.2,
+    "hmax": 2.2,
+    "rows": [
+     57,
+     60
+    ],
+    "cols": [
+     72,
+     74
+    ],
+    "w_m": 2,
+    "h_m": 3
+   },
+   {
+    "cells": 4,
+    "h50": 1.81,
+    "h95": 2.09,
+    "hmax": 2.1,
+    "rows": [
+     58,
+     62
+    ],
+    "cols": [
+     31,
+     33
+    ],
+    "w_m": 2,
+    "h_m": 4
+   },
+   {
+    "cells": 4,
+    "h50": 1.52,
+    "h95": 1.62,
+    "hmax": 1.63,
+    "rows": [
+     112,
+     113
+    ],
+    "cols": [
+     94,
+     98
+    ],
+    "w_m": 4,
+    "h_m": 1
+   }
+  ],
+  "vegetation_blobs_in_fp": 14,
+  "vegetation_blobs_top": [
+   {
+    "cells": 189,
+    "h50": 6.06,
+    "h95": 11.11,
+    "hmax": 11.27,
+    "rows": [
+     60,
+     89
+    ],
+    "cols": [
+     52,
+     82
+    ],
+    "w_m": 30,
+    "h_m": 29
+   },
+   {
+    "cells": 106,
+    "h50": 6.86,
+    "h95": 14.93,
+    "hmax": 15.55,
+    "rows": [
+     35,
+     58
+    ],
+    "cols": [
+     71,
+     86
+    ],
+    "w_m": 15,
+    "h_m": 23
+   },
+   {
+    "cells": 80,
+    "h50": 5.4,
+    "h95": 15.39,
+    "hmax": 15.54,
+    "rows": [
+     46,
+     68
+    ],
+    "cols": [
+     42,
+     53
+    ],
+    "w_m": 11,
+    "h_m": 22
+   },
+   {
+    "cells": 54,
+    "h50": 10.15,
+    "h95": 10.95,
+    "hmax": 11.04,
+    "rows": [
+     84,
+     104
+    ],
+    "cols": [
+     57,
+     68
+    ],
+    "w_m": 11,
+    "h_m": 20
+   },
+   {
+    "cells": 38,
+    "h50": 3.06,
+    "h95": 5.05,
+    "hmax": 6.89,
+    "rows": [
+     53,
+     65
+    ],
+    "cols": [
+     55,
+     64
+    ],
+    "w_m": 9,
+    "h_m": 12
+   },
+   {
+    "cells": 33,
+    "h50": 10.14,
+    "h95": 10.98,
+    "hmax": 11.12,
+    "rows": [
+     90,
+     100
+    ],
+    "cols": [
+     74,
+     84
+    ],
+    "w_m": 10,
+    "h_m": 10
+   },
+   {
+    "cells": 20,
+    "h50": 3.25,
+    "h95": 4.15,
+    "hmax": 4.17,
+    "rows": [
+     88,
+     95
+    ],
+    "cols": [
+     50,
+     54
+    ],
+    "w_m": 4,
+    "h_m": 7
+   },
+   {
+    "cells": 11,
+    "h50": 2.78,
+    "h95": 3.62,
+    "hmax": 3.65,
+    "rows": [
+     48,
+     52
+    ],
+    "cols": [
+     54,
+     59
+    ],
+    "w_m": 5,
+    "h_m": 4
+   },
+   {
+    "cells": 6,
+    "h50": 2.23,
+    "h95": 5.74,
+    "hmax": 6.27,
+    "rows": [
+     54,
+     57
+    ],
+    "cols": [
+     71,
+     74
+    ],
+    "w_m": 3,
+    "h_m": 3
+   },
+   {
+    "cells": 5,
+    "h50": 3.12,
+    "h95": 5.72,
+    "hmax": 6.34,
+    "rows": [
+     49,
+     51
+    ],
+    "cols": [
+     69,
+     72
+    ],
+    "w_m": 3,
+    "h_m": 2
+   },
+   {
+    "cells": 5,
+    "h50": 4.67,
+    "h95": 8.67,
+    "hmax": 9.04,
+    "rows": [
+     54,
+     56
+    ],
+    "cols": [
+     30,
+     33
+    ],
+    "w_m": 3,
+    "h_m": 2
+   },
+   {
+    "cells": 4,
+    "h50": 2.19,
+    "h95": 6.82,
+    "hmax": 7.57,
+    "rows": [
+     44,
+     46
+    ],
+    "cols": [
+     67,
+     70
+    ],
+    "w_m": 3,
+    "h_m": 2
+   },
+   {
+    "cells": 4,
+    "h50": 5.96,
+    "h95": 11.34,
+    "hmax": 11.86,
+    "rows": [
+     48,
+     50
+    ],
+    "cols": [
+     89,
+     91
+    ],
+    "w_m": 2,
+    "h_m": 2
+   },
+   {
+    "cells": 4,
+    "h50": 10.41,
+    "h95": 10.91,
+    "hmax": 10.92,
+    "rows": [
+     99,
+     101
+    ],
+    "cols": [
+     71,
+     73
+    ],
+    "w_m": 2,
+    "h_m": 2
+   }
+  ],
+  "transformer_sized_blobs": [],
+  "building_sized_blobs": [
+   {
+    "cells": 547,
+    "h50": 10.58,
+    "h95": 10.92,
+    "hmax": 11.25,
+    "rows": [
+     66,
+     102
+    ],
+    "cols": [
+     55,
+     81
+    ],
+    "w_m": 26,
+    "h_m": 36
+   }
+  ]
+ },
+ "thorpe-marsh": {
+  "raster_wh": [
+   257,
+   238
+  ],
+  "footprint_cells": 27527,
+  "point_bng": [
+   460392.0,
+   409154.7
+  ],
+  "helmert_minus_manifest_m": [
+   -0.3,
+   2.22
+  ],
+  "point_inside_footprint": true,
+  "class_counts_in_fp": {
+   "nodata": 0,
+   "ground": 21407,
+   "structure": 3129,
+   "vegetation": 2991
+  },
+  "class_counts_all": {
+   "nodata": 0,
+   "ground": 45586,
+   "structure": 5460,
+   "vegetation": 10120
+  },
+  "ndsm_range": [
+   -0.17,
+   47.37
+  ],
+  "ground_range_odn": [
+   3.2,
+   7.99
+  ],
+  "nan_dsm": 0,
+  "nan_dtm": 0,
+  "structure_in_fp_h": {
+   "5": 1.23,
+   "25": 2.55,
+   "50": 5.75,
+   "75": 8.07,
+   "95": 8.54,
+   "99": 8.67,
+   "max": 10.23
+  },
+  "structure_in_fp_bins": {
+   "1-3": 853,
+   "3-4": 85,
+   "4-8": 1299,
+   "8-10": 891,
+   "10-15": 1,
+   "15-25": 0,
+   "25+": 0
+  },
+  "structure_outside_fp_h50_p95": [
+   3.29,
+   4.41
+  ],
+  "vegetation_in_fp_h": {
+   "5": 1.24,
+   "25": 2.31,
+   "50": 4.23,
+   "75": 6.3,
+   "95": 8.1,
+   "99": 10.53,
+   "max": 14.86
+  },
+  "vegetation_in_fp_bins": {
+   "1-3": 1047,
+   "3-4": 352,
+   "4-8": 1426,
+   "8-10": 126,
+   "10-15": 40,
+   "15-25": 0,
+   "25+": 0
+  },
+  "vegetation_outside_fp_h50_p95": [
+   4.11,
+   11.28
+  ],
+  "above_1m_in_fp_cells": 6127,
+  "structure_blobs_in_fp": 86,
+  "structure_blobs_top": [
+   {
+    "cells": 536,
+    "h50": 8.21,
+    "h95": 8.58,
+    "hmax": 8.68,
+    "rows": [
+     68,
+     128
+    ],
+    "cols": [
+     31,
+     50
+    ],
+    "w_m": 19,
+    "h_m": 60
+   },
+   {
+    "cells": 343,
+    "h50": 5.17,
+    "h95": 6.64,
+    "hmax": 6.81,
+    "rows": [
+     65,
+     93
+    ],
+    "cols": [
+     49,
+     66
+    ],
+    "w_m": 17,
+    "h_m": 28
+   },
+   {
+    "cells": 313,
+    "h50": 8.18,
+    "h95": 8.61,
+    "hmax": 8.73,
+    "rows": [
+     146,
+     175
+    ],
+    "cols": [
+     78,
+     93
+    ],
+    "w_m": 15,
+    "h_m": 29
+   },
+   {
+    "cells": 303,
+    "h50": 7.23,
+    "h95": 8.12,
+    "hmax": 8.19,
+    "rows": [
+     186,
+     207
+    ],
+    "cols": [
+     63,
+     84
+    ],
+    "w_m": 21,
+    "h_m": 21
+   },
+   {
+    "cells": 282,
+    "h50": 8.26,
+    "h95": 8.7,
+    "hmax": 8.79,
+    "rows": [
+     98,
+     125
+    ],
+    "cols": [
+     57,
+     72
+    ],
+    "w_m": 15,
+    "h_m": 27
+   },
+   {
+    "cells": 104,
+    "h50": 5.02,
+    "h95": 5.42,
+    "hmax": 5.48,
+    "rows": [
+     181,
+     202
+    ],
+    "cols": [
+     88,
+     97
+    ],
+    "w_m": 9,
+    "h_m": 21
+   },
+   {
+    "cells": 95,
+    "h50": 4.88,
+    "h95": 5.13,
+    "hmax": 5.19,
+    "rows": [
+     166,
+     185
+    ],
+    "cols": [
+     60,
+     68
+    ],
+    "w_m": 8,
+    "h_m": 19
+   },
+   {
+    "cells": 50,
+    "h50": 1.59,
+    "h95": 1.77,
+    "hmax": 1.81,
+    "rows": [
+     75,
+     116
+    ],
+    "cols": [
+     26,
+     34
+    ],
+    "w_m": 8,
+    "h_m": 41
+   },
+   {
+    "cells": 43,
+    "h50": 5.73,
+    "h95": 5.86,
+    "hmax": 6.87,
+    "rows": [
+     82,
+     94
+    ],
+    "cols": [
+     190,
+     197
+    ],
+    "w_m": 7,
+    "h_m": 12
+   },
+   {
+    "cells": 42,
+    "h50": 7.11,
+    "h95": 7.29,
+    "hmax": 7.3,
+    "rows": [
+     128,
+     137
+    ],
+    "cols": [
+     67,
+     74
+    ],
+    "w_m": 7,
+    "h_m": 9
+   },
+   {
+    "cells": 37,
+    "h50": 2.55,
+    "h95": 2.62,
+    "hmax": 2.64,
+    "rows": [
+     51,
+     56
+    ],
+    "cols": [
+     129,
+     142
+    ],
+    "w_m": 13,
+    "h_m": 5
+   },
+   {
+    "cells": 34,
+    "h50": 2.55,
+    "h95": 2.59,
+    "hmax": 2.63,
+    "rows": [
+     86,
+     92
+    ],
+    "cols": [
+     142,
+     150
+    ],
+    "w_m": 8,
+    "h_m": 6
+   },
+   {
+    "cells": 34,
+    "h50": 6.98,
+    "h95": 7.24,
+    "hmax": 7.26,
+    "rows": [
+     135,
+     143
+    ],
+    "cols": [
+     82,
+     88
+    ],
+    "w_m": 6,
+    "h_m": 8
+   },
+   {
+    "cells": 33,
+    "h50": 4.96,
+    "h95": 5.36,
+    "hmax": 5.6,
+    "rows": [
+     139,
+     152
+    ],
+    "cols": [
+     137,
+     141
+    ],
+    "w_m": 4,
+    "h_m": 13
+   },
+   {
+    "cells": 27,
+    "h50": 4.41,
+    "h95": 4.73,
+    "hmax": 5.31,
+    "rows": [
+     128,
+     138
+    ],
+    "cols": [
+     204,
+     208
+    ],
+    "w_m": 4,
+    "h_m": 10
+   }
+  ],
+  "vegetation_blobs_in_fp": 121,
+  "vegetation_blobs_top": [
+   {
+    "cells": 234,
+    "h50": 6.66,
+    "h95": 8.1,
+    "hmax": 8.74,
+    "rows": [
+     133,
+     177
+    ],
+    "cols": [
+     76,
+     97
+    ],
+    "w_m": 21,
+    "h_m": 44
+   },
+   {
+    "cells": 184,
+    "h50": 5.07,
+    "h95": 8.28,
+    "hmax": 10.54,
+    "rows": [
+     72,
+     96
+    ],
+    "cols": [
+     180,
+     201
+    ],
+    "w_m": 21,
+    "h_m": 24
+   },
+   {
+    "cells": 152,
+    "h50": 4.62,
+    "h95": 9.44,
+    "hmax": 11.3,
+    "rows": [
+     131,
+     153
+    ],
+    "cols": [
+     121,
+     140
+    ],
+    "w_m": 19,
+    "h_m": 22
+   },
+   {
+    "cells": 126,
+    "h50": 7.55,
+    "h95": 8.24,
+    "hmax": 8.7,
+    "rows": [
+     102,
+     130
+    ],
+    "cols": [
+     35,
+     52
+    ],
+    "w_m": 17,
+    "h_m": 28
+   },
+   {
+    "cells": 108,
+    "h50": 4.38,
+    "h95": 5.52,
+    "hmax": 5.58,
+    "rows": [
+     179,
+     204
+    ],
+    "cols": [
+     87,
+     100
+    ],
+    "w_m": 13,
+    "h_m": 25
+   },
+   {
+    "cells": 99,
+    "h50": 4.45,
+    "h95": 9.06,
+    "hmax": 11.3,
+    "rows": [
+     160,
+     175
+    ],
+    "cols": [
+     125,
+     144
+    ],
+    "w_m": 19,
+    "h_m": 15
+   },
+   {
+    "cells": 96,
+    "h50": 4.34,
+    "h95": 7.46,
+    "hmax": 9.94,
+    "rows": [
+     127,
+     145
+    ],
+    "cols": [
+     197,
+     213
+    ],
+    "w_m": 16,
+    "h_m": 18
+   },
+   {
+    "cells": 95,
+    "h50": 7.44,
+    "h95": 7.79,
+    "hmax": 7.92,
+    "rows": [
+     68,
+     108
+    ],
+    "cols": [
+     41,
+     49
+    ],
+    "w_m": 8,
+    "h_m": 40
+   },
+   {
+    "cells": 91,
+    "h50": 4.62,
+    "h95": 7.58,
+    "hmax": 8.16,
+    "rows": [
+     176,
+     195
+    ],
+    "cols": [
+     61,
+     78
+    ],
+    "w_m": 17,
+    "h_m": 19
+   },
+   {
+    "cells": 87,
+    "h50": 7.39,
+    "h95": 8.21,
+    "hmax": 8.62,
+    "rows": [
+     98,
+     128
+    ],
+    "cols": [
+     54,
+     66
+    ],
+    "w_m": 12,
+    "h_m": 30
+   },
+   {
+    "cells": 86,
+    "h50": 6.9,
+    "h95": 8.33,
+    "hmax": 8.63,
+    "rows": [
+     96,
+     125
+    ],
+    "cols": [
+     63,
+     75
+    ],
+    "w_m": 12,
+    "h_m": 29
+   },
+   {
+    "cells": 83,
+    "h50": 4.04,
+    "h95": 7.03,
+    "hmax": 7.33,
+    "rows": [
+     126,
+     139
+    ],
+    "cols": [
+     60,
+     76
+    ],
+    "w_m": 16,
+    "h_m": 13
+   },
+   {
+    "cells": 82,
+    "h50": 6.6,
+    "h95": 7.96,
+    "hmax": 8.21,
+    "rows": [
+     185,
+     207
+    ],
+    "cols": [
+     73,
+     87
+    ],
+    "w_m": 14,
+    "h_m": 22
+   },
+   {
+    "cells": 65,
+    "h50": 4.56,
+    "h95": 9.99,
+    "hmax": 11.34,
+    "rows": [
+     153,
+     166
+    ],
+    "cols": [
+     163,
+     177
+    ],
+    "w_m": 14,
+    "h_m": 13
+   },
+   {
+    "cells": 64,
+    "h50": 4.27,
+    "h95": 8.98,
+    "hmax": 10.31,
+    "rows": [
+     129,
+     143
+    ],
+    "cols": [
+     185,
+     196
+    ],
+    "w_m": 11,
+    "h_m": 14
+   }
+  ],
+  "transformer_sized_blobs": [
+   {
+    "cells": 104,
+    "h50": 5.02,
+    "h95": 5.42,
+    "hmax": 5.48,
+    "rows": [
+     181,
+     202
+    ],
+    "cols": [
+     88,
+     97
+    ],
+    "w_m": 9,
+    "h_m": 21
+   },
+   {
+    "cells": 95,
+    "h50": 4.88,
+    "h95": 5.13,
+    "hmax": 5.19,
+    "rows": [
+     166,
+     185
+    ],
+    "cols": [
+     60,
+     68
+    ],
+    "w_m": 8,
+    "h_m": 19
+   },
+   {
+    "cells": 43,
+    "h50": 5.73,
+    "h95": 5.86,
+    "hmax": 6.87,
+    "rows": [
+     82,
+     94
+    ],
+    "cols": [
+     190,
+     197
+    ],
+    "w_m": 7,
+    "h_m": 12
+   },
+   {
+    "cells": 42,
+    "h50": 7.11,
+    "h95": 7.29,
+    "hmax": 7.3,
+    "rows": [
+     128,
+     137
+    ],
+    "cols": [
+     67,
+     74
+    ],
+    "w_m": 7,
+    "h_m": 9
+   },
+   {
+    "cells": 34,
+    "h50": 6.98,
+    "h95": 7.24,
+    "hmax": 7.26,
+    "rows": [
+     135,
+     143
+    ],
+    "cols": [
+     82,
+     88
+    ],
+    "w_m": 6,
+    "h_m": 8
+   },
+   {
+    "cells": 33,
+    "h50": 4.96,
+    "h95": 5.36,
+    "hmax": 5.6,
+    "rows": [
+     139,
+     152
+    ],
+    "cols": [
+     137,
+     141
+    ],
+    "w_m": 4,
+    "h_m": 13
+   },
+   {
+    "cells": 27,
+    "h50": 4.41,
+    "h95": 4.73,
+    "hmax": 5.31,
+    "rows": [
+     128,
+     138
+    ],
+    "cols": [
+     204,
+     208
+    ],
+    "w_m": 4,
+    "h_m": 10
+   },
+   {
+    "cells": 20,
+    "h50": 3.25,
+    "h95": 3.32,
+    "hmax": 3.33,
+    "rows": [
+     110,
+     115
+    ],
+    "cols": [
+     150,
+     156
+    ],
+    "w_m": 6,
+    "h_m": 5
+   },
+   {
+    "cells": 18,
+    "h50": 4.53,
+    "h95": 4.58,
+    "hmax": 4.58,
+    "rows": [
+     55,
+     59
+    ],
+    "cols": [
+     80,
+     86
+    ],
+    "w_m": 6,
+    "h_m": 4
+   }
+  ],
+  "building_sized_blobs": [
+   {
+    "cells": 536,
+    "h50": 8.21,
+    "h95": 8.58,
+    "hmax": 8.68,
+    "rows": [
+     68,
+     128
+    ],
+    "cols": [
+     31,
+     50
+    ],
+    "w_m": 19,
+    "h_m": 60
+   },
+   {
+    "cells": 343,
+    "h50": 5.17,
+    "h95": 6.64,
+    "hmax": 6.81,
+    "rows": [
+     65,
+     93
+    ],
+    "cols": [
+     49,
+     66
+    ],
+    "w_m": 17,
+    "h_m": 28
+   },
+   {
+    "cells": 313,
+    "h50": 8.18,
+    "h95": 8.61,
+    "hmax": 8.73,
+    "rows": [
+     146,
+     175
+    ],
+    "cols": [
+     78,
+     93
+    ],
+    "w_m": 15,
+    "h_m": 29
+   },
+   {
+    "cells": 303,
+    "h50": 7.23,
+    "h95": 8.12,
+    "hmax": 8.19,
+    "rows": [
+     186,
+     207
+    ],
+    "cols": [
+     63,
+     84
+    ],
+    "w_m": 21,
+    "h_m": 21
+   },
+   {
+    "cells": 282,
+    "h50": 8.26,
+    "h95": 8.7,
+    "hmax": 8.79,
+    "rows": [
+     98,
+     125
+    ],
+    "cols": [
+     57,
+     72
+    ],
+    "w_m": 15,
+    "h_m": 27
+   }
+  ]
+ }
+}
