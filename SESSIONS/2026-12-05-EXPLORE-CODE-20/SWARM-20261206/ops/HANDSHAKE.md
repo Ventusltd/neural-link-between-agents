@@ -44,3 +44,11 @@ Nothing that changes shared state happens before READY.
 - **Consent.** The owner's consent counts only in the chat he gave it in. A relayed yes is never consent, so the chat that has the yes does the action.
 - **Heartbeat.** While active, each side writes a heartbeat line at least every 30 minutes: "[HB OLD 11:30Z] doing: ...". LIA-1 reports a stale NEW heartbeat to OLD and does nothing else about it.
 - **Conflicts.** The claim holder proceeds, and anything still contested goes to the owner.
+
+## Amendment, 2026-12-07T11:04Z: test-branch pushes by a non-holder
+
+A chat that doesn't hold WP01 may push a cosmic branch named test/<chat>-<topic> only under an accepted CLAIM naming that branch. Never main, never a tag, never a deletion. One drone-view-browser run at a time, never cancelling another, with run ids posted. This is safe for main because drone-view-browser.yml:107 groups by event and ref, and explore-code.yml:23 runs only on main. Pushes to main and pointer moves stay with the WP01 holder.
+
+## Amendment, 2026-12-07T11:04Z: append-only files
+
+HANDOVER-STATUS.md, RELAY-TO-OLD-CHAT.md, LIVE-LOG.md and PUSH-LOG.md are written with `neural.py append <dest> "<text>"` (or --file). It reads and extends the file under the lock after the pull. Never use put --replace on them, because a stale copy can silently drop another writer's lines. A chat outside the old workspace uses plain git: pull --rebase, append at the end, commit, push, and on a conflict keep both sides.
