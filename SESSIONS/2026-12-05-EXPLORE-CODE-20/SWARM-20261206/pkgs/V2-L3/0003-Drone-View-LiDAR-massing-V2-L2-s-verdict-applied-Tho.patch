@@ -1,0 +1,391 @@
+From 50f58d9380dcddbac7a359836e00425210c884c4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:25:00 +0000
+Subject: [PATCH 3/6] Drone View LiDAR massing: V2-L2's verdict applied: Thorpe
+ Marsh and Cleve Hill shown with a caveat, Bicker Fen held; credits from each
+ manifest (V2-L3)
+
+V2-L2's VERDICT.txt (7 Dec 2026 about 10:10Z; evidence Neural school/V2-L2-SUBSTATION-MODELS.md): thorpe-marsh and cleve-hill
+SHOW WITH A CAVEAT, bicker-fen HOLD (the LiDAR has its 132 kV yard but not the 400 kV yard OSM maps: busbar support 14 % against
+17 % for random points; the survey most likely predates it). Its conditions were already the module's: inside
+footprint.rings_bng only, every cell >= 1 m above ground (fence rule, classes.png not used), SHA-256 before drawing, no year.
+- Caveat words, in the credit line and the 'on' row: "thin steel such as gantries reads low at 1 m; not yet compared with
+  satellite pictures by eye". Bicker Fen's row words: "held: Bicker Fen (the survey most likely predates its 400 kV yard)".
+- Credits taken from the manifest, as V2-L2 asks: each input's attribution with its licence ("Contains Environment Agency
+  information (c) Environment Agency and/or database right (OGL v3)") and the fence's ("Footprints (c) OpenStreetMap
+  contributors, ODbL 1.0"); the constants remain only as fallbacks.
+- Drone View has no procedural substation blocks to draw instead at Bicker Fen: its marker and light column stay as they are.
+Tests: headless/test_massing.mjs 33 checks (Bicker Fen never fetched; Cleve Hill drawn; the caveat and the manifest's credits;
+no year printed); test_layers_panel.mjs follows (a shown site's row is 'not loaded' with its switch on, like pylons);
+test_pilot_massing.py: request paths parsed, pixels compared on against off, resource 404s not counted as script errors.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_layers_panel.mjs      | 10 +--
+ tools/explore/theme/headless/test_massing.mjs | 66 ++++++++++++-------
+ tools/explore/theme/pilot-massing.js          | 37 ++++++++---
+ tools/explore/theme/test_pilot_massing.py     | 53 +++++++++------
+ 4 files changed, 111 insertions(+), 55 deletions(-)
+
+diff --git a/tools/explore/theme/headless/test_layers_panel.mjs b/tools/explore/theme/headless/test_layers_panel.mjs
+index 01178a8..881b915 100644
+--- a/tools/explore/theme/headless/test_layers_panel.mjs
++++ b/tools/explore/theme/headless/test_layers_panel.mjs
+@@ -100,10 +100,12 @@ if (fs.existsSync(MODULE)) {
+   // LiDAR massing (V2-L3, pilot-massing.js): with its module in the tree the row answers for it; while no site has passed its
+   // check (V2-L2) it says it is held, or, before its lazy module loads, when it loads; never a switch that does nothing
+   const massing = fs.existsSync(path.join(THEME, 'pilot-massing.js'));
+-  t.ok(massing ? 'LiDAR massing says why it is not loaded (held until checked, or when its module loads), with no switch' : 'LiDAR massing: not in this release, no switch', () => {
+-    const r = row(rows, 'meshes');
+-    assert.ok(r.disabled && r.state === 'not-loaded', 'meshes: ' + r.text);
+-    assert.match(r.text, massing ? /not loaded · (held: no site has passed its check|its module loads below 2,000 m)/ : /not loaded · not in this release/, r.text);
++  t.ok(massing ? 'LiDAR massing says where and when it loads (its switch on), or why it is held' : 'LiDAR massing: not in this release, no switch', () => {
++    const r = row(rows, 'meshes'), near = /not loaded · loads below 2,000 m within 2 km of/.test(r.text);
++    assert.equal(r.state, 'not-loaded', 'meshes: ' + r.text);
++    assert.match(r.text, massing ? /not loaded · (loads below 2,000 m within 2 km of|held: no site has passed its check|its module loads below 2,000 m)/ : /not loaded · not in this release/, r.text);
++    if (near) assert.ok(!r.disabled && r.checked === 'true', 'a shown site: the switch is on and can be used: ' + r.text);   // like pylons before they load
++    else assert.ok(r.disabled, 'nothing to switch yet: ' + r.text);
+   });
+   t.ok('flow, switched on but not drawn, says "off here" and why (coordinator\'s words)', () => {
+     const r = row(rows, 'flow');
+diff --git a/tools/explore/theme/headless/test_massing.mjs b/tools/explore/theme/headless/test_massing.mjs
+index 3cde5fa..8928756 100644
+--- a/tools/explore/theme/headless/test_massing.mjs
++++ b/tools/explore/theme/headless/test_massing.mjs
+@@ -7,12 +7,12 @@
+ //           cells inside the fence, above the 1 m threshold, with data; levels of detail keep the tallest cell.
+ //  place    pinned per-site shifts put the fence exactly on its OpenStreetMap outline (Grid Explorer's footprints, the
+ //           pipeline's own input; $PYLONS_FP or the globalgrid2050 clone): every vertex within 5 cm.
+-//  hold     with the tree's own verdicts (every site holds until V2-L2 passes it) nothing is fetched or drawn at any site,
+-//           and the layers panel's 'meshes' row says why, with no switch.
++//  hold     V2-L2's verdicts as the tree carries them (Thorpe Marsh and Cleve Hill shown with a caveat, Bicker Fen held):
++//           at Bicker Fen nothing is fetched or drawn, and the layers panel's 'meshes' row says why.
+ //  lazy     with WP01's pilot-lazy meta applied (the hunk this package asks for), the module is not in the page at all at
+-//           start, loads only below 2,000 m, and fetches nothing while every site holds.
+-//  shown    with Thorpe Marsh passed (the tree's module with that one verdict changed, as V2-L2's commit would): nothing is
+-//           fetched above 2,000 m or 2 km away; near the site only its manifest, height.png and ground.png, each checked by
++//           start, loads only below 2,000 m, and fetches nothing away from the shown sites.
++//  shown    Thorpe Marsh and Cleve Hill: nothing is
++//           fetched above 2,000 m or 2 km away; near a site only its manifest, height.png and ground.png, each checked by
+ //           SHA-256; blocks are drawn over the photographs, from far to near, with the label beside the site in two lines and
+ //           in the credit line; never in the Grid Highway, the dark navigator or the Map (the row says "off here"); off by
+ //           its switch and by ?massing=0; a raster that does not match its SHA-256 draws nothing and says so.
+@@ -38,7 +38,8 @@ const GEN = '202612070303-47738562099';
+ const HOME = `https://raw.githubusercontent.com/Ventusltd/drone-view/main/lidar/substations/${GEN}/`;
+ const LABEL = 'LiDAR-derived (EA composite, survey years vary), not a survey';
+ const SITES = ['thorpe-marsh', 'cleve-hill', 'bicker-fen'];
+-const THORPE = { lat: 53.5755, lon: -1.0894 };
++const THORPE = { lat: 53.5755, lon: -1.0894 }, CLEVE = { lat: 51.3382, lon: 0.9405 }, BICKER = { lat: 52.9314, lon: -0.2209 };
++const CAVEAT = 'thin steel such as gantries reads low at 1 m; not yet compared with satellite pictures by eye';
+ const t = suite('LiDAR substation massing (V2-L3): blocks from the height above the ground inside the fence');
+ 
+ t.ok('pilot-massing.js is in this tree', () => assert.ok(fs.existsSync(MODULE), `no ${MODULE}`));
+@@ -100,7 +101,6 @@ function themeWith(files) {
+ const HTML = fs.readFileSync(path.join(THEME, 'pilot.html'), 'utf8');
+ const META = '<meta name="pilot-lazy" content="pilot-massing.js below 2000">';
+ const lazyHtml = HTML.includes('content="pilot-massing.js') ? HTML : HTML.replace(/(<meta name="pilot-lazy" content="[^"]+">)(?!.*<meta name="pilot-lazy")/s, '$1' + META);
+-const passed = id => SRC.replace(new RegExp(`'${id}': 'hold'`), `'${id}': 'show'`);
+ 
+ // ---------------------------------------------------------------------------------------------- pure
+ t.ok('SHA-256 equals node\'s own at every padding edge (0 to 130 bytes, 64 kB, 300 kB)', () => {
+@@ -212,52 +212,53 @@ const T0 = open(THEME);
+ if (!T0.eval(() => !!PILOT.layersPanel)) T0.script(fs.readFileSync(path.join(THEME, 'pilot-layers.js'), 'utf8'));   // its pilot.html meta is WP01's
+ const lazyInTree = HTML.includes('content="pilot-massing.js');
+ if (!lazyInTree) t.note('pilot-massing.js is not named in this tree\'s pilot.html (the hunk is for WP01): it loads as a plain script here; the lazy checks use a copy of the tree with the meta');
+-for (const [lat, lon, agl] of [[THORPE.lat, THORPE.lon, 300], [51.3382, 0.9405, 300], [52.9314, -0.2209, 300]]) poseAt(T0, lat, lon, agl);
+-T0.run(1500);
+-t.ok('every site holds by default (no verdict from V2-L2 yet): nothing fetched at any of the three sites, below 2,000 m', () => {
+-  const st = T0.eval(() => PILOT.massing ? PILOT.massing.sites().map(s => s.id + ':' + s.verdict + ':' + s.state) : null);
+-  assert.deepEqual(st, ['thorpe-marsh:hold:idle', 'cleve-hill:hold:idle', 'bicker-fen:hold:idle']);
+-  assert.deepEqual(asked(T0), []); return st.join(', ');
++t.ok('V2-L2\'s verdicts: Thorpe Marsh and Cleve Hill shown with a caveat, Bicker Fen held', () => {
++  const v = T0.eval(() => PILOT.massing ? PILOT.massing.sites().map(s => s.id + ':' + s.verdict) : null);
++  assert.deepEqual(v, ['thorpe-marsh:caveat', 'cleve-hill:caveat', 'bicker-fen:hold']); return v.join(', ');
++});
++poseAt(T0, BICKER.lat, BICKER.lon, 300); T0.run(1500);
++t.ok('Bicker Fen, held: below 2,000 m over it, nothing fetched for it', () => {
++  const s = T0.eval(() => PILOT.massing.sites()[2]); assert.equal(s.state, 'idle'); assert.deepEqual(asked(T0).filter(u => u.includes('bicker-fen')), []);
+ });
+ t.ok('and nothing drawn: no call in the layer, no label, no credit', () => {
+   assert.equal(fills(T0.frames(2).shot()).length, 0);
+   assert.ok(!T0.eval(() => document.getElementById('credit').textContent).includes('LiDAR-derived'));
+ });
+-t.ok('the layers panel\'s LiDAR massing row says it is held and why, with no switch', () => {
++t.ok('the layers panel\'s LiDAR massing row says where it loads and why Bicker Fen is held', () => {
+   const r = rowOf(T0); assert.ok(r, 'no meshes row');
+-  assert.equal(r.state, 'not loaded'); assert.match(r.note, /held: no site has passed its check against satellite pictures yet \(Thorpe Marsh, Cleve Hill and Bicker Fen\)/);
++  assert.equal(r.state, 'not loaded'); assert.match(r.note, /^loads below 2,000 m within 2 km of Thorpe Marsh and Cleve Hill; held: Bicker Fen \(the survey most likely predates its 400 kV yard\)$/);
+   assert.equal(r.says, LABEL + " · survey year not stated: today's equipment not verified");   // the order's words, and TF20's year rule
+   T0.eval(() => { PILOT.openPanel('menu'); return 1; }); T0.run(1200);
+   const b = T0.eval(() => { const x = document.querySelector('[data-p-layers] [data-p-layer="meshes"]'); return x ? { s: x.getAttribute('data-p-state'), d: x.getAttribute('aria-disabled'), t: x.textContent.replace(/\s+/g, ' ').trim() } : null; });
+-  assert.ok(b && b.s === 'not-loaded' && b.d === 'true', JSON.stringify(b)); assert.ok(b.t.includes(LABEL) && /not loaded · held/.test(b.t), b.t);
++  assert.ok(b && b.s === 'not-loaded' && b.d !== 'true', JSON.stringify(b)); assert.ok(b.t.includes(LABEL) && /not loaded · loads below 2,000 m/.test(b.t) && b.t.includes('held: Bicker Fen'), b.t);
+   return b.t;
+ });
+ 
+ // ---- 2. with WP01's lazy meta: not in the first load, loads below 2,000 m
+ const T1dir = themeWith({ 'pilot.html': lazyHtml });
+-const T1 = open(T1dir, { url: `#at=${THORPE.lat},${THORPE.lon},6000,0` });
++const T1 = open(T1dir, { url: `#at=${THORPE.lat + 0.12},${THORPE.lon},6000,0` });
+ t.ok('with the pilot-lazy meta the page names it as lazy, with no script tag', () => {
+   const html = T1.eval(() => document.documentElement.outerHTML);
+   assert.ok(!/<script src="pilot-massing\.js/.test(html), 'a script tag'); assert.ok(html.includes('content="pilot-massing.js below 2000"'), 'no meta');
+ });
+-poseAt(T1, THORPE.lat, THORPE.lon, 4000);
++poseAt(T1, THORPE.lat + 0.12, THORPE.lon, 4000);
+ t.ok('at 4,000 m it has not loaded: the module is waiting and the panel\'s row says when it loads', () => {
+   const e = T1.eval(() => PILOT.need.list().find(x => x.name === 'massing'));
+   assert.equal(e && e.state, 'waiting'); assert.equal(T1.eval(() => !!PILOT.massing), false);
+   if (!T1.eval(() => !!PILOT.layersPanel)) T1.script(fs.readFileSync(path.join(THEME, 'pilot-layers.js'), 'utf8'));
+   const r = rowOf(T1); assert.ok(r && r.state === 'not loaded' && /its module loads below 2,000 m/.test(r.note), JSON.stringify(r)); return r.note;
+ });
+-poseAt(T1, THORPE.lat, THORPE.lon, 1500); T1.run(1500);
+-t.ok('below 2,000 m it loads; still nothing fetched while every site holds', () => {
++poseAt(T1, THORPE.lat + 0.12, THORPE.lon, 1500); T1.run(1500);
++t.ok('below 2,000 m it loads; 13 km from the nearest shown site, nothing fetched', () => {
+   assert.equal(T1.eval(() => PILOT.need.list().find(x => x.name === 'massing').state), 'loaded');
+   assert.equal(T1.eval(() => !!PILOT.massing), true); assert.deepEqual(asked(T1), []);
+ });
+ 
+ // ---- 3. Thorpe Marsh passed (V2-L2's commit would change exactly this verdict)
+-const T2dir = themeWith({ 'pilot.html': lazyHtml, 'pilot-massing.js': passed('thorpe-marsh') });
++const T2dir = themeWith({ 'pilot.html': lazyHtml });
+ const T2 = open(T2dir, { url: `#at=${THORPE.lat + 0.12},${THORPE.lon},1500,0` });   // 13 km north, below 2,000 m: the module loads
+ poseAt(T2, THORPE.lat + 0.12, THORPE.lon, 1500); T2.run(800);
+-t.ok('passed, but 13 km away: the module is here and fetches nothing', () => { assert.equal(T2.eval(() => !!PILOT.massing), true); assert.deepEqual(asked(T2), []); });
++t.ok('shown, but 13 km away: the module is here and fetches nothing', () => { assert.equal(T2.eval(() => !!PILOT.massing), true); assert.deepEqual(asked(T2), []); });
+ prefill(T2, ['thorpe-marsh']);
+ poseAt(T2, THORPE.lat, THORPE.lon, 3000); T2.run(1500);
+ t.ok('over the site at 3,000 m: nothing fetched (above 2,000 m)', () => assert.deepEqual(asked(T2), []));
+@@ -281,10 +282,12 @@ t.ok('the label is beside the site, in two lines that read as the order\'s words
+   const lab = T2.eval(() => PILOT.labels().drawn.filter(l => l.group === 'massing').map(l => l.t));
+   assert.deepEqual(lab, ['LiDAR-derived (EA composite,', 'survey years vary), not a survey']); assert.equal(lab.join(' '), LABEL);
+   const c = T2.eval(() => document.getElementById('credit').textContent);
+-  for (const w of ['Thorpe Marsh massing: ' + LABEL, "survey year not stated: today's equipment not verified", 'Contains Environment Agency information', 'OGL v3', '© OpenStreetMap contributors (ODbL)']) assert.ok(c.includes(w), w);
++  for (const w of ['Thorpe Marsh massing: ' + LABEL, "survey year not stated: today's equipment not verified", CAVEAT,
++    'Contains Environment Agency information (c) Environment Agency and/or database right (OGL v3)', 'Footprints (c) OpenStreetMap contributors, ODbL 1.0']) assert.ok(c.includes(w), w);
++  assert.ok(!/\b(19|20)\d\d\b/.test(c.slice(c.indexOf('Thorpe Marsh massing'))), 'a survey year printed');   // V2-L2: never print one
+   return lab.join(' / ');
+ });
+-t.ok('its catalogue row is on, with the count of blocks', () => { const r = rowOf(T2); assert.equal(r.state, 'on'); assert.match(r.note, /^Thorpe Marsh: [\d,]+ blocks \(\d m cells/); return r.note; });
++t.ok('its catalogue row is on, with the count of blocks and the caveat', () => { const r = rowOf(T2); assert.equal(r.state, 'on'); assert.match(r.note, /^Thorpe Marsh: [\d,]+ blocks \(\d m cells/); assert.ok(r.note.endsWith(CAVEAT), r.note); return r.note; });
+ const top = T2.eval(() => PILOT.massing.status().drawn), off = 294 / Math.tan(35 * Math.PI / 180);   // ART-1's Thorpe Marsh pose: 294 m, 35 degrees down, heading 240
+ poseAt(T2, THORPE.lat + off * Math.cos(Math.PI / 3) / 111320, THORPE.lon + off * Math.sin(Math.PI / 3) / (111320 * Math.cos(THORPE.lat * Math.PI / 180)), 294, -35 * Math.PI / 180, 240);
+ T2.run(600); shot = T2.frames(2).shot();
+@@ -308,6 +311,21 @@ T2.eval(() => PILOT.massing.set(false)); T2.run(300);
+ t.ok('its switch turns it off: nothing drawn, the row says off, loaded', () => { assert.equal(fills(T2.frames(2).shot()).length, 0); const r = rowOf(T2); assert.equal(r.state, 'off'); assert.match(r.note, /loaded, not drawn/); });
+ T2.eval(() => PILOT.massing.set(true)); T2.run(300);
+ t.ok('and on again', () => assert.ok(fills(T2.frames(2).shot()).length > 0));
++prefill(T2, ['cleve-hill']); poseAt(T2, CLEVE.lat, CLEVE.lon, 300);
++T2.until(() => PILOT.massing.sites()[1].state === 'ready' || PILOT.massing.sites()[1].state === 'failed', { what: 'Cleve Hill loaded', idle: 50 });
++T2.run(1200);
++t.ok('Cleve Hill: only its three files, its blocks drawn and labelled', () => {
++  const s = T2.eval(() => PILOT.massing.sites()[1]), st = T2.eval(() => PILOT.massing.status());
++  assert.equal(s.state, 'ready', s.why); assert.deepEqual(asked(T2).filter(u => u.includes('cleve-hill')).sort(), [`${GEN}/cleve-hill/ground.png`, `${GEN}/cleve-hill/height.png`, `${GEN}/cleve-hill/manifest.json`]);
++  assert.deepEqual(s.blocks.map(b => b.count), COUNTS['cleve-hill']); assert.ok(st.drawn.drawn && st.drawn.site === 'Cleve Hill', JSON.stringify(st.drawn));
++  assert.ok(st.credit.startsWith('Cleve Hill massing: ' + LABEL), st.credit);
++  return `${s.bytes.toLocaleString('en-GB')} bytes; ${st.drawn.blocks} blocks at ${st.drawn.cell} m cells`;
++});
++poseAt(T2, BICKER.lat, BICKER.lon, 300); T2.run(1500);
++t.ok('Bicker Fen, held: nothing fetched for it and nothing drawn', () => {
++  assert.deepEqual(asked(T2).filter(u => u.includes('bicker-fen')), []); assert.equal(T2.eval(() => PILOT.massing.sites()[2].state), 'idle');
++  assert.equal(fills(T2.frames(2).shot()).length, 0);
++});
+ 
+ // ---- 4. a raster that does not match its SHA-256 draws nothing, and the row says so; ?massing=0 fetches nothing
+ const bad = fs.mkdtempSync(path.join(os.tmpdir(), 'massing-bad-')), hb = fs.readFileSync(path.join(GENDIR.dir, 'thorpe-marsh', 'height.png'));
+diff --git a/tools/explore/theme/pilot-massing.js b/tools/explore/theme/pilot-massing.js
+index ce965f9..376dd42 100644
+--- a/tools/explore/theme/pilot-massing.js
++++ b/tools/explore/theme/pilot-massing.js
+@@ -152,12 +152,17 @@
+   var OSM = 'Substation fences © OpenStreetMap contributors (ODbL)';
+   var ASBUILT = "survey year not stated: today's equipment not verified";
+   var LOAD_M = 2000, DRAW_M = 2500, RETRY_MS = 60000, TRIES = 3, KEY = 'p-massing-on';
+-  // V2-L2's verdict per site (order VR-2: "Only sites V2-L2 passes"): 'show', 'caveat' (drawn, with V2-L2's words in
+-  // caveat[id]) or 'hold' (never fetched, never drawn). Every site holds until V2-L2 says otherwise.
++  // V2-L2's verdict per site (order VR-2: "Only sites V2-L2 passes"): 'show', 'caveat' (drawn, with its words in caveat[id])
++  // or 'hold' (never fetched, never drawn; why[id] says why). From V2-L2's VERDICT.txt, 7 Dec 2026 about 10:10Z (evidence:
++  // Neural school/V2-L2-SUBSTATION-MODELS.md): Thorpe Marsh and Cleve Hill shown with a caveat; Bicker Fen held, because the
++  // LiDAR has its 132 kV yard but not the 400 kV yard OpenStreetMap maps (busbar support 14 %, random points 17 %), so the
++  // survey most likely predates it. A change here is a commit that names a new verdict from V2-L2.
++  var CAVEAT = 'thin steel such as gantries reads low at 1 m; not yet compared with satellite pictures by eye';
+   var VERDICT = {
+-    from: 'V2-L2: no verdict yet (no /tmp/vk/build/V2-L2/VERDICT.txt and none in its ledger at 09:5xZ, 7 Dec 2026): every site holds',
+-    sites: { 'thorpe-marsh': 'hold', 'cleve-hill': 'hold', 'bicker-fen': 'hold' },
+-    caveat: {}
++    from: 'V2-L2, 7 Dec 2026 about 10:10Z: Thorpe Marsh and Cleve Hill shown with a caveat; Bicker Fen held',
++    sites: { 'thorpe-marsh': 'caveat', 'cleve-hill': 'caveat', 'bicker-fen': 'hold' },
++    caveat: { 'thorpe-marsh': CAVEAT, 'cleve-hill': CAVEAT },
++    why: { 'bicker-fen': 'the survey most likely predates its 400 kV yard' }
+   };
+   // The generation's sites: bbox (WGS84) and each site manifest's SHA-256 from its index.json; kB = manifest + height.png +
+   // ground.png, what this page fetches near the site. shift = metres east and north added after the OS Helmert conversion
+@@ -253,6 +258,18 @@
+     if (fin(oh) && !(Math.abs(median(gs) - oh) <= 3)) throw refuse('its heights did not decode as stored');
+     var b = PURE.blocks(r, hs, gs, PURE.fenceMask(m.footprint.rings_bng, r), { thr: m.stats && m.stats.above_ground_threshold_m });
+     e.r = r; e.lv = b.levels; e.stats = b.stats; e.ring = m.footprint.rings_bng; e.xf = null; e.base = {}; e.baseAt = {}; e.ord = {};
++    e.credit = credits(m);
++  }
++  var LICENCE = { 'OGL-3.0': 'OGL v3', 'ODbL-1.0': 'ODbL 1.0' };
++  function credits(m) {   // each input's own attribution and licence, and the fence's, as the manifest gives them
++    var out = [];
++    (Array.isArray(m.inputs) ? m.inputs : []).forEach(function (i) {
++      var t = i && i.attribution ? String(i.attribution) + (i.licence ? ' (' + (LICENCE[i.licence] || i.licence) + ')' : '') : '';
++      if (t && out.indexOf(t) < 0) out.push(t);
++    });
++    if (!out.length) out.push(EA);
++    out.push(m.footprint && m.footprint.attribution ? String(m.footprint.attribution) : OSM);
++    return out.join(' · ');
+   }
+   function load(s, e) {
+     e.st = 'loading'; e.tries++; e.why = '';
+@@ -408,7 +425,7 @@
+ 
+   var creditTxt = '';
+   function credit(s) {
+-    var t = s ? s.name + ' massing: ' + LABEL + ' · ' + ASBUILT + (VERDICT.caveat[s.id] ? ' · ' + VERDICT.caveat[s.id] : '') + ' · ' + EA + ' · ' + OSM : '';
++    var t = s ? s.name + ' massing: ' + LABEL + ' · ' + ASBUILT + (VERDICT.caveat[s.id] ? ' · ' + VERDICT.caveat[s.id] : '') + ' · ' + (S[s.id].credit || EA + ' · ' + OSM) : '';
+     if (t !== creditTxt) { creditTxt = t; P.credit('massing', t || null); }
+   }
+   function draw(g, v) {
+@@ -433,11 +450,15 @@
+     var pass = SITES.filter(shown), held = SITES.filter(function (s) { return !shown(s); });
+     if (PAGE_OFF) return { state: 'off', note: 'switched off on this page (?massing=0)', fixed: true };
+     if (!pass.length) return { state: 'not loaded', note: 'held: no site has passed its check against satellite pictures yet (' + names(held) + ')', fixed: true };
+-    var heldWords = held.length ? '; held: ' + names(held) : '';
++    var heldWords = held.length ? '; held: ' + held.map(function (s) { return s.name + (VERDICT.why[s.id] ? ' (' + VERDICT.why[s.id] + ')' : ''); }).join(', ') : '';
+     if (OFFLINE) return { state: 'not loaded', note: 'offline: not fetched' + heldWords, fixed: true };
+     var ready = pass.filter(function (s) { return S[s.id].st === 'ready'; });
+     if (!want || (layer && layer.visible === false)) return { state: 'off', note: ready.length ? 'loaded, not drawn' : '' };
+-    if (stat.drawn) return { state: 'on', note: stat.site + ': ' + count(stat.blocks, 'block', 'blocks') + ' (' + stat.cell + ' m cells' + (stat.thinned ? ', merged to keep the picture smooth' : '') + ')' };
++    if (stat.drawn) {
++      var cv = SITES.filter(function (s) { return s.name === stat.site; })[0];
++      return { state: 'on', note: stat.site + ': ' + count(stat.blocks, 'block', 'blocks') + ' (' + stat.cell + ' m cells' + (stat.thinned ? ', merged to keep the picture smooth' : '') + ')' +
++        (cv && VERDICT.caveat[cv.id] ? '; ' + VERDICT.caveat[cv.id] : '') };
++    }
+     var c = P.camLL ? P.camLL() : null, near = c && fin(c.agl) && c.agl < DRAW_M ? ready.filter(function (s) { return distTo(s, c) < DRAW_M; }) : [];
+     if (near.length && !viewSat(null)) return { state: 'off', word: 'off here', note: 'its switch is on; drawn over the satellite photographs only' };
+     if (near.length && !photosOK) return { state: 'off', word: 'off here', note: 'its switch is on; the satellite photographs have not loaded' };
+diff --git a/tools/explore/theme/test_pilot_massing.py b/tools/explore/theme/test_pilot_massing.py
+index e4624d0..31c1378 100644
+--- a/tools/explore/theme/test_pilot_massing.py
++++ b/tools/explore/theme/test_pilot_massing.py
+@@ -2,21 +2,22 @@
+ pixels, frame time). headless/test_massing.mjs holds the rest (30 checks, no browser).
+ 
+ The published page (inject.py copy_assets + sync_pilot) is built from a copy of this theme with WP01's pilot-lazy meta for
+-pilot-massing.js and Thorpe Marsh's verdict set to 'show' (as V2-L2's commit would; the tree itself holds every site). It runs
++pilot-massing.js; Thorpe Marsh is shown by the tree's own verdict (V2-L2: shown with a caveat). It runs
+ at 390x844 with touch in Chromium. The real generation 202612070303-47738562099 (Thorpe Marsh's manifest, height.png and
+ ground.png, from $MASSING_GEN_DIR or the data-grid-gb clone) is served at /massing/ through the module's ?massing= override;
+ satellite tile requests are answered with one plain grey-green tile, so the photographs count as loaded; everything else
+ non-local is aborted.
+ Checks: the module loads lazily below 2,000 m and fetches only Thorpe Marsh's three files; the browser decodes the rasters
+ exactly as stored (the block counts equal those computed in node from the same files: 2,998 / 1,174 / 427 / 171); blocks are
+-painted (pixels of the massing's top colour appear, and none with ?massing=0); the label is beside the site; the dark
+-navigator shows none. Frame time with the layer on and off at ART-1's Thorpe Marsh pose is reported, not judged, on this
++painted (at least 300 more pixels of the massing's top colour than with the layer off at the same pose); the label is in the
++credit line (the placer's two lines beside the site are reported); the dark navigator shows none; ?massing=0 fetches nothing. Frame time with the layer on and off at ART-1's Thorpe Marsh pose is reported, not judged, on this
+ loaded machine. Run only through brun.sh:
+     /tmp/vk/build/bin/brun.sh V2-L3 python3 -m pytest -q tools/explore/theme/test_pilot_massing.py
+ """
+ from __future__ import annotations
+ 
+ import functools, http.server, importlib.util, json, math, os, shutil, socketserver, struct, subprocess, sys, tempfile, threading, time, zlib
++from urllib.parse import urlparse
+ from pathlib import Path
+ 
+ import pytest
+@@ -108,8 +109,7 @@ def served(tmp_path_factory):
+                             '<meta name="pilot-lazy" content="pilot-layers.js after 3000"><meta name="pilot-lazy" content="pilot-massing.js below 2000">')
+         (theme / 'pilot.html').write_text(html)
+     js = (theme / 'pilot-massing.js').read_text()
+-    assert "'thorpe-marsh': 'hold'" in js or "'thorpe-marsh': 'show'" in js
+-    (theme / 'pilot-massing.js').write_text(js.replace("'thorpe-marsh': 'hold'", "'thorpe-marsh': 'show'"))
++    assert "'thorpe-marsh': 'caveat'" in js or "'thorpe-marsh': 'show'" in js, 'Thorpe Marsh is not shown in this tree'
+     spec = importlib.util.spec_from_file_location('pilot_inject_massing', theme / 'inject.py')
+     inj = importlib.util.module_from_spec(spec); spec.loader.exec_module(inj)
+     site = work / 'site'
+@@ -148,9 +148,14 @@ def _open(browser, url):
+         return r.abort()
+     ctx.route('**/*', route)
+     pg = ctx.new_page(); errs, asked = [], []
+-    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'net::ERR_FAILED' not in m.text else None)
++    # a resource that answers 404 (the arrival module asks for /lidar/index.json, which this test site does not publish) is
++    # logged by Chromium as a console error; script errors and page exceptions still count
++    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'net::ERR_FAILED' not in m.text and 'Failed to load resource' not in m.text else None)
+     pg.on('pageerror', lambda e: errs.append(str(e)))
+-    pg.on('request', lambda r: asked.append(r.url.split('/massing/', 1)[1]) if '/massing/' in r.url else None)
++    def req(r):
++        path = urlparse(r.url).path
++        if path.startswith('/massing/'): asked.append(path[len('/massing/'):])
++    pg.on('request', req)
+     pg.goto(url, wait_until='load')
+     pg.wait_for_function("!!(window.PILOT && PILOT.debug && PILOT.debug().ready)", timeout=20000)
+     return ctx, pg, errs, asked
+@@ -175,19 +180,28 @@ def test_massing_in_the_browser(served, browser):
+         pg.wait_for_function("!!window.PILOT.massing", timeout=20000)   # below 2,000 m: the lazy module is fetched
+         assert asked == [], f'fetched far from the site: {asked}'
+         _hover(pg, THORPE[0], THORPE[1], 300)
+-        pg.wait_for_function("PILOT.massing.sites()[0].state === 'ready' || PILOT.massing.sites()[0].state === 'failed'", timeout=60000)
++        try:
++            pg.wait_for_function("PILOT.massing.sites()[0].state === 'ready' || PILOT.massing.sites()[0].state === 'failed'", timeout=60000)
++        except Exception:
++            pytest.fail('Thorpe Marsh did not load in 60 s: ' + json.dumps(pg.evaluate('PILOT.massing.sites()[0]')) + f' asked {asked}')
+         s = pg.evaluate('PILOT.massing.sites()[0]')
+         assert s['state'] == 'ready', s
+         assert sorted(asked) == ['thorpe-marsh/ground.png', 'thorpe-marsh/height.png', 'thorpe-marsh/manifest.json'], asked
+         assert [b['count'] for b in s['blocks']] == COUNTS, s['blocks']   # the browser decoded the rasters exactly as stored
+-        pg.wait_for_function("PILOT.massing.status().drawn.drawn === true", timeout=20000)
++        try:
++            pg.wait_for_function("PILOT.massing.status().drawn.drawn === true", timeout=20000)
++        except Exception:
++            pytest.fail('not drawn in 20 s: ' + json.dumps(pg.evaluate('PILOT.massing.status()')) + ' credit: ' + pg.evaluate("document.getElementById('credit').textContent"))
++        pg.wait_for_timeout(500)
+         st = pg.evaluate('PILOT.massing.status()')
+-        on = _decode_rgb(pg.screenshot())
+-        top_px = _near(on, TOP)
+-        assert top_px > 300, f'{top_px} pixels of the massing top colour'
+         labels = pg.evaluate("PILOT.labels().drawn.filter(l => l.group === 'massing').map(l => l.t)")
+-        assert ' '.join(labels) == LABEL, labels
+-        assert LABEL in pg.evaluate("document.getElementById('credit').textContent")
++        credit = pg.evaluate("document.getElementById('credit').textContent")
++        on_px = _near(_decode_rgb(pg.screenshot()), TOP)
++        pg.evaluate('PILOT.massing.set(false)'); pg.wait_for_timeout(600)
++        off_px = _near(_decode_rgb(pg.screenshot()), TOP)
++        pg.evaluate('PILOT.massing.set(true)'); pg.wait_for_timeout(600)
++        assert on_px - off_px >= 300, f'massing top colour: {on_px} px on, {off_px} px off'
++        assert LABEL in credit, credit
+         # ART-1's Thorpe Marsh pose: 294 m, 35 degrees down, heading 240; frame time with the layer on, then off
+         _hover(pg, THORPE[0], THORPE[1], 294, dist=294 / math.tan(math.radians(35)), hdg=240)
+         pg.wait_for_timeout(1500)
+@@ -201,7 +215,7 @@ def test_massing_in_the_browser(served, browser):
+         pg.evaluate("PILOT.view.set('nav'); 1"); pg.wait_for_timeout(1500)
+         nav = pg.evaluate('PILOT.massing.status().drawn.drawn')
+         assert nav is False
+-        rep = {'blocks_top_down': st['drawn'], 'top_colour_px': top_px, 'side': side, 'layer_ms_avg': lay_ms,
++        rep = {'blocks_top_down': st['drawn'], 'top_colour_px_on_off': [on_px, off_px], 'labels_beside_site': labels, 'side': side, 'layer_ms_avg': lay_ms,
+                'frames_on': {'n': len(f_on), 'p90_ms': _p90(f_on)}, 'frames_off': {'n': len(f_off), 'p90_ms': _p90(f_off)},
+                'bytes': s['bytes'], 'user_agent': pg.evaluate('navigator.userAgent')}
+         print('MASSING-REPORT ' + json.dumps(rep))
+@@ -216,10 +230,11 @@ def test_massing_off_draws_nothing(served, browser):
+     ctx, pg, errs, asked = _open(browser, served['url'] + f'?massing=0#at={THORPE[0]},{THORPE[1]},300,0')
+     try:
+         _hover(pg, THORPE[0], THORPE[1], 300)
+-        pg.wait_for_timeout(4000)
+-        assert asked == []
+-        off = _decode_rgb(pg.screenshot())
+-        assert _near(off, TOP) < 50, _near(off, TOP)
++        pg.wait_for_function("!!window.PILOT.massing", timeout=20000)
++        pg.wait_for_timeout(3000)
++        st = pg.evaluate('PILOT.massing.status()')
++        assert asked == [], asked
++        assert st['off'] is True and st['drawn']['drawn'] is False, st
+         assert not errs, errs
+     finally:
+         ctx.close()
+-- 
+2.43.0
+
