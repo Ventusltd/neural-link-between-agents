@@ -1,19 +1,97 @@
 # OWNER-QUEUE: the owner's open decisions, one plain question each
 
-Kept by OWNER-Q (SS-6; orders/COORD-INT.md, owner addendum 80). Newest at the top. Either chat asks one question at a
-time, in plain text, and says which one it asked (ASKED, time, chat) by a ledger note to OWNER-Q or in this file.
+Kept by OWNER-Q (SS-6; orders/COORD-INT.md, owner addendum 80). One question goes to the owner at a time, and the
+coordinator chooses which (11:12Z). Q1, the one with him now, stays at the top; the rest follow, newest first.
 
-When the owner answers: mark the item ANSWERED with his reply word for word, the time and the chat ("via OLD" or "via
-NEW"), and file the reply as the next addendum in briefs/OWNER-BRIEF-WITH-ADDENDA.md (ops/HANDSHAKE.md). A relayed yes is
-not consent: only the chat that holds the yes acts on it (HANDSHAKE.md, Consent).
+When a chat asks a question, it tells OWNER-Q (a ledger note on SS-6) with the time. When the owner answers, OWNER-Q
+marks the item ANSWERED with his reply word for word, the time and the chat ("via OLD" or "via NEW"); the chat files the
+reply as the next addendum in briefs/OWNER-BRIEF-WITH-ADDENDA.md (ops/HANDSHAKE.md). A relayed yes is not consent: only
+the chat that holds the yes acts on it (HANDSHAKE.md, Consent).
 
-State at 11:06Z: 13 open, 0 answered. Asked and waiting: Q1 (10:50Z, OLD) and Q2 (about 10:43Z, OLD). Proposed, the
-coordinator confirms before they are asked: Q10, Q12.
-
-Suggested order to ask next: Q3 (JOY-1's slice is in V2-INT's stack), Q11 and Q10 (STV-1 aims at READY about 12:30Z),
-Q9 (quick), Q5 (once GE's WebKit walk check is green), Q8, Q7, Q6, Q13, Q4. Q12 goes with STV-1's preview.
+State at 11:15Z: 18 open, 0 answered.
+- With the owner now: Q1 (asked 10:50Z by OLD).
+- Unclear: Q2. ACK N-002 (11:04Z) says OLD asked it at about 10:43Z; the coordinator's 11:12Z message says Q1 is the one
+  question with the owner. The coordinator confirms which, so it is neither asked twice nor forgotten.
+- Suggested next, in order: Q5 (prepared, checks done), Q3, Q11 and Q14 (STV-1 aims at READY about 12:30Z), Q9 (quick),
+  Q8, Q7, Q6, Q13, Q17, Q4, Q18, Q10 (a confirmation only).
+- Ask after the owner has seen STV-1's preview: Q12, Q15, Q16.
 
 ---
+
+## Q1. Drone View 6: lines drawn closer to their mapped route from 2.5 km up (WITH THE OWNER: asked 10:50Z by OLD; the DV6 pointer waits)
+
+Ask: "Drone View 6 draws the lines more exactly when you are 2.5 km up or higher: they stay within 15 m of their mapped
+route, where today's copy can be up to 154 m off, and from 25 km up they are smoothed far less. Below 2.5 km nothing
+changes: the pylons, the wires and the dark view are untouched. Your overhead lines are protected, so: may Drone View 6
+go live with this change?"
+
+Recommended: yes. It is closer to the map, and everything you see low down stays exactly as it is.
+
+On yes: V2-INT pushes the pointer ptr/v2int-dv6 d507c6b. On no: Drone View 6 without it, prepared as
+train/dv6-no-tf24 ca69327.
+
+Source: ops/LIVE-LOG.md (10:51Z coordinator ruling, FLAG 1); trains/6.md lines 75-84; ops/HANDOVER-STATUS.md line 56.
+Pictures for him: V2-QA's satellite sheet of live and DV6 at 5, 12 and 26 km, run 47806996037, 12 of 12 cells ok in
+both engines, 0 page errors; the difference shows only in the contact sheets (artifacts dv-sheet-chromium-mobile and
+dv-sheet-webkit; ledger note V2-QA 11:13Z).
+
+---
+
+## Q18. A future See Through edition with a way back to Drone View (OPEN; SS-9, the STV-1 brief section 7 item 7)
+
+Ask: "See Through can't send anyone back to Drone View today: its own X goes to the Kuiper, so only the phone's Back
+returns. A new dated See Through edition could add 'fly the lines here in Drone View' at the same substation, and the
+current edition stays as it is. Make one, after the See Through switch is live?"
+
+Recommended: yes, after the switch is live. People who start in See Through (homepage, Kuiper, Explore Code) then reach
+your overhead lines, and those who came from Drone View get a button back.
+
+Source: school/SEE-3-SS-9.md lines 48-73; school/SEE-3-SS-6.md (next three, item 2); orders/SEE-2.md point 3 ("a later
+idea for the owner"); kuiper-belt see-through/202611020012/descent.js lines 1005-1011 (the X).
+
+## Q17. Four small fixes so the way back from See Through is exact (OPEN; SS-4, the STV-1 brief section 7 item 6)
+
+Ask: "When you come back from See Through, Drone View returns to the same place, height and heading. Four small fixes in
+other files would also bring back the tilt, the ground view you chose from the panel, Back's history after a flight, and
+whether REPD sites were on. The tilt one changes Drone View's core. Do them, as four separate packages after the See
+Through switch?"
+
+Recommended: yes, as four separate packages, each with its own tests; the tilt one with a shell-change record.
+
+Source: school/SEE-3-SS-4.md fixes 2 to 5 (lines 62-75); school/SEE-3-BRIEF-FOR-STV1.md N5 (lines 251-259) and section 7.
+
+## Q16. Where the See Through switch sits in the panel (ASK WITH STV-1'S PREVIEW; the STV-1 brief section 7 item 3)
+
+Ask: "The See Through switch sits in a new 'Other views' group of the layers panel, about 17 rows down the GRID list.
+Can you find it easily, or should it move higher?"
+
+Recommended: try it in the preview first. If it is hard to find, move the group higher; never add a second copy (your
+'no duplicates' rule).
+
+Source: school/SEE-3-SS-5.md section 7 item 2 (lines 211-212); cosmic tools/explore/theme/V2-RULES.md rule 7.
+
+## Q15. "Button slider": an on/off switch, or a slider that fades between the views? (ASK WITH STV-1'S PREVIEW; brief item 5)
+
+Ask: "You asked for See Through 'with a button slider'. What is being built is an on/off switch: on opens See Through at
+the nearest substation, Back brings you home. A slider that fades one view into the other can't work with a link
+between two apps; it needs the in-scene See Through model, which is parked. Is the on/off switch what you meant?"
+
+Recommended: yes, the switch. The fade would mean unparking ST-3's model inside Drone View.
+
+Source: briefs/OWNER-BRIEF-WITH-ADDENDA.md addendum 73; orders/SEE-2.md (coordinator's reading); school/SEE-3-SS-5.md
+section 7 item 4 (lines 215-216); school/SEE-3-BRIEF-FOR-STV1.md section 7 item 5.
+
+## Q14. Link to See Through's dated edition, or to its moving address? (OPEN; the STV-1 brief R1 and section 7 item 1)
+
+Ask: "Drone View can open See Through either at its dated edition (202611020012), which never changes, or at its main
+address, which always opens the newest edition. The dated one keeps the link working exactly as tested; the main
+address picks up future editions by itself. Which should Drone View use?"
+
+Recommended: the dated edition (the editor's ruling R1). A key is a row in one edition's table, so a frozen edition
+keeps every link right; moving to a new edition is then one line, tested first. (SS-6's study had preferred the main
+address, which the homepage and Explore Code use; it defers to R1.)
+
+Source: school/SEE-3-BRIEF-FOR-STV1.md section 4, R1, and section 7 item 1; school/SEE-3-SS-6.md.
 
 ## Q13. The stick's turning speed: match Grid Explorer? (OPEN; JOY-1)
 
@@ -27,45 +105,44 @@ Source: pkgs/JOY-1/READY.md line 90, item 3 ("Grid Explorer turns 60 deg/s at fu
 change, not made)"); ops/HANDOVER-STATUS.md, 10:42Z entry ("For the owner: ..."); ops/HANDOVER-STATUS.md, ACK N-002 at
 11:04Z (the lag fixes, package 0f6a13d: LATER, FLY-1 reviews).
 
-## Q12. Which Thorpe Marsh opens from your pose? (PROPOSED by OWNER-Q from SS-3, 11:06Z; ask with STV-1's preview)
+## Q12. Which Thorpe Marsh opens from your pose? (ASK WITH STV-1'S PREVIEW; SS-3, the STV-1 brief section 7 item 4)
 
-Ask: "From your Thorpe Marsh view (the link ending 68,300), the See Through button will open the named 66 kV compound
+Ask: "From your Thorpe Marsh view (the link ending 68,300), the See Through button opens the named 66 kV compound
 'Thorpe Marsh', the one your own Thorpe Marsh link opens. An unnamed 275 kV compound stands nearer, 141 m ahead on the
 same line. Is the named 66 kV one the one you mean?"
 
 Recommended: yes. It is the row the button aims at, and the same place your See Through link opens.
 
-Source: school/SEE-3-SS-3.md (the aim rule picks row 3446; nearest picks 3458; "Only a person can judge"); school/SEE-1-
-SEETHROUGH.md (row 3446 at 243 m, bearing 300.8).
+Source: school/SEE-3-SS-3.md (the aim rule picks row 3446; nearest picks 3458; line 174, "Only a person can judge");
+school/SEE-1-SEETHROUGH.md (row 3446 at 243 m, bearing 300.8).
 
-## Q11. The See Through button near a substation: brief, or always on screen? (OPEN; SS-5)
+## Q11. The See Through button near a substation: a temporary chip, or always on screen? (OPEN; SS-5; coordinator 11:12Z)
 
 Ask: "When you come near a substation, a small 'See Through' button can appear. Your rules for a clear screen allow only
-five things at rest, so the button can only show briefly as a short-lived hint, while the See Through switch stays in the
-panel all the time. Do you want it shown briefly, or always while you are near a substation?"
+five things at rest, so the button can show only as a temporary chip, while the See Through switch stays in the panel
+all the time. Keep it a temporary chip, or show it always while you are near a substation?"
 
-Recommended: briefly, with the switch always in the panel. That keeps your clear screen; "always" needs a new entry in
-the exceptions list of your screen rules.
+Recommended: the temporary chip for now (the coordinator agrees). It keeps your clear screen; "always" needs a new
+entry in the exceptions list of your screen rules.
 
-Source: school/SEE-3-SS-5.md section 7, item 1 ("That is an owner rule, not STV-1's call. Goes to OWNER-Q"); cosmic
-tools/explore/theme/V2-RULES.md rules 2, 3, 7 and 8 (TRANSIENT); orders/SEE-2.md ("a small 'See Through' button that
-appears when a substation is near").
+Source: school/SEE-3-SS-5.md section 7, item 1 (lines 208-210: "That is an owner rule, not STV-1's call. Goes to
+OWNER-Q"); cosmic tools/explore/theme/V2-RULES.md rules 2, 3, 7 and 8 (TRANSIENT); orders/SEE-2.md ("a small 'See
+Through' button that appears when a substation is near"); the STV-1 brief section 7 item 2.
 
-## Q10. See Through for substations mapped as indoor or underground (PROPOSED by SS-6, 11:05Z; the coordinator confirms before it is asked)
+## Q10. See Through for substations mapped as indoor or underground (A CONFIRMATION, NOT A BLOCKER; proposed by SS-6, 11:02Z)
 
-Ask: "Drone View's new See Through button opens the 3D model of the nearest substation. For about 850 substations the map
-data says indoor or underground, so in Drone View they get no fence and no animation. See Through still raises an
-open-air compound for them by rule. Offer the button on those too, with a line saying 'mapped as indoor or underground'?"
+Ask: "Drone View's See Through button opens the 3D model of the nearest substation. For about 850 substations the map
+data says indoor or underground, so Drone View gives them no fence and no animation; See Through still raises an
+open-air compound for them by rule. The button works for them too, with the words 'mapped as indoor or underground'. Is
+that right?"
 
-Recommended: yes, on all 5,800, with SEE-2's label ("procedural model, sizes estimated by voltage class, not a survey")
-and that extra line on these. The tags decide this, not a look at the site: Eggborough's 400 kV substation is one of
-them.
+Recommended: yes. The coordinator has already ruled (10:52Z, to SS-10) that the switch and button work for every
+substation with a See Through row, whatever Drone View's seen state, and that Drone View's seen rule does not change;
+the STV-1 brief carries it (M19, wording S5). Eggborough's 400 kV substation is one of these rows.
 
-On no: the button is hidden for those rows.
-
-Source: school/SEE-3-SS-6.md (flags); school/SEE-1-COMPARE.md gap 2 (853 hidden, 3,356 not recorded, Eggborough 2057);
-briefs/OWNER-BRIEF-WITH-ADDENDA.md addendum 17 (no animation where nothing can be seen) and addenda 71 and 74 (use See
-Through as it is).
+Source: ledger note BOARD to OWNER-Q, 11:11Z (runs/SS-6.json); school/SEE-3-BRIEF-FOR-STV1.md M19 and S5;
+school/SEE-1-COMPARE.md gap 2 (853 hidden, 3,356 not recorded); briefs/OWNER-BRIEF-WITH-ADDENDA.md addendum 17 and
+addenda 71 and 74.
 
 ## Q9. Close V2-L2's ledger entry after its tool refused (OPEN)
 
@@ -121,17 +198,19 @@ Recommended: yes, at today's figure. Nothing you see changes; it only stops the 
 Source: reports/PF1.md findings 2 and 6 ("The PF1 gate covers the default view only; the dark view's limit needs your
 ruling"); runs/PF1.json note 02:48:39Z; HANDOVER.md section 3J.
 
-## Q5. Grid Explorer: move latest/ and the homepage to the new build (OPEN)
+## Q5. Grid Explorer: move latest/ and the homepage to the Glide build (OPEN; PREPARED by GE, checks done)
 
-Ask: "Grid Explorer's latest/ and the homepage still open build 202612062324, whose walk mode has the bugs you mentioned.
-Build 202612070939 has the walk fixes and your name 'Glide' on the bar. Once the WebKit walk check is green and you have
-tried it on your phone, shall latest/ and the homepage open 202612070939?"
+Ask (GE's words): "Grid Explorer 202612070939 is the walk-fix build. Its bar button reads Glide, as you asked. It passes
+the phone walk check in Chrome's engine (11 of 11) and Safari's engine (10 of 11). The one Safari red is a LiDAR request
+to the Environment Agency, and today's latest build gets the same red. Today latest/ and the homepage open
+202612062324. Shall latest/ and the homepage's Grid Explorer button open 202612070939 instead?"
 
-Recommended: yes, after your phone check. Every dated build stays as it is, so the old one is still one link away.
+Recommended: yes, after he opens https://globalgrid2050.com/energy-transition-simulator/202612070939/overlay.html once
+on his iPhone and walks for a minute. Every dated build stays as it is; the way back is one revert per pull request.
 
-Source: reports/V2-G.md (globalgrid2050 #261, merged as 0ccf568c, 10:14Z); reports/WALK-2.md line 74 ("promoting
-202612070220 to latest/ is his call, after a look on a phone"); globalgrid2050 energy-transition-simulator/index.html;
-globalgrid2050-homepage index.html (seven links to 202612062324); orders/COORD-INT.md (GE only prepares it).
+Source: pkgs/GE/PROMOTE-GRID-EXPLORER.md (prepared, not done; runs 47806528461, 47801283107, 47806023721, 47794247385);
+pkgs/GE/latest-to-202612070939.diff; reports/V2-G.md (globalgrid2050 #261, merged as 0ccf568c); reports/WALK-2.md line
+74; orders/COORD-INT.md (GE only prepares it).
 
 ## Q4. A website (GitHub Pages) for the drone-view repository (OPEN)
 
@@ -158,10 +237,11 @@ Source: pkgs/JOY-1/READY.md line 90, item 2 ("the walk-fps.js lines were publish
 date: the owner to confirm it covers them"); cosmic main tools/explore/theme/LICENSE-MANIFEST.md lines 3-6 (the grant,
 "effective 2026-12-05 (owner decision, 21:06 Europe/London)").
 
-## Q2. The stick: straight speed like Grid Explorer, or keep small pushes slow (rule H23)? (ASKED about 10:43Z, OLD; JOY-1)
+## Q2. The stick: straight speed like Grid Explorer, or keep small pushes slow (rule H23)? (UNCLEAR whether asked; JOY-1)
 
-Asked: OLD asked the owner at about 10:43Z; no answer yet, so NEW does not ask again (ops/HANDOVER-STATUS.md, ACK N-002
-at 11:04Z). The close-out chat measured 29.4 km/h for a straight push (school/CLOSEOUT-JOY-BUGTEST.md).
+Asked? ACK N-002 at 11:04Z (ops/HANDOVER-STATUS.md) says OLD asked the owner at about 10:43Z, with no answer yet, so NEW
+does not ask again. The coordinator's 11:12Z message names Q1 as the one question with the owner. The coordinator
+confirms.
 
 Ask: "JOY-1 gave Drone View Grid Explorer's joystick disc. One thing was not copied: Grid Explorer turns the push
 straight into speed. Your rule H23 says a small push at 100 m stays under 20 km/h. With straight speed that push gives
@@ -171,23 +251,11 @@ Recommended: keep the curve (keep H23). Your recordings showed you could not inc
 slow, while the disc already reads your thumb the way Grid Explorer's does. VEH-1's national vehicle keeps H23 for low
 flight too.
 
-On "straight": one line in JOY-1's package, and H23's number changes in test_highway_rules.py.
+On "straight": one line in JOY-1's package, and H23's number changes in test_highway_rules.py. The close-out chat
+measured 29.4 km/h for a straight push (school/CLOSEOUT-JOY-BUGTEST.md).
 
-Source: pkgs/JOY-1/READY.md lines 26-33 and line 90, item 1; reports/JOY-1.md; orders/VEH-1.md lines 10 and 24.
-
-## Q1. Drone View 6: lines drawn closer to their mapped route from 2.5 km up (ASKED 10:50Z, OLD; the DV6 pointer waits)
-
-Ask: "Drone View 6 draws the lines more exactly when you are 2.5 km up or higher: they stay within 15 m of their mapped
-route, where today's copy can be up to 154 m off, and from 25 km up they are smoothed far less. Below 2.5 km nothing
-changes: the pylons, the wires and the dark view are untouched. Your overhead lines are protected, so: may Drone View 6
-go live with this change?"
-
-Recommended: yes. It is closer to the map, and everything you see low down stays exactly as it is.
-
-On yes: V2-INT pushes the pointer ptr/v2int-dv6 d507c6b. On no: Drone View 6 without it, prepared as
-train/dv6-no-tf24 ca69327.
-
-Source: ops/LIVE-LOG.md (10:51Z coordinator ruling, FLAG 1); trains/6.md lines 75-84; ops/HANDOVER-STATUS.md line 56.
+Source: pkgs/JOY-1/READY.md lines 26-33 and line 90, item 1; reports/JOY-1.md; orders/VEH-1.md lines 10 and 24;
+ops/HANDOVER-STATUS.md 10:42Z entry (coordinator ruling: H23 stays, "an owner option").
 
 ---
 
@@ -203,3 +271,5 @@ None yet.
   (ops/LIVE-LOG.md, about 03:30Z).
 - SEE-1-QA's two look questions (widen the model's radius; dim the beacon while a model stands) belong to ST-3's in-scene
   model, which is PARKED (addendum 74). They come back only if the owner unparks it.
+- Hidden rows get the See Through link like every other row, and Drone View's seen rule stays as it is (coordinator to
+  SS-10, 10:52Z; brief M19). Q10 only confirms it with the owner.
