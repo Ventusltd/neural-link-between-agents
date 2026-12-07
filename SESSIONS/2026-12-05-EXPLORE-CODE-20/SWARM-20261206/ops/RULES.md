@@ -118,3 +118,9 @@ Observed queue: at 16:00-16:20Z, with ~12 builders, a brun.sh call waited 5-10 m
 ## Added by I4 (order GRIDATLAS-SCHOOL, owner addendum 53), 23:47Z
 - Before making anything, every lane reads school/GRIDATLAS-WAY.md: Drone View's contract in the shape of GridAtlas's AGENTS.md (what to do before changing anything, twelve numbered rules each with the check behind it, and the checklist before handing over). The lessons behind it are listed in school/README.md. Breaking a rule there counts as breaking a build rule here; where the two differ, the stricter one holds.
 - Above all: nothing the owner has is lost without his say-so (rule 1). Nothing changes live without a commit (rule 5). A package that removes or empties a visible feature says so in its READY, with the ruling that allows it.
+
+## Pointer rule (01:30Z 7 Dec, coordinator, from H1 pass 9)
+The Drone View pointer (tools/explore/theme/pilot-live.json) never moves to a generation with an open red unless the coordinator records a ruling in ops/LIVE-LOG.md naming the red, the reason, and the picture it was judged on (IG5's GitHub sheet, which has real satellite, not a sandbox picture). A preview may carry a named red; live may not, without that ruling.
+
+## Messaging after the cap (01:25Z)
+Agents cannot message the coordinator until the owner writes again. Report with neural.py note and READY files; requests to push or merge go in /tmp/vk/build/<ID>/PUSH-ME or MERGE-ME (one line: branch and sha, or PR number). The coordinator reads them at every check-in.
