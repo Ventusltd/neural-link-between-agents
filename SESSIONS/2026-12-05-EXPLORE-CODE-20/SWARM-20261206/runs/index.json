@@ -33,14 +33,14 @@
   "vaccines": 5
  },
  "counts": {
-  "active": 24,
+  "active": 23,
   "done": 80,
   "paused": 2,
   "queued": 70,
-  "ready": 87,
+  "ready": 88,
   "stopped": 2
  },
- "generated": "2026-12-07T10:56:45Z",
+ "generated": "2026-12-07T10:56:47Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -12741,11 +12741,15 @@
   {
    "c": 28,
    "cj": 30,
-   "ended": null,
+   "ended": "2026-12-07T10:56:47Z",
    "id": "ST-5",
    "k": 3974781447,
    "key": "neural-link-between-agents/SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/runs/ST-5.json",
    "lane": "SEE-1",
+   "lessons": [
+    "A brun.sh call wrapped in an outer timeout dies in the queue: run it in the background instead.",
+    "Write clock times from date -u, never from memory: three labels were 2 to 10 minutes off and had to be corrected."
+   ],
    "model": "claude-opus-5-5",
    "notes": [
     {
@@ -12805,14 +12809,16 @@
     }
    ],
    "order": "orders/SEE-1.md",
+   "report": "SESSIONS/2026-12-05-EXPLORE-CODE-20/SWARM-20261206/reports/ST-5.md",
    "role": "QA (check)",
    "schema": "swarm-run.v1",
    "seq": 254,
    "started": "2026-12-07T09:37:39Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "Live DV5 baselines (both engines, both owner poses) pass; probe package final in pkgs/ST-5 (ST5 + STV1 lines on every run; workflow push by coordinator); handover note to V2-QA; status school/SEE-1-QA.md.",
    "title": "SEE-1 QA: phone-size checks of substation quality (GitHub runners Chromium+WebKit 390x844; local headless renders)",
    "turns": 11,
-   "updated": "2026-12-07T10:56:31Z",
+   "updated": "2026-12-07T10:56:47Z",
    "used_by": []
   },
   {
