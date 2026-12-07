@@ -49,6 +49,16 @@ file that says which release is live. Drone View now has the same, built on IG6'
     both were sealed "ok". The gate passed. Log `/tmp/vk/build/GV1/runs/20261206T235431Z-6914.log`.
 - `gate.sh A`: PASS.
 
+## Update 00:20Z (push guard)
+- The coordinator rebased onto main 7fde555 (IG5). The heads are 554d304 (IG6), 003974e (GV1) and 05bac4e (GV1
+  fixes).
+- The browser test now skips cleanly when there is no Playwright or no browser. Before, it stopped ci.sh's sweep with
+  a collection error.
+- The rollback workflow now pushes only with a GitHub App token (CVAA chaining-token). The App's secrets are
+  documented, not added. Until the owner sets them up, the workflow hands the checked commit to the push holder as an
+  artifact and ends red.
+- `ci.sh` with CI_PRIORITY=2 is GREEN on 05bac4e (0 broken), and cvaa is GREEN. Log: `/tmp/vk/build/GV1/ci-05bac4e.log`.
+
 ## Not done or not proven
 - **WebKit not run here.** The build machine's proxy blocks Playwright's download host. WebKit runs on GitHub, in the
   `preview-check` job and in IG5's workflow. The local WebKit cases skip and say so.
