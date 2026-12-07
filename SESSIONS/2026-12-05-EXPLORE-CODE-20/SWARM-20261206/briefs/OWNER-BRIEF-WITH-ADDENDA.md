@@ -426,3 +426,9 @@ Coordinator: orders/SEE-1.md, five lanes ST-1 to ST-5.
 "The pylons are good but the joystick is horrible and fast button does noting, reliable fast button info just a circular button with no make and make it work like an acceptor - the grid explorer joystick code is a lot better it was called solar design studio before compare with fresh agent"
 
 Coordinator: read as replacing FAST with a plain unlabelled circular accelerator (hold to go forward and speed up, release to slow to hover), with the joystick brought over from Grid Explorer (ancestor: Solar Design Studio site world). orders/JOY-1.md, one fresh lane JOY-1. Owner feedback recorded: the pylons are good.
+
+## Addendum 71 (09:38, owner, verbatim)
+
+"Adopt the see through code please 🙏 and make the change as a fresh new version then do CI CD testing"
+
+Coordinator: this answers the 09:35 question about WebGL. Ruling in orders/SEE-1.md (09:40Z ruling).
