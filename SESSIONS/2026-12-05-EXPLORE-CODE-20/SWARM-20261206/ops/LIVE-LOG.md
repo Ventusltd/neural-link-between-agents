@@ -111,3 +111,10 @@ Verdict: the pointer is live; Drone View live = generation 202612070045-05bac4e 
 - Live does not change: the pointer still names 202612070045-05bac4e (4b). 4c is published at its own link pilot-<id>/ only.
 - Way back: while 4c is a preview, nothing live to undo. For the code: one commit that restores tree 4ba6e44, pushed as a fast-forward by the holder (rehearsed by Z2 on scratch/z2-rollback-4c 309723a: "ci.sh with cvaa: GREEN"). If the pointer is ever moved to 4c: drone_seal.py rollback, then state --write, commit pilot-live.json and pilot-state.md alone (back to 202612070045-05bac4e).
 - Read-back to follow in this log.
+
+## About 01:55Z 7 Dec: rulings
+- 4c (a3a7650: N4 pylons + ART-1 65d9500 lattice and black-frame fix, B14, B06, TF20-3; A6 taken out) is on main as a PREVIEW generation; the pointer stays on 202612070045-05bac4e (4b). 4c is not a live candidate on its own: its "estimated positions" words are off-screen on a phone and its cards lack "not live" (both fixed only in the Drone View 5 slice).
+- Drone View 5 is the only live candidate tonight. If it is not green with its real-satellite sheet by 04:00Z, the pointer stays on 4b and MORNING.md says so.
+- Dark navigator and pylons (H3 pass 1, TF8 sheet run 3): pylons and raised conductors are an ADDED layer in every view, including the dark navigator; the look itself (cyan wire ground, blue horizon, orange outlines) is unchanged (IG4 test_dark_view_look passes on 4c). Under addendum 62, Drone View 5 carries a Pylons switch in GRID (ART-1) so the owner can return to his exact 00:51 look; the change is listed under "Changed" in Drone View 5's manifest and in MORNING.md.
+- globalgrid2050 #253 (Grid Explorer preservation guard) merged by the coordinator (4a297030, merge commit). Way back: git revert -m 1 4a297030. #256 closed as superseded. #258 (walk candidate 202612070054) waits on a rebase.
+- CVAA PR 12 held: its two commits break CVAA's own monotonic-utc-generations rule; re-cut after the freeze.
