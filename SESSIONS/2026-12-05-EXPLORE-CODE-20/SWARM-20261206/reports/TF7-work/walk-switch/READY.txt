@@ -1,0 +1,13 @@
+TF7 READY 2026-12-07 (walk navigation, orders/VR-1.md, under GE1). For GE1 (next dated Grid Explorer build) and I3 (a717eca5ec9f7578d).
+Package: /tmp/vk/build/TF7/pkg-walk-switch (README.md says what and why). Repository: globalgrid2050, file energy-transition-simulator/<new-build>/mod/walk-fps.js only.
+Base: 202612062324 (GE1-site d5e71097). Diffs: walk-fps.js.diff (on the published file), walk-fps.on-TF4.diff (stacked on TF4's walk-fps.TF4.diff). Nothing committed, pushed or deployed; the published folder untouched.
+Fixes: (1) Drone/Walk/Map pressed while in first-person walk now leaves the walk (it stayed on, two modes lit); (2) keys 1/2/3 work while walking (they were swallowed); (3) leaving the walk returns to the view walked in from, over where you walked to (it was always zoom 18.5 / pitch 70); (4) V V within 750 ms no longer loses the map's zoom limit.
+Tests, summary lines:
+  node test_walk_nav.mjs <published 202612062324>: "walk navigation (60 frames a second): 7 passed, 6 failed" (also at 20): fails before
+  node test_walk_nav.mjs <with fix>:  "13 passed, 0 failed" at 60 and at 20: passes after
+  stacked TF4+TF7: "13 passed, 0 failed" at 60 and 20; TF4's test_walk_controls.mjs "7 passed, 0 failed" at 60, 20, uneven (on a copy of TF4's harness with clearTimeout, getZoom and getPitch added to its stand-ins; TF4's files untouched)
+  Browser (brun.sh TF7, run 3 of 3; Chromium, 390x844, touch, mobile): "walk switch browser: fixed PASS, orig FAILS as expected" (browser-run3.log). The Drone taps were real touch taps. The tap on View > First person while walking was not reported visible by Playwright (rect 69,151,206x28, display block, visible), so that one press went through the element's own click (not touch), the same in both versions; unexplained, for GE1.
+  Runs 1 and 2 were spent on my script (a control inside a closed menu; then that tap). brun.sh's exit code is 0 on a red run: read the log's last line.
+ci.sh: not applicable (it checks cosmic trees). PR 253's preservation guard: not run, GE1's new dated folder does not exist yet.
+Owner's before/after: everything in the walk kept; the view after leaving the walk changes from a fixed 18.5/70 to the view you came from.
+Not run: WebKit, a real phone. Not built: a pointer or distance to the nearest pylon or substation in walk (finding to GE1, not small).
