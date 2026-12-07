@@ -149,3 +149,8 @@ Verdict: 4c is published as a preview at its own link; live is still 4b.
 
 ## 02:21Z 7 Dec: workflows on main
 - cosmic main a3a7650..3573627 by the coordinator as WP01: IG5's drone-view-browser (failures in the job log, Pillow and numpy, walk previews, live imagery check, satellite-column sheet; no timer trigger), LIDAR-1's explore-code unpack of the lidar-tr06 release into lidar/, IG6-log (preview-check prints the manifest and check record; pointer_from_log.py). Guard GREEN after two refusals on CVAA self-terminating-loops (6c4c307 at 01:55:21Z, 6bfcb50 at 02:14:48Z). Way back: git revert a3a7650..3573627.
+
+## About 02:35Z 7 Dec: first real-satellite proof (Chromium on GitHub, 390x844)
+- Run 47735084857, job 146353432861 (and run 47735034063's sheet, chromium-mobile): "sheet:live PASSED cells=12 ok=12 esri_tiles=163 failed=0 page_errors=0"; "sheet:4c PASSED cells=12 ok=12 esri_tiles=211 failed=0 page_errors=0"; every cell's credit begins "Imagery: Esri, Maxar, Earthstar Geographics". Proven in Chrome's engine at phone size, not on an iPhone.
+- WebKit: every WebKit job in run 47735034063 failed before WebKit started (a stale Playwright cache from ubuntu-26.04: libicudata.so.78). The cache API is refused through this proxy, so the fix is in the workflow: cache keys name the runner image (9f1d886, pushed with Drone View 5). Drone View 5's WebKit reds are judged on their own, with no fixed-rig WebKit baseline; B06's two tile tests are judged on their own too.
+- The Drone View 5 push was held (Z3's 4b7528d stopped in the guard) so as not to cancel baseline run 47735034063; it goes as 9f1d886 when that run completes.
