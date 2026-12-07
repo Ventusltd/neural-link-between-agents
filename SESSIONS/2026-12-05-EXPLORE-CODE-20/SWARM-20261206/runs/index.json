@@ -40,7 +40,7 @@
   "ready": 89,
   "stopped": 2
  },
- "generated": "2026-12-07T11:21:51Z",
+ "generated": "2026-12-07T11:21:54Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -13628,6 +13628,11 @@
      "n": 1,
      "t": "2026-12-07T11:10:09Z",
      "text": "Correction: my earlier labels 11:10Z/11:12Z/11:13Z ran ahead of the machine clock by about 4 minutes (the ledger t fields are right). Refresh 2 (machine clock 11:09Z): HANDOVER.md 7d7199f1, pkgs/INDEX.md 78b75903: TRAIN READY 1 (train/dv7-s2 9a51b80 = V2-S2 9c6089b on 2ac3796; train/dv7-s2s3 61f3ead = + V2-S3 f04b5e8) recorded; V2-S2's head is in Neural only inside TRAIN's diff. Change-only checker for whoever continues: /tmp/vk/build/HANDOVER/scripts/check.py <SW> /tmp/vk/build/HANDOVER/snapsho"
+    },
+    {
+     "n": 2,
+     "t": "2026-12-07T11:21:54Z",
+     "text": "Resumed 11:19Z on the coordinator's message (until ~16:00Z). (1) MERGED lines appended via neural.py append: pkgs/V2-G (#261 0ccf568c; GitHub merged_at 10:14:37Z, not 10:2xZ) 4ac0a421, pkgs/V2-S1 (#9 52fbae78, #10 80212153) bd133ec5; INDEX matches (37201783). (2) V2-L2 left open, OWNER-Q holds it. (3) Reads now via git fetch + git archive origin/main into /tmp/vk/build/HANDOVER/snap (loop.sh), writes only via neural.py. HANDOVER.md s2-3 at 11:20Z: ac16ba22. New flags: V2-S2 869d8aa held out of T"
     }
    ],
    "order": "orders/COORD-INT.md",
@@ -13642,8 +13647,8 @@
    "status": "active",
    "summary": "Handed back 11:20Z: HANDOVER.md s2-3 current to 11:17Z (634c0532), pkgs/INDEX.md current (7462eee8), gaps in /tmp/vk/build/HANDOVER/FOR-COORD; resume with scripts/check.py + splice.py (see report).",
    "title": "COORD-INT role HANDOVER (was SS-7): keep HANDOVER.md sections 2-3 true, pkgs/INDEX.md, READY/report completeness in Neural",
-   "turns": 2,
-   "updated": "2026-12-07T11:19:40Z",
+   "turns": 3,
+   "updated": "2026-12-07T11:21:54Z",
    "used_by": []
   },
   {
