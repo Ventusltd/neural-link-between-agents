@@ -1,0 +1,952 @@
+From 4431920a8b7308cec5b2a100f3c0ebc6a265caf7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 10:01:07 +0000
+Subject: [PATCH 1/2] Drone View flood views of a site box: radar water
+ estimate and EA flood zones as site views in TF15's panel (V2-S3, VR-2)
+
+Owner addenda 63, 64 and 68 (flood monitoring "could be valuable"). pilot-flood.js adds three rows to the views and
+layers panel, all off by default, so the dark navigator and every other view look exactly as before:
+- "Radar water estimate, <capture date>, not a measured flood": data-grid-gb site-imagery's Sentinel-1 radar-dark cells
+  (VV below -18 dB, an estimate: calm water, smooth ground and radar shadow all show dark), drawn inside the 5 x 5 km box
+  only, on the ground, as affine-textured triangles between the box's own WGS84 corners (bilinear; 0.6 m from the exact
+  BNG transform at Cleve Hill and Little Crow).
+- "EA Flood Map for Planning zones, not a live flood": zones 2 and 3 clipped to the box (planning context, England only),
+  drawn once onto a 1,024 px picture and laid the same way; zone 3 over zone 2; a feature whose properties do not say its
+  zone is drawn as "zone not stated", never guessed.
+- EA flood warnings: read by the browser from the EA real-time API only when switched on (re-read every 15 minutes), each
+  with its own time and the read time; when the service does not answer, "none is shown". The build's "as of" snapshot is
+  never shown as current.
+Lazy: nothing is fetched until the panel opens or a view is switched on; a box's manifest and pictures only over the box
+(within about 2 km), below 25 km; each picture is checked against the manifest's SHA-256 where crypto.subtle exists
+(a mismatch is refused and said; otherwise the row says "not checked here"). Words: TF20's, never a count of 0; labels on
+screen in two lines a phone can hold, and in the credit line with the source credit.
+pilot-layers.js (TF15) gains a third group, site views, fed by PILOT.viewSources (SAT-1 design section 3): hidden with no
+source, so the section is unchanged without one; a tap goes to the source's own set().
+Loaded when first needed: pilot.html hunk for WP01, <meta name="pilot-lazy" content="pilot-flood.js after 3000">
+(/tmp/vk/build/V2-S3/HUNKS/pilot.html.diff). Test: headless/test_flood_views.mjs (50 checks; red without the module, and
+red with the module but without the panel's site-views group).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015ELZDE6TmnksKXryh91ALT
+---
+ .../theme/headless/test_flood_views.mjs       | 317 ++++++++++++
+ tools/explore/theme/pilot-flood.js            | 485 ++++++++++++++++++
+ tools/explore/theme/pilot-layers.js           |  38 +-
+ 3 files changed, 832 insertions(+), 8 deletions(-)
+ create mode 100644 tools/explore/theme/headless/test_flood_views.mjs
+ create mode 100644 tools/explore/theme/pilot-flood.js
+
+diff --git a/tools/explore/theme/headless/test_flood_views.mjs b/tools/explore/theme/headless/test_flood_views.mjs
+new file mode 100644
+index 0000000..0975e85
+--- /dev/null
++++ b/tools/explore/theme/headless/test_flood_views.mjs
+@@ -0,0 +1,317 @@
++// V2-S3 (order VR-2; owner addenda 63, 64 and 68): flood views of a site's 5 x 5 km box in Drone View (pilot-flood.js),
++// listed in TF15's views and layers panel (pilot-layers.js reads PILOT.viewSources). Checks:
++//   honest   the radar row and its label on screen read "Radar water estimate, <capture date>, not a measured flood"; the
++//            zones "EA Flood Map for Planning zones, not a live flood"; warnings are said only from a read of the EA's live
++//            service, with its time, and when that service does not answer the row says none is shown; the build's
++//            snapshot is never shown as the current warnings; no row shows a count of 0 (TF20's words)
++//   lazy     nothing is asked for before the panel opens or a view is switched on; a picture only once its view is on and
++//            the camera is over the box; the module is a pilot-lazy module, outside the first load
++//   inside   every triangle of the radar picture lies inside the box's corners on screen; away from the box nothing draws
++//   checked  a picture whose bytes do not match the manifest's SHA-256 is refused and said; where the browser cannot check,
++//            the row says "not checked here"
++//   kept     with every flood view off, a frame is call for call the frame drawn without the flood layers (the dark
++//            navigator unchanged); switched on, the other layers draw exactly as before; switched off again, the frame is
++//            as it was; TF15's layer and ground rows keep their ids and order
++// Run: node tools/explore/theme/headless/test_flood_views.mjs   (PILOT_THEME=<tree>/tools/explore/theme)
++// Lane V2-S3. Apache-2.0. Box: the Cleve Hill box of data-grid-gb site-imagery (BNG 600560 161500 to 605560 166500),
++// its WGS84 corners from the build's own operation (OSGB36 to WGS 84 (6)); pictures, zones and warnings are test data.
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import crypto from 'node:crypto';
++import { openPage, fixtures, lineFeature, subFeature } from './pilot-headless.mjs';
++import { suite, assert } from './check.mjs';
++
++const THEME = process.env.PILOT_THEME ? path.resolve(process.env.PILOT_THEME) : path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
++const MODULE = path.join(THEME, 'pilot-flood.js'), PANEL = path.join(THEME, 'pilot-layers.js');
++const t = suite('flood views of a site box (radar water estimate, EA flood zones, EA warnings)');
++t.ok('pilot-flood.js is in this tree', () => assert.ok(fs.existsSync(MODULE), 'no pilot-flood.js'));
++
++let checkLayerRow;
++try { ({ checkLayerRow } = await import('./model_words.mjs')); } catch (e) {
++  checkLayerRow = (s, st) => (st && st !== 'on' && !({ loading: /\bloading\b/i, off: /\boff\b/i, notLoaded: /\bnot loaded\b/i, failed: /could not load/i })[st].test(s) ? [`${st} not said`] : [])
++    .concat(/(^|[^\d.,])0 (sections?|sites?|lines?|projects?|pylons?|items?)\b/i.test(s) ? ['a count of 0'] : []);
++}
++const DS = { on: 'on', loading: 'loading', off: 'off', 'not-loaded': 'notLoaded', failed: 'failed' };
++
++// ---------------------------------------------------------------- the fixture: one box, as data-grid-gb site-imagery writes it
++const BOX = { crs: 'EPSG:27700', size_m: 5000, bounds_bng: [600560, 161500, 605560, 166500], centre_lat: 51.3388108, centre_lon: 0.9139309,
++  polygon_wgs84: [[0.8766814, 51.3172466], [0.9483315, 51.3154636], [0.9512154, 51.3603625], [0.8794955, 51.3621484], [0.8766814, 51.3172466]],
++  bounds_wgs84: [0.8766814375229598, 51.315463570477924, 0.9512153844756974, 51.362148412033655] };
++const CENTRE = { lat: BOX.centre_lat, lon: BOX.centre_lon };
++const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');   // 1 x 1 (the harness decodes no picture)
++const ZONES = { type: 'FeatureCollection', features: [
++  { type: 'Feature', properties: { collection: 'Flood_Zones_2_3_Rivers_and_Sea', flood_zone: 'FZ3' }, geometry: { type: 'Polygon', coordinates: [[[0.885, 51.348], [0.946, 51.348], [0.946, 51.359], [0.885, 51.359], [0.885, 51.348]]] } },
++  { type: 'Feature', properties: { collection: 'Flood_Zones_2_3_Rivers_and_Sea', flood_zone: 'FZ2' }, geometry: { type: 'Polygon', coordinates: [[[0.89, 51.33], [0.93, 51.33], [0.93, 51.345], [0.89, 51.345], [0.89, 51.33]]] } }] };
++const sha = b => crypto.createHash('sha256').update(b).digest('hex');
++function makeSite({ pngSha = null, flood = true } = {}) {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flood-views-')), s = path.join(dir, 'repd-6502');
++  fs.mkdirSync(path.join(s, 's1'), { recursive: true }); fs.mkdirSync(path.join(s, 'flood'), { recursive: true });
++  const zb = Buffer.from(JSON.stringify(ZONES));
++  fs.writeFileSync(path.join(s, 's1', 'water-estimate-20261206.png'), PNG); fs.writeFileSync(path.join(s, 'flood', 'flood-zones.geojson'), zb);
++  const views = [
++    { id: 'site:repd-6502:s1water:2026-12-06', kind: 'radar-water', title: 'Possible standing water from radar, 6 Dec 2026 (an estimate)', state: 'available', how: 's1/water-estimate-20261206.png on the box grid',
++      date: '2026-12-06', date_kind: 'capture', live: false, files: ['s1/water-estimate-20261206.png'], licence: 'CC-BY-4.0', credit: 'Contains modified Copernicus Sentinel data 2026',
++      source: { collection: 'sentinel-1-rtc', item: 'S1C_IW_GRDH_1SDV_20261206T174028_20261206T174053_010657_015508_rtc', platform: 'sentinel-1c' }, notes: [] },
++    { id: 'site:repd-6502:floodzones', kind: 'flood-zones', title: 'Environment Agency flood zones (planning context, not an event): 2 areas in the box', state: flood ? 'available' : 'failed', how: 'flood/flood-zones.geojson',
++      date: '2026-12-07', date_kind: 'retrieved (the dataset\'s own date is as the EA states)', live: false, files: ['flood/flood-zones.geojson'], licence: 'not stated by the service', credit: 'Environment Agency, Flood Map for Planning - Flood Zones', notes: ['England only'] },
++    { id: 'site:repd-6502:floodnow', kind: 'flood-snapshot', title: 'Flood warnings and river levels as of 2026-12-07 03:23 UTC (not live): 0 warnings in force, 1 station within 5 km', state: 'available',
++      how: 'flood/flood-snapshot.json', date: '2026-12-07T03:23:10Z', date_kind: 'retrieved', live: false, files: [], licence: 'Open Government Licence v3.0', credit: 'Environment Agency', notes: [] }];
++  const man = { schema: 'data-grid-gb.site-imagery.v1', version: '0.1.0', not_live: true, generated_utc: '2026-12-07T03:23:10Z',
++    label: 'Dated pictures of a 5 x 5 km box; not live; not a survey; patterns at 10 m, not individual panels',
++    site: { id: 'repd-6502', repd_ref: '6502', name: 'Cleve Hill Solar Park' }, box: BOX,
++    sentinel1: { water: { share_radar_dark: 0.1096, valid_cells: 250000, rule: 'VV backscatter < -18 dB, an estimate' } },
++    files: { 's1/water-estimate-20261206.png': { sha256: pngSha || sha(PNG), bytes: PNG.length }, 'flood/flood-zones.geojson': { sha256: sha(zb), bytes: zb.length } }, views };
++  fs.writeFileSync(path.join(s, 'manifest.json'), JSON.stringify(man));
++  fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ schema: 'data-grid-gb.site-imagery-index.v1', not_live: true, generated_utc: '2026-12-07T03:25:11Z',
++    sites: [{ id: 'repd-6502', repd_ref: '6502', manifest: 'repd-6502/manifest.json', manifest_sha256: sha(fs.readFileSync(path.join(s, 'manifest.json'))), box_bounds_wgs84: BOX.bounds_wgs84,
++      views: views.map(v => ({ id: v.id, kind: v.kind, title: v.title, state: v.state, date: v.date })) }] }));
++  return dir;
++}
++const EA = /environment\.data\.gov\.uk\/flood-monitoring\/id\/floods/;
++const siteRoutes = dir => [
++  { url: '/site-imagery/index.json', file: path.join(dir, 'index.json') },
++  { url: '/site-imagery/repd-6502/manifest.json', file: path.join(dir, 'repd-6502', 'manifest.json') },
++  { url: '/site-imagery/repd-6502/s1/water-estimate-20261206.png', file: path.join(dir, 'repd-6502', 's1', 'water-estimate-20261206.png') },
++  { url: '/site-imagery/repd-6502/flood/flood-zones.geojson', file: path.join(dir, 'repd-6502', 'flood', 'flood-zones.geojson') }];
++// a 400 kV line and a substation across the box, so the frame has the grid to keep
++const GA = fixtures({ 'grid_400kv.geojson': [lineFeature('Fixture 400 across the box', 400, [[51.33, 0.86], [51.345, 0.92], [51.36, 0.97]])],
++  'grid_substations.geojson': [subFeature('Fixture 400 substation', 400, 51.336, 0.905)] });
++const GRID = { 'p-grid-on': { 400: true, 275: false, 132: false, 66: false, subs: true } };
++
++// SHA-256 in plain script, put into the page as crypto.subtle.digest (the stand-in page has no crypto.subtle); checked
++// against node's own below, so the instrument is proved before it is used
++const SHA_JS = `(function (G) {
++  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
++    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
++    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
++    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
++  function r(x, n) { return (x >>> n) | (x << (32 - n)); }
++  function sha(buf) {
++    var b = new Uint8Array(buf), l = b.length, n = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(n), i; m.set(b); m[l] = 0x80;
++    for (i = 0; i < 8; i++) m[n - 1 - i] = Math.floor(l * 8 / Math.pow(2, 8 * i)) & 255;
++    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19], w = new Array(64);
++    for (var o = 0; o < n; o += 64) {
++      for (i = 0; i < 16; i++) w[i] = (m[o + 4 * i] << 24) | (m[o + 4 * i + 1] << 16) | (m[o + 4 * i + 2] << 8) | m[o + 4 * i + 3];
++      for (i = 16; i < 64; i++) w[i] = (w[i - 16] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 7] + (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10))) | 0;
++      var a = H[0], c1 = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
++      for (i = 0; i < 64; i++) {
++        var t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & c1) ^ (a & c) ^ (c1 & c))) | 0;
++        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = c1; c1 = a; a = (t1 + t2) | 0;
++      }
++      H[0] = (H[0] + a) | 0; H[1] = (H[1] + c1) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0; H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
++    }
++    var out = new Uint8Array(32); for (i = 0; i < 8; i++) { out[4 * i] = H[i] >>> 24; out[4 * i + 1] = (H[i] >>> 16) & 255; out[4 * i + 2] = (H[i] >>> 8) & 255; out[4 * i + 3] = H[i] & 255; }
++    return out.buffer;
++  }
++  G.__sha256 = sha;
++  if (G.crypto) G.crypto.subtle = { digest: function (alg, buf) { return Promise.resolve(sha(buf)); } };
++})(globalThis);`;
++{
++  const g = {}; new Function('globalThis', SHA_JS.replace(/^\(function \(G\)/, 'return (function (G)').replace(/\}\)\(globalThis\);$/, '})(globalThis);'))(g);
++  const hexOf = ab => Buffer.from(new Uint8Array(ab)).toString('hex'), probe = [Buffer.alloc(0), PNG, Buffer.from(JSON.stringify(ZONES)), crypto.randomBytes(200)];
++  t.ok('the test\'s own SHA-256 agrees with node\'s (the instrument, before it is used)', () => probe.forEach(b => assert.equal(hexOf(g.__sha256(b)), sha(b))));
++}
++
++const ROWS = () => Array.from(document.querySelectorAll('[data-p-layers] [data-p-site-view]')).map(b => ({ id: b.getAttribute('data-p-site-view'), state: b.getAttribute('data-p-state'),
++  checked: b.getAttribute('aria-checked'), disabled: b.getAttribute('aria-disabled') === 'true', hidden: !!b.closest('[hidden]'), text: (b.textContent || '').replace(/\s+/g, ' ').trim() }));
++const TF15_ROWS = () => Array.from(document.querySelectorAll('[data-p-layers] [data-p-layer], [data-p-layers] [data-p-ground-view]')).map(b => b.getAttribute('data-p-layer') || 'g:' + b.getAttribute('data-p-ground-view'));
++const row = (rows, id) => rows.find(r => r.id === id);
++const sig = c => [c.op, c.layer, c.canvas, c.color || '', c.n || 0, c.text || '', c.src || '', (c.box || []).map(v => Math.round(v)).join(',')].join('|');
++const FLOOD = /^flood-/;
++const imagesBlobOnly = u => /^blob:/.test(u) ? 'ok' : 'fail';   // satellite tiles refused: the dark navigator stands in, as on this machine
++function open(opts = {}) {
++  const page = openPage({ theme: THEME, ga: GA, storage: GRID, images: imagesBlobOnly, ...opts });
++  page.until(() => window.PILOT && PILOT.debug().ready && !PILOT.debug().flight, { what: 'the page' });
++  page.run(400);
++  // a module named in a pilot-lazy meta arrives by itself (pilot-need.js, 3 s after ready): wait for it rather than load it
++  // twice; one not named there is tagged into the page by inject.py's rule, as the harness assembles it
++  const page0 = fs.readFileSync(path.join(THEME, 'pilot.html'), 'utf8'), lazy = n => page0.includes('content="pilot-' + n + '.js');
++  if (lazy('flood') || lazy('layers')) page.until([lazy('flood') ? '!!PILOT.flood' : 'true', lazy('layers') ? '!!PILOT.layersPanel' : 'true'].join(' && '), { what: 'the lazy modules', idle: 100, frames: 900 });
++  if (!page.eval(() => !!PILOT.flood)) page.script(fs.readFileSync(MODULE, 'utf8'));
++  if (fs.existsSync(PANEL) && !page.eval(() => !!PILOT.layersPanel)) page.script(fs.readFileSync(PANEL, 'utf8'));
++  return page;
++}
++const openMenu = p => { p.eval(() => { PILOT.openPanel('menu'); return 1; }); p.run(1200); };
++const settle = (p, cond, what) => { p.until(cond, { what, idle: 100, frames: 600 }); p.run(1100); };
++
++if (fs.existsSync(MODULE)) {
++  const html = fs.readFileSync(path.join(THEME, 'pilot.html'), 'utf8');
++  if (html.includes('content="pilot-flood.js')) t.ok('pilot-flood.js is a lazy module, named once in a pilot-lazy meta and never tagged (outside the first load)', () => {
++    assert.equal((html.match(/<meta name="pilot-lazy" content="pilot-flood\.js after \d+">/g) || []).length, 1); assert.ok(!html.includes('src="pilot-flood.js"')); });
++  else t.note('pilot-flood.js is not named in this tree\'s pilot.html (the lazy-meta hunk is for WP01): the test loads it after the page');
++
++  // ---------------------------------------------------------------- pure parts
++  const a = open();
++  t.ok('zone from the EA\'s properties: FZ3, "Flood Zone 2", "3"; nothing stated is null, never a guess', () => assert.deepEqual(a.eval(() => [
++    PILOT.flood.zoneOf({ flood_zone: 'FZ3' }), PILOT.flood.zoneOf({ layer: 'Flood Zone 2' }), PILOT.flood.zoneOf({ zone: '3' }), PILOT.flood.zoneOf({ flood_source: 'River' }), PILOT.flood.zoneOf({}), PILOT.flood.zoneOf(null)]),
++    ['3', '2', '3', null, null, null]));
++  t.ok('dates as the label prints them, and no date is made up', () => assert.deepEqual(a.eval(() => [PILOT.flood.humanDate('2026-12-06'), PILOT.flood.humanDate('2026-11-23T11:17:04Z'), PILOT.flood.humanDate(''), PILOT.flood.humanDate('soon')]),
++    ['6 Dec 2026', '23 Nov 2026', null, null]));
++  t.ok('the box\'s corners come from the build\'s polygon (SW, SE, NE, NW) and the middle lies on the box centre', () => {
++    const c = a.eval(b => PILOT.flood.corners({ box: b }), BOX), mid = a.eval((b) => PILOT.flood.bilinear(PILOT.flood.corners({ box: b }), 0.5, 0.5), BOX);
++    assert.deepEqual(c.sw, [51.3172466, 0.8766814]); assert.deepEqual(c.nw, [51.3621484, 0.8794955]);
++    assert.ok(Math.abs(mid[0] - BOX.centre_lat) < 2e-5 && Math.abs(mid[1] - BOX.centre_lon) < 2e-5, JSON.stringify(mid));   // within about 2 m
++  });
++
++  // ---------------------------------------------------------------- lazy: nothing asked for until the panel opens; rows honest away from any box
++  a.pose({ lat: 53.5755, lon: -1.0894, agl: 1500, pitch: -1.2 });   // Thorpe Marsh: no site box
++  a.run(2000);
++  t.ok('nothing of site-imagery or the EA is asked for before the panel opens or a view is switched on', () => assert.deepEqual(a.requests(/site-imagery|environment\.data\.gov\.uk/), []));
++  await t.done(a);
++
++  const dir = makeSite();
++  const b = open({ routes: siteRoutes(dir) });
++  b.pose({ lat: 53.5755, lon: -1.0894, agl: 1500, pitch: -1.2 }); b.run(600);
++  openMenu(b); settle(b, () => PILOT.flood.status().index !== 'loading', 'the index');
++  let rows = b.eval(ROWS);
++  t.ok('three flood rows in the panel, after the ground views: radar water, EA zones, EA warnings', () => assert.deepEqual(rows.map(r => r.id), ['flood:water', 'flood:zones', 'flood:warnings']));
++  t.ok('TF15\'s layer and ground rows keep their ids and order', () => assert.deepEqual(b.eval(TF15_ROWS), ['grid:400', 'grid:275', 'grid:132', 'grid:66', 'pylons', 'grid:subs', 'repd', 'flow', 'labels', 'meshes', 'dated',
++    'g:sat', 'g:navigator', 'g:highway', 'g:map', 'g:slate', 'g:lidar']));
++  t.ok('away from any box: each row is off and says why, naming the nearest box (no count of 0)', () => rows.forEach(r => {
++    assert.equal(r.state, 'off', JSON.stringify(r)); assert.match(r.text, /no box here \(nearest: REPD 6502, \d+ km away\)/, r.text); assert.deepEqual(checkLayerRow(r.text, DS[r.state], r.id), [], r.text); }));
++  t.ok('opening the panel asked for the index only: no manifest, picture or EA read away from the box', () => assert.deepEqual(b.requests(/site-imagery|environment\.data/).map(x => x.url.replace(/^https?:\/\/[^/]+/, '')), ['/site-imagery/index.json']));
++  t.ok('the labels: "Radar water estimate, ..., not a measured flood", "EA Flood Map for Planning zones, not a live flood", warnings "none is shown"', () => {
++    assert.match(row(rows, 'flood:water').text, /^Radar water estimate, capture date not stated, not a measured flood: /);
++    assert.match(row(rows, 'flood:zones').text, /^EA Flood Map for Planning zones, not a live flood: zones 2 and 3/);
++    assert.match(row(rows, 'flood:warnings').text, /none is shown/);
++  });
++
++  // ---------------------------------------------------------------- over the box: the manifest's facts, still nothing drawn
++  b.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 1800, pitch: -1.45, hold: true });
++  settle(b, () => PILOT.flood.status().manifest === 'ready', 'the box manifest');
++  rows = b.eval(ROWS);
++  t.ok('over the box, the radar row carries its capture date: "Radar water estimate, 6 Dec 2026, not a measured flood"', () => {
++    const r = row(rows, 'flood:water'); assert.match(r.text, /^Radar water estimate, 6 Dec 2026, not a measured flood: Sentinel-1 radar-dark cells \(VV below -18 dB\), estimated/, r.text);
++    assert.equal(r.state, 'off'); assert.match(r.text, /11 % of the box radar-dark/, r.text); });
++  t.ok('the build\'s "as of" snapshot is never shown as the warnings', () => rows.forEach(r => assert.ok(!/as of|0 warnings|not live\)/.test(r.text), r.text)));
++  t.ok('no picture is fetched until a view is switched on', () => assert.deepEqual(b.requests(/site-imagery\/.*\.(png|geojson)/), []));
++  const base = b.frames(1).shot();
++  t.ok('all flood views off: the flood layers draw nothing', () => assert.equal(base.select({ layer: FLOOD, op: 'ink' }).length + base.select({ layer: FLOOD, op: 'clip' }).length, 0));
++
++  // ---------------------------------------------------------------- the radar water estimate: without crypto.subtle the row says so
++  b.click('[data-p-site-view="flood:water"]');
++  settle(b, () => (PILOT.flood.status().pictures['radar-water'] || {}).state === 'ready', 'the radar picture');
++  rows = b.eval(ROWS);
++  t.ok('switched on: the radar row is on, drawn inside the box, and says its SHA-256 was not checked in this browser', () => {
++    const r = row(rows, 'flood:water'); assert.equal(r.state, 'on', r.text); assert.equal(r.checked, 'true'); assert.match(r.text, /drawn inside the box/, r.text); assert.match(r.text, /SHA-256 not checked here/, r.text); });
++  b.keepPoints(true);
++  let s = b.frames(1).shot();
++  const water = s.select({ layer: 'flood-water', op: 'drawImage' });
++  t.ok('the radar picture is drawn on the ground as textured triangles', () => assert.ok(water.length >= 2 && water.every(c => /^blob:/.test(c.src)), water.length + ' ' + (water[0] || {}).src));
++  const quad = ['nw', 'ne', 'se', 'sw'].map(k => { const c = b.eval(bx => PILOT.flood.corners({ box: bx }), BOX)[k]; return b.project(c[0], c[1]); });
++  const insideQuad = (p, q) => { let sgn = 0; for (let i = 0; i < 4; i++) { const A = q[i], B = q[(i + 1) % 4], cr = (B.x - A.x) * (p[1] - A.y) - (B.y - A.y) * (p[0] - A.x); if (Math.abs(cr) < 1.5 * Math.hypot(B.x - A.x, B.y - A.y)) continue; const sg = Math.sign(cr); if (sgn && sg !== sgn) return false; sgn = sg; } return true; };
++  t.ok('inside the box only: every triangle the radar picture is clipped to lies inside the box\'s corners on screen', () => {
++    assert.ok(quad.every(Boolean), 'the box corners are on screen from 1,800 m');
++    const clips = s.select({ layer: 'flood-water', op: 'clip' }); assert.ok(clips.length >= 2);
++    clips.forEach(c => (c.pts || []).forEach(p => assert.ok(insideQuad(p, quad), JSON.stringify(p) + ' outside ' + JSON.stringify(quad.map(q => [Math.round(q.x), Math.round(q.y)]))))); });
++  const words = sh => sh.texts({ layer: FLOOD }).map(c => c.text);
++  t.ok('its label on screen, in two lines a phone can hold: "Radar water estimate, 6 Dec 2026," / "not a measured flood"', () => assert.deepEqual(words(s), ['Radar water estimate, 6 Dec 2026,', 'not a measured flood']));
++  t.ok('the label sits on the screen, clear of the top bar and the bottom controls', () => s.texts({ layer: FLOOD }).forEach(c => assert.ok(c.x >= 8 && c.y >= 96 && c.y <= 844 - 140, JSON.stringify([c.text, c.x, c.y]))));
++  t.ok('the credit line says it too, with "Contains modified Copernicus Sentinel data 2026"', () => assert.match(b.eval(() => document.getElementById('credit').textContent), /Radar water estimate, 6 Dec 2026, not a measured flood · Contains modified Copernicus Sentinel data 2026/));
++  t.ok('the box\'s edge is drawn, still (dashed, never animated)', () => assert.ok(s.select({ layer: 'flood-water', op: 'stroke' }).some(c => c.dash), 'no dashed outline'));
++  t.ok('switched on, every other layer draws exactly as before, its labels included', () => {
++    const keep = c => !FLOOD.test(c.layer) && c.op !== 'clip';
++    assert.deepEqual(s.calls.filter(c => c.canvas === 'pv' && keep(c)).map(sig), base.calls.filter(c => c.canvas === 'pv' && keep(c)).map(sig)); });
++  b.keepPoints(false);
++
++  // ---------------------------------------------------------------- the zones
++  // an instrument round the context's own fill (as a browser test would wrap it): the colours filled on any canvas but the page's
++  b.eval(() => { var P2 = CanvasRenderingContext2D.prototype, f = P2.fill; window.__offFills = []; P2.fill = function () { if (this.canvas && this.canvas.id !== 'pv') window.__offFills.push(String(this.fillStyle)); return f.apply(this, arguments); }; return 1; });
++  b.click('[data-p-site-view="flood:zones"]');
++  settle(b, () => (PILOT.flood.status().pictures['flood-zones'] || {}).state === 'ready', 'the zones');
++  const made = b.eval(() => window.__offFills.slice());
++  rows = b.eval(ROWS); s = b.frames(1).shot();
++  t.ok('zones on: drawn inside the box, counted by zone, with the date they were retrieved', () => {
++    const r = row(rows, 'flood:zones'); assert.equal(r.state, 'on', r.text); assert.match(r.text, /drawn inside the box · 1 zone 3, 1 zone 2 · retrieved 7 Dec 2026/, r.text); });
++  t.ok('zone 3 and zone 2 are filled in their own colours on the zones picture, which is then laid on the ground', () => {
++    assert.deepEqual(made, ['#9cc8f0', '#2f6fd6'], 'zone 2 first, then zone 3 over it');
++    assert.ok(s.select({ layer: 'flood-zones', op: 'drawImage' }).some(c => /^canvas:off:/.test(c.src)), 'no zones picture on the page canvas'); });
++  t.ok('its label on screen and in the credit line: "EA Flood Map for Planning zones, not a live flood"', () => {
++    assert.deepEqual(words(s), ['EA Flood Map for Planning zones,', 'not a live flood', 'Radar water estimate, 6 Dec 2026,', 'not a measured flood']);
++    assert.match(b.eval(() => document.getElementById('credit').textContent), /EA Flood Map for Planning zones, not a live flood · Contains Environment Agency information/); });
++
++  // ---------------------------------------------------------------- above 25 km and away from the box
++  b.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 30000, pitch: -1.45, hold: true }); b.run(1200);
++  s = b.frames(1).shot(); rows = b.eval(ROWS);
++  t.ok('from 30 km up nothing is drawn and the rows say they are drawn below 25 km', () => {
++    assert.equal(s.select({ layer: FLOOD, op: 'drawImage' }).length, 0); ['flood:water', 'flood:zones'].forEach(id => assert.match(row(rows, id).text, /drawn below 25 km/, row(rows, id).text)); });
++  b.pose({ lat: 51.45, lon: 1.15, agl: 1500, pitch: -1.45, hold: true }); b.run(1200);   // 20 km north-east, off the box
++  s = b.frames(1).shot();
++  t.ok('away from the box nothing is drawn, and the credit line no longer names the flood views', () => {
++    assert.equal(s.select({ layer: FLOOD, op: 'ink' }).length, 0); assert.ok(!/not a measured flood|not a live flood/.test(b.eval(() => document.getElementById('credit').textContent))); });
++
++  // ---------------------------------------------------------------- switched off again: the frame is as it was
++  b.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 1800, pitch: -1.45, hold: true }); b.run(600);
++  b.click('[data-p-site-view="flood:water"]'); b.click('[data-p-site-view="flood:zones"]'); b.run(600);
++  s = b.frames(1).shot();
++  t.ok('both off again: the frame is call for call the frame before they were switched on', () => assert.deepEqual(s.calls.filter(c => c.canvas === 'pv').map(sig), base.calls.filter(c => c.canvas === 'pv').map(sig)));
++  t.ok('and the flood credits are gone', () => assert.ok(!/not a measured flood|not a live flood/.test(b.eval(() => document.getElementById('credit').textContent))));
++
++  // ---------------------------------------------------------------- the frame without the flood layers at all: the dark navigator unchanged
++  b.eval(() => { PILOT.removeLayer('flood-zones'); PILOT.removeLayer('flood-water'); return 1; }); b.run(100);
++  s = b.frames(1).shot();
++  t.ok('with every flood view off, the frame equals the frame with the flood layers removed (nothing of the look changes)', () => assert.deepEqual(s.calls.filter(c => c.canvas === 'pv').map(sig), base.calls.filter(c => c.canvas === 'pv').map(sig)));
++  await t.done(b);
++
++  // ---------------------------------------------------------------- SHA-256 checked: a match draws, a mismatch is refused and said
++  {
++    const good = open({ routes: siteRoutes(dir), init: SHA_JS });
++    good.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 1800, pitch: -1.45, hold: true }); good.run(400);
++    openMenu(good); good.click('[data-p-site-view="flood:water"]');
++    settle(good, () => (PILOT.flood.status().pictures['radar-water'] || {}).state === 'ready', 'the radar picture, checked');
++    t.ok('where the browser can check: "SHA-256 checked", and drawn', () => { assert.match(row(good.eval(ROWS), 'flood:water').text, /SHA-256 checked/); assert.ok(good.frames(1).shot().select({ layer: 'flood-water', op: 'drawImage' }).length > 0); });
++    await t.done(good);
++    const bad = open({ routes: siteRoutes(makeSite({ pngSha: 'ab'.repeat(32) })), init: SHA_JS });
++    bad.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 1800, pitch: -1.45, hold: true }); bad.run(400);
++    openMenu(bad); bad.click('[data-p-site-view="flood:water"]');
++    settle(bad, () => (PILOT.flood.status().pictures['radar-water'] || {}).state === 'failed', 'the refused picture');
++    const r = row(bad.eval(ROWS), 'flood:water');
++    t.ok('bytes that do not match the manifest\'s SHA-256: refused, said, with Retry, and nothing drawn', () => {
++      assert.equal(r.state, 'failed', r.text); assert.match(r.text, /could not load · its SHA-256 does not match the manifest, so it is not drawn/, r.text);
++      assert.equal(bad.eval(() => document.querySelectorAll('[data-p-layers-retry="flood:water"]').length), 1);
++      assert.equal(bad.frames(1).shot().select({ layer: 'flood-water', op: 'drawImage' }).length, 0); });
++    await t.done(bad);
++  }
++
++  // ---------------------------------------------------------------- EA warnings: live only, with their time; not reached says none is shown
++  for (const [what, ea, expect] of [
++    ['the service answers with none in force', { url: EA, json: { items: [{ severity: 'Warning no Longer in Force', severityLevel: 4, description: 'Old area', timeRaised: '2026-12-06T08:00:00' }] } }, /^on$/],
++    ['the service answers with a flood alert', { url: EA, json: { items: [{ severity: 'Flood alert', severityLevel: 3, description: 'Swale estuary at Faversham', eaAreaName: 'Kent', timeRaised: '2026-12-06T11:15:00Z' }] } }, /^on$/],
++    ['the service does not answer', { url: EA, fail: true }, /^failed$/]]) {
++    const w = open({ routes: [ea].concat(siteRoutes(dir)) });
++    w.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 1800, pitch: -1.45, hold: true }); w.run(400);
++    openMenu(w);
++    t.ok(`warnings off: nothing asked of the EA (${what})`, () => assert.deepEqual(w.requests(EA), []));
++    w.click('[data-p-site-view="flood:warnings"]');
++    settle(w, () => ['ready', 'failed'].includes(PILOT.flood.status().live.state), 'the EA read');
++    const r = row(w.eval(ROWS), 'flood:warnings'), credit = w.eval(() => document.getElementById('credit').textContent), sh = w.frames(1).shot();
++    t.ok(`warnings on, ${what}: state ${r.state}`, () => assert.match(r.state, expect, r.text));
++    t.ok(`one read of the EA's live service for the box centre, within 5 km (${what})`, () => { const q = w.requests(EA); assert.equal(q.length, 1); assert.match(q[0].url, /lat=51\.33881&long=0\.91393&dist=5$/); });
++    if (/none in force/.test(what)) t.ok('none in force: said with the read time, and a warning no longer in force is not counted', () => { assert.match(r.text, /read live \d\d:\d\d UTC: none in force within 5 km of the box centre/, r.text); assert.match(credit, /EA flood warnings read live \d\d:\d\d UTC · this uses Environment Agency flood and river level data from the real-time data API \(Beta\)/); });
++    if (/flood alert/.test(what)) t.ok('a flood alert: named with its own time and the read time, on the row and on screen', () => {
++      assert.match(r.text, /read live \d\d:\d\d UTC: Flood alert, Swale estuary at Faversham \(raised 11:15 UTC\)/, r.text);
++      const ws = sh.texts({ layer: FLOOD }).map(c => c.text); assert.equal(ws[0], 'Flood alert in force (EA, live),', JSON.stringify(ws)); assert.match(ws[1] || '', /^read \d\d:\d\d UTC$/); });
++    if (/not answer/.test(what)) t.ok('not reached: "the live service was not reached, so none is shown", Retry, and nothing called live', () => {
++      assert.match(r.text, /could not load · the live service was not reached, so none is shown/, r.text); assert.ok(!/read live/.test(credit), credit); assert.ok(!sh.texts({ layer: FLOOD }).some(c => /in force/.test(c.text))); });
++    t.ok(`no count of 0 on the warnings row (${what})`, () => assert.deepEqual(checkLayerRow(r.text, DS[r.state], r.id), [], r.text));
++    await t.done(w);
++  }
++
++  // ---------------------------------------------------------------- not published on this site; offline
++  {
++    const m = open({ routes: [{ url: '/site-imagery/index.json', text: '', status: 404 }] });
++    m.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 1800, pitch: -1.45 }); m.run(400);
++    openMenu(m); settle(m, () => PILOT.flood.status().index === 'missing', 'the 404');
++    const rs = m.eval(ROWS);
++    t.ok('no index on this site: each row says "not published on this site", has no switch, and no count of 0', () => rs.forEach(r => {
++      assert.equal(r.state, 'not-loaded'); assert.ok(r.disabled); assert.match(r.text, /not published on this site/, r.text); assert.deepEqual(checkLayerRow(r.text, DS[r.state], r.id), [], r.text); }));
++    await t.done(m);
++    const o = open({ url: '?offline=1', routes: siteRoutes(dir) });
++    o.pose({ lat: CENTRE.lat, lon: CENTRE.lon, agl: 1800, pitch: -1.45 }); o.run(400);
++    openMenu(o); o.run(1500);
++    t.ok('offline: nothing is fetched and each row says offline, not loaded', () => { assert.deepEqual(o.requests(/site-imagery|environment\.data/), []); o.eval(ROWS).forEach(r => assert.match(r.text, /offline: not loaded/, r.text)); });
++    await t.done(o);
++  }
++}
++await t.done();
+diff --git a/tools/explore/theme/pilot-flood.js b/tools/explore/theme/pilot-flood.js
+new file mode 100644
+index 0000000..529dc71
+--- /dev/null
++++ b/tools/explore/theme/pilot-flood.js
+@@ -0,0 +1,485 @@
++/* Drone View module "flood" (lane V2-S3, order VR-2; owner addenda 63, 64 and 68: flood monitoring "could be valuable").
++   Flood views of a site's 5 x 5 km box, added as rows of the views and layers panel (TF15, pilot-layers.js), never
++   replacing a ground, a layer or a view. All are off until the person switches one on, so the dark navigator, and every
++   other view, look exactly as before.
++   - Radar water estimate. The Sentinel-1 radar-dark cells of data-grid-gb site-imagery (VV backscatter below -18 dB on
++     the box's 10 m British National Grid cells): calm water shows dark, and so do smooth ground and radar shadow, so it is
++     an estimate. Drawn inside the box only, labelled "Radar water estimate, <capture date>, not a measured flood".
++   - EA flood zones. The Environment Agency's Flood Map for Planning zones 2 and 3, clipped to the box by the build:
++     planning context, not an event. Labelled "EA Flood Map for Planning zones, not a live flood". England only.
++   - EA flood warnings. Read from the Environment Agency's real-time service by this browser when switched on, and again
++     every 15 minutes while on: each warning with its own time and the time of the read. When the service does not
++     answer, the row says none is shown. The build's "as of" snapshot is never shown as the current warnings.
++   Data (lazy, never in the first load): site-imagery/index.json beside lidar/ at the site's root (schema
++   data-grid-gb.site-imagery-index.v1; ?siteimg=<url of index.json> points elsewhere, ?siteimg=0 or ?offline=1 fetches
++   nothing). Nothing is fetched until the panel opens or a flood view is switched on; a box's manifest
++   (data-grid-gb.site-imagery.v1) and pictures load only when the camera is over that box or within 2 km of it, below
++   25 km. Each picture's bytes are checked against the manifest's SHA-256 where the browser has crypto.subtle; a
++   mismatch is refused and said, and where the browser cannot check, the row says "SHA-256 not checked here".
++   Placement: the radar picture's corners are the box's own WGS84 corners from the manifest (polygon_wgs84, made by the
++   build's BNG to WGS84 operation, which it names); between them it is laid bilinearly, on the ground, as a mesh of
++   affine triangles (the same method as pilot.js drawTriV and pilot-lidar.js reliefTri). Zones are drawn once onto a
++   1,024 px picture over the box's WGS84 bounds, clipped to the box, then laid the same way.
++   Words: TF20's (on, loading, off, not loaded, could not load; never a count of 0). Credits: "Contains modified
++   Copernicus Sentinel data <year>"; "Contains Environment Agency information (c) Environment Agency and/or database
++   right" with the EA's real-time API statement for warnings.
++   API: PILOT.flood = { catalogue(), set(id, on), status(), zoneOf(properties), corners(manifest), ... }. It is listed
++   in the panel through PILOT.viewSources (a plain list any module may push a source onto; pilot-layers.js reads it).
++   No storage, no badge, nothing animates. Licence: Apache-2.0 (Ventus Ltd). */
++(function () {
++  'use strict';
++  if (typeof window === 'undefined' || !window.PILOT) return;
++  var W = window, D = W.document, P = W.PILOT;
++  if (P.module) P.module('flood', { version: '1', owner: 'V2-S3', title: 'Flood views' });
++
++  // ---------------------------------------------------------------- where the data is, and the limits (each with its source)
++  var qs = W.location ? String(W.location.search || '') : '', mq = /[?&]siteimg=([^&#]*)/.exec(qs), flag = mq ? decodeURIComponent(mq[1]) : '';
++  var SWITCHED_OFF = flag === '0', OFFLINE = !!P.offline;
++  var INDEX_URL = /^(https?:|\.|\/)/.test(flag) ? new URL(flag, W.location.href).href : new URL('../../site-imagery/index.json', W.location.href).href;
++  var EA_FLOODS = 'https://environment.data.gov.uk/flood-monitoring/id/floods';   // the EA real-time flood-monitoring API (Open Government Licence)
++  var EA_KM = 5;            // from site-imagery pipeline.py Options(flood_km=5): the radius the build's own snapshot used
++  var MAX_AGL = 25000;      // per pilot.js lodOf: from 25 km up only wide layers are drawn, so the box's views stop there and say so
++  var NEAR_DEG = 0.03;      // from pilot-lidar.js update(): about 2 to 3 km of margin round a square before its data loads
++  var REREAD_MS = 900000;   // from the EA API reference: "the flood warnings list is updated every 15 minutes"
++  var RETRY_MS = 60000;     // per pilot-lidar.js RETRY_MS: a failed file is asked again after 60 s, never every frame
++  var ZONES_PX = 1024;      // the zones picture: about 5 m a pixel over a 5 km box (4 MB of canvas)
++  var MESH_MAX = 8;         // from pilot-lidar.js RELIEF.mesh (2 a tile): at most 8 x 8 cells over the whole box
++  var CELL_PX = 180;        // one mesh cell per 180 screen pixels of the box's span, so perspective stays close
++  var CREDIT_S1 = 'Contains modified Copernicus Sentinel data';
++  var CREDIT_EA = 'Contains Environment Agency information © Environment Agency and/or database right';
++  var CREDIT_EA_LIVE = 'this uses Environment Agency flood and river level data from the real-time data API (Beta)';
++  var IDS = ['flood:water', 'flood:zones', 'flood:warnings'];
++  // colours: the radar picture keeps the build's own blue (40,140,255, s1.py water_rgba); the zones follow the EA map's
++  // convention, darker for zone 3; all are laid at part alpha so the ground and the lines stay readable
++  var ZONE_FILL = { '3': '#2f6fd6', '2': '#9cc8f0', unknown: '#a7b4c4' };
++  var ZONE_EDGE = { '3': '#7fb2ff', '2': '#d6ebff', unknown: '#dfe6ee' };
++  var OUTLINE = 'rgba(214,235,255,0.75)', LABEL_COL = '#d6ebff';
++
++  // ---------------------------------------------------------------- small pure helpers (exported for tests)
++  function fin(v) { return typeof v === 'number' && isFinite(v); }
++  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
++  function humanDate(d) {   // '2026-12-06' -> '6 Dec 2026'; anything else -> null (never a made-up date)
++    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); if (!m) return null;
++    var mo = +m[2]; if (mo < 1 || mo > 12) return null;
++    return (+m[3]) + ' ' + MON[mo - 1] + ' ' + m[1];
++  }
++  function hhmm(t) {   // a time the EA gives, or the read time, as "10:42 UTC" (with the date when it is not today's)
++    var x = new Date(t); if (!fin(x.getTime())) return null;
++    var p = function (n) { return (n < 10 ? '0' : '') + n; }, now = new Date(Date.now());
++    var day = x.getUTCFullYear() === now.getUTCFullYear() && x.getUTCMonth() === now.getUTCMonth() && x.getUTCDate() === now.getUTCDate();
++    return (day ? '' : x.getUTCDate() + ' ' + MON[x.getUTCMonth()] + ' ') + p(x.getUTCHours()) + ':' + p(x.getUTCMinutes()) + ' UTC';
++  }
++  // which planning zone a feature is: '3', '2', or null when its properties do not say (then it is drawn as "zone not
++  // stated", never guessed). Reads the usual EA keys (flood_zone 'FZ3', layer 'Flood Zone 3', zone '3', type ...).
++  var ZONE_KEYS = ['flood_zone', 'FLOOD_ZONE', 'floodzone', 'zone', 'ZONE', 'layer', 'LAYER', 'type', 'TYPE', 'name', 'NAME'];
++  function zoneOf(pr) {
++    if (!pr || typeof pr !== 'object') return null;
++    for (var i = 0; i < ZONE_KEYS.length; i++) {
++      var v = pr[ZONE_KEYS[i]]; if (v == null) continue;
++      var s = String(v).trim(), m = /^(?:FZ|flood\s*zone\s*|zone\s*)?([23])[ab]?$/i.exec(s) || /\b(?:FZ|flood\s*zone|zone)\s*([23])[ab]?\b/i.exec(s);
++      if (m) return m[1];
++    }
++    return null;
++  }
++  // the box's corners as [lat, lon]: the build's polygon_wgs84 is SW, SE, NE, NW (BNG minE/minN round to maxE/maxN)
++  function corners(man) {
++    var p = man && man.box && man.box.polygon_wgs84;
++    if (!p || p.length < 4) return null;
++    var ok = p.slice(0, 4).every(function (c) { return c && fin(+c[0]) && fin(+c[1]); }); if (!ok) return null;
++    var ll = function (c) { return [+c[1], +c[0]]; };
++    return { sw: ll(p[0]), se: ll(p[1]), ne: ll(p[2]), nw: ll(p[3]) };
++  }
++  function boundsCorners(b) {   // [w, s, e, n] -> corners of that lon/lat rectangle
++    return { nw: [b[3], b[0]], ne: [b[3], b[2]], se: [b[1], b[2]], sw: [b[1], b[0]] };
++  }
++  function lerp(a, b, t) { return a + (b - a) * t; }
++  function bilinear(c, u, v) {   // u east 0..1, v south 0..1 -> [lat, lon]
++    var t0 = lerp(c.nw[0], c.ne[0], u), t1 = lerp(c.nw[1], c.ne[1], u), b0 = lerp(c.sw[0], c.se[0], u), b1 = lerp(c.sw[1], c.se[1], u);
++    return [lerp(t0, b0, v), lerp(t1, b1, v)];
++  }
++  function inside(c, lat, lon, m) {   // point inside the corners' lon/lat extent, grown by m degrees
++    var la = [c.nw[0], c.ne[0], c.se[0], c.sw[0]], lo = [c.nw[1], c.ne[1], c.se[1], c.sw[1]];
++    return lat >= Math.min.apply(null, la) - m && lat <= Math.max.apply(null, la) + m && lon >= Math.min.apply(null, lo) - m && lon <= Math.max.apply(null, lo) + m;
++  }
++  function hex(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += (a[i] < 16 ? '0' : '') + a[i].toString(16); return s; }
++  function canDigest() { var c = W.crypto; return !!(c && c.subtle && typeof c.subtle.digest === 'function'); }
++
++  // ---------------------------------------------------------------- state: the index, each box's manifest and pictures, the live read
++  var ix = { state: 'idle', http: 0, sites: [], next: 0 };   // idle | loading | ready | missing | failed
++  var boxes = {};      // id -> { entry, url, state, man, next, pics: { key: { state, im, w, h, sha, next } } }
++  var want = { 'flood:water': false, 'flood:zones': false, 'flood:warnings': false };
++  var live = { state: 'idle', box: null, at: 0, items: null, next: 0 };   // idle | loading | ready | failed
++  var drawn = { water: false, zones: false };
++  var stat = { tris: 0, frames: 0, fetches: [] };
++
++  function getJSON(url) {
++    stat.fetches.push(url);
++    return fetch(url, { mode: 'cors', credentials: 'omit' }).then(function (r) {
++      if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
++      return r.json();
++    });
++  }
++  function askIndex() {
++    if (SWITCHED_OFF || OFFLINE || ix.state === 'loading' || ix.state === 'ready' || ix.state === 'missing') return;
++    if (ix.state === 'failed' && Date.now() < ix.next) return;
++    ix.state = 'loading';
++    getJSON(INDEX_URL).then(function (j) {
++      var list = j && Array.isArray(j.sites) ? j.sites : null;
++      if (!list || j.not_live !== true) throw new Error('not a site-imagery index');
++      ix.sites = list.filter(function (s) { return s && s.id && s.manifest && Array.isArray(s.box_bounds_wgs84) && s.box_bounds_wgs84.length === 4; });
++      ix.state = 'ready'; ix.http = 200;
++    }).catch(function (e) {
++      ix.http = e && e.status ? e.status : 0;
++      // 404: this site publishes no site-imagery index (said in plain words, never an empty count)
++      ix.state = ix.http === 404 ? 'missing' : 'failed'; ix.next = Date.now() + RETRY_MS;
++    });
++  }
++  // the box the camera is over (within NEAR_DEG of it), or null; and the nearest one, for the words
++  function here() {
++    if (ix.state !== 'ready' || !P.camLL) return null;
++    var c = P.camLL(); if (!c || !fin(c.lat) || !fin(c.lon)) return null;
++    for (var i = 0; i < ix.sites.length; i++) {
++      var s = ix.sites[i], b = s.box_bounds_wgs84;
++      if (c.lat >= b[1] - NEAR_DEG && c.lat <= b[3] + NEAR_DEG && c.lon >= b[0] - NEAR_DEG && c.lon <= b[2] + NEAR_DEG) return box(s);
++    }
++    return null;
++  }
++  function nearest() {
++    if (ix.state !== 'ready' || !P.camLL || !P.dist) return null;
++    var c = P.camLL(), best = null, bd = Infinity; if (!c || !fin(c.lat)) return null;
++    ix.sites.forEach(function (s) { var b = s.box_bounds_wgs84, d = P.dist(c.lat, c.lon, (b[1] + b[3]) / 2, (b[0] + b[2]) / 2); if (d < bd) { bd = d; best = s; } });
++    return best ? { site: best, km: bd / 1000 } : null;
++  }
++  function box(entry) {
++    var b = boxes[entry.id];
++    if (!b) b = boxes[entry.id] = { entry: entry, url: new URL(entry.manifest, INDEX_URL).href, state: 'idle', man: null, next: 0, pics: {} };
++    return b;
++  }
++  function askManifest(b) {
++    if (!b || b.state === 'loading' || b.state === 'ready' || (b.state === 'failed' && Date.now() < b.next)) return;
++    b.state = 'loading';
++    getJSON(b.url).then(function (m) {
++      if (!m || m.schema !== 'data-grid-gb.site-imagery.v1' || m.not_live !== true || !Array.isArray(m.views)) throw new Error('not a site-imagery manifest');
++      b.man = m; b.state = 'ready';
++    }).catch(function () { b.state = 'failed'; b.next = Date.now() + RETRY_MS; });
++  }
++  function viewOf(b, kind) {
++    if (!b || !b.man) return null;
++    for (var i = 0; i < b.man.views.length; i++) if (b.man.views[i] && b.man.views[i].kind === kind) return b.man.views[i];
++    return null;
++  }
++  function fileOf(b, v) { var f = v && v.files && v.files[0]; return f ? { rel: f, url: new URL(f, b.url).href, meta: (b.man.files || {})[f] || null } : null; }
++  // the bytes of a file, checked against the manifest's SHA-256 where this browser can (crypto.subtle)
++  function checkedBytes(f) {
++    stat.fetches.push(f.url);
++    return fetch(f.url, { mode: 'cors', credentials: 'omit' }).then(function (r) {
++      if (!r.ok) throw new Error('HTTP ' + r.status);
++      return r.arrayBuffer();
++    }).then(function (buf) {
++      var want = f.meta && f.meta.sha256;
++      if (!want) { var n = new Error('the manifest lists no SHA-256 for ' + f.rel); n.nosha = true; throw n; }
++      if (!canDigest()) return { buf: buf, sha: 'not checked here' };
++      return W.crypto.subtle.digest('SHA-256', buf).then(function (d) {
++        if (hex(d) !== String(want).toLowerCase()) { var e = new Error('SHA-256 does not match the manifest'); e.sha = true; throw e; }
++        return { buf: buf, sha: 'checked' };
++      });
++    });
++  }
++  function askPicture(b, kind) {
++    var key = kind, pic = b.pics[key];
++    if (pic && (pic.state === 'loading' || pic.state === 'ready' || (pic.state === 'failed' && Date.now() < pic.next))) return;
++    var v = viewOf(b, kind), f = fileOf(b, v); if (!v || v.state !== 'available' || !f) return;
++    pic = b.pics[key] = { state: 'loading', im: null, w: 0, h: 0, sha: '', why: '', next: 0 };
++    var fail = function (e) {
++      pic.state = 'failed'; pic.next = Date.now() + RETRY_MS;
++      pic.why = e && e.sha ? 'its SHA-256 does not match the manifest, so it is not drawn' : e && e.nosha ? 'the manifest lists no SHA-256 for it, so it is not drawn' : 'the file did not arrive or could not be read';
++    };
++    if (kind === 'radar-water') {
++      checkedBytes(f).then(function (r) {
++        var u = URL.createObjectURL(new Blob([r.buf], { type: 'image/png' })), im = new Image();
++        im.onload = function () { pic.im = im; pic.w = im.naturalWidth; pic.h = im.naturalHeight; pic.sha = r.sha; pic.state = pic.w > 0 ? 'ready' : 'failed'; if (pic.state === 'failed') fail(null); };
++        im.onerror = function () { fail(null); };
++        im.src = u;
++      }).catch(fail);
++    } else if (kind === 'flood-zones') {
++      checkedBytes(f).then(function (r) {
++        var fc = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(r.buf)));
++        if (!fc || !Array.isArray(fc.features)) throw new Error('not GeoJSON');
++        var bnd = b.man.box && b.man.box.bounds_wgs84; if (!bnd || bnd.length !== 4) throw new Error('no box bounds');
++        var made = zonesPicture(fc, bnd, b.man.box.polygon_wgs84);
++        pic.im = made.cv; pic.w = pic.h = ZONES_PX; pic.count = made.count; pic.sha = r.sha; pic.state = 'ready';
++      }).catch(fail);
++    }
++  }
++  // the zones, drawn once onto a picture over the box's lon/lat bounds, clipped to the box; zone 2, then zone 3 over it
++  function zonesPicture(fc, bnd, poly) {
++    var N = ZONES_PX, cv = D.createElement('canvas'); cv.width = cv.height = N;
++    var g = cv.getContext('2d'), w = bnd[0], s = bnd[1], e = bnd[2], n = bnd[3];
++    var X = function (lon) { return (lon - w) / (e - w) * N; }, Y = function (lat) { return (n - lat) / (n - s) * N; };
++    var count = { '3': 0, '2': 0, unknown: 0 }, by = { '3': [], '2': [], unknown: [] };
++    fc.features.forEach(function (f) {
++      var gm = f && f.geometry; if (!gm) return;
++      var polys = gm.type === 'Polygon' ? [gm.coordinates] : gm.type === 'MultiPolygon' ? gm.coordinates : null; if (!polys) return;
++      var z = zoneOf(f.properties) || 'unknown'; count[z]++; by[z].push(polys);
++    });
++    g.save();
++    if (poly && poly.length >= 4) { g.beginPath(); poly.forEach(function (c, i) { if (i) g.lineTo(X(c[0]), Y(c[1])); else g.moveTo(X(c[0]), Y(c[1])); }); g.closePath(); g.clip(); }
++    ['2', 'unknown', '3'].forEach(function (z) {
++      by[z].forEach(function (polys) {
++        polys.forEach(function (rings) {
++          g.beginPath();
++          (rings || []).forEach(function (ring) { (ring || []).forEach(function (c, i) { if (i) g.lineTo(X(c[0]), Y(c[1])); else g.moveTo(X(c[0]), Y(c[1])); }); g.closePath(); });
++          g.fillStyle = ZONE_FILL[z]; g.fill('evenodd'); g.lineWidth = 2; g.strokeStyle = ZONE_EDGE[z]; g.stroke();
++        });
++      });
++    });
++    g.restore();
++    return { cv: cv, count: count };
++  }
++  // the EA's real-time warnings near the box, read by this browser (each with its own time; levels 1 to 3 are in force)
++  function askLive(b) {
++    var m = b && b.man && b.man.box; if (!m || !fin(+m.centre_lat) || !fin(+m.centre_lon)) return;
++    var key = b.entry.id, now = Date.now();
++    if (live.box === key && (live.state === 'loading' || (live.state === 'ready' && now - live.at < REREAD_MS) || (live.state === 'failed' && now < live.next))) return;
++    live = { state: 'loading', box: key, at: 0, items: null, next: 0 };
++    var url = EA_FLOODS + '?lat=' + (+m.centre_lat).toFixed(5) + '&long=' + (+m.centre_lon).toFixed(5) + '&dist=' + EA_KM;
++    getJSON(url).then(function (j) {
++      if (!j || !Array.isArray(j.items)) throw new Error('no items');
++      if (live.box !== key) return;
++      live.items = j.items.filter(function (w) { return w && fin(+w.severityLevel) && +w.severityLevel >= 1 && +w.severityLevel <= 3; }).map(function (w) {
++        return { severity: String(w.severity || 'warning'), level: +w.severityLevel, area: String(w.description || w.eaAreaName || 'an area not named'), raised: w.timeRaised || null, changed: w.timeMessageChanged || null };
++      });
++      live.state = 'ready'; live.at = Date.now();
++    }).catch(function () { if (live.box === key) { live.state = 'failed'; live.next = Date.now() + RETRY_MS; } });
++  }
++
++  // ---------------------------------------------------------------- what to load, checked a few times a second while anything is wanted
++  var lastTick = 0;
++  function anyWanted() { return want['flood:water'] || want['flood:zones'] || want['flood:warnings']; }
++  function tick() {
++    var t = Date.now(); if (t - lastTick < 250) return; lastTick = t;
++    if (!anyWanted() && !panelOpen()) return;
++    askIndex();
++    var c = P.camLL ? P.camLL() : null, b = here();
++    if (!b || !c || !(c.agl < MAX_AGL)) return;
++    askManifest(b);
++    if (b.state !== 'ready') return;
++    if (want['flood:water']) askPicture(b, 'radar-water');
++    if (want['flood:zones']) askPicture(b, 'flood-zones');
++    if (want['flood:warnings']) askLive(b);
++  }
++  function panelOpen() { return !!(P.openPanelName && P.openPanelName() === 'menu'); }
++
++  // ---------------------------------------------------------------- drawing: a picture of the box on the ground, as affine triangles
++  function tri(g, im, dpr, p0, p1, p2, u0, v0, u1, v1, u2, v2) {   // as pilot.js drawTriV and pilot-lidar.js reliefTri
++    var den = u0 * (v1 - v2) + u1 * (v2 - v0) + u2 * (v0 - v1); if (!den) return;
++    var x0 = p0.x, y0 = p0.y, x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
++    var a = (x0 * (v1 - v2) + x1 * (v2 - v0) + x2 * (v0 - v1)) / den, b = (y0 * (v1 - v2) + y1 * (v2 - v0) + y2 * (v0 - v1)) / den,
++        c = (x0 * (u2 - u1) + x1 * (u0 - u2) + x2 * (u1 - u0)) / den, d = (y0 * (u2 - u1) + y1 * (u0 - u2) + y2 * (u1 - u0)) / den,
++        e = (x0 * (u1 * v2 - u2 * v1) + x1 * (u2 * v0 - u0 * v2) + x2 * (u0 * v1 - u1 * v0)) / den,
++        f = (y0 * (u1 * v2 - u2 * v1) + y1 * (u2 * v0 - u0 * v2) + y2 * (u0 * v1 - u1 * v0)) / den;
++    g.save(); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x2, y2); g.closePath(); g.clip();
++    g.setTransform(a * dpr, b * dpr, c * dpr, d * dpr, e * dpr, f * dpr); g.drawImage(im, 0, 0); g.restore(); stat.tris++;
++  }
++  function offScreen(v, a, b, c) {
++    return (a.x < 0 && b.x < 0 && c.x < 0) || (a.y < 0 && b.y < 0 && c.y < 0) || (a.x > v.w && b.x > v.w && c.x > v.w) || (a.y > v.h && b.y > v.h && c.y > v.h);
++  }
++  // lays a picture (w x h pixels, row 0 north) over corners c; returns true when any of it fell on the screen
++  function drawPicture(g, v, im, w, h, c, alpha) {
++    var cs = [c.nw, c.ne, c.se, c.sw].map(function (p) { return v.project(p[0], p[1]); }), n = MESH_MAX;
++    if (cs.every(Boolean)) {
++      var xs = cs.map(function (p) { return p.x; }), ys = cs.map(function (p) { return p.y; });
++      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
++      if (x1 < 0 || y1 < 0 || x0 > v.w || y0 > v.h) return false;   // the whole box is off the screen
++      n = Math.max(1, Math.min(MESH_MAX, Math.ceil(Math.max(x1 - x0, y1 - y0) / CELL_PX)));
++    }
++    var pts = [], i, j, any = false, dpr = g.canvas && v.w ? g.canvas.width / v.w : 1;
++    for (j = 0; j <= n; j++) for (i = 0; i <= n; i++) { var ll = bilinear(c, i / n, j / n); pts.push(v.project(ll[0], ll[1])); }
++    g.globalAlpha = alpha;
++    for (j = 0; j < n; j++) for (i = 0; i < n; i++) {
++      var a0 = pts[j * (n + 1) + i], a1 = pts[j * (n + 1) + i + 1], a3 = pts[(j + 1) * (n + 1) + i], a2 = pts[(j + 1) * (n + 1) + i + 1];
++      var ua = i / n * w, ub = (i + 1) / n * w, va = j / n * h, vb = (j + 1) / n * h;
++      if (a0 && a1 && a2 && !offScreen(v, a0, a1, a2)) { tri(g, im, dpr, a0, a1, a2, ua, va, ub, va, ub, vb); any = true; }
++      if (a0 && a2 && a3 && !offScreen(v, a0, a2, a3)) { tri(g, im, dpr, a0, a2, a3, ua, va, ub, vb, ua, vb); any = true; }
++    }
++    g.globalAlpha = 1;
++    return any;
++  }
++  function outline(g, v, c) {   // the box's edge on the ground, so "inside the box only" can be seen (still, never animated)
++    var k = 8, edges = [[c.nw, c.ne], [c.ne, c.se], [c.se, c.sw], [c.sw, c.nw]];
++    g.save(); g.beginPath();
++    edges.forEach(function (e) { for (var s = 0; s < k; s++) v.line([lerp(e[0][0], e[1][0], s / k), lerp(e[0][1], e[1][1], s / k)], [lerp(e[0][0], e[1][0], (s + 1) / k), lerp(e[0][1], e[1][1], (s + 1) / k)]); });
++    g.setLineDash([6, 4]); g.lineWidth = 1.25; g.strokeStyle = OUTLINE; g.stroke(); g.restore();
++  }
++  // captions: the words a phone cannot fit on one line (a 54-character label is wider than a 390 px screen in the core's
++  // label font) are drawn in two lines, in that font, at the box's top-left corner on screen, kept clear of the top bar
++  // and the bottom controls; one block a frame for every flood view drawn
++  var TOP_PX = 96, BOTTOM_PX = 140;   // from pilot.css: the HUD strip and its alert line at the top, the credit and tab bar at the bottom
++  var capq = [], capStyle = null;
++  function capStyleOf() {
++    if (capStyle) return capStyle;
++    var cs = W.getComputedStyle ? W.getComputedStyle(D.documentElement) : null, val = function (k, d) { var x = cs ? String(cs.getPropertyValue(k) || '').trim() : ''; return x || d; };
++    capStyle = { fs: parseFloat(val('--ga-fs-label', '12px')) || 12, fam: val('--ga-mono', 'ui-monospace, Menlo, monospace'), halo: val('--ga-label-halo', 'rgba(0,0,0,.92)') };   // as pilot.js labelStyle
++    return capStyle;
++  }
++  function boxTopLeft(v, c) {   // the top-left of the box's corners on screen (any corner behind the camera: the screen's own)
++    var cs = [c.nw, c.ne, c.se, c.sw].map(function (p) { return v.project(p[0], p[1]); });
++    if (!cs.every(Boolean)) return { x: 0, y: 0 };
++    return { x: Math.min.apply(null, cs.map(function (p) { return p.x; })), y: Math.min.apply(null, cs.map(function (p) { return p.y; })) };
++  }
++  function caption(v, c, lines, col) { var at = boxTopLeft(v, c); capq.push({ x: at.x, y: at.y, lines: lines, col: col || LABEL_COL }); }
++  function drawCaptions(g, v) {
++    if (!capq.length) return;
++    var st = capStyleOf(), fs = st.fs, lh = Math.round(fs * 1.35), x0 = Infinity, y0 = Infinity, lines = [], wmax = 0;
++    capq.forEach(function (q) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); q.lines.forEach(function (t) { lines.push({ t: t, col: q.col }); }); });
++    g.save(); g.font = '600 ' + fs + 'px ' + st.fam; g.textBaseline = 'top'; g.lineJoin = 'round'; g.miterLimit = 2;
++    lines.forEach(function (l) { wmax = Math.max(wmax, g.measureText(l.t).width); });
++    var x = Math.max(8, Math.min(x0 + 8, v.w - wmax - 8)), y = Math.max(TOP_PX, Math.min(y0 + 8, v.h - BOTTOM_PX - lines.length * lh));
++    lines.forEach(function (l, i) { g.strokeStyle = st.halo; g.lineWidth = 3.5; g.strokeText(l.t, x, y + i * lh); g.fillStyle = l.col; g.fillText(l.t, x, y + i * lh); });
++    g.restore(); capq = [];
++  }
++  var credits = {};
++  function credit(id, text) { if ((credits[id] || '') !== (text || '')) { credits[id] = text || ''; if (P.credit) P.credit(id, text || null); } }
++
++  function waterLabel(v) { var d = humanDate(v && v.date); return 'Radar water estimate, ' + (d || 'capture date not stated') + ', not a measured flood'; }
++  var ZONES_LABEL = 'EA Flood Map for Planning zones, not a live flood';
++  function yearOf(v) { var m = /^(\d{4})/.exec(String((v && v.date) || '')); return m ? m[1] : null; }
++
++  function drawZones(g, v) {   // order 5, the first of the two each frame: the triangle count and the captions start here
++    drawn.zones = false; stat.tris = 0; capq = [];
++    var b = want['flood:zones'] ? here() : null, pic = b && b.pics['flood-zones'];
++    if (pic && pic.state === 'ready' && v.cam && v.cam.agl < MAX_AGL) {
++      var bnd = b.man.box.bounds_wgs84, c = corners(b.man);
++      drawn.zones = drawPicture(g, v, pic.im, pic.w, pic.h, boundsCorners(bnd), 0.42);
++      if (drawn.zones && c) { outline(g, v, c); caption(v, c, ['EA Flood Map for Planning zones,', 'not a live flood']); }
++    }
++    credit('flood-zones', drawn.zones ? ZONES_LABEL + ' · ' + CREDIT_EA : null);
++  }
++  function drawWater(g, v) {
++    drawn.water = false;
++    var b = want['flood:water'] ? here() : null, pic = b && b.pics['radar-water'], wv = b && viewOf(b, 'radar-water');
++    if (pic && pic.state === 'ready' && v.cam && v.cam.agl < MAX_AGL) {
++      var c = corners(b.man);
++      if (c) {
++        drawn.water = drawPicture(g, v, pic.im, pic.w, pic.h, c, 0.9);
++        if (drawn.water) { if (!drawn.zones) outline(g, v, c); caption(v, c, ['Radar water estimate, ' + (humanDate(wv && wv.date) || 'capture date not stated') + ',', 'not a measured flood']); }
++      }
++    }
++    var yr = yearOf(wv);
++    credit('flood-water', drawn.water ? waterLabel(wv) + ' · ' + CREDIT_S1 + (yr ? ' ' + yr : '') : null);
++    // a live warning in force is said where it can be seen, with its time; none in force needs no mark
++    var lb = want['flood:warnings'] ? here() : null;
++    if (lb && live.state === 'ready' && live.box === lb.entry.id && live.items && live.items.length && v.cam && v.cam.agl < MAX_AGL) {
++      var cc = corners(lb.man), w0 = live.items[0];
++      if (cc) caption(v, cc, [w0.severity + (live.items.length > 1 ? ' and ' + (live.items.length - 1) + ' more' : '') + ' in force (EA, live),', 'read ' + hhmm(live.at)], '#ffd9a8');
++    }
++    credit('flood-warnings', lb && live.state === 'ready' && live.box === lb.entry.id ? 'EA flood warnings read live ' + hhmm(live.at) + ' · ' + CREDIT_EA_LIVE : null);
++    drawCaptions(g, v);
++    stat.frames++;
++  }
++  if (P.addLayer) {
++    P.addLayer({ id: 'flood-zones', title: 'EA Flood Map for Planning zones 2 and 3 inside a site box (planning context, not a live flood)', order: 5, visible: true, draw: drawZones });
++    P.addLayer({ id: 'flood-water', title: 'Radar water estimate inside a site box (Sentinel-1, an estimate, not a measured flood)', order: 6, visible: true, draw: drawWater });
++  }
++  if (P.onFrame) P.onFrame(tick);
++
++  // ---------------------------------------------------------------- the panel's rows (TF20's words; never a count of 0)
++  function notHere(id) {   // a flood view switched on (or looked at) while the camera is not over a site box
++    if (SWITCHED_OFF) return { state: 'not loaded', note: 'switched off on this page', fixed: true };
++    if (OFFLINE) return { state: 'not loaded', note: 'offline: not loaded', fixed: true };
++    if (ix.state === 'missing') return { state: 'not loaded', note: 'not published on this site (no site-imagery index here)', fixed: true };
++    if (ix.state === 'failed') return { state: 'failed', note: 'the list of site boxes', retry: true };
++    if (ix.state === 'loading') return { state: 'loading', note: 'the list of site boxes' };
++    if (ix.state !== 'ready') return { state: 'not loaded', note: 'site boxes not looked up yet: they load when this panel opens or a flood view is switched on' };
++    var c = P.camLL ? P.camLL() : null;
++    if (ix.state === 'ready' && c && !(c.agl < MAX_AGL) && here()) return { state: 'not loaded', note: 'drawn below 25 km above the ground, inside the box' };
++    var nb = nearest();
++    var where = nb ? ' (nearest: REPD ' + (nb.site.repd_ref || nb.site.id) + ', ' + (nb.km < 10 ? nb.km.toFixed(1) : Math.round(nb.km)) + ' km away)' : '';
++    return { state: 'not loaded', note: (id === 'flood:warnings' ? 'read only for a site box' : 'drawn only inside a site’s 5 x 5 km box') + '; no box here' + where };
++  }
++  function row(id) {
++    var b = here(), on = !!want[id], wv = b && viewOf(b, 'radar-water'), zv = b && viewOf(b, 'flood-zones');
++    var title, says, r;
++    if (id === 'flood:water') {
++      title = waterLabel(wv);
++      says = title + ': Sentinel-1 radar-dark cells (VV below -18 dB), estimated: calm water, smooth ground and radar shadow all show dark; inside a site’s 5 x 5 km box';
++    } else if (id === 'flood:zones') {
++      title = ZONES_LABEL;
++      says = title + ': zones 2 and 3 as mapped by the Environment Agency (planning context, not an event), inside a site’s 5 x 5 km box; England only';
++    } else {
++      title = 'EA flood warnings, read live only when switched on';
++      says = title + ': each with its own time; none is shown unless the Environment Agency’s real-time service answers';
++    }
++    var c = P.camLL ? P.camLL() : null, high = !(c && c.agl < MAX_AGL);
++    if (!b || b.state !== 'ready' || high) {
++      r = b && !high && b.state === 'loading' ? { state: 'loading', note: 'this box’s manifest' }
++        : b && !high && b.state === 'failed' ? { state: 'failed', note: 'this box’s manifest', retry: true }
++        : notHere(id);
++      if (!on && r.state === 'not loaded' && !r.fixed && !r.retry) r = { state: 'off', note: 'not loaded · ' + r.note };
++    } else if (id === 'flood:warnings') {
++      if (!on) r = { state: 'off', note: 'none is shown; switch on to read the Environment Agency’s real-time service for this box' };
++      else if (live.box !== b.entry.id || live.state === 'idle' || live.state === 'loading') r = { state: 'loading', note: 'reading the Environment Agency’s real-time service' };
++      else if (live.state === 'failed') r = { state: 'failed', note: 'the live service was not reached, so none is shown', retry: true };
++      else if (!live.items.length) r = { state: 'on', note: 'read live ' + hhmm(live.at) + ': none in force within ' + EA_KM + ' km of the box centre' };
++      else r = { state: 'on', note: 'read live ' + hhmm(live.at) + ': ' + live.items.map(function (w) { return w.severity + ', ' + w.area + (w.raised ? ' (raised ' + hhmm(w.raised) + ')' : ''); }).join('; ') };
++    } else {
++      var kind = id === 'flood:water' ? 'radar-water' : 'flood-zones', v = kind === 'radar-water' ? wv : zv, pic = b.pics[kind];
++      var facts = [];
++      if (kind === 'radar-water') {
++        var sh = b.man.sentinel1 && b.man.sentinel1.water && b.man.sentinel1.water.share_radar_dark;
++        if (fin(sh) && sh > 0) facts.push(Math.round(sh * 1000) / 10 + ' % of the box radar-dark');
++        if (v && v.source && v.source.platform) facts.push(String(v.source.platform));
++      } else if (v) {
++        var zn = pic && pic.count;
++        if (zn) {
++          var parts = []; if (zn['3']) parts.push(zn['3'] + ' zone 3'); if (zn['2']) parts.push(zn['2'] + ' zone 2'); if (zn.unknown) parts.push(zn.unknown + ' zone not stated in the file');
++          facts.push(parts.length ? parts.join(', ') + (parts.length === 1 && !zn.unknown ? ' areas' : '') : 'no zone 2 or 3 area listed in the box (England only)');
++        }
++        var rd = humanDate(v.date); if (rd) facts.push('retrieved ' + rd);
++      }
++      if (!v) r = { state: 'not loaded', note: 'this box has no ' + (kind === 'radar-water' ? 'radar water view' : 'flood zone view'), fixed: true };
++      else if (v.state === 'not found') r = { state: 'not loaded', note: kind === 'radar-water' ? 'the build found no radar scene for this box' : 'the build found no flood zone data for this box', fixed: true };
++      else if (v.state === 'not built') r = { state: 'not loaded', note: 'the build has not made this view for this box', fixed: true };
++      else if (v.state !== 'available') r = { state: 'failed', note: 'the build could not make this view' };
++      else if (!on) r = { state: 'off', note: facts.join(' · ') };
++      else if (!pic || pic.state === 'loading') r = { state: 'loading', note: 'the picture for this box' };
++      else if (pic.state === 'failed') r = { state: 'failed', note: pic.why, retry: true };
++      else {
++        var shown = kind === 'radar-water' ? drawn.water : drawn.zones;
++        r = { state: 'on', note: (shown ? 'drawn inside the box' : 'the box is not in view') + (facts.length ? ' · ' + facts.join(' · ') : '') + ' · SHA-256 ' + pic.sha };
++      }
++    }
++    var cr = id === 'flood:water' ? (yearOf(wv) ? CREDIT_S1 + ' ' + yearOf(wv) : CREDIT_S1) : id === 'flood:zones' ? CREDIT_EA : CREDIT_EA_LIVE;
++    var vv = id === 'flood:water' ? wv : id === 'flood:zones' ? zv : null;
++    return { id: id, title: title, says: says, state: r.state, word: r.word || '', note: r.note || '', retry: !!r.retry, fixed: !!r.fixed,
++             intent: on, credit: cr, live: id === 'flood:warnings' && r.state === 'on',
++             date: vv && vv.date || null, date_kind: vv && vv.date_kind || null, how: vv && vv.how || '', view_id: vv && vv.id || null,
++             box: b ? b.entry.id : null };
++  }
++  function catalogue() { if (panelOpen() || anyWanted()) askIndex(); return IDS.map(row); }
++  function set(id, on) {
++    if (IDS.indexOf(id) < 0) throw new Error('flood: no view ' + id);
++    want[id] = !!on;
++    if (on) { if (ix.state === 'failed') ix.next = 0; lastTick = 0; tick(); var b = here(); if (b && b.state === 'failed') b.next = 0; }
++    if (!on && id === 'flood:warnings') live = { state: 'idle', box: null, at: 0, items: null, next: 0 };
++    return row(id).state;
++  }
++  // a Retry row in the panel asks again at once (the panel emits data:retry)
++  if (P.on) P.on('data:retry', function () { ix.next = 0; Object.keys(boxes).forEach(function (k) { var b = boxes[k]; b.next = 0; Object.keys(b.pics).forEach(function (p) { b.pics[p].next = 0; }); }); live.next = 0; lastTick = 0; });
++
++  var src = { name: 'flood', title: 'Flood views of a site box', catalogue: catalogue, set: set };
++  (P.viewSources = Array.isArray(P.viewSources) ? P.viewSources : []).push(src);
++  if (P.layersPanel && P.layersPanel.render) try { P.layersPanel.render(); } catch (e) { /* the panel draws again when it next opens */ }
++
++  P.flood = {
++    version: '1', catalogue: catalogue, set: set, zoneOf: zoneOf, corners: corners, boundsCorners: boundsCorners, bilinear: bilinear,
++    humanDate: humanDate, inside: inside, index: INDEX_URL, labels: { water: waterLabel, zones: ZONES_LABEL },
++    status: function () {
++      var b = here();
++      return { index: ix.state, indexHttp: ix.http, sites: ix.sites.map(function (s) { return s.id; }), box: b ? b.entry.id : null, manifest: b ? b.state : null,
++               want: Object.assign({}, want), pictures: b ? Object.keys(b.pics).reduce(function (o, k) { o[k] = { state: b.pics[k].state, sha: b.pics[k].sha, why: b.pics[k].why }; return o; }, {}) : {},
++               live: { state: live.state, box: live.box, at: live.at, items: live.items ? live.items.slice() : null }, drawn: Object.assign({}, drawn),
++               tris: stat.tris, fetches: stat.fetches.slice(), digest: canDigest() };
++    }
++  };
++})();
+diff --git a/tools/explore/theme/pilot-layers.js b/tools/explore/theme/pilot-layers.js
+index 05d5ab5..c8728e9 100644
+--- a/tools/explore/theme/pilot-layers.js
++++ b/tools/explore/theme/pilot-layers.js
+@@ -23,6 +23,11 @@
+      on", gridatlas 202609030048-pipeline-news-layers.js). The words for each ground are TF20's VIEW_WORDS.
+    - Reads nothing about the visitor, stores nothing of its own, fetches nothing: a row switches its original, and the
+      original loads what it needs, as it does from its own panel.
++   - Site views (V2-S3, VR-2; SAT-1 design section 3, catalogue().views beside grounds and layers): a module with views of a
++     site's 5 x 5 km box pushes a source onto the plain list PILOT.viewSources, { name, catalogue() -> [entries], set(id, on)
++     -> state }, entries in the same shape as a layer's (id, title, says, state, word, note, retry, fixed, intent). They are
++     listed in a third group after the ground views, as rows with data-p-site-view="<id>" and TF20's data-p-state; a tap goes
++     to the source's own set(). With no source the group stays hidden and the section is exactly as before.
+    API: PILOT.layersPanel = { catalogue(), set(id, on), render(), source() }. Licence: Apache-2.0 (Ventus Ltd). */
+ (function () {
+   'use strict';
+@@ -217,6 +222,16 @@
+   };
+   function engine() { var e = P.engine; return e && typeof e.catalogue === 'function' && typeof e.set === 'function' ? e : null; }
+   function source() { return engine() || today; }
++  // site views from PILOT.viewSources (V2-S3): each source answers for its own entries; one that throws is left out
++  function viewSources() { var s = P.viewSources; return Array.isArray(s) ? s.filter(function (x) { return x && typeof x.catalogue === 'function' && typeof x.set === 'function'; }) : []; }
++  function viewList(s) { var l = null; try { l = s.catalogue(); } catch (e) { l = null; } return Array.isArray(l) ? l.filter(function (x) { return x && x.id; }) : []; }
++  function viewsToday() { var out = []; viewSources().forEach(function (s) { out = out.concat(viewList(s)); }); return out; }
++  function setView(id, on) {   // the state the source reports, or null when no source lists this id
++    var src = viewSources();
++    for (var i = 0; i < src.length; i++) if (viewList(src[i]).some(function (x) { return x.id === id; })) return src[i].set(id, on);
++    return null;
++  }
++  function withViews(c) { if (c && !c.views) c.views = viewsToday(); return c; }
+ 
+   // ---------------------------------------------------------------- the rows (the sheet's own row and switch styles)
+   var sec = null, rows = {};
+@@ -239,26 +254,28 @@
+       '<p class="p-sheet-dim">Each layer loads only when it is switched on; one not loaded says so. Illustrative public data, not live.</p>' +
+       '<div role="group" aria-label="Layers" data-p-layers-group="layers"></div>' +
+       '<p class="p-sheet-dim">Ground views: what the ground is made of</p>' +
+-      '<div role="group" aria-label="Ground views" data-p-layers-group="grounds"></div>';
++      '<div role="group" aria-label="Ground views" data-p-layers-group="grounds"></div>' +
++      '<p class="p-sheet-dim" data-p-layers-views-h hidden>Site views: inside a site’s 5 x 5 km box, over the ground, never replacing it</p>' +
++      '<div role="group" aria-label="Site views" data-p-layers-group="views" hidden></div>';
+     grid.parentNode.insertBefore(sec, grid.nextSibling);
+     // the sheet shows one category at a time (pilot-sheet.js showCat): a section added later follows the one showing
+     var home = sec.closest ? sec.closest('.p-sheet-home') : null, cat = home ? home.getAttribute('data-cat') : null;
+     if (cat && cat !== 'grid') sec.style.display = 'none';
+     sec.addEventListener('click', function (ev) {
+-      var b = ev.target && ev.target.closest ? ev.target.closest('[data-p-layer],[data-p-ground-view],[data-p-layers-retry]') : null;
++      var b = ev.target && ev.target.closest ? ev.target.closest('[data-p-layer],[data-p-ground-view],[data-p-site-view],[data-p-layers-retry]') : null;
+       if (!b || !sec.contains(b)) return;
+       ev.preventDefault(); ev.stopPropagation();
+       if (b.hasAttribute('data-p-layers-retry')) { if (P.emit) P.emit('data:retry', {}); setTimeout(render, 0); return; }
+       if (b.getAttribute('aria-disabled') === 'true') return;
+-      var id = b.getAttribute('data-p-layer') || b.getAttribute('data-p-ground-view');
+-      try { source().set(id, b.getAttribute('aria-checked') !== 'true'); } catch (e) { /* the row keeps its last true state */ }
++      var vid = b.getAttribute('data-p-site-view'), id = b.getAttribute('data-p-layer') || b.getAttribute('data-p-ground-view');
++      try { if (vid) setView(vid, b.getAttribute('aria-checked') !== 'true'); else source().set(id, b.getAttribute('aria-checked') !== 'true'); } catch (e) { /* the row keeps its last true state */ }
+       render(); setTimeout(render, 300);
+     });
+     return sec;
+   }
+   function rowHtml(e, kind, g) {
+-    var on = e.state === 'on' || (e.state === 'not loaded' && e.intent === true), fixed = e.fixed || e.state === 'not built' || (kind === 'ground' && e.id === 'lidar');
+-    var attr = kind === 'layer' ? 'data-p-layer="' + esc(e.id) + '"' : 'data-p-ground-view="' + esc(e.id) + '" data-p-ground="' + esc(g.ground) + '"';
++    var on = e.state === 'on' || (e.intent === true && (e.state === 'not loaded' || (kind === 'view' && (e.state === 'loading' || e.state === 'failed')))), fixed = e.fixed || e.state === 'not built' || (kind === 'ground' && e.id === 'lidar');
++    var attr = kind === 'layer' ? 'data-p-layer="' + esc(e.id) + '"' : kind === 'view' ? 'data-p-site-view="' + esc(e.id) + '"' : 'data-p-ground-view="' + esc(e.id) + '" data-p-ground="' + esc(g.ground) + '"';
+     var says = e.says || '', head = says && says.indexOf(e.title + ':') === 0;   // what it is made of, verbatim (TF20)
+     var main = head ? says : e.title, sub = (says && !head ? says + ' · ' : '') + stateWords(e);
+     return '<button type="button" class="p-sheet-row p-sheet-sw" role="switch" aria-checked="' + on + '" ' + attr +
+@@ -270,7 +287,7 @@
+   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+   function render() {
+     var s = mount(); if (!s) return null;
+-    var c = null; try { c = source().catalogue(); } catch (e) { c = null; }
++    var c = null; try { c = withViews(source().catalogue()); } catch (e) { c = null; }
+     if (!c) return null;
+     var L = s.querySelector('[data-p-layers-group="layers"]'), G = s.querySelector('[data-p-layers-group="grounds"]');
+     var lh = (c.layers || []).map(function (e) {
+@@ -283,6 +300,11 @@
+     }).join('');
+     if (L.innerHTML !== lh) L.innerHTML = lh;
+     if (G.innerHTML !== gh) G.innerHTML = gh;
++    var V = s.querySelector('[data-p-layers-group="views"]'), VH = s.querySelector('[data-p-layers-views-h]');
++    var vh = (c.views || []).map(function (e) {
++      return rowHtml({ id: e.id, title: e.title || e.id, says: e.says || '', state: e.state, word: e.word || '', note: e.note || '', retry: e.retry, fixed: e.fixed, intent: e.intent }, 'view');
++    }).join('');
++    if (V) { if (V.innerHTML !== vh) V.innerHTML = vh; V.hidden = !vh; if (VH) VH.hidden = !vh; }
+     return c;
+   }
+ 
+@@ -296,6 +318,6 @@
+   }
+   (P.ready || function (f) { f(); })(function () { render(); });
+ 
+-  P.layersPanel = { version: '1', catalogue: function () { return source().catalogue(); }, set: function (id, on) { return source().set(id, on); },
++  P.layersPanel = { version: '1', catalogue: function () { return withViews(source().catalogue()); }, set: function (id, on) { var r = setView(id, on); return r !== null ? r : source().set(id, on); },
+     render: render, source: function () { return engine() ? 'engine' : 'today'; }, GROUNDS: GROUNDS, LAYERS: LAYERS };
+ })();
+-- 
+2.43.0
+
