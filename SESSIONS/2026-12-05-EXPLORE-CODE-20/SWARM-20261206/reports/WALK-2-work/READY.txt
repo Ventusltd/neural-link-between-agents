@@ -1,0 +1,32 @@
+WALK-2 READY (Grid Explorer walk mode, VR-1 C, after GE1)   written 2026-12-07T03:10Z, updated 03:25Z (machine clock)
+Repository globalgrid2050, PR #259, branch walk2/ets-walk-followup, head d00b4c52: MERGED by the coordinator at 03:15:05Z as ed931ebb.
+Worktree /tmp/vk/build/wt/WALK-2. Nothing in cosmic changed; no cosmic push. Guard on origin/main: 15 verified.
+
+New dated candidate energy-transition-simulator/202612070220 (tree c11bd6c1), child of 202612070054. Files that differ from 202612070054:
+  mod/walk-fps.js     TF4's clock and eye-floor fixes (verbatim), TF7's way back, solid designs/tables.js/fences/pylon legs (bug 11),
+                      the nearest pylon and substation line
+  mod/substations.js  each compound block carries its voltages (kv), for that line
+Also: energy-transition-simulator/index.html (versions list line), PRESERVATION.md (appended), protected-releases.json (identity appended).
+latest/ and the homepage stay on 202612062324. Every dated tree in main unchanged (guard: "Protected release trees verified: 15").
+
+What the owner had and still has: everything in the walk. One behaviour is narrower and declared: on a tall phone the look stops at
+~62 degrees from straight down (65 on 430x932) instead of 55, because below that MapLibre 4 can only lift the camera (eye 2.08 m and
+2.29 m before). Evidence in the PR (nearest ground in view 1.58 m -> 1.65 m ahead).
+
+Tests (summary lines):
+  node (real walk-fps.js, stand-in maps): TF4 test_walk_controls 14/14 at 60, 20, uneven (202612070054 12/14); TF7 test_walk_nav 13/13
+    at 60, 20 (202612070054 12/13); WALK-2 test_walk_solid 9/9 (202612070054 3/9); test_walk_nearest 8/8; TF20 unknown ground 10/10.
+  browser run 1 (Chromium 390x844 touch, routed): "12 passed, 1 failed": the FAIL is my harness (0.0 read as missing); values pass.
+  browser run 2: "10 passed, 0 failed" (pylon leg, fence, nearest line on real GridAtlas data, B2).
+  browser run 3 (the merged bytes d00b4c52, all run-1 probes, fixed check): "13 passed, 0 failed" (its B2 timer took one sample;
+    run 2's per-frame B2 on the same bytes is the stronger evidence).
+  TF4's latest test at slow rates on the final file (sha256 3a7d7679): 11/14 at 5, 2 and 1 fps; the 3 are the declared low-fps
+    pace limit and fail on 202612070054 too (7/14 at 5, 6/14 at 2 and 1).
+  WebKit: not on this candidate (IG5's walk job checks out main: after merge, dispatch with walk_build=202612070220). On the served
+    202612062324 IG5's WebKit walk checks all passed (cosmic run 47737099757); one page error from lidar-stream's EA WCS (WebKit only).
+Hunk for I3/GE1's package (Drone View "Walk here"): HUNKS/pilot-walkhere.js.to-202612070220.diff, once #259 is merged and served.
+  GE1's test_pilot_walkhere.py with it: 6 passed (node). Applies to pkg/GE1 d252cba (git apply --check).
+Pictures (neural.py refuses binary files, so they stay here): /tmp/vk/build/WALK-2/walk/*.png
+Served bytes, for a check from outside (the proxy refuses globalgrid2050.com here): walk-fps.js sha256
+  3a7d7679c758ff8ea59aff5031fac187ff53ce0f3471672484df07be53c424f0, substations.js 8582e87a468b9bf3b0267badd0220db862d023e18305cbe0b9a318c0ebb8f5ae.
+Way back: git revert -m 1 ed931ebb.
