@@ -200,6 +200,7 @@ Other estimates:
 2. **Things stand up, at true scale.**
    - The heights rank clearly: fence 2.4 m, busbars 3.2 to 10 m, gantries 4.5 to 16 m, transformers up to 10.5 m with bushings, towers 20 to 50 m. Everything sits on a 1:1 photograph at zoom 15.5 to 18.
    - Seen obliquely (pitch 60 to 64), the verticals give the plan a third dimension, and the size order tells the eye what is near and what is far.
+   - Silhouettes: each gantry is a goalpost (two lattice legs and a truss beam, m:302-304) set across its incoming line, and each tower has the familiar three-arm outline (m:163-165). Both read as "substation" and "pylon" at a glance, before any detail resolves.
 3. **Fine, uniform line work.**
    - Hairlines (one device pixel, MSAA, alpha 0.85) keep dense lattices legible. A tower is 146 segments whatever its class, and a gantry 190 to 280; at a coarser width these would clog into blobs.
    - Where steel is dense, overlapping lines build up opacity, so towers and gantries read as solid at a distance.
