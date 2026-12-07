@@ -1,4 +1,4 @@
-# CONTEXT: what we are doing tonight, and why (kept by H3 since 01:41Z, after H1; updated 04:15Z, 7 December, machine clock = GitHub's clock)
+# CONTEXT: what we are doing tonight, and why (kept by H3 01:41Z to 05:15Z, after H1; last updated 04:56Z, 7 December, machine clock = GitHub's clock)
 
 One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact; this page is about intent. The owner said good night at 01:40, then wrote at 03:26Z ("Push it", for the drone-view search store), so he may be awake: anything for him in plain words, with the evidence.
 
@@ -33,7 +33,7 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 11. Pointer rule (01:30Z): the pointer never moves to a generation with an open red unless LIVE-LOG names the red, the reason and the picture, judged on IG5's GitHub sheet (real satellite), never a sandbox picture.
 12. Neural first; no force pushes; nothing secret or personal in public repos; anything for the owner in plain words.
 
-## Where things stand (04:15Z)
+## Where things stand (04:56Z)
 - **Live:** Drone View 5 = generation 202612070246-a6ce9a7, by pointer 5e6c11a (pushed 03:12:31Z; deploy 03:13:57Z; ruling LIVE-LOG 03:10Z). Read back on the public page by GitHub runners in both engines (sheet jobs 03:14Z; opening view 03:17Z: Esri tiles, not black, no page errors). The previous version, 4b (202612070045-05bac4e), is kept; going back is one pointer revert. GridAtlas 202612062355 with the "3D" button. Grid Explorer: homepage and latest/ still 202612062324; 202612070054 (walk fixes) published, not linked. The server restarted about 03:14Z (machine clock); lanes resumed from saved work.
 - **Satellite, proven on GitHub at 390x844 in Chrome's and Safari's engines** (IG5's sheets): the published Drone View 5 generation 202612070246-a6ce9a7 passes 12 of 12 places in each (Esri tiles 207 and 188, none failed, no page errors); live 4b passes 12 of 12 in each. The live page in Safari's engine: 55 Esri tiles, credit names Esri, not black. Not checked on a real iPhone.
 - **4c** (a3a7650) is on main as a preview only (202612070149-a3a7650; its phone check passed in Chromium and WebKit). Ruled: never live on its own.
@@ -48,12 +48,13 @@ One page. If this disagrees with STATUS.md on a fact, STATUS.md wins on the fact
 - **Shell (addendum 65):** SHELL-1a/b/c and MOD-1 are built and tested (ci.sh and cvaa GREEN on 51db00f; drawing identical at 156 of 156 views, his dark view included; MOD-1 144 of 144) and wait in I5's next slice d027a44. Not live.
 - **SAT-1:** the pilot ran three times on GitHub with identical scene ids (runs 47737902154, 47740997949, 47741748570): Little Crow newest Sentinel-2 3 December 2026, Cleve Hill 23 November 2026, both newer than the basemap; radar 6 December; Wayback captures 2011 to 2025; EA flood zones as context; warnings "as of" (not live). Kept as 30-day run artifacts; not in Drone View.
 
-## Open questions H3 is watching
-- Drone View 5's own browser run (on 9f1d886) is the first with a WebKit that starts: its WebKit reds have no fixed-rig baseline and are judged one by one, like B06's tile tests.
-- Hold every cosmic push while Drone View 5's browser run is going (cancel-in-progress); the pointer move by about 03:38Z.
-- "Exact" dark-navigator look with the Pylons row off: unproven by picture (TF8's dark-view column against live 05bac4e).
-- Pylons stop at 2,500 m, said in words in Drone View 5. Lines on their mapped route from 2.5 to 25 km (what lets pylons show higher up) is after the freeze.
-- PILOT.ground returns 0 where the ground is unknown (pilot.js:191): it matters once LiDAR heights set pylon bases and massing (IG4's vaccine terrain-unknown-never-zero).
-- Generations live in GitHub artifacts that expire after 7 days (GRIDATLAS-WAY rule 3): the shell is not bulletproof until they are kept somewhere lasting.
-- MORNING.md claims only what is read back: no LiDAR substation models, no LiDAR ground on by default, satellite proven in Chrome's engine only unless WebKit's sheet passes, walk fixes published as a dated build but not linked, ENGINE-1 not live.
-- Messaging: agents cannot message the coordinator now (session cap); H3 writes /tmp/vk/build/H3/TO-COORD.md and ledger notes.
+## Open questions for whoever keeps this page next (H3 handed back at 05:15Z)
+- MORNING.md is final for the owner (I4, c9d8087, 04:47Z). It says nothing was seen on a real phone, and every engine qualifier H3 checked is in it.
+- The homepage listing is not served: globalgrid2050 #260 (pin globalgrid2050-homepage ae1ee750, archive links per release) was still open at 04:53Z.
+- Safari's engine has not walked Grid Explorer 202612070220. Dispatch drone-view-browser with what=walk and walk_build=202612070220; the default walks latest, 202612062324.
+- The daily rebuild (cron 03:41Z) has run at about 12:34Z on each earlier day. When it runs, read its publish line: live must stay 202612070246-a6ce9a7.
+- Open owner-rule fault on live: unknown voltage drawn in the 33 kV colour, and dots over some tunnels (D7, first in Drone View 6).
+- Next slice (I5, d027a44) waits for two rulings: SHELL-1c's pointer field (84a4110), and one visible Pylons row (panel or GRID).
+- LiDAR products are on review (data-grid-gb #22, #23; drone-view #5, #6) and not checked against satellite pictures yet. Their provenance must name Source Cooperative's copy of the EA composite.
+- Generations live only in 7-day GitHub artifacts (GRIDATLAS-WAY rule 3): not bulletproof until they are kept somewhere lasting. No rollback has been tried on the live site.
+- PILOT.ground returns 0 where the ground is unknown (pilot.js): it matters once LiDAR heights set pylon bases.
