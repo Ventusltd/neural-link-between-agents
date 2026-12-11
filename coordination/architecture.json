@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "authority": "Course of Time; Git-reviewed adoption; no autonomous dispatch or production authority",
+  "programme": "CC-001",
+  "components": [
+    {
+      "id": "C01",
+      "name": "Permanent agent identity",
+      "state": "candidate",
+      "source": "coordination/identity-events.json",
+      "engine": "coordination/registry.py",
+      "depends_on": []
+    },
+    {
+      "id": "C02",
+      "name": "Milestone dependency and assignment register",
+      "state": "planned",
+      "depends_on": [
+        "C01"
+      ],
+      "grain": "programme + milestone id",
+      "fields": [
+        "dependencies",
+        "assignee_uuid",
+        "scope",
+        "status",
+        "evidence",
+        "acceptance"
+      ]
+    },
+    {
+      "id": "C03",
+      "name": "File ownership locks",
+      "state": "planned",
+      "depends_on": [
+        "C01",
+        "C02"
+      ],
+      "grain": "repository id + canonical file path",
+      "fields": [
+        "assignment",
+        "branch",
+        "base_sha",
+        "lock_id",
+        "acquired_at",
+        "released_at"
+      ],
+      "rule": "one active writer; atomic canonical reservation before edits; reject overlapping paths"
+    },
+    {
+      "id": "C04",
+      "name": "Handover validation",
+      "state": "planned",
+      "depends_on": [
+        "C01",
+        "C02",
+        "C03"
+      ],
+      "fields": [
+        "predecessor_uuid",
+        "successor_uuid",
+        "scope",
+        "head_sha",
+        "test_run_id",
+        "job_ids",
+        "required_checks",
+        "input_pins",
+        "limitations"
+      ],
+      "rule": "verify GitHub metadata and exact head; fail closed"
+    },
+    {
+      "id": "C05",
+      "name": "Independent verification",
+      "state": "planned",
+      "depends_on": [
+        "C01",
+        "C02",
+        "C04"
+      ],
+      "fields": [
+        "reviewer_uuid",
+        "contributor_uuid",
+        "reviewed_head",
+        "verdict",
+        "receipt"
+      ],
+      "rule": "different reviewer identity; shared account not authentication; owner review authority"
+    },
+    {
+      "id": "C06",
+      "name": "Parallel assignment planner",
+      "state": "planned",
+      "depends_on": [
+        "C02",
+        "C03",
+        "C04",
+        "C05"
+      ],
+      "rule": "ready only after required acceptance; disjoint write locks; no cycles; no dispatch without authority"
+    },
+    {
+      "id": "C07",
+      "name": "Computational accounting",
+      "state": "planned",
+      "depends_on": [
+        "C01",
+        "C02"
+      ],
+      "fields": [
+        "run_id",
+        "job_id",
+        "attempt",
+        "started_at",
+        "completed_at",
+        "changed_files",
+        "additions",
+        "deletions",
+        "test_counts",
+        "duplicate_receipts",
+        "unknowns"
+      ],
+      "rule": "measured only; missing values null; deduplicate by run/job/attempt and commit"
+    }
+  ],
+  "states": [
+    "proposed",
+    "assigned",
+    "in_progress",
+    "implemented",
+    "verified",
+    "accepted",
+    "blocked"
+  ],
+  "handoff": {
+    "milestone": "CC-001-M10",
+    "assignee": "GG2050-RN-000005 (proposed)",
+    "dependency": "CC-001-M09",
+    "dependency_status": "verified Chromium candidate; owner directs handoff",
+    "repository": "Ventusltd/gridatlas",
+    "head": "04be5f5df899e3ab0486a16b1789f75a222a4444",
+    "branch": "engineering/cc001-m09-agent03-current-origin",
+    "run": 48821233335,
+    "job": 150110313249,
+    "scope": "permanent stale-origin regression protection; no runtime changes unless separately authorised",
+    "next": "CC-001-M11",
+    "manifest_commit": "71025d235b72c3382b08753cff373a7007263dc1",
+    "manifest_sha256": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e",
+    "generation": "a9e6816c7a20",
+    "evidence": "https://github.com/Ventusltd/neural-link-between-agents/issues/135#issuecomment-7626652535",
+    "acceptance": "not a production acceptance"
+  }
+}
