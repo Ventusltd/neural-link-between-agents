@@ -1,0 +1,413 @@
+{
+  "gridatlasCommit": "543962309f981719804b62ac627e8902908eebb8",
+  "origin": "http://127.0.0.1:60544",
+  "previewPath": "atlas/v/cc001-national-satnav-preview/",
+  "manifestSha": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e",
+  "generatedPreviewSha256": {
+    "atlas/v/cc001-national-satnav-preview/index.html": "d162f66ae44da79afe92edffdc9f31ea15a85ecf1f7632ce4cb7d1c6ca207b50",
+    "atlas/v/cc001-national-satnav-preview/current.json": "23e99ec963efd39ecc455301988656fd57d6c57f4b047df18132f32c5ae90633",
+    "atlas/v/cc001-national-satnav-preview/cc001-walk.js": "f20b14fb68bf60c2ad9696d3df3d49a226d923184bb518f751b6959b338584b4"
+  },
+  "facts": "Existing composed GridAtlas Preview. Native controls, recovery, browser requests, rendered map source. Simulated GPS. No physical navigation acceptance.",
+  "passed": true,
+  "cases": [
+    {
+      "name": "chromium",
+      "version": "159.0.8154.6",
+      "status": "passed",
+      "checks": [
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "routes": [
+            {
+              "crs": "EPSG:27700",
+              "payloadRepositories": [
+                "cc001-road-data-05",
+                "satnav-training2"
+              ],
+              "sourceWayId": "60297369",
+              "endpoints": [
+                [
+                  -0.1259363,
+                  53.5402844
+                ],
+                [
+                  -0.1268648,
+                  53.5405183
+                ]
+              ],
+              "routeGeometry": {
+                "type": "LineString",
+                "coordinates": [
+                  [
+                    -0.1259363,
+                    53.5402844
+                  ],
+                  [
+                    -0.1268648,
+                    53.5405183
+                  ]
+                ]
+              },
+              "guide": "Walking · mapped distance · CC-001 walking pilot · OpenStreetMap contributors · ODbL 1.0 · coverage and access unverified · 67 m remaining · snapshot only · check access · no live traffic",
+              "durationMs": 2130,
+              "responseEvidence": [
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/manifest.json",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 65138,
+                  "sha256": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/27700/256.jsonl",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 44536,
+                  "sha256": "2f3e15d8c2b9b05069d22db01853c101553319e154633d1be51d618e17d67786"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/27700/255.jsonl",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 44135,
+                  "sha256": "f327faa9288b90b8d55442733c71a86acb50ffabea502e951b8b70c97f645989"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-05/d510e99a5a6b0b09a46ef6cd9b8b79897e29682a/data/cc001-road-federation/a9e6816c7a20/gb/256/198/part-00000.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 76420,
+                  "sha256": "011aa6a40572d2ad238a264d043ad11700b5af126198c15a905ba32bf67ccde6"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/satnav-training2/6cc2e617c34ba221d2689f3508c11de3304945fb/data/cc001-road-federation/a9e6816c7a20/gb/255/198/part-00000.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 23292,
+                  "sha256": "c98e67dc0fb4e5577ed495c24e15cfa93d1e9b52d511dd497220b887f62c89b5"
+                }
+              ]
+            }
+          ],
+          "pageErrors": [],
+          "withoutOptIn": {
+            "walkDisabled": true,
+            "cc001Responses": 0
+          },
+          "outsideCoverage": "Walking · mapped distance · CC-001 walking pilot · OpenStreetMap contributors · ODbL 1.0 · coverage and access unverified · Route unavailable"
+        },
+        {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "routes": [
+            {
+              "crs": "EPSG:2157",
+              "payloadRepositories": [
+                "cc001-road-data-07"
+              ],
+              "sourceWayId": "864748096",
+              "endpoints": [
+                [
+                  -5.9019816,
+                  54.6006147
+                ],
+                [
+                  -5.901028,
+                  54.6004783
+                ]
+              ],
+              "routeGeometry": {
+                "type": "LineString",
+                "coordinates": [
+                  [
+                    -5.9019816,
+                    54.6006147
+                  ],
+                  [
+                    -5.901028,
+                    54.6004783
+                  ]
+                ]
+              },
+              "guide": "Walking · mapped distance · CC-001 walking pilot · OpenStreetMap contributors · ODbL 1.0 · coverage and access unverified · 63 m remaining · snapshot only · check access · no live traffic",
+              "durationMs": 1675,
+              "responseEvidence": [
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/manifest.json",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 65138,
+                  "sha256": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/2157/359.jsonl",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 11929,
+                  "sha256": "f2d997fd2d58778c28553416782fc27bfbded023a7dfd529b8bee7c302a1bd5b"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/427/part-00000.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 121975,
+                  "sha256": "88b6b31ca07d25f9384f3d4d6fce5efc73a7bb4e44c943aede7497f3545cb2dd"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/426/part-00000.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 32072,
+                  "sha256": "7735954edc26a8b9b2305ada165f51d4a69a0182a4a384f267a2ff3fdb775a24"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/426/part-00001.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 172577,
+                  "sha256": "d98c303eb083f7aae18116bd8e33a84cc2fd201995bc25bd63efbe4dca5475f5"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/426/part-00002.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 24549,
+                  "sha256": "642cb3c35932363ddf0a9dcf14b180f98186db1c8c6429e3623779bc2f75c411"
+                }
+              ]
+            }
+          ],
+          "pageErrors": [],
+          "outsideCoverage": "Walking · mapped distance · CC-001 walking pilot · OpenStreetMap contributors · ODbL 1.0 · coverage and access unverified · Route unavailable"
+        }
+      ]
+    },
+    {
+      "name": "webkit",
+      "version": "27.2",
+      "status": "passed",
+      "checks": [
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "routes": [
+            {
+              "crs": "EPSG:27700",
+              "payloadRepositories": [
+                "cc001-road-data-05",
+                "satnav-training2"
+              ],
+              "sourceWayId": "60297369",
+              "endpoints": [
+                [
+                  -0.1259363,
+                  53.5402844
+                ],
+                [
+                  -0.1268648,
+                  53.5405183
+                ]
+              ],
+              "routeGeometry": {
+                "type": "LineString",
+                "coordinates": [
+                  [
+                    -0.1259363,
+                    53.5402844
+                  ],
+                  [
+                    -0.1268648,
+                    53.5405183
+                  ]
+                ]
+              },
+              "guide": "Walking · mapped distance · CC-001 walking pilot · OpenStreetMap contributors · ODbL 1.0 · coverage and access unverified · 67 m remaining · snapshot only · check access · no live traffic",
+              "durationMs": 2748,
+              "responseEvidence": [
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/manifest.json",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 65138,
+                  "sha256": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/27700/256.jsonl",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 44536,
+                  "sha256": "2f3e15d8c2b9b05069d22db01853c101553319e154633d1be51d618e17d67786"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/27700/255.jsonl",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 44135,
+                  "sha256": "f327faa9288b90b8d55442733c71a86acb50ffabea502e951b8b70c97f645989"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-05/d510e99a5a6b0b09a46ef6cd9b8b79897e29682a/data/cc001-road-federation/a9e6816c7a20/gb/256/198/part-00000.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 76420,
+                  "sha256": "011aa6a40572d2ad238a264d043ad11700b5af126198c15a905ba32bf67ccde6"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/satnav-training2/6cc2e617c34ba221d2689f3508c11de3304945fb/data/cc001-road-federation/a9e6816c7a20/gb/255/198/part-00000.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 23292,
+                  "sha256": "c98e67dc0fb4e5577ed495c24e15cfa93d1e9b52d511dd497220b887f62c89b5"
+                }
+              ]
+            }
+          ],
+          "pageErrors": [],
+          "withoutOptIn": {
+            "walkDisabled": true,
+            "cc001Responses": 0
+          },
+          "outsideCoverage": "Walking · mapped distance · CC-001 walking pilot · OpenStreetMap contributors · ODbL 1.0 · coverage and access unverified · Route unavailable"
+        },
+        {
+          "viewport": {
+            "width": 844,
+            "height": 390
+          },
+          "routes": [
+            {
+              "crs": "EPSG:2157",
+              "payloadRepositories": [
+                "cc001-road-data-07"
+              ],
+              "sourceWayId": "864748096",
+              "endpoints": [
+                [
+                  -5.9019816,
+                  54.6006147
+                ],
+                [
+                  -5.901028,
+                  54.6004783
+                ]
+              ],
+              "routeGeometry": {
+                "type": "LineString",
+                "coordinates": [
+                  [
+                    -5.9019816,
+                    54.6006147
+                  ],
+                  [
+                    -5.901028,
+                    54.6004783
+                  ]
+                ]
+              },
+              "guide": "Walking · mapped distance · CC-001 walking pilot · OpenStreetMap contributors · ODbL 1.0 · coverage and access unverified · 63 m remaining · snapshot only · check access · no live traffic",
+              "durationMs": 1299,
+              "responseEvidence": [
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/manifest.json",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 65138,
+                  "sha256": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/2157/359.jsonl",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 11929,
+                  "sha256": "f2d997fd2d58778c28553416782fc27bfbded023a7dfd529b8bee7c302a1bd5b"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/427/part-00000.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 121975,
+                  "sha256": "88b6b31ca07d25f9384f3d4d6fce5efc73a7bb4e44c943aede7497f3545cb2dd"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/426/part-00000.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 32072,
+                  "sha256": "7735954edc26a8b9b2305ada165f51d4a69a0182a4a384f267a2ff3fdb775a24"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/426/part-00001.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 172577,
+                  "sha256": "d98c303eb083f7aae18116bd8e33a84cc2fd201995bc25bd63efbe4dca5475f5"
+                },
+                {
+                  "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/426/part-00002.parquet",
+                  "status": 200,
+                  "origin": "http://127.0.0.1:60544",
+                  "credentials": false,
+                  "allowOrigin": "*",
+                  "bytes": 24549,
+                  "sha256": "642cb3c35932363ddf0a9dcf14b180f98186db1c8c6429e3623779bc2f75c411"
+                }
+              ]
+            }
+          ],
+          "pageErrors": [],
+          "outsideCoverage": "Walking · mapped distance · CC-001 walking pilot · OpenStreetMap contributors · ODbL 1.0 · coverage and access unverified · Route unavailable"
+        }
+      ]
+    }
+  ]
+}

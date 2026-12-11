@@ -1,0 +1,308 @@
+{
+  "schema": "cc001.live-route-seam-receipt.v1",
+  "checkedAt": "2026-12-11T15:40:43.304Z",
+  "node": "v24.15.0",
+  "gridatlasCommit": "bc958c725ff870f5e7e157040b8c3e7427de4f4f",
+  "manifest": {
+    "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/manifest.json",
+    "bytes": 65138,
+    "sha256": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e"
+  },
+  "manifestRequests": [
+    {
+      "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/manifest.json",
+      "status": 200
+    }
+  ],
+  "results": [
+    {
+      "fixture": {
+        "name": "gb-cross-repository-seam",
+        "crs": "EPSG:27700",
+        "sourceWayId": "60297369",
+        "origin": [
+          -0.1259363,
+          53.5402844
+        ],
+        "target": [
+          -0.1268648,
+          53.5405183
+        ],
+        "cells": [
+          [
+            256,
+            198
+          ],
+          [
+            255,
+            198
+          ]
+        ],
+        "repositories": [
+          "Ventusltd/cc001-road-data-05",
+          "Ventusltd/satnav-training2"
+        ],
+        "distanceMm": 66639
+      },
+      "result": {
+        "eligible": true,
+        "requestId": "gb-cross-repository-seam",
+        "revision": 1,
+        "graphRevision": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e",
+        "generation": "a9e6816c7a20",
+        "crs": "EPSG:27700",
+        "mode": "walking",
+        "objective": "shortest",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              -0.1259363,
+              53.5402844
+            ],
+            [
+              -0.1268648,
+              53.5405183
+            ]
+          ]
+        },
+        "distanceMm": 66639,
+        "estimatedMs": null,
+        "source": "OpenStreetMap contributors · ODbL 1.0",
+        "accessVerified": false,
+        "coverageVerified": false,
+        "objectiveVerified": false,
+        "liveTraffic": false
+      },
+      "requests": [
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/27700/255.jsonl",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/27700/256.jsonl",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-05/d510e99a5a6b0b09a46ef6cd9b8b79897e29682a/data/cc001-road-federation/a9e6816c7a20/gb/256/198/part-00000.parquet",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/satnav-training2/6cc2e617c34ba221d2689f3508c11de3304945fb/data/cc001-road-federation/a9e6816c7a20/gb/255/198/part-00000.parquet",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "name": "belfast-cross-cell-seam",
+        "crs": "EPSG:2157",
+        "sourceWayId": "864748096",
+        "origin": [
+          -5.9019816,
+          54.6006147
+        ],
+        "target": [
+          -5.901028,
+          54.6004783
+        ],
+        "cells": [
+          [
+            359,
+            427
+          ],
+          [
+            359,
+            426
+          ]
+        ],
+        "repositories": [
+          "Ventusltd/cc001-road-data-07"
+        ],
+        "distanceMm": 63268
+      },
+      "result": {
+        "eligible": true,
+        "requestId": "belfast-cross-cell-seam",
+        "revision": 1,
+        "graphRevision": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e",
+        "generation": "a9e6816c7a20",
+        "crs": "EPSG:2157",
+        "mode": "walking",
+        "objective": "shortest",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              -5.9019816,
+              54.6006147
+            ],
+            [
+              -5.901028,
+              54.6004783
+            ]
+          ]
+        },
+        "distanceMm": 63268,
+        "estimatedMs": null,
+        "source": "OpenStreetMap contributors · ODbL 1.0",
+        "accessVerified": false,
+        "coverageVerified": false,
+        "objectiveVerified": false,
+        "liveTraffic": false
+      },
+      "requests": [
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/2157/359.jsonl",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/427/part-00000.parquet",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/426/part-00000.parquet",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/426/part-00001.parquet",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/359/426/part-00002.parquet",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "name": "oxford-cross-cell-seam",
+        "crs": "EPSG:27700",
+        "sourceWayId": "905401532",
+        "origin": [
+          -1.2397397,
+          51.7654385
+        ],
+        "target": [
+          -1.2388289,
+          51.7652591
+        ],
+        "cells": [
+          [
+            220,
+            101
+          ],
+          [
+            221,
+            101
+          ]
+        ],
+        "repositories": [
+          "Ventusltd/pedestrian-walking-routes"
+        ],
+        "distanceMm": 65776
+      },
+      "result": {
+        "eligible": true,
+        "requestId": "oxford-cross-cell-seam",
+        "revision": 1,
+        "graphRevision": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e",
+        "generation": "a9e6816c7a20",
+        "crs": "EPSG:27700",
+        "mode": "walking",
+        "objective": "shortest",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              -1.2397397,
+              51.7654385
+            ],
+            [
+              -1.2388289,
+              51.7652591
+            ]
+          ]
+        },
+        "distanceMm": 65776,
+        "estimatedMs": null,
+        "source": "OpenStreetMap contributors · ODbL 1.0",
+        "accessVerified": false,
+        "coverageVerified": false,
+        "objectiveVerified": false,
+        "liveTraffic": false
+      },
+      "requests": [
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/27700/220.jsonl",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/27700/221.jsonl",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/pedestrian-walking-routes/5dd2d4388d23c557f54c16af88927c718b48fd01/data/cc001-road-federation/a9e6816c7a20/gb/220/101/part-00000.parquet",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/pedestrian-walking-routes/5dd2d4388d23c557f54c16af88927c718b48fd01/data/cc001-road-federation/a9e6816c7a20/gb/220/101/part-00001.parquet",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/pedestrian-walking-routes/5dd2d4388d23c557f54c16af88927c718b48fd01/data/cc001-road-federation/a9e6816c7a20/gb/221/101/part-00001.parquet",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/pedestrian-walking-routes/5dd2d4388d23c557f54c16af88927c718b48fd01/data/cc001-road-federation/a9e6816c7a20/gb/221/101/part-00000.parquet",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/pedestrian-walking-routes/5dd2d4388d23c557f54c16af88927c718b48fd01/data/cc001-road-federation/a9e6816c7a20/gb/221/101/part-00002.parquet",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "name": "known-quarantine",
+        "crs": "EPSG:27700",
+        "sourceWayId": "23586307",
+        "origin": [
+          1.0998322,
+          51.0958459
+        ],
+        "target": [
+          1.0989818,
+          51.095802
+        ],
+        "cells": [
+          [
+            301,
+            67
+          ],
+          [
+            301,
+            67
+          ]
+        ],
+        "reason": "known-quarantine"
+      },
+      "result": {
+        "terminal": true,
+        "reason": "known-quarantine"
+      },
+      "requests": [
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/columns/27700/301.jsonl",
+          "status": 200
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Ventusltd/satnav-training3/0669fcfe3d673fd89b6ea62c280cf0a02a283f5f/data/cc001-road-federation/a9e6816c7a20/gb/301/67/part-00000.parquet",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "pass": true
+}
