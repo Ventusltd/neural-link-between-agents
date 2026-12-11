@@ -1,0 +1,39 @@
+name: GG2050 identity candidate validation
+on:
+  push:
+    branches:
+      - engineering/gg2050-rn004-coordination-identity
+    paths:
+      - 'coordination/**'
+      - '.github/workflows/gg2050-identity.yml'
+  pull_request:
+    paths:
+      - 'coordination/**'
+      - '.github/workflows/gg2050-identity.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate identity ledger and history
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -eu
+          python3 coordination/registry.py coordination/identity-events.json validate
+          if git cat-file -e "$BASE_SHA:coordination/identity-events.json" 2>/dev/null; then
+            git show "$BASE_SHA:coordination/identity-events.json" > /tmp/prior-identity.json
+            python3 coordination/registry.py coordination/identity-events.json validate --previous /tmp/prior-identity.json
+          else
+            echo "No prior ledger at event base; first-adoption candidate only"
+          fi
+      - name: Exercise identity contract
+        run: python3 -m unittest discover -s coordination -v
+      - name: Emit deterministic machine-readable identity index
+        run: python3 coordination/registry.py coordination/identity-events.json index
