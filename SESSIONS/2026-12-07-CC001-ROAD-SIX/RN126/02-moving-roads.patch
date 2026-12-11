@@ -1,0 +1,836 @@
+diff --git a/tools/satnav/regional/cc001-fixed-replay.mjs b/tools/satnav/regional/cc001-fixed-replay.mjs
+new file mode 100644
+index 00000000..453219f4
+--- /dev/null
++++ b/tools/satnav/regional/cc001-fixed-replay.mjs
+@@ -0,0 +1,21 @@
++// SPDX-License-Identifier: Apache-2.0
++// Local diagnostic adapter. Leave the fixed geometry, sequence and all assertions intact.
++import {readFile,mkdir,writeFile} from 'node:fs/promises';
++import {resolve} from 'node:path';
++import {pathToFileURL} from 'node:url';
++import assert from 'node:assert/strict';
++const hold=Number(process.argv[2]||250);
++assert.ok([250,5000].includes(hold));
++const original=await readFile(new URL('./cc001-national-roads.browser.mjs',import.meta.url),'utf8');
++let source=original.replace('await sleep(250);','await sleep('+hold+');');
++if(process.platform==='win32'){
++ source=source.replace(/function browserPss\(\)\{[\s\S]*?let peak,timer;/,`
++ import {memorySampler} from '../tools/satnav/regional/cc001-tree-memory.mjs';
++ const sampler=await memorySampler(),browserPss=sampler.read;
++ let peak,timer;`).replaceAll('linux-browser-tree-pss-kib','windows-browser-tree-private-working-set-kib')
++ .replace('clearInterval(timer);await browser.close()','clearInterval(timer);sampler.close();await browser.close()');
++}
++await mkdir('work',{recursive:true});
++const file=resolve('work','fixed-'+process.pid+'.mjs');
++await writeFile(file,source);
++await import(pathToFileURL(file));
+diff --git a/tools/satnav/regional/cc001-motion-link.browser.mjs b/tools/satnav/regional/cc001-motion-link.browser.mjs
+new file mode 100644
+index 00000000..63ade7c1
+--- /dev/null
++++ b/tools/satnav/regional/cc001-motion-link.browser.mjs
+@@ -0,0 +1,44 @@
++// SPDX-License-Identifier: Apache-2.0
++// Exercise the actual native toggle and automatic observer, separately from
++// the controlled loader comparison. Only replace the geolocation boundary.
++import {chromium,webkit} from 'playwright';
++import assert from 'node:assert/strict';
++for(const engine of [chromium,webkit]){
++ const browser=await engine.launch(engine===chromium?{args:['--enable-unsafe-swiftshader']}:{});
++ try{
++  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
++  await page.addInitScript(()=>{
++   let active=0,send;
++   Object.defineProperty(navigator,'geolocation',{value:{
++    watchPosition(fn){send=fn;return ++active;},clearWatch(){active--;send=null;}
++   }});
++   window.count=()=>active;
++   window.gps=(drift=0)=>send?.({timestamp:Date.now(),coords:{longitude:-.3+drift,latitude:53.12,speed:0,accuracy:6}});
++  });
++  await page.goto('http://127.0.0.1:8873/atlas/v/satnav-rn126-moving/',{waitUntil:'domcontentloaded'});
++  await page.waitForFunction(()=>document.querySelector('#satnav-compact')?.satnavMotion&&document.querySelector('#satnav-compact').satnavSurvey.getMap()?.getLayer('l-national_roads'));
++  const click=id=>page.locator('#'+id).click();
++  await click('satnav-toggle');await click('speed-walking');await click('speed-toggle');
++  await page.evaluate(()=>{
++   window.gps();
++   window.pulse=setInterval(()=>gps(Math.sin(performance.now())*.00003),900);
++   document.querySelector('#scada-ui-container input[data-layer-id="national_roads"]').click();
++  });
++  await page.waitForFunction(()=>window.__RN126_ROADS__?.phase==='ready',null,{timeout:60000});
++  const first=await page.evaluate(()=>__RN126_ROADS__);
++  await page.waitForTimeout(3300);
++  assert.equal(await page.evaluate(()=>__RN126_ROADS__.requests),first.requests);
++  assert.equal(await page.locator('#speed-value').textContent(),'0.0');
++  await click('satnav-toggle');await click('speed-drone');
++  await page.evaluate(()=>{document.querySelector('#satnav-compact').satnavSurvey.getMap().jumpTo({center:[-.24,53.12]});});
++  await page.waitForFunction(previous=>__RN126_ROADS__.phase==='ready'&&__RN126_ROADS__.current!==previous,first.current,{timeout:45000});
++  const other=await page.evaluate(()=>__RN126_ROADS__.current);
++  await click('satnav-toggle');await click('speed-driving');await click('satnav-toggle');
++  await page.waitForFunction(previous=>__RN126_ROADS__.phase==='ready'&&__RN126_ROADS__.current===previous,first.current,{timeout:45000});
++  assert.equal(await page.evaluate(()=>window.count()),1);
++  assert.equal(await page.locator('#speed-value').textContent(),'0.0');
++  assert.equal(await page.locator('.maplibregl-canvas').count(),1);
++  await page.evaluate(()=>{clearInterval(pulse);document.querySelector('#scada-ui-container input[data-layer-id="national_roads"]').click();});
++  console.log(engine.name(),browser.version(),first.current,'→',other,'→',first.current,'native motion link PASS');
++ }finally{await browser.close();}
++}
+diff --git a/tools/satnav/regional/cc001-moving-cover.mjs b/tools/satnav/regional/cc001-moving-cover.mjs
+new file mode 100644
+index 00000000..9bd36e13
+--- /dev/null
++++ b/tools/satnav/regional/cc001-moving-cover.mjs
+@@ -0,0 +1,73 @@
++// SPDX-License-Identifier: Apache-2.0
++import {tileCover} from '../../vedic/regional-core.mjs';
++export const pitch=2048;
++export const key=({i,j})=>i+'/'+j;
++export const cell=([x,y])=>key({i:Math.floor(x/pitch),j:Math.floor(y/pitch)});
++const mm=p=>p.map(m=>Math.round(m*1000)/1000);
++const length=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
++const at=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
++
++// Geometry may still include the travelled part of the route. Start at its
++// nearest segment, then measure the requested distance around all bends.
++export function pathFrom(p,route,heading,metres){
++ let path=[p],nearest=Infinity,index=0,foot;
++ for(let k=1;k<route.length;k++){
++  const a=route[k-1],b=route[k],d=length(a,b);
++  if(!d)continue;
++  const u=Math.max(0,Math.min(1,((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/(d*d)));
++  const q=at(a,b,u),distance=length(q,p);
++  if(distance<nearest){nearest=distance;index=k;foot=q;}
++ }
++ if(nearest<=100){
++  for(const q of [foot,...route.slice(index)]){
++   const a=path.at(-1),d=length(a,q);
++   if(d>=metres){if(metres>0)path.push(at(a,q,metres/d));break;}
++   if(d>0)path.push(q);
++   metres-=d;
++  }
++ }else if(Number.isFinite(heading)){
++  const r=heading*Math.PI/180;
++  path.push([p[0]+metres*Math.sin(r),p[1]+metres*Math.cos(r)]);
++ }
++ return path;
++}
++
++// Intersect each path segment with grid lines. The first interval whose
++// midpoint is unready starts at the actual coverage edge.
++export function remaining(path,ready){
++ if(!ready.has(cell(path[0])))return 0;
++ let total=0;
++ for(let n=1;n<path.length;n++){
++  const a=path[n-1],b=path[n],cuts=[0,1],d=length(a,b);
++  for(let i=0;i<2;i++){
++   for(let x=(Math.floor(Math.min(a[i],b[i])/pitch)+1)*pitch;x<Math.max(a[i],b[i]);x+=pitch)
++    cuts.push((x-a[i])/(b[i]-a[i]));
++  }
++  cuts.sort((x,y)=>x-y);
++  for(let j=1;j<cuts.length;j++){
++   const u=cuts[j-1],v=cuts[j];
++   if(v>u&&!ready.has(cell(at(a,b,(u+v)/2))))return total+d*u;
++  }
++  total+=d;
++ }
++ return total;
++}
++
++export function cover({p,route=[],heading,speed,mode},ready=new Set(),lookAhead=30,delay=0){
++ const walking=mode==='walking',radius=walking?500:1000;
++ const v=Number.isFinite(speed)?Math.max(0,speed):0;
++ const horizon=Math.min(12000,Math.max(6000,v*(delay+2)));
++ const path=pathFrom(p,route,v>0?heading:null,horizon);
++ const edge=remaining(path,ready),seconds=v>0&&path.length>1?edge/v:null;
++ const urgent=seconds!==null&&seconds<=delay+2;
++ const forward=walking?1000:lookAhead?Math.min(12000,v*Math.max(lookAhead,urgent?delay+3:0)):0;
++ const corridor=forward?pathFrom(p,route,v>0?heading:null,forward):[p];
++ const ring=tileCover([mm(p)],{radius}),line=corridor.length>1?tileCover(corridor.map(mm),{radius:100}):[];
++ const priority=new Map([[cell(p),0]]);
++ for(const [index,c] of line.entries()){
++  const center=[c.e0+pitch/2,c.n0+pitch/2];
++  if(!priority.has(key(c)))priority.set(key(c),length(center,p)+index*.001);
++ }
++ const wanted=[...new Set([...ring,...line].map(key))].sort((a,b)=>(priority.get(a)??Infinity)-(priority.get(b)??Infinity));
++ return {wanted,edge,seconds,urgent,radius,forward,area:wanted.length*pitch*pitch/1e6};
++}
+diff --git a/tools/satnav/regional/cc001-moving-preview.mjs b/tools/satnav/regional/cc001-moving-preview.mjs
+new file mode 100644
+index 00000000..0c1863e2
+--- /dev/null
++++ b/tools/satnav/regional/cc001-moving-preview.mjs
+@@ -0,0 +1,36 @@
++// SPDX-License-Identifier: Apache-2.0
++import './cc001-speed-preview.mjs';
++import {readFile,mkdir,writeFile,copyFile} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import assert from 'node:assert/strict';
++const base=new URL('../../../atlas/v/satnav-rn126/',import.meta.url);
++const out=new URL('../satnav-rn126-moving/',base);
++const current=JSON.parse(await readFile(new URL('current.json',base)));
++const native=current.cartridges.find(c=>c.path==='./rn08-core.js');
++let core=await readFile(new URL(native.path,base),'utf8');
++const a=core.indexOf('    let rn08Request, rn08LayerUrl;');
++const b=core.indexOf('\n    }',core.indexOf('    async function rn08Toggle',a));
++assert.ok(a>0&&b>a);
++core=core.slice(0,a)+`    let motionRequest;
++    async function rn08Toggle(visible){
++      motionRequest?.abort();
++      if(!visible){updateUIState('national_roads','WAIT');return;}
++      const request=motionRequest=new AbortController();
++      const progress=s=>{
++        if(request.signal.aborted)return;
++        window.__RN126_ROADS__=s;
++        updateUIState('national_roads',({waiting:'GPS',ready:'OK',partial:'PARTIAL',empty:'EMPTY',failed:'FAIL'})[s.phase]||'LOAD');
++      };
++      try{
++        const {followMotion}=await import(new URL('../../../tools/satnav/regional/cc001-moving-roads.mjs',location.href));
++        await followMotion(map,request.signal,progress);
++      }catch(e){progress({phase:'failed',error:String(e)});}`+core.slice(b);
++core=core.replace('National Roads (5 × 5 km)','National Roads (moving preview)');
++Object.assign(native,{path:'./moving-core.js',bytes:Buffer.byteLength(core),sha256:createHash('sha256').update(core).digest('hex')});
++current.composition_id=current.composition_version='satnav-rn126-moving';
++current.live_route='/gridatlas/atlas/v/satnav-rn126-moving/';
++await mkdir(out,{recursive:true});
++for(const f of ['index.html','camera.js'])await copyFile(new URL(f,base),new URL(f,out));
++await writeFile(new URL(native.path,out),core);
++await writeFile(new URL('current.json',out),JSON.stringify(current,null,1)+'\n');
++console.log('/atlas/v/satnav-rn126-moving/');
+diff --git a/tools/satnav/regional/cc001-moving-roads.mjs b/tools/satnav/regional/cc001-moving-roads.mjs
+new file mode 100644
+index 00000000..7cf42159
+--- /dev/null
++++ b/tools/satnav/regional/cc001-moving-roads.mjs
+@@ -0,0 +1,156 @@
++// SPDX-License-Identifier: Apache-2.0
++import {cover,cell} from './cc001-moving-cover.mjs';
++import {CRS} from './cc001-projector.mjs';
++const sourceId='src-national_roads';
++const clock=()=>performance.now();
++
++export async function createMovingRoads({map,signal,lookAhead=30,onProgress=()=>{}}){
++ const start=clock();
++ const {default:proj4}=await import('https://cdn.jsdelivr.net/npm/proj4@2.23.0/+esm');
++ signal.throwIfAborted();
++ const transform=proj4('EPSG:4326',CRS['EPSG:27700']);
++ const project=p=>transform.forward(p);
++ const source=map.getSource(sourceId);
++ let worker,metadataBase=0,flush;
++ const blobs=new Map(),pending=new Map(),missing=new Map(),requests=new Map();
++ let ready=new Set(),target=[],serial=0,rendering=false,dirty=false,previousUrl,frame=0,swapUrl;
++ const stats={phase:'waiting',bytes:0,metadataBytes:0,decodedCells:0,decodedJsonBytes:0,renderBytes:0,
++  requests:0,duplicateRequests:0,cancelled:0,firstUsableMs:null,slowestMs:0,transitions:0,events:[]};
++ const event=(type,key)=>{stats.events.push({ms:Math.round(clock()-start),type,key});if(stats.events.length>128)stats.events.shift();};
++ function snapshot(){
++  return {...stats,ready:[...ready],pending:target.filter(k=>!ready.has(k)&&!missing.has(k)),
++   missing:[...missing.keys()],empty:[...ready].filter(k=>blobs.get(k)?.metrics.features===0),wanted:target};
++ }
++ function notify(){
++  stats.phase=stats.error?'failed':!target.length?'waiting':target.some(k=>missing.has(k))?'partial':
++   target.every(k=>ready.has(k))?(stats.features?'ready':'empty'):'loading';
++  onProgress(snapshot());
++ }
++ function submit(){
++  if(rendering||!dirty||signal.aborted)return;
++  // Do not discard the old rendering before replacement bytes are available.
++  if(!blobs.has(stats.current))return;
++  const keys=target.filter(k=>blobs.has(k));
++  if(keys.length===ready.size&&keys.every(k=>ready.has(k))){dirty=false;return;}
++  rendering=true;dirty=false;
++  const parts=['{"type":"FeatureCollection","features":['];
++  let count=0;
++  for(const key of keys){
++   const b=blobs.get(key);
++   if(!b.metrics.features)continue;
++   if(count)parts.push(',');
++   parts.push(b.blob);
++   count+=b.metrics.features;
++  }
++  parts.push(']}');
++  const data=new Blob(parts,{type:'application/geo+json'});
++  swapUrl=URL.createObjectURL(data);
++  const started=clock();
++  source.setData(swapUrl);
++  let frames=0;
++  function painted(){
++   if(signal.aborted)return;
++   if(clock()-started>30000){stats.error='render timed out';notify();return;}
++   if(++frames<2||!map.isSourceLoaded(sourceId)){frame=requestAnimationFrame(painted);return;}
++   if(previousUrl)URL.revokeObjectURL(previousUrl);
++   previousUrl=swapUrl;swapUrl=null;
++   const now=clock();
++   for(const k of keys)if(!ready.has(k)){
++    stats.slowestMs=Math.max(stats.slowestMs,now-blobs.get(k).started);
++    event('ready',k);
++   }
++   if(ready.size)stats.transitions++;
++   ready=new Set(keys);
++   for(const k of blobs.keys())if(!target.includes(k)&&!ready.has(k))blobs.delete(k);
++   stats.features=count;
++   if(count&&stats.firstUsableMs===null&&map.queryRenderedFeatures({layers:['l-national_roads']}).length)stats.firstUsableMs=now-start;
++   rendering=false;notify();submit();
++  }
++  frame=requestAnimationFrame(painted);
++ }
++ function pump(){
++  for(const key of target){
++   if(pending.size>=2)break;
++   if(blobs.has(key)||pending.has(key)||missing.has(key))continue;
++   const id=++serial;
++   pending.set(key,{id,started:clock()});
++   if(requests.has(key))stats.duplicateRequests++;
++   requests.set(key,id);
++   stats.requests++;event('request',key);
++   if(!worker){
++    metadataBase=stats.metadataBytes;
++    worker=new Worker(new URL('./cc001-moving.worker.mjs',import.meta.url),{type:'module'});
++    worker.onerror=e=>{stats.error=e.message||'moving worker failed';notify();};
++    worker.onmessage=receive;
++   }
++   worker.postMessage({id,key});
++  }
++  notify();
++ }
++ function receive({data}){
++  const {key,id,metrics,blob,error,metadataBytes}=data;
++  stats.metadataBytes=metadataBase+metadataBytes;
++  const req=pending.get(key);
++  if(!req||req.id!==id)return;
++  pending.delete(key);
++  if(error){missing.set(key,clock());stats.lastFailure=error;event('missing',key);}
++  else{
++   stats.bytes+=metrics.bytes;
++   stats.decodedCells++;
++   stats.decodedJsonBytes+=metrics.jsonBytes;
++   stats.renderBytes+=blob.size;
++   blobs.set(key,{metrics,blob,started:req.started});
++   dirty=true;
++  }
++  pump();
++  // Batch neighbouring cells instead of asking the map to index a growing
++  // feature collection once per arrival. Bound the wait for stragglers.
++  if(pending.size===0){
++   worker.terminate();worker=null;clearTimeout(flush);flush=null;submit();
++  }else if(!flush)flush=setTimeout(()=>{flush=null;submit();},1000);
++ }
++ function tick(sample,requestedCells){
++  if(signal.aborted||!sample||stats.error)return;
++  const p=project([sample.longitude,sample.latitude]);
++  const route=sample.route?.map(project)||[];
++  const result=cover({...sample,p,route},ready,lookAhead,stats.slowestMs/1000);
++  stats.current=cell(p);
++  stats.covered=ready.has(stats.current);
++  stats.edgeMetres=result.edge;stats.edgeSeconds=result.seconds;stats.urgent=result.urgent;
++  stats.selectedKm2=result.area;stats.forwardMetres=result.forward;
++  const next=requestedCells??result.wanted;
++  if(next.join()!==target.join())dirty=true;
++  target=next;
++  for(const [key,req] of pending)if(!target.includes(key)){
++   pending.delete(key);worker.postMessage({id:req.id,cancel:true});stats.cancelled++;event('cancel',key);
++  }
++  for(const [key,at] of missing)if(!target.includes(key)||clock()-at>15000)missing.delete(key);
++  for(const k of requests.keys())if(!target.includes(k)&&!ready.has(k))requests.delete(k);
++  if(!pending.size)submit();
++  pump();
++ }
++ function close(){
++  worker?.terminate();clearTimeout(flush);cancelAnimationFrame(frame);
++  source.setData({type:'FeatureCollection',features:[]});
++  for(const url of [previousUrl,swapUrl])if(url)URL.revokeObjectURL(url);
++  blobs.clear();pending.clear();ready.clear();
++ }
++ signal.addEventListener('abort',close,{once:true});
++ return {tick,snapshot};
++}
++
++export async function followMotion(map,signal,progress){
++ const panel=document.querySelector('#satnav-compact');
++ const roads=await createMovingRoads({map,signal,onProgress:progress});
++ function check(){
++  if(document.hidden)return;
++  const sample=panel.satnavMotion?.observation();
++  if(!sample){progress({...roads.snapshot(),phase:'waiting'});return;}
++  const geometry=map.getSource('satnav-active-walking-route')?.serialize().data?.features?.[0]?.geometry;
++  if(sample.mode!=='drone'&&geometry?.type==='LineString')sample.route=geometry.coordinates;
++  roads.tick(sample);
++ }
++ const timer=setInterval(check,1000);
++ signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
++ check();
++}
+diff --git a/tools/satnav/regional/cc001-moving-traces.mjs b/tools/satnav/regional/cc001-moving-traces.mjs
+new file mode 100644
+index 00000000..fac6cfa4
+--- /dev/null
++++ b/tools/satnav/regional/cc001-moving-traces.mjs
+@@ -0,0 +1,27 @@
++// SPDX-License-Identifier: Apache-2.0
++// Controlled projected journeys, not recorded physical locations or guidance.
++const m=160/3.6,f=89.408;
++function journey(name,mode,origin,legs){
++ let p=origin;
++ const samples=[];
++ for(const [duration,v,heading,route] of legs){
++  for(let n=0;n<duration;n++){
++   const h=heading*Math.PI/180;
++   samples.push({t:samples.length,mode,p,speed:v,heading:v?heading:null,route:route||[]});
++   p=[p[0]+v*Math.sin(h),p[1]+v*Math.cos(h)];
++  }
++ }
++ samples.push({t:samples.length,mode,p,speed:0,heading:null,route:[]});
++ return {name,samples};
++}
++export function journeys(){
++ const turn=[[530420,180400],[530420,180407],[531600,180407]];
++ const exit=[[513480,359300],[513880,359300],[513880,360500]];
++ const missed=[[513480,359300],[514280,359300],[514280,358000]];
++ return [
++  journey('walk','walking',[530420,180400],[[5,5/3.6,0,turn],[4,0,0,turn],[12,5/3.6,90,turn]]),
++  journey('motorway','driving',[513480,359300],[[9,m,90,exit],[9,m,90,missed],[6,m,180,missed]]),
++  journey('fast','driving',[512120,359200],[[24,f,90],[16,f,0]]),
++  journey('drone','drone',[513800,359400],[[3,12,90],[5,68,90],[4,54,0],[4,0,0],[4,85,270]])
++ ];
++}
+diff --git a/tools/satnav/regional/cc001-moving.browser.mjs b/tools/satnav/regional/cc001-moving.browser.mjs
+new file mode 100644
+index 00000000..3dd53605
+--- /dev/null
++++ b/tools/satnav/regional/cc001-moving.browser.mjs
+@@ -0,0 +1,110 @@
++// SPDX-License-Identifier: Apache-2.0
++import assert from 'node:assert/strict';
++import {chromium,webkit} from 'playwright';
++import proj4 from 'proj4';
++import {mkdir,writeFile} from 'node:fs/promises';
++import {setTimeout as sleep} from 'node:timers/promises';
++import {CRS} from './cc001-projector.mjs';
++import {memorySampler} from './cc001-tree-memory.mjs';
++import {journeys} from './cc001-moving-traces.mjs';
++import {cell} from './cc001-moving-cover.mjs';
++const engine=process.argv[2]||'chromium',dir='work/rn126-moving';
++await mkdir(dir,{recursive:true});
++const transform=proj4('EPSG:4326',CRS['EPSG:27700']);
++const all=journeys();
++const tests=[...all.map(j=>({...j,id:j.name,lookAhead:30,interval:1})),
++ ...[[0,1],[0,10],[60,1]].map(([lookAhead,interval])=>({...all[2],id:'fast-'+lookAhead+'-'+interval,lookAhead,interval}))];
++for(const test of tests.filter(t=>!process.argv[3]||process.argv.slice(3).includes(t.id))){
++ const browser=await ({chromium,webkit})[engine].launch(engine==='chromium'?{args:['--enable-unsafe-swiftshader']}:{});
++ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});
++ const sampler=await memorySampler();
++ const errors=[];
++ let timer,peak=0,late=false;
++ const {id,lookAhead,interval}=test;
++ const prefix=dir+'/'+engine+'-'+id;
++ const samples=test.samples.map(s=>{const [longitude,latitude]=transform.inverse(s.p);return {...s,longitude,latitude,route:s.route.map(p=>transform.inverse(p))};});
++ page.on('pageerror',e=>errors.push(String(e)));
++ try{
++  if(test.name==='fast')await page.route('**/*.parquet',async r=>{
++   if(late)await sleep(10000);
++   await r.continue().catch(()=>{});
++  });
++  await page.goto('http://127.0.0.1:8873/atlas/v/satnav-rn126-moving/',{waitUntil:'domcontentloaded'});
++  await page.waitForFunction(()=>document.querySelector('#satnav-compact')?.satnavMotion&&document.querySelector('#satnav-compact').satnavSurvey.getMap()?.getLayer('l-national_roads'),null,{timeout:60000});
++  await page.evaluate(s=>{
++   const map=window.nativeMap=document.querySelector('#satnav-compact').satnavSurvey.getMap();
++   map.jumpTo({center:[s.longitude,s.latitude],zoom:14});
++   // Activate the native interaction and hover lists. Without GPS the
++   // automatic observer stays idle. Drive the same loader with the fixture.
++   document.querySelector('#scada-ui-container input[data-layer-id="national_roads"]').click();
++   window.go=sample=>map.jumpTo({center:[sample.longitude,sample.latitude]});
++  },samples[0]);
++  await page.waitForFunction(()=>nativeMap.areTilesLoaded(),null,{timeout:30000});
++  await sleep(2000);
++  const before=sampler.read().total;
++  peak=before;
++  timer=setInterval(()=>peak=Math.max(peak,sampler.read().total),90);
++  await page.evaluate(async({sample,lookAhead})=>{
++   const {createMovingRoads}=await import('/tools/satnav/regional/cc001-moving-roads.mjs');
++   window.controller=new AbortController();
++   window.roads=await createMovingRoads({map:nativeMap,signal:controller.signal,lookAhead});
++   roads.tick(sample);
++  },{sample:samples[0],lookAhead});
++  await page.waitForFunction(()=>['ready','empty','failed','partial'].includes(roads.snapshot().phase),null,{timeout:60000});
++  const initial=await page.evaluate(()=>roads.snapshot());
++  console.log(engine,id,'loaded',initial.phase,initial.features,initial.lastFailure||initial.error||'',initial.firstUsableMs);
++  assert.ok(['ready','empty'].includes(initial.phase),JSON.stringify(initial));
++  for(let n=0;n<3;n++){await sleep(1000);await page.evaluate(s=>roads.tick(s),samples[0]);}
++  const repeats=await page.evaluate(()=>roads.snapshot().requests)-initial.requests;
++  assert.equal(repeats,0);
++  const trace=[],start=Date.now();
++  late=true;
++  for(const sample of samples){
++   await sleep(Math.max(0,start+sample.t*1000-Date.now()));
++   const state=await page.evaluate(({sample,check})=>{
++    go(sample);
++    if(check)roads.tick(sample);
++    const s=roads.snapshot();
++    return {ready:s.ready,pending:s.pending,missing:s.missing,seconds:s.edgeSeconds,km2:s.selectedKm2,forward:s.forwardMetres,
++     visible:nativeMap.queryRenderedFeatures({layers:['l-national_roads']}).length};
++   },{sample,check:sample.t%interval===0});
++   trace.push({t:sample.t,elapsed:Date.now()-start,p:sample.p,covered:state.ready.includes(cell(sample.p)),...state});
++  }
++  const last=await page.evaluate(()=>roads.snapshot());
++  await page.waitForFunction(()=>nativeMap.isSourceLoaded('src-national_roads'));
++  const selection=await page.evaluate(()=>{
++   const c=nativeMap.getCanvas(),r=c.getBoundingClientRect();
++   const layers=nativeMap.getStyle().layers.filter(l=>l.id.startsWith('l-')&&l.layout?.visibility==='visible').map(l=>l.id);
++   const hits=nativeMap.queryRenderedFeatures({layers:['l-national_roads']});
++   for(const hit of hits){
++    const points=hit.geometry.type==='LineString'?hit.geometry.coordinates:hit.geometry.coordinates.flat();
++    for(const point of points){
++    const xy=nativeMap.project(point),x=Math.round(xy.x),y=Math.round(xy.y);
++    if(x<15||x>=r.width-15||y<145||y>=r.height-75)continue;
++    const px=x+r.left,py=y+r.top;
++    if(document.elementFromPoint(px,py)!==c)continue;
++    const f=nativeMap.queryRenderedFeatures([x,y],{layers})[0];
++    if(f?.layer.id==='l-national_roads')return {x:px,y:py,id:f.properties.osm_id};
++    }
++   }
++   return null;
++  });
++  if(selection){
++   await page.touchscreen.tap(selection.x,selection.y);
++   await page.waitForSelector('.maplibregl-popup-content',{timeout:3500}).catch(()=>{});
++   selection.card=await page.evaluate(id=>[...document.querySelectorAll('.maplibregl-popup-content')].some(e=>e.textContent.includes('OSM way '+id)),selection.id);
++  }
++  await page.screenshot({path:prefix+'.png'});
++  const oneMap=await page.locator('.maplibregl-canvas').count()===1;
++  await page.evaluate(()=>{controller.abort();document.querySelector('#scada-ui-container input[data-layer-id="national_roads"]').click();});
++  await sleep(5000);
++  const retained=sampler.read().total-before;
++  clearInterval(timer);
++  const result={engine,version:browser.version(),id,interval,lookAhead,metric:sampler.metric,peakMiB:(peak-before)/1024,after5sMiB:retained/1024,
++    repeats,oneMap,selection,errors,initial,last,trace};
++  await writeFile(prefix+'.json',JSON.stringify(result,null,1)+'\n');
++  console.log(engine,id,JSON.stringify({peak:result.peakMiB,retained:result.after5sMiB,selection,bytes:last.bytes,decoded:last.decodedCells,duplicates:last.duplicateRequests,gaps:trace.filter(x=>!x.covered).map(x=>x.t)}));
++  assert.ok(oneMap&&selection?.card&&errors.length===0);
++ }catch(e){console.error(engine,id,String(e).slice(0,1200));process.exitCode=1;}
++ finally{clearInterval(timer);sampler.close();await browser.close();}
++}
+diff --git a/tools/satnav/regional/cc001-moving.test.mjs b/tools/satnav/regional/cc001-moving.test.mjs
+new file mode 100644
+index 00000000..bb2343ab
+--- /dev/null
++++ b/tools/satnav/regional/cc001-moving.test.mjs
+@@ -0,0 +1,73 @@
++// SPDX-License-Identifier: Apache-2.0
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import {cell,cover,pathFrom,remaining} from './cc001-moving-cover.mjs';
++import {journeys} from './cc001-moving-traces.mjs';
++import {createMotion} from './cc001-motion.mjs';
++
++test('walking coverage follows the next kilometre around a bend',()=>{
++ const p=[1900,1000],route=[[1600,1000],[2000,1000],[2000,3500]];
++ assert.deepEqual(pathFrom(p,route,0,1000),[p,[2000,1000],[2000,1900]]);
++ const walk=cover({p,mode:'walking',route,speed:1.4});
++ assert.equal(walk.radius,500);assert.equal(walk.forward,1000);
++ assert.ok(!walk.wanted.includes('0/1'));
++ const straight=cover({p:[1000,1000],mode:'walking',heading:90,speed:1.4});
++ assert.ok(straight.wanted.includes('1/0'));
++});
++test('directional time uses the observer and contiguous ready cells',()=>{
++ const line=[[1900,500],[2049,500],[8000,500]];
++ assert.equal(remaining(line,new Set(['0/0','2/0'])),148);
++ assert.equal(remaining(line,new Set(['0/0','1/0'])),2196);
++ assert.equal(remaining(line,new Set(['1/0'])),0);
++ assert.equal(remaining([[2000,2000],[2000,2040],[2100,2040]],new Set(['0/0'])),88);
++ const s={p:[1900,500],mode:'driving',speed:89.408,heading:90};
++ const c=cover(s,new Set(['0/0']),30,4);
++ assert.equal(c.urgent,true);assert.ok(Math.abs(c.seconds-1.6553)<.001);
++ assert.ok(Math.abs(c.forward-2682.24)<1e-8);
++ assert.ok(Math.abs(cover(s,new Set(),60).forward-5364.48)<1e-8);
++});
++test('repeated drift with a rotating heading holds cell demand at a boundary',()=>{
++ const g=createMotion();
++ const plans=new Set();
++ for(let t=0;t<=30;t++){
++  const m=g.update({longitude:(2047+[-3,3,4,-2,0][t%5])/111195,latitude:0,accuracyM:5,timestampMs:t*1000,speed:0,heading:t*12},t*1000);
++  plans.add(cover({...m,p:[m.longitude*111195,1000],mode:'walking'}).wanted.join());
++  assert.equal(m.speed,0);assert.equal(m.heading,null);
++ }
++ assert.equal(plans.size,1);
++});
++test('all four traces cross a real cell boundary, retaining current cell demand',()=>{
++ for(const {samples} of journeys()){
++  assert.ok(new Set(samples.map(s=>cell(s.p))).size>1);
++  for(const s of samples)assert.equal(cover(s).wanted[0],cell(s.p));
++ }
++});
++test('10 second deterministic delay and loss of connection, independent of browser timing',()=>{
++ const {samples}=journeys().find(j=>j.name==='fast');
++ const report=[];
++ for(const [ahead,interval,delay] of [[0,1,10],[0,10,10],[30,1,10],[60,1,10],[30,1,Infinity]]){
++  const ready=new Set(cover(samples[0],new Set(),ahead).wanted);
++  const started=new Map(),gaps=[];
++  let gap=null;
++  for(let n=0;n<samples.length-1;n++){
++   const a=samples[n],b=samples[n+1];
++   for(const [k,t] of started)if(n>=t+delay)ready.add(k);
++   if(n%interval===0)for(const k of cover(a,ready,ahead,Number.isFinite(delay)?delay:0).wanted){
++    if(!ready.has(k)&&!started.has(k))started.set(k,n);
++   }
++   for(let ms=0;ms<1000;ms++){
++    const p=a.p.map((v,i)=>v+(b.p[i]-v)*ms/1000);
++    const key=cell(p);
++    if(!ready.has(key)){
++     if(!gap){gap={start:n+ms/1000,p,key,requested:started.get(key),durationMs:0};gaps.push(gap);}
++     gap.durationMs++;
++    }else gap=null;
++   }
++  }
++  report.push({ahead,interval,delay:String(delay),gaps:gaps.map(g=>({...g,distance:g.durationMs*.089408}))});
++ }
++ assert.ok(report[1].gaps.length>0);
++ assert.ok(report[2].gaps.length===0);
++ assert.ok(report[4].gaps.length>0);
++ console.log(JSON.stringify(report));
++});
+diff --git a/tools/satnav/regional/cc001-moving.worker.mjs b/tools/satnav/regional/cc001-moving.worker.mjs
+new file mode 100644
+index 00000000..4761d8e9
+--- /dev/null
++++ b/tools/satnav/regional/cc001-moving.worker.mjs
+@@ -0,0 +1,47 @@
++// SPDX-License-Identifier: Apache-2.0
++import {openCc001Federation} from './cc001-federation-provider.mjs';
++import {CRS} from './cc001-projector.mjs';
++import {manifest,collectNationalRoads} from './cc001-national-roads-layer.mjs';
++
++const crs='EPSG:27700';
++const indices=new Map();
++const tasks=new Map();
++let metadataBytes=0;
++async function fetcher(url,options){
++ if(url.endsWith('.parquet'))return fetch(url,options);
++ // Cache immutable column bytes only. The provider re-verifies their digest.
++ if(!indices.has(url)){
++  const res=await fetch(url,options);
++  if(!res.ok)return res;
++  const bytes=await res.arrayBuffer();
++  if(bytes.byteLength>2_000_000)throw Error('oversize metadata');
++  if(indices.size>=16)indices.delete(indices.keys().next().value);
++  indices.set(url,bytes);
++  metadataBytes+=bytes.byteLength;
++ }
++ return new Response(indices.get(url));
++}
++let session;
++async function init(){
++ const {default:proj4}=await import('https://cdn.jsdelivr.net/npm/proj4@2.23.0/+esm');
++ const transform=proj4('EPSG:4326',CRS[crs]);
++ const federation=await openCc001Federation({manifest,fetcher});
++ return {federation,project:(_,p)=>transform.forward(p),unproject:(_,p)=>transform.inverse(p)};
++}
++self.onmessage=async({data:{id,key,cancel}})=>{
++ if(cancel){tasks.get(id)?.abort();return;}
++ const controller=new AbortController();
++ tasks.set(id,controller);
++ try{
++  const args=await (session??=init());
++  const center=key.split('/').map(n=>Number(n)*2048+1024);
++  const {metrics,collection}=await collectNationalRoads({...args,center,crs,singleCell:true,signal:controller.signal});
++  if(metrics.unresolved||metrics.affected||metrics.missing)throw Error('cell absent, incomplete or quarantined');
++  // Keep the feature array as a Blob slice. A handover reuses the bytes of
++  // overlapping cells without retaining decoded objects in the document.
++  const text=JSON.stringify(collection.features);
++  const blob=new Blob([text.slice(1,-1)]);
++  postMessage({id,key,metrics,blob,metadataBytes});
++ }catch(e){postMessage({id,key,error:String(e),metadataBytes});}
++ finally{tasks.delete(id);}
++};
+diff --git a/tools/satnav/regional/cc001-national-roads-layer.mjs b/tools/satnav/regional/cc001-national-roads-layer.mjs
+index 9eaf5a6d..66fdf89e 100644
+--- a/tools/satnav/regional/cc001-national-roads-layer.mjs
++++ b/tools/satnav/regional/cc001-national-roads-layer.mjs
+@@ -2,7 +2,7 @@
+ import {openCc001Federation} from './cc001-federation-provider.mjs';
+ import {createCc001Projector} from './cc001-projector.mjs';
+ import {kuiperFetchOrder} from './cc001-route-provider.mjs';
+-const manifest = Object.freeze({
++export const manifest = Object.freeze({
+  url:'https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation=a9e6816c7a20/manifest.json',
+  bytes:65138,sha256:'f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e'
+ });
+@@ -29,6 +29,7 @@ function recordStore(){
+   return true;
+  }
+  return {
++  get byteLength(){return total;},
+   put(value){
+    const bytes=encoder.encode(value),offset=total;
+    check(total+bytes.length<=maxBytes && next<offsets.length,'canonical UTF-8 byte budget exceeded');
+@@ -67,15 +68,19 @@ function clip(a,b,lo,hi){
+  }
+  return [t0,t1].map(t=>a.map((x,i)=>x+t*(b[i]-x)));
+ }
+-export async function collectNationalRoads({federation,crs,center,project,unproject,signal,onProgress=()=>{}}){
++export async function collectNationalRoads({federation,crs,center,project,unproject,signal,onProgress=()=>{},singleCell=false}){
+  check(valid(center),'invalid centre');
+  // VEDIC requires exact millimetre-aligned window bounds. Clip to the same centre.
+  center=center.map(m=>Math.round(m*1000)/1000);
+- const plan=await federation.planWindow({crs,center,width:5000,signal});
++ // The closed-window predicate includes neighbours touching the square.
++ // In cell mode acquire only the interior, but clip geometry to the exact seam.
++ const half=singleCell?1024:2500;
++ if(singleCell)check(center.every(v=>(v-1024)%2048===0),'unaligned cell');
++ const plan=await federation.planWindow({crs,center,width:singleCell?2047.998:5000,signal});
+  check(plan.bytes<=16_000_000,'compressed window budget exceeded');
+  onProgress({phase:'planned',bytes:plan.bytes,cells:plan.cells.length});
+  const nodes=new Map(),ways=new Map(),seen=new Set(),pending=new Set(),records=recordStore();
+- const lo=center.map(x=>x-2500),hi=center.map(x=>x+2500);
++ const lo=center.map(x=>x-half),hi=center.map(x=>x+half);
+  const features=[];
+  let rows=0,chars=0,unresolved=0,vertices=0;
+  // Each cell normally carries all of its way references. Keep exact source
+@@ -146,7 +151,7 @@ export async function collectNationalRoads({federation,crs,center,project,unproj
+  check(seen.size===plan.cells.length,'incomplete cell acquisition');
+  for(const id of pending)if(!render(id,new Map()))unresolved++;
+  signal?.throwIfAborted();
+- return {collection:{type:'FeatureCollection',features},metrics:{bytes:plan.bytes,rows,chars,vertices,features:features.length,unresolved,missing:plan.missingCells.length,affected:plan.affectedCells.length}};
++ return {collection:{type:'FeatureCollection',features},metrics:{bytes:plan.bytes,...(singleCell?{jsonBytes:records.byteLength}:{}),rows,chars,vertices,features:features.length,unresolved,missing:plan.missingCells.length,affected:plan.affectedCells.length}};
+ }
+ export async function loadNationalRoads({longitude,latitude,crs='EPSG:27700',signal,onProgress}){
+  const {default:proj4}=await (typeof process!=='undefined'&&process.versions?.node ? import('proj4') : import('https://cdn.jsdelivr.net/npm/proj4@2.23.0/+esm'));
+diff --git a/tools/satnav/regional/cc001-private-ws.ps1 b/tools/satnav/regional/cc001-private-ws.ps1
+new file mode 100644
+index 00000000..f84970c3
+--- /dev/null
++++ b/tools/satnav/regional/cc001-private-ws.ps1
+@@ -0,0 +1,52 @@
++# Sample the Playwright child tree. x64 Windows SYSTEM_PROCESS_INFORMATION.
++param([int]$Parent)
++$ErrorActionPreference='Stop'
++Add-Type -TypeDefinition @"
++using System;
++using System.Collections.Generic;
++using System.Runtime.InteropServices;
++public static class BrowserTree {
++  [DllImport("ntdll.dll")]
++  static extern int NtQuerySystemInformation(int type,IntPtr buffer,int size,out int used);
++  const int capacity=32*1024*1024;
++  static IntPtr storage=Marshal.AllocHGlobal(capacity);
++  public static long Sample(int parent,int ignore) {
++    int used;
++    if(IntPtr.Size!=8 || NtQuerySystemInformation(5,storage,capacity,out used)!=0)
++      throw new Exception("system process snapshot unavailable");
++    var children=new Dictionary<int,List<int>>();
++    var memory=new Dictionary<int,long>();
++    int next=0;
++    do{
++      IntPtr p=storage+next;
++      int pid=Marshal.ReadInt32(p,80),ppid=Marshal.ReadInt32(p,88);
++      if(!children.ContainsKey(ppid))children[ppid]=new List<int>();
++      children[ppid].Add(pid);
++      memory[pid]=Marshal.ReadInt64(p,8);
++      int size=Marshal.ReadInt32(p);
++      if(size==0)break;
++      next+=size;
++    }while(next<used);
++    if(!memory.ContainsKey(parent))return -1;
++    var queue=new Queue<int>();
++    queue.Enqueue(parent);
++    long total=0;
++    var seen=new HashSet<int>();
++    while(queue.Count>0){
++      int p=queue.Dequeue();
++      if(children.ContainsKey(p))foreach(int id in children[p]){
++        if(id==ignore||!seen.Add(id))continue;
++        total+=memory[id];
++        queue.Enqueue(id);
++      }
++    }
++    return total/1024;
++  }
++}
++"@
++while ($true) {
++ $sample=[BrowserTree]::Sample($Parent,$PID)
++ if($sample -lt 0){break}
++ [Console]::WriteLine($sample)
++ Start-Sleep -Milliseconds 75
++}
+diff --git a/tools/satnav/regional/cc001-projector.mjs b/tools/satnav/regional/cc001-projector.mjs
+index e9da7cb6..a199757f 100644
+--- a/tools/satnav/regional/cc001-projector.mjs
++++ b/tools/satnav/regional/cc001-projector.mjs
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: Apache-2.0
+-const CRS = {
++export const CRS = {
+   'EPSG:27700': '+proj=tmerc +lat_0=49 +lon_0=-2 +k=0.9996012717 +x_0=400000 +y_0=-100000 +ellps=airy +towgs84=446.448,-125.157,542.06,0.150,0.247,0.842,-20.489 +units=m',
+   'EPSG:2157': '+proj=tmerc +lat_0=53.5 +lon_0=-8 +k=0.99982 +x_0=600000 +y_0=750000 +ellps=GRS80 +units=m',
+ };
+diff --git a/tools/satnav/regional/cc001-seam-proof.mjs b/tools/satnav/regional/cc001-seam-proof.mjs
+new file mode 100644
+index 00000000..92230d89
+--- /dev/null
++++ b/tools/satnav/regional/cc001-seam-proof.mjs
+@@ -0,0 +1,29 @@
++// SPDX-License-Identifier: Apache-2.0
++// Independent real-data identity check at the walk's east/west seam.
++import assert from 'node:assert/strict';
++import {openCc001Federation} from './cc001-federation-provider.mjs';
++import {CRS} from './cc001-projector.mjs';
++import {manifest,collectNationalRoads} from './cc001-national-roads-layer.mjs';
++import proj4 from 'proj4';
++const crs='EPSG:27700';
++const federation=await openCc001Federation({manifest});
++const transform=proj4('EPSG:4326',CRS[crs]);
++const project=(_,p)=>transform.forward(p),unproject=(_,p)=>transform.inverse(p);
++const points=new Map(),matches=[];
++for(const i of [258,259]){
++ const center=[i*2048+1024,88*2048+1024];
++ const {collection,metrics}=await collectNationalRoads({federation,project,unproject,crs,center,singleCell:true});
++ assert.equal(metrics.missing+metrics.affected+metrics.unresolved,0);
++ for(const f of collection.features){
++  const lines=f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates;
++  for(const line of lines)for(const ll of [line[0],line.at(-1)]){
++   const [x,y]=project(crs,ll);
++   if(Math.abs(x-530432)>.05)continue;
++   const k=f.properties.osm_id+'/'+y.toFixed(2);
++   if(i===258)points.set(k,f.id);
++   else if(points.get(k)===f.id)matches.push({way:f.id,y,distanceToWalk:Math.abs(y-180407)});
++  }
++ }
++}
++assert.ok(matches.length);
++console.log(JSON.stringify({crossingEndpoints:matches.length,nearest:matches.sort((a,b)=>a.distanceToWalk-b.distanceToWalk)[0]}));
+diff --git a/tools/satnav/regional/cc001-tree-memory.mjs b/tools/satnav/regional/cc001-tree-memory.mjs
+new file mode 100644
+index 00000000..ad407556
+--- /dev/null
++++ b/tools/satnav/regional/cc001-tree-memory.mjs
+@@ -0,0 +1,32 @@
++// SPDX-License-Identifier: Apache-2.0
++import {spawn} from 'node:child_process';
++import {readFileSync} from 'node:fs';
++import {createInterface} from 'node:readline';
++import {fileURLToPath} from 'node:url';
++import {setTimeout as sleep} from 'node:timers/promises';
++
++export async function memorySampler(){
++ if(process.platform==='win32'){
++  const child=spawn('powershell.exe',['-NoProfile','-File',fileURLToPath(new URL('./cc001-private-ws.ps1',import.meta.url)),String(process.pid)],{windowsHide:true,stdio:['ignore','pipe','inherit']});
++  let total=0,stamp=0;
++  createInterface({input:child.stdout}).on('line',line=>{total=Number(line);stamp=Date.now();});
++  for(let i=0;i<100&&!total;i++)await sleep(100);
++  if(!total){child.kill();throw Error('Windows browser tree unavailable');}
++  return {metric:'windows-browser-tree-private-working-set-kib',read(){
++   if(Date.now()-stamp>2000)throw Error('stale memory sampler');
++   return {total,byProcess:{privateWorkingSet:total}};
++  },close:()=>child.kill()};
++ }
++ if(process.platform!=='linux')throw Error('Linux or x64 Windows required');
++ return {metric:'linux-browser-tree-pss-kib',read(){
++  let total=0;
++  function walk(id){
++   try{
++    if(id!==process.pid)total+=Number(readFileSync('/proc/'+id+'/smaps_rollup','utf8').match(/^Pss:\s+(\d+) kB$/m)[1]);
++    const children=readFileSync('/proc/'+id+'/task/'+id+'/children','utf8').trim();
++    if(children)for(const child of children.split(/\s+/))walk(Number(child));
++   }catch(e){if(!['ENOENT','ESRCH'].includes(e.code))throw e;}
++  }
++  walk(process.pid);if(!total)throw Error('Linux PSS unavailable');return {total};
++ },close(){}};
++}
