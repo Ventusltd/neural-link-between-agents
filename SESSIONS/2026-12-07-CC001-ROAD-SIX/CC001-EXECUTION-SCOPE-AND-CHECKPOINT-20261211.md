@@ -12,6 +12,12 @@ Adapt the endpoint-centred candidate to a moving 10 x 10 km region. Retrieve cel
 
 Exercise real central London, suburban routes, rural paths, Scotland, Wales and Northern Ireland. Include cell and repository crossings, private or prohibited paths, missing and quarantined data, interrupted connectivity, simulated GPS movement and rerouting. Use Chromium and WebKit in mobile portrait and landscape. Independently confirm field routes with the owner on a suitable public walk. Measure initial download, first-route and reroute time, Parquet request count, compressed and decoded sizes, measurable memory, cold versus warm cache and response during movement. Assess the 60,000-record limit and strict snapping against measured conditions before changing safeguards. Preserve test and release evidence, and update Neural Link #135 with exact commits, workflow runs, outstanding results and the next executable step. [Original continuity report](CC001-SATNAV-DATA-REPO-ENGINE-RESTART-20261209.md) · [Neural Link #135](https://github.com/Ventusltd/neural-link-between-agents/issues/135)
 
+## Standing handoff rule
+
+Every CC-001 agent must end its session by saving a brief for the next agent in Neural Link #135, including when the assigned milestone fails or remains blocked. The brief must name one milestone and give the verified finding or specific blocker, the exact commit, the reproduction or test command, the evidence link, and one observable success condition.
+
+Choose the next milestone using the latest evidence. If a finding changes the working diagnosis or exposes a missing prerequisite, explain what changed and propose the smallest useful next step within the approved scope. The owner decides when to dispatch the next brief and approves any expansion of the scope.
+
 ## Verified results
 
 - The browser intake passed Chromium and WebKit from the GridAtlas origin. Per engine, 23 representative objects across ten repositories, 554 London and 338 Belfast parts passed bounded transport checks. Both engines rejected the wrong digest control. The audit reconciled 383 browser columns, both complete indexes and all 59,872 unique Kuiper keys. [Transport and index receipts](federation-evidence-20261211/README.md)
