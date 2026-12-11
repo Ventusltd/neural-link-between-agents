@@ -1,0 +1,289 @@
+{
+  "checkedAt": "2026-12-11T15:33:30.185Z",
+  "gridatlasCommit": "bc958c725ff870f5e7e157040b8c3e7427de4f4f",
+  "manifest": {
+    "bytes": 65138,
+    "sha256": "f8f374d3c04bfa97b3b3f1c63522b36ea4579b08080da4ea920709d79c18b48e",
+    "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation%3Da9e6816c7a20/manifest.json"
+  },
+  "origin": "https://ventusltd.github.io",
+  "source": "Local proof harness serves modules from the exact Git commit. Browser data and dependency fetches are live.",
+  "modules": [
+    {
+      "path": "tools/satnav/regional/cc001-satnav.mjs",
+      "sha256": "78931e0057f6fabf087eabbd09c678acea81ca5fb14c2d9480608e385729da6e"
+    },
+    {
+      "path": "tools/satnav/regional/cc001-federation-provider.mjs",
+      "sha256": "73b0abb7bb12dc48e16634589c42010f63cbba4305231b6dcbd9a6b9a6e6cba6"
+    },
+    {
+      "path": "tools/satnav/regional/cc001-projector.mjs",
+      "sha256": "66efd6d36871773ece1c753dc67cfd4cc916617c0d8c1ec1b9499d019ea21b5c"
+    },
+    {
+      "path": "tools/satnav/regional/cc001-route-provider.mjs",
+      "sha256": "9fe2893f7bbf3f78835fa9b67fb02dd50d7d15bd6392eef937681749a889e895"
+    },
+    {
+      "path": "tools/satnav/vendor/9698781539e549deaa6ecaa4a2b34610c1f9fd29/vendor/grid-distance-maths/src/geodesy.mjs",
+      "sha256": "69234c6996c547551237284f87f29d47f05e85916c463f91dc6928f34aaeede3"
+    },
+    {
+      "path": "tools/vedic/regional-core.mjs",
+      "sha256": "a7b133c175526d0e9e606d89adc33bf4821fb5cd905d2d1c6d3d1fae62f96908"
+    },
+    {
+      "path": "tools/vedic/regional-io.mjs",
+      "sha256": "403bb29f018395797ba75cb9613868ce9539a7480e8ac7e48a7603062cd53ed0"
+    },
+    {
+      "path": "tools/satnav/regional/cc001-parquet.mjs",
+      "sha256": "38f2175c81063e9f1a85454eda8b60c55c4c51e759d970e7d06e88251de5a92f"
+    },
+    {
+      "path": "tools/vedic/snapshot-routing.mjs",
+      "sha256": "a9c133ae2aeae17d25425cbcc95f797e9fe018f197862e23bdbe7ccc39015863"
+    },
+    {
+      "path": "tools/vedic/road-topology.mjs",
+      "sha256": "263d508ff9f8845cb275bdcbc193c5aeb10754e101fa8b1c56f256eb6a6c0660"
+    }
+  ],
+  "results": [
+    {
+      "name": "chromium",
+      "version": "159.0.8154.6",
+      "status": "passed",
+      "checks": [
+        {
+          "crs": "EPSG:27700",
+          "accepted": {
+            "sourceWayId": "570235911",
+            "inputStart": [
+              -1.2634793,
+              51.7497916
+            ],
+            "inputEnd": [
+              -1.2636797,
+              51.7492306
+            ],
+            "distanceMm": 63888,
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  -1.2634793,
+                  51.7497916
+                ],
+                [
+                  -1.2636797,
+                  51.7492306
+                ]
+              ]
+            },
+            "verifiedCoverage": false
+          },
+          "failedAttempts": []
+        },
+        {
+          "crs": "EPSG:2157",
+          "accepted": {
+            "sourceWayId": "1313221712",
+            "inputStart": [
+              -5.9376495,
+              54.5950542
+            ],
+            "inputEnd": [
+              -5.93862,
+              54.5949084
+            ],
+            "distanceMm": 64589,
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  -5.9376495,
+                  54.5950542
+                ],
+                [
+                  -5.93862,
+                  54.5949084
+                ]
+              ]
+            },
+            "verifiedCoverage": false
+          },
+          "failedAttempts": []
+        }
+      ],
+      "corsSamples": [
+        {
+          "repo": "Ventusltd/data-federation-map-for-globalgrid2050-all-repos",
+          "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation%3Da9e6816c7a20/manifest.json",
+          "status": 200,
+          "allowOrigin": "*",
+          "requestOrigin": "https://ventusltd.github.io",
+          "authenticated": false
+        },
+        {
+          "repo": "Ventusltd/pedestrian-walking-routes",
+          "url": "https://raw.githubusercontent.com/Ventusltd/pedestrian-walking-routes/5dd2d4388d23c557f54c16af88927c718b48fd01/data/cc001-road-federation/a9e6816c7a20/gb/220/100/part-00001.parquet",
+          "status": 200,
+          "allowOrigin": "*",
+          "requestOrigin": "https://ventusltd.github.io",
+          "authenticated": false
+        },
+        {
+          "repo": "Ventusltd/cc001-road-data-07",
+          "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/358/426/part-00000.parquet",
+          "status": 200,
+          "allowOrigin": "*",
+          "requestOrigin": "https://ventusltd.github.io",
+          "authenticated": false
+        }
+      ],
+      "rawResponses": 12,
+      "elapsedMs": 2073,
+      "dependencies": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/proj4@2.23.0/+esm",
+          "status": 200
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/mgrs@1.0.0/+esm",
+          "status": 200
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/wkt-parser@1.9.0/+esm",
+          "status": 200
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/hyparquet@1.35.0/+esm",
+          "status": 200
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/fzstd@0.1.1/esm/index.mjs",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "webkit",
+      "version": "27.2",
+      "status": "passed",
+      "checks": [
+        {
+          "crs": "EPSG:27700",
+          "accepted": {
+            "sourceWayId": "570235911",
+            "inputStart": [
+              -1.2634793,
+              51.7497916
+            ],
+            "inputEnd": [
+              -1.2636797,
+              51.7492306
+            ],
+            "distanceMm": 63888,
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  -1.2634793,
+                  51.7497916
+                ],
+                [
+                  -1.2636797,
+                  51.7492306
+                ]
+              ]
+            },
+            "verifiedCoverage": false
+          },
+          "failedAttempts": []
+        },
+        {
+          "crs": "EPSG:2157",
+          "accepted": {
+            "sourceWayId": "1313221712",
+            "inputStart": [
+              -5.9376495,
+              54.5950542
+            ],
+            "inputEnd": [
+              -5.93862,
+              54.5949084
+            ],
+            "distanceMm": 64589,
+            "geometry": {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  -5.9376495,
+                  54.5950542
+                ],
+                [
+                  -5.93862,
+                  54.5949084
+                ]
+              ]
+            },
+            "verifiedCoverage": false
+          },
+          "failedAttempts": []
+        }
+      ],
+      "corsSamples": [
+        {
+          "repo": "Ventusltd/data-federation-map-for-globalgrid2050-all-repos",
+          "url": "https://raw.githubusercontent.com/Ventusltd/data-federation-map-for-globalgrid2050-all-repos/71025d235b72c3382b08753cff373a7007263dc1/data/federation_map/datasets/cc001-roads/generation%3Da9e6816c7a20/manifest.json",
+          "status": 200,
+          "allowOrigin": "*",
+          "requestOrigin": "https://ventusltd.github.io",
+          "authenticated": false
+        },
+        {
+          "repo": "Ventusltd/pedestrian-walking-routes",
+          "url": "https://raw.githubusercontent.com/Ventusltd/pedestrian-walking-routes/5dd2d4388d23c557f54c16af88927c718b48fd01/data/cc001-road-federation/a9e6816c7a20/gb/220/100/part-00001.parquet",
+          "status": 200,
+          "allowOrigin": "*",
+          "requestOrigin": "https://ventusltd.github.io",
+          "authenticated": false
+        },
+        {
+          "repo": "Ventusltd/cc001-road-data-07",
+          "url": "https://raw.githubusercontent.com/Ventusltd/cc001-road-data-07/ce21a34b25565aafd9272f44cde1cde2f939c7b5/data/cc001-road-federation/a9e6816c7a20/itm/358/426/part-00000.parquet",
+          "status": 200,
+          "allowOrigin": "*",
+          "requestOrigin": "https://ventusltd.github.io",
+          "authenticated": false
+        }
+      ],
+      "rawResponses": 12,
+      "elapsedMs": 1855,
+      "dependencies": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/proj4@2.23.0/+esm",
+          "status": 200
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/wkt-parser@1.9.0/+esm",
+          "status": 200
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/mgrs@1.0.0/+esm",
+          "status": 200
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/fzstd@0.1.1/esm/index.mjs",
+          "status": 200
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/npm/hyparquet@1.35.0/+esm",
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

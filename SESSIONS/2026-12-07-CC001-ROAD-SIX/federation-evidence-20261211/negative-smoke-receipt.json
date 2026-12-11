@@ -1,0 +1,80 @@
+{
+  "checkedAt": "2026-12-09T14:38:14.783Z",
+  "fixtureSha256": "f90340a75152bee8409210890592665dabc0947cc14034ce6e86b3a3478edc32",
+  "gridatlasTransportCommit": "928be263157760b6e16e1f45460fe3739b09ceff",
+  "gridatlasTransportSha256": "403bb29f018395797ba75cb9613868ce9539a7480e8ac7e48a7603062cd53ed0",
+  "origin": "https://ventusltd.github.io",
+  "harness": "Browser route serves local harness and pinned verifier modules at GridAtlas origin. Raw GitHub responses are live.",
+  "maxConcurrentPerBrowser": 2,
+  "requestTimeoutMs": 30000,
+  "runs": [
+    {
+      "engine": "chromium",
+      "version": "159.0.8154.6",
+      "status": "failed",
+      "cases": [
+        {
+          "name": "transport",
+          "parts": 1,
+          "bytes": 73,
+          "verifiedParts": 0,
+          "verifiedBytes": 0,
+          "parquetParts": 0,
+          "peakInflight": 1,
+          "peakReservedBytes": 73,
+          "failures": [
+            {
+              "url": "https://raw.githubusercontent.com/Ventusltd/roads-local/0d38569930814dd912acb2a4e473652ca19d77f5/README.md",
+              "error": "Error: shard digest mismatch"
+            }
+          ],
+          "headerSamples": [
+            {
+              "url": "https://raw.githubusercontent.com/Ventusltd/roads-local/0d38569930814dd912acb2a4e473652ca19d77f5/README.md",
+              "repository": "Ventusltd/roads-local",
+              "status": 200,
+              "accessControlAllowOrigin": "*",
+              "origin": "https://ventusltd.github.io",
+              "authenticated": false
+            }
+          ],
+          "elapsedMs": 451
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "status": "failed",
+      "cases": [
+        {
+          "name": "transport",
+          "parts": 1,
+          "bytes": 73,
+          "verifiedParts": 0,
+          "verifiedBytes": 0,
+          "parquetParts": 0,
+          "peakInflight": 1,
+          "peakReservedBytes": 73,
+          "failures": [
+            {
+              "url": "https://raw.githubusercontent.com/Ventusltd/roads-local/0d38569930814dd912acb2a4e473652ca19d77f5/README.md",
+              "error": "Error: shard digest mismatch"
+            }
+          ],
+          "headerSamples": [
+            {
+              "url": "https://raw.githubusercontent.com/Ventusltd/roads-local/0d38569930814dd912acb2a4e473652ca19d77f5/README.md",
+              "repository": "Ventusltd/roads-local",
+              "status": 200,
+              "accessControlAllowOrigin": "*",
+              "origin": "https://ventusltd.github.io",
+              "authenticated": false
+            }
+          ],
+          "elapsedMs": 149
+        }
+      ]
+    }
+  ]
+}
