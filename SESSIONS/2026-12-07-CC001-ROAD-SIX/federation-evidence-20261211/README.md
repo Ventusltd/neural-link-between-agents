@@ -8,4 +8,15 @@ Each browser engine verified anonymous commit-pinned transport from the GridAtla
 
 GridAtlas candidate `bc958c725ff870f5e7e157040b8c3e7427de4f4f` produced walking routes on the first attempt in Node, Chromium and WebKit using the public data. The Oxford EPSG:27700 route was 63.888 m and the Belfast EPSG:2157 route was 64.589 m. The browser harness loaded code from the exact candidate commit and fetched the public dependencies and data over the network. [Live Node results](live-route-receipt-20261211.json) · [Exact-commit browser results](cc001-browser-route-receipt-bc958c725-20261211.json) · [GridAtlas draft PR #189](https://github.com/Ventusltd/gridatlas/pull/189)
 
-The producer retains 4 quarantined source objects, 8 known affected cells and 193 unmapped member occurrences. These checks establish bounded routing for the two sample requests. Native application interaction, field validation, full geographic coverage, passage rights and production acceptance remain open. [Restart report](../CC001-SATNAV-DATA-REPO-ENGINE-RESTART-20261209.md) · [Neural Link #135](https://github.com/Ventusltd/neural-link-between-agents/issues/135)
+The same Node and browser checks passed two additional walking routes with independently selected OSM endpoints on opposite sides of a cell boundary. The 52.111 m EPSG:27700 route uses way `1313543191` between cell `(215, 91)` in `roads-national` and cell `(215, 92)` in `pedestrian-walking-routes`. The 63.268 m EPSG:2157 route uses way `864748096` between `(359, 427)` and `(359, 426)` in `cc001-road-data-07`. The source audit matched the length and SHA-256 of each supporting Parquet with the published index and found the same ordered node pair in both source cells. [Seam sources and topology](seams/seam-route-topology-receipt.json) · [Seam browser results](seams/seam-route-browser-receipt.json) · [Seam Node results](seams/seam-route-node-receipt.json)
+
+The producer retains 4 quarantined source objects, 8 known affected cells and 193 unmapped member occurrences. These checks establish bounded routing for the sample requests. Native application interaction, field validation, full geographic coverage, passage rights and production acceptance remain open. [Restart report](../CC001-SATNAV-DATA-REPO-ENGINE-RESTART-20261209.md) · [Neural Link #135](https://github.com/Ventusltd/neural-link-between-agents/issues/135)
+
+## Reproduce the seam inputs and source comparison
+
+Run the seam scripts with PyArrow and PyProj installed from the producer environment. Supply the verified local producer result directory and a checkout of the pinned index generation directory containing `manifest.json` and `columns/`.
+
+```sh
+python seams/derive-seam-route.py "$RESULT" "$INDEX" /tmp/seam-route-input.json
+python seams/verify-seam-topology.py "$RESULT" "$INDEX" seams
+```
