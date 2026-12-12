@@ -7,12 +7,12 @@
   "coordination": 1
  },
  "counts": {
-  "active": 21,
+  "active": 20,
   "blocked": 1,
-  "done": 8,
+  "done": 9,
   "queued": 11
  },
- "generated": "2026-12-12T15:54:41Z",
+ "generated": "2026-12-12T15:54:50Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -927,7 +927,7 @@
    "c": 3,
    "cj": 2,
    "cluster": "Lane R: road workload, measure before scaling",
-   "ended": null,
+   "ended": "2026-12-12T15:54:50Z",
    "id": "R03",
    "items": [
     "52"
@@ -935,6 +935,9 @@
    "k": 1042261585,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/R03.json",
    "lane": "roads",
+   "lessons": [
+    "Check where a gate actually lives and which hosts a browser worker imports from before planning a local rerun."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -954,14 +957,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#R03",
+   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/R03.md",
    "role": "lane agent",
    "schema": "swarm-run.v1",
    "seq": 23,
    "started": "2026-12-12T15:48:10Z",
-   "status": "active",
+   "status": "done",
+   "summary": "Verified lineage: RN11 memory checkpoint ccd2f41a (on PR 192) was measured once in CI run 48881631928 via PR 193, London failing the unchanged 192 MiB gate in both engines; RN13 34ae4ae3 is a synthetic trace and verifier never run in a browser. Neither the roads layer nor the gate is on main or the walking candidate, so CI receipts are reusable only for that commit and the local browser harness is expected to be blocked by an unreachable CDN host.",
    "title": "Lineage: the RN13 replay and the RN11 memory checkpoint",
    "turns": 3,
-   "updated": "2026-12-12T15:54:15Z",
+   "updated": "2026-12-12T15:54:50Z",
    "used_by": [],
    "wave": 1
   },
