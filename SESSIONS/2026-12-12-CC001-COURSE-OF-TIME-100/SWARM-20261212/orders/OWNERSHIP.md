@@ -1,15 +1,15 @@
 # Ownership register (kept by G05; first issue by the coordinator)
 
-Refreshed 16:01Z, 12 December 2026, from `neural.py show` (State) and `git worktree list` / local branches on the build machine (Checkout). State is "active" only when the run record says active; "pending" means queued, not started; "done" means finished (the finish status in brackets when not done). Local branches only; nothing is pushed; push is disabled in every checkout.
+Refreshed 16:02Z, 12 December 2026, from `neural.py show` (State) and `git worktree list` / local branches on the build machine (Checkout). State is "active" only when the run record says active; "pending" means queued, not started ("pending (deferred)": record stopped by the coordinator before it started, see orders/RELAY-1620.md); "done" means finished (the finish status in brackets when not done). Local branches only; nothing is pushed; push is disabled in every checkout.
 
 | Agent | State | Repository | Branch or folder | Checkout (actual) | May write | No-touch |
 |---|---|---|---|---|---|---|
 | G01 | done (ready) | none | private lane folder | - | no product file | all product files (read-only) |
 | G02 | active | none | private lane folder | - | no product file | all product files (read-only) |
-| G03 | active | GridAtlas | engineering/cc001-cot-walking (local, from 26ebdf46) | wt/G03, engineering/cc001-cot-walking at 2b72fbef | new derivative modules and a new generation only, if a defect is proven by a failing regression | boundary 2 (current.json, STATE.md, atlas/releases/, existing generation files, .github/workflows/, homepage, 192 MiB gate, test thresholds) |
+| G03 | active | GridAtlas | engineering/cc001-cot-walking (local, from 26ebdf46; new generation 202612121556, not pushed) | wt/G03, engineering/cc001-cot-walking at 2b72fbef | new derivative modules and a new generation only, if a defect is proven by a failing regression | boundary 2 (current.json, STATE.md, atlas/releases/, existing generation files, .github/workflows/, homepage, 192 MiB gate, test thresholds) |
 | G04 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | G05 | active | Neural | this swarm folder | - | orders/OWNERSHIP.md (sole --replace) | everything else here |
-| G06 | done (stopped) | Cosmic | scratch/cc001-cot-drilldown (local, from 4f512ff) | not created | additive files under tools/explore | boundary 3 (published Estate Galaxy, Pipeline, Flow, Wafer; PR 7 not merged) |
+| G06 | pending (deferred) | Cosmic | scratch/cc001-cot-drilldown (local, from 4f512ff) | not created | additive files under tools/explore | boundary 3 (published Estate Galaxy, Pipeline, Flow, Wafer; PR 7 not merged) |
 | G07 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | G08 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | G09 | active | none | private lane folder | - | no product file | all product files (read-only) |
@@ -30,20 +30,25 @@ Refreshed 16:01Z, 12 December 2026, from `neural.py show` (State) and `git workt
 | R04 | done | none | private lane folder | - | no product file | all product files (read-only) |
 | R05 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | R06 | done | none | private lane folder | - | no product file | all product files (read-only) |
-| R07 | done (stopped) | none | private lane folder | - | no product file | all product files (read-only) |
-| R08 | done (stopped) | none | private lane folder | - | no product file | all product files (read-only) |
-| R09 | done (stopped) | none | private lane folder | - | no product file | all product files (read-only) |
-| R10 | done (stopped) | none | private lane folder | - | no product file | all product files (read-only) |
-| E01 | done (stopped) | none | private lane folder | - | no product file | all product files (read-only) |
+| R07 | pending (deferred) | none | private lane folder | - | no product file | all product files (read-only) |
+| R08 | pending (deferred) | none | private lane folder | - | no product file | all product files (read-only) |
+| R09 | pending (deferred) | none | private lane folder | - | no product file | all product files (read-only) |
+| R10 | pending (deferred) | none | private lane folder | - | no product file | all product files (read-only) |
+| E01 | pending (deferred) | none | private lane folder | - | no product file | all product files (read-only) |
 | E02 | done (blocked) | none | private lane folder | - | no product file | all product files (read-only) |
 | E03 | done | none | private lane folder | - | no product file | all product files (read-only) |
 | E04 | done | none | private lane folder | - | no product file | all product files (read-only) |
 | E05 | done | none | private lane folder | - | no product file | all product files (read-only) |
 | E06 | done | none | private lane folder | - | no product file | all product files (read-only) |
 | E07 | done | none | private lane folder | - | no product file | all product files (read-only) |
-| E08 | done (stopped) | none | private lane folder | - | no product file | all product files (read-only) |
-| E09 | done (stopped) | none | private lane folder | - | no product file | all product files (read-only) |
-| E10 | done (stopped) | Cosmic | own detached worktree | not created | hunks for G06 only (new files under own ID) | all existing files |
+| E08 | pending (deferred) | none | private lane folder | - | no product file | all product files (read-only) |
+| E09 | pending (deferred) | none | private lane folder | - | no product file | all product files (read-only) |
+| E10 | pending (deferred) | Cosmic | own detached worktree | not created | hunks for G06 only (new files under own ID) | all existing files |
+| WU1 | pending | GridAtlas (tests only) | own detached worktree or lane folder (start anywhere) | not created | new failing node tests and hunks for G03, in files named for WU1 | all product code; hunks go to G03 |
+| WU2 | pending | GridAtlas (tests only) | own detached worktree or lane folder (destination anywhere) | not created | new failing node tests and hunks for G03, in files named for WU2 | all product code; hunks go to G03 |
+| WU4 | pending | GridAtlas (tests only) | own detached worktree or lane folder (cold start on mobile data) | not created | new failing node tests and hunks for G03, in files named for WU4 | all product code; hunks go to G03 |
+| WU5 | pending | GridAtlas (tests only) | own detached worktree or lane folder (turn guidance) | not created | new failing node tests and hunks for G03, in files named for WU5 | all product code; hunks go to G03 |
+| WU6 | pending | GridAtlas (tests only) | own detached worktree or lane folder (plain screen) | not created | new failing node tests and hunks for G03, in files named for WU6 | all product code; hunks go to G03 |
 
 ## Worktrees and local branches that exist
 
@@ -69,7 +74,7 @@ Local branches other than main: gridatlas: engineering/cc001-cot-walking 2b72fbe
 
 ## Conflicts
 
-None found at 16:01Z: no branch, worktree or path is claimed or written by two agents.
+None found at 16:02Z: no branch, worktree or path is claimed or written by two agents.
 
 ## Notes
 
