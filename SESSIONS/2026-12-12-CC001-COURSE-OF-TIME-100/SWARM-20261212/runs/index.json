@@ -8,14 +8,14 @@
   "unclustered": 7
  },
  "counts": {
-  "active": 10,
+  "active": 11,
   "blocked": 1,
   "done": 22,
   "queued": 1,
-  "ready": 10,
+  "ready": 9,
   "stopped": 9
  },
- "generated": "2026-12-12T16:39:27Z",
+ "generated": "2026-12-12T16:39:43Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -1971,7 +1971,7 @@
    "c": 2,
    "cj": 10,
    "cluster": "Lane W: Walking SatNav, prove and repair",
-   "ended": "2026-12-12T16:11:17Z",
+   "ended": null,
    "id": "WU1",
    "k": 3373991319,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/WU1.json",
@@ -1999,15 +1999,18 @@
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/RELAY-1620.md#WU1",
    "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/WU1.md",
+   "resumed": [
+    "2026-12-12T16:39:43Z"
+   ],
    "role": "lane agent",
    "schema": "swarm-run.v1",
    "seq": 41,
    "started": "2026-12-12T16:02:18Z",
-   "status": "ready",
+   "status": "active",
    "summary": "Start-anywhere spec, four failing node tests against the 1556/1559 walking modules (30/75, 3/5, 0/11, 2/4) and a new-files-only hunk that passes them (105/0, 8/0, 11/0, 6/0) with existing suites green. Three assertions of the previous origin-retry test encode the removed limit and need the reviewer's ruling.",
    "title": "Walking upgrade: start anywhere",
    "turns": 3,
-   "updated": "2026-12-12T16:11:17Z",
+   "updated": "2026-12-12T16:39:43Z",
    "used_by": [],
    "wave": 3
   },
