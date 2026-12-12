@@ -4,9 +4,9 @@ Refreshed 16:34Z, 12 December 2026, from `neural.py show` (State) and `git workt
 
 | Agent | State | Repository | Branch or folder | Checkout (actual) | May write | No-touch |
 |---|---|---|---|---|---|---|
-| G01 | active | GridAtlas (release) | merges and releases on GitHub per RELAY-1700; private lane folder | - | checkpoints/RELEASE.md; executes rebase merges of G03 preview and release PRs, one version at a time, only on all-green exact-head checks (RELAY-1655, RELAY-1700) | no direct push to main; no edit of published files; boundary 2 except the release step moving atlas/current.json and STATE.md |
+| G01 | active | GridAtlas (release) | merges and releases on GitHub per RELAY-1700; own detached worktree for verification | wt/G01, (detached) at 82bb0ae3 | checkpoints/RELEASE.md; executes rebase merges of G03 preview and release PRs, one version at a time, only on all-green exact-head checks (RELAY-1655, RELAY-1700) | no direct push to main; no edit of published files; boundary 2 except the release step moving atlas/current.json and STATE.md |
 | G02 | active | none | private lane folder | - | no product file | all product files (read-only) |
-| G03 | active | GridAtlas | engineering/cc001-cot-walking (local, from 26ebdf46; new generation 202612121556, not pushed) | wt/G03, engineering/cc001-cot-walking-2 at c9d96f13 | new derivative modules and new generations; builds and pushes branches engineering/cc001-cot-* only (RELAY-1655); one version at a time | main (no direct push); every published file and generation; .github/workflows/ except the one named pull-request workflow edit (RELAY-1655 point 5); test thresholds; 192 MiB gate |
+| G03 | active | GridAtlas | engineering/cc001-cot-walking and engineering/cc001-cot-walking-2 (local, from 26ebdf46; pushed only by G03) | wt/G03, engineering/cc001-cot-walking-2 at c9d96f13 | new derivative modules and new generations; builds and pushes branches engineering/cc001-cot-* only (RELAY-1655); one version at a time | main (no direct push); every published file and generation; .github/workflows/ except the one named pull-request workflow edit (RELAY-1655 point 5); test thresholds; 192 MiB gate |
 | G04 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | G05 | active | Neural | this swarm folder | - | orders/OWNERSHIP.md (sole --replace) | everything else here |
 | G06 | pending (deferred) | Cosmic | scratch/cc001-cot-drilldown (local, from 4f512ff) | not created | additive files under tools/explore | boundary 3 (published Estate Galaxy, Pipeline, Flow, Wafer; PR 7 not merged) |
@@ -89,15 +89,12 @@ Local branches other than main: gridatlas: engineering/cc001-cot-roads-layer fe8
 ## Conflicts
 
 - L01 owns local branch engineering/cc001-cot-roads-layer in GridAtlas: a second branch writer beside the sole integrator (boundary 4, one writer per repository), and the name falls inside the pattern engineering/cc001-cot-* that only G03 may push (orders/RELAY-1655.md); coordinator to confirm the scope and who may push it.
-- Worktree wt/G01 (gridatlas, (detached)) is not in any ownership claim.
-- Worktree wt/G03 of G03 is on engineering/cc001-cot-walking-2, claim says engineering/cc001-cot-walking.
-- G03 (sole writer) touched no-touch path .github/workflows/pr-file-size-guard.yml [commit-M] in wt/G03.
 - L01 wrote atlas/v/202612121715/current.json [??] in wt/L01 outside its claim (new files named cc001-cot-roads-layer* in wt/L01; checkpoints/ROADS-LAYER.md (per its note)); overlaps the repository writer.
 - L01 wrote atlas/v/202612121715/index.html [??] in wt/L01 outside its claim (new files named cc001-cot-roads-layer* in wt/L01; checkpoints/ROADS-LAYER.md (per its note)); overlaps the repository writer.
-- Local branch engineering/cc001-cot-walking-2 in gridatlas is not in any ownership claim.
 
 ## Notes
 
+- G03 edited .github/workflows/pr-file-size-guard.yml [commit-M]: the one pull-request workflow edit RELAY-1655 point 5 allows (composed walking proof in Chromium and WebKit for newer generations); G08 to confirm it is the only workflow change.
 - G03 modified existing file tools/twin/replicate-generation.mjs [commit-M] in wt/G03 (allowed only as integrator; G08 to review).
 - GridAtlas: G03 is the sole product writer and, since orders/RELAY-1655.md, the only agent who may push (branches engineering/cc001-cot-* only). Others write only new files named for their own ID in their own worktrees; hunks go to G03. Any write outside that is listed under Conflicts.
 - Scopes for WU7, WU8, K01, M01, M02, L01 and R05 worktree are not written in the orders; the register records them from each agent's own Neural note. Coordinator to confirm.
