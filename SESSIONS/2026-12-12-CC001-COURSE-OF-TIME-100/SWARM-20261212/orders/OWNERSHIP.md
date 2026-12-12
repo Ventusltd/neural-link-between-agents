@@ -1,6 +1,6 @@
 # Ownership register (kept by G05; first issue by the coordinator)
 
-Refreshed 17:06Z, 12 December 2026, from `neural.py show` (State) and `git worktree list` / local branches on the build machine (Checkout). State is "active" only when the run record says active; "pending" means queued, not started ("pending (deferred)": record stopped by the coordinator before it started, see orders/RELAY-1620.md); "done" means finished (the finish status in brackets when not done). Local branches only; nothing is pushed; push is disabled in every checkout.
+Refreshed 17:16Z, 12 December 2026, from `neural.py show` (State) and `git worktree list` / local branches on the build machine (Checkout). State is "active" only when the run record says active; "pending" means queued, not started ("pending (deferred)": record stopped by the coordinator before it started, see orders/RELAY-1620.md); "done" means finished (the finish status in brackets when not done). Local branches only; nothing is pushed; push is disabled in every checkout.
 
 | Agent | State | Repository | Branch or folder | Checkout (actual) | May write | No-touch |
 |---|---|---|---|---|---|---|
@@ -57,10 +57,10 @@ Refreshed 17:06Z, 12 December 2026, from `neural.py show` (State) and `git workt
 | M02 | done (ready) | none | private lane folder (memory-bounded loader) | - | new loader under lane folder (per its note) | all product files |
 | L01 | active | GridAtlas | engineering/cc001-cot-roads-layer and engineering/cc001-cot-roads-layer-2 (local, not pushed; preview generation on current main per its C0 assignment) | wt/L01, engineering/cc001-cot-roads-layer at 75fb757f | new files only: cc001-cot-roads-layer*, its own new preview generation (atlas/v/202612121715 and successor) on its own branch; checkpoints/ROADS-LAYER.md | all existing files |
 | RL1 | active | none | private lane folder (estate rules adviser) | - | checkpoints/RULES-FAST.md and lane folder (per its note) | all product files (read-only) |
-| F01 | active | none | private lane folder (deterministic routing over all map data; guidance without GPS) | - | checkpoints/ARCHITECTURE-F01.md, lane folder, hunks for G03 (per its note) | all product files (read-only) |
+| F01 | done | none | private lane folder (deterministic routing over all map data; guidance without GPS) | - | checkpoints/ARCHITECTURE-F01.md, lane folder, hunks for G03 (per its note) | all product files (read-only) |
 | WU9 | done (ready) | none | private lane folder (motion sensors between GPS fixes) | - | UPGRADE-WU9.md, node simulations, hunks for G03 (per its note) | all product files (read-only) |
-| LB1 | active | GridAtlas (hunks); satnav-training- (own local clone) | own detached GridAtlas worktree; branch engineering/cc001-cot-library-shelf in a local clone of satnav-training- (per its note) | wt/LB1, (detached) at 4b83d7b5 | new files named for LB1 and tools/satnav/vendor/shelf/ in wt/LB1 as a hunk for G03b; library shelf in satnav-training- (local) | all existing satnav files; GridAtlas product files (hunks go to G03) |
-| DS1 | active | none | private lane folder (professional-use notice and safety wording) | - | checkpoints/DISCLAIMER-DS1.md, tests and a hunk for G03b (per its note) | all product files (read-only) |
+| LB1 | done (ready) | GridAtlas (hunks); satnav-training- (own local clone) | own detached GridAtlas worktree; branch engineering/cc001-cot-library-shelf in a local clone of satnav-training- (per its note) | wt/LB1, (detached) at 4b83d7b5 | new files named for LB1 and tools/satnav/vendor/shelf/ in wt/LB1 as a hunk for G03b; library shelf in satnav-training- (local) | all existing satnav files; GridAtlas product files (hunks go to G03) |
+| DS1 | done (ready) | none | private lane folder (professional-use notice and safety wording) | - | checkpoints/DISCLAIMER-DS1.md, tests and a hunk for G03b (per its note) | all product files (read-only) |
 
 ## Worktrees and local branches that exist
 
@@ -73,7 +73,7 @@ Shared read-only worktrees: wt/baseline (GridAtlas 55f613f, V9.216.6, detached) 
 | wt/K01 | gridatlas | (detached) | ee83d03096de |
 | wt/K01-cvaa | cvaa | k01/cc001-vaccines-20261212-b | 650f3ecd9b05 |
 | wt/L01 | gridatlas | engineering/cc001-cot-roads-layer | 75fb757fa0c5 |
-| wt/L01b | gridatlas | engineering/cc001-cot-roads-layer-2 | 14d0e2567a64 |
+| wt/L01b | gridatlas | engineering/cc001-cot-roads-layer-2 | 1913656e1a81 |
 | wt/LB1 | gridatlas | (detached) | 4b83d7b55244 |
 | wt/M01 | gridatlas | (detached) | ccd2f41a1a3b |
 | wt/R05 | gridatlas | (detached) | 26ebdf46eb45 |
@@ -92,11 +92,12 @@ Shared read-only worktrees: wt/baseline (GridAtlas 55f613f, V9.216.6, detached) 
 | stars (main checkout) | stars | main | 2f9f22892225 |
 | testcode (main checkout) | testcode | main | a8a215982b13 |
 
-Local branches other than main: cvaa: k01/cc001-vaccines-20261212 2fa239e; cvaa: k01/cc001-vaccines-20261212-b 650f3ec; gridatlas: engineering/cc001-cot-release-202612121636 7497d4a; gridatlas: engineering/cc001-cot-release-202612121650 dc87c11; gridatlas: engineering/cc001-cot-roads-layer 75fb757; gridatlas: engineering/cc001-cot-roads-layer-2 14d0e25; gridatlas: engineering/cc001-cot-walking fb28745; gridatlas: engineering/cc001-cot-walking-2 552a14d; gridatlas: engineering/cc001-cot-walking-3 4b83d7b; gridatlas: engineering/cc001-cot-walking-4 ee83d03; gridatlas: g03-v2-pre-main c9d96f1; gridatlas: g03-v3-pre-main defb9d8.
+Local branches other than main: cvaa: k01/cc001-vaccines-20261212 2fa239e; cvaa: k01/cc001-vaccines-20261212-b 650f3ec; gridatlas: engineering/cc001-cot-release-202612121636 7497d4a; gridatlas: engineering/cc001-cot-release-202612121650 dc87c11; gridatlas: engineering/cc001-cot-roads-layer 75fb757; gridatlas: engineering/cc001-cot-roads-layer-2 1913656; gridatlas: engineering/cc001-cot-walking fb28745; gridatlas: engineering/cc001-cot-walking-2 552a14d; gridatlas: engineering/cc001-cot-walking-3 4b83d7b; gridatlas: engineering/cc001-cot-walking-4 ee83d03; gridatlas: g03-v2-pre-main c9d96f1; gridatlas: g03-v3-pre-main defb9d8; gridatlas: g03b-v4-pre-1705 8367224.
 
 ## Conflicts
 
-None found at 17:06Z: no branch, worktree or path is claimed or written by two agents.
+- Local branch g03b-v4-pre-1705 in gridatlas is not in any ownership claim.
+- F02 has a run record (active) but no row in the register yet; G05 adds it at the next refresh once its scope is known.
 
 ## Notes
 
