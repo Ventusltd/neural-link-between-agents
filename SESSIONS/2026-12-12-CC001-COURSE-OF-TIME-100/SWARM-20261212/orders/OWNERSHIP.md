@@ -4,9 +4,9 @@ Refreshed 16:23Z, 12 December 2026, from `neural.py show` (State) and `git workt
 
 | Agent | State | Repository | Branch or folder | Checkout (actual) | May write | No-touch |
 |---|---|---|---|---|---|---|
-| G01 | active | none | private lane folder | - | no product file | all product files (read-only) |
+| G01 | active | GridAtlas (release) | merges and releases on GitHub per RELAY-1700; private lane folder | - | checkpoints/RELEASE.md; executes rebase merges of G03 preview and release PRs, one version at a time, only on all-green exact-head checks (RELAY-1655, RELAY-1700) | no direct push to main; no edit of published files; boundary 2 except the release step moving atlas/current.json and STATE.md |
 | G02 | active | none | private lane folder | - | no product file | all product files (read-only) |
-| G03 | active | GridAtlas | engineering/cc001-cot-walking (local, from 26ebdf46; new generation 202612121556, not pushed) | wt/G03, engineering/cc001-cot-walking at 2b72fbef | new derivative modules and a new generation only, if a defect is proven by a failing regression | boundary 2 (current.json, STATE.md, atlas/releases/, existing generation files, .github/workflows/, homepage, 192 MiB gate, test thresholds) |
+| G03 | active | GridAtlas | engineering/cc001-cot-walking (local, from 26ebdf46; new generation 202612121556, not pushed) | wt/G03, engineering/cc001-cot-walking at 2b72fbef | new derivative modules and new generations; builds and pushes branches engineering/cc001-cot-* only (RELAY-1655); one version at a time | main (no direct push); every published file and generation; .github/workflows/ except the one named pull-request workflow edit (RELAY-1655 point 5); test thresholds; 192 MiB gate |
 | G04 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | G05 | active | Neural | this swarm folder | - | orders/OWNERSHIP.md (sole --replace) | everything else here |
 | G06 | pending (deferred) | Cosmic | scratch/cc001-cot-drilldown (local, from 4f512ff) | not created | additive files under tools/explore | boundary 3 (published Estate Galaxy, Pipeline, Flow, Wafer; PR 7 not merged) |
@@ -51,10 +51,11 @@ Refreshed 16:23Z, 12 December 2026, from `neural.py show` (State) and `git workt
 | WU6 | active | GridAtlas (tests only) | own detached worktree or lane folder (plain screen) | not created | new failing node tests and hunks for G03, in files named for WU6 | all product code; hunks go to G03 |
 | WU7 | active | none | private lane folder (ten-kilometre survey walk) | - | lane folder only (no scope in the orders; per its note) | all product files (read-only) |
 | WU8 | done (ready) | none | private lane folder (walking access rules) | - | lane folder only; switchable-rules hunk for G03 (per its note) | all product files (read-only) |
-| K01 | active | GridAtlas (audit) | own detached worktree (estate guardian) | wt/K01, (detached) at 2b72fbef | checkpoints/GUARDIAN.md and lane folder; no product file (scope not in the orders) | all existing files |
+| K01 | active | GridAtlas (audit) | own detached worktree (estate guardian) | wt/K01, (detached) at 2b72fbef | checkpoints/GUARDIAN.md and lane folder; verifies after every merge that no published file changed (RELAY-1700); no product file | all existing files |
 | M01 | done | GridAtlas (measurement) | own detached worktree at RN11 ccd2f41 (road data memory) | wt/M01, (detached) at ccd2f41a | new files named for M01 and checkpoint (scope not in the orders) | all existing files |
 | M02 | active | none | private lane folder (memory-bounded loader) | - | new loader under lane folder (per its note) | all product files |
 | L01 | active | GridAtlas | engineering/cc001-cot-roads-layer (local, from 26ebdf46) | wt/L01, engineering/cc001-cot-roads-layer at fe8e1ae3 | new files named cc001-cot-roads-layer* in wt/L01; checkpoints/ROADS-LAYER.md (per its note) | all existing files |
+| RL1 | active | none | private lane folder (estate rules adviser) | - | checkpoints/RULES-FAST.md and lane folder (per its note) | all product files (read-only) |
 
 ## Worktrees and local branches that exist
 
@@ -89,7 +90,6 @@ Local branches other than main: gridatlas: engineering/cc001-cot-roads-layer fe8
 - L01 owns local branch engineering/cc001-cot-roads-layer in GridAtlas: a second branch writer beside the sole integrator (boundary 4, one writer per repository), and the name falls inside the pattern engineering/cc001-cot-* that only G03 may push (orders/RELAY-1655.md); coordinator to confirm the scope and who may push it.
 - L01 wrote atlas/v/202612121715/current.json [??] in wt/L01 outside its claim (new files named cc001-cot-roads-layer* in wt/L01; checkpoints/ROADS-LAYER.md (per its note)); overlaps the repository writer.
 - L01 wrote atlas/v/202612121715/index.html [??] in wt/L01 outside its claim (new files named cc001-cot-roads-layer* in wt/L01; checkpoints/ROADS-LAYER.md (per its note)); overlaps the repository writer.
-- RL1 has a run record (active) but no row in the register yet; G05 adds it at the next refresh once its scope is known.
 
 ## Notes
 
