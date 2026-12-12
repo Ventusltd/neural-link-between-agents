@@ -1,6 +1,6 @@
 # Ownership register (kept by G05; first issue by the coordinator)
 
-Refreshed 15:50Z, 12 December 2026, from `neural.py show` (State) and `git worktree list` / local branches on the build machine (Checkout). State is "active" only when the run record says active; "pending" means queued, not started; "done" means finished (the finish status in brackets when not done). Local branches only; nothing is pushed; push is disabled in every checkout.
+Refreshed 15:51Z, 12 December 2026, from `neural.py show` (State) and `git worktree list` / local branches on the build machine (Checkout). State is "active" only when the run record says active; "pending" means queued, not started; "done" means finished (the finish status in brackets when not done). Local branches only; nothing is pushed; push is disabled in every checkout.
 
 | Agent | State | Repository | Branch or folder | Checkout (actual) | May write | No-touch |
 |---|---|---|---|---|---|---|
@@ -14,8 +14,8 @@ Refreshed 15:50Z, 12 December 2026, from `neural.py show` (State) and `git workt
 | G08 | pending | none | private lane folder | - | no product file | all product files (read-only) |
 | G09 | pending | none | private lane folder | - | no product file | all product files (read-only) |
 | G10 | pending | none | private lane folder | - | no product file | all product files (read-only) |
-| W01 | active | none | private lane folder | - | no product file | all product files (read-only) |
-| W02 | active | none | private lane folder | - | no product file | all product files (read-only) |
+| W01 | done | none | private lane folder | - | no product file | all product files (read-only) |
+| W02 | done | none | private lane folder | - | no product file | all product files (read-only) |
 | W03 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | W04 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | W05 | active | none | private lane folder | - | no product file | all product files (read-only) |
@@ -39,7 +39,7 @@ Refreshed 15:50Z, 12 December 2026, from `neural.py show` (State) and `git workt
 | E03 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | E04 | pending | none | private lane folder | - | no product file | all product files (read-only) |
 | E05 | active | none | private lane folder | - | no product file | all product files (read-only) |
-| E06 | pending | none | private lane folder | - | no product file | all product files (read-only) |
+| E06 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | E07 | pending | none | private lane folder | - | no product file | all product files (read-only) |
 | E08 | pending | none | private lane folder | - | no product file | all product files (read-only) |
 | E09 | pending | none | private lane folder | - | no product file | all product files (read-only) |
@@ -69,9 +69,10 @@ Local branches other than main: gridatlas: engineering/cc001-cot-walking 26ebdf4
 
 ## Conflicts
 
-None found at 15:50Z: no branch, worktree or path is claimed or written by two agents.
+None found at 15:51Z: no branch, worktree or path is claimed or written by two agents.
 
 ## Notes
 
 - GridAtlas has several writers by design: G03 (product files, sole) and W06-W10 (new files under tools/proofs/cc001-cot-<ID>- only, separate worktrees). Path prefixes do not overlap; any write outside them is listed above.
 - Cosmic: G06 (sole product writer) and E10 (hunks only, own worktree). Paths do not overlap by claim.
+- Brief items with no owner in the order: 81 82 83 85 86 87 88 90 (coordinator to assign or defer).
