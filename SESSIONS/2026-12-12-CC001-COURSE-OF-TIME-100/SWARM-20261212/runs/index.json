@@ -8,14 +8,14 @@
   "unclustered": 13
  },
  "counts": {
-  "active": 13,
+  "active": 12,
   "blocked": 1,
-  "done": 22,
+  "done": 23,
   "queued": 1,
   "ready": 13,
   "stopped": 9
  },
- "generated": "2026-12-12T17:11:08Z",
+ "generated": "2026-12-12T17:11:22Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -2730,11 +2730,14 @@
   {
    "c": 5,
    "cj": 8,
-   "ended": null,
+   "ended": "2026-12-12T17:11:22Z",
    "id": "F01",
    "k": 3024523088,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/F01.json",
    "lane": "walking",
+   "lessons": [
+    "Replace a search before raising its limit: the same 20,000-state cap that refused an 11 km walk needs only 6,053 states with a heap and an admissible bound."
+   ],
    "model": "fable",
    "notes": [
     {
@@ -2774,14 +2777,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/RELAY-1620.md",
+   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/F01.md",
    "role": "architect",
    "schema": "swarm-run.v1",
    "seq": 54,
    "started": "2026-12-12T16:42:44Z",
-   "status": "active",
+   "status": "done",
+   "summary": "Architecture, measured router prototype (210 of 210 test walks routed against 39; 11.2 km routed; byte-identical across orders and methods) and a simulated no-GPS position engine are published with four pure hunks and 36 passing node tests. Nothing is phone evidence; licence ruling for offline base map and imagery is needed.",
    "title": "Deterministic routing over all map data, and guidance without GPS",
    "turns": 7,
-   "updated": "2026-12-12T17:06:56Z",
+   "updated": "2026-12-12T17:11:22Z",
    "used_by": []
   },
   {
