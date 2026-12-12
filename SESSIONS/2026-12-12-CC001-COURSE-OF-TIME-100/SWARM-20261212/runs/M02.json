@@ -1,8 +1,11 @@
 {
- "ended": null,
+ "ended": "2026-12-12T16:28:15Z",
  "id": "M02",
  "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/M02.json",
  "lane": "roads",
+ "lessons": [
+  "In node the decode of record_json strings sets the memory peak; projection alone saves nothing, the gains come from what is held after decode and from not fetching again."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -22,11 +25,13 @@
   }
  ],
  "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/RELAY-1620.md",
+ "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/M02.md",
  "role": "lane agent",
  "schema": "swarm-run.v1",
  "seq": 50,
  "started": "2026-12-12T16:08:37Z",
- "status": "active",
+ "status": "ready",
+ "summary": "Prototype memory-bounded Walking loader (eligible-only at decode, cell and column caches, clip-to-window, density rule) gives identical routes on all measured walks and cuts peak node RSS 22% on dense London; reroutes fetch nothing. Eligible-only alone cannot bring dense London under the 10,000-way cap (10,272); clipping does, and the 20,000-state cap still blocks 10 km routes.",
  "title": "Road data memory: a memory-bounded loader, proven by measurement",
- "updated": "2026-12-12T16:24:13Z"
+ "updated": "2026-12-12T16:28:15Z"
 }
