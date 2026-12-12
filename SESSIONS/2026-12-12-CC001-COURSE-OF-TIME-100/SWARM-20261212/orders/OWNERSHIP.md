@@ -1,6 +1,6 @@
 # Ownership register (kept by G05; first issue by the coordinator)
 
-Refreshed 16:12Z, 12 December 2026, from `neural.py show` (State) and `git worktree list` / local branches on the build machine (Checkout). State is "active" only when the run record says active; "pending" means queued, not started ("pending (deferred)": record stopped by the coordinator before it started, see orders/RELAY-1620.md); "done" means finished (the finish status in brackets when not done). Local branches only; nothing is pushed; push is disabled in every checkout.
+Refreshed 16:13Z, 12 December 2026, from `neural.py show` (State) and `git worktree list` / local branches on the build machine (Checkout). State is "active" only when the run record says active; "pending" means queued, not started ("pending (deferred)": record stopped by the coordinator before it started, see orders/RELAY-1620.md); "done" means finished (the finish status in brackets when not done). Local branches only; nothing is pushed; push is disabled in every checkout.
 
 | Agent | State | Repository | Branch or folder | Checkout (actual) | May write | No-touch |
 |---|---|---|---|---|---|---|
@@ -28,7 +28,7 @@ Refreshed 16:12Z, 12 December 2026, from `neural.py show` (State) and `git workt
 | R02 | done | none | private lane folder | - | no product file | all product files (read-only) |
 | R03 | done | none | private lane folder | - | no product file | all product files (read-only) |
 | R04 | done | none | private lane folder | - | no product file | all product files (read-only) |
-| R05 | done | none | private lane folder | - | no product file | all product files (read-only) |
+| R05 | done | GridAtlas (tests only) | own detached worktree (WU3, dense-cell limit) | wt/R05, (detached) at 26ebdf46 | new test files named for R05 (per its note) | all existing files; hunks go to G03 |
 | R06 | done | none | private lane folder | - | no product file | all product files (read-only) |
 | R07 | pending (deferred) | none | private lane folder | - | no product file | all product files (read-only) |
 | R08 | pending (deferred) | none | private lane folder | - | no product file | all product files (read-only) |
@@ -49,6 +49,12 @@ Refreshed 16:12Z, 12 December 2026, from `neural.py show` (State) and `git workt
 | WU4 | active | GridAtlas (tests only) | own detached worktree or lane folder (cold start on mobile data) | not created | new failing node tests and hunks for G03, in files named for WU4 | all product code; hunks go to G03 |
 | WU5 | active | GridAtlas (tests only) | own detached worktree or lane folder (turn guidance) | not created | new failing node tests and hunks for G03, in files named for WU5 | all product code; hunks go to G03 |
 | WU6 | active | GridAtlas (tests only) | own detached worktree or lane folder (plain screen) | not created | new failing node tests and hunks for G03, in files named for WU6 | all product code; hunks go to G03 |
+| WU7 | active | none | private lane folder (ten-kilometre survey walk) | - | lane folder only (no scope in the orders; per its note) | all product files (read-only) |
+| WU8 | done (ready) | none | private lane folder (walking access rules) | - | lane folder only; switchable-rules hunk for G03 (per its note) | all product files (read-only) |
+| K01 | active | GridAtlas (audit) | own detached worktree (estate guardian) | wt/K01, (detached) at 2b72fbef | checkpoints/GUARDIAN.md and lane folder; no product file (scope not in the orders) | all existing files |
+| M01 | active | GridAtlas (measurement) | own detached worktree at RN11 ccd2f41 (road data memory) | wt/M01, (detached) at ccd2f41a | new files named for M01 and checkpoint (scope not in the orders) | all existing files |
+| M02 | active | none | private lane folder (memory-bounded loader) | - | new loader under lane folder (per its note) | all product files |
+| L01 | active | GridAtlas | engineering/cc001-cot-roads-layer (local, from 26ebdf46) | wt/L01, engineering/cc001-cot-roads-layer at 26ebdf46 | new files named cc001-cot-roads-layer* in wt/L01; checkpoints/ROADS-LAYER.md (per its note) | all existing files |
 
 ## Worktrees and local branches that exist
 
@@ -80,27 +86,12 @@ Local branches other than main: gridatlas: engineering/cc001-cot-roads-layer 26e
 
 ## Conflicts
 
-- Worktree wt/K01 (gridatlas, (detached)) is not in any ownership claim.
-- Worktree wt/L01 (gridatlas, engineering/cc001-cot-roads-layer) is not in any ownership claim.
-- Worktree wt/M01 (gridatlas, (detached)) is not in any ownership claim.
-- Worktree wt/R05 (gridatlas, (detached)) is not in any ownership claim.
-- WU1 wrote tools/satnav/line/orient16-recovery-safe-g03w04wu1-inherited.test.mjs [??] in wt/WU1 outside its claim (new failing node tests and hunks for G03, in files named for WU1); overlaps the repository writer.
-- WU1 wrote tools/satnav/line/orient16-recovery-safe-g03w04wu1.mjs [??] in wt/WU1 outside its claim (new failing node tests and hunks for G03, in files named for WU1); overlaps the repository writer.
-- WU1 wrote tools/satnav/regional/cc001-route-provider-segment-wu1.mjs [??] in wt/WU1 outside its claim (new failing node tests and hunks for G03, in files named for WU1); overlaps the repository writer.
-- WU1 wrote tools/satnav/regional/cc001-satnav-segment-wu1.mjs [??] in wt/WU1 outside its claim (new failing node tests and hunks for G03, in files named for WU1); overlaps the repository writer.
-- WU1 wrote tools/satnav/regional/cc001-walking-pilot-segment-wu1.mjs [??] in wt/WU1 outside its claim (new failing node tests and hunks for G03, in files named for WU1); overlaps the repository writer.
-- WU1 wrote tools/satnav/regional/cc001-walking-segment-snap-wu1-inherited.test.mjs [??] in wt/WU1 outside its claim (new failing node tests and hunks for G03, in files named for WU1); overlaps the repository writer.
-- WU1 wrote tools/satnav/regional/cc001-walking-segment-snap-wu1.mjs [??] in wt/WU1 outside its claim (new failing node tests and hunks for G03, in files named for WU1); overlaps the repository writer.
-- WU2 wrote tools/satnav/line/orient16-recovery-safe-wu2.mjs [??] in wt/WU2 outside its claim (new failing node tests and hunks for G03, in files named for WU2); overlaps the repository writer.
-- WU2 wrote tools/satnav/regional/cc001-route-provider-segment-wu2.mjs [??] in wt/WU2 outside its claim (new failing node tests and hunks for G03, in files named for WU2); overlaps the repository writer.
-- WU2 wrote tools/satnav/regional/cc001-satnav-segment-wu2.mjs [??] in wt/WU2 outside its claim (new failing node tests and hunks for G03, in files named for WU2); overlaps the repository writer.
-- WU2 wrote tools/satnav/regional/cc001-walking-destination-snap-wu2.mjs [??] in wt/WU2 outside its claim (new failing node tests and hunks for G03, in files named for WU2); overlaps the repository writer.
-- WU2 wrote tools/satnav/regional/cc001-walking-pilot-segment-wu2.mjs [??] in wt/WU2 outside its claim (new failing node tests and hunks for G03, in files named for WU2); overlaps the repository writer.
-- Local branch engineering/cc001-cot-roads-layer in gridatlas is not in any ownership claim.
+- L01 owns local branch engineering/cc001-cot-roads-layer in GridAtlas: a second branch writer beside the sole integrator (boundary 4, one writer per repository), and the name falls inside the pattern engineering/cc001-cot-* that only G03 may push (orders/RELAY-1655.md); coordinator to confirm the scope and who may push it.
 
 ## Notes
 
 - G03 modified existing file tools/twin/replicate-generation.mjs [commit-M] in wt/G03 (allowed only as integrator; G08 to review).
-- GridAtlas has several writers by design: G03 (product files, sole) and W06-W10 (new files under tools/proofs/cc001-cot-<ID>- only, separate worktrees). Path prefixes do not overlap; any write outside them is listed above.
+- GridAtlas: G03 is the sole product writer and, since orders/RELAY-1655.md, the only agent who may push (branches engineering/cc001-cot-* only). Others write only new files named for their own ID in their own worktrees; hunks go to G03. Any write outside that is listed under Conflicts.
+- Scopes for WU7, WU8, K01, M01, M02, L01 and R05 worktree are not written in the orders; the register records them from each agent's own Neural note. Coordinator to confirm.
 - Cosmic: G06 (sole product writer) and E10 (hunks only, own worktree). Paths do not overlap by claim.
 - Brief items with no owner in the order: 81 82 83 85 86 87 88 90 (coordinator to assign or defer).
