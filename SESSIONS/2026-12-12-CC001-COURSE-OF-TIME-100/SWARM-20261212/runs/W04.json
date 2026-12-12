@@ -1,6 +1,6 @@
 {
  "cluster": "Lane W: Walking SatNav, prove and repair",
- "ended": null,
+ "ended": "2026-12-12T15:53:28Z",
  "id": "W04",
  "items": [
   "33",
@@ -9,6 +9,9 @@
  ],
  "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/W04.json",
  "lane": "walking",
+ "lessons": [
+  "A terminal flag must distinguish refusals that depend on position from those that depend on the journey, or a moving walker is locked out."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -23,12 +26,14 @@
   }
  ],
  "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#W04",
+ "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/W04.md",
  "role": "lane agent",
  "schema": "swarm-run.v1",
  "seq": 14,
  "started": "2026-12-12T15:47:46Z",
- "status": "active",
+ "status": "done",
+ "summary": "Traced GPS freshness, stop/restart state and atomic start(sample) in candidate and baseline; RN16 start equals RN3's, and the baseline stale-origin window is bounded to 8 s. Proved in node that a position-dependent origin refusal latches Route unavailable for the whole walk; hunk handed to G03; line-82 direct-path lead dismissed as dead code.",
  "title": "Trace: GPS sample, freshness, stop, cancel, restart",
- "updated": "2026-12-12T15:52:01Z",
+ "updated": "2026-12-12T15:53:28Z",
  "wave": 1
 }
