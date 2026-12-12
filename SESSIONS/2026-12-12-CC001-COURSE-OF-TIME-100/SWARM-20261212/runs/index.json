@@ -15,7 +15,7 @@
   "ready": 10,
   "stopped": 9
  },
- "generated": "2026-12-12T16:47:24Z",
+ "generated": "2026-12-12T16:47:32Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -1993,16 +1993,18 @@
    "cj": 10,
    "cluster": "Lane W: Walking SatNav, prove and repair",
    "earlier_reports": [
-    "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/WU1.md"
+    "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/WU1.md",
+    "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/WU1-r2.md"
    ],
-   "ended": "2026-12-12T16:47:24Z",
+   "ended": "2026-12-12T16:47:32Z",
    "id": "WU1",
    "k": 3373991319,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/WU1.json",
    "lane": "walking",
    "lessons": [
     "Being off the path is a place, not an error: give it a state, a bounded re-ask rule and a clearly unrouted lead-in instead of a retry budget.",
-    "Separate planning from presenting: the route can always be planned from some position; GPS accuracy should decide only how sure the screen sounds and when cues go live."
+    "Separate planning from presenting: the route can always be planned from some position; GPS accuracy should decide only how sure the screen sounds and when cues go live.",
+    "Separate planning from presenting: GPS accuracy should decide how sure the screen sounds and when cues go live, not whether a route is planned."
    ],
    "model": "opus",
    "notes": [
@@ -2033,7 +2035,7 @@
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/RELAY-1620.md#WU1",
-   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/WU1-r2.md",
+   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/WU1-r3.md",
    "resumed": [
     "2026-12-12T16:39:43Z"
    ],
@@ -2042,10 +2044,10 @@
    "seq": 41,
    "started": "2026-12-12T16:02:18Z",
    "status": "ready",
-   "summary": "Version 2 on generation 202612121636: an indoor or off-path walker gets a mapped route preview from the nearest walkable point within 200 m, promoted to live guidance without a new download, and planning never waits on GPS quality (poor, stale or pin positions plan a preview). Five failing-before node tests (8/74, 1/28, 1/7, 0/11, 2/4) pass after (82/0, 29/0, 8/0, 11/0, 6/0); existing suites pass, with a few overruled assertions listed for the reviewer.",
+   "summary": "Version 2 on generation 202612121636: indoor or off-path walkers get a mapped route preview from the nearest walkable point within 200 m, promoted to live without a new download; planning never waits on GPS quality. Five failing-before node tests pass after; existing suites pass, with a few overruled assertions listed for the reviewer.",
    "title": "Walking upgrade: start anywhere",
    "turns": 5,
-   "updated": "2026-12-12T16:47:24Z",
+   "updated": "2026-12-12T16:47:32Z",
    "used_by": [],
    "wave": 3
   },
