@@ -8,14 +8,14 @@
   "unclustered": 7
  },
  "counts": {
-  "active": 14,
+  "active": 13,
   "blocked": 1,
-  "done": 20,
+  "done": 21,
   "queued": 1,
   "ready": 8,
   "stopped": 9
  },
- "generated": "2026-12-12T16:28:15Z",
+ "generated": "2026-12-12T16:28:27Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -817,7 +817,7 @@
    "c": 2,
    "cj": 5,
    "cluster": "Lane W: Walking SatNav, prove and repair",
-   "ended": null,
+   "ended": "2026-12-12T16:28:27Z",
    "id": "W06",
    "items": [
     "38",
@@ -827,6 +827,9 @@
    "k": 900323757,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/W06.json",
    "lane": "walking",
+   "lessons": [
+    "One message, several causes: record the exact text and the first route request before choosing a fix."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -861,14 +864,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#W06",
+   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/W06.md",
    "role": "lane agent",
    "schema": "swarm-run.v1",
    "seq": 16,
    "started": "2026-12-12T15:48:04Z",
-   "status": "active",
+   "status": "done",
+   "summary": "Built a public between-node fixture and reproduced the two-walk failure on live V9.216.6 (stale origin within 8 s, failed snap, Route unavailable with dashed line); the candidate cleared all three on that fixture in Chrome with injected GPS. Download failures, coverage, snapping and an off-path first fix were told apart; the off-path latch reproduces on the candidate.",
    "title": "Fixture and the two-walk reproduction",
    "turns": 6,
-   "updated": "2026-12-12T16:27:51Z",
+   "updated": "2026-12-12T16:28:27Z",
    "used_by": [],
    "wave": 1
   },
