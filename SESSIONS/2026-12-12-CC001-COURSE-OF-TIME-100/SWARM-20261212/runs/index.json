@@ -7,13 +7,13 @@
   "coordination": 1
  },
  "counts": {
-  "active": 17,
+  "active": 16,
   "blocked": 1,
-  "done": 10,
+  "done": 11,
   "queued": 11,
   "ready": 2
  },
- "generated": "2026-12-12T15:58:35Z",
+ "generated": "2026-12-12T15:58:46Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -1025,7 +1025,7 @@
    "c": 3,
    "cj": 3,
    "cluster": "Lane R: road workload, measure before scaling",
-   "ended": null,
+   "ended": "2026-12-12T15:58:46Z",
    "id": "R04",
    "items": [
     "53"
@@ -1033,6 +1033,9 @@
    "k": 1658415976,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/R04.json",
    "lane": "roads",
+   "lessons": [
+    "Run the real provider once on the measured cell: a decode baseline alone would have missed that the dense cell cannot build a walking graph at all."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -1052,14 +1055,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#R04",
+   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/R04.md",
    "role": "lane agent",
    "schema": "swarm-run.v1",
    "seq": 24,
    "started": "2026-12-12T15:54:34Z",
-   "status": "active",
+   "status": "done",
+   "summary": "Baseline full-cell fetch/decode measured in node (not a phone) for dense cell 258,88 (893 kB, 36k records, 0.82 s decode, 164 MiB peak RSS) and rural 127,173 (60 kB, 2k records, 0.14 s, 106 MiB); checkpoint ROAD-BASELINE.md. The dense cell exceeds the walking graph's 10,000-way source budget so the candidate provider rejects any window containing it.",
    "title": "Baseline: full-cell fetch and decode, dense and rural",
    "turns": 3,
-   "updated": "2026-12-12T15:57:45Z",
+   "updated": "2026-12-12T15:58:46Z",
    "used_by": [],
    "wave": 2
   },
