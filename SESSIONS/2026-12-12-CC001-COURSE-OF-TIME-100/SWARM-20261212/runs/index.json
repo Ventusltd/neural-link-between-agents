@@ -12,7 +12,7 @@
   "done": 3,
   "queued": 18
  },
- "generated": "2026-12-12T15:52:14Z",
+ "generated": "2026-12-12T15:52:19Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -161,6 +161,11 @@
      "n": 1,
      "t": "2026-12-12T15:51:03Z",
      "text": "Candidate node tests 5 pass/0 fail/0 skip (checkpoints/CANDIDATE-TESTS.md). Reviewing diff: suspect recovery retry budget never resets after a successful route, so 3 screen lock/unlock or reroutes in one walk give 'retry budget exhausted'. Writing failing-before regression next."
+    },
+    {
+     "n": 2,
+     "t": "2026-12-12T15:52:19Z",
+     "text": "Coordinator lead line 82 dismissed: manualRecovery is dead code (see checkpoints/NOTES-G03.md). Proven defect: retry budget spent by successful routes; regression fails on RN16 module, passes on new derivative; committed f6bf492; cutting new generation next."
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#G03",
@@ -170,8 +175,8 @@
    "started": "2026-12-12T15:48:42Z",
    "status": "active",
    "title": "GridAtlas integrator: the only writer of any Walking patch",
-   "turns": 2,
-   "updated": "2026-12-12T15:51:03Z",
+   "turns": 3,
+   "updated": "2026-12-12T15:52:19Z",
    "used_by": [],
    "wave": 1
   },

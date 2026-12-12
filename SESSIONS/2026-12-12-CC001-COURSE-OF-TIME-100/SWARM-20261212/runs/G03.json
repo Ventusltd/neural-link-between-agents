@@ -21,6 +21,11 @@
    "n": 1,
    "t": "2026-12-12T15:51:03Z",
    "text": "Candidate node tests 5 pass/0 fail/0 skip (checkpoints/CANDIDATE-TESTS.md). Reviewing diff: suspect recovery retry budget never resets after a successful route, so 3 screen lock/unlock or reroutes in one walk give 'retry budget exhausted'. Writing failing-before regression next."
+  },
+  {
+   "n": 2,
+   "t": "2026-12-12T15:52:19Z",
+   "text": "Coordinator lead line 82 dismissed: manualRecovery is dead code (see checkpoints/NOTES-G03.md). Proven defect: retry budget spent by successful routes; regression fails on RN16 module, passes on new derivative; committed f6bf492; cutting new generation next."
   }
  ],
  "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#G03",
@@ -30,6 +35,6 @@
  "started": "2026-12-12T15:48:42Z",
  "status": "active",
  "title": "GridAtlas integrator: the only writer of any Walking patch",
- "updated": "2026-12-12T15:51:03Z",
+ "updated": "2026-12-12T15:52:19Z",
  "wave": 1
 }
