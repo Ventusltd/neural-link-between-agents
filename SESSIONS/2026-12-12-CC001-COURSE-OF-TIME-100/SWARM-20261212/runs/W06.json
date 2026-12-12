@@ -30,6 +30,11 @@
    "n": 3,
    "t": "2026-12-12T15:53:56Z",
    "text": "Relay 2 handled at module level: download failures (proj4 stub, manifest, shard) retry 3x 10 s apart then 'Route unavailable · retry budget exhausted'; single transient failure recovers at 10 s; coverage and baseline snapping are terminal 'Route unavailable' with no retry. Browser runs next (blocking downloads with route.abort)."
+  },
+  {
+   "n": 4,
+   "t": "2026-12-12T16:03:10Z",
+   "text": "Baseline browser (G04 harness, Chrome, injected GPS): walk 2 first request origin = walk-1 position (stale), terminal snap, Route unavailable, no green route, dashed line from walk-1 start pin. Full scenario runs (relay 2 blocks, relay 3 12 m off-path) in progress both builds."
   }
  ],
  "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#W06",
@@ -39,6 +44,6 @@
  "started": "2026-12-12T15:48:04Z",
  "status": "active",
  "title": "Fixture and the two-walk reproduction",
- "updated": "2026-12-12T15:53:56Z",
+ "updated": "2026-12-12T16:03:10Z",
  "wave": 1
 }
