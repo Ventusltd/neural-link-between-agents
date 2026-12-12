@@ -1,6 +1,6 @@
 {
  "cluster": "Lane W: Walking SatNav, prove and repair",
- "ended": null,
+ "ended": "2026-12-12T16:02:33Z",
  "id": "W05",
  "items": [
   "36",
@@ -8,6 +8,9 @@
  ],
  "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/W05.json",
  "lane": "walking",
+ "lessons": [
+  "An ambiguity guard must compare genuinely different paths, not two views of the same path."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -22,12 +25,14 @@
   }
  ],
  "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#W05",
+ "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/W05.md",
  "role": "lane agent",
  "schema": "swarm-run.v1",
  "seq": 15,
  "started": "2026-12-12T15:47:58Z",
- "status": "active",
+ "status": "done",
+ "summary": "Traced destination and segment snapping and the CC-001 provider and road-cell lookup in the candidate and the baseline, listing every no-route path. Node tests show the candidate's 3 m ambiguity guard rejects points near any vertex of the same path, and that barrier, cycleway and dense-cell budget rules block walking routes in both builds.",
  "title": "Trace: destination, segment snapping, provider and road cells",
- "updated": "2026-12-12T16:02:05Z",
+ "updated": "2026-12-12T16:02:33Z",
  "wave": 1
 }
