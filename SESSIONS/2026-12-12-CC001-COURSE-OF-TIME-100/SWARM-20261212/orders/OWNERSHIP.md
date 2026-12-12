@@ -1,12 +1,12 @@
 # Ownership register (kept by G05; first issue by the coordinator)
 
-Refreshed 16:43Z, 12 December 2026, from `neural.py show` (State) and `git worktree list` / local branches on the build machine (Checkout). State is "active" only when the run record says active; "pending" means queued, not started ("pending (deferred)": record stopped by the coordinator before it started, see orders/RELAY-1620.md); "done" means finished (the finish status in brackets when not done). Local branches only; nothing is pushed; push is disabled in every checkout.
+Refreshed 16:44Z, 12 December 2026, from `neural.py show` (State) and `git worktree list` / local branches on the build machine (Checkout). State is "active" only when the run record says active; "pending" means queued, not started ("pending (deferred)": record stopped by the coordinator before it started, see orders/RELAY-1620.md); "done" means finished (the finish status in brackets when not done). Local branches only; nothing is pushed; push is disabled in every checkout.
 
 | Agent | State | Repository | Branch or folder | Checkout (actual) | May write | No-touch |
 |---|---|---|---|---|---|---|
-| G01 | active | GridAtlas (release) | merges and releases on GitHub per RELAY-1700; own detached worktree for verification | wt/G01, (detached) at 82bb0ae3 | checkpoints/RELEASE.md; executes rebase merges of G03 preview and release PRs, one version at a time, only on all-green exact-head checks (RELAY-1655, RELAY-1700) | no direct push to main; no edit of published files; boundary 2 except the release step moving atlas/current.json and STATE.md |
+| G01 | active | GridAtlas (release) | merges and releases on GitHub per RELAY-1700; own detached worktree for verification | wt/G01, (detached) at b618cc79 | checkpoints/RELEASE.md; executes rebase merges of G03 preview and release PRs, one version at a time, only on all-green exact-head checks (RELAY-1655, RELAY-1700) | no direct push to main; no edit of published files; boundary 2 except the release step moving atlas/current.json and STATE.md |
 | G02 | done | none | private lane folder | - | no product file | all product files (read-only) |
-| G03 | active | GridAtlas | engineering/cc001-cot-walking and engineering/cc001-cot-walking-2 (local, from 26ebdf46; pushed only by G03) | wt/G03, engineering/cc001-cot-walking-3 at 552a14d4 | new derivative modules and new generations; builds and pushes branches engineering/cc001-cot-* only (RELAY-1655); one version at a time | main (no direct push); every published file and generation; .github/workflows/ except the one named pull-request workflow edit (RELAY-1655 point 5); test thresholds; 192 MiB gate |
+| G03 | active | GridAtlas | engineering/cc001-cot-walking* (walking, -2, -3 ...) and g03-* local branches (from 26ebdf46; pushed only by G03) | wt/G03, engineering/cc001-cot-walking-3 at 552a14d4 | new derivative modules and new generations; builds and pushes branches engineering/cc001-cot-* only (RELAY-1655); one version at a time | main (no direct push); every published file and generation; .github/workflows/ except the one named pull-request workflow edit (RELAY-1655 point 5); test thresholds; 192 MiB gate |
 | G04 | active | none | private lane folder | - | no product file | all product files (read-only) |
 | G05 | active | Neural | this swarm folder | - | orders/OWNERSHIP.md (sole --replace) | everything else here |
 | G06 | pending (deferred) | Cosmic | scratch/cc001-cot-drilldown (local, from 4f512ff) | not created | additive files under tools/explore | boundary 3 (published Estate Galaxy, Pipeline, Flow, Wafer; PR 7 not merged) |
@@ -51,11 +51,13 @@ Refreshed 16:43Z, 12 December 2026, from `neural.py show` (State) and `git workt
 | WU6 | done (ready) | GridAtlas (tests only) | own detached worktree or lane folder (plain screen) | not created | new failing node tests and hunks for G03, in files named for WU6 | all product code; hunks go to G03 |
 | WU7 | done (ready) | none | private lane folder (ten-kilometre survey walk) | - | lane folder only (no scope in the orders; per its note) | all product files (read-only) |
 | WU8 | done (ready) | none | private lane folder (walking access rules) | - | lane folder only; switchable-rules hunk for G03 (per its note) | all product files (read-only) |
-| K01 | active | GridAtlas (audit) | own detached worktree (estate guardian) | wt/K01, (detached) at 552a14d4 | checkpoints/GUARDIAN.md and lane folder; verifies after every merge that no published file changed (RELAY-1700); no product file | all existing files |
+| K01 | active | GridAtlas (audit); CVAA | own detached GridAtlas worktree; CVAA worktree wt/K01-cvaa on local branch k01/* (estate guardian) | wt/K01, (detached) at 552a14d4 | checkpoints/GUARDIAN.md, NOTES-K01.md, lane folder; CVAA vaccine records on its local k01/* branch (per its note; CVAA has no other writer); verifies after every merge that no published file changed (RELAY-1700) | all existing files |
 | M01 | done | GridAtlas (measurement) | own detached worktree at RN11 ccd2f41 (road data memory) | wt/M01, (detached) at ccd2f41a | new files named for M01 and checkpoint (scope not in the orders) | all existing files |
 | M02 | done (ready) | none | private lane folder (memory-bounded loader) | - | new loader under lane folder (per its note) | all product files |
 | L01 | active | GridAtlas | engineering/cc001-cot-roads-layer (local, from 26ebdf46) | wt/L01, engineering/cc001-cot-roads-layer at fe8e1ae3 | new files named cc001-cot-roads-layer* in wt/L01; checkpoints/ROADS-LAYER.md (per its note) | all existing files |
 | RL1 | active | none | private lane folder (estate rules adviser) | - | checkpoints/RULES-FAST.md and lane folder (per its note) | all product files (read-only) |
+| F01 | active | none | private lane folder (deterministic routing over all map data; guidance without GPS) | - | checkpoints/ARCHITECTURE-F01.md, lane folder, hunks for G03 (per its note) | all product files (read-only) |
+| WU9 | active | none | private lane folder (motion sensors between GPS fixes) | - | UPGRADE-WU9.md, node simulations, hunks for G03 (per its note) | all product files (read-only) |
 
 ## Worktrees and local branches that exist
 
@@ -63,7 +65,7 @@ Shared read-only worktrees: wt/baseline (GridAtlas 55f613f, V9.216.6, detached) 
 
 | Worktree | Repository | Branch | HEAD |
 |---|---|---|---|
-| wt/G01 | gridatlas | (detached) | 82bb0ae3cdf3 |
+| wt/G01 | gridatlas | (detached) | b618cc7934bc |
 | wt/G03 | gridatlas | engineering/cc001-cot-walking-3 | 552a14d46530 |
 | wt/K01 | gridatlas | (detached) | 552a14d46530 |
 | wt/K01-cvaa | cvaa | k01/cc001-vaccines-20261212 | e7111eed506e |
@@ -90,15 +92,8 @@ Local branches other than main: cvaa: k01/cc001-vaccines-20261212 e7111ee; grida
 ## Conflicts
 
 - L01 owns local branch engineering/cc001-cot-roads-layer in GridAtlas: a second branch writer beside the sole integrator (boundary 4, one writer per repository), and the name falls inside the pattern engineering/cc001-cot-* that only G03 may push (orders/RELAY-1655.md); coordinator to confirm the scope and who may push it.
-- Worktree wt/G03 of G03 is on engineering/cc001-cot-walking-3, claim says engineering/cc001-cot-walking.
-- Worktree wt/K01-cvaa (cvaa, k01/cc001-vaccines-20261212) is not in any ownership claim.
 - L01 wrote atlas/v/202612121715/current.json [??] in wt/L01 outside its claim (new files named cc001-cot-roads-layer* in wt/L01; checkpoints/ROADS-LAYER.md (per its note)); overlaps the repository writer.
 - L01 wrote atlas/v/202612121715/index.html [??] in wt/L01 outside its claim (new files named cc001-cot-roads-layer* in wt/L01; checkpoints/ROADS-LAYER.md (per its note)); overlaps the repository writer.
-- Local branch k01/cc001-vaccines-20261212 in cvaa is not in any ownership claim.
-- Local branch engineering/cc001-cot-walking-3 in gridatlas is not in any ownership claim.
-- Local branch g03-v2-pre-main in gridatlas is not in any ownership claim.
-- F01 has a run record (active) but no row in the register yet; G05 adds it at the next refresh once its scope is known.
-- WU9 has a run record (active) but no row in the register yet; G05 adds it at the next refresh once its scope is known.
 
 ## Notes
 
