@@ -8,14 +8,14 @@
   "unclustered": 6
  },
  "counts": {
-  "active": 20,
+  "active": 19,
   "blocked": 1,
   "done": 18,
   "queued": 1,
-  "ready": 3,
+  "ready": 4,
   "stopped": 9
  },
- "generated": "2026-12-12T16:09:51Z",
+ "generated": "2026-12-12T16:09:53Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -1867,11 +1867,14 @@
    "c": 2,
    "cj": 11,
    "cluster": "Lane W: Walking SatNav, prove and repair",
-   "ended": null,
+   "ended": "2026-12-12T16:09:53Z",
    "id": "WU2",
    "k": 3324020922,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/WU2.json",
    "lane": "walking",
+   "lessons": [
+    "Widening a snap in the provider alone is not enough: the recovery's own endpoint check must accept a declared, unverified last leg, and an old recovery should fail closed on it."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -1896,14 +1899,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/RELAY-1620.md#WU2",
+   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/WU2.md",
    "role": "lane agent",
    "schema": "swarm-run.v1",
    "seq": 42,
    "started": "2026-12-12T16:02:07Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "A destination 15 to 120 m from a path is a final Route unavailable today, and type-an-address-and-walk takes 6 taps with 5 stalls; proven with 13 failing node tests on generation 1559. New provider and recovery derivatives make all 13 pass, with an unmapped dashed last leg and refusals in words; existing suites unchanged; UI wiring proposed as a new cartridge generation, not browser-run.",
    "title": "Walking upgrade: destination anywhere",
    "turns": 4,
-   "updated": "2026-12-12T16:09:51Z",
+   "updated": "2026-12-12T16:09:53Z",
    "used_by": [],
    "wave": 3
   },
