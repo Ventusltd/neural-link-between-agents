@@ -28,6 +28,11 @@
    "n": 3,
    "t": "2026-12-12T16:39:46Z",
    "text": "Resumed for extension: indoor preview route (origin snapped to nearest walkable point within WU2's bound, preview marked, promoted to live on reaching path). Reading UPGRADE-WU2 and NOTES-G03."
+  },
+  {
+   "n": 4,
+   "t": "2026-12-12T16:42:33Z",
+   "text": "Second extension (owner 16:40: GPS is an accuracy guide, not a limit). Rebased hunk onto G03 newest 1636 (552a14d, snap-g03 chain). Provider: origin preview within 200 m (unmappedStart), beyond -> origin-no-walkable-within-200m. Writing recovery v2 (planning:'any-position' opt-in, pin, preview->live promotion) and tests."
   }
  ],
  "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/RELAY-1620.md#WU1",
@@ -42,6 +47,6 @@
  "status": "active",
  "summary": "Start-anywhere spec, four failing node tests against the 1556/1559 walking modules (30/75, 3/5, 0/11, 2/4) and a new-files-only hunk that passes them (105/0, 8/0, 11/0, 6/0) with existing suites green. Three assertions of the previous origin-retry test encode the removed limit and need the reviewer's ruling.",
  "title": "Walking upgrade: start anywhere",
- "updated": "2026-12-12T16:39:46Z",
+ "updated": "2026-12-12T16:42:33Z",
  "wave": 3
 }
