@@ -1,6 +1,6 @@
 {
  "cluster": "Lane W: Walking SatNav, prove and repair",
- "ended": null,
+ "ended": "2026-12-12T16:26:53Z",
  "id": "W08",
  "items": [
   "44",
@@ -9,6 +9,9 @@
  ],
  "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/W08.json",
  "lane": "walking",
+ "lessons": [
+  "A position check that treats every nearby map vertex as a rival can refuse a walker who is standing on the path."
+ ],
  "model": "opus",
  "notes": [
   {
@@ -43,12 +46,14 @@
   }
  ],
  "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#W08",
+ "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/W08.md",
  "role": "lane agent",
  "schema": "swarm-run.v1",
  "seq": 18,
  "started": "2026-12-12T15:48:13Z",
- "status": "active",
+ "status": "done",
+ "summary": "Items 44-46 tested on the candidate with public OSM data and one composed moving-walker Chrome replay; shortcut, restriction, turn cues, reroute and line styling pass, while two snapping/access failures (false ambiguity near any vertex, foot-passable barriers cutting paths) are handed to G03 as failing tests. The replay reproduces the first-fix and retry-budget failures on the candidate and passes them on G03's 202612121559, leaving no arrival message as the remaining gap.",
  "title": "Off-node endpoints, shortcut and restriction, cue, arrival, recovery",
- "updated": "2026-12-12T16:16:17Z",
+ "updated": "2026-12-12T16:26:53Z",
  "wave": 1
 }
