@@ -8,14 +8,14 @@
   "unclustered": 7
  },
  "counts": {
-  "active": 18,
+  "active": 17,
   "blocked": 1,
   "done": 19,
   "queued": 1,
-  "ready": 5,
+  "ready": 6,
   "stopped": 9
  },
- "generated": "2026-12-12T16:26:19Z",
+ "generated": "2026-12-12T16:26:49Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -2048,11 +2048,14 @@
    "c": 2,
    "cj": 13,
    "cluster": "Lane W: Walking SatNav, prove and repair",
-   "ended": null,
+   "ended": "2026-12-12T16:26:49Z",
    "id": "WU5",
    "k": 3762328911,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/WU5.json",
    "lane": "walking",
+   "lessons": [
+    "Measure turn angles at walking scale (15 m), not from the first map vertex; OSM kerb and crossing stubs of 2-3 m flip or hide cues."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -2077,14 +2080,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/RELAY-1620.md#WU5",
+   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/WU5.md",
    "role": "lane agent",
    "schema": "swarm-run.v1",
    "seq": 44,
    "started": "2026-12-12T16:02:11Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "Simulated walks over public Oxford cells show the walking cue misses some real turns, can name the wrong side, never says straight on, jitters and vanishes before turns, and has no arrival. Seven new derivative modules and 13 node tests (12 fail before, 13 pass after) are ready for G03 with a one-page spec.",
    "title": "Walking upgrade: turn guidance worth following",
    "turns": 4,
-   "updated": "2026-12-12T16:26:14Z",
+   "updated": "2026-12-12T16:26:49Z",
    "used_by": [],
    "wave": 3
   },
