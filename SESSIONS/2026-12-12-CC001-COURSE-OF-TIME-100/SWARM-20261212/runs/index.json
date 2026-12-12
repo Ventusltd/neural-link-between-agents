@@ -8,14 +8,14 @@
   "unclustered": 10
  },
  "counts": {
-  "active": 12,
+  "active": 11,
   "blocked": 1,
   "done": 22,
   "queued": 1,
-  "ready": 11,
+  "ready": 12,
   "stopped": 9
  },
- "generated": "2026-12-12T16:56:54Z",
+ "generated": "2026-12-12T16:58:00Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -266,7 +266,7 @@
    "c": 1,
    "cj": 2,
    "cluster": "Ten integration agents",
-   "ended": null,
+   "ended": "2026-12-12T16:58:00Z",
    "id": "G03",
    "items": [
     "47",
@@ -277,6 +277,9 @@
    "k": 3737279726,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/G03.json",
    "lane": "integration",
+   "lessons": [
+    "A generation that passes PR CI can still fail release: carry acceptance.full_application_copies_created, set previous and parent generation to the live one, add the preparatory proof commit, and rehearse the release gates locally before calling it ready."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -331,14 +334,26 @@
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#G03",
+   "patch": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/patches/G03.patch",
+   "product": {
+    "base": "0acdbba3e4ed72d4bf88d83faf3c32393d41991c",
+    "base_tag": null,
+    "branch": "engineering/cc001-cot-walking-3",
+    "commits": 8,
+    "head": "4b83d7b55244f3c9a94057c2b0756ca9ba82d4ed",
+    "repo": "Ventusltd/gridatlas",
+    "uncommitted_files": 0
+   },
+   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/G03.md",
    "role": "integrator",
    "schema": "swarm-run.v1",
    "seq": 3,
    "started": "2026-12-12T15:48:42Z",
-   "status": "active",
+   "status": "ready",
+   "summary": "Three proven Walking defects fixed as new derivative modules and generations: 202612121559 (retry budget, off-path start) merged, 202612121636 (bend guard) merged and reported live, 202612121650 (Walking default, plan line hidden) ready locally at 4b83d7b for the coordinator to push. CI Chromium and WebKit green on PRs 201 and 202; WebKit not run locally; no handset evidence.",
    "title": "GridAtlas integrator: the only writer of any Walking patch",
    "turns": 10,
-   "updated": "2026-12-12T16:56:44Z",
+   "updated": "2026-12-12T16:58:00Z",
    "used_by": [],
    "wave": 1
   },
