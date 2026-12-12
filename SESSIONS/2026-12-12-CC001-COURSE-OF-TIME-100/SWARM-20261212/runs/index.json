@@ -8,14 +8,14 @@
   "unclustered": 13
  },
  "counts": {
-  "active": 11,
+  "active": 10,
   "blocked": 1,
   "done": 23,
   "queued": 1,
-  "ready": 14,
+  "ready": 15,
   "stopped": 9
  },
- "generated": "2026-12-12T17:16:27Z",
+ "generated": "2026-12-12T17:16:40Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -2586,13 +2586,17 @@
   {
    "c": 5,
    "cj": 5,
-   "ended": null,
+   "earlier_reports": [
+    "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/L01.md"
+   ],
+   "ended": "2026-12-12T17:16:40Z",
    "id": "L01",
    "k": 2349500831,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/L01.json",
    "lane": "roads",
    "lessons": [
-    "Measure a control with the feature off: on this app any map move costs +270 to +410 MiB in the renderer by itself, and the gate's role labels were silently all unknown."
+    "Measure a control with the feature off: on this app any map move costs +270 to +410 MiB in the renderer by itself, and the gate's role labels were silently all unknown.",
+    "Re-check which generation is live right before cutting: main moved from 1636 to 1650 during the job and the preview had to be re-cut."
    ],
    "model": "opus",
    "notes": [
@@ -2628,7 +2632,7 @@
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/RELAY-1700.md",
-   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/L01.md",
+   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/L01-r2.md",
    "resumed": [
     "2026-12-12T16:59:41Z"
    ],
@@ -2636,11 +2640,11 @@
    "schema": "swarm-run.v1",
    "seq": 51,
    "started": "2026-12-12T16:09:35Z",
-   "status": "active",
-   "summary": "Built the federated roads layer as a new off-by-default after-cartridge that loads only the viewport's cells with density tiers, budgets, eviction, cancellation and one recycled worker; preview generation 202612121715, local branch, not pushed. Node tests 13/13 and local Chrome stationary runs pass the unchanged 192 MiB gate 3/3; moving the map exceeds it even with the layer off.",
+   "status": "ready",
+   "summary": "Re-cut the roads layer onto main e6c0b7ea as branch engineering/cc001-cot-roads-layer-2 (head 1913656) with preview generation 202612121708 = live walking 202612121650 plus the layer; 12 files added, none modified. pr-gate 24/24, node tests 13/13, local Chrome unchanged 192 MiB gate 3/3 PASS, Walking proof passes on 1708; not pushed.",
    "title": "Roads layer: make branch publishable as a preview on current main",
    "turns": 6,
-   "updated": "2026-12-12T16:59:43Z",
+   "updated": "2026-12-12T17:16:40Z",
    "used_by": []
   },
   {
