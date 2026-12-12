@@ -34,6 +34,11 @@
    "n": 5,
    "t": "2026-12-12T16:58:52Z",
    "text": "Position engine prototype done: 2-state Kalman along the route (position, stride), steps from WU9's detector, GPS/taps/landmarks/compass-turns as measurements; 12 closed-form tests pass; 70 simulated no-GPS walks on the real 7.3 km Cotswold route. Finding: compass turn matching alone can be confidently wrong, so confidence is capped without a tap or fix. Next: sources for parts 8-9, sun/resection proofs, hunks, document."
+  },
+  {
+   "n": 6,
+   "t": "2026-12-12T17:06:56Z",
+   "text": "Hunks ready in lanes/W/F01/HUNKS (4 pure modules, 36 tests pass): drop-in A* makes the 20,000 search cap sufficient for the 11.2 km pair (47,784 states down to 6,053, same length), so relay 14's cap raise is not needed. NOTES-F01.md written for C0, G03, G08, WU9. Writing the full architecture document now."
   }
  ],
  "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/RELAY-1620.md",
@@ -43,5 +48,5 @@
  "started": "2026-12-12T16:42:44Z",
  "status": "active",
  "title": "Deterministic routing over all map data, and guidance without GPS",
- "updated": "2026-12-12T16:58:52Z"
+ "updated": "2026-12-12T17:06:56Z"
 }
