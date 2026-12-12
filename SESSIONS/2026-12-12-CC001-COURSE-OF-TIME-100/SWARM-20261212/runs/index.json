@@ -12,7 +12,7 @@
   "done": 5,
   "queued": 15
  },
- "generated": "2026-12-12T15:53:19Z",
+ "generated": "2026-12-12T15:53:21Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -718,6 +718,11 @@
      "n": 0,
      "t": "2026-12-12T15:48:44Z",
      "text": "Starting items 44/45/46: off-node endpoints+snap residuals, shortcut/restriction vs own Dijkstra, cue/arrival/recovery + dashed bearing line distinctness. Node tests first against candidate 26ebdf46, one brun at end."
+    },
+    {
+     "n": 1,
+     "t": "2026-12-12T15:53:21Z",
+     "text": "Public CC-001 roads fixture works in node (lane deps). Suspected defect: snapWalkingSegment reports ambiguous-segment-snap for points within ~3 m (on-line) of any vertex incl. degree-2 shape nodes of the same way; recovery makes it terminal (Route unavailable). Writing W08 test file now; arrival not implemented in routed walking (gap)."
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#W08",
@@ -727,8 +732,8 @@
    "started": "2026-12-12T15:48:13Z",
    "status": "active",
    "title": "Off-node endpoints, shortcut and restriction, cue, arrival, recovery",
-   "turns": 1,
-   "updated": "2026-12-12T15:48:44Z",
+   "turns": 2,
+   "updated": "2026-12-12T15:53:21Z",
    "used_by": [],
    "wave": 1
   },
