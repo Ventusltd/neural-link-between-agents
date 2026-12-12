@@ -7,10 +7,11 @@
   "coordination": 1
  },
  "counts": {
-  "active": 21,
+  "active": 20,
+  "done": 1,
   "queued": 20
  },
- "generated": "2026-12-12T15:51:03Z",
+ "generated": "2026-12-12T15:51:05Z",
  "grammar": "A swarm is a galaxy; a cluster is a lane of work; a run is a body; a note is a turn, a seed on the run's own sunflower; uses and used_by are its edges; order and report are where you travel in.",
  "law": {
   "issued_key": "seq, issued once: radius sqrt(seq + 0.5), turned ((seq * 2654435769) mod 2^32) / 2^32 of a circle (kuiper-belt index.html:251-252)",
@@ -409,7 +410,7 @@
    "c": 2,
    "cj": 1,
    "cluster": "Lane W: Walking SatNav, prove and repair",
-   "ended": null,
+   "ended": "2026-12-12T15:51:05Z",
    "id": "W02",
    "items": [
     "31"
@@ -417,6 +418,9 @@
    "k": 1064264302,
    "key": "neural-link-between-agents/SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/runs/W02.json",
    "lane": "walking",
+   "lessons": [
+    "Diff compositions structurally by cartridge id; the v/ folders rebase every path, so a text diff makes everything look changed."
+   ],
    "model": "opus",
    "notes": [
     {
@@ -436,14 +440,16 @@
     }
    ],
    "order": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/orders/CC001-COT-100.md#W02",
+   "report": "SESSIONS/2026-12-12-CC001-COURSE-OF-TIME-100/SWARM-20261212/reports/W02.md",
    "role": "lane agent",
    "schema": "swarm-run.v1",
    "seq": 12,
    "started": "2026-12-12T15:47:44Z",
-   "status": "active",
+   "status": "done",
+   "summary": "Pinned live 202612120208 (V9.216.6), intermediate 202612120950 and candidate 202612121038 (V9.216.8): same shell, loader and 22 cartridges in order, only satnav-start-walk changes. All cartridge and pin hashes verified on disk with zero mismatches; checkpoint at checkpoints/COMPOSITIONS.md.",
    "title": "Compositions: what V9.216.6 and V9.216.8 actually load",
    "turns": 3,
-   "updated": "2026-12-12T15:50:42Z",
+   "updated": "2026-12-12T15:51:05Z",
    "used_by": [],
    "wave": 1
   },
